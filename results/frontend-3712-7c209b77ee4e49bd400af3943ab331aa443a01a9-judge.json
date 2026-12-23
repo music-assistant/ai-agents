@@ -1,0 +1,137 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7c209b77ee4e49bd400af3943ab331aa443a01a9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "discardResult, the discard path of confirmLeave and tryAgain all clear the session without stopping the capture. The unmount hook then gets an empty ID and returns early. Save and cancel do stop it explicitly.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 289
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "After a cancel during startup, the late stop() reads an empty session ID and does nothing. The existing test misses this because its session ID never changes. It is not critical: cancelMeasuring already sends one stop with the right ID and the server session is cancelled, so a recording is left on only if startup completes after that stop.",
+    "file": "src/composables/room-correction/useNativeCapture.ts",
+    "line": 38
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Any failed listing returns null and overwrites the working list, and a refresh runs on every focus of the device select. RcMicStep then hides the picker and its retry button and shows only the waiting text, while stop() skips the native stop because it checks inputs.value.",
+    "file": "src/composables/room-correction/useNativeCapture.ts",
+    "line": 30
+   },
+   {
+    "ids": [
+     "A3",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The pending commit is not cleared, so it can overwrite a tap made within 400 ms. The tap moves only one step from that same pending value, so the volume ends up one step off at most.",
+    "file": "src/components/room-correction/RcTestVolume.vue",
+    "line": 99
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Nothing in the app links from one player's wizard to another's. The only link to this route is on the room correction page, so a direct player change needs a hand-edited URL, which is not normal use in the desktop app.",
+    "file": "src/views/settings/PlayerRoomCorrection.vue",
+    "line": 6
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The one-line comment explains why the column is reversed: it puts the main action on top on phones. That is not obvious from the classes alone.",
+    "file": "src/components/room-correction/RcActions.vue",
+    "line": 2
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Only the status failed selects the left-out text. A last spot with status dropped, which the types describe as left out by the user or by the result, falls through to the recorded text. Only the wording is wrong.",
+    "file": "src/components/room-correction/RcMeasureStep.vue",
+    "line": 229
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description shows the setup and microphone steps, including dark mode and phone width for some, but not the volume, check, measuring, result or stopped screens. The screenshot standard is only partly met, and this does not affect the code.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The measurement flow is complete and well covered by tests. Three issues with how the desktop app handles the microphone still need fixing.\n\n**Requested changes**\n\n1. [PROBLEM] Discarding a result, leaving without saving or choosing Try again can leave the microphone recording (see the comment on `RoomCorrectionWizard.vue`).\n2. [PROBLEM] Cancelling while the microphone is starting can leave it on (see the comment on `useNativeCapture.ts` at line 38).\n3. [PROBLEM] A failed refresh of the microphone list hides the picker and can prevent recording from stopping (see the comment on `useNativeCapture.ts` at line 30).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 289,
+    "body": "[PROBLEM] Discarding a result clears the session before the desktop app is told to stop recording. When the wizard closes, it no longer has the session ID it needs to stop the microphone. Save the ID before clearing the session and use it to stop recording afterward, here and when the user chooses Try again (line 294) or confirms they want to leave without saving (line 301).",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/room-correction/useNativeCapture.ts",
+    "line": 38,
+    "body": "[PROBLEM] If the user cancels while the microphone is starting, recording can begin after the first request to stop it. By then the session ID is gone, so this second request does nothing. Keep the session ID from before starting the microphone and use it to stop recording here.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/room-correction/useNativeCapture.ts",
+    "line": 30,
+    "body": "[PROBLEM] If refreshing the microphone list fails, the picker and retry button disappear, leaving the user with only a waiting message. Losing the list also means the app skips the request to stop recording. Keep the last working list, tell the user the refresh failed and make sure stopping the microphone doesn't depend on the refresh succeeding.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "computer with a connected microphone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems in how the desktop microphone is stopped and its input list refreshed; no critical findings. Recording has not been confirmed on real hardware."
+ },
+ "request_id": "frontend-3712-issue-7998897250",
+ "seconds": 96.25733798099998,
+ "credits": 71.62278
+}
