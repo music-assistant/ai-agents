@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9b5941d04e5e00a9bcfc27fce17748d3c503c477",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 775,
+   "explanation": "The docstring of resolve_stream_url still says player_id is the (protocol) player ID requesting the stream, but the Sonos provider now passes a queue id here. A caller can't tell that this is allowed, or that it selects the own protocol of the queue's player.",
+   "fix": "Say that the id may be that of a protocol, a player or a queue, as get_output_protocol does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/cloud_queue.py",
+   "line": 291,
+   "explanation": "The docstring of the private method _speaker_for spans several lines and explains how the lookup works. The review guidelines ask for one line on private methods.",
+   "fix": "Keep the first sentence and move the rule about the tag to a short inline comment, if it is still needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "An id that names an attached protocol is still looked up first, so callers of get_output_protocol that pass a protocol id get the same result as before.",
+   "file": "music_assistant/controllers/players/base.py",
+   "line": 267
+  },
+  {
+   "fact": "player_id_for returns an id that is no queue unchanged, so player ids and legacy ids still reach the old lookup through resolve_output_protocol.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 518
+  },
+  {
+   "fact": "The flow and single stream routes resolve the renderer in the url through get_output_protocol at each request, so a queue id in that place is accepted.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4146
+  },
+  {
+   "fact": "play_media sets cloud_queue_id to the source id of the media at every cloud queue load, so the new check in enqueue_next_media still accepts the next item of the loaded queue, also for a member's queue played through its leader.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 1005
+  },
+  {
+   "fact": "A hand-over moves the path tag together with the cloud queue state and without an await, so the path the group reads is answered by the new coordinator.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3592
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: the new queue paths, the renderer lookup and the hand-over fit together, and no schema bump is needed. Two minor docstring points.",
+ "request_id": "server-9283-issue-7973672248",
+ "seconds": 129.951343955,
+ "credits": 149.43262
+}
