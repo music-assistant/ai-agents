@@ -1,0 +1,82 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "27d1984b4af24a2aa7975aedc7a2b9af522717c3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 767,
+   "explanation": "Each distinct podcast in a mixed episode listing is looked up one after another. For a restricted member, Podcast Index's Recent Episodes (50 episodes, mostly from different shows) can send up to 50 extra API requests on a first browse, and the Latest episodes row runs at least one database lookup per library podcast.",
+   "fix": "Resolve library podcasts in one batched query, pass allow_update_metadata=False, and limit or avoid live provider lookups for listings that mix many shows."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1028,
+   "explanation": "_get_album_ids_for_types uses albums.library_items, which now hides explicit albums from a restricted member. An album type rule then drops the clean tracks on those albums, and an excluded album type no longer excludes them.",
+   "fix": "Look up the album ids without the explicit filter, for example with get_library_items_by_query and listing_filter(params, explicit=False). The tracks are already filtered separately."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 344,
+   "explanation": "The saved tracks of a finite source are permanently narrowed for a restricted owner. If an allowed user then replaces a dynamic queue with one that holds the same source, store_sources keeps that saved state, so their pool misses the explicit tracks.",
+   "fix": "Drop the saved source state when the queue owner's explicit setting changes, so the source is fetched again."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 2341,
+   "explanation": "For a restricted member, explicit library albums are missing from library_albums. One without a stored release group id is then no longer matched to its MusicBrainz release, so the discography lists it as an unflagged external album instead of hiding it.",
+   "fix": "Match release groups against the unfiltered library albums (get_library_artist_albums) and let apply_listing remove the explicit ones."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 748,
+   "explanation": "get_genre_media_counts still counts explicit items, while the genre's track and album lists now leave them out. A restricted member can see a higher count than the list holds.",
+   "fix": "Apply the explicit condition to the track, album, podcast and audiobook counts for restricted users."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/lastfm_recommendations/recommendations.py",
+   "line": 284,
+   "explanation": "This name lookup now misses explicit library tracks when a restricted member triggers a similar-tracks listing. A local explicit track that only matches by name can then be left out of the shared listing, which is cached for 15 minutes for allowed users too.",
+   "fix": "Use a library lookup without the explicit filter here; the shared listing is already filtered for each user after the cache read."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Managed background tasks, including library sync, clear the current user before running, so the new filters in library_items and apply_listing do not narrow what they see.",
+   "file": "music_assistant/controllers/tasks/controller.py",
+   "line": 781
+  },
+  {
+   "fact": "get_library_items_by_query does not add the explicit filter itself, so id lookups through get_library_item still find explicit items for every user.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1014
+  },
+  {
+   "fact": "Shared container listings are cached whole and filtered for the calling user after the cache read, so a restricted reader does not narrow the cached entry.",
+   "file": "music_assistant/controllers/music/listing_cache.py",
+   "line": 217
+  },
+  {
+   "fact": "Provider search results are cached before they are filtered and narrowed on every read, so the shared search cache stays complete.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3692
+  },
+  {
+   "fact": "The allow_explicit column is added in its own step for databases below version 7, so installs already at version 6 get it, and a rerun is safe because an existing column is tolerated.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2359
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: podcast lookups run one by one in mixed episode listings, and smart playlist album type rules go wrong for restricted members. Four minor points cover the managed pool, discography, genre counts and Last.fm matching; the schema bumps are correct.",
+ "request_id": "server-7557-push-27d1984b4af2",
+ "seconds": 393.96016187500004,
+ "credits": 355.09056
+}
