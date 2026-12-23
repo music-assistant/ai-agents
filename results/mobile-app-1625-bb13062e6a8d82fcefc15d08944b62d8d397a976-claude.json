@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bb13062e6a8d82fcefc15d08944b62d8d397a976",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 308,
+   "explanation": "The reconnect check keeps running after a measurement has ended. If it failed and the connection then drops and returns (for example after locking the phone), the server answers `unknown_session` because it forgets ended sessions, and this replaces the FAILED state and its error with CANCELLED and `unknown_session`, so the user loses the real reason.",
+   "fix": "Only apply the `unknown_session` fallback while the shown session has not ended (`measuring` or UNKNOWN), or stop following once it is FAILED or CANCELLED. Add a test for a reconnect after a failure."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 335,
+   "explanation": "No caller passes the `onError` parameter of `send`, so it is unused code that makes the command path harder to follow.",
+   "fix": "Remove `onError` until a caller needs it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new session event type has its own decode branch, and a payload that fails to decode is caught and dropped, so it can't break the shared event stream.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
+   "line": 81
+  },
+  {
+   "fact": "The app binds `CaptureSocket` next to `roomCorrectionModule`, so the new view model factory can resolve its capture dependency.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 366
+  },
+  {
+   "fact": "The new session commands use the room correction `command` helper, which sets `showsOwnError`, so refused commands don't also show the app-wide error.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": 1430
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a reconnect after a failed measurement replaces the real failure reason. One minor point about an unused parameter.",
+ "request_id": "mobile-app-1625-push-bb13062e6a8d",
+ "seconds": 198.17881559,
+ "credits": 112.3969
+}
