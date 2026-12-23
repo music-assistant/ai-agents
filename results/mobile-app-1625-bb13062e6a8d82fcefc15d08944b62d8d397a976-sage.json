@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bb13062e6a8d82fcefc15d08944b62d8d397a976",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 286,
+   "explanation": "`begin` calls `follow` only after the `session/start` answer has been processed, so a `room_correction_session_updated` event emitted before that subscription is lost. `isReadyForCommands.drop(1)` skips the initial ready state, so no `session/get` makes up for it and the page stays on the older answer until another event or a reconnect; subscribe before sending start (buffer, then filter by session id) or fetch the session once after subscribing.",
+   "principle": "Stay event-driven: when state can go stale, fix the missing event.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 249,
+   "explanation": "`captureConnected` turns a failed request, an error answer or an unreadable session into `false`, the same as \"no other phone records\". If `session/get` fails or times out on return to the front, `returning` is cleared and the microphone reopens, which can take the recording away from another phone; handle the failure separately and keep the microphone closed or show the error.",
+   "principle": "Never silently swallow errors or collapse failures into a bool, `None` or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 335,
+   "explanation": "No caller passes the `onError` parameter of `send`, and `sessionCommand` has `stopLevel` as its only caller, so its `needsVolume = true` default is never used. Drop the unused callback and call `send` directly from `stopLevel` until a second consumer exists.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "mobile-app-1625-push-bb13062e6a8d",
+ "seconds": 127.94440678199999,
+ "credits": 86.67834
+}
