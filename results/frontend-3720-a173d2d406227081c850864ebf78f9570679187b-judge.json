@@ -6,250 +6,100 @@
   "decisions": [
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The window pointerup listener clears the pinned note for any target outside [data-finding], and the Before/After buttons don't carry that attribute. A real click or tap on After correction therefore closes the note before the view switches. The test that expects the note to stay open triggers only click, without pointerup, so it misses this.",
+    "reason": "The window pointerup listener clears the pinned note for any target outside [data-finding]. The Before and After buttons don't carry that attribute, so the note closes before their click switches the view. The test sends only click. This was already raised on this same head and is still open.",
     "file": "src/components/room-correction/RcAboutRoom.vue",
     "line": 193
    },
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The floating-point result is real (0.30 - 0.25 is just under 0.05), but it only drops a note whose improvement sits exactly on a display cut-off. Every clearly shortened ringing note is still shown.",
+    "reason": "The arithmetic is right: 0.30 - 0.25 falls just under 0.05. It only affects reductions exactly at a display cutoff, and the effect is one borderline note left out.",
     "file": "src/helpers/about_room.ts",
     "line": 106
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The fallback does place the marker on the other speaker's curve, but only when one speaker's recording is too short and the other's is not, which should be rare. The note still names the right speaker, so only the marker's height is off.",
+    "reason": "The fallback does use the other speaker's curve when the echo's own speaker has none. That needs one speaker's recording to be too short while its echo is still found, and only the marker's height is affected: its delay, note text and speaker stay correct.",
     "file": "src/components/room-correction/RcEarlySound.vue",
     "line": 93
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Five private helpers sit between the exported functions, while the project's standard puts private helpers at the bottom of a file. This affects order only, not behavior.",
+    "reason": "Private helpers sit between exported functions, while the recorded standard puts public functions first. This is ordering only and does not affect behavior.",
     "file": "src/helpers/about_room.ts",
     "line": 148
    },
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The redraw loop depends on how the chart library compares function props. Its source isn't in the repository, and nothing in the code shown demonstrates that a loop happens.",
+    "reason": "The redraw loop depends on how the chart library compares function props. Its source isn't available here, and nothing in the repository shows that the loop happens.",
     "file": "src/components/room-correction/RcChart.vue",
     "line": 22
    }
   ],
   "spec": [
    {
-    "requirement": "Show what the measurement found, such as bass that rings, in plain words",
+    "requirement": "Show what the measurement found, such as bass that rings, in plain words.",
     "status": "met",
-    "evidence": "src/helpers/about_room.ts:104 and :244 build the notes and the Also found entries; covered by src/helpers/about_room.test.ts"
+    "evidence": "src/helpers/about_room.ts:104 builds the ringing and echo notes, and alsoFound in the same file adds the other findings; covered by src/helpers/about_room.test.ts and tests/components/RcAboutRoom.test.ts"
    },
    {
-    "requirement": "Goal: make room correction as user friendly as possible, without knowing what a filter is",
+    "requirement": "Measure the room with a phone's mic or a USB measurement mic, for one spot or the whole room, including the quick bass-only measurement.",
     "status": "not-applicable",
-    "evidence": "Goal of the whole backlog item; this PR adds only the About your room view."
+    "evidence": "This PR only adds the About your room view of an existing result."
    },
    {
-    "requirement": "Goal: measure with as little friction as possible",
+    "requirement": "Design, listen to, adjust, save and switch between corrections.",
     "status": "not-applicable",
-    "evidence": "This PR doesn't change the measuring steps."
+    "evidence": "Covered by other PRs linked in the backlog item; this PR adds a link on the Listen screen."
    },
    {
-    "requirement": "Goal: make every speaker sound noticeably better after the correction",
+    "requirement": "Advanced versions, a blind comparison and virtual bass, including tuning virtual bass to each speaker's limits.",
     "status": "not-applicable",
-    "evidence": "This PR shows results and doesn't change the correction."
+    "evidence": "Outside the scope of this PR."
    },
    {
-    "requirement": "Measure several Android phones and iPhones against a calibrated mic",
+    "requirement": "Reliably detect and handle speakers with built in audio processing.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "This PR only displays the speaker_bass result it receives."
    },
    {
-    "requirement": "Try measuring in the browser of the web UI",
+    "requirement": "Test more speakers and rooms, measure five rooms with a calibrated mic, and run blind A/B tests.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
+    "evidence": "Validation work tracked in the backlog item, outside this PR."
    },
    {
-    "requirement": "Measure the room with the phone's mic in the mobile app",
+    "requirement": "Docs and the server, models, mobile app and desktop app PRs.",
     "status": "not-applicable",
-    "evidence": "Mobile app work."
+    "evidence": "Work in other repositories."
    },
    {
-    "requirement": "Measure with a USB measurement mic and its calibration file in the desktop app",
+    "requirement": "The DSP items: live DSP changes, the loudness filter, the mobile filter list and showing when a change is heard.",
     "status": "not-applicable",
-    "evidence": "Desktop app work."
-   },
-   {
-    "requirement": "Correct for one listening spot or for the whole room",
-    "status": "not-applicable",
-    "evidence": "Outside this PR's scope; the view only words its texts for either mode."
-   },
-   {
-    "requirement": "Quick measurement of one or two spots that corrects only the bass",
-    "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
-   },
-   {
-    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it",
-    "status": "not-applicable",
-    "evidence": "Covered by other PRs; this one only adds a link on the Listen screen."
-   },
-   {
-    "requirement": "Saved corrections per speaker, switch between them in one tap",
-    "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
-   },
-   {
-    "requirement": "Advanced versions and a blind comparison, marked experimental",
-    "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
-   },
-   {
-    "requirement": "Deeper bass on small speakers through virtual bass",
-    "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
-   },
-   {
-    "requirement": "Reliably detect and handle speakers with built in audio processing",
-    "status": "not-applicable",
-    "evidence": "Detection is server work; this PR only shows the result it receives."
-   },
-   {
-    "requirement": "Tune the virtual bass settings to each speaker's measured limits",
-    "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
-   },
-   {
-    "requirement": "Docs",
-    "status": "not-applicable",
-    "evidence": "Outside this PR's scope."
-   },
-   {
-    "requirement": "Test more speakers and rooms, including tricky ones",
-    "status": "not-applicable",
-    "evidence": "Project-level testing, outside this PR's scope."
-   },
-   {
-    "requirement": "Measure five rooms with a calibrated mic",
-    "status": "not-applicable",
-    "evidence": "Project-level testing, outside this PR's scope."
-   },
-   {
-    "requirement": "Blind A/B tests",
-    "status": "not-applicable",
-    "evidence": "Project-level testing, outside this PR's scope."
-   },
-   {
-    "requirement": "Prepare the PRs for the server and models repos",
-    "status": "not-applicable",
-    "evidence": "Project tracking item."
-   },
-   {
-    "requirement": "Prepare the PRs for the frontend repo",
-    "status": "not-applicable",
-    "evidence": "Project tracking item."
-   },
-   {
-    "requirement": "Prepare the PRs for the mobile app and desktop app repos",
-    "status": "not-applicable",
-    "evidence": "Project tracking item."
-   },
-   {
-    "requirement": "Prepare the PRs for the docs repo",
-    "status": "not-applicable",
-    "evidence": "Project tracking item."
-   },
-   {
-    "requirement": "Hand test measuring with an Android phone, an iPhone and a USB measurement mic on a Mac",
-    "status": "not-applicable",
-    "evidence": "Project-level testing, outside this PR's scope."
-   },
-   {
-    "requirement": "Hand test the blind comparison on a real speaker",
-    "status": "not-applicable",
-    "evidence": "Project-level testing, outside this PR's scope."
-   },
-   {
-    "requirement": "Open the server and models PRs as drafts",
-    "status": "not-applicable",
-    "evidence": "Project tracking item."
-   },
-   {
-    "requirement": "Open the frontend PRs as drafts",
-    "status": "not-applicable",
-    "evidence": "Project tracking item."
-   },
-   {
-    "requirement": "Open the mobile app and desktop app PRs as drafts",
-    "status": "not-applicable",
-    "evidence": "Project tracking item."
-   },
-   {
-    "requirement": "Open the docs PRs",
-    "status": "not-applicable",
-    "evidence": "Project tracking item."
-   },
-   {
-    "requirement": "Get the models and DSP PRs reviewed and merged",
-    "status": "not-applicable",
-    "evidence": "Project tracking item."
-   },
-   {
-    "requirement": "Get the room correction PRs reviewed and merged",
-    "status": "not-applicable",
-    "evidence": "Project tracking item."
-   },
-   {
-    "requirement": "Apply DSP changes while the music plays, for HTTP players and Sendspin",
-    "status": "not-applicable",
-    "evidence": "DSP work, outside this PR's scope."
-   },
-   {
-    "requirement": "Loudness filter that adds bass as the volume goes down",
-    "status": "not-applicable",
-    "evidence": "DSP work, outside this PR's scope."
-   },
-   {
-    "requirement": "DSP dialog in the mobile app lists the filters with a switch each",
-    "status": "not-applicable",
-    "evidence": "Mobile app work."
-   },
-   {
-    "requirement": "Apply DSP changes while the music plays on AirPlay, Snapcast, squeezelite groups and universal groups",
-    "status": "not-applicable",
-    "evidence": "DSP work, outside this PR's scope."
-   },
-   {
-    "requirement": "Apply DSP changes while the music plays for a track that a Cast, DLNA, MusicCast or Sonos player fetches as a WAV or MP3 file",
-    "status": "not-applicable",
-    "evidence": "DSP work, outside this PR's scope."
-   },
-   {
-    "requirement": "Show in the DSP editor when a change is heard",
-    "status": "not-applicable",
-    "evidence": "DSP work, outside this PR's scope."
+    "evidence": "This PR doesn't change DSP behavior."
    }
   ],
   "human_points": [
    {
-    "point": "About your room showed another version than the one to be saved when a version was picked while correction is Off. The dialog now names both versions, and a test covers it.",
+    "point": "Show the chosen version's data, or make clear which version About your room shows, when another version is picked while correction is Off.",
     "raised_by": [
      "review-5035039684"
     ],
@@ -259,7 +109,7 @@
     "status": "addressed"
    },
    {
-    "point": "The scrollIntoView spy stayed active after its test. The mocks are now restored after each test.",
+    "point": "Restore the scrollIntoView spy after each test in RcAboutRoom.test.ts.",
     "raised_by": [
      "review-5037368549"
     ],
@@ -267,6 +117,14 @@
      "review-5037867995"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Keep a pinned note open when switching between Before and After correction, and make the test send pointerup before click.",
+    "raised_by": [
+     "review-5037950838"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -275,15 +133,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! About your room is in good shape and covers its part of the backlog item, with one change still needed.\n\nBoth earlier requests are fixed. When correction is Off, the dialog now makes clear which version was selected and which one it shows if they differ, and a test covers that case. The tests in `RcAboutRoom.test.ts` now restore their mocks after each test.\n\n**Requested changes**\n\n1. [PROBLEM] Switching between Before and After correction closes a pinned note, making it hard to compare the two versions of the note (see the comment on `RcAboutRoom.vue`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "src/components/room-correction/RcAboutRoom.vue",
-    "line": 193,
-    "body": "[PROBLEM] Clicking or tapping Before or After correction closes the pinned note before the view switches, so users can't keep it open to compare what it says before and after correction. Keep the note open when either button is pressed. Update the test in `RcAboutRoom.test.ts` to send `pointerup` before `click`, as a real click or tap does, so it catches this behavior.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! About your room is in good shape and meets its part of the backlog item, with one request from the last review still open.\n\nTwo earlier requests are fixed: the dialog now makes clear which version it shows when someone picks a different one while correction is Off, and `RcAboutRoom.test.ts` restores its mocks after each test.\n\n**Requested changes**\n\n1. [PROBLEM] Clicking or tapping Before or After correction closes the pinned note before the view switches, so users can't keep it open to compare the two. Keep the note open when either button is pressed in `RcAboutRoom.vue` at line 193, and update the test in `RcAboutRoom.test.ts` to send `pointerup` before `click` so it catches this behavior.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -292,13 +143,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The About your room view in the frontend, which shows what the measurement found, such as ringing bass and echoes, in plain words.",
+    "covers": "Adds the About your room view, which shows in plain words what the measurement found, such as ringing bass and echoes, and what the correction changes.",
     "draft": null
    }
   },
-  "summary": "One problem: switching between Before and After correction closes a pinned note, and the test misses it. Both earlier requested changes are fixed, and the part of the backlog item this PR covers is met."
+  "summary": "One earlier problem is still open: switching between Before and After correction closes a pinned note. The part of the backlog item this PR covers is met."
  },
- "request_id": "frontend-3720-push-a173d2d40622",
- "seconds": 92.85313642100002,
- "credits": 69.6222
+ "request_id": "frontend-3720-issue-8006702880",
+ "seconds": 79.65627353299999,
+ "credits": 55.18702
 }
