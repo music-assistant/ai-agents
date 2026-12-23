@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "580029ad2d3ebd8effe1fbbf7193484d4e39fafd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 958,
+   "explanation": "The edit-session branch in `_end_session` runs the same `shutil.rmtree(session.session_dir, ignore_errors=True)` that `session.delete_folder()` runs on the next line, and `remove_previews()` has already cleared the preview stages. Drop the special case and call `delete_folder()` for every session; the direct `rmtree` in `_save_edit` can use it too.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 328,
+   "explanation": "`_read_profile` now checks `taps_path`, which is `correction_<N>.wav` after an edit, but this error and the ones below it still name `correction.wav`. The startup warning for a skipped edited profile therefore points at the wrong file; use `taps_path.name` in these messages.",
+   "principle": "Review for correctness and for consistency with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 128,
+   "explanation": "`_edited` and `profile_id` carry the same comment and are always set together in `open_profile`, so the session stores the same fact twice. Keep only `_edited` and expose `profile_id` as a property derived from it.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-8362-issue-7993730484",
+ "seconds": 135.385340666,
+ "credits": 118.29992
+}
