@@ -10,9 +10,9 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "A preview returns no profile, so room_correction_name stays None. With the player's DSP on and no effective filters, no limiter is listed either, and alters_audio only covers the bass crossover. _is_bit_perfect can then return True while the preview's filter or gain changes the audio.",
+    "reason": "A preview returns no stored profile, so room_correction_name stays None, and alters_audio only covers the bass crossover. With the DSP on and no effective filters, _is_bit_perfect finds nothing that alters the audio. This was already requested on this same commit and is still open.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 1590
+    "line": 1716
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The only call to _redesign passes None for pick, so its other branches are never used.",
+    "reason": "set_design is the only caller of _redesign and always passes None for pick, so its other branches are never used.",
     "file": "music_assistant/controllers/room_correction/result.py",
     "line": 889
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The test repeats the setup, steps and assertions of test_finish_waits_for_analyses_and_returns_to_a_refused_spot, which also checks more.",
+    "reason": "The test repeats the setup and steps of the test at line 386, which already asserts the same state, volume and play_index outcome.",
     "file": "tests/controllers/room_correction/test_result.py",
     "line": 2500
    },
@@ -38,81 +38,81 @@
     "ids": [
      "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The DSP owner is resolved from the player's own active protocol, which belongs to that same player. Only a sync group's own protocol resolves to its leader, and group players can't start a session. Joining a group therefore doesn't move the save to the leader.",
-    "file": "music_assistant/controllers/config/dsp.py",
-    "line": 97
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The levels only differ when a sound setting makes the selected version quieter than the reference. The README documents that off follows the selected version in the preview and is saved at the reference level, and quieter_db reports the saved level. Only the general claim of equal preview and saved levels is inexact.",
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 363
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The check does compare only the variant, but it takes two quick previews of the same version, the second with option overrides. The result is that the version the user just asked for becomes selected, and the right audio still plays.",
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 314
-   },
-   {
-    "ids": [
-     "B4"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The timing figures do stay those of the default design. They are informational, playback uses the all-pass designed for the chosen options, and each all-pass aims for the same aligned arrival. Nothing shows a misleading difference in normal use.",
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 209
-   },
-   {
-    "ids": [
-     "B5"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A preview still preparing during a save or discard can leave one WAV in the cache folder. The sequence check keeps it from playing, and the sessions folder is cleared at the next server start.",
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 829
-   },
-   {
-    "ids": [
-     "B6"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Private methods such as _stop, _design and _redesign have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
-    "file": "music_assistant/controllers/room_correction/result.py",
-    "line": 437
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Grouping calls end_preview, which clears _auto_preview, and ungrouping doesn't restore it. The README doesn't say that automatic previews stay off afterwards. One preview command turns them back on.",
+    "reason": "Grouping calls end_preview, which turns _auto_preview off, and ungrouping does not turn it back on. The user can still start a preview by hand, so the effect is small.",
     "file": "music_assistant/controllers/room_correction/result.py",
     "line": 574
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The sentence gives a later edit as the reason for storing the reference, while the description says editing saved profiles follows in another PR.",
+    "reason": "The README mentions editing a saved profile, which the description leaves to a later PR. It is only a wording issue.",
     "file": "music_assistant/controllers/room_correction/README.md",
     "line": 388
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A measured player that joins a group still resolves to its own protocol and so to its own DSP config. Only a sync group player resolves to its leader, and a session cannot start on a group player. Storing a profile with the player that holds the DSP config is also the documented design.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 97
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The level difference is real, but only when the selected version is quieter than the reference. The README documents both that the off preview follows the selected version and that a saved off plays at the fixed reference, and quieter_db reports the saved level. What remains is the save docstring, which promises the preview's level.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 363
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The check compares only the variant, so an overtaken preview can still select its version when the newer one plays the same variant with options. The user did ask for that version just before, so the selection is off only in a narrow overlap and playback is right.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 314
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The timing figures do come from the default design and are not updated for other options. They are informational only: the filters that play are designed for the current options, and nothing shows that the difference is large enough to mislead a user.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 209
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A stale preparation can write a WAV file after the session folder is deleted, but the sequence check keeps it from playing. The leftover sits in the cache and the sessions folder is cleared at every server start.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 829
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several private methods have multi-line docstrings with parameter lists, which the review guidelines treat as a minor style point.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 437
    }
   ],
   "spec": [],
@@ -148,7 +148,7 @@
     "status": "addressed"
    },
    {
-    "point": "The explanation for a failed measurement or an unavailable preview is lost when a step ends normally.",
+    "point": "The explanation for a failed measurement or an unavailable preview can be lost.",
     "raised_by": [
      "review-5022694464"
     ],
@@ -156,7 +156,7 @@
     "status": "addressed"
    },
    {
-    "point": "Saving can fail when a design change finishes while the save prepares its files.",
+    "point": "Saving a profile can fail when a design change finishes while the save prepares its files.",
     "raised_by": [
      "review-5030703458"
     ],
@@ -164,7 +164,7 @@
     "status": "addressed"
    },
    {
-    "point": "The automatic preview only starts for music resumed from a queue.",
+    "point": "The selected preview does not start by itself when music resumes from a source outside the queue.",
     "raised_by": [
      "review-5030703472"
     ],
@@ -172,7 +172,7 @@
     "status": "addressed"
    },
    {
-    "point": "A saved off profile reports no volume difference although it can play quieter.",
+    "point": "The reported volume difference for a saved off profile is always zero.",
     "raised_by": [
      "review-5030703482"
     ],
@@ -180,12 +180,21 @@
     "status": "addressed"
    },
    {
-    "point": "The README describes reopening saved results before that is supported.",
+    "point": "The README describes reopening saved results before that is supported, and its variant row misses off.",
     "raised_by": [
-     "review-5032526968"
+     "review-5032526968",
+     "pullreview-6479246942"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Playback details can show the stream as bit perfect while a room correction preview changes the audio.",
+    "raised_by": [
+     "review-5033760750"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -194,15 +203,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The room correction flow is well structured and well tested, with one issue left to fix.\n\n**Requested changes**\n\n1. [PROBLEM] Playback details can say the stream is bit perfect even when a room correction preview changes the audio (see the comment on `audio.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 1590,
-    "body": "[PROBLEM] If the player's DSP is on but none of its filters change the audio, playback details can show the stream as bit perfect because a preview has no profile name. On line 1716, mark the output as altering the audio whenever the preview applies a filter or adjusts the volume.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The room correction flow is well structured and well tested. The one request from the last review of this commit is still open, but all earlier requests are fixed and there are no new ones.\n\n**Requested changes**\n\n1. [PROBLEM] When the player's DSP is on but none of its filters affect the sound, playback details can incorrectly show the stream as bit perfect even while a room correction preview changes it. In `music_assistant/controllers/streams/audio.py` on line 1716, mark the audio as changed whenever a preview applies a filter or adjusts the volume, so [playback details match what the player hears](https://github.com/music-assistant/server/pull/4857#discussion_r3610752441).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -215,9 +217,9 @@
     "draft": null
    }
   },
-  "summary": "One problem remains: a stream can be reported as bit perfect while a preview changes the audio. The earlier requested changes are fixed, and no test on real hardware is confirmed yet."
+  "summary": "One earlier problem is still open: playback details can report bit perfect during a room correction preview. The other findings are minor or rejected, and a test on real hardware is not confirmed yet."
  },
- "request_id": "server-8361-issue-7995515268",
- "seconds": 159.40876352000004,
- "credits": 123.90024
+ "request_id": "server-8361-push-2c1549f59716",
+ "seconds": 133.220455499,
+ "credits": 114.97408
 }
