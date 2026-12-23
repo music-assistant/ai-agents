@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "57dcecbd529e13ca92c1a0b174fad2bee16d06bc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
+   "line": 124,
+   "explanation": "The tests for downloadRecordings only cover a download that never finishes. Nothing checks that a finished download saves the zip under a safe name, or that a failed one shows the error and can be started again.",
+   "fix": "Add one test for a successful download and one for a rejected download followed by a retry."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The setup step is the only place in src that builds the start options, and it always includes keepRecordings, so making the field required breaks no caller.",
+   "file": "src/components/room-correction/RcSetupStep.vue",
+   "line": 109
+  },
+  {
+   "fact": "The server client passes the choice on as keep_recordings on every start, and the switch is off by default, so a measurement keeps nothing unless the user asks for it.",
+   "file": "src/composables/room-correction/serverClient.ts",
+   "line": 36
+  },
+  {
+   "fact": "The confirmation texts stay as they were for a missing session or one that keeps no recordings, so the existing stop, discard and replace dialogs only change when recordings are kept.",
+   "file": "src/helpers/room_correction.ts",
+   "line": 78
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found. One minor point: the success and failure paths of the recordings download have no tests.",
+ "request_id": "frontend-3719-issue-7998908140",
+ "seconds": 73.54490218900003,
+ "credits": 76.61278
+}
