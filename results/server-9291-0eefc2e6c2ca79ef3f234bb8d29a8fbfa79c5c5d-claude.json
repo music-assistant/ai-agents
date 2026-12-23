@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0eefc2e6c2ca79ef3f234bb8d29a8fbfa79c5c5d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 142,
+   "explanation": "The README still says \"For a realtime source enough is one second\", but a radio station, which is also a realtime source, now needs two. The project standards ask for a README that a change makes wrong to be updated in the same PR.",
+   "fix": "Say that one second is enough for a realtime source, except a radio station, which needs two because a station without a burst delivers one chunk per second and the player would run dry."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The extra second applies only to realtime streams with media type RADIO. Realtime tracks and audio sources keep a threshold of one second, and the non-realtime branches are unchanged.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1098
+  },
+  {
+   "fact": "A rolling radio buffer holds 15 seconds and the threshold is capped at the buffer's capacity, so waiting for two chunks cannot deadlock the producer.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1123
+  },
+  {
+   "fact": "A station that ends before its second chunk still becomes ready, because the end of the source marks the buffer ready whatever the threshold.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 858
+  },
+  {
+   "fact": "Callers wait at least 15 seconds for the buffer to become ready, so one more second for a station without a burst fits well within the timeout.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 85
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is small, limited to realtime radio and covered by a test, and no caller was found that relies on the old one-second threshold for radio. One problem: the streams README still describes the old one-second rule.",
+ "request_id": "server-9291-issue-7998849485",
+ "seconds": 47.201015524,
+ "credits": 75.09152
+}
