@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bb8a5c1acaa017d9cf361a879c2d5877ad298630",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 549,
+   "explanation": "MusicCast only recognises a stream as Music Assistant's when its URL contains the player's protocol id (`musiccast/player.py` line 379), and this URL has only a token. If the player was idle for over 5 seconds, as between spots, it soon reports `<id>_server` as playing, so the session takes its own signal for someone else's playback and ends the step with `playback_failed`.",
+   "fix": "Put the id of the protocol that plays the signal in the URL path, for example `/room_correction/<protocol_id>/<token>.<codec>`, read the token from the last path segment, and add a test for a player that recognises its streams this way."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The DSP bypass changes only a DSPConfig built fresh from the stored values on each call, so switching it off for a test signal never alters the saved settings.",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 80
+  },
+  {
+   "fact": "Sendspin still reads the stored DSP config directly, but only to decide whether a member needs its own transform. Its filters come from get_player_output_plan, which honours the bypass.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2431
+  },
+  {
+   "fact": "The session clears the bypass before it asks player_dsp_active whether other playback needs its DSP back, so that check sees the player's real settings.",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 361
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: MusicCast players can end a measurement because they don't recognise the test signal as Music Assistant's own stream. The four points from the previous review are fixed in the current code.",
+ "request_id": "server-8360-issue-7993730447",
+ "seconds": 267.76108663900004,
+ "credits": 274.38138
+}
