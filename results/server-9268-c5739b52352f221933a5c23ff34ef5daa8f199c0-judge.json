@@ -6,33 +6,14 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A1",
+     "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Continuing another user's flow needs the config.providers.write scope. Custom roles can't be granted it, so only the admin role has it, and that role also holds config.core.write. Anyone else can only continue their own flow, where the scope was checked before the change was offered.",
-    "file": "music_assistant/controllers/config/flows.py",
-    "line": 109
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The fallback only applies when the host has no other address at all. The offer also requires the player to be on that interface's own subnet and not on the published address's subnet, so the proposed address is one the player can reach.",
-    "file": "music_assistant/controllers/config/troubleshoot/player.py",
-    "line": 383
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The adapters are listed again for each other player, but off the event loop, once per troubleshooter run, and only after all earlier checks have passed. A shared snapshot would be tidier, but no noticeable delay is shown.",
-    "file": "music_assistant/controllers/config/troubleshoot/player.py",
-    "line": 393
+    "reason": "NETWORKS has no entry for fd00::56, so the mocked subnet check already rejects this case and the test would still pass without the IP family check. The check itself is correct in the code; only this test case is weak.",
+    "file": "tests/controllers/config/test_player_troubleshoot.py",
+    "line": 671
    },
    {
     "ids": [
@@ -40,26 +21,45 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This point was already raised on the PR and a maintainer waived it: AirPlay speakers must be on the same L2 network anyway, and a wrong address still breaks other players and this player's remote control (DACP).",
-    "file": "music_assistant/controllers/config/troubleshoot/player.py",
-    "line": 175
+    "reason": "Another user can only continue the flow with config.providers.write. Only the built-in admin role has that scope, and it holds every scope, including config.core.write. Custom roles can't be granted either scope, so no user who lacks core write can submit another user's form.",
+    "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+    "line": 95
    },
    {
     "ids": [
-     "B2",
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The fallback only applies when the host has no other address at all. Even then, the offer requires the player to be on the subnet of the proposed address and not on that of the published one, so the suggested address is one the player shares a network with.",
+    "file": "music_assistant/controllers/config/troubleshoot/player.py",
+    "line": 383
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The adapters are listed again for each other player with a known address, but off the event loop, once per troubleshooter run, and only after all earlier checks have passed. Resolving the networks once would be tidier, but no noticeable effect is shown.",
+    "file": "music_assistant/controllers/config/troubleshoot/player.py",
+    "line": 393
+   },
+   {
+    "ids": [
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "NETWORKS has no entry for fd00::56, so the mocked subnet check already rejects the offer. The test would still pass without the IP family check.",
-    "file": "tests/controllers/config/test_player_troubleshoot.py",
-    "line": 671
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This point was already raised on the PR and a maintainer waived it: the offer stays for AirPlay because a wrong address still breaks the other players and this player's remote control (DACP).",
+    "file": "music_assistant/controllers/config/troubleshoot/player.py",
+    "line": 175
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Changing the Published IP for one player can leave players on the other network without playback.",
+    "point": "Changing the Published IP for one player can cut off players on the current address's network; skip the offer or warn about it.",
     "raised_by": [
      "review-5020305751"
     ],
@@ -67,7 +67,7 @@
     "status": "addressed"
    },
    {
-    "point": "Skip the offer when the current Published IP is also on the player's network, and let the test mock distinguish between the two addresses.",
+    "point": "Skip the offer when the current Published IP is also on the player's network, and make the test mock distinguish the two addresses.",
     "raised_by": [
      "review-5024265439"
     ],
@@ -91,7 +91,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The checks now protect players on other networks and avoid suggesting a change when the current Published IP is already on the player's network. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The troubleshooter now skips the offer when other known players rely on the current Published IP's network or when that address is already on the player's network. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -105,9 +105,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: two earlier points are fixed and a maintainer waived the third. Only two minor points remain, on a test case and repeated adapter lookups."
+  "summary": "No requested changes: two minor points remain, and the other findings were disproved or already waived by a maintainer. Both earlier unwaived requests are fixed in the code."
  },
- "request_id": "server-9268-issue-7988324934",
- "seconds": 56.20523081899998,
- "credits": 63.54634
+ "request_id": "server-9268-issue-7989100770",
+ "seconds": 51.80582268300003,
+ "credits": 66.4382
 }
