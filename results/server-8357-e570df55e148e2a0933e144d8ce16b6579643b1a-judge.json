@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The length check gets 0, and markers past the end of the recording get a PNR of 0. In the default stereo schedule each speaker has four markers, so a cut before the third marker pair pulls both medians to 0. The result is then speaker_not_heard/refuse, returned before _ends_early runs. The cut tests start at 18 s and only check that a hiccup is among the issues.",
+    "reason": "Already raised on this same head and still in the code. The length check here uses 0, and _heard_channels runs before _ends_early. Markers past the end of the recording get a PNR of 0, so an early cut returns speaker_not_heard/refuse. The existing cut tests start at 18 s.",
     "file": "music_assistant/helpers/room_correction/analysis.py",
     "line": 164
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The separator pattern always splits on a comma, so a line such as 1000<TAB>-0,35 gives (1000, -0.0). With rising whole-number frequencies the file passes every later check as a wrong, nearly flat calibration. No test covers decimal commas.",
+    "reason": "Already raised on this same head and still in the code. The separator pattern always splits on a comma, so '1000<TAB>-0,35' gives fields 1000, -0 and 35 and is read as 0 dB. The later checks can all pass, and no test covers decimal commas.",
     "file": "music_assistant/helpers/room_correction/calibration.py",
     "line": 12
    },
@@ -28,9 +28,9 @@
     "ids": [
      "B3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "It is a dedicated, documented exception in a pure helper that has no caller yet, so a caller can catch it and translate it to an API error. The existing room correction profile code uses ValueError internally in the same way.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The code raises its own named exception, not a bare built-in, so a caller can catch CalibrationError and translate it. The function documents it, nothing calls it yet, and the server has similar local exceptions, such as InvalidAggregateError(ValueError).",
     "file": "music_assistant/helpers/room_correction/calibration.py",
     "line": 15
    },
@@ -40,57 +40,57 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring says pilots are picked at local maxima, while _pick_pilot_freqs excludes local peaks whenever another candidate exists.",
+    "reason": "The level_step_check docstring says pilots are picked at local maxima, while _pick_pilot_freqs excludes local peaks when other candidates exist. Only the documentation is wrong.",
     "file": "music_assistant/helpers/room_correction/checks.py",
     "line": 182
    },
    {
     "ids": [
-     "A4",
-     "A5",
-     "B5"
+     "B5",
+     "C4",
+     "C5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Several private helpers have multi-line docstrings that explain the algorithm or list parameters, against the repository's docstring style. This has no effect on behavior.",
-    "file": "music_assistant/helpers/room_correction/analysis.py",
-    "line": 1186
+    "reason": "Private helpers such as _ratio_parts, _stitched_trace, _ducking and _repair_drops have multi-line docstrings that explain internals or list parameters, which the repository's docstring guidance advises against.",
+    "file": "music_assistant/helpers/room_correction/checks.py",
+    "line": 772
    },
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It needs the first sweep to be missing while the markers around it stay audible, which is not a plausible result of normal playback or recording. A fully silent recording is refused before this code, and sweeps lost to unplaced drops are skipped.",
+    "reason": "This needs the capture to be digitally silent for the whole first sweep, about 5 seconds, while the markers around it stay audible. Room noise, and the pilot tones when enabled, normally keep the segment from being all zeros. A fully muted recording is refused earlier as speaker_not_heard, which a test covers.",
     "file": "music_assistant/helpers/room_correction/analysis.py",
-    "line": 980
+    "line": 977
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Real clipping leaves flat tops over many samples and cycles, and band-limited resampling keeps or overshoots those peaks rather than lowering all of them below 0.99. The time-warped pass runs the clipping check again, and a test covers clipping on a recording with clock drift.",
+    "reason": "The finding shows no realistic recording that gets through. A clipped sweep has many flattened peaks, and it takes only one sample at 0.99 or higher after band-limited resampling to report clipping. The clipping test runs on a recording with 80 ppm drift, so it covers the resampled path.",
     "file": "music_assistant/helpers/room_correction/analysis.py",
-    "line": 364
+    "line": 1102
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Every schedule in the repository uses the default f2 of 20 kHz, and nothing exposes f2 as a setting. An endpoint at or below 19 kHz does not occur in normal use.",
-    "file": "music_assistant/helpers/room_correction/stimulus.py",
-    "line": 73
+    "reason": "f2 defaults to 20 kHz and no code or test in the repository sets another value. The sweep is documented as fading out over its top 1 kHz, so an endpoint at or below 19 kHz is not a case in use.",
+    "file": "music_assistant/helpers/room_correction/models.py",
+    "line": 71
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A long-ringing bass mode close to a low pilot bin gets no modal cut; keep the pilots off narrow peaks or model the ringing from the pilot's own switch-off.",
+    "point": "A long-ringing bass mode close to a low pilot frequency gets no modal cut; keep the pilots off narrow peaks or model the ringing.",
     "raised_by": [
      "issue-7801573235"
     ],
@@ -98,7 +98,7 @@
     "status": "open"
    },
    {
-    "point": "Cache _fdw_kernels instead of rebuilding it on every fdw_spectrum call.",
+    "point": "Cache the _fdw_kernels result instead of rebuilding it on every fdw_spectrum call.",
     "raised_by": [
      "issue-7801578625"
     ],
@@ -106,7 +106,7 @@
     "status": "open"
    },
    {
-    "point": "A recording that ends during the final quieter sweep must be measured again.",
+    "point": "Ask for a repeat when the recording ends during the final quieter sweep.",
     "raised_by": [
      "review-5000893322"
     ],
@@ -117,7 +117,7 @@
     "status": "addressed"
    },
    {
-    "point": "The signal-to-noise ratio reads too high where only one clean repeat remains.",
+    "point": "Do not treat the noise as zero where only one clean repeat remains.",
     "raised_by": [
      "review-5000893335"
     ],
@@ -128,7 +128,7 @@
     "status": "addressed"
    },
    {
-    "point": "At 44.1 kHz the pilot phase samples fall out of step with their timestamps and noise estimates.",
+    "point": "Keep the pilot phase samples in step with their timestamps at 44.1 kHz.",
     "raised_by": [
      "review-5000893340"
     ],
@@ -139,7 +139,7 @@
     "status": "addressed"
    },
    {
-    "point": "The level_dependent result of the level check holds NumPy numbers that the server cannot send as JSON.",
+    "point": "Make the level_dependent result of the level check JSON serializable.",
     "raised_by": [
      "review-5030678083"
     ],
@@ -149,7 +149,7 @@
     "status": "addressed"
    },
    {
-    "point": "The clock fit crashes when a recording has only three timing markers that miss the clock line.",
+    "point": "Do not crash when the recording has only three timing markers.",
     "raised_by": [
      "review-5030678122"
     ],
@@ -159,12 +159,30 @@
     "status": "addressed"
    },
    {
-    "point": "An unsteady phone hides the need to repeat a measurement when the first speaker's limiter flattens the bass peaks.",
+    "point": "An unsteady phone must not hide a speaker limiter that flattens the bass peaks.",
     "raised_by": [
      "review-5032495990"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6479979336"
+    ],
     "status": "addressed"
+   },
+   {
+    "point": "Ask for a repeat instead of reporting unheard speakers when a recording stops early.",
+    "raised_by": [
+     "review-5033034537"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Read decimal commas in calibration files correctly or reject the file.",
+    "raised_by": [
+     "review-5033034546"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -173,21 +191,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The analysis handles most recording problems well, but two cases still give misleading results. The issue from the last review is fixed and covered by tests: an unsteady phone no longer hides the need to repeat a measurement when the speaker's limiter flattens the bass peaks.\n\n**Requested changes**\n\n1. [PROBLEM] When a recording stops early, the user can be told the speakers weren't heard instead of being asked to try again (see the comment on `analysis.py`).\n2. [PROBLEM] A calibration file that uses decimal commas can be accepted with the wrong values and no warning (see the comment on `calibration.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/helpers/room_correction/analysis.py",
-    "line": 164,
-    "body": "[PROBLEM] If the phone stops recording before the third pair of timing markers, about 12 seconds into the default stereo measurement, the missing markers count against both speakers. The user is told the speakers weren't heard instead of being asked to repeat the measurement. Check for a short recording before deciding whether the speakers were heard, keep reporting the timing offset if a marker was found, and add a test for a recording cut this early.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/helpers/room_correction/calibration.py",
-    "line": 12,
-    "body": "[PROBLEM] A comma always starts a new column here, so a tab-separated entry of `1000` and `-0,35` reads as 0 dB at 1000 Hz. The file can then pass the checks with a nearly flat calibration that doesn't match the microphone. Read decimal commas when tabs, semicolons or spaces separate the columns, or reject the file, and add a test for this format.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The analysis handles most recording problems well. The code hasn't changed since the last review, so both requested changes are still open, but this full review found nothing new to address.\n\n**Requested changes**\n\n1. [PROBLEM] If a recording stops early, the user can be told the speakers weren't heard instead of being asked to repeat the measurement (see the earlier comment on `analysis.py`).\n2. [PROBLEM] A microphone calibration file that uses decimal commas can pass the checks with incorrect values and no warning (see the earlier comment on `calibration.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -200,9 +205,9 @@
     "draft": null
    }
   },
-  "summary": "Two problems remain: early-cut recordings are reported as speakers not heard, and decimal-comma calibration files can be misread without an error. The earlier requested changes are fixed."
+  "summary": "Two problems from the last review are still open on the same head: early-cut recordings and decimal-comma calibration files. The other findings are minor or were rejected."
  },
- "request_id": "server-8357-issue-7993730442",
- "seconds": 129.80193204499994,
- "credits": 96.95372
+ "request_id": "server-8357-push-e570df55e148",
+ "seconds": 113.59186068199999,
+ "credits": 83.84084
 }
