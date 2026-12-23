@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b3f20b456c71dc08b50912efc81f3417a32948c5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SwitchSetting.kt",
+   "line": 36,
+   "explanation": "The pills never shrink or wrap, so the title only gets the width they leave. \"Cancel ringing with both speakers\" has two pills (\"Needs a fast server\" and \"Experimental\"), which take nearly all of the roughly 228 dp left beside the switch on a 360 dp wide phone, so its title breaks into a few letters per line.",
+   "fix": "Put the pills in a FlowRow with the title, or on their own line below it."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 118,
+   "explanation": "select() clears `updating` even while a design is unanswered, which now happens when Reset changes both options and version, or when a precision step is tapped right after an option. If the preview is answered first, Save is enabled before the shown options are designed; whether the server then saves the old design can't be settled from this repository.",
+   "fix": "Keep `updating` true in select() while designsAnswered < designsAsked."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultStep.kt",
+   "line": 65,
+   "explanation": "The loudness notice still uses `result.selected`, but Save now stores `preview.variant`. After picking a precision step with the correction off and going back to the result, the notice describes the old version instead of the one that will be saved.",
+   "fix": "Use `preview.variant` in both loudness checks."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupSettings.kt",
+   "line": 23,
+   "explanation": "Mono stays on when the user leaves the setup without starting, but the section is collapsed again when the setup reopens and nothing shows that mono is on. The next measurement can then cover one channel only without the user noticing.",
+   "fix": "Start expanded when `mono` is true, or show on the link that a setting is changed."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 249,
+   "explanation": "save() returns silently while the preview switches, but the name page only disables its button while `state.busy`. If a switch starts while that page is open, for example from another device, tapping \"Save and use\" does nothing and gives no feedback.",
+   "fix": "Also disable the button on the name page while `preview.switching`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of Request.RoomCorrection.start passes the new required `mono` argument.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 421
+  },
+  {
+   "fact": "The only caller of Request.RoomCorrection.design passes the new `options` argument, limited to the options the result lists in its defaults.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 159
+  },
+  {
+   "fact": "The new fields of CorrectionResult all have defaults, so a session without them still decodes and shows no advanced options or precision steps.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 127
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the two pills squeeze the title of the \"Cancel ringing with both speakers\" switch on narrow phones. Four minor points concern the preview and save state, the loudness notice and the hidden mono setting.",
+ "request_id": "mobile-app-1633-push-b3f20b456c71",
+ "seconds": 108.13882682000002,
+ "credits": 82.84238
+}
