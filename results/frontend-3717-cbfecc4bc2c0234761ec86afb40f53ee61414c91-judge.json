@@ -1,0 +1,129 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cbfecc4bc2c0234761ec86afb40f53ee61414c91",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No wizard test mounts the panel for an unsaved measurement that blocks Adjust, and the only confirmDiscard test passes no callback. The code itself is right: Continue resumes that session, and Discard opens the profile only after the discard succeeded. Finding the unsaved result is tested in useProfileEdit.test.ts, so this is a small gap.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 43
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A dropped connection rejects the fetch and sets the state to reconnecting in the same step, so the profiles/edit that follows is refused locally and never reaches the server. Replacing a live adjustment would need the server to refuse a plain get of a session it still has, which nothing here makes plausible. Opening the profile again when the session is gone is intended and tested.",
+    "file": "src/composables/room-correction/useOpenedSession.ts",
+    "line": 88
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The path exists: open() releases a session fetched after unmount, and release() discards an adjust session. It needs the user to press Cancel during the single fetch after a reload or reopening, which is normally very short. The saved correction itself stays intact and only unsaved tweaks are lost.",
+    "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+    "line": 226
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "differs() only walks the saved keys, so an option missing from the saved profile would be overlooked. The type allows that, but nothing in this repository shows the server saving an incomplete set, and the complete result fixture carries every option. It is a robustness gap rather than a shown failure.",
+    "file": "src/components/room-correction/RcResultStep.vue",
+    "line": 356
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it (this PR: for a saved correction).",
+    "status": "met",
+    "evidence": "src/composables/room-correction/useRoomCorrectionSession.ts:175 opens the saved correction and save() writes into it; tests/components/RoomCorrectionWizard.test.ts covers opening it, resuming after a reload and leaving with changes."
+   },
+   {
+    "requirement": "Saved corrections per speaker, switch between them in one tap.",
+    "status": "not-applicable",
+    "evidence": "Already in place before this PR, which only adds Adjust to the menu of a saved correction."
+   },
+   {
+    "requirement": "Measuring: phone and USB microphones, one spot or the whole room, and the quick bass-only measurement.",
+    "status": "not-applicable",
+    "evidence": "This PR covers only changing a saved correction."
+   },
+   {
+    "requirement": "Show what the measurement found in plain words, advanced versions with a blind comparison, and virtual bass.",
+    "status": "not-applicable",
+    "evidence": "Outside the part this PR covers."
+   },
+   {
+    "requirement": "Reliably detect and handle speakers with built in audio processing, and tune the virtual bass to each speaker's measured limits.",
+    "status": "not-applicable",
+    "evidence": "Outside the part this PR covers."
+   },
+   {
+    "requirement": "Docs, tests with more speakers and rooms, calibrated room measurements, blind A/B tests and hand tests.",
+    "status": "not-applicable",
+    "evidence": "Project-wide work outside this PR."
+   },
+   {
+    "requirement": "Prepare, open, review and merge the PRs in the server, models, frontend, app and docs repositories.",
+    "status": "not-applicable",
+    "evidence": "Project tracking, not a requirement on this PR's code."
+   },
+   {
+    "requirement": "DSP: live changes while music plays, the loudness filter, the mobile app's DSP dialog and showing when a change is heard.",
+    "status": "not-applicable",
+    "evidence": "Separate DSP work that this PR does not cover."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Add tests that leaving a saved correction with unsaved adjustments asks first, that a failed discard keeps the user on the page, and that a detached session leaves without a prompt.",
+    "raised_by": [
+     "pullreview-6482545877",
+     "review-5035038548"
+    ],
+    "settled_by": [
+     "review-5037865635"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good, and the new tests cover the cases we asked about. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the frontend part of adjusting a saved room correction: open it, change its sound and advanced settings while listening, and save it in place.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes; only minor points remain. The part of the backlog item this PR covers is met, and the earlier test request is addressed."
+ },
+ "request_id": "frontend-3717-push-cbfecc4bc2c0",
+ "seconds": 93.84396295400003,
+ "credits": 78.96396
+}
