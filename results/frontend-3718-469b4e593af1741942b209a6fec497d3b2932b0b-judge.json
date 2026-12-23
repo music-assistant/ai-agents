@@ -6,225 +6,160 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The behaviour is real, but it needs a user to pick a file and then connect a phone. A file picked before the microphone connects is kept on purpose. With a phone, the volume step still shows the file in use and the card to drop it, and a test covers that.",
+    "reason": "A file picked while waiting does stay when a phone connects next. That takes an explicit pick followed by a switch to a phone, though. The microphone card then shows 'Calibrated with ...', and takesCalibration deliberately keeps the picker available so the user can drop the file, which a test covers.",
     "file": "src/composables/room-correction/useCalibrations.ts",
     "line": 117
    },
    {
     "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This needs a server command to fail exactly during a microphone switch. The user is told about the failure, and the file still in use stays visible on the volume step, where it can be changed by hand. Only the automatic retry is missing.",
-    "file": "src/composables/room-correction/useCalibrations.ts",
-    "line": 121
-   },
-   {
-    "ids": [
-     "A3"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Nothing is deleted without a confirmation whose title names the exact file, and that same file is the one removed. The window is only as long as one short server command.",
-    "file": "src/components/room-correction/RcCalibration.vue",
-    "line": 157
+    "reason": "This needs a list or set command to fail at the moment the microphone is switched. Command errors are normally shown as a toast by run, the file still in use stays visible in the card, and the user can change it there. It is not a plausible problem in normal use.",
+    "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+    "line": 63
    },
    {
     "ids": [
-     "A4"
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The window is one short server request, and nothing is deleted without a confirmation whose title names the exact file. The user can see which file it is and cancel.",
+    "file": "src/components/room-correction/RcCalibration.vue",
+    "line": 158
+   },
+   {
+    "ids": [
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "pick() shows nothing on success, while the repository standards ask for a success toast on every user-triggered API call. This was already requested on this same head commit and is still open.",
+    "reason": "pick() sends a user-triggered API call and shows nothing on success, while adding and deleting show a success toast. The repository's standards ask for toast.success on every user-triggered API call. This was already requested on this same commit and is still open.",
     "file": "src/composables/room-correction/useCalibrations.ts",
     "line": 44
    }
   ],
   "spec": [
    {
-    "requirement": "Measure several Android phones and iPhones against a calibrated mic.",
-    "status": "not-applicable",
-    "evidence": "Outside this PR, which covers only the microphone calibration file."
-   },
-   {
-    "requirement": "Try measuring in the browser of the web UI.",
-    "status": "not-applicable",
-    "evidence": "Outside this PR; already ruled out in the backlog item."
-   },
-   {
-    "requirement": "Measure the room with the phone's mic in the mobile app (Android and iOS).",
-    "status": "not-applicable",
-    "evidence": "Outside this PR."
-   },
-   {
-    "requirement": "Measure with a USB measurement mic and its calibration file in the desktop app.",
+    "requirement": "Measure with a USB measurement mic and its calibration file in the desktop app",
     "status": "met",
-    "evidence": "The frontend part, adding, picking, deleting and remembering a file: src/composables/room-correction/useCalibrations.ts:19 and :90, covered by tests/composables/useCalibrations.test.ts and tests/components/RcCalibration.test.ts."
+    "evidence": "The calibration file part is in src/components/room-correction/RcCalibration.vue:18 and src/composables/room-correction/useCalibrations.ts:51, covered by tests/composables/useCalibrations.test.ts and tests/components/RcCalibration.test.ts. Recording itself is existing code."
    },
    {
-    "requirement": "Correct for one listening spot or for the whole room.",
+    "requirement": "Measure several Android phones and iPhones against a calibrated mic",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "Research item outside this PR, which only adds microphone calibration files."
    },
    {
-    "requirement": "Quick measurement of one or two spots that corrects only the bass.",
+    "requirement": "Try measuring in the browser of the web UI",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "Already ruled out in the backlog item; outside this PR."
    },
    {
-    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it.",
+    "requirement": "Measure the room with the phone's mic in the mobile app (Android and iOS)",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Saved corrections per speaker, switch between them in one tap.",
+    "requirement": "Correct for one listening spot or for the whole room",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Show what the measurement found in plain words.",
+    "requirement": "Quick measurement of one or two spots that corrects only the bass",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Advanced versions and a blind comparison, marked experimental.",
+    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Deeper bass on small speakers through virtual bass.",
+    "requirement": "Saved corrections per speaker, switch between them in one tap",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Reliably detect and handle speakers with built in audio processing.",
+    "requirement": "Show what the measurement found, such as bass that rings, in plain words",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Tune the virtual bass settings to each speaker's measured limits.",
+    "requirement": "Advanced versions (a detailed FIR, timing correction) and a blind comparison, marked experimental",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Docs.",
+    "requirement": "Deeper bass on small speakers through virtual bass",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Test more speakers and rooms, including tricky ones.",
+    "requirement": "Reliably detect and handle speakers with built in audio processing",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Measure five rooms with a calibrated mic.",
+    "requirement": "Tune the virtual bass settings to each speaker's measured limits",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "Outside this PR's scope."
    },
    {
-    "requirement": "Blind A/B tests.",
+    "requirement": "Docs",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "Handled in separate docs PRs."
    },
    {
-    "requirement": "Prepare the PRs for the server and models repos.",
+    "requirement": "Test more speakers and rooms, measure five rooms with a calibrated mic, run blind A/B tests, and complete the listed hand tests",
     "status": "not-applicable",
-    "evidence": "Project planning, not a code requirement for this PR."
+    "evidence": "Testing work for the whole feature, tracked in the backlog item."
    },
    {
-    "requirement": "Prepare the PRs for the frontend repo.",
+    "requirement": "Prepare, open, review and merge the PRs in the server, models, frontend, app and docs repos",
     "status": "not-applicable",
-    "evidence": "Project planning, not a code requirement for this PR."
+    "evidence": "Project tracking, not a requirement on this PR's code."
    },
    {
-    "requirement": "Prepare the PRs for the mobile app and desktop app repos.",
+    "requirement": "Apply DSP changes while the music plays, for players that stream over HTTP and for Sendspin, also for a single member of a Sendspin group",
     "status": "not-applicable",
-    "evidence": "Project planning, not a code requirement for this PR."
+    "evidence": "DSP work outside this PR's scope."
    },
    {
-    "requirement": "Prepare the PRs for the docs repo.",
+    "requirement": "Loudness filter that adds bass as the volume goes down",
     "status": "not-applicable",
-    "evidence": "Project planning, not a code requirement for this PR."
+    "evidence": "DSP work outside this PR's scope."
    },
    {
-    "requirement": "Hand test measuring with an Android phone, an iPhone and a USB measurement mic on a Mac.",
+    "requirement": "DSP dialog in the mobile app lists the filters with a switch each",
     "status": "not-applicable",
-    "evidence": "Project-wide test, not a code requirement for this PR."
+    "evidence": "Mobile app work outside this PR's scope."
    },
    {
-    "requirement": "Hand test the blind comparison on a real speaker.",
+    "requirement": "Apply DSP changes while the music plays on AirPlay, Snapcast, squeezelite groups and universal groups",
     "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "DSP work outside this PR's scope."
    },
    {
-    "requirement": "Open the server and models PRs as drafts.",
+    "requirement": "Apply DSP changes while the music plays for a track that a Cast, DLNA, MusicCast or Sonos player fetches as a WAV or MP3 file",
     "status": "not-applicable",
-    "evidence": "Project planning, not a code requirement for this PR."
+    "evidence": "DSP work outside this PR's scope."
    },
    {
-    "requirement": "Open the frontend PRs as drafts.",
+    "requirement": "Show in the DSP editor when a change is heard",
     "status": "not-applicable",
-    "evidence": "Project planning, not a code requirement for this PR."
-   },
-   {
-    "requirement": "Open the mobile app and desktop app PRs as drafts.",
-    "status": "not-applicable",
-    "evidence": "Project planning, not a code requirement for this PR."
-   },
-   {
-    "requirement": "Open the docs PRs.",
-    "status": "not-applicable",
-    "evidence": "Project planning, not a code requirement for this PR."
-   },
-   {
-    "requirement": "Get the models and DSP PRs reviewed and merged.",
-    "status": "not-applicable",
-    "evidence": "Project planning, not a code requirement for this PR."
-   },
-   {
-    "requirement": "Get the room correction PRs reviewed and merged.",
-    "status": "not-applicable",
-    "evidence": "Project planning, not a code requirement for this PR."
-   },
-   {
-    "requirement": "Apply DSP changes while the music plays, for players that stream over HTTP and for Sendspin.",
-    "status": "not-applicable",
-    "evidence": "Outside this PR."
-   },
-   {
-    "requirement": "Loudness filter that adds bass as the volume goes down.",
-    "status": "not-applicable",
-    "evidence": "Outside this PR."
-   },
-   {
-    "requirement": "DSP dialog in the mobile app lists the filters with a switch each.",
-    "status": "not-applicable",
-    "evidence": "Outside this PR."
-   },
-   {
-    "requirement": "Apply DSP changes while the music plays on AirPlay, Snapcast, squeezelite groups and universal groups.",
-    "status": "not-applicable",
-    "evidence": "Outside this PR."
-   },
-   {
-    "requirement": "Apply DSP changes while the music plays for a track that a Cast, DLNA, MusicCast or Sonos player fetches as a WAV or MP3 file.",
-    "status": "not-applicable",
-    "evidence": "Outside this PR."
-   },
-   {
-    "requirement": "Show in the DSP editor when a change is heard.",
-    "status": "not-applicable",
-    "evidence": "Outside this PR."
+    "evidence": "DSP work outside this PR's scope."
    }
   ],
   "human_points": [
    {
-    "point": "Restoring the last calibration can overwrite a file chosen on another device.",
+    "point": "Restoring the last calibration must not overwrite a file chosen on another device.",
     "raised_by": [
      "review-5035047744"
     ],
@@ -234,7 +169,7 @@
     "status": "addressed"
    },
    {
-    "point": "The file picker appears only after the saved files load, which pushes the buttons down on phones.",
+    "point": "The file picker should have its place from the start, so the buttons below don't move while saved files load.",
     "raised_by": [
      "review-5037344829"
     ],
@@ -244,7 +179,7 @@
     "status": "addressed"
    },
    {
-    "point": "Choosing a calibration file or No calibration gives no success message.",
+    "point": "Show a success message when the user chooses a calibration file or No calibration.",
     "raised_by": [
      "review-5037941142"
     ],
@@ -258,23 +193,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The calibration flow is in good shape and well tested, with one request still open from the last review. Both earlier fixes are in place: restoring a calibration keeps the file chosen on another device, and the picker appears right away so the buttons stay put while saved files load.\n\n**Requested changes**\n\n1. [PROBLEM] Users still get no confirmation when they choose a calibration file or No calibration. In `src/composables/room-correction/useCalibrations.ts:44`, show a success message when their choice takes effect, as our frontend standards require, but skip it when deleting the active file clears the selection automatically because deletion already has its own message.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @maximmaxim345! The code is in good shape and well tested, with one request still open from our last review. Both earlier fixes are in place: restoring the last calibration keeps a file chosen on another device, and the picker is visible from the start so the buttons stay put while files load.\n\n**Requested changes**\n\n1. [PROBLEM] Users get a success message when they add or delete a file, but not when they choose a calibration file or \u201cNo calibration\u201d. In `src/composables/room-correction/useCalibrations.ts:44`, show the success notification our frontend standards call for when a user makes a selection, but skip it when deleting the active file automatically clears the selection so users don't get two messages.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": true,
+   "author_says_untested": false,
    "device": "",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The frontend part of measuring with a USB measurement mic and its calibration file in the desktop app: add, pick, delete and remember a calibration file per microphone.",
+    "covers": "Adds the calibration file part of measuring with a USB measurement mic in the desktop app: add, pick, delete and remember a file per microphone.",
     "draft": null
    }
   },
-  "summary": "One problem is still open from the last review: picking a calibration gives no success message. Both older requests are fixed, and the part of the backlog item this PR covers is met."
+  "summary": "One problem is still open from the previous review: choosing a calibration gives no success message. The two earlier requests are fixed and the calibration file part of the spec is met."
  },
- "request_id": "frontend-3718-issue-8006699988",
- "seconds": 98.341444737,
- "credits": 72.39702
+ "request_id": "frontend-3718-refresh-469b4e593af1-2612232001",
+ "seconds": 78.754628945,
+ "credits": 64.48404
 }
