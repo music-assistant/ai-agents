@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "feae00c0193c8735da31b63668a3806b7ec7672e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/dsp.py",
+   "line": 247,
+   "explanation": "The comment \"ALL keeps the previous behaviour of every channel\" describes what changed instead of the current code, so it will mean little once this is merged.",
+   "fix": "Shorten it to \"Channel to apply the filter to\", as on ParametricEQBand.channel."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/test_dsp.py",
+   "line": 549,
+   "explanation": "No test covers the new rejection of UNKNOWN in per_channel_preamp, per_channel_irs and distances, or of ALL in per_channel_irs. If one of these checks were dropped, a config with an unrecognised speaker name would pass validation unnoticed.",
+   "fix": "Add a short test that expects a ValueError for UNKNOWN in each of the three maps and for ALL in per_channel_irs."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A band stored without a channel key still gets ALL, because that comes from the field default and not from _missing_. Only unrecognised names now become UNKNOWN.",
+   "file": "music_assistant_models/dsp.py",
+   "line": 96
+  },
+  {
+   "fact": "A stored high/low-pass filter without a channel key still targets every channel, because the new field defaults to ALL.",
+   "file": "music_assistant_models/dsp.py",
+   "line": 248
+  },
+  {
+   "fact": "An unrecognised key in per_channel_preamp was rejected before because it became ALL. It is still rejected, now through the explicit UNKNOWN check.",
+   "file": "music_assistant_models/dsp.py",
+   "line": 117
+  },
+  {
+   "fact": "The only other field in this repository typed as AudioChannel is the optional source_channel, which defaults to None and has no logic here that relies on the ALL fallback.",
+   "file": "music_assistant_models/audio_processing.py",
+   "line": 112
+  }
+ ],
+ "unread": [],
+ "summary": "The model changes keep stored DSP settings working, and no blocking problems were found. Two minor points: a comment that describes the change, and missing tests for the new channel checks.",
+ "request_id": "models-539-push-feae00c0193c",
+ "seconds": 35.70814625,
+ "credits": 37.41788
+}
