@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0a79377b53ab1966b4b985f97c6da1be8d4b0fb8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 121,
+   "explanation": "Outlier rejection can discard every spot, particularly when different speakers flag different spots. The subsequent reductions then operate on empty arrays instead of raising the documented ValueError; check that `used` is nonempty before continuing."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/peq.py",
+   "line": 113,
+   "explanation": "Without cross-feed, headroom is calculated only on the 481-point analysis grid and at the shelf endpoints. A fitted peak between grid points can exceed the sampled maximum, leaving the parametric filter above the promised 0 dB ceiling; evaluate the combined response on a sufficiently dense grid for ordinary designs too."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/peq.py",
+   "line": 195,
+   "explanation": "Taking the maximum with LOW_BOOST_DB raises the normal treble boost ceiling from 2 to 3 dB. Overlapping bands can therefore exceed the advertised 2 dB limit without incurring any boost penalty; use the frequency-specific limit from `corr.boost_db`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 113,
+   "explanation": "`_fall_time` returns infinity for a non-decaying tone, which passes the ringing threshold and can reach the advice as an infinite ratio. A persistent background tone across spots can therefore produce a non-JSON-safe result; exclude nonfinite decay estimates or represent them explicitly."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 167,
+   "explanation": "A detected speaker roll-off at or below 25 Hz is clamped to RANGE_FLOOR_HZ, so this condition treats it as though no roll-off was found and permits boosts below it. Use `low_limit_found` to distinguish a detected roll-off from the fallback floor."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/advice.py",
+   "line": 220,
+   "explanation": "The private `_echoes` docstring includes a parameter list and implementation details. Keep it to one line and move any necessary explanation beside the matching logic."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 316,
+   "explanation": "The private `_design_allpass` docstring explains the integration and windowing algorithm and lists parameters. Reduce it to a one-line description and place necessary algorithm notes alongside the relevant calculations."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/pair_cancel.py",
+   "line": 290,
+   "explanation": "The private `_ring20` docstring includes a parameter list despite the project's one-line convention for private helpers."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 451,
+   "explanation": "The private `_low_limit` docstring includes a parameter list; a one-line description of its return values is sufficient."
+  }
+ ],
+ "request_id": "server-8358-push-0a79377b53ab",
+ "seconds": 31.868752908000005,
+ "credits": 82.11744
+}
