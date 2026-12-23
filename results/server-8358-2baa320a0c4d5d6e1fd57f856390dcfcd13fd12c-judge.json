@@ -8,46 +8,21 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The refinement does tolerate a summed boost of up to 3 dB above 300 Hz. However, the desired correction it fits is already clipped to 2 dB there and each band is capped at 2 dB, so any overshoot from overlapping bands stays under 1 dB before the penalty starts.",
-    "file": "music_assistant/helpers/room_correction/peq.py",
-    "line": 195
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised on this same commit and still true: linearity is collected only from `used`, and `_own_bass` gets only those spots. A dropped outlier that alone held the quieter-sweep data takes the evidence of the speaker's own bass processing with it. No test covers this.",
+    "file": "music_assistant/helpers/room_correction/combine.py",
+    "line": 152
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Only the median decay is compared with the 0.3 s minimum, and the check that the cut helps also uses medians. A mode that rings at two of three spots and decays quickly at the third can still be cut, although the docstring and the PR promise it rings alike at every spot. The frequency check limits this for seat sessions but is loose for room sessions. The effect is one unwanted narrow cut, not broken functionality.",
+    "reason": "Already raised as a problem on this same commit, and that decision stands. Only the median slope is compared with the bandwidth and the 0.3 s minimum, and `_ring_times` also uses medians, so one fast-decaying spot of three does not stop the cut. The cut is narrow and limited to 12 dB, and nothing calls this code yet.",
     "file": "music_assistant/helpers/room_correction/modes.py",
     "line": 134
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "An infinite fall time can pass the threshold and reach the ratio. It needs a steady tone at least 6 dB above the bass median of the speaker's own measured response, at enough spots to make the median infinite, which is unlikely in normal use.",
-    "file": "music_assistant/helpers/room_correction/advice.py",
-    "line": 157
-   },
-   {
-    "ids": [
-     "A4",
-     "A5",
-     "A6",
-     "A7",
-     "B5",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "These private helpers have multi-line docstrings, most with parameter lists or implementation details, while the review guidelines ask for one line on private methods.",
-    "file": "music_assistant/helpers/room_correction/fir.py",
-    "line": 319
    },
    {
     "ids": [
@@ -55,9 +30,29 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "No test passes channel_gain_db or allpasses, and nothing in the server calls this code yet, so neither the per-channel gain nor the reuse of a supplied all-pass is exercised.",
+    "reason": "Already raised on this same commit and still true: no test passes `channel_gain_db` or `allpasses` to `design_fir` or `design_firs`. The only test that mentions `channel_gain_db` is for the controller's profiles, not the filter design.",
     "file": "music_assistant/helpers/room_correction/fir.py",
     "line": 106
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The penalty threshold above 300 Hz is indeed 3 dB instead of 2 dB. But the desired correction is already capped at 2 dB, each band's gain is bounded at 2 dB, and the fit pulls overshoot back towards the target, so any excess from overlapping bands should be small. The preamp covers the summed boost. This is a loose soft limit, not broken functionality.",
+    "file": "music_assistant/helpers/room_correction/peq.py",
+    "line": 195
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`_fall_time` can return infinity and the peak filter lets it through. It needs a tone that does not fall at all and stands 6 dB over the bass median at most spots, which is unlikely in a usable measurement. The server's orjson serializer writes infinity as null, so it would not break the output.",
+    "file": "music_assistant/helpers/room_correction/advice.py",
+    "line": 157
    },
    {
     "ids": [
@@ -65,7 +60,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The room correction stage plays the taps with afir=irnorm=-1, and only to_dict reads this field, so the compensation gain is unused and does not match how the taps are played.",
+    "reason": "Only `to_dict` reads `irnorm_gain_db`, and the room correction stage in `helpers/dsp.py` plays the taps with `irnorm=-1`, so the field has no use.",
     "file": "music_assistant/helpers/room_correction/models.py",
     "line": 397
    },
@@ -75,7 +70,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Neither SEAT_SPOT nor QUICK_RESULT_HI_HZ is used in the room correction helpers or the tests, and combine_spots hardcodes 0 as the default seat index.",
+    "reason": "A search of the repository finds `SEAT_SPOT` and `QUICK_RESULT_HI_HZ` only where they are defined, and `combine_spots` hardcodes `seat_index=0`.",
     "file": "music_assistant/helpers/room_correction/combine.py",
     "line": 31
    },
@@ -85,25 +80,30 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The combine_spots docstring describes the averaging, trimming and noise-floor steps in detail rather than only what a caller needs. The fit_peq and desired_corrections docstrings do the same.",
+    "reason": "The public docstrings of `combine_spots`, `fit_peq` and `desired_corrections` describe the algorithm step by step, while the repository's instructions ask for what a caller needs.",
     "file": "music_assistant/helpers/room_correction/combine.py",
     "line": 82
    },
    {
     "ids": [
-     "C1"
+     "A2",
+     "B5",
+     "C4",
+     "C5",
+     "C6",
+     "C7"
     ],
     "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Linearity and the limiter evidence are read only from the spots left after outliers are dropped. If the only spot with the quieter sweep is an outlier, the evidence is lost, so own_bass stays empty, bass boosts are allowed and the speaker bass advice is missing. The existing tests only cover spots that are kept.",
-    "file": "music_assistant/helpers/room_correction/combine.py",
-    "line": 152
+    "severity": "minor",
+    "reason": "Several private helpers, including `_design_allpass`, `_fdw`, `_echoes`, `_ring20` and `_low_limit`, have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/helpers/room_correction/fir.py",
+    "line": 322
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Do not boost bass below the speaker's low limit in the detailed and timing versions.",
+    "point": "The detailed and timing versions must not boost bass below the speaker's low limit.",
     "raised_by": [
      "review-5020439822"
     ],
@@ -111,7 +111,7 @@
     "status": "addressed"
    },
    {
-    "point": "Do not boost bass the speaker processes itself in the detailed and timing versions.",
+    "point": "The detailed and timing versions must not boost bass that the speaker processes itself.",
     "raised_by": [
      "review-5022658674"
     ],
@@ -127,7 +127,7 @@
     "status": "addressed"
    },
    {
-    "point": "Test the detection of the speaker's own bass processing and the resulting advice.",
+    "point": "Add tests that detect the speaker's own bass processing and check the advice for it.",
     "raised_by": [
      "review-5030670534"
     ],
@@ -135,7 +135,7 @@
     "status": "addressed"
    },
    {
-    "point": "Test the option that follows the speaker's treble trend, or leave it out.",
+    "point": "Test the option that follows the overall treble response, or leave it out.",
     "raised_by": [
      "review-5030670553"
     ],
@@ -143,7 +143,7 @@
     "status": "addressed"
    },
    {
-    "point": "Keep all usable spots when the speakers together rule out every spot.",
+    "point": "Keep the usable spots when the outlier check would discard all of them, and test it.",
     "raised_by": [
      "review-5032502439"
     ],
@@ -151,12 +151,36 @@
     "status": "addressed"
    },
    {
-    "point": "Keep all usable spots when only one of three or more would remain, and add a stereo test.",
+    "point": "Use all usable spots when only one would remain, and add a stereo test.",
     "raised_by": [
      "review-5033021756"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Require a mode to ring at every spot before cutting it, and add a test.",
+    "raised_by": [
+     "review-5033718653"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Collect the evidence of the speaker's own bass processing from all usable spots, including dropped outliers, and add a test.",
+    "raised_by": [
+     "review-5033718662"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add tests for the gain per channel and for reusing a supplied all-pass filter.",
+    "raised_by": [
+     "review-5033718678"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -165,27 +189,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The room correction calculations are well separated from the rest of the server and have good test coverage overall. Three changes are still needed.\n\nAll earlier requests are fixed. The correction now keeps all usable spots when fewer than two would remain, and a stereo test covers the case where each speaker rules out a different spot.\n\n**Requested changes**\n\n1. [PROBLEM] The correction can cut a bass frequency even when it stops ringing quickly at one listening spot (see the comment on `modes.py`).\n2. [PROBLEM] Discarding a spot can lead to unwanted bass boosts and missing advice about the speaker's own bass processing (see the comment on `combine.py`).\n3. [PROBLEM] No tests cover adjusting each channel's volume or reusing a supplied all-pass filter (see the comment on `fir.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/helpers/room_correction/modes.py",
-    "line": 134,
-    "body": "[PROBLEM] If a bass frequency rings for a long time at two of three spots but fades quickly at the third, checking only the median still allows a cut at all three. Require the ringing to last at least 0.3 seconds at every spot, and add a test where it fades quickly at one spot.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/helpers/room_correction/combine.py",
-    "line": 152,
-    "body": "[PROBLEM] If the only spot showing that the speaker processes its own bass is discarded, the correction can boost that bass and users won't get the advice about it. Collect the measurements that show how bass changes with volume from all usable spots, and pass all those spots to `_own_bass` too. Add a test where the only spot with this information is excluded from the room average.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/helpers/room_correction/fir.py",
-    "line": 106,
-    "body": "[PROBLEM] The current tests wouldn't catch a filter that sets the wrong volume for one channel or ignores a supplied all-pass filter when correcting timing. Add one focused test for each option, in line with the [project's testing standard](https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md).",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The room correction calculations are well separated from the rest of the server and have good test coverage overall. The three requests from our last review of this commit are still open, with no new changes requested.\n\n**Requested changes**\n\n1. [PROBLEM] Checking only the median ringing time can lead to a bass cut even when the sound fades quickly at one listening spot. In `modes.py:134`, require at least 0.3 seconds of ringing at every spot and add a test where one spot falls short.\n2. [PROBLEM] Excluding a spot from the room average can hide the only evidence that the speaker handles its own bass, leading to unwanted boosts and missing advice. In `combine.py:152`, use all usable spots to detect the speaker's own bass processing and add a test where only the excluded spot shows it.\n3. [PROBLEM] No test checks whether the filters apply the right volume to each channel or reuse a supplied all-pass filter for timing correction. Add a focused test for each option in the filter design at `fir.py:106`, following the [project's testing standard](https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -198,9 +203,9 @@
     "draft": null
    }
   },
-  "summary": "Three problems remain: the ringing check uses only the median decay, own-bass evidence is lost with outlier spots, and two filter options have no tests. All earlier requested changes are fixed."
+  "summary": "Three problems already raised on this commit are still open: the ringing check across spots, lost evidence of the speaker's own bass processing, and two untested FIR options. The other findings are minor."
  },
- "request_id": "server-8358-issue-7995515204",
- "seconds": 126.96177447900004,
- "credits": 96.81634
+ "request_id": "server-8358-push-2baa320a0c4d",
+ "seconds": 114.835608055,
+ "credits": 92.26086
 }
