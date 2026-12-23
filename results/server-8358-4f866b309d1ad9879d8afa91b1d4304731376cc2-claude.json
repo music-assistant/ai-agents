@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4f866b309d1ad9879d8afa91b1d4304731376cc2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 316,
+   "explanation": "Several private helpers have multi-line docstrings with parameter lists that walk through the internals: `_design_allpass` and `_fdw` here, `_echoes` in `advice.py` and `_low_limit` in `target.py`. The team's review guidelines ask for one-line docstrings on private functions.",
+   "fix": "Shorten each to one line and move any reasoning worth keeping into a short inline comment next to the code it explains."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The changed analysis behavior is reached only through `analyze_spot`, which nothing under `music_assistant/` calls yet; only tests do. No running feature or provider can depend on the old behavior.",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 148
+  },
+  {
+   "fact": "A quieter sweep can now be skipped, leaving `linearity` as None. The only code that combines `linearity` filters out None first, so a skipped sweep leaves the confidence unchanged.",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 153
+  },
+  {
+   "fact": "Bass processing is now judged from every usable spot, including those left out of the average, so dropping an outlier no longer hides it.",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 174
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found; one optional minor point about docstrings on private helpers. The new code is still unused by the running server, and the earlier requests are either fixed or, for the median ring time, answered by the maintainer with measurements and a test.",
+ "request_id": "server-8358-issue-7998406901",
+ "seconds": 97.665112848,
+ "credits": 110.4
+}
