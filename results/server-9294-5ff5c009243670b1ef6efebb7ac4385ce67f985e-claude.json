@@ -1,10 +1,47 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.6",
  "head_sha": "5ff5c009243670b1ef6efebb7ac4385ce67f985e",
- "error": "exit",
- "findings": [],
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1113,
+   "explanation": "If the speaker that offered the input is removed from a dynamic group while another member starts up, `_form_syncgroup` still uses the remembered speaker as leader without checking membership. It puts the removed speaker back at the front of the member list and switches its input despite the removal.",
+   "fix": "Before forming, check that the remembered speaker is still in the group and reject the selection if it isn't. Add a scenario test that removes it during the wait."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Idle groups now list a member's inputs. The controller's own handling fits this: a source found in the group protocol's list is handed to the member without first stopping the group, which could end it.",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 753
+  },
+  {
+   "fact": "The live sources listing filters a player's inputs by the calling user's access to their owner, so an idle group's newly listed inputs are not shown to users who may not use that member.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1678
+  },
+  {
+   "fact": "Resuming a group on a source from its list still requires a current sync leader, so listing inputs while idle does not change how an idle group resumes.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 541
+  },
+  {
+   "fact": "The new preparation hook does nothing by default, so selecting a source on protocols that don't override it, meaning all except sync groups, gains no provider-specific preparation.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1430
+  },
+  {
+   "fact": "The members' power-on refreshes the group's state before returning, so the second access check sees the inputs of the member that would lead by then.",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 841
+  }
+ ],
+ "unread": [],
+ "summary": "One problem remains: a speaker removed from a dynamic group during startup can be added back as leader and have its input switched. The other changes hold up, including the repeated access check after power-on.",
  "request_id": "server-9294-issue-8001876735",
- "seconds": 46.84588747299999,
- "credits": 55.08104
+ "seconds": 106.446571957,
+ "credits": 108.29584
 }
