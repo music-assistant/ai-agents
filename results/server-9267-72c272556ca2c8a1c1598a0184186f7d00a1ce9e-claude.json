@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "72c272556ca2c8a1c1598a0184186f7d00a1ce9e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 579,
+   "explanation": "The docstring of the private helper `_get_output_protocol_changes` spans several lines and has a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line, such as \"Return the preferred output protocol entry set to another available protocol, or an empty list.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `output_protocol` field defaults to None, so constructing the playback settings without it, as is done for a player without a protocol, still works.",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 129
+  },
+  {
+   "fact": "Group leader values are looked up only in `entries`, and the preferred output protocol is kept in its own field, so saving it never changes the leader.",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 300
+  },
+  {
+   "fact": "Output selection reads the stored preference each time it picks a protocol, so for a player that isn't grouped the saved choice applies without a reload.",
+   "file": "music_assistant/controllers/players/outputs.py",
+   "line": 243
+  }
+ ],
+ "unread": [],
+ "summary": "The new card offers only protocols that are available right now and saves the choice for this player alone. There is one optional docstring point, and the earlier point about grouped players was waived by the maintainer.",
+ "request_id": "server-9267-issue-7989708876",
+ "seconds": 58.00619436400001,
+ "credits": 72.87954
+}
