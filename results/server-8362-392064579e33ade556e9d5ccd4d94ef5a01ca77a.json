@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "392064579e33ade556e9d5ccd4d94ef5a01ca77a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 346,
+   "explanation": "An edit can capture the old profile and room while an earlier save is writing, then wait for that save in `_replace_results` and open the stale design after it succeeds. Reload the profile and room after the earlier session has finished so saving the new edit cannot undo the previous save."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1245,
+   "explanation": "The channel check accepts duplicates, reversed stereo channels and mixtures of `ALL` with individual speakers, although measurements can produce only `[\"ALL\"]` or `[\"FL\", \"FR\"]`. Reject invalid layouts and inconsistencies with the stored result before opening an edit, otherwise a damaged room can produce incorrect playback or overwrite a working profile with unusable taps."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 370,
+   "explanation": "Failure to unlink an obsolete taps file propagates after `profile.json` has already committed the new revision, leaving the in-memory index on the old revision and reporting a failed save that takes effect after restart. Treat obsolete-file cleanup as best effort and log failures separately from saving."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 368,
+   "explanation": "The `correction*.wav` glob also deletes files the store never created, such as `correction_backup.wav`. Restrict cleanup to the exact revision filenames owned by the store."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 328,
+   "explanation": "All taps validation errors still identify `correction.wav` even when the file being validated is a numbered revision. Use `taps_path.name` so startup warnings identify the actual missing or damaged file."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 898,
+   "explanation": "The new private `_open_in_session` and `_replace_results` methods have multiline docstrings with exception lists; keep private-method docstrings to one line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 553,
+   "explanation": "The private `_open_room` docstring includes a parameter list and exception documentation; reduce it to a single-line description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 374,
+   "explanation": "The private `_correction_filename` helper has a multiline parameter docstring instead of the requested single-line description."
+  }
+ ],
+ "request_id": "server-8362-push-392064579e33",
+ "seconds": 43.886377917000004,
+ "credits": 250.50164
+}
