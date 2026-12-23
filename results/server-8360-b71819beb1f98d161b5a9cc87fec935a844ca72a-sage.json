@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b71819beb1f98d161b5a9cc87fec935a844ca72a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 527,
+   "explanation": "Only a queue in state PLAYING is remembered, so a queue that is paused or parked mid-item at the takeover loses its resume position. While a test signal plays, the queue controller sees its player as PLAYING, and the `cmd_stop` after each signal overwrites `queue.resume_pos` with a position that kept counting. A paused audiobook or podcast then resumes at the wrong place. Playing queues have the same problem after an idle close or server stop, where the saved `_resume` is dropped unused. Keep the item and position for these queues too, and restore them through the queue controller without starting playback.",
+   "principle": "Prior project decision: temporarily taking over a player must preserve the queue's resume position, which stopping the queue can destroy.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5914#discussion_r3837548142"
+  }
+ ],
+ "request_id": "server-8360-issue-7998407841",
+ "seconds": 359.381344261,
+ "credits": 261.18406
+}
