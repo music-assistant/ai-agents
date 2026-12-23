@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d606111a2b4375172090442a39913a21d304b0b0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 377,
+   "explanation": "A joined session is always detached, so leaving never asks, even when this computer records it (a microphone picked here after Open, or the app's own measurement opened again after a reload). Unmounting still runs `capture.stop()` in `useNativeCapture`, so navigating away silently cuts the recording and leaves the session without a microphone.",
+   "fix": "Track whether this computer records the session, and for a joined one either ask before leaving or keep the recording running."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 278,
+   "explanation": "`canStopCapture` treats every desktop capture as this computer's own, but a joined session can be recorded by the desktop app on another computer. \"Use another microphone\" then shows here but stops nothing, and it sets `switchingMic`, which can hide a later real `capture_lost` warning.",
+   "fix": "Offer the button only when this computer records the session."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/RcPhoneProgress.test.ts",
+   "line": null,
+   "explanation": "Only a refused stop is tested. No test confirms that a successful Stop cancels the right session and shows the success toast, and the `vue-sonner` mock has no `success` function.",
+   "fix": "Add `success` to the toast mock and a test that confirms the dialog, then checks `cancel` was called with `session-1` and the toast was shown."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The wizard is the only production caller of `useRoomCorrectionSession`, and it picks `resume` or `join` explicitly, so splitting `resume` into a shared `open` keeps the old behavior for the device's own sessions.",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 360
+  },
+  {
+   "fact": "`start` resets `detached` to false, so Try again after a joined session failed starts a session that this device owns and cancels on leaving.",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 99
+  },
+  {
+   "fact": "The only production call to `minimizeSession` passes `joined` explicitly, so the new default of false only affects tests.",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 370
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: leaving a joined measurement silently stops the recording when this computer is the one recording it. Two minor points cover the \"Use another microphone\" button and a missing test for a successful stop.",
+ "request_id": "frontend-3716-issue-7998903601",
+ "seconds": 93.14675306999999,
+ "credits": 75.4053
+}
