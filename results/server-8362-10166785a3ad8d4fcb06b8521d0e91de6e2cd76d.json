@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "10166785a3ad8d4fcb06b8521d0e91de6e2cd76d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 317,
+   "explanation": "Opening another profile discards the current edit before checking whether the replacement's engine state can be loaded and designed. If that fails with `not_adjustable`, the user loses their unsaved changes and preview without getting a replacement session."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 337,
+   "explanation": "The profile and room are read before waiting for the previous edit to finish saving. If another client opens the same profile during that save, `_replace_results` waits for the save but the new session still uses the old settings, allowing a subsequent save to silently undo the completed edit."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 370,
+   "explanation": "An error deleting obsolete taps propagates after the new `profile.json` has already been committed, preventing `update` from refreshing the in-memory index. The save then reports failure and playback keeps the old profile until restart, when the supposedly failed edit takes effect; log cleanup failures separately from the committed write."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1209,
+   "explanation": "Checking individual channel names accepts impossible layouts such as `[\"FL\", \"FL\"]` or `[\"ALL\", \"FR\"]` and does not check agreement with the stored result. Validate the supported mono and stereo layouts and their correspondence with the result before allowing an edit to overwrite a playable profile."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 863,
+   "explanation": "The new private `_open_in_session` method has a multiline docstring with an exception list; keep private-method docstrings to one line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 942,
+   "explanation": "Shorten the private `_replace_results` docstring to one line rather than listing exceptions."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 552,
+   "explanation": "The private `_open_room` docstring includes a parameter list and implementation details; a one-line description is sufficient."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/profiles.py",
+   "line": 374,
+   "explanation": "Replace the multiline private `_correction_filename` docstring and parameter list with a single line describing the revision it resolves."
+  }
+ ],
+ "request_id": "server-8362-push-10166785a3ad",
+ "seconds": 40.795359284,
+ "credits": 248.88228
+}
