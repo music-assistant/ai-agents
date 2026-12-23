@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d764734ffbc5df899caca862c469199bbe1973e1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 124,
+   "explanation": "If someone picks another version while On plays and opens About your room before the speaker has switched, the dialog shows the previous version's graphs with no hint. `picked` is null while On, and `busy` only covers designing, not the switch, which can take a few seconds.",
+   "fix": "Pass `designing || switching` as `busy`, or pass `variant` as `picked` during the switch with wording that fits."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/RcAboutRoom.test.ts",
+   "line": 100,
+   "explanation": "The spy on `HTMLElement.prototype.scrollIntoView` is never restored: `afterEach` only resets the timers, and the Vitest config doesn't restore mocks. It stays in place for the later tests in this file, while the repository standards ask for stubbed globals to be restored after each test.",
+   "fix": "Call `vi.restoreAllMocks()` in `afterEach`, or restore this spy with `onTestFinished`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new rounding in `signedDb` doesn't change the sound settings or saved profile texts: bass and treble move in steps of 1.5 dB, so one decimal shows them exactly.",
+   "file": "src/composables/room-correction/types.ts",
+   "line": 172
+  },
+  {
+   "fact": "`RcListen` is only used by `RcResultStep`, which handles the new `about` event, so no other parent is left with a dead link.",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 40
+  },
+  {
+   "fact": "The new required result fields are filled in by the shared `roomCorrectionResult` fixture, so the existing tests that build a result through it get complete data.",
+   "file": "tests/fixtures/roomCorrection.ts",
+   "line": 65
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: About your room gives no hint while a version switch is still under way, and one test leaves a prototype spy in place. The dialog now says which version it shows when another one is picked while Off plays, and a test covers it.",
+ "request_id": "frontend-3720-issue-8004903428",
+ "seconds": 121.32164724200004,
+ "credits": 94.59224
+}
