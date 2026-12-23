@@ -1,0 +1,421 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "27d1984b4af24a2aa7975aedc7a2b9af522717c3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Both paths of party/add_to_queue resolve the uri and call player_queues.load directly. Neither load nor play_index checks the explicit setting, so a restricted user's explicit track is queued and played.",
+    "file": "music_assistant/providers/party/__init__.py",
+    "line": 688
+   },
+   {
+    "ids": [
+     "A1",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Each distinct mapped podcast is looked up on its own. Podcast Index's Recent Episodes lists up to 50 episodes that only map their show, so a first browse can send up to 50 extra API requests. allow_update_metadata also stays on, so listing schedules metadata refreshes for library podcasts.",
+    "file": "music_assistant/helpers/provider_access.py",
+    "line": 767
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The album ids come from albums.library_items, which now leaves explicit albums out for a restricted user. An album type rule then drops clean tracks on those albums, and an excluded album type no longer excludes them.",
+    "file": "music_assistant/providers/smart_playlist/__init__.py",
+    "line": 1028
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This loop runs over the whole listing for a restricted user with no await in its body. The repository's event loop standard requires a suspension in every round, and the filter loop that follows already has one.",
+    "file": "music_assistant/helpers/provider_access.py",
+    "line": 727
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The filter does run after the limit, but the history is the member's own and new explicit plays are refused. The short row mostly concerns plays from before the setting was switched off and clears up with new plays.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 1402
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The saved tracks are overwritten with the narrowed ones, and store_sources keeps that state when the new queue holds the same source. It needs a shared dynamic queue that changes hands with the same source.",
+    "file": "music_assistant/controllers/player_queues/managed_pool.py",
+    "line": 344
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The release groups are matched against the filtered library albums. An explicit album without a stored release group id is not matched, and its release is listed as an unflagged external album.",
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 2341
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The genre counts have no explicit condition while the genre's lists do, so a restricted member can see a higher count than the list holds.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 748
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The name lookup uses the filtered library listing while its result can end up in the shared similar tracks listing. Only tracks that match by name alone are affected, for as long as that listing is cached.",
+    "file": "music_assistant/providers/lastfm_recommendations/recommendations.py",
+    "line": 284
+   },
+   {
+    "ids": [
+     "B4",
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A maintainer asked on this PR for the episode's own flag to be respected too (issue-6872363142). Maintainers' comments take precedence over the original wording of the backlog item.",
+    "file": "music_assistant/helpers/provider_access.py",
+    "line": 485
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Here explicit=True leaves explicit books out for a restricted user, while on the tracks listing the explicit parameter selects by flag. A clearer name would avoid misuse.",
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 1169
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a hand-crafted object that pairs a clean item's uri with another track's provider mappings, which no normal client sends. Checking the stored item is the fix requested earlier on this PR.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1459
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "apply_listing already copies, searches and sorts the whole listing synchronously. The added check is a cheap attribute test that returns at once for unrestricted users.",
+    "file": "music_assistant/controllers/music/listing.py",
+    "line": 117
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The provider caches series recommendations for all users, and an earlier review of this PR asked for them to be built unfiltered and narrowed per user. The books are still filtered by the central library query, and no other provider returns collections.",
+    "file": "music_assistant/providers/audiobookshelf/__init__.py",
+    "line": 877
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list, where the team's guidelines ask for one line.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3355
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers' docstrings explain cache key internals and list parameters, where the team's guidelines ask for one line.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 1668
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "auth.db gets a users.allow_explicit column, default 1, with an idempotent migration; the second change to plan v6 takes v7.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:2359; test_the_migration_adds_the_column_and_can_run_twice in tests/controllers/webserver/test_allow_explicit.py"
+   },
+   {
+    "requirement": "auth/user/create and auth/user/update accept allow_explicit under users.manage; a member can not set their own.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:1867; test_a_member_can_not_change_their_own"
+   },
+   {
+    "requirement": "Existing and new users default to allowed.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:2205; test_a_new_member_is_allowed_explicit_content"
+   },
+   {
+    "requirement": "Switching the setting takes effect in the member's open apps right away.",
+    "status": "met",
+    "evidence": "live_user.allow_explicit in update_active_user, music_assistant/controllers/webserver/controller.py; test_open_sessions_get_the_new_setting"
+   },
+   {
+    "requirement": "One predicate decides whether an item is allowed: tracks, albums, podcasts and audiobooks by their own flag, episodes by their podcast, no flag counts as allowed.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/provider_access.py:470; an episode's own flag also counts, as a maintainer asked in issue-6872363142"
+   },
+   {
+    "requirement": "Listings leave explicit items out: search, browse, library, container listings, recommendations, recently played, in-progress, similar and top tracks, home widgets.",
+    "status": "met",
+    "evidence": "tests/controllers/music/test_explicit_content_filter.py; listing_filter in music_assistant/controllers/music/media/base.py:769 and apply_listing in music_assistant/controllers/music/listing.py:117"
+   },
+   {
+    "requirement": "Playback refuses an explicit item when a member adds it, with a clear error; album, playlist and artist play enqueue the allowed tracks only.",
+    "status": "partly-met",
+    "evidence": "play_media and containers are covered (music_assistant/controllers/player_queues/queue_loader.py:1460), but party/add_to_queue skips the check (music_assistant/providers/party/__init__.py:688 and 993)"
+   },
+   {
+    "requirement": "Refills (radio mode, autoplay, AI Radio and the managed pool) drop explicit tracks for the queue owner.",
+    "status": "met",
+    "evidence": "tests/controllers/player_queues/test_explicit_content_queue.py; tests/providers/ai_radio/test_explicit_source_tracks.py"
+   },
+   {
+    "requirement": "Docs PR on music-assistant.io.",
+    "status": "met",
+    "evidence": "Linked by the author in issue-6927221788: music-assistant/music-assistant.io#1224"
+   },
+   {
+    "requirement": "Tests for the predicate, SQL filter, search and browse, cached listing, play_media refusal, container play, refills and running the migration twice.",
+    "status": "met",
+    "evidence": "tests/helpers/test_provider_access_explicit.py, tests/controllers/music/test_explicit_content_filter.py, tests/controllers/player_queues/test_explicit_content_queue.py, tests/controllers/webserver/test_allow_explicit.py"
+   },
+   {
+    "requirement": "User management gets an \"Allow explicit content\" switch per user.",
+    "status": "not-applicable",
+    "evidence": "This is the server part; the switch is in the linked music-assistant/frontend#3164"
+   },
+   {
+    "requirement": "Items without a flag stay visible and playable.",
+    "status": "met",
+    "evidence": "test_unflagged_and_clean_items_are_allowed in tests/helpers/test_provider_access_explicit.py"
+   },
+   {
+    "requirement": "Providers only set the flag; no provider filters on its own.",
+    "status": "met",
+    "evidence": "The setting is enforced by the server's shared helpers and library queries; Audiobookshelf only swaps its shared series for the ones the filtered library query returns (music_assistant/providers/audiobookshelf/__init__.py:883)"
+   },
+   {
+    "requirement": "Everyone who is allowed sees and plays what they do today; the badge and the smart playlist explicit rule are unchanged.",
+    "status": "met",
+    "evidence": "restricts_explicit is false for them (music_assistant/helpers/provider_access.py:461); test_an_allowed_member_plays_an_explicit_track"
+   },
+   {
+    "requirement": "Plays through the Home Assistant system account are not restricted.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:1807; test_the_system_user_is_not_kept_from_explicit_content"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Local files miss some explicit flags (MP4 rtng, albums, podcasts); fix this in a separate PR.",
+    "raised_by": [
+     "issue-6872363142"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "An episode's own explicit flag should be respected, not only its podcast's.",
+    "raised_by": [
+     "issue-6872363142"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Refills must drop explicit tracks for the current queue owner.",
+    "raised_by": [
+     "review-4589426074"
+    ],
+    "settled_by": [
+     "issue-6927370615"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Shared playlist caches must not give allowed users a restricted member's narrowed results.",
+    "raised_by": [
+     "review-4589426087"
+    ],
+    "settled_by": [
+     "issue-6927370615"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Check the stored item instead of the explicit flag the client sends.",
+    "raised_by": [
+     "review-4589426098"
+    ],
+    "settled_by": [
+     "issue-6927370615"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Autoplay's next episode or audiobook must follow the explicit setting.",
+    "raised_by": [
+     "review-4590765713"
+    ],
+    "settled_by": [
+     "issue-6930987547"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The random album playlist must pick an album the member may see.",
+    "raised_by": [
+     "review-4590765722"
+    ],
+    "settled_by": [
+     "issue-6930987547"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Genre pages and author or narrator pages must leave explicit items out.",
+    "raised_by": [
+     "pullreview-5992331920"
+    ],
+    "settled_by": [
+     "issue-7184190746"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The auth database migration must use schema 7 and run for databases already at 6.",
+    "raised_by": [
+     "review-4899819226",
+     "review-4899819236"
+    ],
+    "settled_by": [
+     "issue-7837958343"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The explicit filter loops must let other tasks run on long listings.",
+    "raised_by": [
+     "review-4976360999",
+     "review-4976361005"
+    ],
+    "settled_by": [
+     "issue-7903289025"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Look up the explicit flags of library references in one query.",
+    "raised_by": [
+     "review-4997636143"
+    ],
+    "settled_by": [
+     "pullreview-6467552828"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Count the same albums on both sides when a restricted member scrolls through an artist's albums.",
+    "raised_by": [
+     "review-4997636160"
+    ],
+    "settled_by": [
+     "pullreview-6467552828"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Narrow Audiobookshelf's shared series per user and document the setting in the webserver README.",
+    "raised_by": [
+     "pullreview-6435691938"
+    ],
+    "settled_by": [
+     "pullreview-6467552828"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @realroywalker! The explicit content setting is well covered across listings, playback and queue refills. Party requests still bypass the restriction, and three smaller issues remain.\n\n**Requested changes**\n\n1. [CRITICAL] Restricted members can still queue and play explicit tracks through party requests (see the comment on `queue_loader.py`).\n2. [PROBLEM] Browsing episodes from many podcasts can send dozens of extra requests to the provider (see the comment on `provider_access.py`).\n3. [PROBLEM] For restricted members, smart playlist rules that include an album type skip clean tracks on explicit albums, while rules that exclude that type let those tracks through. In `music_assistant/providers/smart_playlist/__init__.py:1028`, look up matching albums without the explicit filter, since the tracks are already filtered separately.\n4. [PROBLEM] The first pass over a long listing can hold up other work in Music Assistant (see the comment on `provider_access.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1460,
+    "body": "[CRITICAL] Party requests skip this check, so a restricted member can still queue and play an explicit track. Both places to fix are outside the diff, at lines 688 and 993 of `music_assistant/providers/party/__init__.py`. Call `ensure_explicit_allowed` for the current user after each `get_item_by_uri` and add a test that covers both paths.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/helpers/provider_access.py",
+    "line": 767,
+    "body": "[PROBLEM] Looking up each podcast separately can send up to 50 extra requests when a restricted member first opens Recent Episodes in Podcast Index. Browsing episodes also schedules metadata refreshes for podcasts in the library. Fetch library podcasts in batches with `allow_update_metadata=False`, and avoid or limit live provider requests for lists with many different shows, in line with [the project's guidance on listing requests](https://github.com/music-assistant/server/pull/3171#discussion_r2813508549).",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/helpers/provider_access.py",
+    "line": 730,
+    "body": "[PROBLEM] When a restricted member opens a long listing, this loop goes through every item before letting other tasks run. Give other tasks a chance to run on each pass, just as the filtering loop below does, in line with the [event loop standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).",
+    "suggestion": "            item_ids.setdefault(reference.media_type, []).append(reference.item_id)\n        await asyncio.sleep(0)"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server part of backlog#424, under backlog#422: a per-user explicit content setting, enforced in listings, playback and refills. The frontend switch and the docs are in separate PRs.",
+    "draft": null
+   }
+  },
+  "summary": "Party requests bypass the explicit content check, which leaves the playback requirement partly met. Three smaller problems remain: per-podcast lookups, smart playlist album type rules and a loop that never pauses."
+ },
+ "request_id": "server-7557-push-27d1984b4af2",
+ "seconds": 232.394885777,
+ "credits": 173.18982
+}
