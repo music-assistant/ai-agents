@@ -6,131 +6,153 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The outlier sets of all channels are joined with no lower limit, so `used` can end up empty and the code then fails with an unclear error. It takes a room where every spot is far off for one speaker or another, and the measurement would end in an error either way, so this is a rare case with an unclear message.",
-    "file": "music_assistant/helpers/room_correction/combine.py",
-    "line": 121
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The overshoot penalty does start at 3 dB instead of 2 dB above 300 Hz. But each band is still bounded to 2 dB there and the desired correction never asks for more than 2 dB, so the fit error already pulls the sum back. At most a small overshoot goes without the extra penalty.",
-    "file": "music_assistant/helpers/room_correction/peq.py",
-    "line": 195
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The grid has about 48 points per octave and boosts are limited to a Q of 2 or lower, so a summed boost peak between two points differs by a negligible amount. The narrow bands are cuts, and the shelf ends are checked separately. The dense grid is only needed where a cross-feed meets those narrow cuts.",
-    "file": "music_assistant/helpers/room_correction/peq.py",
-    "line": 113
-   },
-   {
-    "ids": [
-     "A4"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "With one spot `need` is 1 and with two it is 2, so ringing advice is given from one or two spots. The PR description says ringing modes need at least 3 spots, and `modes.py` enforces that because a mode found at one or two spots is often a seat-specific peak. The reflection advice has such a minimum, the ringing advice doesn't.",
+    "reason": "With one spot `need` is 1 and with two it is 2, so ringing advice can come from one or two spots. The mode cuts and the PR description both require at least 3. This was already requested on this same commit and is still open.",
     "file": "music_assistant/helpers/room_correction/advice.py",
     "line": 95
    },
    {
     "ids": [
-     "A5"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "An infinite time needs a bass peak whose level doesn't fall at all over the whole impulse response while the median bass falls normally, and at enough spots to make the median infinite. A real room mode decays, so this isn't plausible in normal use.",
-    "file": "music_assistant/helpers/room_correction/advice.py",
-    "line": 165
-   },
-   {
-    "ids": [
-     "A6",
-     "A7",
-     "A8",
-     "A9"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "These private helpers have multi-line docstrings with parameter lists, where the team's review guidelines ask for one line.",
-    "file": "music_assistant/helpers/room_correction/advice.py",
-    "line": 219
-   },
-   {
-    "ids": [
-     "B1",
-     "C2"
+     "A1",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "No test checks what `_own_bass` detects, from the limiter or from level dependence, or calls `speaker_bass_advice`. The linearity test in `test_combine.py` only asserts the confidence, and the filter tests set `own_bass` by hand. This detection decides whether bass boosts are held off.",
+    "reason": "No test reaches the limiter or linearity detection in `_own_bass` with an assertion on its result, and none calls `speaker_bass_advice`; the filter tests set `own_bass` by hand. This was already requested on this same commit and is still open.",
     "file": "music_assistant/helpers/room_correction/combine.py",
     "line": 275
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "No preset turns `follow_treble_trend` on and no test uses it, while it changes both the level band and the target curve.",
+    "reason": "No preset sets `follow_treble_trend` and no test uses it, so its separate offset band and trend path are unused and untested. This was already requested on this same commit and is still open.",
     "file": "music_assistant/helpers/room_correction/target.py",
     "line": 84
    },
    {
     "ids": [
-     "B3",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Nothing guards against an empty `used`, so the code would fail with an unclear error. It needs every spot to be far off the median shape on some channel, which is unlikely in a normal measurement, and the result is a failed calculation rather than a wrong filter.",
+    "file": "music_assistant/helpers/room_correction/combine.py",
+    "line": 121
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The summed boost penalty does start at 3 dB instead of 2 dB above 300 Hz. The desired correction is already clipped to 2 dB there and each band's gain is bounded to 2 dB, so the fit has little reason to exceed the limit, and the preamp covers any excess.",
+    "file": "music_assistant/helpers/room_correction/peq.py",
+    "line": 195
+   },
+   {
+    "ids": [
      "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The grid has about 48 points per octave and boosting bands have a Q of at most 2, so a summed peak between two points is higher by a negligible amount. The narrow modal bands only cut, and the shelf ends are checked separately.",
+    "file": "music_assistant/helpers/room_correction/peq.py",
+    "line": 113
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An infinite ratio is possible in principle, but it needs a strong bass peak that does not fall at all over the impulse response, at the same frequency at most spots. That is unlikely in a normal room measurement.",
+    "file": "music_assistant/helpers/room_correction/advice.py",
+    "line": 165
+   },
+   {
+    "ids": [
+     "A3",
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Nothing reads `irnorm_gain_db` except its own serialization, and the room correction stage in `helpers/dsp.py` plays the taps with `irnorm=-1`, which doesn't scale them.",
+    "reason": "The room correction stage plays its taps with `afir=irnorm=-1`, which applies no normalization, and nothing uses `irnorm_gain_db` beyond serializing it.",
     "file": "music_assistant/helpers/room_correction/models.py",
     "line": 397
    },
    {
     "ids": [
+     "A4",
      "B4",
-     "C4"
+     "C7"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstrings of `fit_peq`, `combine_spots`, `desired_corrections` and `find_modes` describe the algorithm step by step, while AGENTS.md asks for caller-facing docstrings.",
-    "file": "music_assistant/helpers/room_correction/peq.py",
-    "line": 60
+    "reason": "These docstrings explain the algorithm step by step, while the project asks for docstrings that tell a caller what they need and inline comments for the internals.",
+    "file": "music_assistant/helpers/room_correction/target.py",
+    "line": 259
+   },
+   {
+    "ids": [
+     "C6",
+     "C8",
+     "C9"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "These private helpers have multiline docstrings with parameter lists, which the team's review guidelines flag as minor.",
+    "file": "music_assistant/helpers/room_correction/advice.py",
+    "line": 219
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The detailed and both timing versions can boost bass below the speaker's low limit.",
+    "point": "The detailed and timing versions can boost bass below the speaker's low limit.",
     "raised_by": [
-     "pullreview-6464124394",
      "review-5020439822"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The detailed and both timing versions can boost bass that the speaker already processes itself.",
+    "point": "The detailed and timing versions can boost bass that the speaker already processes itself.",
     "raised_by": [
-     "pullreview-6466919640",
      "review-5022658674"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Ringing advice should wait until at least three spots have been measured.",
+    "raised_by": [
+     "review-5030670525"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add tests for detecting the speaker's own bass processing and for the advice that follows from it.",
+    "raised_by": [
+     "review-5030670534"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Test the option that follows the treble trend, or leave it out until it is used.",
+    "raised_by": [
+     "review-5030670553"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -139,27 +161,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The room correction calculations are nicely separated from the rest of the server and have good test coverage overall. Both earlier requests are fixed: the detailed and timing versions no longer boost frequencies below the speaker's low limit or where the speaker handles its own bass.\n\n**Requested changes**\n\n1. [PROBLEM] Users can get advice about ringing after measuring just one or two spots (see the comment on `advice.py`).\n2. [PROBLEM] No test checks whether we detect a speaker's own bass processing and give the right advice (see the comment on `combine.py`).\n3. [PROBLEM] No preset uses the option to follow the speaker's overall treble response, and no test covers it (see the comment on `target.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/helpers/room_correction/advice.py",
-    "line": 95,
-    "body": "[PROBLEM] With only one or two spots measured, a bass peak specific to one seat can be mistaken for ringing throughout the room. Wait until at least three spots have been measured before giving ringing advice, just as we do before cutting those frequencies.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/helpers/room_correction/combine.py",
-    "line": 275,
-    "body": "[PROBLEM] The filter tests assume we've already detected the speaker's own bass processing, so they wouldn't catch a failure to detect it and prevent unwanted bass boosts. Add tests that combine measurements with the speaker's limiter active in one case and with bass response that varies with volume in another. Check that both cases produce the advice about the speaker handling its own bass.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/helpers/room_correction/target.py",
-    "line": 84,
-    "body": "[PROBLEM] No preset enables this option, so we haven't tested what users would hear with it on. Add a test showing that the correction leaves broad rises and dips in the treble alone while still correcting narrow ones, or leave the option out until it's used.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The room correction calculations are well separated from the rest of the server and well tested overall. We have no new requests, but the three from our last review of this commit are still open.\n\nBoth earlier bass fixes are in place: the detailed and both timing versions no longer boost bass below the speaker\u2019s low limit or where the speaker handles its own bass.\n\n**Requested changes**\n\n1. [PROBLEM] Users can get advice about ringing after measuring just one or two spots, when a bass peak may be specific to one seat. In `advice.py:95`, wait for at least three measured spots before giving that advice, just as we do before cutting those frequencies.\n2. [PROBLEM] The filter tests assume we\u2019ve already detected the speaker\u2019s own bass processing, so they wouldn\u2019t catch a failure to detect it. Add tests for `combine.py:275` that check both detection and the advice users get when the speaker\u2019s limiter is active and, separately, when its bass response changes with volume.\n3. [PROBLEM] No preset uses the option to follow the speaker\u2019s overall treble response in `target.py:84`, and no test covers it. Add a test showing that it preserves broad rises and dips in the treble while still correcting narrow ones, or leave the option out until it\u2019s used.\n\nReply here if you\u2019d like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -172,9 +175,9 @@
     "draft": null
    }
   },
-  "summary": "Three problems remain: ringing advice from too few spots, and missing tests for the speaker's own bass detection and for an unused treble option. Both earlier requested changes are fixed."
+  "summary": "No new requested changes. Three problems already raised on this commit are still open: ringing advice from too few spots, and missing tests for own-bass detection and the unused treble trend option."
  },
- "request_id": "server-8358-issue-7987595798",
- "seconds": 107.12099444499995,
- "credits": 73.6696
+ "request_id": "server-8358-push-c727e1c8be91",
+ "seconds": 79.78490196999996,
+ "credits": 70.4041
 }
