@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0e91b8789966ad83ce1aca7cf1d5b5cde38f280a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3507,
+   "explanation": "After waiting up to 5 seconds for the new leader to report its role, `_move_own_queue` swaps the queues without holding the players' playback locks or checking that the handed-over session is still current. If the user starts something on the old leader (or either queue is moved) during that wait, the new music's queue goes to the other speaker's player; take both playback locks and re-check the queue links and both speakers' load generations before moving, as `_hand_over_moved_group` already does for the generations, and add a test for a play during the wait.",
+   "principle": "Prior project decision: queue code runs asynchronously, so state read before an await may no longer describe what is being loaded or played and must not be relied on afterwards.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2108#discussion_r2030270798"
+  }
+ ],
+ "request_id": "server-9290-issue-7998442768",
+ "seconds": 61.739999313,
+ "credits": 83.68096
+}
