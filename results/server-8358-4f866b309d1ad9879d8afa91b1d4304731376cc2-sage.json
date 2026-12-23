@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4f866b309d1ad9879d8afa91b1d4304731376cc2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 602,
+   "explanation": "This PR adds the design half of room correction, but it also changes how the existing spot analysis treats quieter sweeps: the new lag gate here and `_sweeps_to_skip`. The description never mentions this behaviour fix, so move it to its own PR or at least describe it.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 288,
+   "explanation": "`RoomChannel.own_bass` is documented as `None` when unknown, but `_own_bass` returns an all-False array when no spot has linearity data. \"Never checked\" therefore looks the same as \"checked and found clean\"; return `None` here or correct the field's comment.",
+   "principle": "Never collapse missing or anomalous data into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/combine.py",
+   "line": 27,
+   "explanation": "`SEAT_SPOT` and `QUICK_RESULT_HI_HZ` (line 31) are not referenced anywhere in the repository, and `combine_spots` hardcodes `seat_index=0` instead of using the former. Remove them or add them in the PR that first uses them.",
+   "principle": "Prior project decision: practically dead code is flagged in review and should not be added.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3167#discussion_r2817383029"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/modes.py",
+   "line": 205,
+   "explanation": "`_biquad` reimplements the RBJ peaking coefficients that `biquad_db(\"peak\", ...)` in `target.py` also computes, and this module already imports from `target.py`. Share one coefficient helper so the modal cuts and the fitted bands cannot drift apart.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 259,
+   "explanation": "The `desired_corrections` docstring walks through the algorithm (offset band, slope fit limits, low-limit search) instead of telling the caller what they get. The docstrings of `combine_spots`, `find_modes` and `fit_peq` do the same; move those details to inline comments at the relevant code.",
+   "principle": "Docstrings should provide clarity to the caller and not explain the inner workings of the code; use inline comments for that where needed.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-8358-issue-7998406901",
+ "seconds": 144.794263903,
+ "credits": 131.15428
+}
