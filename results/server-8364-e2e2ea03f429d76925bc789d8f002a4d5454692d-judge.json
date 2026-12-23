@@ -1,0 +1,217 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e2e2ea03f429d76925bc789d8f002a4d5454692d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "B2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Both cleanup paths ignore deletion errors and drop the session from _kept_sessions, so room audio can stay on disk with nothing logged, and the zip route still serves it because it only checks that the folder exists. It is not critical: a delete of the server's own files rarely fails, the download still needs the write scope and player access, and later prunes or the next start normally try leftover folders again. _delete_profile_files already logs the same kind of failure.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1114
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The extra work is one in-memory player lookup and one small dict per live level update, in a step of limited length. That is negligible next to the level analysis in the same loop.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 530
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The snapshot is built once per computed result, after a much heavier engine run. _store returns at once when recordings are not kept, so nothing is written and the cost is negligible.",
+    "file": "music_assistant/controllers/room_correction/result.py",
+    "line": 532
+   },
+   {
+    "ids": [
+     "B5",
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "These private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1098
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The unsaved session is started without keep_recordings, so the test does not cover removing a player while an unsaved kept session is open. Removal of an already ended kept folder is covered by another test.",
+    "file": "tests/controllers/room_correction/test_kept_recordings.py",
+    "line": 344
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_write_recording renames earlier attempts for every step, while the README table mentions the _try<K> names only for spots.",
+    "file": "music_assistant/controllers/room_correction/README.md",
+    "line": 424
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The test signal playing.wav stays in every kept recordings folder.",
+    "raised_by": [
+     "issue-7801573911"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Recordings of a measurement that went wrong are deleted by the next session start, the idle close or a restart, and the session model has no recordings_kept.",
+    "raised_by": [
+     "issue-7801575466"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Startup deletes the kept recordings of a profile it skipped at load.",
+    "raised_by": [
+     "issue-7801575466"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Saving the live level recording can fail the step when the phone disconnects as the noise stops.",
+    "raised_by": [
+     "review-5020336333"
+    ],
+    "settled_by": [
+     "pullreview-6466899119"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A failed write of ended.json skips releasing the player and stopping the microphone.",
+    "raised_by": [
+     "review-5022641601"
+    ],
+    "settled_by": [
+     "pullreview-6476860250"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A failed phone check loses recordings from steps that already finished.",
+    "raised_by": [
+     "review-5022641612"
+    ],
+    "settled_by": [
+     "pullreview-6476860250"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Both startup cleanup steps catch every error instead of only file errors.",
+    "raised_by": [
+     "review-5022641618",
+     "review-5022641660"
+    ],
+    "settled_by": [
+     "pullreview-6476860250"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "NumPy numbers in the level_dependent message make saving the phone check fail the session.",
+    "raised_by": [
+     "review-5030666043"
+    ],
+    "settled_by": [
+     "pullreview-6479220260"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A failed write of a recording or analysis file ends the whole measurement.",
+    "raised_by": [
+     "review-5030666055"
+    ],
+    "settled_by": [
+     "pullreview-6479220260"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Downloading from an open session includes temporary files and can leave a broken zip.",
+    "raised_by": [
+     "review-5030666059"
+    ],
+    "settled_by": [
+     "pullreview-6479220260"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cancelling a new session before it records anything deletes the recordings of the previous failed measurement.",
+    "raised_by": [
+     "review-5032507213"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7963881951"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This is well tested and close to ready, with one issue left in how Music Assistant handles failed deletions. Cancelling a new session before it records anything now leaves the previous failed measurement\u2019s recordings intact, and a test covers that fix.\n\n**Requested changes**\n\n1. [PROBLEM] Recordings can remain downloadable after a failed deletion without any warning in the log (see the comments on `controller.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1114,
+    "body": "[PROBLEM] If Music Assistant can't delete this folder, it stops tracking the session even though the room recordings are still on disk and may still be downloaded. Log the failure as we do when deleting profile files, and keep tracking the session until its folder is gone.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1547,
+    "body": "[PROBLEM] Cleanup counts this folder as deleted even if the deletion fails, so expired recordings can remain available for download without any warning in the log. Report which folders couldn't be removed so the caller can log each failure, and count only folders that are gone as deleted.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker with a phone as measurement microphone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: failed deletions of kept recordings are silently ignored. The earlier requested changes are fixed, and the author confirmed a test on real hardware."
+ },
+ "request_id": "server-8364-issue-7993730470",
+ "seconds": 74.79441152499999,
+ "credits": 68.47278
+}
