@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "27d1984b4af24a2aa7975aedc7a2b9af522717c3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 485,
+   "explanation": "Episodes are required to follow their podcast, but this rejects an individually flagged episode even when its parent podcast is clean or unflagged. The mapped-podcast branch at line 521 and the new tests enforce the same unintended restriction."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1461,
+   "explanation": "The explicit check validates the stored item but returns the caller-supplied object, so the provider mappings used for playback can differ from those of the item that passed validation. Use the authoritative resolved item for playback when reloading a restricted user's request."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/listing.py",
+   "line": 117,
+   "explanation": "This adds a synchronous per-item predicate pass over potentially large playlists and episode listings, even for unrestricted users. Perform the filtering cooperatively before entering the synchronous listing pipeline and avoid repeating it for listings already filtered by cached_listing."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 727,
+   "explanation": "The initial scan of every listing has no suspending await, so large listings can monopolize the event loop before the cooperative filtering pass begins. Yield on each iteration as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 877,
+   "explanation": "Audiobookshelf now implements its own per-user explicit filtering and temporarily overrides the user's permission when assembling shared collections. The specification explicitly requires providers to supply flags only; centralize collection filtering in the server so other providers returning collections receive the same protection."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3350,
+   "explanation": "The new private helper has a multiline docstring and parameter list. Reduce it to a single-line description of what it returns."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 1668,
+   "explanation": "The new private cache helpers have multiline docstrings explaining cache-key implementation details. Use single-line docstrings and keep any necessary cache rationale in an inline comment."
+  }
+ ],
+ "request_id": "server-7557-push-27d1984b4af2",
+ "seconds": 66.73715860499999,
+ "credits": 90.66676
+}
