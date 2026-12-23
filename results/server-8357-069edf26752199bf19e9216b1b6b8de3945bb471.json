@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "069edf26752199bf19e9216b1b6b8de3945bb471",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 986,
+   "explanation": "If the first sweep is muted or lost but its markers survive, `direct_center` can return zero. The negative slice start then produces an empty template that cannot be multiplied by the Tukey window, raising ValueError instead of returning a recording issue."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 364,
+   "explanation": "Clipping is checked only after clock correction has resampled the recording. Interpolation can lower genuinely clipped peaks below the threshold or introduce overshoot on an unclipped signal; check the original capture samples using the fitted timing instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 673,
+   "explanation": "A muted quieter sweep produces zero spectral power, so the logarithm returns negative infinity and subtracting the median produces NaNs. Reject an inaudible level check or mark it unmeasured rather than returning a non-finite `quiet_gain_db` and invalid linearity."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/room_correction/stimulus.py",
+   "line": 73,
+   "explanation": "Setting the configurable upper sweep frequency to 19 kHz or below makes `n_out` zero or negative, causing a shape mismatch on the following line. Derive the fade start from `spec.f2` so the documented top-1-kHz fade works for shorter frequency ranges too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/room_correction/stimulus.py",
+   "line": 168,
+   "explanation": "`build_live_noise` accepts a duration in seconds but always applies a half-second fade, so a shorter noise sample raises a broadcasting error. Limit the fade to half the generated sample count."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 1192,
+   "explanation": "The private `_repair_drops` docstring explains the fitting and placement algorithm at length. Keep the private docstring to one line and move necessary implementation details beside the relevant code, as required by the review guidelines."
+  }
+ ],
+ "request_id": "server-8357-issue-7996946495",
+ "seconds": 29.105199794,
+ "credits": 82.2346
+}
