@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f6679fae1310739d123718bfbe179907ef875e40",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 465,
+   "explanation": "With `keep_recordings` on, a phone check that reports the info-only `level_dependent` issue ends the whole session as `failed`: `_step_shapes` in checks.py puts `round(fc / np.sqrt(2), 1)` (`np.float64`) in `ranges_hz`, and `write_json` uses orjson, which raises TypeError on numpy scalars. Convert those values to plain floats in `_step_shapes` and add a test that stores real engine output, since the fake engine in the tests hides this.",
+   "principle": "Review for correctness and bugs: broken functionality must be fixed before merge.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 760,
+   "explanation": "A failed write of these optional diagnostic files (full disk, storage error) propagates out of `_store` into the generic handlers of `_run_step` and `_analyze_spot`, which end the session as `failed`; in `_compute` this even loses a finished result. Catch the specific write errors (`OSError`, `soundfile.LibsndfileError`) here and log them, as `_end_session` already does for `ended.json`.",
+   "principle": "Prior project decision: a failure in a best-effort side operation must not take down the main flow.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4384#discussion_r3448922989"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1284,
+   "explanation": "The route also serves sessions that are still open, and `_files_in` lists every file in the folder, including the temporary `playing.wav`, `preview_<N>.wav` and `*.json.tmp`. If one is deleted or renamed before its turn (a step ends, a design change drops old previews), opening it raises FileNotFoundError after the headers are sent and the client gets a broken zip; list only the documented recording and analysis files and handle one that disappears.",
+   "principle": "Review for correctness and bugs, and consistency with the documented behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-8364-issue-7987600091",
+ "seconds": 187.074831302,
+ "credits": 194.87852
+}
