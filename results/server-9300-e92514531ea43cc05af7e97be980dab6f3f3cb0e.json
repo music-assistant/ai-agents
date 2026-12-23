@@ -1,0 +1,94 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e92514531ea43cc05af7e97be980dab6f3f3cb0e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1195,
+   "explanation": "Using `own_protocol` instead of the selected audio output makes an audio-only player fall back to stereo and a multi-protocol player follow the wrong device capabilities. The buffer then irreversibly downmixes surround sources before they reach the configured output."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5937,
+   "explanation": "An audio-only player has no `own_protocol`, so its configured stereo upmix is silently skipped. Resolve the active output protocol rather than requiring a native protocol."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5940,
+   "explanation": "Selecting one protocol's upmix settings for the shared stream prevents grouped surround players from choosing different upmix modes. Apply stereo placement per output so a front-only member does not receive another member's all-speakers mix."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 474,
+   "explanation": "The distance compensation delays the farthest speakers most, increasing their existing acoustic delay instead of aligning arrivals. Calculate each delay as the farthest distance minus that speaker's distance and update the tests that currently assert the reversed behavior."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 208,
+   "explanation": "For mono input, `_layout_channel_names` returns only `FC`, producing `pan=stereo|FC=FC` when a per-channel preamp is configured. Stereo has no FC output, so FFmpeg rejects the filter and playback fails."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2679,
+   "explanation": "Restarting a group exclusively through `seek` fails for radio and other live items because the queue explicitly rejects seeking without a duration. Use a restart path that also supports non-seekable sources when membership changes the session width."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 4111,
+   "explanation": "The channel test starts a stream on the entire Sendspin group rather than targeting the selected client. Other group members can reproduce the test tone too, defeating the purpose of identifying one physical speaker."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/constants.py",
+   "line": 681,
+   "explanation": "The subwoofer defaults to low-pass rather than Off, so choosing all-speakers upmix sends bass to LFE without an explicit opt-in. Use the Off default consistently in the config entry, playback fallback and upmix helper."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/constants.py",
+   "line": 650,
+   "explanation": "The upmix setting offers only front speakers and channel copying, leaving the separate surround upmix required by #564 unavailable. Implement the surround option with synchronized output and a silent LFE channel."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 485,
+   "explanation": "The fallback now searches every attached protocol for every missing player setting, allowing an unrelated secondary protocol's stored value to override the primary protocol's default. Scope the lookup to the appropriate rendering protocol instead of returning the first stored match."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2020,
+   "explanation": "The session format is stored before any provider accepts analysis, but callers return immediately when none accept, leaving entries behind for rejected tracks. Register the format only for accepted sessions or remove it on every early exit."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 4090,
+   "explanation": "Generating two seconds of multichannel PCM runs a sample-by-sample Python loop directly on the server event loop. Move tone generation to `asyncio.to_thread` so testing a speaker cannot stall unrelated playback."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/streams/test_surround_routes.py",
+   "line": 218,
+   "explanation": "Checking only that both downmixed channels contain sound does not establish that the rear or centre channels survived, since the source already contains front-channel tones. Assert the expected folded frequencies and levels, including a source with silent fronts."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5902,
+   "explanation": "The new private upmix helpers have multiline docstrings with parameter lists and implementation details. Reduce them to single-line descriptions following the project's private-method convention."
+  }
+ ],
+ "request_id": "server-9300-push-e92514531ea4",
+ "seconds": 44.07211853999999,
+ "credits": 98.51556
+}
