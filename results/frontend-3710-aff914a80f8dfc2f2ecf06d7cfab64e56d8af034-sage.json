@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "aff914a80f8dfc2f2ecf06d7cfab64e56d8af034",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RoomCorrectionProfiles.vue",
+   "line": 144,
+   "explanation": "`useDSPApplying` only starts showing \"Applying\" on `PLAYER_DSP_CONFIG_UPDATED` or an explicit `markChanged()`, but this page takes only `applying`, and choosing a correction has its own `ROOM_CORRECTION_SETTING_UPDATED` event. Unless the server also sends a DSP config event for that change, the indicator never appears; call `markChanged`/`markFailed` around `choose`, as EditPlayerDsp.vue does around its saves (the component test stubs `useDSPApplying`, so this is not covered).",
+   "principle": "New UI must stay consistent with equivalent existing views, including their interaction patterns.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionProfiles.vue",
+   "line": 6,
+   "explanation": "The page builds its own header with `RcScreenHeader`, while the sibling player pages (DSP, options, outputs, controls, queue) all use `SettingsHeaderCard`. Icon size, title size and padding therefore differ from the DSP page next to it; reuse `SettingsHeaderCard` with `hideMenu` and add a way to show the experimental badge.",
+   "principle": "New UI must stay consistent with equivalent existing views: same spacing, icons, fonts and interaction patterns, not one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/room_correction.ts",
+   "line": 25,
+   "explanation": "Outside its own test, `errorMessage` is only called with `null`, so its code lookup and the `textOr` helper behind it are never used by the app, and `commandErrorMessage` repeats the same key lookup. Drop both and return `$t(\"room_correction.errors.unknown\")` directly.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/room_correction.ts",
+   "line": 11,
+   "explanation": "The private helpers `hasText`, `textOr`, `commandErrorCode`, `soundSummary` and `signedDb` are mixed in above the exported functions. Put the exported functions first and the private helpers at the bottom.",
+   "principle": "Order file contents with public functions first and private/helper functions at the bottom.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+  }
+ ],
+ "request_id": "frontend-3710-issue-8004890812",
+ "seconds": 113.59120149200001,
+ "credits": 83.83428
+}
