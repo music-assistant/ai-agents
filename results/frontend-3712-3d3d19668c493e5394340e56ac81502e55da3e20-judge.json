@@ -1,0 +1,124 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3d3d19668c493e5394340e56ac81502e55da3e20",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The pending commit is indeed not cleared, but a tap moves the volume by only one step. The late commit therefore only returns to the level the user chose with the drag or key press just before, and only when the tap comes within 400 ms.",
+    "file": "src/components/room-correction/RcTestVolume.vue",
+    "line": 96
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Nothing in the app goes from one player's wizard straight to another's. The only link to this route is on the player's room correction page, so leaving the wizard changes the route and runs the guard. A player-only change needs a hand-edited address.",
+    "file": "src/views/settings/AdjustPlayerSound.vue",
+    "line": 23
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The link does stay available after a volume change with the noise off. It is an explicit override that already lets the user go on with a level that isn't good, and the normal Continue button is correctly disabled, so this is a small inconsistency.",
+    "file": "src/components/room-correction/RcLevelStep.vue",
+    "line": 243
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The dialog can open after the wizard is gone, but only if the user leaves during the short start request. They must then also confirm a dialog that says the existing measurement or unsaved result will end.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 261
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Try again is only offered for a session that has failed or been cancelled. Nothing here shows that the server sends another update for such a session, and one the server no longer knows is already unsubscribed.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 317
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The value starts as false and the card is shown once the profiles load, so the unavailable text can appear briefly before the button. This is only a short visual flash.",
+    "file": "src/composables/room-correction/useCanMeasure.ts",
+    "line": 6
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Discarding a result, leaving without saving or choosing Try again can leave the microphone recording.",
+    "raised_by": [
+     "pullreview-6482562972",
+     "review-5035053180"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Cancelling while the microphone is starting can leave it on.",
+    "raised_by": [
+     "pullreview-6482562972",
+     "review-5035053191"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A failed refresh of the microphone list hides the picker and can prevent recording from stopping.",
+    "raised_by": [
+     "pullreview-6482562972",
+     "review-5035053197"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good. All three microphone issues from the last review are fixed.\n\nRecording now stops when you discard a result, leave without saving or choose Try again. If you cancel while the microphone is starting, recording stops as soon as it starts. If refreshing the microphone list fails, the app keeps the last list, tells you what went wrong and still lets you stop recording.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "speaker with the desktop app and a connected microphone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes are requested, and the three earlier microphone problems are fixed. A test with a real speaker and microphone is still needed, because the author tried it with demo players and faked recording."
+ },
+ "request_id": "frontend-3712-issue-8004893478",
+ "seconds": 84.281122509,
+ "credits": 64.8559
+}
