@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "834f4e11c895680a7a1b20b29d0c3dce9bd47894",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind.py",
+   "line": 108,
+   "explanation": "The previous label is credited through the new label's future audible time immediately. If the player pauses two seconds into a ten-second buffered switch, the previous label already has ten seconds credited, allowing an answer without actually listening to it for five seconds."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 273,
+   "explanation": "The answer advances the trial and clears its listening history before `_follow_switch()` succeeds. If playback fails to switch, the command raises but the answer has already counted, so retrying cannot answer the original trial."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 293,
+   "explanation": "After the timeout, the pending label and switch remain outstanding but the lock permits another switch. A late DSP acknowledgement for the first switch can therefore be attributed to the second label, starting its listening timer before that label is heard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 130,
+   "explanation": "A session discarded while a design is running can finish its cleanup before this loop writes the blind taps. `_blind_stage()` recreates the session directory, and the subsequent rejection only retires the files on a session that will never clean them up again; check session validity before writing and delete failed preparations immediately."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/blind_session.py",
+   "line": 248,
+   "explanation": "The private methods `_play_label`, `_stop`, `_require_unchanged` and `_redesign` have multiline docstrings with parameter lists, contrary to the review guidelines. Keep their docstrings to one line and move necessary implementation details into comments."
+  }
+ ],
+ "request_id": "server-8365-push-834f4e11c895",
+ "seconds": 30.073324897999996,
+ "credits": 50.331
+}
