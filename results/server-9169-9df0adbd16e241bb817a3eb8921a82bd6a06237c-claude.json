@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9df0adbd16e241bb817a3eb8921a82bd6a06237c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/siriusxm/streaming.py",
+   "line": 129,
+   "explanation": "When SiriusXM reports no current song, or one without a start time, this replaces the whole pending list and applies the change at once. The listener is still about 30 seconds behind the live edge, so the current title disappears too early and a queued title that hasn't been heard yet is never shown.",
+   "fix": "If titles are pending, append the change with the current time as its start so it applies when playback catches up; apply it at once only when the list is empty. Add a test for a gap between songs while a title is pending."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 952,
+   "explanation": "When the AirPlay speaker leading an ad-hoc group fails, the controller moves the queue to a new leader with its own Sendspin group and stops the old one. The rejoin still targets the old group captured before the handover, finds it no longer streams and gives up, so the recovered speaker stays silent although the README says it comes back.",
+   "fix": "After a handover, resolve the new leader's current Sendspin group and rejoin that one. Add a test that checks the speaker rejoins after an ad-hoc handover."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Local files that providers open themselves reach ffmpeg as plain /proc/self/fd or /dev/fd paths without a URL scheme, so they keep the read args that allow local files.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 64
+  },
+  {
+   "fact": "Only the generic item lookup passes an unknown media type to parse_item; radio and track lookups go through get_radio and get_track, so stored stations and tracks keep their type under the stricter live check.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1686
+  },
+  {
+   "fact": "File responses set Accept-Ranges to bytes themselves, so removing the 'none' default from the shared headers only affects streams without a length.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2196
+  },
+  {
+   "fact": "The default resume_after_announcement returns False, so audio source providers that don't implement the new hooks have their source reselected by the controller after a clip.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 404
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems remain, both raised in earlier reviews: SiriusXM can clear the current title early and drop the next one, and a failed AirPlay leader of an ad-hoc group doesn't rejoin after it recovers.",
+ "request_id": "server-9169-push-9df0adbd16e2",
+ "seconds": 127.03227264200001,
+ "credits": 214.97614
+}
