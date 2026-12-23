@@ -1,0 +1,114 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "663016b32c6be0330512a12dde7b962578c941e1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "DirectTransport documents that Ktor ends a dead Darwin socket with a CancellationException and handles it with ensureActive(). Here both catches rethrow it without completing outcome. Before ready, the silence watchdog has not started, so if the error send throws the same exception, outcome.await() never returns. After ready, the failure only shows once the 12 s watchdog fires. No test covers this.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 64
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The timeout does cover only ready.await(), but the sends before it are two small text messages on a freshly opened socket, which are unlikely to suspend for long. The app's existing WebSocket clients also use 10 s pings to detect dead sockets. A wider timeout is optional hardening.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 88
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The close has no time limit, but whether it can stall depends on a link implementation that is not in this PR. The app's existing WebSocket clients use 10 s pings to detect dead sockets, and LiveAnnouncementSession closes its link the same way. A short timeout is optional hardening.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 120
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "CaptureLink and CaptureInbound have the same members and variants as AnnouncementLink and LinkInbound in composeApp, which this module cannot depend on. Sharing one type through :client is an optional refactor.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureLink.kt",
+    "line": 6
+   },
+   {
+    "ids": [
+     "B3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A search of the repository finds only the declarations of FakeMicrophone and directSession, with no test using them.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureFakes.kt",
+    "line": 54
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The public API line already covers ports in general, but the port table lists only RoomCorrectionPlayers and leaves out the new public CaptureLink.",
+    "file": ".claude/room-correction.md",
+    "line": 17
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private start and chunk helpers sit above the public test methods, which the review guidelines list as a minor style point.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
+    "line": 21
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The structure looks sound. There's one connection issue to fix before the app starts using this client.\n\n**Requested changes**\n\n1. [PROBLEM] Losing the connection on iOS can leave a room measurement stuck indefinitely (see the comment on `CaptureSession.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 64,
+    "body": "[PROBLEM] On iOS, Ktor can report a lost connection as a cancellation, and both this handler and the one at line 106 stop without reporting that the capture failed. If the connection drops before the server is ready, the measurement can hang indefinitely; if it drops later, it takes 12 seconds to report the failure. In both handlers, call `ensureActive()` to check for a genuine cancellation, then treat the lost connection as a failure, as `DirectTransport` does, and add a test where the connection throws `CancellationException` before the server is ready.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a dead iOS socket can leave the capture hanging before the server is ready. The other points are minor, and no hardware test is needed yet because nothing in the app uses this code."
+ },
+ "request_id": "mobile-app-1623-push-663016b32c6b",
+ "seconds": 82.16957622999996,
+ "credits": 56.55252
+}
