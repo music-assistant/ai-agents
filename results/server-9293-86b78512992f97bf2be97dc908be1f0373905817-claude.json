@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "86b78512992f97bf2be97dc908be1f0373905817",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 233,
+   "explanation": "In a playing sync group with a fixed member list, the longer wait is bypassed. `_schedule_rejoin_missing_members` (sync_group/player.py:2469) re-adds a returned member after a 2 second debounce, and `SendspinPlayer` doesn't override `rejoins_group`, so a WiiM can still get its stream within the first seconds and come back silent, or pause the group with its own pause.",
+   "fix": "Have the Sendspin protocol report `rejoins_group` for its group while its bridge has a return pending, so the sync group leaves the member to the bridge until that return is done or given up."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`RECONNECT_REJOIN_DELAYS` is only used by `return_to_group`, so the new delays don't change the return after a give-up, which uses `REJOIN_ATTEMPT_DELAYS`.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 729
+  },
+  {
+   "fact": "`return_to_group` is only called for a bridge set up again within the reconnect window, so a first connection isn't delayed.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1776
+  },
+  {
+   "fact": "A second disconnect during the 8 second wait keeps the group, because `shared_group` returns the group of the pending return.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 594
+  },
+  {
+   "fact": "If the player is grouped or gets a stream during the longer wait, the pending return is dropped and doesn't disturb it.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1687
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the longer wait works for the bridge's own return, but a sync group with fixed members can still put the player back after about 2 seconds.",
+ "request_id": "server-9293-issue-8002152493",
+ "seconds": 70.589597841,
+ "credits": 70.26324
+}
