@@ -6,12 +6,12 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The remembered mode is only set behind the once-per-stream warning latch, while any later projection clears it, so a second stall on the same stream is not remembered. That needs a receiver that stalls, recovers and stalls again within one stream. The code describes a stall as a receiver that never answers and a flush as leaving its clock undisturbed, so this is unlikely in normal use. A first stall after a ready clock is still recorded, a new stream starts with a fresh latch, and the only effect is that the troubleshooter offers the buffer setting instead.",
+    "reason": "The asymmetry is real: the saved mode is set only behind the once-per-stream warning latch, while any later projected clock clears it. It only matters if a speaker stalls, then answers, then stops answering again within the same stream. A flush leaves the receiver's clock alone, and a speaker that never answers keeps its marker, so this is rare. The effect is limited to the troubleshooter offering a deeper buffer instead of the streaming mode, and a stall in a new stream sets the marker again.",
     "file": "music_assistant/providers/airplay/stream.py",
     "line": 2729
    }
@@ -27,7 +27,7 @@
     "status": "addressed"
    },
    {
-    "point": "The clock warning should not remain after switching to a streaming mode without PTP timing, with a test for that switch.",
+    "point": "The clock warning should no longer apply after switching to a streaming mode without PTP timing, with a test for that switch.",
     "raised_by": [
      "review-5031219888"
     ],
@@ -35,7 +35,7 @@
     "status": "addressed"
    },
    {
-    "point": "The troubleshooter should check all speakers that play audio in a set.",
+    "point": "The troubleshooter should check all the speakers of a set that play audio.",
     "raised_by": [
      "review-5031219893"
     ],
@@ -57,7 +57,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The AirPlay troubleshooter now suggests changing the streaming mode when a speaker misses the clock and keeps the deeper buffer option otherwise.\n\nThe last requested change is fixed: only speakers that play audio count, so the card no longer appears when just the Apple TV misses the clock in a home theater set. A test covers that case.\n\nThe three earlier fixes are still in place: saving a different streaming mode restarts playback, the troubleshooter ignores clock warnings from another mode, and it checks all the speakers that play audio in a set.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The troubleshooter suggests changing the streaming mode only when a speaker misses the clock, so AirPlay 2 users still get the deeper buffer suggestion otherwise.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -71,9 +71,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the one finding is a minor edge case, and all earlier requested changes are fixed. A test on real hardware is still unconfirmed."
+  "summary": "No changes requested: the one reported issue is a rare repeat stall within a single stream and counts as minor. A test on real hardware is still unconfirmed."
  },
- "request_id": "server-9266-issue-7989805275",
- "seconds": 47.97732804500001,
- "credits": 45.29588
+ "request_id": "server-9266-issue-7990041072",
+ "seconds": 40.17968441099998,
+ "credits": 45.00294
 }
