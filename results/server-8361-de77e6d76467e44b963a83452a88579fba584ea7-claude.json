@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "de77e6d76467e44b963a83452a88579fba584ea7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 15,
+   "explanation": "The profile table still lists only `parametric`, `detailed`, `bass_timing` and `full_timing`, but `profiles/save` now also stores `off` profiles. The new design section also says unknown option names in a stored result are left out, while nothing in this code stores or reopens a result.",
+   "fix": "Add `off` to the `variant` row and leave the sentences about reopening stored results to the PR that adds that."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 573,
+   "explanation": "Grouping the player while the result shows calls `end_preview()`, which also turns `_auto_preview` off for good. After ungrouping, newly started music no longer gets the selected version by itself, although the README says only `session/preview` with no version ends that, and a player grouped before the result appeared does get it after ungrouping.",
+   "fix": "Keep `_auto_preview` as it was when grouping ends the preview, or document that grouping turns the automatic preview off."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/result.py",
+   "line": 887,
+   "explanation": "The only caller of `_redesign` passes `None` for `pick`, so the parameter and its branches in `_selection` and `keeps` are unused and make an already intricate method harder to follow.",
+   "fix": "Remove `pick` here and add it in the PR that needs it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/audio_utils.py",
+   "line": 34,
+   "explanation": "`biquad_response_db` calculates the same band response as the existing `biquad_db` in `helpers/room_correction/target.py`, so there are two implementations to keep in step.",
+   "fix": "Use `biquad_db` in `peq_response_db` and remove `biquad_response_db`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The output plan gets the stored correction or the preview from one function, and without a preview that function builds the same stage from the playing profile as before, so streams of players without a session are unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1587
+  },
+  {
+   "fact": "The peak, shelf and notch coefficients use the same formulas and the same output string as before, so the FFmpeg filters of existing Parametric EQ configs do not change.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 272
+  },
+  {
+   "fact": "`is_dsp_live` returns early only for a player with a registered hold, and only room correction sessions register one, so its other callers, Sendspin included, keep the behavior based on the last save.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1187
+  },
+  {
+   "fact": "A session error is now cleared before a step starts instead of after it ends, so every step still clears an old error and one that the step sets itself is kept.",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 350
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the README is incomplete about `off` profiles and describes stored results that do not exist yet. Three minor points cover the automatic preview after ungrouping, an unused parameter and a duplicated helper.",
+ "request_id": "server-8361-push-de77e6d76467",
+ "seconds": 335.723711403,
+ "credits": 234.1656
+}
