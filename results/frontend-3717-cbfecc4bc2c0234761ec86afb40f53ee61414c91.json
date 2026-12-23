@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "cbfecc4bc2c0234761ec86afb40f53ee61414c91",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/room-correction/useOpenedSession.ts",
+   "line": 88,
+   "explanation": "A failed resume opens a fresh adjustment regardless of whether the session is actually gone. A transient fetch failure can therefore cause profiles/edit to replace a still-live adjustment, silently losing the changes a reload is supposed to preserve."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 226,
+   "explanation": "Cancelling the loading screen while resuming an existing adjustment can discard its unsaved changes without confirmation. If the fetch completes after unmount, open() calls release(fetched), which now discards the adjustment even though the user never saw its contents or agreed to drop them."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 356,
+   "explanation": "The comparison only checks keys present in the saved profile. RoomCorrectionOptions is a partial record, so changing an advanced option absent from the saved options can leave hasChanges false and allow navigation to discard that change without asking."
+  }
+ ],
+ "request_id": "frontend-3717-push-cbfecc4bc2c0",
+ "seconds": 31.41016074400001,
+ "credits": 65.61188
+}
