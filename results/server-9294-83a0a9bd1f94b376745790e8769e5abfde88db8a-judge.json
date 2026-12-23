@@ -1,0 +1,100 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "83a0a9bd1f94b376745790e8769e5abfde88db8a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised as the overlapping-selections point and settled as fixed at 877c1b4; the group code has not changed since. Overlapping selections wait for the same start-up, and the first to finish has set sync_leader, which _input_leader and _form_syncgroup prefer over the pin. A stop or power off calls off every waiting selection of the group together, and websocket commands run in their own tasks, so I found no normal action that cancels only one of them.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 1455
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "_form_syncgroup does use the pin without the membership check that _input_leader has. But play and power on wait for the same start-up, and a selection made first runs first under the group's lock, is refused because the removed member's inputs are gone, and clears the pin. It takes a play already waiting, then an input selection, then removal of the offering speaker, all within one start-up, which is not realistic normal use. The plain removal case is fixed and tested.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 1113
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep the speaker whose inputs were listed as leader when another speaker powers on for the selection, with a scenario test.",
+    "raised_by": [
+     "review-5035470090"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Selecting the group's own queue while a speaker starts up must not make the group forget which speaker offered the input.",
+    "raised_by": [
+     "review-5035774787"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Check access again for an input that only becomes available after a speaker powers on.",
+    "raised_by": [
+     "review-5035971533"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Refuse the selection when the speaker that offered the input is removed from the group during startup.",
+    "raised_by": [
+     "review-5036141413"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Explain in the WiiM README why a play is sent when the input the device is already on is selected.",
+    "raised_by": [
+     "pullreview-6486176733"
+    ],
+    "settled_by": [
+     "issue-8007136856"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8006838530"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The WiiM README now explains why selecting the same input again needs a separate play command. That addresses our earlier request, and we have no further changes to request so far.\n\nThe review isn't finished yet, so more feedback may follow.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "WiiM speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: one finding is rejected and one is downgraded to minor. The review isn't finished, because two of the three review passes did not complete."
+ },
+ "request_id": "server-9294-issue-8007137480",
+ "seconds": 83.42776359499999,
+ "credits": 69.04554
+}
