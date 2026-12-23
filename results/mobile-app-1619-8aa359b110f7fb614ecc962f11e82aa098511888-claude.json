@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8aa359b110f7fb614ecc962f11e82aa098511888",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsDialog.kt",
+   "line": 98,
+   "explanation": "The link comes after a preset list that can take 300 dp, in a column that doesn't scroll. On a phone in landscape with more than a few presets, the list takes the remaining height, so the link is cut off or not visible.",
+   "fix": "Give the preset area a weight with fill = false so the link keeps its height, or put the link above the presets."
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
+   "line": 67,
+   "explanation": "No test decodes a raw player_dsp_config_updated message, because the view model tests build the event object directly. A payload mismatch is only logged and dropped, so live updates could stop working without a failing test.",
+   "fix": "Add a case to EventTest that decodes the raw JSON and checks objectId and the config."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
+   "line": 230,
+   "explanation": "This test sits below the private preset() helper, apart from the other tests. Private methods should come after the public ones.",
+   "fix": "Move the test up next to aPresetAnswerKeepsANewerChangeFromAnotherClient."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The data source's DSP methods only send the request and decode the answer, so calling the client directly from the view model skips no side effects.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1160
+  },
+  {
+   "fact": "The data source's DSP methods are still there for their other callers, such as the car DSP handling, which this PR doesn't change.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/CarDspApplier.kt",
+   "line": 73
+  },
+  {
+   "fact": "The DSP view model is built with an untyped get(), and ServiceClient is registered as a singleton, so the new constructor argument resolves.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 386
+  },
+  {
+   "fact": "A DSP event payload that doesn't decode is caught and dropped, so modeling this event can't break the message reader.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
+   "line": 102
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found; saving, reloading after a failure and following other clients' changes hold up on reading. Three minor points: the web link can be cut off in landscape, the new event has no decoding test, and one test is out of order.",
+ "request_id": "mobile-app-1619-push-8aa359b110f7",
+ "seconds": 232.81296081800002,
+ "credits": 128.93776
+}
