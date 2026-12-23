@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "469b4e593af1741942b209a6fec497d3b2932b0b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/room-correction/useCalibrations.ts",
+   "line": 117,
+   "explanation": "If a calibration is picked while waiting for a microphone and a phone connects next, `chosenFor === null` assigns the file to the phone instead of calling `replaceFor` to clear it. The measurement can therefore use a calibration intended for an external microphone."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/room-correction/useCalibrations.ts",
+   "line": 121,
+   "explanation": "The watcher marks the new microphone as handled before `replaceFor` succeeds. If the calibration lookup or replacement fails during a microphone switch, the previous microphone's file remains active, and reconnecting the new microphone does not retry the replacement."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RcCalibration.vue",
+   "line": 41,
+   "explanation": "Delete remains enabled while a new selection is pending, but `deletable` still refers to the previous session selection. On a slow connection, selecting a file and immediately clicking Delete opens a confirmation for the wrong file."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/room-correction/useCalibrations.ts",
+   "line": 44,
+   "explanation": "A successful user-triggered calibration selection, including selecting No calibration, provides no success toast as required by the frontend standards. Distinguish manual selections from the automatic clearing performed after deletion to avoid duplicate notifications."
+  }
+ ],
+ "request_id": "frontend-3718-push-469b4e593af1",
+ "seconds": 35.84962176799999,
+ "credits": 149.99064
+}
