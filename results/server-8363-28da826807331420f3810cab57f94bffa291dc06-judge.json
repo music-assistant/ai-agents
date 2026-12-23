@@ -1,0 +1,124 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "28da826807331420f3810cab57f94bffa291dc06",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Nothing passes `calibration` when a session is created. It is only set through `set_calibration`, so the constructor parameter is unused. This is a small cleanup with no effect on behaviour.",
+    "file": "music_assistant/controllers/room_correction/measuring.py",
+    "line": 84
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The documented way to pick no calibration is null, and stored IDs are always non-empty hex tokens. An empty string only comes from a client with nothing selected, and treating that as no calibration is harmless. The session snapshot shows the outcome.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 421
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "File reading, parsing and sorting already run in a worker thread. What stays on the event loop builds one two-field object per hand-added microphone file. That list is realistically a handful of entries, not a listing that grows large, so it cannot hold up the loop.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 458
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs two changes to calibration files at nearly the same moment, with the earlier directory read finishing after the later write and read. Files are added or removed by hand and rarely, so this is not plausible in normal use. Stored data stays correct, and the next list call or event corrects the view.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1259
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "An unknown calibration raises a plain `InvalidDataError` without a `RoomCorrectionErrorCode`.",
+    "raised_by": [
+     "issue-7801577347"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Adding or removing a calibration sends no event.",
+    "raised_by": [
+     "issue-7801577347"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Move `write_json` above the private functions in `profiles.py`.",
+    "raised_by": [
+     "issue-7801581220"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add a test that a saved calibrated profile keeps its microphone settings when reopened for editing.",
+    "raised_by": [
+     "pullreview-6439795046",
+     "review-5000861550"
+    ],
+    "settled_by": [
+     "review-5008764147",
+     "issue-7958284857"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm a test with a real measurement microphone and its calibration file.",
+    "raised_by": [
+     "issue-7962572512"
+    ],
+    "settled_by": [
+     "issue-7963881230"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7963881230"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good. We have no further changes to request.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "measurement microphone with a calibration file",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes to request; only one optional cleanup was confirmed. The author confirmed a test with a real measurement microphone and its calibration file."
+ },
+ "request_id": "server-8363-push-28da82680733",
+ "seconds": 50.92789038800004,
+ "credits": 49.23428
+}
