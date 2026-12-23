@@ -1,0 +1,165 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6d730fb101fa9da84b1d85e2d96425c351f3f68f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The allowExplicit field has no isSystemAccount guard, although the dialog computes that flag and hides the password field with it. The spec says plays through the Home Assistant system account are not restricted, so an admin can save a restriction there, and see its badge, while voice playback stays unrestricted.",
+    "file": "src/components/users/EditUserDialog.vue",
+    "line": 120
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The author posted before and after screenshots of the user list and both dialogs in issue-6832019145, and the earlier request was already marked resolved. The standard doesn't require a phone-width image.",
+    "file": "src/components/users/AllowExplicitSwitch.vue",
+    "line": null
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#425: `User.allow_explicit` in `interfaces.ts`, and support in `createUser` and `updateUser`.",
+    "status": "met",
+    "evidence": "src/plugins/api/interfaces.ts:2315, src/plugins/api/account.ts:231 and :296; covered by tests/plugins/api/index.test.ts"
+   },
+   {
+    "requirement": "backlog#425: a switch in the create and edit user dialogs, next to the player restriction.",
+    "status": "met",
+    "evidence": "src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120, directly after the player filter; covered by both dialogs' tests"
+   },
+   {
+    "requirement": "backlog#425: the users list shows a restricted member at a glance.",
+    "status": "met",
+    "evidence": "src/views/settings/UserManagement.vue:146; covered by tests/views/UserManagement.test.ts"
+   },
+   {
+    "requirement": "backlog#425: translation keys through Lokalise.",
+    "status": "met",
+    "evidence": "The three new auth keys are added to src/translations/en.json only, which is the source for Lokalise"
+   },
+   {
+    "requirement": "backlog#425: the switch is on by default.",
+    "status": "met",
+    "evidence": "src/components/users/CreateUserDialog.vue:231; test \"allows explicit content for a new user by default\""
+   },
+   {
+    "requirement": "backlog#425: a member does not see the switch on their own profile.",
+    "status": "met",
+    "evidence": "The switch is used only in the create and edit user dialogs, and src/views/settings/UserManagement.vue opens editing only with the users.manage scope"
+   },
+   {
+    "requirement": "backlog#425: use shadcn-vue, not Vuetify, for the new control.",
+    "status": "met",
+    "evidence": "src/components/users/AllowExplicitSwitch.vue imports Field and Switch from src/components/ui"
+   },
+   {
+    "requirement": "backlog#422: explicit items disappear from search, browse, the library, recommendations, recently played and the home screen for a restricted member.",
+    "status": "not-applicable",
+    "evidence": "Server-side; this PR covers the frontend item backlog#425"
+   },
+   {
+    "requirement": "backlog#422: playback refuses explicit items, and albums, playlists, radio mode and autoplay enqueue allowed tracks only.",
+    "status": "not-applicable",
+    "evidence": "Server-side; this PR covers the frontend item backlog#425"
+   },
+   {
+    "requirement": "backlog#422: items without a flag stay visible and playable, and the docs say filtering depends on the services' flags.",
+    "status": "not-applicable",
+    "evidence": "Server and documentation work outside backlog#425"
+   },
+   {
+    "requirement": "backlog#422: providers only set the flag and do not filter on their own.",
+    "status": "not-applicable",
+    "evidence": "Server-side; this PR changes no provider"
+   },
+   {
+    "requirement": "backlog#422: the explicit badge and the smart playlist rule stay unchanged.",
+    "status": "met",
+    "evidence": "pr.diff does not touch the media explicit badge or the smart playlist rule"
+   },
+   {
+    "requirement": "backlog#422: plays through the Home Assistant system account are not restricted.",
+    "status": "not-applicable",
+    "evidence": "Playback enforcement is server-side; the misleading switch for this account is a separate requested change at src/components/users/EditUserDialog.vue:120"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Use \"flag\" instead of \"mark\" in the explicit content wording.",
+    "raised_by": [
+     "issue-6842136037"
+    ],
+    "settled_by": [
+     "issue-6854270852"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add before and after screenshots or a short video of the UI changes.",
+    "raised_by": [
+     "pullreview-5879378480"
+    ],
+    "settled_by": [
+     "issue-6832019145",
+     "issue-6832230489"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Read and send the required allow_explicit boolean directly, without older-server fallbacks.",
+    "raised_by": [
+     "pullreview-5879378480",
+     "review-4554219723",
+     "review-4554219754",
+     "review-4554219765"
+    ],
+    "settled_by": [
+     "issue-6832230489"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @realroywalker! This covers backlog#425 well, with tests for the switch, the API changes and the user list badge. There's one change we'd like before merging.\n\n**Requested changes**\n\n1. [PROBLEM] The edit dialog lets admins set a restriction that doesn't apply to the Home Assistant system account (see the comment on `EditUserDialog.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/users/EditUserDialog.vue",
+    "line": 120,
+    "body": "[PROBLEM] If an admin turns off \u201cAllow explicit content\u201d for the Home Assistant system account, the user list shows \u201cNo explicit content\u201d even though voice playback stays unrestricted, as specified in backlog#422. Please hide the switch for that account, just as the dialog already hides the password field.",
+    "suggestion": "            <form.Field v-if=\"!isSystemAccount\" name=\"allowExplicit\">"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers backlog#425, the frontend part of backlog#422: the per-user \"Allow explicit content\" switch, its API fields and a badge in the users list.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the edit dialog offers the explicit content switch for the Home Assistant system account, where it doesn't apply. The frontend spec is otherwise met."
+ },
+ "request_id": "frontend-3164-push-6d730fb101fa",
+ "seconds": 41.227303799,
+ "credits": 40.1136
+}
