@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f064d81baa93253d0908f5a9563d581fc5bc43e4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useRoomCorrectionSession.ts",
+   "line": 266,
+   "explanation": "The new warning that a new measurement discards the unsaved one has no test. The only replace test makes `get` fail, so it covers just the general text, and a broken `result` check would go unnoticed.",
+   "fix": "Add a case to the replace test in `tests/components/RoomCorrectionWizard.test.ts` where `client.get` resolves to a session in state `result`, and expect `room_correction.unsaved.replace_text`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": null,
+   "explanation": "The wizard is now 449 lines, above the project's limit of 300 to 400 lines per component. Opening, collapsing and leaving a session add more stateful logic to an already large script.",
+   "fix": "Move the open, minimize and leave logic into a composable, or split out the measuring steps."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/room-correction/useMinimizedSession.ts",
+   "line": 150,
+   "explanation": "`restoreSession` returns the session it takes out of the bar, but no caller uses the return value. The function only needs to clear the bar.",
+   "fix": "Return nothing and shorten the docstring to match."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`start` now resolves to the existing session's id or null instead of a boolean. Its only caller in the app, `startSession`, handles the id and passes it to `confirmReplace`.",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 313
+  },
+  {
+   "fact": "Leaving a result no longer discards it. The room correction page lists the player's session and shows a result as an unsaved measurement to continue or discard, so it stays reachable.",
+   "file": "src/components/room-correction/RoomCorrectionProfiles.vue",
+   "line": 182
+  },
+  {
+   "fact": "`--bottom-obscured-height` only grows while the `data-bottom-banner` marker is set, and the bar removes the marker when it hides or unmounts. Other users of the variable keep their old position without the bar.",
+   "file": "src/components/room-correction/RcMinimizedBar.vue",
+   "line": 136
+  },
+  {
+   "fact": "The new banner padding on `.content-section` can't affect the party view, which sets its own bottom padding with `!important`.",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 1430
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found: the comparison bar, the way back to the result and the unsaved measurement card work together correctly. Three optional points remain: a missing test for the replace warning, the wizard's size and an unused return value.",
+ "request_id": "frontend-3714-issue-8004895958",
+ "seconds": 133.567723679,
+ "credits": 111.75584
+}
