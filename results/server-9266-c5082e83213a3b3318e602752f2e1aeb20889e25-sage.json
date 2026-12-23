@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c5082e83213a3b3318e602752f2e1aeb20889e25",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 2759,
+   "explanation": "The flag is only cleared by a PTP projection, so once the user follows the advice and picks NTP timing (the `mode == \"ntp\"` branch leaves it set) or another mode that reports no PTP clock, such as RAOP, it stays set even though the speaker now plays. The troubleshooter then keeps claiming the speaker played nothing \"the last time it played\" and, on AirPlay 2 routes, hides the deeper-buffer card; also clear it once a later stream plays without PTP timing, and add a test for that.",
+   "principle": "Changes must be correct: state that drives user-facing advice has to reflect the current situation, and new behavior needs test coverage.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 2729,
+   "explanation": "For a stereo pair or home theater set, `self.player` can be an `AirPlaySpeaker`, which is never registered as a protocol, while the troubleshooter calls `get_troubleshoot_problems()` on the set's carrier, which only reads its own flag. A stalled set speaker therefore never brings up the new card (for a home theater set, all audible endpoints are such speakers); have the carrier check the flag across its `session_endpoints`, or hand it to the owner as `AirPlaySpeaker` does for `set_password_invalid`.",
+   "principle": "Changes must be correct and consistent with the surrounding code: what a speaker of a set reports is handed to the set that owns it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9266-issue-7989047665",
+ "seconds": 75.70445015600001,
+ "credits": 79.69376
+}
