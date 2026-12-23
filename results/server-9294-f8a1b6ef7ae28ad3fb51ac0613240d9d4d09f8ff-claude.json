@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f8a1b6ef7ae28ad3fb51ac0613240d9d4d09f8ff",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new hook does nothing by default and only the sync group overrides it, so selecting a source on any other player runs the same steps as before.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1430
+  },
+  {
+   "fact": "Selecting the group's own queue returns before the recorded speaker is set or cleared, because the queue is not in the group's own source list. An overlapping queue selection can't make the group forget which speaker offered the input.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 670
+  },
+  {
+   "fact": "Forming the group uses the recorded speaker before it selects a leader again, so a speaker that powers on during the selection can't take over the input.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1113
+  },
+  {
+   "fact": "An idle group now lists sources, but resuming a source on the leader still requires a formed group, so play on an idle group keeps its old path.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 541
+  },
+  {
+   "fact": "The extra refresh after a speaker starts up only schedules a debounced state update for the groups that list it as a member. It sends no command to a player.",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 714
+  }
+ ],
+ "unread": [],
+ "summary": "No open problems found. An idle sync group offers the inputs of the speaker that would lead it, and that speaker stays in charge while others power on, also when selections overlap; scenario tests cover both.",
+ "request_id": "server-9294-issue-8001391134",
+ "seconds": 124.80743098800001,
+ "credits": 101.92722
+}
