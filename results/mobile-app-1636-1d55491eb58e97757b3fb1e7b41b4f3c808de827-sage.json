@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1d55491eb58e97757b3fb1e7b41b4f3c808de827",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt",
+   "line": 82,
+   "explanation": "Continue only checks `input?.builtIn == false`, but `RoomCorrectionCapture` now keeps `input` when a capture fails (`it.copy(failed = true, ...)`). After a lost link, an interruption or a failed read, the page still says \"Recording with X\" and lets the user continue with nothing recording; also require `!state.microphone.failed` here and in `calibratedMicrophoneReady()`.",
+   "principle": "Never silently swallow errors or anomalous data; a failed capture must not be treated as a working one.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+   "line": 76,
+   "explanation": "`remove()` does not handle `invalid_calibration`, which `pick()` treats as \"another device removed this file\". Deleting such a file shows \"This is not a calibration file we can read\" and leaves the stale row in the list; reload the list and map the error as `pick()` does.",
+   "principle": "Don't collapse distinct failures into one misleading result; surface what actually went wrong.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 74,
+   "explanation": "`routedDevice` can still be null right after `startRecording()` (`watchRoute` already handles that), and `RoomCorrectionCapture` then refuses the calibrated recording as `BUILT_IN_MIC_FAILURE` even with a USB microphone connected. When the route resolves, `watchRoute` only stores the id and never updates the input, so the calibration step stays on \"waiting for microphone\" with no reconnect button; wait for the route or report the input once it is known.",
+   "principle": "Don't collapse an unknown state into a specific failure or silent default; handle it explicitly.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  }
+ ],
+ "request_id": "mobile-app-1636-push-1d55491eb58e",
+ "seconds": 133.963644328,
+ "credits": 115.07882
+}
