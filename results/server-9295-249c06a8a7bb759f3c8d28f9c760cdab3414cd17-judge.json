@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The race is real: the branch name is planned before the build and not recomputed. It needs a stable patch to ship during the weekly build, though. The result is a pull request into stable with an outdated version in its title. It can still be merged for the next patch or closed, and no release or pin is damaged.",
+    "reason": "The version is fixed at plan time, so a stale backport branch and pull request are possible. That needs a manually started stable patch to be merged and tagged during the weekly build of about 2.5 hours. Nothing wrong ships: the pull request only moves the pin, and closing or merging it unblocks Auto Release.",
     "file": ".github/workflows/refresh-base-images.yml",
     "line": 215
    },
@@ -20,19 +20,19 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It needs an old v-prefixed release tag merged into stable, and nothing shows one exists. The release tooling only accepts stable tags without a v. The backport workflow already picks its tag with the same sort order, so both choose the same branch.",
-    "file": "scripts/refresh_base_images.py",
-    "line": 114
+    "reason": "The release workflow only accepts and creates stable tags without a v prefix, and nothing shows a mix of prefixed and unprefixed tags on stable. The selection also deliberately matches the existing one in backport-to-stable.yml, so both pick the same branch.",
+    "file": "scripts/release_workflow.py",
+    "line": 31
    },
    {
     "ids": [
      "B3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The deleted tests covered an exception this PR removes on purpose. The remaining code has one path for any unreleased commit, and the generic test covers it. A pin-only case would only guard against the exception being added back.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The deleted tests covered an exception this PR removes on purpose. The code no longer treats pin-only commits differently, and the remaining test covers the general refusal of unreleased stable commits. A test that only guards against restoring removed code isn't needed.",
     "file": "tests/scripts/test_release_workflow.py",
-    "line": 409
+    "line": 408
    },
    {
     "ids": [
@@ -40,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A few comments repeat the next line of code. They were moved unchanged from the backport workflow, so this is optional cleanup.",
+    "reason": "Several comments repeat the code below them. They were moved unchanged from the backport workflow, so this is optional cleanup.",
     "file": ".github/scripts/backport-pr.cjs",
     "line": 17
    },
@@ -50,7 +50,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new checkout step uses a version tag in a job with write permissions, while the refresh workflow pins the same action to a full SHA. It matches the other steps in this file, which is not in the list of workflows that must pin, so it adds no new kind of risk.",
+    "reason": "The new step uses a version tag instead of a full commit SHA. It is GitHub's own action and matches the other steps in this file, while the recorded standard is about third-party actions, so this is an optional consistency improvement.",
     "file": ".github/workflows/backport-to-stable.yml",
     "line": 129
    }
@@ -58,7 +58,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Look up the backport branch on the remote after the image build, inside the shared concurrency group, so a branch created during the build does not make the push fail.",
+    "point": "Check whether the backport branch exists after the image build, once the job has exclusive access to it, so a branch created during the build doesn't make the push fail.",
     "raised_by": [
      "pullreview-6483075494",
      "review-5035481013"
@@ -75,7 +75,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The earlier timing issue is fixed: the refresh now checks for the backport branch on the remote after the image build, when it has exclusive access to the branch. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The earlier timing issue is fixed: the refresh now waits until the image build is complete and it has exclusive access before checking whether the backport branch exists on the remote. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -89,9 +89,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes; the earlier timing issue with the backport branch is fixed. Only minor, optional points remain."
+  "summary": "No changes are needed: only optional minor points remain, and the earlier timing issue is fixed."
  },
- "request_id": "server-9295-push-249c06a8a7bb",
- "seconds": 78.53498607899999,
- "credits": 66.50624
+ "request_id": "server-9295-issue-8000609447",
+ "seconds": 53.82777810100001,
+ "credits": 61.5728
 }
