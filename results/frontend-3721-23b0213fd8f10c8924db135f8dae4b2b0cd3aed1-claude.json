@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "23b0213fd8f10c8924db135f8dae4b2b0cd3aed1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/room-correction/RcBlindDialog.vue",
+   "line": 3,
+   "explanation": "The dialog is fixed and centered but has no height limit or scrolling. With several versions and options to pick from, or on a phone in landscape, it grows taller than the screen, so its top and the Start button are cut off and can't be reached.",
+   "fix": "Add `max-h-[90dvh] overflow-y-auto`, as the About your room dialog in RcResultStep.vue does."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/RcResultStep.test.ts",
+   "line": 42,
+   "explanation": "`playMusic` builds a partial player by hand and casts it with `as unknown as Player`, which hides missing fields from the type check. The project standards ask tests to reuse the typed factories in `tests/fixtures/`.",
+   "fix": "Use `player({ player_id: \"player-1\", playback_state: PlaybackState.PLAYING })` from `tests/fixtures/player.ts`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "RcResultStep is the only component that renders RcListen, and it passes the new required `blind` prop.",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 31
+  },
+  {
+   "fact": "RcResultStep is the only component that renders RcAdvancedSettings, and it passes the new required `busy` and `playing` props and handles `compare`.",
+   "file": "src/components/room-correction/RcResultStep.vue",
+   "line": 94
+  },
+  {
+   "fact": "The blind subscription only receives provider events with the object id `room_correction/blind`, so events of other providers never reach its callback.",
+   "file": "src/composables/room-correction/serverClient.ts",
+   "line": 137
+  },
+  {
+   "fact": "The preview state already treats `unknown` as nothing being compared, so a running blind comparison selects neither On nor Off and keeps the picked version.",
+   "file": "src/composables/room-correction/useResultPreview.ts",
+   "line": 54
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the comparison dialog can grow taller than a small screen with no way to scroll. One minor point about a hand-built test player.",
+ "request_id": "frontend-3721-issue-7998911263",
+ "seconds": 142.779613444,
+ "credits": 100.42688
+}
