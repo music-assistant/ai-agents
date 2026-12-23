@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ae1a1db879f0f1c413f8a29493743bd0086c38ee",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/session_base.py",
+   "line": 79,
+   "explanation": "`attach_capture` awaits the old client's `close()` before `handle_client` starts reading the new socket. If a phone drops off Wi-Fi and reconnects, the dead connection never answers the close frame, so the new microphone's audio and level updates can stall until aiohttp's close timeout (10 s by default); close the old connection in a tracked background task instead.",
+   "principle": "Review for correctness and bugs: a capture client that takes over a session must work without waiting on the connection it replaces.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/capture.py",
+   "line": 17,
+   "explanation": "The wire format documentation says the server \"cuts an overlap\" between timestamped frames, but `_fill_gap` only inserts silence for late frames and `feed` always appends every sample. Remove the claim or implement the trimming, since client authors rely on this protocol description.",
+   "principle": "Comments and docstrings must describe the current behavior and give callers accurate information.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 90,
+   "explanation": "The README says the `error` of a `failed` or `cancelled` session says why it ended, but `session/cancel`, player removal and player merging all call `_end_session` without a reason, so `error` is null. Document that `error` is only set for cases such as `replaced` and `idle_closed`, or report a reason in the other cases.",
+   "principle": "A controller README must describe the design as it is now; a change that leaves it wrong or incomplete must correct it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8359-push-ae1a1db879f0",
+ "seconds": 162.32201060600002,
+ "credits": 114.77566
+}
