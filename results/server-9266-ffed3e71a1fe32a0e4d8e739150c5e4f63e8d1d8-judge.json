@@ -11,7 +11,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The asymmetry is real: the saved mode is set only behind the once-per-stream warning latch, while any later projected clock clears it. It only matters if a speaker stalls, then answers, then stops answering again within the same stream. A flush leaves the receiver's clock alone, and a speaker that never answers keeps its marker, so this is rare. The effect is limited to the troubleshooter offering a deeper buffer instead of the streaming mode, and a stall in a new stream sets the marker again.",
+    "reason": "The saved mode is only set behind the once-per-stream warning guard, while any later projected clock clears it, so stalled, ready, stalled on one stream does leave it empty. That needs a receiver that starts answering after a stall and then stops again within the same stream. The README says a flush leaves the receiver's clock alone, and nothing in the code shows such a relapse in normal use. The effect is limited to a less useful troubleshooter hint, and a stall on the next new stream sets the mode again.",
     "file": "music_assistant/providers/airplay/stream.py",
     "line": 2729
    }
@@ -27,7 +27,7 @@
     "status": "addressed"
    },
    {
-    "point": "The clock warning should no longer apply after switching to a streaming mode without PTP timing, with a test for that switch.",
+    "point": "The clock warning should no longer apply after the user switches to another mode such as NTP timing, with a test for that switch.",
     "raised_by": [
      "review-5031219888"
     ],
@@ -35,7 +35,7 @@
     "status": "addressed"
    },
    {
-    "point": "The troubleshooter should check all the speakers of a set that play audio.",
+    "point": "The troubleshooter should check all the speakers that play audio in a set.",
     "raised_by": [
      "review-5031219893"
     ],
@@ -57,7 +57,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The troubleshooter suggests changing the streaming mode only when a speaker misses the clock, so AirPlay 2 users still get the deeper buffer suggestion otherwise.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The AirPlay troubleshooter suggests a different streaming mode only when a speaker hasn't responded to the clock, leaving the deeper buffer option available otherwise.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -71,9 +71,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: the one reported issue is a rare repeat stall within a single stream and counts as minor. A test on real hardware is still unconfirmed."
+  "summary": "No changes requested: the only new point is a minor edge case in how a repeated clock stall is remembered, and the four earlier points are fixed. A test on real hardware is still unconfirmed."
  },
- "request_id": "server-9266-issue-7990041072",
- "seconds": 40.17968441099998,
- "credits": 45.00294
+ "request_id": "server-9266-push-ffed3e71a1fe",
+ "seconds": 56.78141923600002,
+ "credits": 50.57658
 }
