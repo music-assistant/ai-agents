@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "299c890cc90fbaa1a5443a0c2918473d2b762318",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
+   "line": 54,
+   "explanation": "When a new spot fails without being recorded (capture_lost after leaving the app, or playback_failed), this falls back to the last entry in `spots`. The page then says \"Spot 1 recorded. Move to the next spot.\" next to an error asking to measure spot 2 again.",
+   "fix": "Don't show the outcome of the previous spot when the latest attempt recorded nothing. The session can keep an old error after a good spot, so checking `session.error` alone is not enough."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/IssueCards.kt",
+   "line": 35,
+   "explanation": "The \"Measure again\" button only shows for `phone_unsteady`. The `speaker_changed` note is also shown for kept spots and says \"measure again, or keep this result\", but the page then has no button to measure that spot again.",
+   "fix": "Offer the button for `speaker_changed` too, or reword its text for a kept spot."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 123,
+   "explanation": "Saving sets the session to null while the name page is still fading out, so this branch draws the setup page (\"Where do you listen?\") in its place. It flashes briefly after a save, and also when going back from the result.",
+   "fix": "Show the setup only for `Page.SETUP`, and keep the last session for the page that fades out or draw nothing there."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Dropping the `!session.phoneChecked` guard on the volume step is safe: `volumeReady` returns to the spots without sending a command when the check still holds and no volume change is pending, and otherwise runs the check.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 246
+  },
+  {
+   "fact": "Dropping the same guard on the microphone check is safe: between steps, `pageOf` sends a session with `phoneChecked` to the spots or the volume step, never to the check page.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionPage.kt",
+   "line": 45
+  },
+  {
+   "fact": "The new parameters of `IssueCards` have defaults, and its only earlier caller, the microphone check, passes just the issues, so it gets no new button.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/PhoneCheckStep.kt",
+   "line": 121
+  },
+  {
+   "fact": "The vibration on iOS is not muted by the open recording session, because the capture allows haptics and system sounds while it records.",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 95
+  }
+ ],
+ "unread": [],
+ "summary": "Three minor points and nothing blocking: a misleading text after a spot that failed to record, a \"measure again\" note without a button, and a brief flash of the setup page after saving.",
+ "request_id": "mobile-app-1629-push-299c890cc90f",
+ "seconds": 159.218202424,
+ "credits": 116.7732
+}
