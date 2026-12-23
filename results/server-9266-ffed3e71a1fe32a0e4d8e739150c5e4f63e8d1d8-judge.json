@@ -1,0 +1,79 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ffed3e71a1fe32a0e4d8e739150c5e4f63e8d1d8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The remembered mode is only set behind the once-per-stream warning latch, while any later projection clears it, so a second stall on the same stream is not remembered. That needs a receiver that stalls, recovers and stalls again within one stream. The code describes a stall as a receiver that never answers and a flush as leaving its clock undisturbed, so this is unlikely in normal use. A first stall after a ready clock is still recorded, a new stream starts with a fresh latch, and the only effect is that the troubleshooter offers the buffer setting instead.",
+    "file": "music_assistant/providers/airplay/stream.py",
+    "line": 2729
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Saving a different streaming mode should restart playback, and the hint should say so.",
+    "raised_by": [
+     "review-5031219876"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The clock warning should not remain after switching to a streaming mode without PTP timing, with a test for that switch.",
+    "raised_by": [
+     "review-5031219888"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The troubleshooter should check all speakers that play audio in a set.",
+    "raised_by": [
+     "review-5031219893"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A clock stall of only the Apple TV in a home theater set should not show the card.",
+    "raised_by": [
+     "review-5031345619"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The AirPlay troubleshooter now suggests changing the streaming mode when a speaker misses the clock and keeps the deeper buffer option otherwise.\n\nThe last requested change is fixed: only speakers that play audio count, so the card no longer appears when just the Apple TV misses the clock in a home theater set. A test covers that case.\n\nThe three earlier fixes are still in place: saving a different streaming mode restarts playback, the troubleshooter ignores clock warnings from another mode, and it checks all the speakers that play audio in a set.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay 2 speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the one finding is a minor edge case, and all earlier requested changes are fixed. A test on real hardware is still unconfirmed."
+ },
+ "request_id": "server-9266-issue-7989805275",
+ "seconds": 47.97732804500001,
+ "credits": 45.29588
+}
