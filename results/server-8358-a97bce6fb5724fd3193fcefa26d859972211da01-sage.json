@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a97bce6fb5724fd3193fcefa26d859972211da01",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/models.py",
+   "line": 397,
+   "explanation": "`irnorm_gain_db` is computed for every FIR design to undo `afir=irnorm=1`, but the room correction playback stage in `helpers/dsp.py` convolves with `irnorm=-1`, where the taps carry their own gain. Nothing in the repository reads the field outside its own `to_dict`, and applying it at playback would add unwanted gain, so drop it and the norm computation in `design_firs`.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/modes.py",
+   "line": 204,
+   "explanation": "`_biquad` writes out the RBJ peaking coefficients that `biquad_db` in `target.py` (already a dependency of this module) also computes inline, and `_peak_slopes_db` in `peq.py` repeats them again. One shared coefficient helper would keep the modal cuts, the fit and the predicted response from drifting apart.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/target.py",
+   "line": 259,
+   "explanation": "The `desired_corrections` docstring spends a long paragraph on the algorithm (offset bands, slope fitting, how the low-limit search walks down) instead of what a caller needs. Keep the summary, parameters and caller-visible guarantees, and move the rest to short inline comments; `combine_spots`, `fit_peq` and `find_modes` have the same issue.",
+   "principle": "Docstrings should tell the caller what the function does, not explain how it works internally; use inline comments for that where needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/room_correction/fir.py",
+   "line": 322,
+   "explanation": "The private helper `_design_allpass` has a multi-paragraph docstring that narrates its phase integration, windowing and renormalization steps, plus a parameter list. Reduce it to one line and keep only the non-obvious reasoning as inline comments next to the relevant steps.",
+   "principle": "Docstrings should not explain the inner workings of the code; inline comments are there for complex blocks that need explaining.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8358-issue-7993730416",
+ "seconds": 128.03673301199996,
+ "credits": 125.75486
+}
