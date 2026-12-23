@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The test allows an empty address on purpose, because empty is the documented off switch. The activation test already covers that a set address switches the proxy on; asserting the literal URL would only repeat the constant.",
+    "reason": "The test deliberately accepts an empty address as the documented off state and otherwise checks its form. Activation from the default address has its own test. Pinning the exact constant would only restate a configuration value.",
     "file": "tests/controllers/provider_proxy/test_switch.py",
-    "line": 79
+    "line": 76
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The variable is only set when a developer deliberately names their own proxy, and it behaved this way before this PR. It does not lead tests to the hosted proxy by default, and the tests that need the proxy off already clear it.",
+    "reason": "The environment variable is an explicit developer opt-in that names their own proxy. It is unset in normal runs, its precedence is not changed by this PR, and tests that need the proxy off already clear it.",
     "file": "music_assistant/controllers/provider_proxy/controller.py",
     "line": 106
    },
@@ -30,9 +30,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "full_mass_context does not clear the address, so external provider tests boot with the proxy active. The practical effect is small: a new key's first registration waits a random time of up to 600 seconds, and until then requests go directly to the service. A short-lived test server will rarely contact the hosted proxy.",
-    "file": "music_assistant/controllers/provider_proxy/client.py",
-    "line": 187
+    "reason": "External provider tests do boot with the live address, but a fresh install sends nothing to the proxy until its registration runs, after a random wait of up to 600 seconds. Stopping the server cancels that timer, so a short test rarely reaches the proxy and its lookups go directly as before. Isolating the shared helper would be a nice extra.",
+    "file": "music_assistant/controllers/provider_proxy/constants.py",
+    "line": 48
    },
    {
     "ids": [
@@ -40,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The helper's docstring says the proxy is switched off by default, which is no longer true for the shipped address. It is only a stale test docstring.",
+    "reason": "The docstring says the proxy is switched off by default, which is no longer true for the shipped address. It only affects the wording of a test helper.",
     "file": "tests/providers/musicbrainz/test_provider.py",
     "line": 89
    }
@@ -48,22 +48,27 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Refresh item can return the proxy's saved copy of artwork and other metadata; could it ask the proxy for a fresh one?",
+    "point": "Refresh item can return the proxy's saved copy of artwork, lyrics or biographies for weeks; could it ask the proxy for a fresh copy?",
     "raised_by": [
      "issue-7936459881",
      "issue-7990475183"
     ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The earlier review listed the Refresh item question as still open; a maintainer decided that a refresh keeps using the proxy's copy for this PR, with a possible follow-up.",
+    "raised_by": [
+     "pullreview-6463836116"
+    ],
     "settled_by": [
-     "issue-7990193956",
-     "issue-7991755955",
      "issue-8011133004"
     ],
     "status": "waived"
    },
    {
-    "point": "Make the test fixture session-scoped so shared test servers cannot reach the hosted proxy.",
+    "point": "Turn the hosted proxy off for the whole test session, so shared test servers never pick up its address.",
     "raised_by": [
-     "pullreview-6463836116",
      "review-5020245775"
     ],
     "settled_by": [
@@ -78,7 +83,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. With the proxy on by default, lookups it can't answer still go directly to the service unless they've hit the proxy's request limit and need to wait.\n\nThe earlier test isolation issue is fixed: the hosted proxy is now switched off for the whole test session, before shared test servers start.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The earlier test isolation issue is fixed: the hosted proxy is now off for the entire test session.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -92,9 +97,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes; two minor points remain and the earlier test isolation issue is fixed. The Refresh item question counts as waived by @marcelveldt's explicit maintainer decision, though @OzGav, who raised it, has not replied to that decision."
+  "summary": "No changes requested; two minor test points remain. The author, a maintainer, decided the Refresh item question for this PR, but the maintainer who raised it has not accepted that yet, so it stays open."
  },
- "request_id": "server-9238-refresh-3e60e9fe5d92-2612232222",
- "seconds": 85.55478859499999,
- "credits": 58.93248
+ "request_id": "server-9238-issue-8011299854",
+ "seconds": 60.44619031100001,
+ "credits": 55.61114
 }
