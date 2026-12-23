@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e4773cc5daeb3acb069e8732fa4af84a5a7be8c8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 313,
+   "explanation": "`metadata.movements` is serialized to every client, although its own comment says clients should read `Work.movements` instead, so the API carries server-side lookup data twice. Keep the stored MusicBrainz list in the server, or make it a server-side-only field that is omitted from serialization.",
+   "principle": "MUST keep server-internal state out of the serialized API contract: it lives in the server repo, or goes on the model as a server-side-only field that is omitted from serialization.",
+   "citation_url": "https://github.com/music-assistant/models/pull/356#discussion_r3745612848"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/media_items/media_item.py",
+   "line": 350,
+   "explanation": "`period` is descriptive information about an artist but is added as a first-class field on the core `Artist` model, while the comparable `country` field in this PR goes on `MediaItemMetadata`. Put `period` in the metadata next to `country` and `life_span`.",
+   "principle": "MUST put secondary/descriptive data in `metadata` rather than adding first-class fields to core models.",
+   "citation_url": "https://github.com/music-assistant/models/pull/298#discussion_r3582109056"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/media_items/summary.py",
+   "line": 123,
+   "explanation": "`TrackSummary` slims down the new `work` field but inherits `credits: list[Credit]` unchanged, so populated credits can put full `Artist` objects and None-valued keys (such as `instrument`) into track listings. Override `credits` with a summary credit that uses `ItemMappingSummary` and omits None values, or leave credits out of the summary.",
+   "principle": "MUST keep multi-item listings compact, using `ItemMapping` for nested items; only dedicated get-item endpoints return fully detailed objects.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3302#discussion_r2884140969"
+  }
+ ],
+ "request_id": "models-538-push-e4773cc5daeb",
+ "seconds": 44.607676896,
+ "credits": 69.60386
+}
