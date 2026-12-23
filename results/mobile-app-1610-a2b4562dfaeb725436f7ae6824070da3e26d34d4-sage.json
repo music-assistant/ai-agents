@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a2b4562dfaeb725436f7ae6824070da3e26d34d4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 105,
+   "explanation": "On the phone, long-form content loses ACTION_SKIP_TO_NEXT/PREVIOUS, but sessionActions() adds no next/previous custom action in their place, so the API 33+ media card (drawn from the session) has no way to change episode. The description says only previous track is omitted, and only with multiple players, so either publish the missing track actions or correct the description.",
+   "principle": "The PR description must state specifically what actually changed",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "Moving SWITCH_PLAYER to third place means notificationActions(), which does take(2), drops it from the long-form notification below API 33 (minSdk is 28), where only the notification's own actions are drawn. This contradicts the description's claim that switch-player stays visible, and the test `notification keeps the player switcher for multiple players` was renamed and rewritten to accept the loss.",
+   "principle": "The PR description must state specifically what actually changed",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 603,
+   "explanation": "Removing the autoHostActive check makes every headset, earbud and Bluetooth next/previous key seek within long-form content instead of changing the item, even outside Android Auto. This is a separate behavior change from the notification layout, and it is neither mentioned in the description nor covered by a test; restore the check or move it to its own PR.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own dedicated PR",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 671,
+   "explanation": "The action mask now depends on autoHostActive, but that value is not part of MediaNotificationData, so nowPlayingDataFlow()'s distinctUntilChanged can suppress the update when a car connects or disconnects. With a paused audiobook on a single local player the data is identical, so the car can lack Next/Previous (or the phone can keep them) until playback state changes; include the surface in the deduplicated data or rewrite the state when it changes.",
+   "principle": "Stay event-driven: when state looks stale, add or fix the missing event",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 97,
+   "explanation": "The KDoc says long-form keeps Next/Previous advertised on every surface, but the function removes both on MediaSurface.PHONE. A Bluetooth car stereo without Android Auto also counts as PHONE here, so the stated headset and stereo guarantee is wrong too.",
+   "principle": "Docstrings must tell the caller what the method does, and comments must describe current behavior",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 34,
+   "explanation": "The sessionActions() KDoc still says \"Switch-player always leads\", which this PR makes false for long-form content, where the seek pair now comes first. Update it to describe the long-form exception.",
+   "principle": "Docstrings must tell the caller what the method does, and comments must describe current behavior",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "mobile-app-1610-push-a2b4562dfaeb",
+ "seconds": 94.26182999299999,
+ "credits": 72.97738
+}
