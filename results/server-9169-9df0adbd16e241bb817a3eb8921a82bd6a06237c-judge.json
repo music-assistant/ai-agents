@@ -1,0 +1,176 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9df0adbd16e241bb817a3eb8921a82bd6a06237c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised on an earlier head and the code is unchanged: with no start time the whole pending list is replaced by an entry that applies at once, although the listener is still behind the live edge. No test covers a gap while a title is pending.",
+    "file": "music_assistant/providers/siriusxm/streaming.py",
+    "line": 129
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised on an earlier head and still open: the group captured before the handover is passed to the rejoin. An ad-hoc handover moves the queue to a new leader and stops the old one, so the rejoin finds no active stream and gives up.",
+    "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+    "line": 952
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only a plain RTSP/RTMP URL of unknown type without ICY details is affected. Requests for a radio station or a track keep their type through get_radio and get_track, and the URL still resolves to a playable item. Requiring evidence that a stream is live is the documented intent of the change.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 2253
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still says 'proxy session', while every instance now creates its own session with or without a proxy.",
+    "file": "music_assistant/providers/pandora/provider.py",
+    "line": 203
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The storage check does not wait for a remount: it requests one in the background and returns False, so this path raises ProviderUnavailableError. MediaNotFoundError is only reached when the storage was reported available.",
+    "file": "music_assistant/controllers/storage/controller.py",
+    "line": 595
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is a short in-memory pass over a listing capped by MAX_PODCAST_EPISODES, and the code before this change already ranked the same list by date. Nothing shows a noticeable block of the event loop.",
+    "file": "music_assistant/providers/bbc_sounds/provider.py",
+    "line": 206
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Only sources with no input or with a Music Assistant stream can be reclaimed, so native AmpliPi streams and line inputs are never taken. A zone without a player is one Music Assistant does not play to, so it does not hold a source in normal use.",
+    "file": "music_assistant/providers/amplipi/player.py",
+    "line": 467
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a player whose very first GET asks for a part past the end of a file it has not read yet, which is not plausible in normal use. Probes with HEAD do not set the flag, and a refused request after a fetch is covered by a test.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 2189
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The safe string already drops '&', so dropping a spaced 'and' is the deliberate way to match both spellings, and tests cover it. Two different works whose names differ only by the word 'and' are not a realistic case.",
+    "file": "music_assistant/helpers/compare.py",
+    "line": 1279
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+    "line": 1462
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; this PR is a server backport for 2.11.2 and does not claim to cover it."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; not part of this server backport."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; not part of this server backport."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; not part of this server backport."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "SiriusXM clears the current title too early and drops queued titles when the feed reports no song or no start time.",
+    "raised_by": [
+     "review-5034854619",
+     "pullreview-6482324819"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "An AirPlay speaker that led an ad-hoc group does not rejoin the group that plays on after it recovers.",
+    "raised_by": [
+     "review-5024126143",
+     "pullreview-6468722917",
+     "pullreview-6482324819"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @github-actions[bot]! The 2.11.2 backport is nearly ready. Both earlier requests are still open, with no new changes to request.\n\n**Requested changes**\n\n1. [PROBLEM] When SiriusXM reports no song or omits its start time, the displayed title disappears too soon and queued titles are lost, even though playback is about 30 seconds behind the live broadcast. In `music_assistant/providers/siriusxm/streaming.py:129`, queue the change with the current time unless the queue is empty, in which case it can take effect immediately, and add a test for a gap between songs while a title is pending.\n2. [PROBLEM] When the AirPlay speaker leading an ad-hoc group fails, it stays silent after recovering because it tries to rejoin the old group rather than the one still playing. In `music_assistant/providers/airplay/sendspin_bridge.py:952`, have it rejoin the new leader's current Sendspin group and add a test that confirms it rejoins after the handover.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AmpliPi controller, DLNA player, Squeezelite player and AirPlay speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two earlier problems, in SiriusXM titles and the AirPlay rejoin after an ad-hoc handover, are still open. Nothing new needs to change, and the player changes still need a test on real hardware."
+ },
+ "request_id": "server-9169-push-9df0adbd16e2",
+ "seconds": 116.346562146,
+ "credits": 118.49448
+}
