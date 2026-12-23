@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c30c164390501cba3238d817907076345a25ddc4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 286,
+   "explanation": "hasUnsavedChanges() doesn't check whether the session has ended. If adjusting closes after inactivity or is stopped on another device while there are changes, back or close on the \"Adjusting stopped\" page still asks \"Discard the changes?\", although they can no longer be saved.",
+   "fix": "Return false unless the session's state is RESULT, and add a test for an ended session."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt",
+   "line": 54,
+   "explanation": "startedAt defaults to 0.0, so if a server supports room correction but doesn't send started_at, the unsaved measurement card shows a date around 1 January 1970. Whether such servers exist can't be settled from this repository.",
+   "fix": "Make startedAt nullable and show a text without the date when it is missing, unless every supported server sends it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Open edit sessions now count as reopenable, and the card that shows them picks separate texts for a session with a profileId, so they are not presented as unsaved measurements.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt",
+   "line": 48
+  },
+  {
+   "fact": "Leaving discards a session only when it has a profileId. A new measurement's result has none, so it still only ends its preview and stays on the server.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 519
+  },
+  {
+   "fact": "Saving skips the name page only for a session with a profileId, so new results still ask for a name.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 248
+  },
+  {
+   "fact": "The new session field has a default, so decoding a session from a server that doesn't send it still works.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 52
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: a discard question that can appear after adjusting has already ended, and a possible 1970 date when the server sends no start time.",
+ "request_id": "mobile-app-1634-push-c30c16439050",
+ "seconds": 193.62556905500003,
+ "credits": 124.20042
+}
