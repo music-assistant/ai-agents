@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c09bc4e461c4080fdf03bddd62d4b556b26e8564",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3525,
+   "explanation": "The new path swaps and empties queues based solely on coordinator status and load generations. If another app takes over the new coordinator during the wait, its generation does not change, so MA replaces its queue even though it no longer plays the moved session. Verify the subscribed group's container with `_plays_queue` before committing the swap, as the existing transfer path does."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3501,
+   "explanation": "The generation snapshots are taken when the background coroutine starts, rather than when the cloud queue is handed over. A new play scheduled between those events becomes the baseline and escapes the guard; capture both generations synchronously immediately after `_hand_cloud_queue_to` and pass them into the coroutine."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3442,
+   "explanation": "The new private helper has a multiline docstring with a parameter list. Use a single-line description of when an own queue can continue playing."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3488,
+   "explanation": "The new private `_move_own_queue` method has a multiline docstring with a parameter list; condense it to a single line describing the hand-over."
+  }
+ ],
+ "request_id": "server-9290-issue-8001522159",
+ "seconds": 26.565927348000002,
+ "credits": 106.93636
+}
