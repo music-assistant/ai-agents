@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fffcb23386993560bf62175908696d1a4397c145",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2031,
+   "explanation": "Dropping `@use_cache` also drops its sharing of concurrent fetches. If a user opens a long podcast that isn't stored yet and presses play while it loads, the episode listing and `iter_episodes` (media_resolver.py:515) each load the whole show, about 40 requests each for 2,000 episodes, on a shared client limited to one request per 2 seconds.",
+   "fix": "Let concurrent callers for the same podcast share one update, for example with a per-podcast lock that checks the cache again once acquired, and add a test with two concurrent calls."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2084,
+   "explanation": "`new_count` stops at the first known episode, so an episode re-uploaded under a new id just below the newest one counts as 0 new with an unchanged total. The `dropped == 0` branch then keeps the removed episode, placed after the first page, so the list has one entry too many until the weekly reload.",
+   "fix": "Count every first-page id that isn't in `known_ids`, while still requiring at least one known id. The re-upload then gives `dropped == 1`, the last page check fails and the list is loaded again."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_podcast_episodes` is the only caller of `_get_podcast_episodes_data`, and it only reads the returned list, still newest first, so the new cache layout stays inside the provider.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 781
+  },
+  {
+   "fact": "The library sync turns on the cache bypass when the episode count changed. The `.checked` lookup respects that bypass, so such a sync still checks Spotify right away.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2449
+  },
+  {
+   "fact": "Playback asks for the live resume point of each episode the list doesn't mark as played, so an older episode finished in the Spotify app is still skipped when its stored state is out of date.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 563
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: concurrent loads of the same podcast no longer share their requests. One minor point about re-uploaded episodes; the supplied spec covers an unrelated onboarding page, so it was not applied.",
+ "request_id": "server-9289-push-fffcb2338699",
+ "seconds": 103.44512175499997,
+ "credits": 91.0003
+}
