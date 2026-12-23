@@ -1,0 +1,83 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e6895d574abd0b4fb64a197102ae431a80db00da",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The watcher restores this browser's last calibration without checking session.calibration, and the picks counter only sees picks made in this browser. A file picked from a second device that joined the session is therefore overwritten when the desktop app starts recording. It needs a second device during the microphone step, and the calibration in use is shown and can be changed before a spot is kept, so it is not critical.",
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 347
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "takesCalibration shows the whole card for a connected phone that already has a calibration, although its comment says only to drop one. Going wrong takes a file picked before the phone connected and then a deliberate choice of another file, and phone picks are not remembered for the next session.",
+    "file": "src/helpers/room_correction_measuring.ts",
+    "line": 96
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "There is no success toast on a pick, which the frontend guidelines ask for on user-triggered API calls. The select and the microphone status already show the new calibration, failures do show a toast, and the other session step commands, such as those in useMeasuring, give no success toast either.",
+    "file": "src/composables/room-correction/useCalibrations.ts",
+    "line": 49
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "NativeSelect puts the passed class on the inner select, which is already w-full, while its wrapper stays w-fit, so max-sm:w-full does not make the control fill the row.",
+    "file": "src/components/room-correction/RcCalibration.vue",
+    "line": 23
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The code is in good shape, with one change needed for sessions shared across devices.\n\n**Requested changes**\n\n1. [PROBLEM] Restoring the last calibration can overwrite a file chosen on another device (see the comment on `RoomCorrectionWizard.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+    "line": 347,
+    "body": "[PROBLEM] If someone joins the session from another device and picks a calibration file, the desktop app replaces their choice with the last file used in this browser when it starts recording. Only restore the remembered file if the session has no calibration yet.",
+    "suggestion": "    if (!session.value?.calibration) void pickLastCalibration(sessionId, run);"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the automatic restore can replace a calibration picked from another device. The remaining points are minor, and no backlog item is linked."
+ },
+ "request_id": "frontend-3718-issue-7998906611",
+ "seconds": 84.79751193900006,
+ "credits": 58.64888
+}
