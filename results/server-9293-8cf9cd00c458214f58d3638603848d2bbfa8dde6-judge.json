@@ -6,46 +6,47 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The test covers what this PR changes: both pause forms from a stopped client are left to aioslimproto and no group command is sent. That matches the existing test for a stop. What aioslimproto then does is library behavior, and the rejoin would be skipped if the client were no longer stopped. In the maintainer's WiiM Pro tests of this version, the player came back with sound in 9 of 9 fixed-group drops and 2 of 2 temporary-group drops.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The test covers this PR's own logic: the pause is handed to aioslimproto and no player command reaches the group. It doesn't check that the client stays STOPPED, which the bridge needs to rejoin. That part is aioslimproto's behavior, and its source isn't in the files here. The author's WiiM Pro runs back the outcome: the device sent its own pause after most reconnects in the first round, and on this head it came back with sound in 9 of 9 drops in a fixed group and 2 of 2 in a temporary one. A test with the existing real-client fixture would be a nice extra.",
     "file": "tests/providers/squeezelite/test_provider.py",
     "line": 273
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "The PR description names backlog#123 only as the example in the template's hidden comment; its related issue is n/a. This is a server bugfix for Squeezelite players."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment. The PR gives its related issue as n/a and only changes server playback code."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work, unrelated to this PR; backlog#123 is only the template's example link."
+    "evidence": "Frontend work from backlog#123, which this PR doesn't link."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work, unrelated to this PR; backlog#123 is only the template's example link."
+    "evidence": "Frontend work from backlog#123, which this PR doesn't link."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "The PR changes no frontend code; backlog#123 is only the template's example link."
+    "evidence": "Frontend work from backlog#123, which this PR doesn't link."
    }
   ],
   "human_points": [
    {
-    "point": "A playing sync group with fixed members could add the WiiM back before the 8-second wait is over; Sendspin should report `rejoins_group` while the bridge is waiting to return.",
+    "point": "A playing sync group with fixed members can add the WiiM back before the 8-second wait is over; Sendspin should report `rejoins_group` while the bridge is waiting to return.",
     "raised_by": [
-     "pullreview-6483982984",
-     "review-5036236334"
+     "review-5036236334",
+     "pullreview-6483982984"
     ],
     "settled_by": [
-     "issue-8004282990"
+     "issue-8004282990",
+     "pullreview-6485033905"
     ],
     "status": "addressed"
    }
@@ -59,12 +60,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The earlier issue is fixed: sync groups with fixed members now leave the player to rejoin on its own instead of adding it back before the 8-second wait is over.\n\nIn your latest tests, the WiiM Pro came back with sound after all 9 disconnects in a group with fixed members and both disconnects in a temporary group.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The earlier issue is fixed: sync groups with fixed members now let the player rejoin on its own instead of adding it back before the 8-second wait is over.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "WiiM streamer connected over Squeezelite",
+   "device": "WiiM player using Squeezelite",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -73,9 +74,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested. The earlier point about fixed-member groups adding the player back too early is fixed, and the new version was tested on a WiiM Pro."
+  "summary": "No changes requested: the one finding is an optional extra test, and the earlier requested change is fixed. The author tested this head on a WiiM Pro."
  },
- "request_id": "server-9293-issue-8004283533",
- "seconds": 53.040742231999985,
- "credits": 43.42684
+ "request_id": "server-9293-issue-8007203048",
+ "seconds": 48.50213936,
+ "credits": 41.76288
 }
