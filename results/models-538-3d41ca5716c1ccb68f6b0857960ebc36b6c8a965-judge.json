@@ -1,0 +1,111 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3d41ca5716c1ccb68f6b0857960ebc36b6c8a965",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "TrackSummary overrides artists, album and work with slim mappings but inherits credits: list[Credit]. Credit.artist can be a full Artist, and Credit does not omit None fields. This was already raised on an earlier head and is still open.",
+    "file": "music_assistant_models/media_items/summary.py",
+    "line": 123
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "MediaType.ALL is an explicit list that already leaves out several types, and nothing in this repo loops over it. Adding WORK now would hand existing consumers a type they do not support yet. The server PR that adds work support can opt in.",
+    "file": "music_assistant_models/enums.py",
+    "line": 19
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The co_performers comment takes three lines for what one or two could say. This is optional wording cleanup.",
+    "file": "music_assistant_models/media_items/classical.py",
+    "line": 50
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "recording_source records how the server found a MusicBrainz id, and its enum ranks sources by trust, yet it is serialized to every client. This goes against the recorded standard on server-internal state. The point is narrowed to this field: last_musicbrainz_recording_lookup follows the existing last_refresh and last_musicbrainz_lookup markers in the same class.",
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 310
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep credits in track summaries compact, or leave them out.",
+    "raised_by": [
+     "review-5036136621",
+     "pullreview-6483865488"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the server's MusicBrainz movement lookup list out of the metadata sent to clients.",
+    "raised_by": [
+     "review-5036136645",
+     "pullreview-6483865488"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Move an artist's period into the metadata, next to country and life span.",
+    "raised_by": [
+     "review-5036136659",
+     "pullreview-6483865488"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @OzGav! The tests cover saving and loading the classical models well, and the defaults keep existing data compatible. We have one new request about what the API exposes, and one earlier request remains open.\n\n**Requested changes**\n\n1. [PROBLEM] Clients receive details meant only for the server about how it found a track\u2019s MusicBrainz recording ID (see the comment on `metadata.py`).\n\nThe earlier request about track credits is still open: each credit can still include a full artist record, making track listings unnecessarily large. Please use compact credits or leave them out of track summaries in `summary.py` at line 123.\n\nThe other two earlier requests are fixed: the server\u2019s movement lookup list is no longer in the metadata, and an artist\u2019s musical period now sits alongside their country and life span.\n\nReply here if you\u2019d like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 310,
+    "body": "[PROBLEM] When a client loads a track, it receives `recording_source`, which tells the server how it found the MusicBrainz recording ID and how much to trust it. [Keep that information on the server](https://github.com/music-assistant/models/pull/356#discussion_r3745612848) rather than in the metadata sent to clients. Simply leaving it out of `to_dict()` would also lose it when the server saves metadata that way.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One new problem: the server-only recording source is sent to clients. Of the three earlier requests, two are fixed and the one about compact credits in track summaries is still open."
+ },
+ "request_id": "models-538-push-3d41ca5716c1",
+ "seconds": 53.846333144,
+ "credits": 47.69394
+}
