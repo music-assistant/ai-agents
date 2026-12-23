@@ -1,0 +1,217 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e4024e2cbdf64963646c18e53cd5d5a3b8ef3638",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Keeping a file the user picked before any microphone connects is deliberate and tested. If a phone then connects, the volume step shows 'Calibrated with ...' and keeps the calibration card so the user can drop the file. A file that belonged to an earlier microphone is cleared when a phone takes over.",
+    "file": "src/composables/room-correction/useCalibrations.ts",
+    "line": 127
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The restore does run without marking the session busy, but it is only one or two short commands right after the microphone connects, and the user normally plays the test noise before measuring. A refused change normally shows an error, and the calibration in use is shown on the volume step.",
+    "file": "src/composables/room-correction/useCalibrations.ts",
+    "line": 164
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The microphone is marked as handled before the replacement succeeds, so a failed one is not retried for that microphone. It needs a command to fail in the short moment after a microphone switch. The user normally sees an error or the lost connection, and the volume step shows the file in use and lets them change it.",
+    "file": "src/composables/room-correction/useCalibrations.ts",
+    "line": 131
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Calibration files are short lists of frequencies and dB values, far below one million bytes even in UTF-16. A valid file that exceeds the byte limit but not the character limit is not realistic in normal use.",
+    "file": "src/composables/room-correction/useCalibrations.ts",
+    "line": 63
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Measure with a USB measurement mic and its calibration file in the desktop app",
+    "status": "met",
+    "evidence": "This PR covers the calibration file part: src/components/room-correction/RcCalibration.vue:1 and src/composables/room-correction/useCalibrations.ts:61, covered by tests/composables/useCalibrations.test.ts and tests/components/RcCalibration.test.ts"
+   },
+   {
+    "requirement": "Measure several Android phones and iPhones against a calibrated mic",
+    "status": "not-applicable",
+    "evidence": "Research work outside this PR."
+   },
+   {
+    "requirement": "Try measuring in the browser of the web UI",
+    "status": "not-applicable",
+    "evidence": "Already ruled out in the backlog item."
+   },
+   {
+    "requirement": "Measure the room with the phone's mic in the mobile app (Android and iOS)",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which covers calibration files."
+   },
+   {
+    "requirement": "Correct for one listening spot or for the whole room",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "Quick measurement of one or two spots that corrects only the bass",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "Design the correction on the server, listen to it while the music plays, adjust it and save it",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "Saved corrections per speaker, switch between them in one tap",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "Show what the measurement found in plain words",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "Advanced versions and a blind comparison, marked experimental",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "Deeper bass on small speakers through virtual bass",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "Reliably detect and handle speakers with built in audio processing",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "Tune the virtual bass settings to each speaker's measured limits",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "Docs, including preparing and opening the docs PRs",
+    "status": "not-applicable",
+    "evidence": "Tracked separately from this PR."
+   },
+   {
+    "requirement": "Test more speakers and rooms, measure five rooms with a calibrated mic, and run blind A/B tests",
+    "status": "not-applicable",
+    "evidence": "Validation work tracked separately from this PR."
+   },
+   {
+    "requirement": "Hand test measuring with an Android phone, an iPhone and a USB measurement mic on a Mac, and the blind comparison on a real speaker",
+    "status": "not-applicable",
+    "evidence": "Project-wide hand tests, tracked separately from this PR."
+   },
+   {
+    "requirement": "Prepare, open and merge the server, models, frontend, mobile app and desktop app PRs",
+    "status": "not-applicable",
+    "evidence": "Project tracking, not a requirement on this PR's code."
+   },
+   {
+    "requirement": "Apply DSP changes while the music plays, for HTTP players, Sendspin, AirPlay, Snapcast, squeezelite groups, universal groups and WAV or MP3 files",
+    "status": "not-applicable",
+    "evidence": "DSP work outside this PR."
+   },
+   {
+    "requirement": "Loudness filter that adds bass as the volume goes down",
+    "status": "not-applicable",
+    "evidence": "DSP work outside this PR."
+   },
+   {
+    "requirement": "DSP dialog in the mobile app lists the filters with a switch each",
+    "status": "not-applicable",
+    "evidence": "DSP work outside this PR."
+   },
+   {
+    "requirement": "Show in the DSP editor when a change is heard",
+    "status": "not-applicable",
+    "evidence": "DSP work outside this PR."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Restoring the last calibration can overwrite a file chosen on another device.",
+    "raised_by": [
+     "review-5035047744",
+     "pullreview-6482556752"
+    ],
+    "settled_by": [
+     "review-5037866574",
+     "review-5037968393"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The calibration card grows as saved files load, pushing the buttons down on phones.",
+    "raised_by": [
+     "review-5037344829",
+     "pullreview-6485378474"
+    ],
+    "settled_by": [
+     "review-5037866912",
+     "review-5037968685"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Choosing a calibration file or No calibration gives no success message.",
+    "raised_by": [
+     "review-5037941142",
+     "pullreview-6486096620"
+    ],
+    "settled_by": [
+     "review-5038073756"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The microphone calibration flow looks good and is well tested. All three earlier requests are now fixed.\n\nUsers get confirmation when they choose a file or No calibration, and deleting the active file shows only the deletion message. Restoring the last calibration keeps a file chosen on another device. The file picker is visible from the start, so the buttons stay in place while saved files load.\n\nNo further changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "USB measurement microphone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the calibration file part of backlog#483: add, pick and delete microphone calibration files before measuring with the desktop app, and restore the file last used with each microphone.",
+    "draft": null
+   }
+  },
+  "summary": "No changes requested: all three earlier requests are fixed and the calibration file part of the backlog item is met. A test with a real measurement microphone is not yet confirmed on the PR."
+ },
+ "request_id": "frontend-3718-issue-8007258348",
+ "seconds": 65.60900841299997,
+ "credits": 61.64212
+}
