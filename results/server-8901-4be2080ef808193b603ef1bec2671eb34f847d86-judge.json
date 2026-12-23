@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Only a cancelled caller closes the descriptor early, and then the worker's result is discarded, so bytes from a reused descriptor never reach anyone. The worker only reads, and _get_mp4_image catches a failed open. Once mutagen has opened the descriptor path it holds its own handle. The window is tiny, and the existing APEv2 cover read just above works the same way.",
+    "reason": "When the caller is cancelled, the worker's result is discarded, so bytes from a reused descriptor number are never returned or cached. _get_mp4_image only reads, through a file it opens and closes itself, and it catches every error. The race also needs the cancellation, the close and the number's reuse to all happen before the worker opens the path, with no plausible harm in normal use. The APEv2 branch just above already works this way.",
     "file": "music_assistant/helpers/tags.py",
     "line": 1879
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The descriptor case passes the opener only to get_embedded_image, while async_parse_tags reads by path. The gap is small: both routes use the same _parse_mp4_tags code, and test_parse_tags_mutagen_through_a_descriptor_keeps_the_format already covers mutagen reading through a descriptor.",
+    "reason": "The descriptor case calls async_parse_tags without the opener, so cover detection is only tested by path. The gap is small: both routes pass the same mutagen tags to _parse_mp4_tags, and reading tags through a descriptor already has its own test.",
     "file": "tests/helpers/test_tags.py",
     "line": 1940
    }
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The fix for missing audiobook covers looks good. We have no changes to request, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good, and we have no changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -47,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "The cover fix for MP4 audiobooks holds up against the code, with no changes to request. One minor test coverage gap remains."
+  "summary": "No changes are needed. The only confirmed point is a minor gap in the descriptor test."
  },
- "request_id": "server-8901-push-4be2080ef808",
- "seconds": 35.811496389,
- "credits": 36.80712
+ "request_id": "server-8901-issue-7990063173",
+ "seconds": 30.77696080300001,
+ "credits": 31.6046
 }
