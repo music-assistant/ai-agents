@@ -1,0 +1,112 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b3f20b456c71dc08b50912efc81f3417a32948c5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "select(true) always clears `updating`, even while a design request is unanswered, and settled() never sets it again. Reset, or a precision step tapped right after an option, reaches this while the correction is on. If the preview is answered first, Save is enabled before the new design is ready. It needs that answer order and a further tap on the name page, and the final server design can't be determined here, so it is not critical.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 118
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "ExperimentalPill is a single line that never wraps, and the weighted title only gets the width left over. On a 360 dp wide phone about 228 dp remains beside the switch, and the two pair-cancel pills take nearly all of it by estimate, so the title is squeezed into an unreadable column.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SwitchSetting.kt",
+    "line": 37
+   },
+   {
+    "ids": [
+     "B2",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The notice reads result.selected while save() uses preview.variant, so they can differ after a version is picked with the correction off. Only an informational volume notice is affected, and the mismatch ends once the picked version is played and the server reports it as selected.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultStep.kt",
+    "line": 65
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "closeSetup() keeps `mono`, while the section starts collapsed and its link does not show that a setting is on. The user chose mono on the same screen earlier, so the impact is small.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupSettings.kt",
+    "line": 23
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "save() returns silently while the preview switches, but the name page only disables its button while `state.busy`. Both pages leading there already block Save during a switch, so it needs a switch that starts while the name page is open.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 249
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Reword \"correct more strongly\" to \"correct stronger\" or \"stronger correction\".",
+    "raised_by": [
+     "issue-7978324231"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The code is well structured and the new logic has tests. There are two things to fix before this is ready.\n\n**Requested changes**\n\n1. [PROBLEM] Save can become available before the correction is ready with the new settings (see the comment on `ResultPreview.kt`).\n2. [PROBLEM] The tags next to a switch can make its title unreadable on narrow phones (see the comment on `SwitchSetting.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 118,
+    "body": "[PROBLEM] Resetting both the options and the precision level, or tapping a precision step right after changing an option, makes the app stop waiting for the new correction. If the server answers the preview request first, users can tap Save before the new correction is ready or they've heard it. Keep the update in progress until the server has answered all outstanding requests for a new correction.",
+    "suggestion": "        _state.update { it.copy(on = on, switching = true, updating = designsAnswered < designsAsked, error = null) }"
+   },
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SwitchSetting.kt",
+    "line": 37,
+    "body": "[PROBLEM] The tags stay on one line and leave the title whatever space is left. On a 360 dp wide phone, the two tags beside \u201cCancel ringing with both speakers\u201d squeeze the title into a column that's too narrow to read. Put the tags on their own line or let them wrap.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone and stereo speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: advanced room correction settings (what gets corrected and how precisely) and a mono speaker switch in the setup.",
+    "draft": null
+   }
+  },
+  "summary": "Two problems to fix: Save can be enabled before a changed design is ready, and the tags squeeze a switch title on narrow phones. No test on real hardware is confirmed yet."
+ },
+ "request_id": "mobile-app-1633-push-b3f20b456c71",
+ "seconds": 77.98831128,
+ "credits": 63.30676
+}
