@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "bb8a5c1acaa017d9cf361a879c2d5877ad298630",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 342,
+   "explanation": "When the stop timeout expires and the player still reports PLAYING, the session proceeds to unmute it and change its volume anyway. Fail the step with playback_failed instead of risking the user's previous music playing at the test volume."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 689,
+   "explanation": "Removing the session before awaiting player restoration allows another client to start a new session on the same player while cancellation is still restoring its volume, power and music. Serialize teardown with session creation so the old session cannot interfere with the new measurement."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 216,
+   "explanation": "Live volume changes run as untracked tasks, so a pending command can outlive the step or change the volume of playback someone else has taken over. Track these commands and cancel or drain them before relinquishing the player."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/room_correction/test_measuring.py",
+   "line": 1887,
+   "explanation": "The slow-volume cancellation test checks command invocation order rather than the final player volume. Its blocked volume-25 command actually writes 25 after restoration when taken.set() releases it, so the test passes despite the behavior it claims to prevent."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 459,
+   "explanation": "The first check of _level_stop happens only after building the noise, taking over the player, starting playback and recording the floor. A user who stops the level step while the player is powering on can therefore still have their music interrupted and the noise started after requesting a stop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 665,
+   "explanation": "The private _signal_sent method has a multiline docstring with a parameter list; reduce it to a single line and keep the explanation of probe requests beside the relevant logic."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/measuring.py",
+   "line": 523,
+   "explanation": "The private _analyze_spot docstring repeats its parameters and implementation details; a single line describing the operation is sufficient."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 123,
+   "explanation": "The private _playing context manager has a multiline docstring with parameter documentation, contrary to the project's single-line convention for private methods."
+  }
+ ],
+ "request_id": "server-8360-issue-7993730447",
+ "seconds": 32.565381524,
+ "credits": 83.70388
+}
