@@ -1,0 +1,102 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0e675a8e10f532c5941818e747e5af256ebf3c03",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The list starts empty and has no loading state, so the select (or the Delete button, when a file is already picked) only appears once the server answers. On phones the select is full width and adds a row above the action buttons. The project's standard asks for reserved space or a placeholder.",
+    "file": "src/components/room-correction/RcCalibration.vue",
+    "line": 20
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The watcher callback does hold the whole ownership decision, and the standard prefers a named function. It is short, commented and well tested, so this is optional.",
+    "file": "src/composables/room-correction/useCalibrations.ts",
+    "line": 105
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Keeping a file the user picked before the microphone connects is deliberate, and a test covers dropping it on a phone. The microphone status names the file in use, and the card stays available to remove it. A file chosen for an earlier microphone is still cleared when a phone takes over.",
+    "file": "src/helpers/room_correction_measuring.ts",
+    "line": 104
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The card does allow another file while a phone has one, which is looser than the helper's docstring. It takes a deliberate user action, the file in use is shown, and it can be removed, so the effect is small.",
+    "file": "src/helpers/room_correction_measuring.ts",
+    "line": 104
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Delete does target the previous file while a pick is being sent. The window is one short server call, and the confirmation dialog names the file it will delete, so nothing is removed without the user seeing which one.",
+    "file": "src/components/room-correction/RcCalibration.vue",
+    "line": 41
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Restoring the last calibration can overwrite a file chosen on another device.",
+    "raised_by": [
+     "pullreview-6482556752",
+     "review-5035047744"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The calibration flow is in good shape and well tested, with one layout issue left to fix. Restoring the last calibration now respects a file chosen on another device, which resolves our earlier request.\n\n**Requested changes**\n\n1. [PROBLEM] The calibration card grows as saved files load, pushing the buttons down on phones (see the comment on `RcCalibration.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/room-correction/RcCalibration.vue",
+    "line": 20,
+    "body": "[PROBLEM] The file picker only appears once the saved files have loaded. On phones it takes up a whole row, so the buttons below it move down just as someone might be about to tap them. Reserve space for the picker or show a placeholder while the list loads, in line with our [layout guidelines](https://github.com/music-assistant/frontend/pull/415#issuecomment-1986989514).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "USB measurement microphone with the desktop app",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One layout problem remains in the calibration card, and the earlier requested change is fixed. A test with a real microphone is not yet confirmed."
+ },
+ "request_id": "frontend-3718-issue-8004900969",
+ "seconds": 67.70886268999999,
+ "credits": 56.32672
+}
