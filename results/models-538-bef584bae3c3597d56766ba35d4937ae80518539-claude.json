@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bef584bae3c3597d56766ba35d4937ae80518539",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/queue_item.py",
+   "line": 100,
+   "explanation": "from_media_item reduces a track's artists and album to ItemMappings to save bandwidth, but not the new nested credits and work. A classical track with full Artist credits or a full Work, both of which the models allow, carries all their metadata in every queue item sent to clients and cached.",
+   "fix": "Also reduce media_item.work and each credit's artist with ItemMapping.from_item, building new Credit objects so shared ones aren't changed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "MediaType.ALL is an explicit list that the PR leaves without WORK, so code that loops over it doesn't start handling works.",
+   "file": "music_assistant_models/enums.py",
+   "line": 15
+  },
+  {
+   "fact": "Work requires provider_mappings, which ItemMapping doesn't have, so a serialized mapping in a `Work | ItemMapping` field can't be read as a Work and falls through to ItemMapping.",
+   "file": "music_assistant_models/media_items/media_item.py",
+   "line": 243
+  },
+  {
+   "fact": "The changed branch in MediaItemMetadata.update keeps the fill-only-when-empty behavior for word_lyrics and only adds the new movements field to it.",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 335
+  },
+  {
+   "fact": "The new Track fields all have defaults, so stored or older track data without them still loads.",
+   "file": "music_assistant_models/media_items/media_item.py",
+   "line": 403
+  }
+ ],
+ "unread": [],
+ "summary": "The new models are additive and existing data still loads. One minor point: queue items don't slim down the new nested credits and work.",
+ "request_id": "models-538-push-bef584bae3c3",
+ "seconds": 77.248467147,
+ "credits": 73.45276
+}
