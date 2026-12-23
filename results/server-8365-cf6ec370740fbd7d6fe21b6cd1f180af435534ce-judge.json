@@ -1,0 +1,174 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cf6ec370740fbd7d6fe21b6cd1f180af435534ce",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Grouping is checked only before the designs and files are awaited. A grouping event in between finds no block to drop, and the check on this line looks only at sound, options and state, so the block starts on a grouped player. The window is usually short, but it grows when a design is not cached or waits for the engine lock. It is recoverable, so not critical.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 116
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "A normal preview compares _preview_seq after its awaits and gives way to a newer command. start_blind has no such check, so a preview or end-preview sent while it prepares is overridden when the block starts. The user can end the block again, so not critical.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 116
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_redesign drops the block only before it awaits the designs, while self.sound and self.options still hold the old values, so a blind start in that window passes its check. The redesign then keeps the unknown preview, because _refusal returns None for it, and designing that variant fails with a KeyError that ends the preview and the new block.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 392
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The description says every pick must go to the same version, and a same answer is not a pick. The code counts same answers separately and has its own limit for their share, so six picks for one version plus two same answers giving a preference is the designed behavior.",
+    "file": "music_assistant/controllers/room_correction/blind.py",
+    "line": 169
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Each switch publishes a new config object as the one owed to clients, and _signal_dsp_applied drops an acknowledgement whose config is no longer the owed one. The next switch sets its label and publishes its config without an await in between, so a late acknowledgement of the first switch is not credited to the second.",
+    "file": "music_assistant/controllers/config/dsp.py",
+    "line": 467
+   },
+   {
+    "ids": [
+     "A5",
+     "B2",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The files are written before the state check and a refused start does not delete them. In a live session they stay listed and go when it ends. Only a session discarded during the start leaves four small files behind, and folders without kept recordings are cleared at the next startup.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 115
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The live stage is removed once the stream has handed out its audio, while the player can still hold some of it. A label switch before the next stream starts then drops the block. It depends on when the player fetches the next track, and the listener can start again.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 239
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "With 8 preference trials a p of 0.05 or less needs at least 6 picks, which leaves at most 2 same answers, or 25%. The 40% limit can therefore never change a verdict in a shipped block.",
+    "file": "music_assistant/controllers/room_correction/blind.py",
+    "line": 29
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring that explains internals, while the team keeps private docstrings to one line.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 225
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private override repeats the parameter list of its parent, while the team keeps private docstrings to one line without parameters.",
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 385
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "An unknown variant name raises a bare ValueError (code 999) instead of unknown_variant.",
+    "raised_by": [
+     "issue-7801578106"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Log the cleanup error, or catch only expected errors, when the first label of a blind comparison fails to play.",
+    "raised_by": [
+     "review-5020511662"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The blind comparison is well structured and well tested. Three timing issues still need attention when other commands or player changes come in during setup.\n\n**Requested changes**\n\n1. [PROBLEM] A comparison can start on a player that joined a group during setup (see the comment on `blind_session.py` at line 116).\n2. [PROBLEM] Starting a comparison can override a newer request to play or stop a preview (see the comment on `blind_session.py` at line 112).\n3. [PROBLEM] A comparison started while Music Assistant is applying new correction settings can end unexpectedly when those settings take effect (see the comment on `blind_session.py` at line 392).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 116,
+    "body": "[PROBLEM] Music Assistant checks whether the player is grouped only before preparing the two versions. If the player joins a group during preparation, there's no comparison to stop yet, so it starts on the grouped player anyway. Check again that the player is on its own just before starting.",
+    "suggestion": "        self._require_alone()\n        if (self.sound, self.options) != base or self.state not in RESULT_STATES:"
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 112,
+    "body": "[PROBLEM] If someone starts or stops a preview while the two versions are being prepared, the comparison takes over when preparation finishes, undoing their latest choice. Save `_preview_seq` here and cancel the start if it changes during preparation, just as normal previews do.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/room_correction/blind_session.py",
+    "line": 392,
+    "body": "[PROBLEM] When someone changes the sound or correction options, Music Assistant stops any existing comparison but still lets a new one start while it prepares the changes. Once the changes are ready, it tries to replay the blind preview as a version called `unknown`, which fails and ends both the preview and the comparison. Refuse to start a comparison while the requested settings differ from the current ones, or stop any new comparison before replaying the preview.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems with commands or events that arrive while a blind comparison starts or the result is redesigned; no critical findings. A test on a real Sendspin player is not confirmed yet."
+ },
+ "request_id": "server-8365-push-cf6ec370740f",
+ "seconds": 167.68222044000004,
+ "credits": 119.2525
+}
