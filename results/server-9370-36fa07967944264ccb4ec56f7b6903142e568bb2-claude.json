@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "36fa07967944264ccb4ec56f7b6903142e568bb2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/README.md",
+   "line": 726,
+   "explanation": "This says AirPlay playback keeps its clock when a real nqptp runs on the host, but the same README says nqptp needs UDP 319/320 and only one process per host can bind them. Dropping `--nqptp-compat` only frees UDP 9000, so the restarted daemon still can't bind and streams fall back to NTP.",
+   "fix": "Say that the fallback only helps when just UDP 9000 is taken, and that a running nqptp still leaves playback on NTP timing. Align the comment in `_monitor`, which also says a real nqptp leaves PTP for the sender."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 188,
+   "explanation": "`_compat_blocked` is only cleared when the last holder releases. If a user stops the program on UDP 9000 and reloads only the receiver, the AirPlay provider still holds the daemon, so nqptp compatibility stays off until both are released or the server restarts.",
+   "fix": "Clear `_compat_blocked` in `release` once no remaining holder asks for nqptp compatibility."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 170,
+   "explanation": "A holder that asks for `nqptp_compat` restarts a running daemon at once, even while AirPlay streams are attached to its clock, whereas a rate change waits until no stream runs. Nothing asks for it yet, and whether running streams survive the restart depends on cliairplay, which can't be settled from this code.",
+   "fix": "Confirm that streams started with `--ptp-shared` re-attach after a daemon restart, or delay this restart until no stream runs."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 46,
+   "explanation": "The weak dictionary never drops an entry, because each `PtpDaemon` value keeps a strong reference to its `mass` key. It suggests a cleanup that doesn't happen; the effect is small with one server per process.",
+   "fix": "Keep the daemon on the server object, or remove the entry when the last holder releases."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/airplay/test_provider.py",
+   "line": 43,
+   "explanation": "`DAEMON_UP_LINE` and its comment are no longer used here, since the tests that read it moved to `test_ptp_daemon.py`.",
+   "fix": "Remove the constant and its comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The daemon derives its DACP identity from the first 16 characters of `server_id` in upper case, exactly as the provider does for its streams, so receivers still see one clock identity.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 372
+  },
+  {
+   "fact": "Stream sessions still go through `wait_ptp_daemon_ready`, which delegates to the shared daemon and returns False when there is none, so the NTP fallback is unchanged.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1034
+  },
+  {
+   "fact": "Streams without a group decision still read `ptp_daemon_ready`, which keeps its name and meaning on the provider.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 1477
+  },
+  {
+   "fact": "The Sendspin bridge still reads `ptp_daemon_ready` from the provider, so its choice of clock is unchanged.",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 1298
+  },
+  {
+   "fact": "The provider still pins the timeline rate while its streams run, so the daemon's own rate listener can't restart it under a running AirPlay stream.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 389
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the README wrongly says AirPlay playback keeps its PTP clock next to a running nqptp. There are also four minor points; the earlier concerns about restarts and the output reader test are resolved.",
+ "request_id": "server-9370-issue-8046630723",
+ "seconds": 120.01729994200001,
+ "credits": 113.93686
+}
