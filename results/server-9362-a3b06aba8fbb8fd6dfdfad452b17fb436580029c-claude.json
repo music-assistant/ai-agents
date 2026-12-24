@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a3b06aba8fbb8fd6dfdfad452b17fb436580029c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/provider_pages.py",
+   "line": 43,
+   "explanation": "Frontend 2.17.414 shows provider pages inside the app, but every provider page response is sent with `frame-ancestors 'none'` and `X-Frame-Options: DENY`. If the app loads the page address in an iframe, the browser refuses it and the user sees an empty or blocked page; the frontend code isn't in this repository, so this could not be settled by reading.",
+   "fix": "Check how frontend #3764 embeds the page. If it frames the address, land a server change that allows framing by the app (and updates the header assertions in test_provider_pages.py) before or with this bump."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/provider.py",
+   "line": 145,
+   "explanation": "The docstring says the app opens a provider's page in a new tab, which no longer matches a frontend that shows it inside the app. The same statement is in `open_provider_page` in mass.py (line 715) and in the demo plugin provider (line 251), which provider authors use as their template.",
+   "fix": "Update the three texts to say how the app shows the page now."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The server's only Python import from the frontend package is `where`, used to locate the static files, so the bump can only affect Python code through that function and the files it points to.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 31
+  },
+  {
+   "fact": "The version, wheel URL and sha256 in pyproject.toml are identical to those in requirements_all.txt, so both install paths get the same wheel.",
+   "file": "pyproject.toml",
+   "line": 31
+  },
+  {
+   "fact": "Every response under the provider page route gets the headers that forbid framing, whatever the provider returns, so a provider can't opt in to being embedded.",
+   "file": "music_assistant/controllers/webserver/provider_pages.py",
+   "line": 212
+  }
+ ],
+ "unread": [],
+ "summary": "The version pin is consistent in both files and needs no schema bump. Two minor points: confirm that the in-app provider pages work with the server's anti-framing headers, and update the texts that still say the pages open in a new tab.",
+ "request_id": "server-9362-push-a3b06aba8fbb",
+ "seconds": 48.540983517,
+ "credits": 42.23064
+}
