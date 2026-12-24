@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "5ff205bf0dd31b8ca31f6fe3afd002f9607eabac",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 88,
+   "explanation": "The secret-key pattern only recognizes suffixes, so Spotify's actual `refresh_token_global` and `refresh_token_dev` setup keys are missed. Include these key variants so their values are redacted independently of the generic token heuristic."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 234,
+   "explanation": "Applying `_is_generic` to secrets excludes every four-digit PIN and passwords such as `admin` or `music` from exact-value redaction. Generic names are reasonable exceptions for player names, but configured credentials should not inherit those exceptions."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 61,
+   "explanation": "Unlike the absolute URL pattern, the relative request-path pattern cannot match a path containing a placeholder inserted by `redact_secrets`. A request such as `GET /api/hunter2?code=abc123` with `hunter2` configured as a password consequently leaves its query visible, whereas the previous sanitizer removed it."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 308,
+   "explanation": "Share redaction runs before configured names are replaced and stops at whitespace. For a configured share named `Alices Private Music`, `//nas/Alices Private Music` becomes `//<share-\u2026> Private Music`, leaving part of the private share name visible and preventing the later exact-name replacement."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 274,
+   "explanation": "Building a prompt collects and decrypts the entire installation's settings and lists all users here, then repeats that work in `get_recent_exceptions`, and potentially already did so in `_get_provider_details`. Reuse one `PersonalData` snapshot throughout prompt construction to avoid redundant work on the event loop and ensure consistent redaction."
+  }
+ ],
+ "request_id": "server-9333-issue-8031527061",
+ "seconds": 43.72960686800002,
+ "credits": 122.44692
+}
