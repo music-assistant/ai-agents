@@ -8,9 +8,9 @@
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The instance is read after the await, but a full-screen loading overlay blocks clicks while the action runs. The settings dialog and the settings pages use a fixed instance. Only browser back or forward straight to another provider's settings page during a pending action could trigger it, and the result would be the wrong provider page opening in a new tab.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "While the action runs, the provider settings page shows a full-screen overlay that blocks clicks, so the user can't pick another provider. Leaving for a different page keeps the first provider's config. The wrong page could only open through browser history between two provider settings pages, with the second config loaded before the action answers, which is not normal use. The settings page composable uses the config it captured before the call.",
     "file": "src/views/settings/EditProvider.vue",
     "line": 280
    },
@@ -20,9 +20,29 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "An empty open_page is treated as absent, as an empty open_url is. The field is documented as a relative path inside the page, and a provider can ask for the start page with a path such as \".\". Supporting an empty string would be a nicety.",
+    "reason": "An empty open_page is indeed treated as absent. But the field is documented as a relative path, an empty open_url is also treated as none, and a provider can already open its start page with './'. Nothing in the PR relies on an empty path, so this is an optional clarification.",
     "file": "src/helpers/action_result.ts",
     "line": 30
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The origin and path prefix check in pageUrl already catches other addresses, leading slashes and dot segments after the browser's own normalization. Only the encoded slash check adds clear protection. The overlap is harmless and tested, so simplifying it is optional.",
+    "file": "src/helpers/provider_pages.ts",
+    "line": 112
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The menu and settings page tests never return an open_page result, so the instance passed there is not asserted. The helper, the path handling and the shared composable are tested, and what is left is simple argument wiring.",
+    "file": "src/layouts/default/ItemContextMenu.vue",
+    "line": 1850
    },
    {
     "ids": [
@@ -30,51 +50,31 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment above isPagePath takes five lines where one or two would do.",
+    "reason": "The five-line comment above isPagePath could be shorter. This is style only.",
     "file": "src/helpers/provider_pages.ts",
     "line": 107
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "pageUrl already compares the resolved origin and path prefix with the page's own, which covers most of what isPagePath checks. The encoded slash and backslash check is the part that adds protection. The overlap is harmless and only a simplification.",
-    "file": "src/helpers/provider_pages.ts",
-    "line": 112
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The menu action tests never return an open_page result, so dropping the new argument there would go unnoticed. The wiring is one correct argument, and the shared result handling and path handling are tested.",
-    "file": "src/layouts/default/ItemContextMenu.vue",
-    "line": 1850
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears in the PR description only as the example in the template's hidden comment; this PR is about provider pages."
+    "evidence": "The PR description only mentions backlog#123 as an example in the template's hidden comment; this PR does not cover the onboarding wizard."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Not part of this PR; backlog#123 is only the template's example link."
+    "evidence": "The PR does not cover the onboarding wizard; backlog#123 appears only in the template's example text."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Not part of this PR; backlog#123 is only the template's example link."
+    "evidence": "The PR does not cover the onboarding wizard; backlog#123 appears only in the template's example text."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Belongs to the onboarding page of backlog#123, which this PR doesn't cover; the PR adds no UI components."
+    "evidence": "This is a requirement of the onboarding wizard, which the PR does not cover; the diff adds no UI components."
    }
   ],
   "human_points": [],
@@ -84,7 +84,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Paths that would take users outside the provider's page safely open its start page instead, and other action results still work as before.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Paths that would take users outside the provider's page open its start page instead, and other actions still work as before.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -98,9 +98,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: provider actions can open the provider's own page at a safe path, and other action results behave as before. Only minor points remain."
+  "summary": "No blocking findings: one was rejected and the rest are minor. The linked spec text comes from the PR template's example and does not apply to this change."
  },
- "request_id": "frontend-3762-issue-8035100985",
- "seconds": 72.70029742299997,
- "credits": 60.70986
+ "request_id": "frontend-3762-push-5b547ec048f1",
+ "seconds": 73.130758684,
+ "credits": 57.14732
 }
