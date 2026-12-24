@@ -6,75 +6,70 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The move does not check what the new leader plays, but this needs someone to start other music on that same speaker in the Sonos app during the short wait for its role. The result then matches starting it just after the move: the speaker's next report makes the other source active and the moved queue goes inactive. Music started on the speaker that left does not affect the move. No plausible harm in normal use was shown.",
+    "reason": "The code does not check what the new leader plays before the move, but this only matters if someone takes the leader out in the Sonos app and also starts other music there on the remaining group before the role is confirmed. The device check measured about 1.3 s for the whole move. The new music is not stopped or restarted; only the old queue ends up on the other player. That is not a realistic failure in normal use. New plays from Music Assistant are covered by the generation checks and the playback locks.",
     "file": "music_assistant/providers/sonos/player.py",
     "line": 3580
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The three new private methods have multi-line docstrings with parameter lists, which the team's review guidelines list as a minor style point. Behaviour is not affected.",
+    "reason": "The three new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. Many existing private methods in this file do the same.",
     "file": "music_assistant/providers/sonos/player.py",
     "line": 3441
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#666: a queue can change player without a copy.",
+    "requirement": "backlog#666: a queue can change player without a copy, so the music does not stop and start again when the speaker that leads a group leaves.",
     "status": "met",
-    "evidence": "music_assistant/providers/sonos/player.py:3580 moves the queue with move_playing_queue; covered by test_an_own_queue_moves_to_the_player_of_the_new_leader_and_plays_on in tests/providers/sonos/test_group_handover.py"
-   },
-   {
-    "requirement": "backlog#666: the leader leaves a group like any other speaker, in the end without a gap in the music (here: a Sonos leader taken out of its group outside Music Assistant while it plays its own queue).",
-    "status": "met",
-    "evidence": "music_assistant/providers/sonos/player.py:2178 hands the queue over without a reload; covered by test_a_group_whose_leader_left_outside_music_assistant_plays_on in tests/providers/sonos/test_group_handover.py. Paused groups, radio and other streams, and flow mode keep the restart, as the PR states."
-   },
-   {
-    "requirement": "backlog#666: apps keep seeing a queue under the id of its player, so nothing changes for them.",
-    "status": "met",
-    "evidence": "The PR changes no API code and uses the existing queue swap, which rebinds the queue ids to the players: music_assistant/controllers/player_queues/controller.py:4177"
-   },
-   {
-    "requirement": "backlog#666: a move keeps replacing what the other player had.",
-    "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/controller.py:4203 empties the target's queue; _assert_plays_on in tests/providers/sonos/test_group_handover.py checks that it is empty and idle"
+    "evidence": "music_assistant/providers/sonos/player.py:3580 moves the playing queue without a reload; covered by test_an_own_queue_moves_to_the_player_of_the_new_leader_and_plays_on in tests/providers/sonos/test_group_handover.py:2398. Paused groups, radio and other streams, and a new leader in flow mode are outside what this PR says it covers."
    },
    {
     "requirement": "backlog#666: a queue gets an id of its own inside the server and is attached to a player.",
     "status": "not-applicable",
-    "evidence": "The PR covers only part of the item and builds on the existing queue id binding."
+    "evidence": "The PR covers only part of the item and uses the existing queue ids through queue_id_for and move_playing_queue."
    },
    {
-    "requirement": "backlog#123: route onboarding at /onboarding, requiresAdmin for now, with the trigger in App.vue routing there.",
-    "status": "not-applicable",
-    "evidence": "Frontend work; the PR description names this item only as an example in a template comment."
+    "requirement": "backlog#666: apps keep seeing a queue under the id of its player.",
+    "status": "met",
+    "evidence": "The PR changes no code in the queue controller or the API; it calls the existing move_playing_queue (music_assistant/controllers/player_queues/controller.py:1788)."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and ?step= deep-links a step.",
-    "status": "not-applicable",
-    "evidence": "Frontend work; the PR description names this item only as an example in a template comment."
+    "requirement": "backlog#666: a move keeps replacing what the other player had.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/controller.py:1788 leaves the source player with the other queue, emptied and idle; checked by _assert_plays_on in tests/providers/sonos/test_group_handover.py."
    },
    {
-    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open on top of the page.",
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "Frontend work; the PR description names this item only as an example in a template comment."
+    "evidence": "The PR only names this item in a template example comment; it is frontend work unrelated to this change."
    },
    {
-    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui only, no new Vuetify.",
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work; the PR description names this item only as an example in a template comment."
+    "evidence": "The PR only names this item in a template example comment; it is frontend work unrelated to this change."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "The PR only names this item in a template example comment; it is frontend work unrelated to this change."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "The PR only names this item in a template example comment; it is frontend work unrelated to this change."
    }
   ],
   "human_points": [
    {
-    "point": "Keep the queue in place when either speaker is given new music while the new leader's role is awaited.",
+    "point": "Keep the queue in place when either speaker starts something else while the new leader's role is awaited.",
     "raised_by": [
      "review-5034824574"
     ],
@@ -87,12 +82,13 @@
      "review-5036009199"
     ],
     "settled_by": [
-     "review-5036143052"
+     "review-5036143052",
+     "review-5036174570"
     ],
     "status": "addressed"
    },
    {
-    "point": "Do not move the queues while music is still loading on the new leader.",
+    "point": "Keep the queue in place while new music is still loading on the new leader.",
     "raised_by": [
      "review-5036335583"
     ],
@@ -100,7 +96,7 @@
     "status": "addressed"
    },
    {
-    "point": "Skip the move and stop the new leader when the original session ended or the queue was cleared.",
+    "point": "Do not move the queue, and stop the group, when the queue was stopped or cleared before the move.",
     "raised_by": [
      "review-5036538440"
     ],
@@ -108,17 +104,18 @@
     "status": "addressed"
    },
    {
-    "point": "Do not swap the queues while a play action on either speaker is still looking up music.",
+    "point": "Do not swap the queues while a play action on either speaker is still looking up its music.",
     "raised_by": [
      "review-5036538448"
     ],
     "settled_by": [
-     "review-5037036737"
+     "review-5037036737",
+     "review-5037083731"
     ],
     "status": "addressed"
    },
    {
-    "point": "Wait until the new leader has read what it plays before deciding whether to stop it.",
+    "point": "Wait until the new leader knows what it plays before deciding whether to stop it.",
     "raised_by": [
      "review-5037141028"
     ],
@@ -126,7 +123,7 @@
     "status": "addressed"
    },
    {
-    "point": "Wait for a stop already in progress on the former leader before deciding on the move.",
+    "point": "Wait for a stop that is already running on the former leader before deciding whether to move the queue.",
     "raised_by": [
      "review-5037428652"
     ],
@@ -134,39 +131,42 @@
     "status": "addressed"
    },
    {
-    "point": "A stop pressed on the former leader while the new leader's role is awaited does not stop the group.",
+    "point": "A stop pressed on the former leader during the role wait leaves the group playing.",
     "raised_by": [
      "review-5041725753"
     ],
     "settled_by": [
-     "review-5041754904"
+     "review-5041754904",
+     "review-5041770402"
     ],
     "status": "waived"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8029027308"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The handover looks good, meets this part of backlog#666 and is well tested.\n\nThe earlier timing issues are fixed. As discussed, pressing Stop on the former leader during the handover intentionally stops only the speaker that left the group.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The Sonos handover looks good and meets this part of backlog#666. The tests, including the checks on real speakers, give us confidence that the queue moves without restarting the track.\n\nThe earlier timing issues around starting or loading new music, stopping playback and clearing the queue during the handover are fixed. As discussed, pressing Stop on the former leader after it leaves the group intentionally stops only that speaker.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos speaker group",
+   "device": "Sonos speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of backlog#666: when a Sonos group leader playing its own queue is taken out of the group outside Music Assistant, its queue moves to the new leader and plays on without a restart.",
+    "covers": "Covers the part of backlog#666 where a Sonos speaker that leads a group and plays its own queue leaves outside Music Assistant: the queue moves to the new leader and plays on without a restart.",
     "draft": null
    }
   },
-  "summary": "No changes requested: one finding was rejected and one minor docstring point is left out of the review. This part of backlog#666 is met, but no test on real Sonos speakers is confirmed yet."
+  "summary": "No changes needed: the critical finding does not hold up in normal use and only a minor docstring style point remains. The linked part of backlog#666 is met, and the change was tested on real Sonos speakers."
  },
- "request_id": "server-9290-issue-8028051695",
- "seconds": 68.443648921,
- "credits": 73.4163
+ "request_id": "server-9290-issue-8029028403",
+ "seconds": 58.96174770799999,
+ "credits": 55.3889
 }
