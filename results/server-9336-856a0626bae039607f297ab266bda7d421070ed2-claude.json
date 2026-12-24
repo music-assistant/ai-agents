@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "856a0626bae039607f297ab266bda7d421070ed2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3248,
+   "explanation": "After a failed folder read, only books stored with the folder signature are reset, so a single-file book with embedded chapters keeps its matching file checksum. If one file times out during 'read all files again' or the one-time author/narrator reparse, no book in that folder is updated, the flag is still cleared, and the next sync treats the single-file books as unchanged, although the README says it tries again.",
+   "fix": "Reset the stored checksum of every stored file in `folder.changed`, not only those equal to the folder signature, and add a test with a single-file .m4b that fails during a full reread."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3272,
+   "explanation": "One permanently corrupt file keeps every new or changed book in its folder out of the library, and the changed files are read again on every sync. In a flat folder of unrelated single-file books, one broken file therefore blocks all new ones; the old code had a similar limit, but all tags are now known before anything is stored.",
+   "fix": "When a file can't be read, still store the books with embedded chapters that don't depend on other files, and hold back only the multi-file books and removals."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3224,
+   "explanation": "The new private methods, such as `_sync_audiobook_folder`, `_store_audiobook_folder` and `_store_audiobook`, have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten them to one line and keep only the non-obvious reasons as inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The WebDAV source inherits the new folder sync and passes the walked folder path, the same form as its items' relative paths, to record_dir_error, so an unreadable folder is matched to its audiobook folder.",
+   "file": "music_assistant/providers/webdav/provider.py",
+   "line": 345
+  },
+  {
+   "fact": "The cloud sources inherit the new folder sync and also pass the walked folder path to record_dir_error, so their unreadable folders are recognized as incomplete.",
+   "file": "music_assistant/providers/filesystem_cloud/base.py",
+   "line": 360
+  },
+  {
+   "fact": "_process_item_async no longer handles audiobooks, which is safe because the sync empties items_to_process for audiobooks and its remaining calls are for music and podcasts.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 914
+  },
+  {
+   "fact": "get_audiobook now raises InvalidDataError for a chapter file; refresh_item only suppresses MediaNotFoundError, so the error is shown and no substitute is searched for.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2090
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: single-file books are not retried after a failed full reread. Two minor points cover a corrupt file blocking its folder and docstring style; no schema bump is needed.",
+ "request_id": "server-9336-issue-8030448383",
+ "seconds": 275.18395694000003,
+ "credits": 161.41836
+}
