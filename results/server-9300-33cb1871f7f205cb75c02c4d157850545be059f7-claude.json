@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "33cb1871f7f205cb75c02c4d157850545be059f7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/room_correction/README.md",
+   "line": 50,
+   "explanation": "This README says only a profile with more than one channel is skipped on a stream that does not have two channels. room_correction_params() now also skips one-channel profiles on 5.1 and 7.1 streams, so the text is incomplete.",
+   "fix": "Say that every room correction is skipped on a stream of more than two channels, and link to the Multi-channel Streams section."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 294,
+   "explanation": "A player set to 5.1 or 7.1 can be measured as a stereo pair, but its multi-channel music streams skip every room correction. The user can finish a measurement, preview it and save it without hearing any change or being told why.",
+   "fix": "Refuse the session, or return a clear notice, when the player's music stream has more than two channels."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 824,
+   "explanation": "The list of streams that never get the live DSP stage leaves out 5.1 and 7.1 streams, while line 811 says a stream that plays loudness gets it. On a multi-channel stream a volume change therefore does not update the loudness boost until the next stream, which this section doesn't tell.",
+   "fix": "Add streams of more than two channels to the \"Never\" list."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "PlayableFormat.channels defaults to stereo only and no provider in the repository sets it, so existing players keep getting streams of at most two channels.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 175
+  },
+  {
+   "fact": "A stream gets more than two channels only when a playable format lists that count for the codec it goes out in; otherwise stream_channel_count returns 2 and callers keep the stereo path.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1876
+  },
+  {
+   "fact": "Code that compares the output channel setting with \"stereo\" maps 5.1 and 7.1 to stereo first, so a stored layout does not turn a two-channel stream into mono.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 922
+  },
+  {
+   "fact": "PCM chunks that already hold whole frames are passed on unchanged, so callers of get_ffmpeg_stream only see different chunk boundaries when a read ends inside a frame.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 199
+  },
+  {
+   "fact": "The buffer only follows the stream's channel count for sources of more than two channels, so mono and stereo buffers are reused as before.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1117
+  }
+ ],
+ "unread": [],
+ "summary": "The multi-channel core keeps existing stereo players on their current path. One README problem and two minor points remain, about room correction and the live DSP stage on 5.1 and 7.1 streams.",
+ "request_id": "server-9300-issue-8017901531",
+ "seconds": 331.359391536,
+ "credits": 257.65856
+}
