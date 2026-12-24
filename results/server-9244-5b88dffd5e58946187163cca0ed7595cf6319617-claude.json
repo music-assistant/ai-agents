@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5b88dffd5e58946187163cca0ed7595cf6319617",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 409,
+   "explanation": "The folder ID isn't part of the cache key for search or for the starred, newest and most-played rows, and reconfiguring the provider doesn't clear those entries. After someone sets or changes the folder, already cached searches and rows can show items from the old scope for up to 3 hours.",
+   "fix": "Drop this instance's cached search and recommendation entries when the folder ID changes, or include the folder ID in their cache key."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 266,
+   "explanation": "The tests set `_music_folder_id` directly, so nothing checks that the value from the setup form reaches the provider, or that an empty value stays None. The newest and most-played rows have no test for the folder ID either.",
+   "fix": "Add a test that runs `handle_async_init()` with and without `music_folder_id` in the setup data, and assert the folder ID in the `get_album_list2` calls of both rows."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The folder ID stays None when the option is unset or left empty, so existing installs send no folder filter.",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 268
+  },
+  {
+   "fact": "Artist sync uses get_artists() both with and without a folder, so artist IDs keep coming from the same API as before.",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 464
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: artist sync now uses get_artists() with the optional folder ID, and the option text says what is and isn't filtered. Two minor points remain, about cached results after a folder change and test coverage.",
+ "request_id": "server-9244-review-5041022174",
+ "seconds": 59.116731783999995,
+ "credits": 60.81708
+}
