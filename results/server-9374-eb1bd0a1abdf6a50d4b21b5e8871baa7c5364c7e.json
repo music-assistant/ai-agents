@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "eb1bd0a1abdf6a50d4b21b5e8871baa7c5364c7e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1877,
+   "explanation": "A flush during an in-flight commit clears the history, but the returning commit puts the discarded audio back into history and feeds it to joining DSP players. Check the placement generation before publishing commit state, not just afterwards in LiveTimeline.committed()."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1974,
+   "explanation": "When an initial chunk is too short for soxr to produce output, the timeline never records its anchor, so the next chunk resets the resampler and discards those held frames. Preserve the pending anchor and accumulated input until the first output is available; otherwise a stream of short chunks can remain silent indefinitely."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1940,
+   "explanation": "LiveTiming.play_time() returns only the first timed frame in the range, but the code schedules the entire remaining chunk from that timestamp and prunes every other timing record in it. A chunk spanning a timing discontinuity or trailing inserted silence therefore plays audio at the wrong time; split it at timing boundaries before placement."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1962,
+   "explanation": "Resetting the resampler at a forward discontinuity discards its buffered tail (about 5 ms at 48 kHz), and natural EOF likewise flushes only the downstream push stream. Drain the drift resampler before a non-flush discontinuity and at clean EOF so valid source audio is not truncated."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1826,
+   "explanation": "The new private _commit helper has a multiline docstring describing internal timing bookkeeping. Keep its docstring to one line and move the session_us explanation to an inline comment."
+  }
+ ],
+ "request_id": "server-9374-issue-8048759912",
+ "seconds": 32.76019128200005,
+ "credits": 197.34188
+}
