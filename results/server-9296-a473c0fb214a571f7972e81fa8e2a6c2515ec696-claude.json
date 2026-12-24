@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a473c0fb214a571f7972e81fa8e2a6c2515ec696",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 475,
+   "explanation": "If someone pauses while the Sonos leader is stepping out (up to about 5 seconds), the provider leaves the paused queue on the old leader and `_own_queue_handed_over` returns `False`. The fallback still uses the `was_playing` value read before the step-out, so it moves the queue and resumes it on the new leader, undoing the pause.",
+   "fix": "After the step-out returns without a move, set `was_playing` to false if the queue's `halted_by_command` is set, and add a scenario test that pauses during the step-out."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`hands_over_own_queue` defaults to `False` and only Sonos overrides it, so leaders on other protocols still take the existing session hand-over or restart path.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1020
+  },
+  {
+   "fact": "The Sonos step-out branch only runs when the speaker's own id is the sole id to remove and nothing is added, so ordinary member changes still go through `_modify_group_members`.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 1562
+  },
+  {
+   "fact": "`_own_queue_plays_on` requires the loaded queue to be the player's own, so a sync group's queue does not take the new own-queue path.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3473
+  },
+  {
+   "fact": "The member checks moved into `_session_protocols_of` unchanged, and `_session_to_hand_over` still returns `None` when they fail, so the existing session hand-over keeps its conditions.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 554
+  }
+ ],
+ "unread": [],
+ "summary": "The Sonos queue hand-over is sound in the normal case, and the earlier points about a pending Next or Previous and GROUP-88 are fixed. One problem remains: a pause during the step-out is undone when the fallback resumes the queue on the new leader.",
+ "request_id": "server-9296-issue-8020211942",
+ "seconds": 102.90059530200001,
+ "credits": 100.44256
+}
