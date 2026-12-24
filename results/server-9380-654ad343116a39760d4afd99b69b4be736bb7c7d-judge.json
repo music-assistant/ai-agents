@@ -1,0 +1,86 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "654ad343116a39760d4afd99b69b4be736bb7c7d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The two outputs can differ: changing the preferred output during playback does not restart it, and play_media keeps the active output. But this needs a player with several outputs, one of them playing 5.1 or 7.1, whose preferred output changes mid-playback just before a preview. Measuring stops the player first, so music resumed afterwards uses the freshly selected output. The effect is a preview that is not heard until the next fresh start, with no lasting harm.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 884
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A player that can take surround gets 5.1 and 7.1 as output channel choices, and gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "status": "not-applicable",
+    "evidence": "This PR only handles room correction on such an output; it does not change how surround streams are made."
+   },
+   {
+    "requirement": "Surround works for own files, media servers, URLs and live sources; streaming services stay stereo.",
+    "status": "not-applicable",
+    "evidence": "Source handling is outside this PR."
+   },
+   {
+    "requirement": "A stereo source plays on the front speakers, with an upmixer as a choice per player.",
+    "status": "not-applicable",
+    "evidence": "Upmixing and stereo source placement are outside this PR."
+   },
+   {
+    "requirement": "A player that cannot play surround keeps getting the stereo mix, also next to a surround player in the same group.",
+    "status": "not-applicable",
+    "evidence": "Stream layouts and group mixes are not changed by this PR."
+   },
+   {
+    "requirement": "Sendspin speakers can be combined into one surround player.",
+    "status": "not-applicable",
+    "evidence": "Combining Sendspin speakers is outside this PR."
+   },
+   {
+    "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
+    "status": "met",
+    "evidence": "music_assistant/models/player_protocol.py:683 returns None for stereo, so room correction is not refused; the stereo case is covered in tests/controllers/streams/test_stream_channel_count.py."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "End a preview or blind comparison when the output changes to 5.1 or 7.1, keep the measured result, and test the switch during a running preview.",
+    "raised_by": [
+     "pullreview-6501560360",
+     "review-5050598226"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. Music Assistant consistently explains why room correction is unavailable on 5.1 or 7.1 output and keeps saved corrections for when the player returns to stereo.\n\nThe earlier issue is fixed: switching to 5.1 or 7.1 now ends a running preview or blind comparison, explains why and keeps the measured result. A test covers both cases.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player with 5.1 or 7.1 output",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers room correction on players set to 5.1 or 7.1 for backlog#494: it is refused with a clear reason, and saved corrections are kept for stereo output.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are requested, and the earlier point about switching output during a preview is fixed. The description says the PR still needs a models release with music-assistant/models#542, and no test on a real device is reported."
+ },
+ "request_id": "server-9380-issue-8048345182",
+ "seconds": 78.39005183099997,
+ "credits": 82.68378
+}
