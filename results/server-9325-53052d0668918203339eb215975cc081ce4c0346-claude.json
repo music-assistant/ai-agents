@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "53052d0668918203339eb215975cc081ce4c0346",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 755,
+   "explanation": "The upmix runs after the normalization limiter and nothing limits its output, while the README says it can play louder than the source. Loud centred music could then exceed full scale on the centre channel and clip when encoded to integer FLAC or PCM, most likely with volume normalization off; the peak gain of the `surround` filter can't be settled by reading.",
+   "fix": "Measure the peak of a full-scale source with identical left and right channels in 5.1 and 7.1. If it exceeds full scale, add fixed headroom or a latency-compensated limiter after the upmix."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/strings.json",
+   "line": 208,
+   "explanation": "The description of \"Output channel mode\" still says that with 5.1 or 7.1 stereo music plays on the front left and right speakers. That is wrong once \"Stereo sources\" is set to all speakers or surround, and the two settings are shown together.",
+   "fix": "Say that stereo music plays as chosen under \"Stereo sources\", and update `translations/en.json` to match."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6055,
+   "explanation": "The new private helpers `_stereo_source_filter`, `_get_next_play_protocol` and `_get_rendering_protocol_value` have multi-line docstrings with parameter lists, and `_iter_audio_source_pcm` grew one too. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten these docstrings to one line each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`channel_conform` defaults to True in `get_ffmpeg_args`, so every caller that doesn't pass it keeps the existing widening and folding.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 775
+  },
+  {
+   "fact": "The radio branch of `get_media_stream` doesn't forward `channel_conform`, which is safe because the only caller that passes False is the live source path; radio queue items are placed when they are read from their buffer.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1457
+  },
+  {
+   "fact": "`get_output_channels` keeps its signature, lookup order and stereo fallback after the move to a shared helper, so its callers in room correction and the Squeezelite bridge get the same values.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1856
+  },
+  {
+   "fact": "The placement filter is only looked up for a stream of more than two channels, so stereo and mono streams take the same path as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2377
+  },
+  {
+   "fact": "An attached protocol's `depends_on` is rewritten to its prefixed key when the target entry is in the same block, so the new setting follows the output channels of its own protocol.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1803
+  }
+ ],
+ "unread": [],
+ "summary": "No critical issues or problems found. Three minor points: possible clipping in the upmix that needs a measurement, an outdated setting description, and docstring style.",
+ "request_id": "server-9325-issue-8027130101",
+ "seconds": 229.34800760899998,
+ "credits": 163.00698
+}
