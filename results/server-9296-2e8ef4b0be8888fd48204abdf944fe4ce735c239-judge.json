@@ -6,70 +6,60 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on this same head and waived by the maintainer. It needs another app or source to take over the leaving speaker in the gap between the leave and the hand-over, measured at 0.38 to 0.57 s over 16 removals on real speakers, where the leave itself never evicted the session. That is too unlikely in normal use to be a critical bug.",
+    "reason": "Already raised on this same head commit and waived by a maintainer (review-5045462787). It needs another app or source to take the leaving speaker over within a gap measured at 0.38 to 0.57 s, and the session was never evicted in 16 removals on real speakers.",
     "file": "music_assistant/providers/sonos/player.py",
-    "line": 3406
+    "line": 3407
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both new private helpers have multi-line docstrings with parameter lists, which the review guidelines flag as minor. This is style only and does not affect behavior.",
+    "reason": "Both new private helpers have multi-line docstrings with parameter and return lists, while the review guidelines ask for one line on private methods. Style only.",
     "file": "music_assistant/controllers/players/group_commands.py",
     "line": 491
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#666: a queue can change player without a copy, and the leader leaves a group like any other speaker.",
+    "requirement": "backlog#666: The leader leaves a group like any other speaker, in the end without a gap in the music (this PR: a Sonos leader that plays its own queue).",
     "status": "met",
-    "evidence": "For the Sonos part this PR covers: music_assistant/providers/sonos/player.py:3412 moves the leader's own queue before the removal returns; tests/scenarios/test_grouping.py:1497 covers uncheck, ungroup and power off without a stop or reload."
+    "evidence": "music_assistant/controllers/players/group_commands.py:490 and music_assistant/providers/sonos/player.py:3510; tests/scenarios/test_grouping.py::test_a_leader_that_hands_its_own_queue_over_leaves_it_to_the_member_its_speakers_pick. The device check in issue-8032559640 reports no reload in 10 removals, with one silence of 1.6 to 2.0 s on the speaker that goes on."
    },
    {
-    "requirement": "backlog#666: in the end, the leader leaves without a gap in the music.",
-    "status": "not-applicable",
-    "evidence": "This is the end goal of the whole item, and the PR covers only part of it. It removes the reload; the device check in issue-8032559640 still measured one silence of 1.6 to 2.0 s on the speaker that goes on."
-   },
-   {
-    "requirement": "backlog#666: apps keep seeing a queue under the id of its player.",
+    "requirement": "backlog#666: A queue can change player without a copy.",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/controller.py:1789: the PR uses the existing move, where each player keeps its queue settings and name, and it changes no API code."
+    "evidence": "music_assistant/providers/sonos/player.py:3510 moves the queue through move_playing_queue (music_assistant/controllers/player_queues/controller.py:1789), which swaps the two players' queues; the scenario test checks that the queue id and session stay the same."
    },
    {
-    "requirement": "backlog#666: a move keeps replacing what the other player had.",
+    "requirement": "backlog#666: Apps keep seeing a queue under the id of its player, so nothing changes for them.",
+    "status": "not-applicable",
+    "evidence": "The PR is one part of the item and reuses the existing queue move; it changes no client-facing queue id or API."
+   },
+   {
+    "requirement": "backlog#666: A move keeps replacing what the other player had.",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/controller.py:1789: the source player gets the target's queue, emptied and idle; asserted in tests/scenarios/test_grouping.py:1497."
+    "evidence": "music_assistant/controllers/player_queues/controller.py:1789 leaves the source player with the target's queue, emptied and idle; test_a_leader_that_hands_its_own_queue_over_leaves_it_to_the_member_its_speakers_pick checks this."
    },
    {
-    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "requirement": "backlog#666: The remaining steps in the sub-issues.",
     "status": "not-applicable",
-    "evidence": "Frontend item that appears only as an example in the PR template's comment; this PR is not for it."
+    "evidence": "The PR says it is only part of backlog#666."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "requirement": "backlog#123: Wizard page at /onboarding (all checklist items).",
     "status": "not-applicable",
-    "evidence": "Frontend item that appears only as an example in the PR template's comment; this PR is not for it."
-   },
-   {
-    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open.",
-    "status": "not-applicable",
-    "evidence": "Frontend item that appears only as an example in the PR template's comment; this PR is not for it."
-   },
-   {
-    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
-    "status": "not-applicable",
-    "evidence": "Frontend item that appears only as an example in the PR template's comment; this PR is not for it."
+    "evidence": "The number only appears as an example in the PR template's comment; this PR doesn't link that item."
    }
   ],
   "human_points": [
    {
-    "point": "Removing the leader while Next or Previous is pending could lose the track change and leave the queue stuck.",
+    "point": "Removing the leader while Next or Previous is still pending can lose the track change and leave the queue stuck.",
     "raised_by": [
      "review-5036036317"
     ],
@@ -85,7 +75,7 @@
     "status": "addressed"
    },
    {
-    "point": "Pausing or clearing the queue while the leader leaves could restart the music or make the transfer fail.",
+    "point": "Pausing or clearing the queue while the leader leaves can restart the music or make the transfer fail.",
     "raised_by": [
      "review-5041922089"
     ],
@@ -93,7 +83,7 @@
     "status": "addressed"
    },
    {
-    "point": "Check that the cloud queue is still held before moving the queue, in case Sonos ends the session while the leader leaves.",
+    "point": "Check that the cloud queue is still intact before moving the queue, in case Sonos ends the session while the leader leaves.",
     "raised_by": [
      "review-5045381790"
     ],
@@ -106,12 +96,13 @@
   "hardware": {
    "needed": true,
    "evidence": [
-    "issue-8032559640"
+    "issue-8032559640",
+    "review-5045462787"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The new Sonos leader takes over the queue without reloading it, and the usual restart remains available as a fallback.\n\nThe earlier fixes are in place. Removing the leader while Next or Previous is pending now triggers the usual restart. If the queue is paused while the leader leaves, it moves without resuming playback. A cleared queue stays with the old leader. GROUP-88 in `SCENARIOS.md` now applies only to protocols that don't move the leader's own queue themselves.\n\nWe've waived the earlier request for a cloud queue check before the move, based on your tests with real speakers.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The new Sonos leader takes over the queue without reloading it, with the usual restart as a fallback.\n\nThe earlier fixes are in place. Removing the leader while Next or Previous is pending now triggers the usual restart. A queue paused while the leader leaves moves without resuming playback, and a cleared queue stays with the old leader. GROUP-88 in `SCENARIOS.md` now applies only to protocols that don't move the leader's own queue themselves.\n\nWe've waived the earlier request to check the cloud queue before the move based on your tests with real speakers.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -121,13 +112,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of backlog#666: when the leading Sonos speaker is removed from its group in Music Assistant, its own queue moves to the speaker that leads on, without a reload.",
+    "covers": "Part of backlog#666: when a Sonos speaker that leads a group and plays its own queue is removed, the queue moves to the new leader without being loaded again.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the Sonos queue hand-over is sound, the earlier requests are fixed or waived, and the author tested this commit on real Sonos speakers. Only a minor docstring style point remains."
+  "summary": "No requested changes: the earlier points are fixed or waived, and the change was tested on real Sonos speakers. Only a minor docstring style point remains."
  },
- "request_id": "server-9296-issue-8032561096",
- "seconds": 60.00148150799998,
- "credits": 53.35098
+ "request_id": "server-9296-refresh-2e8ef4b0be88-2612241216",
+ "seconds": 41.04596924900001,
+ "credits": 49.36534
 }
