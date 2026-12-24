@@ -92,10 +92,20 @@ def test_removed_lines_count_too():
 @pytest.mark.parametrize("path", [".github/workflows/test.yml", "pyproject.toml", "AGENTS.md", "README.md", "music_assistant/AGENTS.md",
                                   "music_assistant/providers/x/manifest.json", "music_assistant/translations/en.json",
                                   "tests/CLAUDE.md", "tests/providers/agents.md", "tests/.gitattributes", "tests/../pyproject.toml",
-                                  "tests/a\nb.py", "tests/test_a.py::test_b", "tests//a.py", "tests", "scripts/tests/a.py"])
+                                  "tests/a\nb.py", "tests/test_a.py::test_b", "tests//a.py", "tests", "scripts/tests/a.py",
+                                  "tests/__pycache__/common.cpython-314.pyc", "tests/__pycache__/a.txt", "tests/__PyCache__/a.py",
+                                  "tests/common.pyc", "tests/common.pyo", "tests/common.cpython-314-x86_64-linux-gnu.so", "tests/a.pth",
+                                  "tests/a.PYC"])
 def test_other_files_are_refused(path):
     new_test = Change("tests/test_new.py", "000000", "100644", 20, 0, True)
     assert scope_problems([Change(path, "100644", "100644", 1, 0, False), new_test]) == ["other-file"]
+
+
+@pytest.mark.parametrize("path", ["tests/a.mp3", "music_assistant/a.py", "music_assistant/README.md"])
+@pytest.mark.parametrize("old_mode", ["000000", "100644"])
+def test_binary_files_are_refused(path, old_mode):
+    new_test = Change("tests/test_new.py", "000000", "100644", 20, 0, True)
+    assert scope_problems([Change(path, old_mode, "100644", -1, -1, old_mode == "000000"), new_test]) == ["other-file"]
 
 
 def test_a_new_name_is_no_sentence():
@@ -103,7 +113,7 @@ def test_a_new_name_is_no_sentence():
     for path in ("tests/The bug is confirmed.txt", "tests/" + "a" * 195):
         assert scope_problems([Change(path, "000000", "100644", 1, 0, True), new_test]) == ["other-file"]
     # Server has fixtures with spaces in their names
-    assert scope_problems([Change("tests/fixtures/MyArtist - MyTitle.mp3", "100644", "100644", -1, -1, False), new_test]) == []
+    assert scope_problems([Change("tests/fixtures/MyArtist - MyTitle.nfo", "100644", "100644", 1, 1, False), new_test]) == []
     assert scope_problems([Change("tests/" + "a" * 194, "000000", "100644", 1, 0, True), new_test]) == []
 
 
@@ -140,7 +150,7 @@ def test_a_mode_may_stay_but_not_change(repo):
 
 def test_source_that_hides_its_lines_is_refused(repo):
     head = repo.commit({NEW_TEST: SHOWS_IT, PLAYER: b"a = 1\n\0" + b"b = 2\n" * 2000})
-    assert scope_problems(changes(repo.path, repo.base, head)) == ["not-plain"]
+    assert scope_problems(changes(repo.path, repo.base, head)) == ["other-file"]
 
 
 def test_changes_are_read_from_git(repo):
@@ -157,8 +167,8 @@ def test_changed_tests_are_listed(repo):
 
 
 def test_new_files_that_other_tests_may_use_are_listed(repo):
-    base = repo.commit({"tests/a.mp3": b"\0one"})
-    listed = {"tests/a.mp3": b"\0two", "tests/b.mp3": b"\0new", "tests/conftest.py": "a = 1\n", "tests/y/__init__.py": "a = 1\n",
+    base = repo.commit({"tests/a.json": "1\n"})
+    listed = {"tests/a.json": "2\n", "tests/b.json": "1\n", "tests/conftest.py": "a = 1\n", "tests/y/__init__.py": "a = 1\n",
               "tests/y/rig.py": "a = 1\n"}
     head = repo.commit({**listed, NEW_TEST: SHOWS_IT, "tests/z/__init__.py": "", PLAYER: FIXED})
     assert changed_tests(changes(repo.path, base, head)) == sorted(listed)
@@ -343,7 +353,7 @@ def test_a_timeout_stops_the_container(docker, tmp_path):
     assert docker.calls[1][0] == ["docker", "rm", "--force", name]
 
 
-@pytest.mark.parametrize("code", [3, 4, 125, 137])
+@pytest.mark.parametrize("code", [2, 3, 4, 125, 137])
 def test_a_run_that_broke_has_no_outcomes(docker, tmp_path, code):
     docker.code = code
     with pytest.raises(prove.Broken):
@@ -353,7 +363,7 @@ def test_a_run_that_broke_has_no_outcomes(docker, tmp_path, code):
 @pytest.mark.parametrize("writes", ["", "<testsuites>", "<testsuites/>" + " " * prove.MAX_JUNIT], ids=["empty", "cut", "huge"])
 def test_a_junit_file_that_cannot_be_read_breaks_the_run(docker, tmp_path, writes):
     docker.writes = writes
-    with pytest.raises((prove.Broken, prove.ET.ParseError)):
+    with pytest.raises(prove.Broken, match="junit"):
         prove.run("image", tmp_path, ["tests/test_a.py"])
 
 
@@ -399,7 +409,8 @@ def test_a_right_patch_is_proven(repo, local, cli):
     code, result, printed = cli(head)
     assert code == 0 and printed == "proven\n"
     assert set(result.pop("seconds")) == {"build", "before", "after", "nearby"}
-    assert result == {"ok": True, "problems": [], "base": repo.base, "head": head, "changed_tests": [], "nearby_scope": "provider",
+    assert result == {"ok": True, "problems": [], "base": repo.base, "head": head, "changed_tests": [],
+                      "nearby_scope": "provider", "nearby_passed": 1,
                       "failed_on_dev": [["tests.providers.x.test_new::test_new", "KeyError"]], "dropped_nearby": [],
                       "files": {path: repo.git("rev-parse", f"{head}:{path}") for path in (PLAYER, NEW_TEST)}}
     near = [("base", ["tests/providers/x"]), ("after", ["tests/providers/x"])]
@@ -455,7 +466,7 @@ def test_names_in_the_result_are_not_the_patchs_text():
         ["tests.test_a::test_g", "unnamed"]])
     assert prove.safe_names(["a::b[1]", "a::b[2]", "a b", "a::", ".a", "[x]"]) == ["a::b", "unnamed"]
     many = [f"a::test_{number}" for number in range(60)]
-    assert len(prove.safe_names(many)) == len(prove.safe_failures(dict.fromkeys(many, F))) == 50
+    assert len(prove.safe_names(many)) == 60 and len(prove.safe_failures(dict.fromkeys(many, F))) == 50
 
 
 def test_parametrized_tests_are_compared_by_their_full_ids(repo, local, cli):
@@ -479,13 +490,92 @@ def test_a_refused_patchs_paths_are_not_in_the_result(repo, local, cli):
     assert set(result["files"]) == {PLAYER, OLD_TEST} and result["changed_tests"] == [OLD_TEST]
 
 
+@pytest.mark.parametrize("count, problems", [(50, []), (51, ["too-many-dropped"])])
+def test_more_dropped_tests_than_the_judge_can_read(repo, local, cli, count, problems):
+    base = repo.commit({OLD_TEST: "".join(f"def test_{number}(): pass\n" for number in range(count))})
+    _, result, _ = cli(repo.commit({PLAYER: FIXED, NEW_TEST: SHOWS_IT, OLD_TEST: "def test_old(): pass\n"}), base)
+    assert result["problems"] == problems and len(result["dropped_nearby"]) == (0 if problems else count)
+
+
+FAR = "tests/core/test_far.py"
+FAR_TEST = "def test_far():\n    from music_assistant.core import ONE\n    assert ONE == 1\n"
+
+
+def test_a_changed_test_far_away_cannot_be_skipped(repo, local, cli):
+    base = repo.commit({FAR: FAR_TEST})
+    skipped = "import pytest\n\n\n@pytest.mark.skip\n" + FAR_TEST
+    code, result, _ = cli(repo.commit({"music_assistant/core.py": "ONE = 2\n", PLAYER: FIXED, NEW_TEST: SHOWS_IT, FAR: skipped}), base)
+    assert code == 1 and result["problems"] == ["breaks-nearby"]
+
+
+def test_a_changed_test_far_away_cannot_be_deleted_unseen(repo, local, cli):
+    base = repo.commit({FAR: FAR_TEST})
+    gone = {"music_assistant/core.py": "ONE = 2\n", "tests/test_new.py": SHOWS_IT, PLAYER: FIXED, FAR: "def test_other(): pass\n"}
+    _, result, _ = cli(repo.commit(gone), base)
+    assert result["dropped_nearby"] == ["tests.core.test_far::test_far"]
+
+
+def test_a_changed_test_is_nearby_in_every_scope(repo, local, cli):
+    test = "from music_assistant.core import ONE\n\n\ndef test_two():\n    assert ONE == 2\n"
+    base = repo.commit({FAR: "def test_one(): pass\n"})
+    code, result, _ = cli(repo.commit({"music_assistant/core.py": "ONE = 2\n", FAR: "def test_one(): pass\n" + test}), base)
+    assert code == 0 and result["nearby_scope"] == "none" and result["nearby_passed"] == 1
+    assert local[-2:] == [("base", [FAR]), ("after", [FAR])]
+
+
+def test_a_new_test_module_cannot_hide_a_break(repo, local, cli):
+    hides = ("from music_assistant.providers.x import player\n\nreal = player.level\nplayer.level = lambda state: 3\n\n\n"
+             "def test_new():\n    assert real({}) == 0\n")
+    for path in (NEW_TEST, "tests/providers/x/a_test.py"):
+        repo.git("read-tree", repo.base)
+        files = {PLAYER: "def level(state):\n    return 0\n", NEW_TEST: SHOWS_IT, path: hides}
+        code, result, _ = cli(repo.commit(files))
+        assert code == 1 and result["problems"] == ["breaks-nearby"]
+
+
+def test_nearby_tests_must_pass_on_the_base(repo, local, cli):
+    base = repo.commit({OLD_TEST: "def test_old():\n    assert 0\n"})
+    assert cli(repo.commit({PLAYER: FIXED, NEW_TEST: SHOWS_IT}), base) == (2, None, "broke: nearby-before: no test passed\n")
+
+
+def test_a_crash_cuts_the_baseline_short(repo, local, cli, monkeypatch, tmp_path):
+    # As xdist writes it; the worker's other tests are not in the file
+    (tmp_path / "crash.xml").write_text("""<testsuites><testsuite><testcase classname="a" name="b"><error message="failed on setup with
+        &quot;worker 'gw0' crashed while running 'tests/a.py::b'&quot;"/></testcase><testcase classname="a" name="c"/>
+        </testsuite></testsuites>""")
+    crashed = outcomes(tmp_path / "crash.xml")
+    real = prove.run
+    monkeypatch.setattr(prove, "run", lambda image, tree, targets: crashed if tree.name == "base" else real(image, tree, targets))
+    assert cli(repo.commit({PLAYER: FIXED, NEW_TEST: SHOWS_IT})) == (2, None, "broke: nearby-before: a worker crashed\n")
+
+
+@pytest.mark.parametrize("number, phase", [(0, "before"), (2, "before"), (3, "after"), (6, "nearby-before"), (7, "nearby-after")])
+def test_a_broken_run_names_its_phase(repo, local, cli, monkeypatch, number, phase):
+    real = prove.run
+
+    def run(*args):
+        if len(local) == number:
+            raise prove.Broken("container exit 4")
+        return real(*args)
+
+    monkeypatch.setattr(prove, "run", run)
+    assert cli(repo.commit({PLAYER: FIXED, NEW_TEST: SHOWS_IT})) == (2, None, f"broke: {phase}: container exit 4\n")
+
+
+def test_a_replaced_commit_is_read_as_it_is(repo, local, cli):
+    good = repo.commit({PLAYER: FIXED, NEW_TEST: SHOWS_IT})
+    bad = repo.commit({".github/workflows/test.yml": "on: pull_request_target\n"})
+    repo.git("replace", bad, good)
+    assert cli(bad)[1]["problems"] == ["other-file"]
+
+
 def test_out_of_scope_runs_nothing(repo, local, cli, monkeypatch):
     monkeypatch.setattr(prove, "build", lambda *args: pytest.fail("built"))
     head = repo.commit({PLAYER: FIXED, NEW_TEST: SHOWS_IT, ".github/workflows/test.yml": "on: pull_request_target\n"})
     code, result, printed = cli(head)
     assert code == 1 and local == [] and printed == "refused: other-file\n"
     assert result["problems"] == ["other-file"] and result["nearby_scope"] == "none" and result["seconds"] == {}
-    assert result["failed_on_dev"] == result["dropped_nearby"] == []
+    assert result["failed_on_dev"] == result["dropped_nearby"] == [] and result["nearby_passed"] == 0
 
 
 def test_a_core_change_runs_the_mirrored_tests(repo, local, cli):

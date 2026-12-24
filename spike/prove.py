@@ -32,7 +32,11 @@ TEST_NAME = re.compile(r"[A-Za-z0-9_]+(?:(?:\.|::)[A-Za-z0-9_]+)*")
 EXCEPTION_NAME = re.compile(r"[A-Za-z0-9_]+")
 MAX_NAME = 200
 MAX_NAMES = 50
-AGENT_FILES = {"agents.md", "claude.md"}
+# Python runs compiled files in place of the source that a reviewer reads
+BLOCKED_PARTS = {"agents.md", "claude.md", "__pycache__"}
+COMPILED = (".pyc", ".pyo", ".so", ".pth")
+# What outcomes() names the exception of a test whose xdist worker died: the worker's other tests are then missing
+CRASHED = "WorkerCrashed"
 # From worst to best: a test that fails and then breaks in its teardown is an error
 STATES = {"error": "error", "failure": "failed", "skipped": "skipped"}
 
@@ -52,7 +56,7 @@ class Change(NamedTuple):
 
 
 def git(repo, *args, **kwargs):
-    env = {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+    env = {**os.environ, "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_NO_REPLACE_OBJECTS": "1"}
     return subprocess.run(["git", "-C", str(repo), *args], env=env, check=True, stdout=kwargs.pop("stdout", subprocess.PIPE),
                           stderr=subprocess.DEVNULL, timeout=120).stdout
 
@@ -99,18 +103,17 @@ def is_allowed(change):
     """Whether the patch may touch this path, and out.json may hold it. A new path may have no spaces."""
     path = change.path
     parts = path.split("/")
-    if len(path) > MAX_NAME or not all(PATH_PART.fullmatch(part) and part.lower() not in AGENT_FILES for part in parts):
+    if len(path) > MAX_NAME or not all(PATH_PART.fullmatch(part) and part.lower() not in BLOCKED_PARTS for part in parts):
         return False
-    if change.is_new and " " in path:
+    if (change.is_new and " " in path) or path.lower().endswith(COMPILED) or change.added < 0:
         return False
     return path.startswith("tests/") or is_source(path) or (path.startswith("music_assistant/") and path.endswith(".md"))
 
 
 def is_plain(change):
-    """A regular file, with its lines counted where they matter. An executable one may only stay as it is."""
+    """A regular file. An executable one may only stay as it is."""
     same_program = change.old_mode == change.new_mode == "100755"
-    regular = change.new_mode in ("100644", ABSENT) and change.old_mode in ("100644", ABSENT)
-    return (same_program or regular) and (change.added >= 0 or change.path.startswith("tests/"))
+    return same_program or (change.new_mode in ("100644", ABSENT) and change.old_mode in ("100644", ABSENT))
 
 
 def scope_problems(changes):
@@ -140,6 +143,8 @@ def exception_of(message):
     """The exception's name in a junit message: junit has no field for it. A pytest.raises that saw nothing is an assertion."""
     if message.startswith(("assert ", "Failed: DID NOT RAISE")):
         return "AssertionError"
+    if re.search(r"worker '\w+' crashed while running", message):
+        return CRASHED
     name = re.match(r"([\w.<>]+)(?::|$)", message, re.MULTILINE)
     return name[1].rsplit(".", 1)[-1] if name else ""
 
@@ -198,7 +203,7 @@ def safe_name(test):
 
 def safe_names(tests):
     """These tests without their parametrize ids, each once."""
-    return sorted({safe_name(test) for test in tests})[:MAX_NAMES]
+    return sorted({safe_name(test) for test in tests})
 
 
 def safe_failures(before):
@@ -244,12 +249,16 @@ def run(image, tree, targets):
         except subprocess.TimeoutExpired:
             subprocess.run(["docker", "rm", "--force", name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
             raise Broken("timeout") from None
-        # Passed, failed, interrupted, nothing collected: pytest wrote its file. Any other code is pytest's or docker's own trouble
-        if code not in (0, 1, 2, 5):
+        # Passed, failed, nothing collected. 2 is an interrupted run, not a collection error, which --continue-on-collection-errors
+        # makes a 1. Any other code is pytest's or docker's own trouble
+        if code not in (0, 1, 5):
             raise Broken(f"container exit {code}")
         if junit.stat().st_size > MAX_JUNIT:
             raise Broken("junit file too large")
-        return outcomes(junit)
+        try:
+            return outcomes(junit)
+        except ET.ParseError:
+            raise Broken("unreadable junit file") from None
 
 
 def extract(repo, commit, tree):
@@ -303,7 +312,14 @@ def run_tests(repo, base, head, found, report_text, result):
         result["seconds"][phase] = round(time.monotonic() - start)
         return done
 
+    def tested(phase, tree, targets):
+        try:
+            return run(image, tree, targets)
+        except Broken as error:
+            raise Broken(f"{phase}: {error}") from None
+
     paths = [change.path for change in found]
+    existing = [change for change in found if is_test(change.path) and not change.is_new]
     targets = [path for path in paths if is_test(path)]
     with tempfile.TemporaryDirectory() as folder:
         trees = {name: extract(repo, commit, Path(folder) / name) for name, commit in (("base", base), ("before", base), ("after", head))}
@@ -312,18 +328,30 @@ def run_tests(repo, base, head, found, report_text, result):
                 (trees["before"] / path).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(trees["after"] / path, trees["before"] / path)
         result["nearby_scope"], near = nearby(trees["base"], paths)
+        # A test that the patch changes counts as nearby wherever it is, so it can't be skipped or deleted unseen
+        near += [change.path for change in existing if not any(change.path.startswith(f"{target}/") for target in near)]
         image = timed("build", lambda: build(trees["base"], base))
-        before = timed("before", lambda: [run(image, trees["before"], targets) for _ in range(RUNS)])
-        after = timed("after", lambda: [run(image, trees["after"], targets) for _ in range(RUNS)])
-        near_before, near_after = timed("nearby", lambda: [run(image, trees[name], near) if near else {} for name in ("base", "after")])
+        before = timed("before", lambda: [tested("before", trees["before"], targets) for _ in range(RUNS)])
+        after = timed("after", lambda: [tested("after", trees["after"], targets) for _ in range(RUNS)])
+        # A new module runs in the same process as the nearby tests and could change what they check
+        for change in found:
+            if change.is_new and (is_test(change.path) or change.path.endswith("_test.py")):
+                (trees["after"] / change.path).unlink()
+        near_before, near_after = timed("nearby", lambda: [tested(f"nearby-{name}", trees[tree], near) if near else {}
+                                                           for name, tree in (("before", "base"), ("after", "after"))])
+    result["nearby_passed"] = sum(state == "passed" for state, _ in near_before.values())
+    if ("error", CRASHED) in near_before.values():
+        raise Broken("nearby-before: a worker crashed")
+    if near and not result["nearby_passed"]:
+        raise Broken("nearby-before: no test passed")
     result["failed_on_dev"] = safe_failures(before[0])
     # Added lines alone don't rename or replace a test, so one that is gone then was hidden
-    rewritten = [change.path for change in found if is_test(change.path) and not change.is_new and change.removed != 0]
-    dropped = gone_from(rewritten, near_before, near_after)
-    result["dropped_nearby"] = safe_names(dropped)
+    dropped = gone_from([change.path for change in existing if change.removed], near_before, near_after)
+    names = safe_names(dropped)
+    result["dropped_nearby"] = names if len(names) <= MAX_NAMES else []
     for test in dropped:
         del near_before[test]
-    return verdict(before, after, near_before, near_after, report_text)
+    return verdict(before, after, near_before, near_after, report_text) + ["too-many-dropped"] * (len(names) > MAX_NAMES)
 
 
 def report_of(folder):
@@ -340,7 +368,7 @@ def prove(repo, base, head, issue, out):
     listed = [change for change in found if is_allowed(change)]
     result = {"ok": False, "problems": scope_problems(found), "base": base, "head": head,
               "files": blobs(repo, head, [change.path for change in listed]), "changed_tests": changed_tests(listed),
-              "nearby_scope": "none", "failed_on_dev": [], "dropped_nearby": [], "seconds": {}}
+              "nearby_scope": "none", "nearby_passed": 0, "failed_on_dev": [], "dropped_nearby": [], "seconds": {}}
     if not result["problems"]:
         result["problems"] = run_tests(repo, base, head, found, report_of(issue), result)
     result["ok"] = not result["problems"]
