@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "34b3f91ba7c424a4a0e805184bc7f2deef106857",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 417,
+   "explanation": "Play reads `pauseMark` synchronously, but a Pause only raises the count inside its launched coroutine (`sendOrQueue`). If Play follows a Pause before that coroutine runs, the earlier Pause is counted as a later one and Play is dropped; the window is normally very short.",
+   "fix": "Count a user Pause or Stop synchronously in `handleLocalCommand`, before the launch, so both sides follow the order in which the commands were given."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The app builds `Endpoint.WebRtc` in one place, and its `openFreshChannel` accepts the new `ChannelRequest`, so no production caller is left on the old signature.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerEndpoints.kt",
+   "line": 108
+  },
+  {
+   "fact": "Only the WebRTC branch uses the request; WebSocket connections open as before.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/transport/TransportConnector.kt",
+   "line": 27
+  },
+  {
+   "fact": "The format-change restart passes no wait argument, so it keeps the default 10-second limit.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 291
+  },
+  {
+   "fact": "`wantsSession` has one production consumer, which maps it to playback active or inactive, so a pending Play uses the same session keep-alive as playback.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 975
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about the order in which a quick Pause and Play are counted. The stalled-link recovery and the longer wait for Play look sound, and the two latest review requests are addressed.",
+ "request_id": "mobile-app-1650-push-34b3f91ba7c4",
+ "seconds": 133.73997296199997,
+ "credits": 94.87268
+}
