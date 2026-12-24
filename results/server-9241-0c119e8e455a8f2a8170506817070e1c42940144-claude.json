@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0c119e8e455a8f2a8170506817070e1c42940144",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".github/workflows/dependency-approval-command.yml",
+   "line": 95,
+   "explanation": "`/approve-dependencies` still looks for PRs sharing the head commit only through the commit, which doesn't find fork PRs. Fork PRs can now reach `failure`, so if one fork branch has open PRs to both `dev` and `stable`, approving one turns the shared status green while the other is still unapproved.",
+   "fix": "Also list open PRs by `pr.head.label` there and merge them into `assoc` before the `unapprovedSibling` check."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "PRs found by branch must still be open, have exactly the run's head commit and target dev, rc or stable, so a reused branch name can't get another commit's report.",
+   "file": ".github/workflows/dependency-security-report.yml",
+   "line": 181
+  },
+  {
+   "fact": "Results are deduplicated by PR number, so a same-repo PR found by both lookups is still reported and gated once.",
+   "file": ".github/workflows/dependency-security-report.yml",
+   "line": 183
+  },
+  {
+   "fact": "The approval command flips a `failure` status unless it finds an unapproved sibling PR, and that sibling check uses only the commit lookup, which misses forks.",
+   "file": ".github/workflows/dependency-approval-command.yml",
+   "line": 103
+  }
+ ],
+ "unread": [],
+ "summary": "The new lookup finds fork PRs correctly and keeps same-repo behavior unchanged. One minor point: the approval command's check for PRs sharing a commit still misses forks.",
+ "request_id": "server-9241-issue-8014810951",
+ "seconds": 30.064105507000022,
+ "credits": 30.34088
+}
