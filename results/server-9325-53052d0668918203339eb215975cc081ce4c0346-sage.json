@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "53052d0668918203339eb215975cc081ce4c0346",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2386,
+   "explanation": "The upmix is appended after the volume normalization's `alimiter`, and nothing limits or attenuates its output, although the PR's own README and setting text say it can play louder than the source. Loud, centre-heavy or mono music can then exceed full scale and clip at the integer encode (or directly in the integer PCM when normalization is off), so add headroom or a limiter after the `surround` filter.",
+   "principle": "Reviews cover correctness and bugs: a positive gain in the stream must not push peaks past full scale unprotected, as the existing normalization limiter and clip-safe channel folds ensure.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1455,
+   "explanation": "`get_media_stream()` documents the new `channel_conform` parameter without exceptions, but the radio branch drops it, so `channel_conform=False` is silently ignored for `MediaType.RADIO` and the source would be widened before the caller's placement filter. No current caller hits this; pass it through `_get_restarting_radio_media_stream()` or document the exception.",
+   "principle": "Docstrings must give the caller clarity about what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9325-issue-8027130101",
+ "seconds": 131.70591671600002,
+ "credits": 126.48808
+}
