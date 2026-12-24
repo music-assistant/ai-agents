@@ -1,0 +1,115 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "78a001f8ee37d981959728f46fe31640669b5685",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The cooldown is only set when Retry-After parses to a non-zero value, so a 429 without that header leaves the shared throttler open and other callers keep sending. This provider's auth.py falls back to BACKOFF_SECONDS in that case, and other providers use a default cooldown too.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 200
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Letting playback through a cooldown of up to 60 seconds is the documented, deliberate behaviour of the shared ThrottlerManager, not something this PR adds or bypasses. Longer cooldowns still stop playback requests, and changing this belongs in the shared helper.",
+    "file": "music_assistant/helpers/throttle_retry.py",
+    "line": 336
+   },
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The checksum does miss audio that is added later to an already listed newest episode. Nothing in the code shows that ARD lists published episodes before their audio is ready, and a new episode, a changed count or a forced refresh reads the listing again. The cited rule on swallowing errors doesn't fit this case.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 903
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method _get_episode_nodes has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 883
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "The PR only mentions this item in the template's example comment and gives its related issue as n/a; it changes only the ARD Audiothek provider and its tests."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work that this server PR doesn't claim to cover; its related issue is n/a."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work that this server PR doesn't claim to cover; its related issue is n/a."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work that this server PR doesn't claim to cover; its related issue is n/a."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Hold back all GraphQL requests for the time ARD asks for in Retry-After, keep the client from timing out during that wait, and add a test.",
+    "raised_by": [
+     "review-5044756283",
+     "pullreview-6494373691"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The episode cache and shared rate limit reduce the load on ARD as intended. The earlier request is fixed: GraphQL requests now pause for the time ARD specifies in `Retry-After`, the wait no longer counts towards the request timeout, and tests cover both.\n\n**Requested changes**\n\n1. [PROBLEM] Music Assistant still sends requests when ARD reports too many requests without saying how long to wait (see the comment on `__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 200,
+    "body": "[PROBLEM] If ARD returns a 429 during a podcast sync and the `Retry-After` header is missing or unusable, other requests keep going out at up to five per second. Pause all GraphQL requests for a default period in that case, using `BACKOFF_SECONDS` as the provider already does in `auth.py`, and add a test for this fallback.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: a 429 without a usable Retry-After header sets no cooldown. The earlier critical point about honouring Retry-After is fixed."
+ },
+ "request_id": "server-9327-issue-8028965397",
+ "seconds": 50.57953574099997,
+ "credits": 55.51948
+}
