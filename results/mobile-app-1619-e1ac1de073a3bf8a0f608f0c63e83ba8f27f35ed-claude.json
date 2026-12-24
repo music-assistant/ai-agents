@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e1ac1de073a3bf8a0f608f0c63e83ba8f27f35ed",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 74,
+   "explanation": "When the connection drops, the dialog stays editable with the old config until the re-read finishes. A toggle in that window waits for the reconnect and then sends the whole old config, which can undo changes made in the web editor meanwhile.",
+   "fix": "Disable the controls as soon as isReadyForCommands turns false, and enable them only after read() has loaded the current config."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 102,
+   "explanation": "When a save fails, the switch just flips back: the user gets no reason and the view model logs nothing. Applying a preset on line 132 has the same gap, while the project's error handling rules ask for a toast or inline error and a log with context.",
+   "fix": "In both places, log the failure and show a toast or an inline error."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsDialog.kt",
+   "line": 98,
+   "explanation": "The link sits below a preset list that can grow to 300 dp, in a column that doesn't scroll. On a phone in landscape, a handful of presets takes the remaining height and the link is cut off with no way to reach it.",
+   "fix": "Give the preset list a weight with fill = false so the link keeps its space, or move the link into the scrolling content."
+  },
+  {
+   "severity": "problem",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
+   "line": 67,
+   "explanation": "No test decodes a raw player_dsp_config_updated message, because the view model tests pass in an already built event. If the payload doesn't match the model, event() returns null and changes from other clients silently stop showing while the tests still pass.",
+   "fix": "Add a case to EventTest that decodes a raw message and checks objectId and the DSP config."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
+   "line": 230,
+   "explanation": "This new test sits below the private preset() helper, apart from the other tests, so it is easy to miss.",
+   "fix": "Move it up next to aPresetAnswerKeepsANewerChangeFromAnotherClient."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The DSP config event now reaches every collector of the events flow. The main collector in MainDataSource has an else branch that only logs it, and the other collectors filter by event type.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1691
+  },
+  {
+   "fact": "The view model is only constructed by this Koin factory in app code, which resolves its single argument by type, so changing it from MainDataSource to ServiceClient needs no other call site change.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 386
+  },
+  {
+   "fact": "The DSP methods of MainDataSource are unchanged, so CarDspApplier and CarDspViewModel, which still call them, keep their behavior.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1160
+  }
+ ],
+ "unread": [],
+ "summary": "Four problems remain: editing while disconnected can overwrite newer settings, failed saves are silent, the web link can be cut off on short screens, and decoding of the new event is untested. There is also one minor point about test order.",
+ "request_id": "mobile-app-1619-push-e1ac1de073a3",
+ "seconds": 75.72732146599999,
+ "credits": 70.7736
+}
