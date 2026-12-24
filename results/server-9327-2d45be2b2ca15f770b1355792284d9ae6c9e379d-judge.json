@@ -1,0 +1,119 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2d45be2b2ca15f770b1355792284d9ae6c9e379d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The checksum does leave out the status, but the query already asks only for published episodes, so depublishing the newest one normally changes the count or the newest ID. What remains is a rare mismatch between that filter and the status field, limited to seven days and cleared by a forced refresh.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 918
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comprehension handles one page of at most 512 small dicts, and the loop around it awaits a network request for every page. The work between suspensions therefore doesn't grow with the listing and is far too short to stall playback. The base branch already filtered each page the same way.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 938
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 894
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "The PR gives its related issue as n/a; backlog#123 appears only as the example in the description template. This is frontend work, and the PR changes only the ARD Audiothek provider and its tests."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from the template's example link; the PR changes only the ARD Audiothek provider and its tests."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from the template's example link; the PR changes only the ARD Audiothek provider and its tests."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from the template's example link; the PR changes only the ARD Audiothek provider and its tests."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Hold back all GraphQL requests for the time ARD asks for in `Retry-After`, without that wait counting towards the request timeout, and add a test.",
+    "raised_by": [
+     "review-5044756283"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Pause GraphQL requests for a default period when a 429 has no usable `Retry-After`, and add a test.",
+    "raised_by": [
+     "review-5044887036"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Raise `RateLimited` with the wait time for a 429, and update the tests to expect it.",
+    "raised_by": [
+     "review-5045022921"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Reload the cached episode list when the newest episode gets its audio, and add a test.",
+    "raised_by": [
+     "review-5045117523"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The episode cache reduces the load on ARD without delaying updates to listening progress.\n\nAll four earlier requests are fixed. Music Assistant now refreshes the episode list when the newest episode's audio becomes available. All GraphQL requests pause for as long as ARD asks, without that wait counting towards the request timeout. If ARD returns a 429 without a usable `Retry-After`, a default pause applies. Music Assistant also recognises a 429 as a temporary rate limit and knows how long to wait before retrying. Tests cover all four fixes.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes requested: all four earlier points are fixed, and only two minor findings remain. The linked spec text comes from the description template and doesn't apply to this PR."
+ },
+ "request_id": "server-9327-issue-8029921086",
+ "seconds": 54.94960404999995,
+ "credits": 48.56802
+}
