@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "dc31dca5f20ae389ec76a818c72464793a595328",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 111,
+   "explanation": "An unquoted folder match stops at the first comma or apostrophe, so `Unable to scan directory /media/music/Earth, Wind & Fire: [Errno 13] ...` still shows `, Wind & Fire`, and `/media/music/Guns N' Roses/Live` still shows `' Roses/Live`. Saved library folders use the same pattern, so they leak in the same way.",
+   "fix": "In the known scan warnings, hide everything from the path up to the `: ` before the error. For quoted paths, only stop at the same quote character that opened the path. Add tests with a comma and an apostrophe in the folder name."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 121,
+   "explanation": "Relative folders in cloud and WebDAV scan warnings are only hidden up to the first quote character. `Error scanning folder Guns N' Roses/Live: no answer` therefore keeps `' Roses/Live` visible in the report.",
+   "fix": "For the `scanning folder` and `WebDAV error scanning` lead-ins, match up to `: ` or the end of the line, and only stop at a quote for the `filesystem_...://` form. Add a test with an apostrophe in the folder name."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_recent_exceptions became async; its only caller outside the tests awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "_get_provider_details became async and takes the server instance; both callers await it and pass session.mass.",
+   "file": "music_assistant/controllers/config/troubleshoot/provider.py",
+   "line": 360
+  },
+  {
+   "fact": "The personal_data parameter of sanitize_text is optional, so a call without it stays valid; all callers outside the helper now pass it.",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 261
+  },
+  {
+   "fact": "redact_sensitive_headers now hides every header that is not on its list; this call and the one in the streams controller only use the result as a log argument, so no request handling depends on the hidden values.",
+   "file": "music_assistant/helpers/webserver.py",
+   "line": 272
+  },
+  {
+   "fact": "redact_url_credentials keeps its signature; its only caller outside the module uses it to build an error message.",
+   "file": "music_assistant/helpers/images.py",
+   "line": 593
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: folder names with a comma or an apostrophe can still be partly visible in scan warnings. The callers of the changed functions are all updated.",
+ "request_id": "server-9333-issue-8031124003",
+ "seconds": 110.703669977,
+ "credits": 104.8345
+}
