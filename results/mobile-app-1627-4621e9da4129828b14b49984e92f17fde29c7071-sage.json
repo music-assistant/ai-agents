@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4621e9da4129828b14b49984e92f17fde29c7071",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/LevelMeter.kt",
+   "line": 30,
+   "explanation": "The mark's x position is always measured from the left edge, but Material3's LinearProgressIndicator fills from the right in right-to-left layouts, so there the mark no longer matches the bar and the user misreads whether the room is quiet enough. Mirror x when `layoutDirection` is Rtl, as TestVolumeCard already does for its slider; the 'left of the mark' text also needs direction-neutral wording.",
+   "principle": "The app declares right-to-left support (android:supportsRtl=\"true\"), so custom-drawn UI has to follow the layout direction. No recorded review standard covers this directly.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/main/androidApp/src/main/AndroidManifest.xml"
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 13,
+   "explanation": "`channels` and `Issue.cause` are added here, but no production code reads them (`channels` is only asserted in the decode test), although the class is documented as the part of the session that the screens show. Add them in the PR that first uses them.",
+   "principle": "Prefer not introducing code without a real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/FractionBar.kt",
+   "line": 11,
+   "explanation": "`if (fraction == null) \u2026 else \u2026` is the explicit null-check branching that the project's Kotlin guidelines rule out; `TimedPhase` does the same with `secondsLeft`. Use `?.let { \u2026 } ?: \u2026` instead.",
+   "principle": "Use Kotlin null-safety operators (safe call, let, elvis) and never Java-style null checks.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/main/.claude/guidelines.md"
+  }
+ ],
+ "request_id": "mobile-app-1627-push-4621e9da4129",
+ "seconds": 111.488490611,
+ "credits": 91.54828
+}
