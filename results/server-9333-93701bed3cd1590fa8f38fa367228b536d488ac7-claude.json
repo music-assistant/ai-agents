@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "93701bed3cd1590fa8f38fa367228b536d488ac7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 117,
+   "explanation": "Only WebDAV's scan wording is covered, so the cloud providers' warning \"Error scanning folder Pink Floyd/Live 1977: ...\" (filesystem_cloud/base.py:359) keeps its folder names in the log excerpt. That path is relative and has no media extension, so no other pattern catches it; \"Duplicate name '%s' in folder '%s'\" (base.py:312) and \"Error refreshing album %s\" (filesystem_local/__init__.py:2266) have the same gap.",
+   "fix": "Add these log wordings to `_RE_UNREAD_FOLDERS`, with a test case for each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_recent_exceptions` is now async; its only caller outside the tests awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "`_get_provider_details` is now async and takes `mass`; both of its callers await it and pass `session.mass`.",
+   "file": "music_assistant/controllers/config/troubleshoot/provider.py",
+   "line": 360
+  },
+  {
+   "fact": "`redact_sensitive_headers` now hides every header that is not listed; both callers use the result only as a log argument, so request handling does not depend on it.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3779
+  },
+  {
+   "fact": "The new `personal_data` argument of `sanitize_text` defaults to None, so a call without it stays valid.",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 243
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: folder names from cloud and some local filesystem warnings can still appear in the report. The five points from the previous review are addressed in the current code.",
+ "request_id": "server-9333-issue-8030357053",
+ "seconds": 193.43221360399997,
+ "credits": 135.79378
+}
