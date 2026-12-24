@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6c3764b273aaed5e5d0b4699d9c39b948052f20f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/PrepareStep.kt",
+   "line": 94,
+   "explanation": "While the microphone choice sheet is open, the page still reacts to the phone being turned over. If the user turns the phone while plugging in the microphone, `phoneTurned` goes on to the volume step after 800 ms, the sheet disappears and the phone's own microphone is used, with no way back to the choice except stopping the measurement.",
+   "fix": "Ignore turning while the sheet is open, and cancel the pending `turning` job in `chooseMicrophone`."
+  },
+  {
+   "severity": "minor",
+   "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+   "line": 22,
+   "explanation": "The comment still names `PlaylistFilePicker.ios.kt` and only the playlist file. This PR renames that file to `TextFilePicker.ios.kt`, which now also reads the size of calibration files.",
+   "fix": "Name `TextFilePicker.ios.kt` and mention both playlist and calibration files."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The playlist import is the only caller that used the old picker. It passes the playlist kind and the same 3 MiB limit, so its file types and size limit stay the same.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/LibraryListScreen.kt",
+   "line": 96
+  },
+  {
+   "fact": "Text that is not valid UTF-8 now reaches the playlist import, which still checks for the M3U header before it opens the import options.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/LibraryListViewModel.kt",
+   "line": 486
+  },
+  {
+   "fact": "The only production caller of `record` passes whether the recording is calibrated, so measurements without a calibration still ask for the phone's own microphone.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+   "line": 110
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: turning the phone while the microphone choice is open skips that choice, and a privacy manifest comment names a renamed file. The earlier microphone status problems remain fixed.",
+ "request_id": "mobile-app-1636-push-6c3764b273aa",
+ "seconds": 161.433403654,
+ "credits": 129.38588
+}
