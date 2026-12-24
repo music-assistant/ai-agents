@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bba4d59afdcb4f790af5908629385ee5056211fc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 266,
+   "explanation": "No test covers loading the folder ID from the setup data: every folder test sets `_music_folder_id` directly. If this read broke, for example through a wrong key, the option would silently do nothing and the tests would still pass.",
+   "fix": "Add a test that runs `handle_async_init()` with `music_folder_id` set and left empty, and checks the resulting folder ID."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The cache key is built from the method name and all call arguments, so passing the folder ID to the search and recommendation methods keeps results for different folders apart.",
+   "file": "music_assistant/controllers/cache/helpers.py",
+   "line": 307
+  },
+  {
+   "fact": "The public `search()` signature is unchanged and only delegates to the cached private method, so existing callers are unaffected.",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 395
+  },
+  {
+   "fact": "Artist sync still uses `get_artists()` and passes None when no folder is set, so existing installs stay on the same artist API.",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 427
+  }
+ ],
+ "unread": [],
+ "summary": "The folder filtering looks sound, and the earlier points about artist sync, cached results and folder-switch tests are fixed. One optional test gap remains around loading the setting.",
+ "request_id": "server-9244-push-bba4d59afdcb",
+ "seconds": 49.30435281199999,
+ "credits": 65.31188
+}
