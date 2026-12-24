@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "42ccf968056f85062771d405b0b3992ed0b7a6ea",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "The removed ListenBrainz listing was the only caller of `can_look_up_recordings()`, so the method is now dead code on this branch.",
+   "fix": "Remove the method, unless it is kept on purpose to stay close to dev."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1351,
+   "explanation": "Only tests call `store_listed_external_item()` now, so nothing in the server writes new listed forms. The read side is still useful, because forms that were already stored are served for up to 30 days.",
+   "fix": "Remove the writer, or keep it on purpose for parity with dev. Leave `get_listed_external_item()` in place."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "With no music provider ranking and no failure, the listing goes straight to the metadata and plugin providers, so Last.fm is asked as the description says.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 1882
+  },
+  {
+   "fact": "Last.fm returns only the artist's library tracks in ranked order, so without library tracks the list is empty. This matches the PR description.",
+   "file": "music_assistant/providers/lastfm_recommendations/__init__.py",
+   "line": 248
+  },
+  {
+   "fact": "External tracks named by uri in a play request still resolve, to the stored form or else a placeholder, without the ListenBrainz client.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1462
+  },
+  {
+   "fact": "The MusicBrainz artist lookup passes a provider filter, which already left ListenBrainz out, so its behavior does not change.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1277
+  },
+  {
+   "fact": "`match_ranked_tracks` is still used by the Last.fm provider, so the shared helper is not orphaned by the removed import.",
+   "file": "music_assistant/providers/lastfm_recommendations/__init__.py",
+   "line": 323
+  },
+  {
+   "fact": "Assembled listings are cached for 15 minutes, so top tracks cached from ListenBrainz before the update expire soon after it.",
+   "file": "music_assistant/controllers/music/constants.py",
+   "line": 56
+  }
+ ],
+ "unread": [],
+ "summary": "The removal is clean and top tracks fall back to Last.fm as described. Two minor points remain about helpers that no server code calls anymore.",
+ "request_id": "server-9378-issue-8046650250",
+ "seconds": 60.74397137599999,
+ "credits": 79.10604
+}
