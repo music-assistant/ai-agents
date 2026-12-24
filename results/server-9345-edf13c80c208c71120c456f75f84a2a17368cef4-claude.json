@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "edf13c80c208c71120c456f75f84a2a17368cef4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2439,
+   "explanation": "Each rebuild stores the old entries with a new 30-day lifetime, so a user who saves something at least once a month may never have items past the first page read from Spotify again. Changes to track availability, relinked track IDs (`linked_from`) or a show's `total_episodes` then never reach the library sync, whereas before any change re-read them.",
+   "fix": "Keep the time of the last full read with the listing state, carry it through rebuilds, and read the whole list again once it is older than a fixed limit. Add a test for that and describe the limit in the README."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2391,
+   "explanation": "The new checksum is stored before the first page is requested. If that request fails, for example on a rate limit, the next sync sees matching checksums, skips the reuse and reads the whole list although the old pages are still held.",
+   "fix": "Store the new checksum only after the first page was read successfully."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2374,
+   "explanation": "The docstring of the private method `_reuse_held_pages` spans several lines with a parameter list, while the review guidelines ask for one line on private methods. The new `_count_added_on_top` helper has the same issue.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`newest_first` defaults to False and only the saved albums, tracks, shows and audiobooks listings pass it, so other callers of `_get_all_items` keep their paging behavior.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2306
+  },
+  {
+   "fact": "The podcast episode update uses the extracted `_count_added_on_top` helper, which applies the same first-known-item and matching-remainder checks as the inline code it replaces.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2141
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: rebuilt pages renew their own lifetime, so older library entries can stay outdated indefinitely. Two minor points cover a failed first-page request and docstring style.",
+ "request_id": "server-9345-issue-8032415212",
+ "seconds": 91.90634034299998,
+ "credits": 78.4086
+}
