@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "705f22362a744fff646f7f0e4c0cdb72d2bab6fd",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+   "line": 64,
+   "explanation": "Every CancellationException is rethrown here and in the sender (line 106), but Ktor ends a dead Darwin socket with one even when this job was not cancelled, as DirectTransport.kt documents and handles with `ensureActive()`. On iOS, a link that dies before `ready` can then silently end both coroutines without completing `outcome`, so `runCapture` hangs forever (after `ready` it is only noticed by the 12 s watchdog); call `ensureActive()` and treat any other cancellation as LINK_FAILURE.",
+   "principle": "MUST never silently swallow errors or anomalous data: let it propagate or raise.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "mobile-app-1623-push-705f22362a74",
+ "seconds": 43.83227516699999,
+ "credits": 47.68004
+}
