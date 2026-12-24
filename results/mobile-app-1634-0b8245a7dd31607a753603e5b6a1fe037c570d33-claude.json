@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0b8245a7dd31607a753603e5b6a1fe037c570d33",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 286,
+   "explanation": "`hasUnsavedChanges()` never checks the session state. If an adjustment with changes times out or is stopped on another device, going back or closing the \"Adjusting stopped\" page still asks \"Discard the changes?\", although they can no longer be saved.",
+   "fix": "Return false unless the session has a `profileId` and its state is `RoomCorrectionState.RESULT`, and add a test that the prompt stays hidden after the session ends."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Open sessions with a `profileId` are now offered too. The card that shows them has separate texts for adjusting, so they are not presented as unsaved measurements.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt",
+   "line": 48
+  },
+  {
+   "fact": "Leaving discards a session only when it has a `profileId`. A new measurement's result still only ends its preview and stays on the server.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 519
+  },
+  {
+   "fact": "Both save buttons now call `saveResult`, which still opens the naming page for a session without a `profileId`, so saving a new measurement is unchanged.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 248
+  },
+  {
+   "fact": "The new `profileOptions` parameter defaults to an empty list, and the only caller of `ProfilesStep` passes it.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ProfilesStep.kt",
+   "line": 71
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the discard prompt can still appear after an adjustment session has ended. The rest of the adjust, save and leave flow holds up.",
+ "request_id": "mobile-app-1634-push-0b8245a7dd31",
+ "seconds": 76.061621604,
+ "credits": 75.95362
+}
