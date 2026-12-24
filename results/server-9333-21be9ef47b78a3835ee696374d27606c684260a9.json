@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "21be9ef47b78a3835ee696374d27606c684260a9",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 188,
+   "explanation": "The new name matcher is case-sensitive, whereas the troubleshooter previously used re.IGNORECASE. A player named 'Alice Bedroom' logged as 'alice bedroom' now reaches the diagnostics report and AI prompt unchanged."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 196,
+   "explanation": "Applying the generic-name filter to secrets excludes every four-digit PIN and passwords such as 'admin' or 'guest'. These configured credentials remain visible whenever an error includes their value without a recognizable secret assignment."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 72,
+   "explanation": "The cookie matcher requires at least three pairs, so a logged header such as 'Cookie: SID=abc; HSID=def' leaves the second cookie visible after the secret-assignment matcher removes only the first. Redact the entire value of explicitly identified cookie headers regardless of the number of pairs."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 150,
+   "explanation": "The negative lookbehind excludes a preceding slash, so local hosts in URLs such as 'http://alices-nas.local:8080/api' are not redacted unless independently collected from configuration. This misses URLs logged for discovered or previously unknown devices."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 187,
+   "explanation": "Calling urlparse outside the ValueError guard in _add_host lets a malformed stored URL such as 'http://[invalid' abort personal-data collection. Because that collection runs before report failure isolation, one broken provider configuration prevents diagnostics and troubleshooting from working."
+  }
+ ],
+ "request_id": "server-9333-issue-8029893511",
+ "seconds": 30.634475416999976,
+ "credits": 39.46008
+}
