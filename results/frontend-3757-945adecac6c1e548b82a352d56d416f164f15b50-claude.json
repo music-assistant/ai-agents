@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "945adecac6c1e548b82a352d56d416f164f15b50",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only English is registered at creation now, so i18n.global.availableLocales no longer lists every language. All three language lists use AVAILABLE_LOCALES instead, and the only remaining reader in src is the loaded check in switchLocale.",
+   "file": "src/plugins/i18n.ts",
+   "line": 146
+  },
+  {
+   "fact": "The app is created and mounted only after the start language has loaded or failed. switchLocale catches a load failure, so a missing language file leaves the app in English instead of blocking the mount.",
+   "file": "src/main.ts",
+   "line": 44
+  },
+  {
+   "fact": "The initial locale is now always English until switchLocale runs. The server is told the locale when its ServerInfo message arrives, and that connection is only made after the mount, so it receives the start language.",
+   "file": "src/plugins/api/index.ts",
+   "line": 4022
+  },
+  {
+   "fact": "The account language is awaited before fetchState, and the locale watcher sends set_locale first, so the server localizes the fetched state in the right language.",
+   "file": "src/App.vue",
+   "line": 411
+  },
+  {
+   "fact": "The settings card never switches the locale itself. It saves the preference and reloads the app, so the new language is loaded through the normal start path.",
+   "file": "src/components/profile/ThemeLanguageCard.vue",
+   "line": 150
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Languages now load on demand, the start and account languages are applied before the parts of the app that need them, and every list of languages uses the new fixed list.",
+ "request_id": "frontend-3757-issue-8032028039",
+ "seconds": 157.20928295,
+ "credits": 104.42094
+}
