@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b4e749d7961b7d286ca527c8ff673dd791325150",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2447,
+   "explanation": "Every verified OIDC identity is rejected here, so neither browser nor remote-app sign-in can actually succeed. Connect this path to the shared federated account resolver and test a successful sign-in without mocking account resolution."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/oidc/setup_flow.py",
+   "line": 176,
+   "explanation": "The client form is marked as the final step, skipping the required claims and provisioning configuration, test sign-in, and option to link the identity to the setup owner. Administrators can save a client registration without ever verifying that it works."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/oidc/setup_flow.py",
+   "line": 215,
+   "explanation": "Google setup lists only HTTPS callbacks, but runtime callback selection still prefers a known HTTP LAN origin. A user opening Music Assistant locally will therefore send Google a redirect URI that setup excluded and Google will refuse."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/oidc/__init__.py",
+   "line": 213,
+   "explanation": "Remote-app sign-ins skip the required RFC 9207 issuer check even when discovery says the provider always supplies it. Pass the response issuer through auth/exchange or do not offer this flow where the required check cannot be performed."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1062,
+   "explanation": "get_sign_in_methods has no API command or production caller, so clients cannot retrieve the promised availability, unavailable reason, name or icon. Expose auth/signin_methods and include the built-in sign-in method as required by the sign-in policy specification."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1055,
+   "explanation": "The legacy provider listing reports an OIDC instance ID as provider_type rather than the provider type, and omits the required name and icon. Preserve the existing Home Assistant identifier while returning a stable type and display metadata for OIDC instances."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/oidc/__init__.py",
+   "line": 210,
+   "explanation": "The requested fallback claims omit email_verified. When the ID token contains the email and all configured claims but verification is only available from UserInfo, the client skips UserInfo and incorrectly treats the address as unverified."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/oidc/setup_flow.py",
+   "line": 171,
+   "explanation": "Reconfiguration presents an empty secret field rather than the required stored-secret placeholder. Use the repository's secure-value placeholder convention so users can distinguish a saved confidential client from a public client."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/auth_provider.py",
+   "line": 23,
+   "explanation": "The new auth provider interface has no corresponding DEVELOPMENT.md guidance required by the specification. Document the provider lifecycle, callback contract and division of responsibility between identity verification and account resolution."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2440,
+   "explanation": "The new private method has a multiline docstring with a parameter list, contrary to the private-method documentation convention. Use a single-line description here and for the other new private methods."
+  }
+ ],
+ "request_id": "server-9157-push-b4e749d7961b",
+ "seconds": 29.941959569000005,
+ "credits": 106.19096
+}
