@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5a53a99a5d36b9a057a8b7770774fb375edb0ac3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 676,
+   "explanation": "If the session is ready but the player is still reconnecting, Play lifts the hold before it is sent, so a stale \"playing\" update clears `pendingPlay` while `waitingResume` is still set. If the server then reports \"paused\", the spinner disappears, `wantsSession` turns false, and a second tap resolves to Play and is ignored, so the user can't cancel the waiting Play.",
+   "fix": "Keep `pendingPlay` true while `waitingResume` is set, whether or not the output is held. After sending, clear it if the player already shows as playing. Add a test with the session ready and the player reconnecting that sends \"playing\", then \"paused\", then a second tap."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The connector is the only production code that calls `openChannel`, and it passes the new `ChannelRequest`.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/transport/TransportConnector.kt",
+   "line": 27
+  },
+  {
+   "fact": "The app creates `Endpoint.WebRtc` in one place, with `openFreshChannel`, which accepts the new parameter.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerEndpoints.kt",
+   "line": 108
+  },
+  {
+   "fact": "Each supervisor run starts with an empty `ChannelRequest`, so a restart for a new config does not trigger a stall rebuild.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/connection/ConnectionSupervisor.kt",
+   "line": 79
+  },
+  {
+   "fact": "The removed `userIntent` flag is safe to drop: user Pause and Stop commands are counted before launch, and the app's own pause stays uncounted.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 395
+  },
+  {
+   "fact": "Only Play uses the longer wait. Skips, seeks and the format restart keep the 10-second limit.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 428
+  }
+ ],
+ "unread": [],
+ "summary": "One problem remains: a stale server update can clear the pending state while Play is still waiting for the player to reconnect. The stalled-link recovery and the library API change look sound.",
+ "request_id": "mobile-app-1650-push-5a53a99a5d36",
+ "seconds": 83.89698000299998,
+ "credits": 91.74484
+}
