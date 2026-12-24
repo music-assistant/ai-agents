@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "adb8d7c8db7eee62c72c18eeb744c39446603717",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The public type of Endpoint.WebRtc.openChannel changes and ChannelRequest is new, but the PR does not touch CHANGELOG.md and its 0.3.0 section mentions neither. The module README requires a changelog entry for each public API change.",
+    "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/api/LocalPlayerConfig.kt",
+    "line": 57
+   },
+   {
+    "ids": [
+     "A2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "When the MA session is ready but the player is reconnecting, the optimistic update sets pendingPlay at once and PENDING_PLAY_TIMEOUT_MS clears it after 10 s, while Play can now wait 30 s. resolveLocalToggle then turns the next tap into a second Play instead of a Pause that cancels the first.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+    "line": 400
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "sendOrDrop asks for recovery once, and that session hold expires after 10 s. After a confirmed pause wantsSession is false, so in the background without a car connected, the next Reconnecting report tears the session down to Backgrounded, recovering turns false and the Play is dropped. An unconfirmed pause still keeps the session alive.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalCommandQueue.kt",
+    "line": 135
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private awaitClear sits above the public clear method, against the review guideline on method order. It has no effect on behaviour.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalCommandQueue.kt",
+    "line": 130
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! The recovery for stalled WebRTC links looks sound and is well tested. Two parts of the app still assume Play waits only 10 seconds, and the library changelog needs an update.\n\n**Requested changes**\n\n1. [PROBLEM] A background reconnect can still drop Play before the 30-second wait is up (see the comment on `LocalCommandQueue.kt`).\n2. [PROBLEM] The spinner can disappear while Play is still waiting, and tapping again sends another Play instead of cancelling the first (see the comment on `LocalPlayerAdapter.kt`).\n3. [PROBLEM] The library changelog doesn't tell users about the public API changes they need to account for (see the comment on `LocalPlayerConfig.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalCommandQueue.kt",
+    "line": 135,
+    "body": "[PROBLEM] Play can wait up to 30 seconds, but the app only keeps the session alive for the first 10 seconds. If playback has paused and the app is in the background, a failed connection attempt after those 10 seconds can close the session and discard Play. Keep the session alive for the whole time Play is waiting.",
+    "suggestion": null
+   },
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+    "line": 400,
+    "body": "[PROBLEM] When the session is ready but the player is still reconnecting, the spinner disappears after 10 seconds even though Play can wait another 20 seconds. Tapping the playback button again then sends a second Play instead of cancelling the first. Keep Play marked as pending until the app sends it or drops it.",
+    "suggestion": null
+   },
+   {
+    "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/api/LocalPlayerConfig.kt",
+    "line": 57,
+    "body": "[PROBLEM] Anyone upgrading the library needs to update how they open a WebRTC channel, but the 0.3.0 entry in `sendspin-kmp/CHANGELOG.md` doesn't mention this. Add the new `Endpoint.WebRtc.openChannel` signature under \u201cChanges that need action\u201d and `ChannelRequest` under \u201cAPI\u201d, as required by the [project's standard for public API changes](https://github.com/music-assistant/mobile-app/blob/HEAD/sendspin-kmp/README.md#public-api-changes).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone with Bluetooth earbuds and a remote WebRTC connection",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The stalled-link recovery is sound. Three problems remain: the session hold and the pending state are both shorter than the new 30 s wait for Play, and the public API change is missing from the changelog."
+ },
+ "request_id": "mobile-app-1650-push-adb8d7c8db7e",
+ "seconds": 85.10495601800002,
+ "credits": 86.89726
+}
