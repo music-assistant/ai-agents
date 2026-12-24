@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ed714945a3d33a4c4bc02c37cf5f0559112462e5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/apple_music/provider.py",
+   "line": 366,
+   "explanation": "When the favourites check fails and no favourites marker is stored yet (after upgrading, or when the check has never succeeded), this compares None with None and the skipped track run does not refresh the ratings. That contradicts the comment above it, and song ratings made in the Apple Music app can stay missing until a later check succeeds or the weekly full sync runs.",
+   "fix": "Refresh when `favourites is None or favourites != await self._stored_favourites_marker()`, and add a test with a failing check and no stored marker."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1517,
+   "explanation": "The marker contract does not say that settings which change what a sync imports must be part of the marker. A provider that follows the total-plus-newest-item example would skip scheduled album syncs for up to a week after a user turns on importing album tracks; Apple Music avoids this by adding that setting to its own marker.",
+   "fix": "Mention the album tracks setting in the docstring, or add it to the album marker in the shared check."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The base marker method returns None, so providers that call the shared sync_library without overriding the marker still run every sync in full and store no sync state.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1525
+  },
+  {
+   "fact": "The music controller already catches NothingToSync for every provider and treats it as a skipped run, so raising it from the base class does not fail the task.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3901
+  },
+  {
+   "fact": "Resetting the library database also clears the cache that holds the sync markers, so an old marker cannot skip refilling an empty library.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 532
+  },
+  {
+   "fact": "Apple Music returns no marker for playlists, so playlist syncs still always run.",
+   "file": "music_assistant/providers/apple_music/provider.py",
+   "line": 341
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: a failed favourites check with no stored marker skips the ratings refresh, and the marker contract leaves out settings that change what a sync imports. The shared check is otherwise safe for existing providers, which return no marker and keep syncing in full.",
+ "request_id": "server-9343-issue-8032078278",
+ "seconds": 100.99096763499999,
+ "credits": 88.96674
+}
