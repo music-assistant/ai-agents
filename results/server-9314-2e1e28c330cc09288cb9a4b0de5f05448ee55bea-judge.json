@@ -6,25 +6,25 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The loop over up to 500 library matches per batch has no suspending await in its body. With a user set, each round also calls has_visible_source, which re-reads every provider config. The project's event loop standard requires asyncio.sleep(0) in every round. Earlier comments covered other loops, not this one.",
+    "reason": "The loop over up to 500 library matches per batch has no suspending await in its body, and has_visible_source re-reads all provider access records for each track when a user is set. This breaks the event loop rule in AGENTS.md. It was already raised on this same commit in review-5041411988 and is still open.",
     "file": "music_assistant/providers/builtin/__init__.py",
-    "line": 2113
+    "line": 2117
    },
    {
     "ids": [
-     "B2",
+     "A2",
      "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The kept listing is already used first. The user picks the songs from a playlist that was just listed in full, and iter_tracks reads the provider's cached pages when that listing has expired. For Spotify those pages are fresh for 3 hours and are then served stale while they refresh. A fully cold walk for a small selection is not a realistic normal case, and it reads one playlist the user opened, not an artist's catalogue.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The kept listing is used first, so the parent is only paged after that 15-minute cache has expired or when it was never kept. The user normally picked the songs from this same playlist, which already listed it in full, and many providers cache its pages for longer: Spotify keeps them by playlist snapshot, and Tidal and Qobuz for 3 hours. The walk is limited to the one playlist the user chose and ends on rate limits. Extra requests for a small selection remain possible with cold pages, but that is uncommon.",
     "file": "music_assistant/controllers/music/media/playlists.py",
-    "line": 2310
+    "line": 2311
    },
    {
     "ids": [
@@ -32,7 +32,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already waived by the maintainer on this PR: a library row carries the library id of its album, and the full fetch gives the id on the source, which the playlist entry should store.",
+    "reason": "A maintainer already waived this in review-5041155742: a library row carries the library id of its album, while the full fetch gives the id on the source, which is what the playlist entry should store.",
     "file": "music_assistant/providers/builtin/__init__.py",
     "line": 2121
    },
@@ -42,7 +42,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The old comment said 'sets', which is no longer true now that one of the two is a dict, so the rewrite has a good reason.",
+    "reason": "The old comment spoke of sets, but one of the two collections is now a dict of items by uri. The comment was updated to match the code, so the rewrite has a good reason.",
     "file": "music_assistant/controllers/music/media/playlists.py",
     "line": 2018
    }
@@ -58,7 +58,7 @@
     "status": "addressed"
    },
    {
-    "point": "Do not save an album name in place of its ID for songs copied from an Apple Music playlist.",
+    "point": "Look up songs whose listing gives the album name in place of its ID, as Apple Music playlists do.",
     "raised_by": [
      "review-5041124443"
     ],
@@ -74,7 +74,7 @@
     "status": "addressed"
    },
    {
-    "point": "Search the library in batches and reuse the matches instead of fetching them again.",
+    "point": "Search the library in batches and reuse the matches instead of fetching them a second time.",
     "raised_by": [
      "review-5041124438"
     ],
@@ -84,7 +84,7 @@
     "status": "waived"
    },
    {
-    "point": "Stop the copy when a later page of the source playlist fails, and test a failing second page.",
+    "point": "Stop the copy when a later playlist page fails, and test a failing second page.",
     "raised_by": [
      "review-5041212564"
     ],
@@ -92,7 +92,7 @@
     "status": "addressed"
    },
    {
-    "point": "Look up listed songs that have no artists or album instead of saving them incomplete.",
+    "point": "Do not treat a song without artists or album as complete.",
     "raised_by": [
      "review-5041212568"
     ],
@@ -100,7 +100,7 @@
     "status": "addressed"
    },
    {
-    "point": "Let other tasks run while validating a long selection.",
+    "point": "Yield to the event loop while validating the requested links.",
     "raised_by": [
      "review-5041212578"
     ],
@@ -108,12 +108,20 @@
     "status": "addressed"
    },
    {
-    "point": "Let other tasks run while recording skipped songs.",
+    "point": "Yield to the event loop while recording skipped songs.",
     "raised_by": [
      "review-5041212585"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Yield to the event loop while checking listed songs that are already in the library.",
+    "raised_by": [
+     "review-5041411988"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -124,15 +132,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The earlier concerns are resolved, and there's just one place left where copying a long playlist can slow down Music Assistant.\n\n**Requested changes**\n\n1. [PROBLEM] Checking songs already in the library can hold up audio delivery to players (see the comment on `builtin/__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/builtin/__init__.py",
-    "line": 2117,
-    "body": "[PROBLEM] When most songs in a long playlist are already in the library, Music Assistant can check up to 500 matches without letting other tasks run. For a signed-in user, it also reads the music source access settings again for every song, which can delay audio delivery to players. Give other tasks a turn on each trip through the loop, as required by the [project's event loop standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).",
-    "suggestion": "                ):\n                    await asyncio.sleep(0)  # yield to eventloop"
-   }
-  ],
+  "review": "Thanks @marcelveldt! Long playlists now copy as expected without looking up every song. One requested change from the previous review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] Music Assistant can check up to 500 library matches without letting other tasks run, rereading the music source access settings for every song when a user is signed in, which can delay audio delivery to players. Add `await asyncio.sleep(0)` on each trip through the loop at `music_assistant/providers/builtin/__init__.py:2117`, as required by the [project's event loop standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -145,9 +146,9 @@
     "draft": null
    }
   },
-  "summary": "One problem remains: the loop over library matches does not let other tasks run. The earlier requested changes are fixed or waived."
+  "summary": "One earlier problem is still open: the loop over library matches does not yield to the event loop. No new requested changes."
  },
- "request_id": "server-9314-issue-8018199688",
- "seconds": 84.92629626099999,
- "credits": 93.01434
+ "request_id": "server-9314-issue-8018037720",
+ "seconds": 118.73480164100002,
+ "credits": 100.16278
 }
