@@ -1,0 +1,125 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ce68de0095e4dc819a36db49054e4a5562c66167",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The error screen gets a new headline, larger text and a list of reasons, but the description has no screenshot or video. The project's standards require them in every PR that changes UI.",
+    "file": "src/views/Login.vue",
+    "line": 306
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The view is already over 2,000 lines and gains the connectors, the pending-connection state and the failure texts. The core fallback logic is already in a tested helper, so moving the rest is optional.",
+    "file": "src/views/Login.vue",
+    "line": 936
+   },
+   {
+    "ids": [
+     "B2",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "connectDashboard is internal to the component, but its docstring has several lines with param and return entries. The review guidelines ask for one line on private functions.",
+    "file": "src/views/Login.vue",
+    "line": 965
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A dashboard with only a remote ID indeed can't reconnect after a reload, but the replaced code didn't store the ID either, so this is no regression. The docstring and a test in tests/views/Login.test.ts show the limit is deliberate.",
+    "file": "src/views/Login.vue",
+    "line": 1150
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An older remote ID can stay in sessionStorage, but it only matters when the same tab first had a cast with a remote ID, then one without, and the local address then fails on a reload. That is rare, and the effect is a wrong fallback attempt or failure reason.",
+    "file": "src/views/Login.vue",
+    "line": 1152
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "There is no cancel check after getFailure, but cancellation is checked right before it. The user would have to cancel during a short local permission query or WebRTC probe, which is unlikely in normal use.",
+    "file": "src/helpers/dashboard_connection.ts",
+    "line": 99
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR is about cast dashboard connections."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR doesn't touch onboarding."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR doesn't touch the provider setup dialogs."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "This requirement is for the onboarding page of backlog#123, which this PR doesn't build or really link."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The code looks good. We just need one addition to the PR description.\n\n**Requested changes**\n\n1. [PROBLEM] The PR description doesn't show how the connection error screen looks before and after the change (see the comment on `Login.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/views/Login.vue",
+    "line": 306,
+    "body": "[PROBLEM] When a cast dashboard can't connect, users now see a new heading, larger text and a list of reasons why each connection failed. Please add before-and-after screenshots or a short video to the PR description, ideally showing both TV size and phone width, as required by our [UI review guidelines](https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "TV with built-in Cast",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the changed error screen has no screenshots in the PR description. The other points are minor, and the linked backlog text comes only from the PR template's example."
+ },
+ "request_id": "frontend-3752-issue-8032082361",
+ "seconds": 65.55405035900003,
+ "credits": 57.19634
+}
