@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "25237a2a2a75904c3ef6ffb5197188481fb9daef",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/live_timeline.py",
+   "line": 170,
+   "explanation": "The buffer the players need is only learned when a commit is moved later, and it is never lowered again. If a speaker with a long buffer (a squeezelite bridge needs 2 s, the AirPlay Receiver sends 1.5 s ahead) leaves the group during playback, the remaining speakers stay about 0.5 s behind the sender until playback restarts, even after a track skip.",
+   "fix": "Pass the group's current lead (for example from `_scheduled_lead_us()`) to `place()`, or forget the learned value when the members or their buffers change. Add a test where the needed buffer shrinks during playback."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2004,
+   "explanation": "`_stop_push_stream` ends the stream for unencrypted and older clients because they predate reliable `stream/clear` handling, but this clear and the one at line 2041 send them a plain clear. Such a player may keep playing the old audio after a track skip; whether aiosendspin already covers this can't be settled from the files here.",
+   "fix": "Check how these clients handle a clear during playback, and if needed pass the same `end_roles` as `_stop_push_stream`, through a shared helper."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`now_ns()` now calls `from_raw_ns()` with the same raw clock reading and the same formula, so every existing user of the timeline clock gets the same time as before.",
+   "file": "music_assistant/helpers/timeline_clock.py",
+   "line": 105
+  },
+  {
+   "fact": "Only AudioSource media looks for play times. All other media still commits without an explicit start time and with equal session and played durations, so its scheduling is unchanged.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3516
+  },
+  {
+   "fact": "The AirPlay Receiver is the only reader of `follows_source_play_times`. Returning True for Sendspin makes it hand audio over as it arrives instead of holding it until 1 s before its play time, which the new timed playback expects.",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1590
+  }
+ ],
+ "unread": [],
+ "summary": "One problem and one minor point: players can stay late after a speaker with a long buffer leaves the group, and older clients may not handle the new clear during playback. The five points from the previous review are fixed.",
+ "request_id": "server-9374-issue-8047472327",
+ "seconds": 292.647288181,
+ "credits": 193.9795
+}
