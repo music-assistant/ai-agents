@@ -6,60 +6,55 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The layout starts as stereo and is loaded separately from the DSP config, so the note can show briefly on a 5.1 or 7.1 player with a saved Speaker distance filter, and stays if the player config can't be read. It is only a wrong note for a moment in normal use; no setting is changed or lost.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs another client to switch the player to stereo in the moments between selecting Speaker distance in the open dialog and clicking Add. That is not a plausible path in normal use, and the result is harmless: the saved filter shows the note that it only plays in 5.1 or 7.1 and can be removed. The type is checked each time the dialog opens.",
     "file": "src/views/settings/EditPlayerDsp.vue",
-    "line": 301
+    "line": 610
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "It needs another client to switch the player to stereo in the short time this dialog is open with Speaker distance selected, which is not plausible in normal use. The result is also harmless: the PR says the server doesn't play the filter on stereo, and the page shows the note and lets the user remove it.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The layout starts as stereo and is reset to it on a player switch, while the DSP config and player config load separately, so the note can show briefly on a 5.1 or 7.1 player. It stays only if the player config request fails. The effect is a short-lived or rare wrong note, with no effect on saved settings or sound.",
     "file": "src/views/settings/EditPlayerDsp.vue",
-    "line": 610
+    "line": 301
    }
   ],
   "spec": [
    {
-    "requirement": "With 5.1 or 7.1 chosen, the player's surround stream works with DSP (this PR: the Speaker distance filter is offered for those layouts).",
-    "status": "met",
-    "evidence": "src/views/settings/EditPlayerDsp.vue:593; test 'offers speaker distance as the only new filter type' in tests/views/EditPlayerDsp.test.ts"
+    "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", and then gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "status": "not-applicable",
+    "evidence": "The PR covers only which filters the DSP page offers and the note on a saved one; it reads the chosen mode at src/views/settings/EditPlayerDsp.vue:1004. The stream itself is server work."
    },
    {
-    "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", with seek, gapless playback, crossfade and volume normalisation.",
+    "requirement": "Surround works for own files, media servers, URLs and live sources, while streaming services stay stereo.",
     "status": "not-applicable",
-    "evidence": "This PR only changes which filters the DSP page offers and the note on a saved filter."
-   },
-   {
-    "requirement": "Surround works for local files, media servers, URLs and live sources; streaming services stay stereo.",
-    "status": "not-applicable",
-    "evidence": "Source handling is outside this frontend PR."
+    "evidence": "Server work outside this PR, which changes only the DSP settings page."
    },
    {
     "requirement": "A stereo source plays on the front speakers, with an upmixer as a choice per player.",
     "status": "not-applicable",
-    "evidence": "Playback and upmixing are outside this frontend PR."
+    "evidence": "Outside this PR, which changes only the DSP settings page."
    },
    {
     "requirement": "A player that cannot play surround keeps getting the stereo mix, also next to a surround player in the same group.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change streams or grouping."
+    "evidence": "Server work outside this PR, which changes no playback."
    },
    {
     "requirement": "Sendspin speakers can be combined into one surround player.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't touch combining Sendspin speakers."
+    "evidence": "Outside this PR, which changes only the DSP settings page."
    },
    {
     "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
     "status": "not-applicable",
-    "evidence": "This is about the surround output itself. Limiting Speaker distance to 5.1 and 7.1 is the stated purpose of this PR; a saved filter stays visible and removable (src/views/settings/EditPlayerDsp.vue:251)."
+    "evidence": "How a saved filter plays on stereo is decided in the related server PR music-assistant/server#9376. This page leaves saved filters in place and only adds a note (src/views/settings/EditPlayerDsp.vue:299)."
    }
   ],
   "human_points": [],
@@ -69,7 +64,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover which filters users can choose, which one is selected by default and when the note appears on a saved Speaker distance filter.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The new tests cover the available filters, the default selection and when users see the note on a saved Speaker distance filter.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -79,13 +74,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers a small DSP settings part of music-assistant/backlog#494: the Speaker distance filter is offered only for players set to 5.1 or 7.1, with a note on filters already saved on a stereo player.",
+    "covers": "The DSP page part of multi-channel audio: the Speaker distance filter is offered only on players set to 5.1 or 7.1, with a note on one already saved on a stereo player.",
     "draft": null
    }
   },
-  "summary": "No requested changes. The one confirmed point is minor: the stereo note can show briefly on a 5.1 or 7.1 player while its layout loads."
+  "summary": "No requested changes; one minor point about the note showing briefly while the player config loads. The description asks to merge the related server PR music-assistant/server#9376 first."
  },
- "request_id": "frontend-3769-push-5c7b1067f209",
- "seconds": 41.671196761999994,
- "credits": 37.66682
+ "request_id": "frontend-3769-issue-8048459409",
+ "seconds": 32.005209929,
+ "credits": 35.94824
 }
