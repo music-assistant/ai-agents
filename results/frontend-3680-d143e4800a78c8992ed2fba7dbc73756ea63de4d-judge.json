@@ -6,60 +6,90 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment restates what the error handler and the URL watcher on the next lines already show. It is accurate and harmless, so removing it is optional.",
+    "reason": "The comment restates what the error handler and the URL watcher right below it already show. It is accurate and harmless, so removing it is optional.",
     "file": "src/components/statistics/wrap/SeasonalWrapArtwork.vue",
-    "line": 37
+    "line": 38
    }
   ],
   "spec": [
    {
     "requirement": "#686: top artists: the number one with its picture, plays and listening time; ranks 2 to 5 below",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue:11-40; covered by tests/components/statistics/wrap/SeasonalWrapArtistsSlide.test.ts"
+    "evidence": "src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue:11-40; tests/components/statistics/wrap/SeasonalWrapArtistsSlide.test.ts:36"
    },
    {
     "requirement": "#686: top tracks: the most played track with its cover and a play button; ranks 2 to 5 below",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapTracksSlide.vue:12-60; covered by tests/components/statistics/wrap/SeasonalWrapTracksSlide.test.ts"
+    "evidence": "src/components/statistics/wrap/SeasonalWrapTracksSlide.vue:13-61; tests/components/statistics/wrap/SeasonalWrapTracksSlide.test.ts:54"
    },
    {
     "requirement": "#686: long names truncate; missing artwork gets the usual placeholder",
     "status": "met",
-    "evidence": "Names use line-clamp-2 in both slides and truncate in SeasonalWrapRankedList.vue; SeasonalWrapArtwork.vue:16 uses getMediaTypeIcon for missing or failed artwork, with tests in SeasonalWrapArtistsSlide.test.ts"
+    "evidence": "Names use line-clamp-2 on the slides and truncate in src/components/statistics/wrap/SeasonalWrapRankedList.vue:15; the placeholder uses getMediaTypeIcon in src/components/statistics/wrap/SeasonalWrapArtwork.vue:16"
    },
    {
     "requirement": "#686: strings in en.json; tests; checked at 390 px",
     "status": "met",
-    "evidence": "src/translations/en.json:3452 adds the new string and the other labels already exist; tests cover both slides, the slide order and the focus; the PR description shows phone screenshots, without stating their exact width"
+    "evidence": "src/translations/en.json:3452; tests under tests/components/statistics/wrap/; the PR description includes phone screenshots"
    },
    {
     "requirement": "#686: the play button goes through handlePlayBtnClick",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapTracksSlide.vue, play(); covered by the play test in SeasonalWrapTracksSlide.test.ts"
+    "evidence": "src/components/statistics/wrap/SeasonalWrapTracksSlide.vue:100; tests/components/statistics/wrap/SeasonalWrapTracksSlide.test.ts:91"
    },
    {
     "requirement": "#686: at 560 px the number one sits beside its name with the list below; on phones everything stacks",
     "status": "met",
-    "evidence": "The grid classes in SeasonalWrapArtistsSlide.vue:9 and SeasonalWrapTracksSlide.vue:10 use one column on phones and two from the sm breakpoint"
+    "evidence": "The grid has one column by default and two from the sm breakpoint: src/components/statistics/wrap/SeasonalWrapArtistsSlide.vue:9 and src/components/statistics/wrap/SeasonalWrapTracksSlide.vue:10"
+   },
+   {
+    "requirement": "#681: a story-style dialog with six slides, dots at the bottom and artwork from the user's top items as backdrop",
+    "status": "not-applicable",
+    "evidence": "This PR covers only the second and third slides (#686); the other slides belong to other sub-issues."
+   },
+   {
+    "requirement": "#681: play the season's top tracks or save them as a playlist from the last slide",
+    "status": "not-applicable",
+    "evidence": "Outside #686, the part this PR covers."
+   },
+   {
+    "requirement": "#681: opens once after the season ended and stays reachable from the Statistics page",
+    "status": "not-applicable",
+    "evidence": "Outside #686, the part this PR covers."
+   },
+   {
+    "requirement": "#681: a wrap covers three whole months and is named by those months",
+    "status": "not-applicable",
+    "evidence": "Outside #686; this PR keeps the existing month-based title."
+   },
+   {
+    "requirement": "#681: one wrap per user from that user's plays, and none below 50 track plays",
+    "status": "not-applicable",
+    "evidence": "Server behaviour, outside this PR."
+   },
+   {
+    "requirement": "#681: the first wrap covers Dec 2026 to Feb 2027 and shows from 1 March 2027",
+    "status": "not-applicable",
+    "evidence": "Server behaviour, outside this PR."
+   },
+   {
+    "requirement": "#681: compare with the previous season and show discovered artists",
+    "status": "not-applicable",
+    "evidence": "Outside #686, the part this PR covers."
    },
    {
     "requirement": "#681: the Statistics page and its commands stay unchanged",
     "status": "met",
-    "evidence": "The diff only touches the wrap components, the wrap composable, one added label helper, one added string and tests"
-   },
-   {
-    "requirement": "#681: the remaining slides, playing or saving the season's top tracks from the last slide, the automatic opening, the season rules and the comparison with the previous season",
-    "status": "not-applicable",
-    "evidence": "The PR description says it covers only #686, which is part of #681"
+    "evidence": "The diff changes no Statistics page or API command; src/helpers/statistics_labels.ts:14 only adds a helper."
    }
   ],
   "human_points": [
    {
-    "point": "An empty top artists ranking breaks the whole dialog; leave the slide out or guard it, and add a dialog test.",
+    "point": "An empty top artists ranking broke the whole dialog.",
     "raised_by": [
      "pullreview-6399655499",
      "review-4968715424"
@@ -71,7 +101,7 @@
     "status": "addressed"
    },
    {
-    "point": "An artist without listening time shows \"0 min\"; leave the time out when it is absent.",
+    "point": "Missing listening time was shown as \"0 min\".",
     "raised_by": [
      "pullreview-6416308755",
      "review-4981883078",
@@ -84,7 +114,7 @@
     "status": "addressed"
    },
    {
-    "point": "Missing artwork shows different icons from the rest of Music Assistant; use getMediaTypeIcon.",
+    "point": "Missing artwork showed different icons from the ones in Statistics.",
     "raised_by": [
      "pullreview-6417209099",
      "review-4982571814"
@@ -102,7 +132,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! Both slides meet the requirements in [backlog #686](https://github.com/music-assistant/backlog/issues/686), including the tests and phone layout.\n\nAll three earlier requests are fixed. The wrap skips the artists slide when the ranking is empty, leaves out missing listening time instead of showing \"0 min\", and uses the same icons as Statistics when artwork is missing.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @stvncode! Both slides meet the requirements in [backlog #686](https://github.com/music-assistant/backlog/issues/686), including the tests and phone layout.\n\nAll three earlier requests are fixed. The dialog skips the artists slide when the ranking is empty, leaves out missing listening time instead of showing \"0 min\", and uses the same icons as Statistics when artwork is missing.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -112,13 +142,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers all of #686: the top artists and top tracks slides of the seasonal wrap. This is one part of #681.",
+    "covers": "Covers #686: the top artists and top tracks slides of the seasonal wrap dialog. This is one part of the seasonal wrap in #681.",
     "draft": null
    }
   },
-  "summary": "No requested changes: both slides meet backlog #686 and the three earlier requests are fixed. The only finding is an optional comment cleanup."
+  "summary": "No requested changes: the slides meet backlog #686 and all three earlier requests are fixed. Only one optional comment cleanup was found."
  },
- "request_id": "frontend-3680-issue-8017904433",
- "seconds": 41.515235644,
- "credits": 47.42498
+ "request_id": "frontend-3680-push-d143e4800a78",
+ "seconds": 43.45608463900001,
+ "credits": 42.4586
 }
