@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "dc31dca5f20ae389ec76a818c72464793a595328",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 89,
+   "explanation": "The secret-key matcher only recognizes keys ending in `token`, so Spotify's actual `refresh_token_global` and `refresh_token_dev` setup values are never collected for exact redaction. Recognize qualified token keys too, and test with the real provider keys rather than only `token`."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 238,
+   "explanation": "Applying `_is_generic` to secrets excludes every four-digit PIN as well as passwords such as `admin` or `music`, even when the setting explicitly identifies them as credentials. Keep the generic-name exclusion for names, not known secrets, so unlabeled occurrences in errors are redacted."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 61,
+   "explanation": "Exact secret replacement can introduce a placeholder into a relative URL's path before query sanitization, but this pattern excludes angle brackets from the path. For example, `GET /stream/hunter2?signature=private` retains the query when `hunter2` is a configured password; allow placeholders in the path as the absolute URL pattern does."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 181,
+   "explanation": "The negative lookbehind excludes `/`, leaving Home Assistant entity IDs visible in ordinary REST paths such as `/api/states/media_player.alices_room` unless that exact entity was separately collected from player settings. Redact entity IDs in URL path segments too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 274,
+   "explanation": "Building a provider prompt can collect all personal data three times: once in `_get_provider_details`, again here, and again in `get_recent_exceptions`. Reuse one snapshot per prompt to avoid repeated user queries, configuration decryption and regex compilation on the playback event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/troubleshoot/provider.py",
+   "line": 376,
+   "explanation": "The modified private helper retains a multiline docstring and adds another parameter description, contrary to the project's one-line private-method docstring convention. Condense it to a single sentence describing the sanitized provider details."
+  }
+ ],
+ "request_id": "server-9333-issue-8031124003",
+ "seconds": 36.85417959700001,
+ "credits": 124.42528
+}
