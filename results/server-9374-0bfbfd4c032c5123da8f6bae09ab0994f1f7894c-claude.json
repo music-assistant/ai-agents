@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0bfbfd4c032c5123da8f6bae09ab0994f1f7894c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1920,
+   "explanation": "Dropped chunks (inserted silence, flushed, late or skipped audio) never advance `_produced_audio_us`, while the producer's `produced_us` has already counted them, so the two offsets drift apart for the rest of the session. `_place_announcement` starts the clip at `_produced_audio_us` (line 3025) but `_queue_chunk` mixes new chunks at `produced_us` (line 1411), so after a track skip that inserted 1 s of silence, an announcement loses its first second, and a short one can be lost entirely.",
+   "fix": "Keep both offsets on one scale, for example by storing each chunk's produced offset and using it for the overlay's start, mix and on_committed. Add a test that announces after dropped silence."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1922,
+   "explanation": "A chunk without a play time is dropped even when an announcement was mixed into it. If the sender skips a track or the source ends while a clip plays, the part of the clip over the inserted silence is never heard; silence queued by `_play_out_announcement` has position 0 and is dropped too.",
+   "fix": "While an announcement is active, commit untimed chunks that carry it on the continuing timeline, and anchor again when timed audio returns."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/README.md",
+   "line": null,
+   "explanation": "The README doesn't describe the new way live audio is scheduled: playing at the source's play times, drift resampling, and the added latency with its catch-up cut. `live_timeline.py` is also missing from the Files table; the project standards ask for the README to be updated in the same PR (https://github.com/music-assistant/server/blob/dev/AGENTS.md).",
+   "fix": "Add a short section on live sources with play times and list `live_timeline.py` under Files."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`now_ns()` returns the same value as before: `from_raw_ns()` holds the same formula and is given the current raw clock reading.",
+   "file": "music_assistant/helpers/timeline_clock.py",
+   "line": 105
+  },
+  {
+   "fact": "Only `AUDIO_SOURCE` media looks for play times, so queue tracks, radio and flow streams keep the existing commit path.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3490
+  },
+  {
+   "fact": "Sources that don't provide play times get None by default, so line-in and other live sources are still scheduled as their audio arrives.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 407
+  },
+  {
+   "fact": "The Sendspin server runs on `mass.timeline_clock`, the same clock the play times are converted to, so both are on one timeline.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 566
+  }
+ ],
+ "unread": [],
+ "summary": "One critical point: announcements can lose their beginning after AirPlay audio or silence was dropped. Two further problems: clips are cut when the source goes silent, and the Sendspin README isn't updated.",
+ "request_id": "server-9374-issue-8046343286",
+ "seconds": 219.45984332300003,
+ "credits": 154.89552
+}
