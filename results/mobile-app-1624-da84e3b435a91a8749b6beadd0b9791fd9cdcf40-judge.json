@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The internal saveSession sits below the private helpers onBuiltInMic and number. This is only an ordering issue and doesn't affect behaviour.",
+    "reason": "The internal saveSession sits below the private helpers onBuiltInMic and number, while the project standard puts non-private methods first. This only affects ordering, not behaviour.",
     "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
     "line": 212
    },
@@ -20,9 +20,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Nothing shows this happening in normal use. The recorder picks the unprocessed source, or voice recognition where that is missing, and turns off effects as an extra step. It logs each effect's state before and after, so an effect that stays on is visible.",
+    "reason": "The effects are created on the recorder's own audio session, and nothing else in the app controls them. The recorder also prefers the unprocessed source and logs each effect's state after turning it off. The finding shows no realistic case where Android refuses the change.",
     "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
-    "line": 149
+    "line": 148
    },
    {
     "ids": [
@@ -30,9 +30,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The code selects the bottom data source before activation and logs a refusal, which it deliberately treats as non-fatal. No other code in the app changes the data source, and no plausible trigger is given for iOS switching it mid-recording. Port changes and engine configuration changes already end the capture.",
+    "reason": "The bottom microphone is an explicit preference: the code comments that a refused preference is not fatal, and prefer logs it. Nothing else in the app selects a data source, and a changed port or engine configuration ends the recording. The finding shows no realistic way for the source to change unnoticed during a measurement.",
     "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
-    "line": 116
+    "line": 202
    },
    {
     "ids": [
@@ -40,25 +40,25 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Playback only sets a preferred rate for a stream above 48 kHz, or after one has already played. The overlap therefore needs an earlier high-rate stream and then a 48 kHz stream starting during a measurement. The effect is limited to the preferred hardware rate, and iOS resamples if it differs from the stream.",
-    "file": "iosApp/NativeAudioController.swift",
-    "line": 428
+    "reason": "The rate check can't tell the recorder's 48 kHz from playback's 48 kHz. But playback only requests a rate above 48 kHz or once it already follows the stream rate, and the preferred rate is only a hint: iOS resamples when the hardware rate differs. The category check still protects playback's session.",
+    "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+    "line": 220
    },
    {
     "ids": [
      "C4"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private set and record helpers are above the public tests. This is only an ordering issue.",
-    "file": "room-correction/src/iosTest/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophoneTest.kt",
-    "line": 20
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Small setup helpers above the tests are the existing convention in this module, for example in CaptureSessionTest.kt and CommandErrorTest.kt.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
+    "line": 23
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Restore the iOS audio session category and sample rate only while the session still has the values the recorder set, so playback that starts during a recording isn't overwritten.",
+    "point": "Restore the iOS audio session category and sample rate only while the session still has the values the recorder set, so playback that starts meanwhile isn't overwritten.",
     "raised_by": [
      "review-5027214417"
     ],
@@ -66,14 +66,15 @@
     "status": "open"
    },
    {
-    "point": "Keep the volume button observer from switching the audio session to playback while a recording is using play-and-record.",
+    "point": "Keep the volume button observer from switching the audio session to playback during a recording.",
     "raised_by": [
      "review-5039411383",
      "pullreview-6487915082",
      "pullreview-6490800595"
     ],
     "settled_by": [
-     "review-5046680296"
+     "review-5046680296",
+     "review-5046705123"
     ],
     "status": "addressed"
    },
@@ -85,7 +86,18 @@
      "pullreview-6490800595"
     ],
     "settled_by": [
-     "review-5046680684"
+     "review-5046680684",
+     "review-5046705284"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm that this was tested on a real Android phone and iPhone, and say what was tested.",
+    "raised_by": [
+     "issue-8012701837"
+    ],
+    "settled_by": [
+     "issue-8034481506"
     ],
     "status": "addressed"
    }
@@ -93,12 +105,13 @@
   "hardware": {
    "needed": true,
    "evidence": [
+    "issue-8034481506",
     "review-5046680296"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! Both recorders look good, and both earlier requests are now fixed. The volume button observer leaves the audio session alone while recording, and if iOS refuses to restore a setting after a measurement, the app logs the failure and continues restoring the others.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The Android and iOS recorders look good, and both earlier requests are now fixed. The volume button observer no longer changes the audio session during recording, and the app logs each setting iOS refuses to restore after a measurement while continuing to restore the others.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -108,13 +121,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Adds the Android and iOS measurement microphone recorders for #1618. Starting a measurement comes in a later PR.",
+    "covers": "Adds the Android and iOS measurement microphones for #1618. Starting a measurement comes in a later PR.",
     "draft": null
    }
   },
-  "summary": "No changes are requested, and both earlier requests are fixed in the code. The author reports a run on an iPhone 13 mini, but no comment confirms a test on an Android phone."
+  "summary": "No requested changes: only two minor points hold, and both earlier requests are fixed. The author tested it on a real Android phone and iPhone."
  },
- "request_id": "mobile-app-1624-push-da84e3b435a9",
- "seconds": 51.337646834,
- "credits": 48.25426
+ "request_id": "mobile-app-1624-refresh-da84e3b435a9-2612241333",
+ "seconds": 54.65010765599999,
+ "credits": 48.75016
 }
