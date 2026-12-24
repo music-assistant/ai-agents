@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fe7008bccaae7a604691e822f7b7f5d78a34be1f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 131,
+   "explanation": "The shared sanitizer recognises relative folders and device names by the literal wording of log messages from individual providers (WebDAV, cloud and local filesystem, local metadata, and Cast/Sendspin at line 189). Rewording one of those messages silently leaks the folder or name again, and the tests use copied strings, so they would still pass; have the providers mark or redact the private value where they log it.",
+   "principle": "Keep provider-specific quirks inside the provider and don't special-case core code for them.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 95,
+   "explanation": "The `(?:^|_)id` alternative also matches settings that hold Music Assistant's own ids, such as Plex Connect's `plex_provider_id`, whose value is a provider instance id. That id then becomes `<account-...>` in logs and errors while the provider census still lists it as is, so the two can't be matched; skip values that are known provider instance ids.",
+   "principle": "Review for correctness and bugs: the report should keep the same value recognisable throughout, as this PR intends.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9333-issue-8031981829",
+ "seconds": 230.61097523800004,
+ "credits": 158.40424
+}
