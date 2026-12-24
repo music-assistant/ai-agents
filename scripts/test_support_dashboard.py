@@ -199,6 +199,13 @@ def test_main_writes_support_md_on_main_from_the_open_issues_with_entries(env, m
                                             {**github_issue(13), "waiting_on": None, "fix": None}], now=NOW)
 
 
+def test_main_fails_when_github_lists_no_issues_though_there_are_entries(env, monkeypatch):
+    monkeypatch.setattr(pr, "api", FakeApi({12: [entry(12)]}, [github_issue(15, pull=True)], {}))
+    monkeypatch.setattr(support_dashboard.needs_triage, "write_main", lambda *args: pytest.fail("wrote SUPPORT.md"))
+    with pytest.raises(RuntimeError, match="no open issues"):
+        support_dashboard.main()
+
+
 def test_main_writes_nothing_when_support_md_is_unchanged(env, monkeypatch):
     fake = FakeApi({}, [], {})
     monkeypatch.setattr(pr, "api", fake)
