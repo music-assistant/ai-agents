@@ -1,0 +1,78 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a500541cfba049d60d362f021cb4b96c80932f6b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 852,
+   "explanation": "With the artist selection set to \"top_tracks\", this call has no fallback. For an artist from local files, without the new provider or Last.fm, the list is now always empty, so playing the artist finds nothing to play even when the library holds its tracks; until now ListenBrainz's ranking filled it for many artists.",
+   "fix": "When top_tracks returns nothing for a library artist, fall back to `_library_artist_tracks(artist)`, and update the player_queues README to match."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/listenbrainz/provider.py",
+   "line": 75,
+   "explanation": "Any 401 for one artist unloads the provider and blames the token, but the removed comment and test said ListenBrainz also answers 401 for an artist it doesn't know. Reading the code can't settle whether that still happens with a valid token; if it does, opening one such artist disables the provider.",
+   "fix": "On a 401, call `validate_token()` and unload only when it returns False; otherwise treat the artist as having no list."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/listenbrainz/__init__.py",
+   "line": 1,
+   "explanation": "The icons use the same ListenBrainz logo as `listenbrainz_scrobble`, which credits its source and CC BY-SA 4.0 license in its `__init__.py`. The new provider ships the logo without that attribution.",
+   "fix": "Copy the three-line icon attribution comment from `listenbrainz_scrobble/__init__.py`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/listenbrainz/provider.py",
+   "line": 128,
+   "explanation": "The private helpers `_library_tracks_of_recordings` and `_external_top_track` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed `fallback_fetch` argument was optional, and the only other caller of `_get_library_artist_listings`, the similar artists listing, doesn't pass it.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 1534
+  },
+  {
+   "fact": "For users with restricted music sources, the provider filter always keeps metadata providers, so the new provider is still asked for them.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3658
+  },
+  {
+   "fact": "Dynamic radio falls back to the artist's tracks when the top tracks are empty.",
+   "file": "music_assistant/providers/radio_playlist/__init__.py",
+   "line": 166
+  },
+  {
+   "fact": "Genre playback falls back to the artist's tracks when no top track is available.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 305
+  },
+  {
+   "fact": "MusicBrainz enrichment limits its top tracks lookup to music providers, so it never used the removed ListenBrainz fallback.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1486
+  },
+  {
+   "fact": "Widening `describe_sync_error` to BaseException is safe: it only checks for MusicAssistantError and otherwise uses the error's type and text.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 282
+  },
+  {
+   "fact": "A top tracks listing cached before the provider is set up lasts at most 15 minutes, so its results appear without clearing the cache.",
+   "file": "music_assistant/controllers/music/constants.py",
+   "line": 59
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: with the \"top_tracks\" selection, artists from local files can no longer be played unless a metadata provider ranks them. Three minor points cover 401 handling, icon attribution and docstrings.",
+ "request_id": "server-9379-issue-8046857361",
+ "seconds": 220.032140717,
+ "credits": 175.17816
+}
