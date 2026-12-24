@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e09ba8e0d3c8db1be8f42a9b8f0c8247d50abb06",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 983,
+   "explanation": "The `or ips` fallback restores IPv6 addresses when no IPv4 address remains, including when the configured publish address is IPv6. This advertises an AirPlay 2 receiver that the IPv4-only PTP daemon cannot time; select a usable IPv4 address or fall back to classic AirPlay."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 996,
+   "explanation": "Unlike `_raop._tcp`, the new `_airplay._tcp` service name contains no device ID, so two servers exposing the same player under its default name publish conflicting DNS-SD records. Disabling conflict probing with `cooperating_responders=True` prevents automatic disambiguation; ensure the AirPlay service instance names are unique so both receivers remain discoverable."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1018,
+   "explanation": "Clearing all registered services before awaiting the first goodbye loses track of the second service if `_stop_receiver` cancels the runner during withdrawal. Remove each entry only as it is unregistered so the subsequent cleanup can withdraw any remaining service."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 287,
+   "explanation": "Enabling AirPlay 2 acquires the shared PTP daemon even when no players are selected, contrary to the documented idle behavior. Skip AirPlay 2 initialization when `_assigned_player_ids` is empty so an unused receiver does not claim clock resources."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1403,
+   "explanation": "A binary without the metadata mDNS backend is treated as eligible for classic fallback, but the configuration template still unconditionally selects `mdns_backend = \"metadata\"`. Such a receiver cannot advertise through Music Assistant; validate this mandatory capability separately and report an explicit initialization error rather than promising AirPlay 1 reception."
+  }
+ ],
+ "request_id": "server-9371-issue-8046342428",
+ "seconds": 30.32616777199999,
+ "credits": 175.55848
+}
