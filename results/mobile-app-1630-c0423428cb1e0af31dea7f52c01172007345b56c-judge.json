@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The trace is right: after a landscape start, both checks reuse the same previous value, so turnedOver can stay true when the phone is turned back. It only matters if the user turns back within the 800 ms pause, on a tablet or a phone with landscape allowed. The volume step then shows a little early, but it plays nothing until the user starts it.",
+    "reason": "The logic is as described: when the step starts in landscape, one of the two checks lands near sideways on the way back and keeps the old true, so turning back doesn't reset turnedOver. It only matters if the user turns the phone over and back within the 800 ms pause, since the step moves on after that anyway. The only effect is reaching the volume step early. Starting in portrait is not affected.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/UpsideDown.kt",
     "line": 12
    },
@@ -19,11 +19,11 @@
      "A2",
      "C2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "start() does return silently on a remote connection while Got it stays enabled. But setup already blocks remote connections, and the connection code found only switches from direct to remote when the user picks another route, so this is unlikely during the short intro. Nothing breaks, and going back to setup shows the reason.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
-    "line": 135
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The setup step before the intro already blocks a remote connection. The app never moves from direct to remote by itself: a reconnect keeps its type, and the route only changes when the user picks another one in the settings, not on the intro page. The silent return in start() is not reachable in normal use.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupStep.kt",
+    "line": 64
    },
    {
     "ids": [
@@ -32,7 +32,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The step after the intro is normally turning the phone over, and the volume step comes after that, so \"in the next step\" is slightly wrong.",
+    "reason": "The intro says the volume is set in the next step, but the step after the intro is normally turning the phone over, and the volume step follows that. The wording is slightly off and misleads nobody into a wrong action.",
     "file": "room-correction/src/commonMain/composeResources/values/strings.xml",
     "line": 67
    },
@@ -42,7 +42,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The policy text changes, and line 161 promises to update the date with each change, but the date still says 22 December 2026.",
+    "reason": "The PR adds the motion sensor to the policy but leaves the date at 22 December 2026, while line 161 says the date is updated whenever the policy changes.",
     "file": "docs/PRIVACY-POLICY.md",
     "line": 3
    },
@@ -52,7 +52,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "rememberPhoneHold is the only user of AccelerometerEffect, so the listener list is more than is needed now. Sharing one motion manager is still reasonable, and the code works correctly.",
+    "reason": "rememberPhoneHold on iOS is the only user of AccelerometerEffect, so the listener list and its start/stop bookkeeping are more than is needed. Keeping one shared motion manager is still reasonable, and the code is small and private.",
     "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/Motion.ios.kt",
     "line": 36
    }
@@ -60,10 +60,10 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Use the physical orientation to decide when to move on, and the orientation relative to the screen only to decide whether to flip the content.",
+    "point": "Use the device's physical orientation to decide when to move on, and its orientation relative to the screen only to decide whether to flip the content.",
     "raised_by": [
-     "pullreview-6487924320",
      "review-5039419242",
+     "pullreview-6487924320",
      "pullreview-6490808882"
     ],
     "settled_by": [
@@ -73,7 +73,7 @@
     "status": "addressed"
    },
    {
-    "point": "Confirm that this was tested on a real iPhone or Android phone, and say what was tested.",
+    "point": "Confirm that this was tested on a real iPhone or Android phone.",
     "raised_by": [
      "issue-8012719916"
     ],
@@ -92,7 +92,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The earlier orientation issue is fixed: the app now moves on when you turn the device upside down, regardless of screen rotation, and uses the screen orientation only to decide whether to flip the content. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The earlier orientation issue is fixed: how you hold the device now determines when the app moves on, while the screen orientation only determines whether the content flips. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -102,13 +102,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: explains how measuring works, then asks the user to turn the phone upside down before the volume step, and flips the pages to match.",
+    "covers": "Part of #1618: shows how measuring works before a room correction measurement and asks the user to turn the phone upside down first.",
     "draft": null
    }
   },
-  "summary": "No critical issues or problems remain, only minor points. The earlier orientation issue is fixed, and the author confirmed tests on real devices."
+  "summary": "No critical issues or problems; only minor points remain. The earlier orientation issue is fixed, and the author tested on real phones and a tablet."
  },
- "request_id": "mobile-app-1630-push-c0423428cb1e",
- "seconds": 97.94258204899998,
- "credits": 74.24846
+ "request_id": "mobile-app-1630-refresh-c0423428cb1e-2612242240",
+ "seconds": 88.14754334799999,
+ "credits": 70.20134
 }
