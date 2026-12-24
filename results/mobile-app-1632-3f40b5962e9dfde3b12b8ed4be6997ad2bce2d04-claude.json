@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3f40b5962e9dfde3b12b8ed4be6997ad2bce2d04",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+   "line": 80,
+   "explanation": "The bass and treble sliders have no accessible name or dB value of their own, because the label and value are separate texts above them. A screen reader user who focuses a slider hears only a generic position, so the two sliders sound the same.",
+   "fix": "Add semantics to the Slider with the label as contentDescription and the formatted dB value as stateDescription."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "CurveSwitch gained a compact parameter before enabled. Its only caller passes both by name, so the new order changes nothing.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CorrectionSwitch.kt",
+   "line": 29
+  },
+  {
+   "fact": "The result page calls CorrectionSwitch without compact, which defaults to false, so it keeps its label and height.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultStep.kt",
+   "line": 63
+  },
+  {
+   "fact": "The new design and follows_speaker fields of CorrectionResult have defaults, so results without them still decode and existing constructor calls still work.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 130
+  },
+  {
+   "fact": "pageOf gained changingSound with a default of false, and the view model, its only production caller, passes it by name.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 79
+  },
+  {
+   "fact": "Save stays disabled until the latest sound change is answered, because updating is derived from the asked and answered counts on every state change, including when correction is switched off.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 126
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier Save timing issue is fixed and covered by tests. One optional accessibility point remains on the bass and treble sliders.",
+ "request_id": "mobile-app-1632-push-3f40b5962e9d",
+ "seconds": 95.97196681999999,
+ "credits": 85.78376
+}
