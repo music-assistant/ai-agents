@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e2d5b45aedb6be71f93035c54c1291bfe85e33af",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt",
+   "line": 221,
+   "explanation": "The existing test `finishing with all recommended spots does not ask again` is moved down the file without any change to it. The move is unrelated to virtual bass and makes the diff look as if that test was rewritten.",
+   "fix": "Leave the test where it was and add the two virtual bass tests next to it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`SoundCard` has one caller, `SoundStep`, and it passes the new `virtualBass` and `onVirtualBass` parameters.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundStep.kt",
+   "line": 68
+  },
+  {
+   "fact": "`resetAdvanced` is only used by the reset button of the advanced settings, so leaving virtual bass out of it affects no other flow.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 222
+  },
+  {
+   "fact": "The advanced settings show and count only options that have a text in `OPTION_TEXTS`. Virtual bass has none there, so it is neither shown twice nor counted as an advanced change.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/AdvancedChoices.kt",
+   "line": 123
+  },
+  {
+   "fact": "The switch shows only when the result lists `virtual_bass` in its available options, so a server without the option shows no switch.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+   "line": 93
+  },
+  {
+   "fact": "A design request sends only options found in the result's default options, so a server that does not know `virtual_bass` is never sent it.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 167
+  }
+ ],
+ "unread": [],
+ "summary": "The virtual bass switch is shown only when the server offers it, stays out of the advanced settings and their reset, and is covered by tests and documentation. One minor point about an unrelated test move.",
+ "request_id": "mobile-app-1646-push-e2d5b45aedb6",
+ "seconds": 50.262345354000004,
+ "credits": 71.42742
+}
