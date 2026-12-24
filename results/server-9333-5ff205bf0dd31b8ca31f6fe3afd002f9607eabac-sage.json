@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5ff205bf0dd31b8ca31f6fe3afd002f9607eabac",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 131,
+   "explanation": "The shared sanitizer now hardcodes the exact wording of log and error messages from individual providers (\"WebDAV error scanning\", \"Error refreshing album\", \"Artist folder ... can not be read\", \"Cloud path not found\", and the related patterns below). Rewording one of those messages in its provider silently leaks folder names into a report meant for public sharing, and the tests would not notice because they use copied strings; let the providers supply or mark the private value instead.",
+   "principle": "Keep provider-specific quirks inside the provider; don't special-case shared core code for them.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 229,
+   "explanation": "Every setting whose key ends in `_id` is treated as an account, including internal references such as Plex Connect's `plex_provider_id`, which holds a provider instance id. That id then becomes `<account-...>` in logged errors while the provider census still lists it in plain text, so errors can no longer be matched to the provider; exclude the known provider instance ids.",
+   "principle": "Fix a problem at its root cause and avoid changes to shared helpers with a wide blast radius.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 276,
+   "explanation": "`_build_prompt` collects the personal data on line 274, and `_get_error_lines` then calls `get_recent_exceptions`, which collects it all again: a second users query, another decryption of all settings and another regex compilation for one prompt. Let `get_recent_exceptions` accept the already collected personal data.",
+   "principle": "Reuse already-fetched data instead of fetching it again.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  }
+ ],
+ "request_id": "server-9333-issue-8031527061",
+ "seconds": 189.580228363,
+ "credits": 131.3449
+}
