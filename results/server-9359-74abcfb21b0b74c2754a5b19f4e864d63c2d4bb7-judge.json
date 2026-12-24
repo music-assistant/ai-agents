@@ -12,31 +12,31 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The gap is real: healing B to C stores B as C's original id, even when A is already recorded for B. It only matters if a track is replaced a second time, repaired on playback and then removed, all before the next library sync. That sync records the id Tidal stores, so a later removal works. Before this PR, playback recorded no original id at all, so this is not a regression.",
+    "reason": "The code does record B instead of A after A to B to C, and removal then sends only C and B. But it needs a second replacement of the same track, a playback repair of it, and a removal, all before the next collection read records C to A again. The base code didn't send A in this case either, so it isn't a regression; the effect is that the removed track can come back on a sync. Carrying the known original id forward is an optional improvement.",
     "file": "music_assistant/providers/tidal/provider.py",
     "line": 479
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example in the PR template's comment; the PR gives its related issue as n/a and changes only the Tidal provider and its tests."
+    "evidence": "The PR only changes the Tidal provider and its tests; backlog#123 appears only as an example in the description template."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example in the PR template's comment; this PR has no frontend page."
+    "evidence": "Frontend work, unrelated to this Tidal provider change; backlog#123 is only the template's example."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example in the PR template's comment; this PR has no dialogs."
+    "evidence": "Frontend work, unrelated to this Tidal provider change; backlog#123 is only the template's example."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example in the PR template's comment; this PR has no frontend code."
+    "evidence": "Frontend work, unrelated to this Tidal provider change; backlog#123 is only the template's example."
    }
   ],
   "human_points": [],
@@ -46,7 +46,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The new tests cover both keeping repaired tracks in the library and removing them from Tidal using the original ID after a repair during playback.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The new tests cover both keeping repaired tracks in the library and removing them from Tidal under their original ID after a repair during playback.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -60,9 +60,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes. One minor gap remains when a track is replaced twice and removed before the next library sync."
+  "summary": "No changes are needed. The one point raised, a track replaced twice before the next sync, is a narrow edge case and counts as minor."
  },
- "request_id": "server-9359-issue-8037836552",
- "seconds": 38.338963568999986,
- "credits": 35.21936
+ "request_id": "server-9359-push-74abcfb21b0b",
+ "seconds": 31.859294152000004,
+ "credits": 34.40546
 }
