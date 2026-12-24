@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "624c77b579f4c41ed210b9e21313001d1266be68",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2436,
+   "explanation": "Virtual players register with manufacturer \"Music Assistant\", product name \"Virtual Player\" and only `BRIDGE_ROLE_ID` (`_register_virtual_player_client` in provider.py), so removing the manufacturer check changes their `is_builtin_client` from True to False. `_get_security_config_entries` then no longer returns early for them, so a server-side player's settings can show a device security status such as the \"connected without encryption\" alert; include `is_virtual_player(self.protocol_id)` in the `_is_bridge_or_builtin_client` check.",
+   "principle": "Review for correctness and bugs: a change must not break existing behavior for other callers of the code it touches.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/_demo_sendspin_clients/constants.py",
+   "line": 15,
+   "explanation": "This comment says the manufacturer is deliberately not \"Music Assistant\" because the Sendspin provider reads that as a web/app player and skips the pairing UI. This PR removes that check, so the comment is now wrong and should be updated to describe the role and the remaining product names.",
+   "principle": "Comments must describe current behavior, and docs that a change makes wrong should be updated with it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9313-issue-8017006585",
+ "seconds": 59.24060517699999,
+ "credits": 67.50978
+}
