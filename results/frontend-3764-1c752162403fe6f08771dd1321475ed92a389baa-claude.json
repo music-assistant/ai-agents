@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1c752162403fe6f08771dd1321475ed92a389baa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider_pages.ts",
+   "line": 90,
+   "explanation": "The page's query becomes the app route's query, where Default.vue (lines 37-74) also reads `player`, `frameless` and `showFullscreenPlayer`. A page link like `edit?player=kitchen` therefore switches the user's active player, and `?frameless=1` hides the sidebar and player bar until something resets it or the app reloads.",
+   "fix": "Carry the page's query in a single namespaced route parameter, or have Default.vue ignore these parameters on the provider-page route."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider-page/bridge-client.js",
+   "line": 138,
+   "explanation": "The link handler runs in the capture phase, before the page's own click handlers, so it can't see that a page handled the click itself. A page that uses `<a href=\"edit?id=1\">` with its own handler and `preventDefault()` still gets navigated and reloaded by the app, losing its state.",
+   "fix": "Listen in the bubble phase on `window`, return early when `event.defaultPrevented` is set, and add a test for it."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/provider-page/bridge.ts",
+   "line": 173,
+   "explanation": "The replacement page can no longer reach the app, but the first load is still accepted without checking which document loaded. If a page redirects while it is still loading and the browser only fires `load` for the new document, that site stays visible under the provider's header without the \"left\" message; whether this happens depends on browser timing, which reading the code can't settle.",
+   "fix": "Have the bridge client send a leaving message over its port on `pagehide`, and treat that as the page having left."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "openProviderPage now navigates inside the app instead of opening a tab. A settings form with unsaved edits is still protected, because its route-leave guard holds the navigation until the user answers.",
+   "file": "src/views/settings/EditConfig.vue",
+   "line": 632
+  },
+  {
+   "fact": "Opening a provider page from an item menu in the command center doesn't leave the popup on top, because it closes itself and the fullscreen player on every route change.",
+   "file": "src/components/CommandCenter.vue",
+   "line": 994
+  },
+  {
+   "fact": "The only other caller of the transport's sendHttpProxyRequest passes method, path and headers without a body, so the new optional body doesn't affect it and the size check only sees its small request envelope.",
+   "file": "src/plugins/remote/http-proxy.ts",
+   "line": 354
+  },
+  {
+   "fact": "The new options argument of getItemByUri is optional, so existing callers that pass only a uri keep the global error handling.",
+   "file": "src/plugins/api/index.ts",
+   "line": 1972
+  },
+  {
+   "fact": "WebRTCTransport.send uses the same message limit as before; the expression only moved into a helper that the proxy request shares.",
+   "file": "src/plugins/remote/webrtc-transport.ts",
+   "line": 232
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems and one minor point: page queries collide with the app's own parameters, links a page handles itself still navigate, and a redirect during loading may go unnoticed. The supplied spec describes the onboarding wizard, which is unrelated to this PR, so it was not applied.",
+ "request_id": "frontend-3764-issue-8035097631",
+ "seconds": 316.159951068,
+ "credits": 179.43356
+}
