@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "82577f3449951730aa1ea70320465bc807be6fb4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 904,
+   "explanation": "The checksum only covers the episode count and the newest episode's id, but episodes without audio are left out of the cached listing. If ARD lists a new episode before its audio is available, that episode stays missing after the audio arrives, until the next episode is published or the 7 days are over.",
+   "fix": "Add whether the newest episode is playable (it has an audioList and isn't DEPUBLISHED) to the checksum; the first request already returns both fields."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The cached episodes no longer hold audioList, which is safe because playback reads the audio files from a fresh episode query and the episode parser never uses them.",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 591
+  },
+  {
+   "fact": "Turning off the client's own timeout is safe because the transport limits each request to 10 seconds once it has a slot of the rate limit.",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 192
+  },
+  {
+   "fact": "Removing show_length_query is safe because nothing in the repository refers to it anymore; show_query returns the total count as well.",
+   "file": "music_assistant/providers/ard_audiothek/database_queries.py",
+   "line": 185
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about new episodes that are listed before their audio is available. Requests now also pause when ARD answers 429 without a usable Retry-After, and a test covers the missing header.",
+ "request_id": "server-9327-issue-8029324429",
+ "seconds": 77.49902114499999,
+ "credits": 71.36422
+}
