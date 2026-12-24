@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "70a9504c393d313d6a23042c462bd424020da645",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 206,
+   "explanation": "`continueOpen()` can resume a measurement over WebRTC even though `start()` rejects remote connections. The microphone cannot open there, and leaving the resumed screen cancels the measurement on the other device; restrict remote continuation to sessions that no longer need capture."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 494,
+   "explanation": "A delayed `session/list` response overwrites newer session events received while the request was pending. This can hide a newly opened measurement or offer a result another device already saved, potentially until the next reconnect."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 206,
+   "explanation": "If another device ends or advances the session while `session/get` is pending, the event updates `open`, but `begin()` then discards that update and installs the older response. Since the session-specific subscription starts afterward, the screen can remain on an obsolete measurement state and reopen the microphone for an ended session."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 178,
+   "explanation": "The spot countdown calls `measure()` unconditionally when it expires. If another phone takes over the microphone during the countdown, `yielded` becomes true but the countdown keeps running, so this phone can start a spot using the other phone's microphone."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 401,
+   "explanation": "The private `release` method's expanded docstring exceeds the project's one-line limit for private methods."
+  }
+ ],
+ "request_id": "mobile-app-1628-push-70a9504c393d",
+ "seconds": 28.609439565999992,
+ "credits": 63.00904
+}
