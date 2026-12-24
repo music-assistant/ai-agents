@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e07421fa6f1526bfab20d27f8cb004d3baa087b5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1298,
+   "explanation": "An unavailable fetched match still populates `matches`, so the outer loop stops before trying subsequent artists or the new version-qualified query. When `first_match_only` is enabled, stop only once a playable mapping has been found."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/siriusxm/streaming.py",
+   "line": 199,
+   "explanation": "An invalid nonempty `started_at` raises ValueError outside the metadata refresh error handler, potentially preventing channel playback because stream setup awaits this refresh. Treat an unparsable timestamp as missing and use the existing immediate-display fallback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 514,
+   "explanation": "The new fallback iterates the entire playlist library without a guaranteed suspension per item. Add `await asyncio.sleep(0)` inside both listing loops to meet the repository's cooperative scheduling requirement."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 994,
+   "explanation": "Suppressing every MusicAssistantError and OSError treats permission failures and transient storage errors as a removed folder, silently skipping metadata reconciliation. Narrow the exception handling to errors that actually indicate a missing folder."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1507,
+   "explanation": "The new private method has a multiline docstring with a parameter list. Use a single-line description consistent with the project's private-method documentation convention."
+  }
+ ],
+ "request_id": "server-9169-push-688314714b9b",
+ "seconds": 26.595510331,
+ "credits": 174.83616
+}
