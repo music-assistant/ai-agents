@@ -6,75 +6,40 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The per-media-type search only replaces slashes and quotes before calling prov.search, so matching and version lookups still send the original casing and spacing. The effect is limited to missed reuse of cached proxy results; the results stay correct and this path behaves as before.",
+    "reason": "The per-media-type search only replaces slashes and removes apostrophes, then calls prov.search directly, so matching and version lookups keep the original casing and spacing. The effect is limited to missed proxy cache hits; results stay correct and this path is unchanged by the PR.",
     "file": "music_assistant/controllers/music/media/base.py",
-    "line": 914
+    "line": 900
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there",
+    "requirement": "backlog#721: Explain the proxy in the docs.",
     "status": "not-applicable",
-    "evidence": "The number only appears in the PR template's example comment; this PR changes server search only."
+    "evidence": "Tracked in music-assistant/music-assistant.io#1471; this PR only normalizes the search term in music_assistant/controllers/music/controller.py."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step",
+    "requirement": "backlog#721: Switch the proxy on in the stable release.",
     "status": "not-applicable",
-    "evidence": "The number only appears in the PR template's example comment; this is frontend work."
+    "evidence": "A separate release step; this PR names the item only as related."
    },
    {
-    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page",
+    "requirement": "backlog#721: Remove the API keys that are built into Music Assistant.",
     "status": "not-applicable",
-    "evidence": "The number only appears in the PR template's example comment; this is frontend work."
+    "evidence": "Separate work; this PR changes no API keys."
    },
    {
-    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify",
+    "requirement": "backlog#721: The already completed items (proxy service, sending requests through it, combined MusicBrainz lookups, switched on in the 2.12 beta).",
     "status": "not-applicable",
-    "evidence": "The number only appears in the PR template's example comment; this is frontend work."
+    "evidence": "Already ticked on the item and not changed by this PR."
    },
    {
-    "requirement": "backlog#721: the proxy service, hosted by the Open Home Foundation",
+    "requirement": "backlog#123: Wizard page at /onboarding (all checklist items).",
     "status": "not-applicable",
-    "evidence": "Already ticked on the backlog item and not part of this PR."
-   },
-   {
-    "requirement": "backlog#721: Music Assistant can send catalog and metadata requests through the proxy",
-    "status": "not-applicable",
-    "evidence": "Already ticked on the backlog item; this PR only makes search terms uniform in music_assistant/controllers/music/controller.py:3655."
-   },
-   {
-    "requirement": "backlog#721: the MusicBrainz lookups for one item combined into a single request",
-    "status": "not-applicable",
-    "evidence": "Already ticked on the backlog item and not part of this PR."
-   },
-   {
-    "requirement": "backlog#721: switch the proxy on in the 2.12 beta",
-    "status": "not-applicable",
-    "evidence": "Already ticked on the backlog item, through music-assistant/server#9238."
-   },
-   {
-    "requirement": "backlog#721: explain the proxy in the docs",
-    "status": "not-applicable",
-    "evidence": "Tracked separately in music-assistant/music-assistant.io#1471."
-   },
-   {
-    "requirement": "backlog#721: switch the proxy on in the stable release",
-    "status": "not-applicable",
-    "evidence": "A later step on the backlog item, outside this PR's scope."
-   },
-   {
-    "requirement": "backlog#721: remove the API keys that are built into Music Assistant",
-    "status": "not-applicable",
-    "evidence": "A later step on the backlog item, outside this PR's scope."
-   },
-   {
-    "requirement": "backlog#721: a user's own library, playlists and playback stay between the install and the service",
-    "status": "not-applicable",
-    "evidence": "The diff only changes the search term in music_assistant/controllers/music/controller.py and does not touch what is routed through the proxy."
+    "evidence": "The number appears only as an example in the PR template's hidden comment; it is a frontend item unrelated to this PR."
    }
   ],
   "human_points": [],
@@ -84,7 +49,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The new tests cover how both global and single-provider searches reuse cached results when only capitalization or spacing differs. No changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The new tests cover how both global and single-provider searches reuse cached results despite differences in capitalization or spacing, and how searches with no usable text skip the provider altogether.\n\nNo changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -94,13 +59,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Supports the shared provider proxy cache (backlog#721) by asking providers for a search term in one spelling, so more searches reuse a cached result. It completes none of the open checklist items.",
+    "covers": "Supports the shared provider proxy cache of backlog#721 by sending provider searches in one spelling, so more of them reuse a cached result. It completes none of the open checklist items.",
     "draft": null
    }
   },
-  "summary": "No changes are needed. One minor point remains: the per-media-type search still sends terms in their original spelling, so it can miss cached proxy results."
+  "summary": "The search term clean-up is sound and tested, with no changes requested. One minor point was confirmed: the per-media-type search still sends the original spelling."
  },
- "request_id": "server-9320-issue-8017882812",
- "seconds": 26.903352102000014,
- "credits": 21.11288
+ "request_id": "server-9320-refresh-102ce382dc3a-2612240822",
+ "seconds": 34.474216987999995,
+ "credits": 29.44094
 }
