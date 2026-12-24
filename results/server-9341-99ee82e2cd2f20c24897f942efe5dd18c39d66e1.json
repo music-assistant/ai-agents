@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "99ee82e2cd2f20c24897f942efe5dd18c39d66e1",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 236,
+   "explanation": "Applying the generic-name filter to secrets excludes every four-digit PIN and passwords such as `admin` or `music`. These configured credentials remain visible in diagnostic messages that mention them without a recognized assignment prefix; collect secrets independently of the name filter."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 61,
+   "explanation": "The relative URL pattern cannot match a path containing a placeholder inserted by `redact_secrets`. For example, `GET /hunter2?code=private` becomes `GET /<redacted-password>?code=private`, leaving the query visible where the previous sanitizer removed it; allow placeholders in the path as the absolute URL pattern does."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1077,
+   "explanation": "The new async comprehension reads an entire async listing directly, contrary to the repository's requirement to use `collect_cooperatively`. Collect the metadata through that helper or use an explicit cooperative parsing loop."
+  }
+ ],
+ "request_id": "server-9341-push-99ee82e2cd2f",
+ "seconds": 26.935538848999983,
+ "credits": 62.21624
+}
