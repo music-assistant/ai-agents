@@ -1,0 +1,162 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1a4b9c495cad3b25730ec433c9808e744c4e7af0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already requested on the earlier head and still in the code. sendRequest returns a failure on a timeout or lost connection, getOrNull turns it into null, and captureConnected then returns false. checkCaptureOnReturn clears returning, so the microphone reopens without a successful check. The earlier severity is kept.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 251
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already requested on the earlier head and still in the code. follow() subscribes only after the start answer is handled, and the client's event flow has no replay, so an update in that gap is lost until the next event or a reconnect. The earlier severity is kept.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 286
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already requested on the earlier head and still in the code. An unknown_session answer after a reconnect replaces any session, including a failed one, with a cancelled one and overwrites its error. The existing test only covers a session that was still waiting.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 309
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The get answer is applied without an ordering check, but it is only requested after a reconnect. Going wrong needs a newer event to overtake that one answer, which is a very narrow window in normal use.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 313
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "send() does clear an earlier volume error, but that refusal is already in the state for the user to see before they press play again. A refusal that is still on its way does block the start, and a test covers that.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 338
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "replace(true) does skip the remote check in start(), but it only matters if the connection changes from direct to remote while the question is open. The microphone still stays closed on a remote connection.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 131
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The countdown starts without checking the current session, but this needs a live reading or an end event to arrive before the start answer. The effect is a countdown of at most three seconds, which the next session event can also clear.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 144
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The waits after connecting are bounded: the handshake fails after 15 seconds and a silent link after 12 seconds, and either ends the capture and its recorder. Audio from before ready is dropped. Short mono microphone audio in those windows does not plausibly exhaust memory.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 77
+   },
+   {
+    "ids": [
+     "A2",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No call to the private send function passes onError, so the parameter and its call do nothing.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 335
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Follow the session events without holding up the sender on the main thread, while still subscribing before the get is sent.",
+    "raised_by": [
+     "review-5027207078"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the failure reason when the app reconnects after a measurement failed, and add a test for it.",
+    "raised_by": [
+     "review-5039433185"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Do not miss session updates sent before the app starts following a new measurement.",
+    "raised_by": [
+     "review-5039433204"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the microphone off when the check for another recording phone fails.",
+    "raised_by": [
+     "review-5039433209"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! The measurement and microphone handling are well structured and well tested. Three requested changes from the previous review are still open.\n\n**Requested changes**\n\n1. [PROBLEM] When you return to the app, a failed check for another recording phone can turn the microphone back on and take recording away from that phone. In `RoomCorrectionViewModel.kt:251`, [handle a failed check separately](https://github.com/music-assistant/server/pull/3722#discussion_r3106867386), keep the microphone off until the server confirms no other phone is recording or the user reconnects it, and add a test for a failed check.\n2. [PROBLEM] The app can miss the first update and show an outdated measurement step because it waits for the server's reply before listening for updates. In `RoomCorrectionViewModel.kt:286`, start listening before sending the start request, or fetch the current measurement once after listening starts.\n3. [PROBLEM] Reconnecting after a measurement fails makes it appear cancelled and hides the reason it failed. In `RoomCorrectionViewModel.kt:309`, only mark a measurement as cancelled if it hasn't already ended, and add a test for reconnecting after a failure.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone or iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: the state behind a room measurement, including following the server session and turning the microphone on and off. The pages come in later PRs.",
+    "draft": null
+   }
+  },
+  "summary": "Three earlier requested changes are still open: the failed microphone check, the missed session updates at the start, and the lost failure reason after a reconnect. No new critical or problem findings were confirmed."
+ },
+ "request_id": "mobile-app-1625-push-1a4b9c495cad",
+ "seconds": 101.46946926199996,
+ "credits": 67.35088
+}
