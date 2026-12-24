@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1c752162403fe6f08771dd1321475ed92a389baa",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/provider-page/bridge-client.js",
+   "line": 51,
+   "explanation": "Aborting a POST, PUT, PATCH or DELETE while its body is being read goes unnoticed because the abort listener is registered only after the await. The bridge can therefore send a cancelled write to the provider; check the signal again before posting."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/provider-page/bridge.ts",
+   "line": 173,
+   "explanation": "The first iframe load is assumed to belong to the original document, but navigation during initial loading can cancel that document before it fires load. The replacement document then remains visible instead of being removed and replaced with the Reload prompt."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider-page/bridge-client.js",
+   "line": 167,
+   "explanation": "Links to another provider path discard their fragment, including links opened in a separate window. A link such as `chapters/edit#top` no longer reaches its intended anchor, despite the existing window-opening helper supporting fragments."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider-page/bridge.ts",
+   "line": 118,
+   "explanation": "If navigation rejects, for example because a lazy-loaded view fails to load, `answer` rejects without sending a result. This leaves the page's `navigate()` promise pending and produces an unhandled rejection in the app."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider-page/relay.ts",
+   "line": 64,
+   "explanation": "An aborted request that receives a 410 still calls `askAddress`, issuing another API command even though the page has gone away. The abort test checks only the HTTP fetch count and misses this extra command."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/remote/webrtc-transport.ts",
+   "line": 231,
+   "explanation": "The new private `maxMessageSize` method appears before public `sendHttpProxyRequest` and `openDataChannel`, contrary to the review guideline that public methods come first."
+  }
+ ],
+ "request_id": "frontend-3764-issue-8035097631",
+ "seconds": 45.28394748599999,
+ "credits": 194.9204
+}
