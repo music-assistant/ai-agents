@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "086683d51b250f38598a174eb0c7eb7255eb7d31",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2074,
+   "explanation": "The repair trusts the caller-supplied album's mappings and `in_library` flags rather than the current database row. A stale album object can therefore cause a newly saved copy to be removed or a newly added local copy to be overlooked; reload the library album before deciding what to unlink."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1396,
+   "explanation": "When a track's remaining mapping is not in the fetched own album tracklist, `own_track` is None, so removing the clean mapping triggers individual provider track lookups and album rechecks after deletion has started. This can generate requests per track and leave a partially repaired album when the remaining source cannot be looked up; resolve these cases before modifying the library."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1403,
+   "explanation": "Removing the last clean album mapping rebuilds the album by fetching its remaining provider copy again, even though `_fetch_album_copy` already retrieved it and `refresh_item` will fetch it again immediately afterward. Retain the fetched album and pass it through the new `remaining_item` parameter to avoid the redundant lookup."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1292,
+   "explanation": "The new private `_clean_edition_link` method has a multiline docstring with parameter descriptions; use a single-line docstring consistent with the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4640,
+   "explanation": "The existing one-line private-method docstring was expanded into a multiline parameter list; keep it to one line."
+  }
+ ],
+ "request_id": "server-9335-issue-8031523711",
+ "seconds": 28.92894318799999,
+ "credits": 165.99284
+}
