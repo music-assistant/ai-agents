@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5ab1131fc398b490c04162c90aef5612cd5db3b3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 182,
+   "explanation": "If someone opens and closes Control Center while measuring a remote speaker, the volume button observer sets the audio session to playback when the app becomes active again. That removes the microphone input, so this check ends the recording with `mic_route_changed`.",
+   "fix": "In `iosApp/iosApp/iOSApp.swift:73`, skip setting the category while the session is using play-and-record, and still start the volume observation."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 226,
+   "explanation": "If iOS refuses to restore the category after a measurement, `runCatching` drops the error, so the app can stay in recording mode with nothing in the logs to explain why. The restore calls on lines 221, 223 and 224 hide their failures the same way.",
+   "fix": "Use the existing `prefer` helper for all four restore calls, for example `prefer(\"category\") { session.setCategory(category, mode, options, it) }`. It logs each failure and still restores the remaining settings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The app already includes `roomCorrectionModule`, and the new microphone binding is a lazy Koin `single` that nothing in the app requests yet, so loading it doesn't open the microphone or change the audio session.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 362
+  },
+  {
+   "fact": "The change to the shared `MeasurementMicrophone` interface only rewords the documentation of `record()`. Its signature is the same, so existing implementations and the test fake are unaffected.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/MeasurementMicrophone.kt",
+   "line": 14
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems remain in how iOS handles the audio session: returning from Control Center can end a measurement, and failures to restore the audio settings aren't logged.",
+ "request_id": "mobile-app-1624-push-5ab1131fc398",
+ "seconds": 53.166199362999976,
+ "credits": 43.9364
+}
