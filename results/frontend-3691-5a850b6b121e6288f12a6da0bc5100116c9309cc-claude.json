@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5a850b6b121e6288f12a6da0bc5100116c9309cc",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The wrap is offered before the API state becomes INITIALIZED, and only in the final branch for regular users while onboarding is closed. The wizard, the welcome, guest sessions and dashboard viewers never reach the offer.",
+   "file": "src/App.vue",
+   "line": 447
+  },
+  {
+   "fact": "The only caller of load in the app is the dialog's watcher on the API state, and load returns early until the state is INITIALIZED. The request that follows each offer is therefore the one that uses it.",
+   "file": "src/components/statistics/wrap/SeasonalWrapDialog.vue",
+   "line": 103
+  },
+  {
+   "fact": "Every way of closing the dialog now goes through one watcher, which writes only when a wrap is held and its period isn't stored yet. A wrap dropped for another user or a new season is never marked as seen.",
+   "file": "src/composables/useSeasonalWrap.ts",
+   "line": 40
+  },
+  {
+   "fact": "If a long disconnect unmounts the open dialog, the preference write fails while the connection is down and the old preferences are restored. The wrap is not wrongly kept as seen and can open again after the reconnect.",
+   "file": "src/composables/userPreferences.ts",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The wrap opens once per user and season, stays away from onboarding, guest and dashboard sessions, and is marked as seen on closing, with tests for each of these.",
+ "request_id": "frontend-3691-push-5a850b6b121e",
+ "seconds": 93.17101463699998,
+ "credits": 86.23692
+}
