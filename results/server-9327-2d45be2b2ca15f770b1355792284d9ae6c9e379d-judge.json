@@ -6,90 +6,86 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Both the check request and the page requests already filter on isPublished, so a newest episode that is published or withdrawn normally changes the episode count or the newest ID, and both are in the checksum. A status change that leaves the filter result, count, ID and audio all the same has no plausible path in normal use. A forced refresh also bypasses the cache.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The checksum does leave out the status, but the query already asks ARD for published episodes only, so a depublished episode normally drops out and changes the count. Losing its audio also changes the checksum. What remains is the newest episode changing status while it stays in the filtered list with the same audio, which is unlikely and limited to seven days.",
     "file": "music_assistant/providers/ard_audiothek/__init__.py",
     "line": 918
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The comprehension has no per-item yield, which the event loop standard asks for. But it handles at most 512 small dicts per page, and each page is preceded by an awaited, throttled network request. The work between suspensions is a shallow copy of a few keys, far from the few hundred milliseconds the standard guards against.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comprehension handles one page of at most 512 small nodes, and the loop over the pages awaits a network request in every round. The work between two suspensions is therefore bounded and does not grow with the listing. Copying a few keys per node is far too little work to hold up the event loop.",
     "file": "music_assistant/providers/ard_audiothek/__init__.py",
-    "line": 938
+    "line": 936
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a parameter list, which the team's review guidelines list as a minor style point.",
+    "reason": "The private helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. This is style only.",
     "file": "music_assistant/providers/ard_audiothek/__init__.py",
     "line": 894
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example link in the PR template's hidden comment; the PR gives its related issue as n/a and changes only the ARD Audiothek provider and its tests."
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment. The PR gives its related issue as n/a and changes only the ARD Audiothek provider and its tests."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example link, unrelated to this server PR."
+    "evidence": "Frontend work from an item this PR does not link; see the template comment in the PR description."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example link, unrelated to this server PR."
+    "evidence": "Frontend work from an item this PR does not link; see the template comment in the PR description."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example link, unrelated to this server PR."
+    "evidence": "Frontend work from an item this PR does not link; see the template comment in the PR description."
    }
   ],
   "human_points": [
    {
-    "point": "Hold back all GraphQL requests while ARD asks to wait through Retry-After, without that wait counting towards the request timeout, and add a test.",
+    "point": "Hold back all GraphQL requests while ARD asks to wait, without that wait counting towards the request timeout.",
     "raised_by": [
-     "review-5044756283",
-     "pullreview-6494373691"
+     "review-5044756283"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Pause for a default period when ARD returns a 429 without a usable Retry-After, and add a test.",
+    "point": "Pause all GraphQL requests for a default period when a 429 has no usable Retry-After header.",
     "raised_by": [
-     "review-5044887036",
-     "pullreview-6494532173"
+     "review-5044887036"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Raise RateLimited with the backoff time for a 429 instead of a transport error, and update the tests.",
+    "point": "Raise RateLimited with the wait time when ARD returns a 429.",
     "raised_by": [
-     "review-5045022921",
-     "pullreview-6494695585"
+     "review-5045022921"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Reload the cached episode list when the newest episode gets its audio, and add a test.",
+    "point": "Refresh the cached episode list when the newest episode's audio becomes available.",
     "raised_by": [
-     "review-5045117523",
-     "pullreview-6494809969"
+     "review-5045117523"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -101,7 +97,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Reusing unchanged episode lists and sharing one rate limit across all GraphQL requests reduces the load on ARD while keeping listening progress up to date.\n\nAll four earlier requests are fixed and covered by tests. Requests now pause for as long as ARD asks without that wait counting towards the request timeout. Music Assistant recognises a 429 as a temporary rate limit and uses a default pause if ARD doesn't provide a usable `Retry-After`. The episode list also refreshes when the newest episode's audio becomes available.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. One small request is enough to reuse an unchanged episode list, listening progress stays up to date, and all GraphQL requests share the same rate limit.\n\nAll four earlier requests are fixed and covered by tests. All GraphQL requests now pause for as long as ARD asks without that wait counting towards the request timeout. If ARD returns a 429 without a usable `Retry-After`, a default pause applies. Music Assistant recognises a 429 as a temporary rate limit and knows how long to wait before retrying. The episode list also refreshes when the newest episode's audio becomes available.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -115,9 +111,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems remain; only two minor style points were found. All four earlier requested changes are fixed, and the PR has no backlog item of its own."
+  "summary": "No changes requested: the four earlier points are fixed and covered by tests, and only two minor remarks remain. The backlog item in the spec comes from the PR template's example link and does not apply."
  },
- "request_id": "server-9327-issue-8030124762",
- "seconds": 53.549495498,
- "credits": 49.9525
+ "request_id": "server-9327-refresh-2d45be2b2ca1-2612241047",
+ "seconds": 52.269490450000006,
+ "credits": 46.3355
 }
