@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d9d316b1af483e9542c8bfc27a3c5642822a4678",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 92,
+   "explanation": "When the initial routed device is unknown, this discovers the input without updating the baseline held by watchRoute. If Android reports the initial input through polling rather than a routing callback, unplugging the external microphone makes the first callback establish the built-in microphone as the baseline instead of stopping capture, allowing phone audio into a calibrated measurement."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 240,
+   "explanation": "Choosing a calibrated microphone does not cancel the pending phone-turn timer. If the phone is turned while the microphone choice sheet is open and the user selects the calibrated option during the 800 ms delay, the timer sets prepared to true and bypasses the calibration step without a file or connected microphone."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 111,
+   "explanation": "Back remains available while the separate calibration view model is adding or selecting a file. If the session has not received the calibration update yet, chooseMicrophone returns without clearing it, and the outstanding request subsequently switches the user back to calibrated mode despite their choice to leave."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+   "line": 55,
+   "explanation": "An add response that cannot be decoded as MicrophoneCalibration returns null, which send treats as a successful operation requiring no follow-up. The file is neither listed nor selected, and the user receives no error explaining why."
+  }
+ ],
+ "request_id": "mobile-app-1636-push-d9d316b1af48",
+ "seconds": 27.662394718,
+ "credits": 67.36032
+}
