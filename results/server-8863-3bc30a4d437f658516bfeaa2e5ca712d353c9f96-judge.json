@@ -1,0 +1,176 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3bc30a4d437f658516bfeaa2e5ca712d353c9f96",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Confirmed: discover() never calls is_valid_oidc_url on the issuer. A malformed one such as https://host:abc raises a bare ValueError from URL(url) instead of the documented OIDCError, and an http issuer with https endpoints is returned as usable although OIDCClient refuses it. Not critical: only a public document is fetched, no credentials are sent, OIDCClient still enforces https, and nothing uses the module yet.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 128
+   },
+   {
+    "ids": [
+     "A2",
+     "B4",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Accepting a provider that names no challenge methods is deliberate, commented and tested: S256 is always sent, a list without S256 is refused, and the nonce is always verified. Some providers support PKCE without advertising it. What remains is that the PR description says S256 has to be advertised, which should be corrected.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 606
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An empty keys list does pass discovery, but a provider that lists an asymmetric algorithm and publishes no keys is unusual. Sign-in then fails safely with a clear ID_TOKEN error, so an earlier check is only a nicety.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 567
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs the configured provider to correctly sign an ID token whose iat is an array or similar. The signature is verified before the claims, so a forged token can't get there, and no real provider plausibly sends this.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 445
+   },
+   {
+    "ids": [
+     "A5",
+     "B5",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private module functions have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 485
+   },
+   {
+    "ids": [
+     "B2",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "authenticate() treats an empty preferred_username as missing and requests UserInfo, but the name not in claims check then skips the returned value. This only matters for a provider that sends an empty or null username.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 475
+   },
+   {
+    "ids": [
+     "B3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "UserInfo is only read when preferred_username or a requested extra claim is missing, so a missing email or name alone does not trigger it. The docstring promises more than that.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 261
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No test calls IdentityProvider.authorize, passes extra claims to sign_with or passes a code to the authenticate helper. This is unused test code only.",
+    "file": "tests/helpers/test_oidc.py",
+    "line": 76
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Provider files: __init__.py, client.py, setup_flow.py, presets.py, constants.py, strings.json, icon.svg",
+    "status": "not-applicable",
+    "evidence": "The PR says it is only the first piece, the client helper; the oidc sign-in provider follows in #9157."
+   },
+   {
+    "requirement": "Setup flow: preset, issuer with discovery checks, client, claims, provisioning, Google preset with an https External URL, and keeping the stored client secret on reconfigure",
+    "status": "not-applicable",
+    "evidence": "The setup flow belongs to the later provider PR; this PR only adds the discover() helper for it."
+   },
+   {
+    "requirement": "Login: PKCE, nonce and state, RFC 9207 iss, token endpoint auth methods, every ID token check, JWKS cache with key rotation, userinfo fallback",
+    "status": "met",
+    "evidence": "music_assistant/helpers/oidc.py implements each part in OIDCClient; tests/helpers/test_oidc.py covers them, including test_authorization_url_carries_pkce_nonce_state_and_scopes, test_check_response_issuer, test_untrusted_id_token_claims_are_rejected and test_a_key_rotation_refreshes_the_key_set_once. The caller creates and matches the state."
+   },
+   {
+    "requirement": "Test sign-in step with \"link to my account\" (SetupFlowContext.owner_user_id)",
+    "status": "not-applicable",
+    "evidence": "Part of the setup flow, which this PR does not cover."
+   },
+   {
+    "requirement": "Tests against a fake identity provider on a pytest-aiohttp test server",
+    "status": "met",
+    "evidence": "tests/helpers/test_oidc.py: the idp fixture starts the fake IdentityProvider over HTTPS with aiohttp_server."
+   },
+   {
+    "requirement": "DEVELOPMENT.md notes for auth providers",
+    "status": "not-applicable",
+    "evidence": "This PR adds no auth provider yet, only the client helper."
+   },
+   {
+    "requirement": "What we build: the setup flow validates the issuer, shows the callback URLs to register and offers presets for Authentik, Authelia, Keycloak, Pocket ID and Google",
+    "status": "not-applicable",
+    "evidence": "Left to the later provider PR; this PR covers only the client."
+   },
+   {
+    "requirement": "What we build: a sign-in verifies the ID token",
+    "status": "met",
+    "evidence": "music_assistant/helpers/oidc.py, OIDCClient._verify_id_token and _decode_id_token; covered by test_code_exchange_returns_the_verified_claims and the rejection tests in tests/helpers/test_oidc.py."
+   },
+   {
+    "requirement": "What we build: a sign-in hands the identity to the shared linking rules",
+    "status": "not-applicable",
+    "evidence": "The client returns the verified claims; linking them belongs to the later provider PR."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ashtonian! This covers the sign-in part of backlog#189 well, with thorough tests and no impact on existing sign-ins yet. There's one small change we'd like before merging.\n\n**Requested changes**\n\n1. [PROBLEM] Discovery can fail unexpectedly or accept an issuer that the sign-in client will reject (see the comment on `oidc.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 128,
+    "body": "[PROBLEM] If someone enters an issuer URL with an invalid port, such as `https://host:abc`, discovery raises an unexpected error instead of the documented `OIDCError`. An HTTP issuer can also pass discovery if its endpoints use HTTPS, only for the sign-in client to reject it later. Before fetching anything, check `is_valid_oidc_url(issuer, issuer=True)`, raise an `OIDCError` explaining why the URL is invalid, and add tests for both cases.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The OpenID Connect client of backlog#189: the login checks, key rotation and userinfo fallback, with tests against a fake identity provider. The provider, setup flow, presets and docs follow later.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: discover() does not validate the issuer it is given. The login and test parts of the backlog item are met, and the rest is left to later PRs."
+ },
+ "request_id": "server-8863-push-3bc30a4d437f",
+ "seconds": 51.59774233999997,
+ "credits": 44.27174
+}
