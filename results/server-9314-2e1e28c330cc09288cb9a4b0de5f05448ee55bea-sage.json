@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2e1e28c330cc09288cb9a4b0de5f05448ee55bea",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2113,
+   "explanation": "This loop handles up to 500 library tracks per batch without suspending, and each round calls `has_visible_source`, which re-reads and re-parses every configured provider's access record when a user is set. Copying a long playlist that is mostly in the library can hold the event loop; add `await asyncio.sleep(0)` per track and resolve the hidden sources once before the loop.",
+   "principle": "A loop over a listing that can grow large (a library, a long playlist) suspends in every round with `await asyncio.sleep(0)`, so the event loop that feeds audio to the players is not held.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2089,
+   "explanation": "Any selection of two or more songs lists the whole parent playlist when its 15-minute listing cache has expired, so with cold provider pages, adding 2 songs from a playlist of thousands costs a request per page (50 songs each on Spotify) instead of 2 lookups. Use the kept listing when it is there, and only page through the parent when that takes fewer requests than looking up the selected songs.",
+   "principle": "One user action must not make requests per page of a service listing, so that the count grows with the size of the listing instead of with what the user asked for.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  }
+ ],
+ "request_id": "server-9314-issue-8017907948",
+ "seconds": 129.82978198899997,
+ "credits": 111.28484
+}
