@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5b88dffd5e58946187163cca0ed7595cf6319617",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 409,
+   "explanation": "`search()` and the starred/newest/most-played rows are cached for 3 hours under keys holding only the method name and call arguments, and reconfiguring does not clear them. After a user sets, changes or clears the folder ID, these keep serving results from the old scope for up to 3 hours; include the folder ID in the cached call's arguments or drop these entries when it changes.",
+   "principle": "Prior project decision: when a change makes already cached output wrong, invalidate or re-version the cache rather than serving stale entries until they age out.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4094#discussion_r3380064330"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 266,
+   "explanation": "Every new test sets `provider._music_folder_id` directly, so nothing checks that the setup value reaches the provider in `handle_async_init()`. The folder argument is also not asserted for the newest and most-played rows, the later album/track pages or the `ParameterError` fallback, so dropping it there would go unnoticed.",
+   "principle": "Add or update tests under tests/ for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 464,
+   "explanation": "The PR description says `get_library_artists()` now uses `conn.get_indexes`, replacing `get_artists()`, but the code still calls `get_artists()` with a `music_folder_id`. Update the description to match the implementation.",
+   "principle": "Keep the PR description short, specific and about what actually changed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/opensubsonic/test_provider.py",
+   "line": 538,
+   "explanation": "The `get_indexes` mocks and `assert_not_awaited()` checks here and in `test_library_artists_without_music_folder_use_get_artists` guard against an endpoint the provider never calls. They can be removed, since the `get_artists` assertions already cover the behavior.",
+   "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/opensubsonic/test_provider.py",
+   "line": 259,
+   "explanation": "Switching the existing radio, library-track and podcast-episode tests to `collect_cooperatively` is unrelated to music folder scoping. Leave those tests untouched here and move the cleanup to its own PR.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated refactors into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-9244-review-5041022174",
+ "seconds": 54.755584565999996,
+ "credits": 72.49
+}
