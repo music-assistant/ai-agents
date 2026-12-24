@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "24a92fafc9b8838fd79927a98f35fea602a7ba73",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 479,
+   "explanation": "`authenticate` treats an empty or null `preferred_username` as missing and calls UserInfo, but this check only fills claims whose key is absent. The UserInfo value is therefore dropped and the caller still gets an empty username; use the same emptiness test in both places and cover it with a test.",
+   "principle": "Never silently swallow errors or anomalous data; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 610,
+   "explanation": "The PR description says the provider has to advertise PKCE with S256, but this check accepts a discovery document that omits `code_challenge_methods_supported`, so sign-in proceeds without knowing whether the provider enforces PKCE. Either reject the omission or correct the description so this security trade-off is reviewed as intended.",
+   "principle": "Keep the PR description short, specific and about what actually changed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 73,
+   "explanation": "`OIDCError` derives from the built-in `Exception`, so callers that handle `MusicAssistantError` will not catch a failed sign-in or an unreachable provider. Derive it from `MusicAssistantError` or a fitting subclass, keeping the `reason` attribute.",
+   "principle": "Raise from Music Assistant's own typed exception hierarchy, not Python built-ins.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 265,
+   "explanation": "The docstring says profile claims the ID token leaves out are read from UserInfo, but that only happens when `preferred_username` or a requested extra claim is missing. A caller relying on it for `email`, `name` or `picture` will not get them if the username is present, so state the condition.",
+   "principle": "Write caller-facing docstrings that make clear what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 498,
+   "explanation": "The private module-level helpers from `_request_json` down carry multi-line docstrings with parameter lists that mostly restate the signatures. Reduce them to one line each.",
+   "principle": "Use single-line docstrings for private functions (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/6364#discussion_r4023220247"
+  }
+ ],
+ "request_id": "server-8863-push-24a92fafc9b8",
+ "seconds": 73.21734648200001,
+ "credits": 63.72388
+}
