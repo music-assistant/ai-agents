@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c6a459a95d2868d99272880244ad3a6ecdcd7b6d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1608,
+   "explanation": "This loop yields up to 500 items per batch without suspending, and several listings the PR now routes through it (a large collection in get_playlist_tracks, get_album_tracks, get_artist_albums) parse each item with coroutines that usually never suspend, so a long listing can still hold the event loop and cause the stutter this PR fixes. Add `await asyncio.sleep(0)` per item here, which covers every caller.",
+   "principle": "A loop over a listing that can grow large (podcast episodes, a library, a long playlist) must suspend in every round; an await that returns without suspending does not count, so add `await asyncio.sleep(0)`. This also holds for async generators that build the items.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1812,
+   "explanation": "With auto reload now disabled for all Plex objects, this comment (and the similar ones in _mix_playlist_fields and in get_musicbrainz_id in helpers.py) still explains the code by avoiding a reload on attribute access that can no longer happen. Update or drop those reload rationales so they match the new behavior.",
+   "principle": "Comments must describe the current behavior of the code and only explain complex blocks.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9342-issue-8031984544",
+ "seconds": 98.202496268,
+ "credits": 89.24044
+}
