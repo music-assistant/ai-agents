@@ -12,9 +12,19 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The mark's x is always measured from the left edge, while the Material3 progress bar follows the layout direction and fills from the right in right-to-left layouts. The Android app declares supportsRtl, and TestVolumeCard in the same module already handles this. The text shown with the mark also says 'left of the mark'. When the server gives a limit, users on a right-to-left phone get a wrong quiet threshold.",
+    "reason": "The mark's x is always size.width * mark from the left edge, while the Material progress bar fills from the right in right-to-left layouts, which the Android app supports. The text also says 'left of the mark'. TestVolumeCard already handles this direction. The point was already raised on this same head and the code is unchanged, so it keeps that decision.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/LevelMeter.kt",
     "line": 30
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The internal CheckStatus, quietCheckStatus and microphoneTestStatus come after the private CheckStage, StageText, RoomNoise and noiseFraction. This is only an ordering issue and does not affect behaviour.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/PhoneCheckStep.kt",
+    "line": 208
    },
    {
     "ids": [
@@ -22,7 +32,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "No production code reads channels or Issue.cause; channels is only asserted in the decode test. Both have defaults and do no harm, so this is optional cleanup.",
+    "reason": "No production code in the room correction module or the session model reads channels or Issue.cause; only the decode test asserts channels. Both have defaults, so they are harmless.",
     "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
     "line": 13
    },
@@ -32,19 +42,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The project's Kotlin guidelines ask for let with elvis instead of an explicit null check with an else branch. FractionBar and TimedPhase both use the explicit form. This is style only; the behavior is correct.",
+    "reason": "FractionBar and TimedPhase branch on an explicit null check, which the app's Kotlin guidelines ask to write with let and elvis. This is style only; the behaviour is correct.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/FractionBar.kt",
     "line": 11
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The internal CheckStatus, quietCheckStatus and microphoneTestStatus are declared below private helpers, against the preferred order. This affects ordering only, not behavior.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/PhoneCheckStep.kt",
-    "line": 208
    }
   ],
   "spec": [],
@@ -57,37 +57,53 @@
      "pullreview-6490801542"
     ],
     "settled_by": [
-     "review-5046683533"
+     "review-5046683533",
+     "review-5046709086"
     ],
     "status": "addressed"
    },
    {
-    "point": "Show Running only on the check that is active, so the other card shows its own status.",
+    "point": "Show Running only on the check that is active.",
     "raised_by": [
      "pullreview-6490801542",
      "review-5041883182"
     ],
     "settled_by": [
-     "review-5046684012"
+     "review-5046684012",
+     "review-5046709362"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Say whether this was tested on a real phone with a Music Assistant speaker.",
+    "raised_by": [
+     "issue-8012711459"
+    ],
+    "settled_by": [
+     "issue-8034483140"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Place the quiet-room mark correctly in right-to-left layouts and reword 'left of the mark'.",
+    "raised_by": [
+     "pullreview-6496848630",
+     "review-5046735860"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8034483140"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The microphone check is well structured and well tested, with one change needed for right-to-left layouts. Both earlier requests are fixed: the button to stop or start the test noise stays next to Continue when the volume is good, and only the active check shows Running.\n\n**Requested changes**\n\n1. [PROBLEM] In right-to-left layouts, the meter shows the wrong limit for how quiet the room needs to be (see the comment on `LevelMeter.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/LevelMeter.kt",
-    "line": 30,
-    "body": "[PROBLEM] In right-to-left layouts, the bar fills from the right but the mark is still measured from the left, so users see the wrong noise limit. Measure the mark from the right in these layouts, as `TestVolumeCard.kt` does for its slider. Reword \u201cleft of the mark\u201d in `strings.xml` at line 89 so the guidance works in either direction.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The microphone check is well structured and well tested, with one change still open from the last review. Both earlier fixes are in place: the button to stop or start the test noise stays next to Continue when the volume is good, and only the active check shows Running.\n\n**Requested changes**\n\n1. [PROBLEM] In right-to-left layouts, the meter fills from the right but the mark is measured from the left, so users see the wrong noise limit. Position the mark from the right in these layouts in `LevelMeter.kt` at line 30, and reword \u201cleft of the mark\u201d in `strings.xml` at line 89 so the instructions work in either direction.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -96,13 +112,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the microphone check before a room measurement, part of #1618: whether the room is quiet enough and the phone hears the speaker, with retry and continue anyway.",
+    "covers": "Part of #1618: the microphone check before a room measurement, which tests that the room is quiet enough and that the phone hears the speaker. The button that opens the page comes later.",
     "draft": null
    }
   },
-  "summary": "One problem remains: the quiet-enough mark and its text are wrong in right-to-left layouts. Both earlier requested changes are fixed, and a test on real hardware is not yet confirmed."
+  "summary": "One problem is still open: the quiet-room mark is in the wrong place in right-to-left layouts. Both other earlier requests are fixed, and the author tested the change on real Android and iOS devices."
  },
- "request_id": "mobile-app-1627-push-4621e9da4129",
- "seconds": 55.92180966400002,
- "credits": 55.19654
+ "request_id": "mobile-app-1627-refresh-4621e9da4129-2612241334",
+ "seconds": 51.708014762000005,
+ "credits": 52.52388
 }
