@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "eb1bd0a1abdf6a50d4b21b5e8871baa7c5364c7e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2013,
+   "explanation": "This restart runs alongside the commit loop, and `_start_join_catchup` removes the player from `_join_catchup` until its new ffmpeg has started. A player already in `_members` then counts as live, so a chunk committed in that gap waits in `_read_member_chunk` for DSP output that may never come, and the whole group can go silent until playback restarts or that player leaves.",
+   "fix": "Restart the catch-ups from the commit loop, as the silence case does, or keep the player marked as joining until its new catch-up is registered. Add a test with the player in `_members` and a chunk committed during the restart; the current test only has it in `pending_join_members`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`now_ns()` still returns the raw clock plus the rate term and offset; the formula only moved into `from_raw_ns()`, so existing users of the clock get the same time.",
+   "file": "music_assistant/helpers/timeline_clock.py",
+   "line": 120
+  },
+  {
+   "fact": "The only code that reads `follows_source_play_times` is the AirPlay Receiver, which uses it to choose between sending audio at once and holding it until 1 second before its play time.",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 481
+  },
+  {
+   "fact": "Only media of type AUDIO_SOURCE looks for play times, so queue tracks, radio and flow streams keep committing on Sendspin's own timeline.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3529
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a track skip while a player with DSP is joining can stall playback for the whole group. No schema number needs to change.",
+ "request_id": "server-9374-issue-8048759912",
+ "seconds": 185.13100112900008,
+ "credits": 160.68012
+}
