@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5d7c220f201c302d78b1dc553c8edd7018133fe4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3657,
+   "explanation": "The new normalisation is only applied in `_search_provider`, while `MediaControllerBase.search` (`controllers/music/media/base.py`, line 900) keeps its own copy of the old `replace(\"/\", \" \").replace(\"'\", \"\")` step and calls `prov.search` directly with the original casing and spacing. Track and album provider matching goes through that path, so \"Queen - Bohemian Rhapsody\" there still misses the provider `@use_cache` and proxy entries stored for the lowercase term, contrary to the description; move the normalisation into one shared helper and use it in both places.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9320-issue-8017882812",
+ "seconds": 70.65431517600001,
+ "credits": 71.54226
+}
