@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a269a68bd3e38cfefb59afa9f8b92487b5cb21fb",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2304,
+   "explanation": "The parent-listing fallback catches ResourceTemporarilyUnavailable and RetriesExhausted through PROVIDER_FETCH_ERRORS, then proceeds with individual song lookups even when the service has asked us to wait. Propagate backoff errors instead of treating them as an unavailable listing."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 628,
+   "explanation": "Calling _in_library for every listed track issues a separate library lookup per song, and library hits are resolved again by _build_m3u_entry_from_uri. Batch the library lookups and reuse the visible library tracks to avoid hundreds of queries on the shared SQLite connection."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2283,
+   "explanation": "The loop processing rejected items never suspends, even though it can contain an entire long playlist of duplicates. Yield with await asyncio.sleep(0) on each iteration as required by the event-loop standard."
+  }
+ ],
+ "request_id": "server-9314-issue-8017261498",
+ "seconds": 25.46269766600001,
+ "credits": 38.50892
+}
