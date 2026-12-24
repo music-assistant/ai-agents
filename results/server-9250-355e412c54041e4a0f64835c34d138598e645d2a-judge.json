@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`_start_player_instance` has one caller, `_setup_player_instance`, which only takes the lock around it, so the two could be one method. This is optional tidying: behaviour is correct, and the split keeps the setup body from being re-indented.",
+    "reason": "_start_player_instance has one caller, _setup_player_instance, which only takes the lock around it. The split is harmless and keeps the lock separate from the setup logic, so this is an optional cleanup.",
     "file": "music_assistant/providers/plex_connect/__init__.py",
     "line": 497
    }
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! Looks good. The tests cover both cases that could leave Plex Connect running at shutdown: overlapping player setups and a pending setup that tries to start the player after the provider has unloaded.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! Looks good. The fix prevents Plex Connect from leaving a player running and blocking shutdown, and the tests cover both overlapping setups and a pending setup that would otherwise restart the player after shutdown begins.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -37,9 +37,9 @@
     "draft": null
    }
   },
-  "summary": "The lock fixes the overlapping setups that left a listener running at shutdown, and tests cover it. Only one optional minor point; no changes requested."
+  "summary": "The lock and the unload check fix the overlapping Plex Connect setups that could hang shutdown, and tests cover both cases. Only one optional cleanup was found, so no changes are requested."
  },
- "request_id": "server-9250-refresh-355e412c5404-2612240053",
- "seconds": 23.262441570000007,
- "credits": 28.12168
+ "request_id": "server-9250-refresh-355e412c5404-2612240059",
+ "seconds": 22.363841989000008,
+ "credits": 26.66538
 }
