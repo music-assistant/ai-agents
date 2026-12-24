@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f01df7626ec94f247726c700a7e37c14cbc92d8f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/build.gradle.kts",
+   "line": 67,
+   "explanation": "The module declares `:nav`, `kermit` and `turbine`, applies the serialization plugin and sets `-Xexpect-actual-classes`, but nothing in its sources uses them. They add build work and coupling the module doesn't need yet.",
+   "fix": "Remove the unused entries and add each one in the PR that first needs it."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/architecture.md",
+   "line": 677,
+   "explanation": "This entry sends readers to `.claude/room-correction.md` for the session and the microphone, but that page covers neither, and this PR adds no measuring.",
+   "fix": "Mention only the ports, older servers and saved corrections until measuring is added."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`reportsError` defaults to true, so existing `registerCallback` callers that don't pass it still send refused commands to the shared error bus.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/RpcEngine.kt",
+   "line": 115
+  },
+  {
+   "fact": "`showsOwnError` defaults to false and is marked `@Transient`, so other requests keep their error toast and the field is never sent to the server.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": 61
+  },
+  {
+   "fact": "The new `dsp` field is nullable with a null default, and every place that constructs `AudioOutputDetails` uses named arguments, so adding it before `format` breaks no caller.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/ServerQueueItem.kt",
+   "line": 78
+  },
+  {
+   "fact": "The room correction page stays open after a reconnect only when the session origin is the same or unknown. A known different server still resets the back stack to Main.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 157
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems: a setting that can't be loaded is no longer shown as \u201cOff\u201d, and the page offers a retry. Two optional cleanups remain, for unused build entries and a documentation pointer.",
+ "request_id": "mobile-app-1622-push-f01df7626ec9",
+ "seconds": 127.93354849900004,
+ "credits": 101.33348
+}
