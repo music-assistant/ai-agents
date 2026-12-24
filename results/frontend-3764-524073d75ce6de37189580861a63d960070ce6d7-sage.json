@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "524073d75ce6de37189580861a63d960070ce6d7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider_pages.ts",
+   "line": 85,
+   "explanation": "`opensPagesInApp` compares the server's `schema_version` with a hardcoded `PAGES_IN_APP_SCHEMA_VERSION` (138), and `openProviderPage` falls back to a separate window on older servers. Drop the gate and the fallback; if the previous stable server would break outright, raise `MIN_SERVER_SCHEMA_VERSION` instead.",
+   "principle": "The frontend ships in lockstep with the server: it MUST NOT gate on the API `schema_version` or add an older-server fallback.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6523"
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider-page/relay.ts",
+   "line": 21,
+   "explanation": "The 64 KiB limit applies to the raw body, but `sendHttpProxyRequest` base64-encodes it into JSON (about 87 KB) and calls `channel.send` directly, without the `maxMessageSize` check and chunking that `send()` uses. On a connection with a 64 KiB message limit, bodies above roughly 48 KiB pass this check and then make `channel.send` throw instead of returning the intended 413; limit the encoded message size or chunk it.",
+   "principle": "Guard UI actions against states that cannot succeed; the code should handle the case instead of crashing.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider-page/bridge-client.js",
+   "line": 55,
+   "explanation": "When a page aborts a fetch or cancels its response stream, the client only deletes its local entry and never tells the app, so the `AbortController` in `bridge.ts` is not triggered. A page that closes and reopens a streaming request (e.g. `text/event-stream`) leaves each old connection running until the frame goes away; post an abort message and abort the matching relay request.",
+   "principle": "Avoid needless background work: stop work once nothing on the page needs it.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/ProviderPageView.vue",
+   "line": 144,
+   "explanation": "`load` never checks `response.ok`, so an HTTP error such as a 404, a 500 or a second 410 is rendered as the provider's page, and an empty error body gives a blank frame. The `failed` state with its Reload button only appears when the request throws; set it for unsuccessful responses too.",
+   "principle": "API-call failures MUST be surfaced to the user instead of being swallowed.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider-page/bridge-client.js",
+   "line": null,
+   "explanation": "The tests only check that this script is embedded in the document and contains no closing script tag; none of its behavior is exercised. Add tests for the fetch override (streaming, abort, null-body statuses, foreign origins) and the link click handling, since every in-app page depends on them.",
+   "principle": "New composables and helpers MUST ship with Vitest unit tests that cover edge cases.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/ProviderPageView.vue",
+   "line": null,
+   "explanation": "This PR adds a new full view with a header, menu, loading state and error state, but the description has no screenshots or video. Add some of the end result, including at phone width.",
+   "principle": "Any PR that changes UI MUST include screenshots or a short video of the visual end result.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+  }
+ ],
+ "request_id": "frontend-3764-issue-8033887226",
+ "seconds": 83.27993850400001,
+ "credits": 74.02114
+}
