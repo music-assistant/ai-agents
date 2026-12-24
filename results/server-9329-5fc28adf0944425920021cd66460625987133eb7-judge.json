@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It is true that a playback request passes a cooldown of up to 60 seconds, but this is the documented and tested default of the shared limiter, not something this PR adds. Playback still sends nothing into a longer cooldown, and sync and user requests do wait. The suggested flag is meant for calls that can be served elsewhere, and it would also make browsing fail at once during a short cooldown. Changing the playback rule belongs in the shared helper.",
+    "reason": "The shared limiter deliberately lets playback pass a cooldown of up to 60 seconds, still within the rate limit, and fails it on a longer one. This is its documented default, covered by its own tests, and this provider uses it unchanged. Library syncs and user browsing do wait. The proposed option is meant for calls that can be served elsewhere, and would also make browsing fail on short cooldowns instead of waiting.",
     "file": "music_assistant/helpers/throttle_retry.py",
     "line": 336
    },
@@ -20,36 +20,36 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The changed docstring of this private method spans several lines and has a parameter list, while the team's style asks for one line. The parameter list was already there, so this is optional.",
+    "reason": "The team prefers one-line docstrings without parameter lists on private methods. The parameter list was already there and the PR only rewords the first line, so this is optional.",
     "file": "music_assistant/providers/storytel/storytel_helper.py",
     "line": 951
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's comment. The PR gives its related issue as n/a and changes only the Storytel provider."
+    "evidence": "The PR states no related issue (n/a); backlog#123 is only the example link in the description template, and this PR changes only the Storytel provider."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; this PR doesn't cover it."
+    "evidence": "Frontend work from the template's example link, unrelated to this PR."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; this PR doesn't cover it."
+    "evidence": "Frontend work from the template's example link, unrelated to this PR."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; this PR doesn't cover it."
+    "evidence": "Frontend work from the template's example link, unrelated to this PR."
    }
   ],
   "human_points": [
    {
-    "point": "A 429 from Storytel must set a shared cooldown from `Retry-After`, for both API and stream info requests.",
+    "point": "A 429 from Storytel should pause further API and stream info requests for the time in `Retry-After`.",
     "raised_by": [
      "pullreview-6494463501",
      "review-5044829889"
@@ -61,7 +61,7 @@
     "status": "addressed"
    },
    {
-    "point": "A failed chapter request must not leave an audiobook cached without chapters for seven days.",
+    "point": "A failed chapter request should not leave an audiobook without chapters in the cache for seven days.",
     "raised_by": [
      "pullreview-6494463501",
      "review-5044829896"
@@ -72,7 +72,7 @@
     "status": "addressed"
    },
    {
-    "point": "A 429 with a missing, invalid or zero `Retry-After` needs a default wait and a test.",
+    "point": "A 429 without a usable `Retry-After` should hold back further requests for a default time.",
     "raised_by": [
      "pullreview-6494572106",
      "review-5044919992"
@@ -89,7 +89,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. All three earlier requests are now fixed.\n\nAPI and stream info requests share the wait time Storytel specifies when it reports too many requests. If that wait time is missing or unusable, Music Assistant defaults to 60 seconds, with a new test covering the missing header. Audiobooks without chapters are cached for just 12 hours instead of seven days.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. All three earlier requests are now addressed.\n\nAPI and stream info requests share the pause Storytel asks for. When Storytel reports too many requests without giving a usable wait time, Music Assistant pauses for 60 seconds. Audiobooks without chapters are cached for 12 hours instead of seven days.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -103,9 +103,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: the three earlier requests are fixed, and only an optional docstring point remains. Playback can still send requests during a cooldown of up to 60 seconds, which is the shared limiter's intended behavior."
+  "summary": "No changes are needed: the one critical finding describes the shared limiter's intended playback behaviour, and only an optional docstring remark remains. All three earlier requested changes are fixed."
  },
- "request_id": "server-9329-issue-8029547557",
- "seconds": 45.314338035000006,
- "credits": 47.45332
+ "request_id": "server-9329-refresh-5fc28adf0944-2612241020",
+ "seconds": 50.96427911100001,
+ "credits": 50.35844
 }
