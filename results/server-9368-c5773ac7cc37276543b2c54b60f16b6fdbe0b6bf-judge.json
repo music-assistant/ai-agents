@@ -8,68 +8,68 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The pattern collects user names only from the WebSocket, ingress and playback messages, so an unquoted 'Password changed for user dave' keeps the old name. This needs a renamed or deleted account and a log that no longer holds any of the collected messages for it, so it is a small leftover.",
-    "file": "music_assistant/controllers/diagnostics/personal_data.py",
-    "line": 121
-   },
-   {
-    "ids": [
-     "B1"
-    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The gap is real: the last record keeps its newline, so the end-of-text alternative can't match an unclosed quote there. It only matters when the very last record of the log holds a secret with an opening quote and no closing one, and passwords stored in the settings are already replaced by their exact value. That is too unlikely in normal use for a critical.",
+    "reason": "The gap is real: the last record keeps its newline, so the end-of-text alternative can't match an unclosed quoted password there. It only matters when the very last record of the log holds a password cut off before its closing quote. Every earlier record is handled, and stored provider secrets are replaced by exact value first, so this is unlikely in normal use.",
     "file": "music_assistant/helpers/diagnostics.py",
     "line": 396
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on this PR and settled by a maintainer, who measured about 5 ms for finding the names in a 9 MB log. The current pattern still starts with a fixed text and stays within one line, so nothing suggests a stall.",
+    "reason": "Already decided on this head: the maintainer measured about 5 ms for finding the names in a 9 MB log and waived the point. The slow clean-up already runs in a thread.",
     "file": "music_assistant/controllers/diagnostics/personal_data.py",
     "line": 139
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A repeated record costs only a short pattern match and a dictionary lookup. The work runs in a worker thread as many small steps, between which Python can switch to the event loop. The slow cleaning happens only for new texts, and that path does pause.",
+    "reason": "A repeated message only costs a short record match and a dictionary lookup, in a worker thread that regularly gives the event loop its turn. The slow pattern work happens only for new texts, and the pause is checked after each of those. No plausible playback stall was shown.",
     "file": "music_assistant/helpers/diagnostics.py",
-    "line": 385
+    "line": 383
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The unquoted 'Password changed for user' and 'Join code generated for user' messages are not used to collect names. An old username can stay visible, but only when the account was renamed or deleted and the log holds none of its sign-in or playback messages.",
+    "file": "music_assistant/controllers/diagnostics/personal_data.py",
+    "line": 121
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing here.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR lists its related issue as n/a and changes only the server's diagnostics."
+    "evidence": "backlog#123 appears only in the example text of the PR template. The PR gives its related issue as n/a and changes only the server's diagnostics."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from an item this PR does not implement; the PR lists its related issue as n/a."
+    "evidence": "Frontend onboarding work from the template's example link; unrelated to this PR."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from an item this PR does not implement; the PR lists its related issue as n/a."
+    "evidence": "Frontend onboarding work from the template's example link; unrelated to this PR."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from an item this PR does not implement; the PR lists its related issue as n/a."
+    "evidence": "Frontend onboarding work from the template's example link; unrelated to this PR."
    }
   ],
   "human_points": [
    {
-    "point": "Collect player and control names from the removal messages too, for a log that rotated after they were added.",
+    "point": "Hide the names of removed players and controls when the rotated log holds only the removal message.",
     "raised_by": [
      "review-5049830460"
     ],
@@ -77,7 +77,7 @@
     "status": "addressed"
    },
    {
-    "point": "Hide the username in the 'WebSocket client authenticated as' message, also for an account the server no longer knows.",
+    "point": "Hide the username in the WebSocket sign-in message after the account is renamed or deleted.",
     "raised_by": [
      "review-5049901189"
     ],
@@ -93,7 +93,7 @@
     "status": "addressed"
    },
    {
-    "point": "Collect the names from a large log in a background thread, in chunks with pauses.",
+    "point": "Searching a large log for names in one go can interrupt playback.",
     "raised_by": [
      "review-5049901207"
     ],
@@ -109,7 +109,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. We have no further changes to request, and a maintainer will take it from here.\n\nThe downloaded log now hides player and control names in removal messages even after the log rotates, usernames in WebSocket sign-in messages even after an account is deleted, and Home Assistant entity IDs for controls that no player uses anymore.\n\nYour measurement of about 5 ms to find names in a 9 MB log settles our earlier concern about playback interruptions.",
+  "review": "Thanks @marcelveldt! This looks good. We have no further changes to request, and a maintainer will take it from here.\n\nThe downloaded log now hides the names of removed players and controls even after the log rotates, usernames in WebSocket sign-in messages even after an account is renamed or deleted, and Home Assistant entity IDs for controls no player uses anymore.\n\nYour measurement of about 5 ms to find names in a 9 MB log addressed our concern about playback interruptions, so we dropped that request.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -123,9 +123,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: two minor leftovers remain in rare log cases. Three earlier points are fixed and a maintainer waived the fourth."
+  "summary": "No requested changes: the earlier gaps in what the downloaded log hides are fixed, and the search-time concern was waived. Two minor, unlikely redaction gaps remain."
  },
- "request_id": "server-9368-issue-8045266427",
- "seconds": 52.680171866999984,
- "credits": 50.5107
+ "request_id": "server-9368-issue-8045463045",
+ "seconds": 60.10722198600001,
+ "credits": 51.6676
 }
