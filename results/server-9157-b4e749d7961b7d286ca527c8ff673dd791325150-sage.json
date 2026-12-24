@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b4e749d7961b7d286ca527c8ff673dd791325150",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1285,
+   "explanation": "The callback base is picked from the client's origin without considering what the identity provider accepts, so a Google sign-in started from `http://192.168.x.x:8095` sends that http LAN address as `redirect_uri`. Google refuses it, and setup deliberately leaves it out of the URIs to register; `requires_https_callback` is only used in the setup flow, so such providers need the https External URL callback at sign-in too.",
+   "principle": "The OpenID Connect provider must support the Google preset, which needs an https External URL for its callback.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/189"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1308,
+   "explanation": "The `LoginFlowError` is only logged at debug level and collapsed into `None`, so its `idp_unreachable` translation key is lost. When the identity provider is down, `auth/authorization_url` answers \"Provider does not support OAuth or does not exist\" and the HTTP route says it is not configured, which misleads the user about a temporary outage.",
+   "principle": "Never silently swallow errors: let them propagate or raise, and don't collapse failures into a bool, `None` or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/README.md",
+   "line": 606,
+   "explanation": "The \"Adding New Authentication Providers\" guide still tells developers to override `build_authorization_url`/`complete_authorization` on `LoginProvider`, register in `_setup_login_providers()` and follow `HomeAssistantProviderConfig`, all of which this PR removes or replaces with the `AuthProvider` model. Rewrite it for `models/auth_provider.py`, and also drop the Home Assistant OAuth provider from the `helpers/auth_providers.py` list earlier in the README.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/oidc/README.md",
+   "line": 61,
+   "explanation": "The README says an unreachable provider is listed as unavailable with `idp_unreachable`, and its troubleshooting section describes a greyed-out button. `get_sign_in_methods()` is not exposed by any API command or route, and `auth/providers` leaves unavailable providers out entirely, so the sign-in method disappears instead.",
+   "principle": "A provider's README describes its design and behavior as they are now.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/webserver/test_ingress_auth.py",
+   "line": 802,
+   "explanation": "This existing test lost its assertion that the refusal carries the `home_assistant_link_refused` translation key, although the code still sets that key and clients use it to localize the error. No other test checks the key now, so restore the assertion.",
+   "principle": "Tests are added or updated under `tests/` where applicable; an existing test should not be weakened when the behavior it covers is unchanged.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/auth_provider.py",
+   "line": 51,
+   "explanation": "`uses_pkce` and `logout_url()` are never read by core or overridden by either auth provider; only a test of their defaults touches them. Overriding `uses_pkce` would have no effect, so leave both out until something uses them.",
+   "principle": "Prefer not introducing an abstraction for logic without a real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-9157-push-b4e749d7961b",
+ "seconds": 148.49052060999998,
+ "credits": 174.6968
+}
