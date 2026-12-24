@@ -48,10 +48,14 @@ def main():
     # From the folder's tree: the contents API lists only 1,000 files
     tree = pr.api("GET", f"repos/{triage}/git/trees/{responses.BRANCH}:responses", token) or {}
     filed = {int(found[1]) for item in tree.get("tree", []) if (found := re.fullmatch(r"support-(\d+)\.json", item["path"]))}
+    # A token that may not read issues gets a list without them, not an error
+    listed = [i for i in pr.paged(f"repos/{pr.ORG}/{REPO}/issues?state=open", token) if "pull_request" not in i]
+    if filed and not listed:
+        raise RuntimeError(f"GitHub listed no open issues on {REPO}: can the token read issues?")
     entries, issues = [], []
-    for issue in pr.paged(f"repos/{pr.ORG}/{REPO}/issues?state=open", token):
+    for issue in listed:
         number = issue["number"]
-        if "pull_request" in issue or number not in filed:
+        if number not in filed:
             continue
         entries += responses.read(pr.api, triage, REPO, number, token)
         found = support_status.find(list(pr.paged(f"repos/{pr.ORG}/{REPO}/issues/{number}/comments", token)))
