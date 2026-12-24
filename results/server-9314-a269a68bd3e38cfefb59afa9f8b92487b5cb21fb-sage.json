@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a269a68bd3e38cfefb59afa9f8b92487b5cb21fb",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2304,
+   "explanation": "`_PARENT_LISTING_ERRORS` includes `RetriesExhausted` and `ResourceTemporarilyUnavailable`, so when the service rate limits the parent listing, this returns `[]` and the add goes on to look up the selected songs one by one at that same service. Let rate-limit and temporary errors propagate (e.g. check `is_rate_limit_error`) so the task fails and can be retried, and fall back only when the playlist really can't be listed.",
+   "principle": "Never keep sending requests while a music service has asked us to wait, and never turn a failed listing into a burst of per-item requests against a rate-limited API.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 627,
+   "explanation": "`_in_library(uri)` runs a separate library query for every listed track, so copying a long playlist issues hundreds of sequential queries on the shared SQLite connection, and tracks that are in the library are then fetched again by `_build_m3u_entry_from_uri`. Resolve the listed tracks up front in batches per provider with `get_library_items_by_prov_id(provider_item_ids=...)`, keeping the visibility check.",
+   "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch the lookups instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 646,
+   "explanation": "`except Exception` turns every failure after the first resolved item, including programming errors such as a `KeyError` or `TypeError`, into `ResourceTemporarilyUnavailable` with the advice to retry, which hides real bugs behind a temporary-outage message. Catch only the expected fetch errors (e.g. `PROVIDER_FETCH_ERRORS`); the `finally` block already saves the partial result for anything else.",
+   "principle": "Catch specific, expected exception types; no broad `except`, which hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  }
+ ],
+ "request_id": "server-9314-issue-8017261498",
+ "seconds": 92.702411181,
+ "credits": 85.21672
+}
