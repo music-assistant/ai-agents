@@ -1,0 +1,94 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "06d798dfbb5e57ea999df3ca041e55dc83b87c6b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The refresh does skip events where fully_played is false, so partial listening doesn't update a page that is already open. The page isn't kept alive, so reopening it, changing the period or any completed play loads fresh data. The effect is a short delay on an open page, not wrong statistics.",
+    "file": "src/composables/useStatistics.ts",
+    "line": 196
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The tabs follow the library's artist types only, so the authors tab can open empty while narrators have data. That needs listened audiobooks with a narrator but no author, which is uncommon. The card then shows an explanatory empty text and the narrators tab is one click away.",
+    "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+    "line": 126
+   },
+   {
+    "ids": [
+     "A3",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The lookup runs once on mount with no error handling or retry, so a failed request hides the authors and narrators card until the page is reopened. It needs a failure in that short window, the rest of the section still works, and the audiobooks library view loads the types the same way.",
+    "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+    "line": 134
+   },
+   {
+    "ids": [
+     "A4",
+     "B2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A failed section request makes the section visible, and formatTotalDuration clamps zero to one minute, so someone without listening time can see \"1 min\". It only happens when one statistics request fails while the time series succeeds, and it clears on the next successful load.",
+    "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+    "line": 157
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (frontend part).",
+    "status": "met",
+    "evidence": "src/composables/useStatistics.ts:93 requests all five sections and src/components/statistics/StatisticsAudiobooksSection.vue:7 shows them; covered by tests/components/statistics/StatisticsAudiobooksSection.test.ts and tests/views/StatisticsView.test.ts."
+   },
+   {
+    "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3754."
+   },
+   {
+    "requirement": "Finished books, e.g. \"books finished this year\".",
+    "status": "not-applicable",
+    "evidence": "The backlog item lists this as a separate PR that has not started."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This looks good and covers the frontend part of the first checklist item in music-assistant/backlog#696. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The frontend part of music-assistant/backlog#696's first item: listening time per audiobook, podcast, author and narrator, and over time.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: all findings are minor edge cases. The frontend part of the backlog item this PR covers is met."
+ },
+ "request_id": "frontend-3753-issue-8030777419",
+ "seconds": 52.75628095299999,
+ "credits": 56.99762
+}
