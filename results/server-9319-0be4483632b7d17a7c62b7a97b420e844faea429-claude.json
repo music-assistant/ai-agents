@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0be4483632b7d17a7c62b7a97b420e844faea429",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/heos/player.py",
+   "line": 347,
+   "explanation": "Only play_media and set_members wait for the reconnect. The player now stays available during the outage, so selecting an input, or a resume that reaches play(), is still sent to the disconnected controller and fails with a raw HeosError instead of starting once HEOS is back.",
+   "fix": "Also await wait_for_reconnect() at the start of select_source() and play()."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A held play or group command keeps its player lock for at most the 10 second grace per outage, well below the 120 seconds other commands wait for that lock.",
+   "file": "music_assistant/controllers/players/constants.py",
+   "line": 15
+  },
+  {
+   "fact": "The queue's wait for playback to start only begins counting after play_media returns, so the time a play is held does not use up that timeout.",
+   "file": "music_assistant/controllers/players/state_updates.py",
+   "line": 356
+  },
+  {
+   "fact": "Native HEOS playback is selected only while the protocol is available, so keeping it available during the grace is what stops a new play from falling back to AirPlay.",
+   "file": "music_assistant/controllers/players/outputs.py",
+   "line": 251
+  },
+  {
+   "fact": "Unloading or a failed setup ends the grace first, which cancels the timer and releases held commands, so none stays blocked after the provider is gone.",
+   "file": "music_assistant/providers/heos/provider.py",
+   "line": 359
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: input selection and resume don't wait for the reconnect. The supplied spec covers an onboarding wizard unrelated to this PR, so the change was reviewed against its description; the pyheos source was not available, so its reconnect timing and callback order were not checked.",
+ "request_id": "server-9319-issue-8017757070",
+ "seconds": 150.72703130600001,
+ "credits": 101.57818
+}
