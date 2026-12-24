@@ -6,22 +6,32 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "When an episode below the newest one on the first page is replaced under a new ID, new_count is 0 and the total is unchanged, so dropped is 0. The removed episode is then appended back from the stored list and stays there. The README accepts hidden removals further down the listing, but this one can be detected from the first page without an extra request. It needs a specific feed edit and leaves one stale entry, so it is a problem rather than critical.",
+    "reason": "With an unchanged total and the newest episode still held, new_count and dropped are both 0, so an episode replaced within the first page is appended back from the stored list and the merge is accepted without a length check. Already requested on this same head as a problem, and that decision stands.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2098
    },
    {
     "ids": [
-     "B1"
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The offset is an index in the filtered list, while Spotify's offsets count the null entries that _page_episodes and _get_all_items drop, so one such entry before the oldest unplayed episode makes the page end too early. The effect is limited to outdated played state and extra live lookups. Already requested on this same head as a problem.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2158
+   },
+   {
+    "ids": [
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Played state on pages that aren't read stays old until a full reload. The README documents this trade-off, and playback still asks for the live resume point of episodes marked unplayed, so the effect is limited.",
+    "reason": "Episodes on neither page read keep their stored played state while each check renews the 30-day expiry. The README documents this trade-off, and playback asks for the live resume point of episodes marked unplayed, so the impact is small.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2099
    },
@@ -31,7 +41,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Loading a show's whole listing is existing behaviour: the base code walked every page through _get_all_items too. This PR reduces it to a first load or an unexplained change, and keeps the result for 30 days.",
+    "reason": "The base code already walked the whole episode listing for the same callers. This change does so only when there is no usable stored list or a change can't be explained, so it lowers the load instead of adding a new catalogue walk. The requests still go through the normal session.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2105
    },
@@ -41,7 +51,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The extra read is real, but it is a single request after a full load, only for a person's request with progress sync on, and at most once an hour outside a forced refresh.",
+    "reason": "After a full load the progress check can read one page again that was just fetched. That is a single extra request, only for a person's request with progress sync on, and at most once an hour outside a refresh.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2072
    },
@@ -51,19 +61,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "These are plain ID lookups over a list already in memory, which are very short even for thousands of episodes and nowhere near the few hundred milliseconds the event loop rule guards against. The paged listing itself is read with collect_cooperatively.",
+    "reason": "These are short in-memory passes with simple dict and set lookups over at most a few thousand episodes, far below the few hundred milliseconds the event loop section is about. The listing itself is read with collect_cooperatively, as that section asks.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2087
-   },
-   {
-    "ids": [
-     "C5"
-    ],
-    "decision": "downgraded",
-    "severity": "problem",
-    "reason": "The index comes from the list without unresolved entries, while Spotify's offset counts them, so an unresolved entry before the oldest unplayed episode makes the page end too early. The code itself notes that Spotify returns such null entries. The result is an outdated played state and extra resume requests; playback still checks the live state, so it is not critical.",
-    "file": "music_assistant/providers/spotify/provider.py",
-    "line": 2158
    },
    {
     "ids": [
@@ -71,37 +71,38 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a parameter list that explains internals, which the team's guidelines treat as a minor style point.",
+    "reason": "The private method's docstring spans several lines, explains the paging and lists parameters, which the review guidelines treat as a minor style point.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2116
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, admin only for now, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the example link in the PR template's comment; this PR changes Spotify podcast episode loading."
+    "evidence": "The PR only changes Spotify podcast episode loading; backlog#123 appears only as the example link in the description template's comment."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example link, unrelated to this PR."
+    "evidence": "Frontend work unrelated to this PR; the backlog item is only the template's example link."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example link, unrelated to this PR."
+    "evidence": "Frontend work unrelated to this PR; the backlog item is only the template's example link."
    },
    {
     "requirement": "Only shadcn/Tailwind from `src/components/ui/*`, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example link, unrelated to this PR."
+    "evidence": "Frontend work unrelated to this PR; the backlog item is only the template's example link."
    }
   ],
   "human_points": [
    {
     "point": "Browsing and playing a podcast that isn't cached yet should share one load of the episode list, with a test for two simultaneous calls.",
     "raised_by": [
+     "pullreview-6480879087",
      "review-5033754638"
     ],
     "settled_by": [
@@ -111,8 +112,9 @@
     "status": "addressed"
    },
    {
-    "point": "Loading the full episode list should let other tasks run between episodes.",
+    "point": "Let other tasks run between episodes while the full episode list loads.",
     "raised_by": [
+     "pullreview-6480879087",
      "review-5033754652"
     ],
     "settled_by": [
@@ -120,6 +122,24 @@
      "review-5033988411"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "An episode replaced on the first page is added back from the saved list; check the list length, otherwise reload in full, and add a test.",
+    "raised_by": [
+     "pullreview-6489074745",
+     "review-5040407229"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Account for missing entries when choosing the page with the oldest unplayed episode, and add a test with a null entry.",
+    "raised_by": [
+     "pullreview-6489074745",
+     "review-5040407236"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -128,21 +148,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! This is a clear improvement in how few requests Music Assistant needs to make to Spotify. Two cases still need fixing to keep the episode list and listening progress accurate.\n\n**Requested changes**\n\n1. [PROBLEM] When Spotify replaces an episode on the first page, the old episode can stay listed alongside its replacement (see the comment on `provider.py`).\n2. [PROBLEM] A missing entry in Spotify's list can cause Music Assistant to skip the oldest unplayed episode when refreshing listening progress (see the comment on `provider.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/spotify/provider.py",
-    "line": 2098,
-    "body": "[PROBLEM] If Spotify replaces an episode below the newest one on the first page with a different ID, the total stays the same, but Music Assistant adds the old episode back from the saved list. Check that the list grew by exactly the number of new episodes at the top, and reload the full list if it didn't. Please add a test for this case.",
-    "suggestion": "                if dropped == 0 and len(episodes) == len(stored[\"episodes\"]) + new_count:"
-   },
-   {
-    "file": "music_assistant/providers/spotify/provider.py",
-    "line": 2158,
-    "body": "[PROBLEM] Spotify counts missing entries when deciding where a page starts, but Music Assistant skips them when counting episodes. Even one missing entry before the oldest unplayed episode makes the page end too early, so that episode can still show as unplayed after someone finishes it in Spotify. Keep Spotify's original episode positions or account for the skipped entries, and add a test with a null entry.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @OzGav! Routine syncs now need far fewer requests to Spotify. Two earlier requests are still open, with no new changes to ask for.\n\nYou've fixed both loading issues: browsing and playback now share one episode list when they start at the same time, and other tasks can run between episodes while the full list loads.\n\n**Requested changes**\n\n1. [PROBLEM] When Spotify replaces an episode below the newest one on the first page, the total stays the same, but Music Assistant restores the old episode from the saved list and shows both. In `music_assistant/providers/spotify/provider.py:2098`, check that the list grew by exactly the number of new episodes at the top, reload the full list otherwise, and add a test for this case.\n2. [PROBLEM] Spotify counts missing entries that Music Assistant skips, so the page used to refresh listening progress can stop just before the oldest unplayed episode, leaving it marked unplayed even after someone finishes it in Spotify. In `music_assistant/providers/spotify/provider.py:2158`, keep Spotify's original episode positions or account for skipped entries, and add a test with a null entry before that episode.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -155,9 +162,9 @@
     "draft": null
    }
   },
-  "summary": "Two problems in the new episode list update: a replaced episode can stay listed, and unresolved entries shift the played-state page. Both earlier requested changes are fixed, and the PR links no real backlog item."
+  "summary": "No new requested changes. Two problems already raised on this commit are still open: a replaced episode stays listed, and missing entries shift the progress page."
  },
- "request_id": "server-9289-push-5bf2a317aec7",
- "seconds": 89.15644509500001,
- "credits": 58.5849
+ "request_id": "server-9289-issue-8014761751",
+ "seconds": 58.550739104,
+ "credits": 50.57598
 }
