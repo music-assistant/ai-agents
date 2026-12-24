@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a346bbd5976ad7afcdede4445a67457567590e6e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The stop at power off now reads player.playback_state, which returns the same published state as the old snapshot, only taken after the ungroup. A player that isn't ungrouped is therefore judged as before.",
+   "file": "music_assistant/models/player.py",
+   "line": 359
+  },
+  {
+   "fact": "A leader whose group dissolves is stopped through _stop_player_or_its_queue during the ungroup itself, so skipping the second stop leaves neither the device nor its queue session running.",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 234
+  },
+  {
+   "fact": "When the queue moves to a new leader by a restart, transfer_queue stops the old leader's queue if it isn't idle before the swap, so the second stop isn't needed.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1734
+  },
+  {
+   "fact": "When the session is handed over, the old leader steps out of it and its playing queue moves to the new leader, so it has no playback of its own left to stop.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 596
+  },
+  {
+   "fact": "A leader that still shows as playing or paused after the ungroup is still stopped and waited for, for up to five seconds, before the power command.",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 485
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Every way a leader leaves its group already stops it or hands its session over, so judging the stop by the state after the ungroup is safe, and the new tests cover the hand-over, restart, input and late-stop cases.",
+ "request_id": "server-9322-issue-8018539333",
+ "seconds": 59.86435954000001,
+ "credits": 79.44702
+}
