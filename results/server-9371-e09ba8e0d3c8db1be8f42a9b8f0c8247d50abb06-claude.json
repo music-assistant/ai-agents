@@ -1,0 +1,67 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e09ba8e0d3c8db1be8f42a9b8f0c8247d50abb06",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1000,
+   "explanation": "Unlike the _raop._tcp name, the _airplay._tcp name has no device id in front, and it is registered without probing. Two servers offering the same player, or the \"player\" name template on a speaker that already advertises AirPlay 2 under that name, publish conflicting records for one name, so senders can see one device or the wrong one instead of two.",
+   "fix": "Check _airplay._tcp names for conflicts and make a taken one unique, for example with a suffix."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 65,
+   "explanation": "This top-level import runs airplay/__init__.py, which loads the whole AirPlay provider including pyatv, but the receiver's manifest lists no requirements. On an install where the AirPlay provider's requirements aren't installed yet, the receiver fails to import, even with AirPlay 2 off.",
+   "fix": "Move PtpDaemon and the helpers it needs to a module without those dependencies, or add the requirements to the receiver's manifest."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/bin/README.md",
+   "line": 5,
+   "explanation": "The README still says the configuration runs shairport-sync as classic AirPlay, which is wrong with the new setting on. It also doesn't say what AirPlay 2 needs: an AirPlay 2 build with smi11, the metadata mDNS backend and a cliairplay with --nqptp-compat.",
+   "fix": "Describe both modes, the AirPlay 2 requirements and the fallback to AirPlay 1. Update the matching comment in helpers.py too."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1018,
+   "explanation": "All services are cleared from the state before the goodbyes are awaited one by one. If a stop cancels the runner during the first goodbye, the second service stays registered and the later cleanup in _stop_receiver finds nothing to withdraw.",
+   "fix": "Remove each entry from mdns_infos only once its unregister call has gone through."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 983,
+   "explanation": "When the publish or bind IP is an IPv6 address of this host, the filter leaves nothing and `or ips` announces the IPv6 address anyway. The PTP daemon follows senders over IPv4 only, so AirPlay 2 senders then connect without a usable clock.",
+   "fix": "Announce an IPv4 address of this host, or stay on AirPlay 1 with a warning when there is none."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1040,
+   "explanation": "The silence size is now computed from the audio format, but that format is still fixed at 16-bit 44.1 kHz stereo. The change does nothing for this feature and needs extra test setup.",
+   "fix": "Leave it out until the format can vary."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new _airplay._tcp service is announced under the receiver's own mDNS host name, which the AirPlay provider checks first, so this server doesn't add its own receivers as players.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 1017
+  },
+  {
+   "fact": "With the setting off no PTP daemon is held, so the receivers keep the same classic service_type line as before.",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1430
+  }
+ ],
+ "unread": [],
+ "summary": "Three problems: AirPlay 2 service names can conflict on the network, the receiver now depends on the AirPlay provider's packages, and its README is out of date. There are also three minor points.",
+ "request_id": "server-9371-issue-8046342428",
+ "seconds": 160.061480104,
+ "credits": 132.74594
+}
