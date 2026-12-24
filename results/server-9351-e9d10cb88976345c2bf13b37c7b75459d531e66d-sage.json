@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e9d10cb88976345c2bf13b37c7b75459d531e66d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 548,
+   "explanation": "The UTF-8 option lets `create_didl_metadata` encode non-ASCII characters as `&#NNN;`, then undoes that with nested regexes over the generated XML, which ties the provider to the helper's exact tag layout and escaping. An optional keyword on `create_didl_metadata` that skips the non-ASCII escaping (default unchanged) would be simpler and leave the other callers unaffected.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep it simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/test_dlna_title_format.py",
+   "line": 1,
+   "explanation": "This DLNA provider test sits in the `tests/` root instead of `tests/providers/dlna/`, where the other DLNA tests live. A later PR that only touches the DLNA provider gets a partial CI run of `tests/providers/dlna`, so this test would not run and a regression could go unnoticed.",
+   "principle": "Provider tests must live in `tests/providers/<name>/` so CI can map a changed area to its tests.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/scripts/check_test_layout.py"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/dlna/constants.py",
+   "line": 39,
+   "explanation": "`dlna_title_utf8` is a technical encoding workaround for specific renderers, but it is shown among the regular settings of every DLNA player. Set `advanced=True`, as the neighbouring `replace_pause_with_stop` compatibility entry does.",
+   "principle": "Prefer sane defaults over user-facing config options, and hide genuinely technical ones under the advanced settings.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/dlna/constants.py",
+   "line": 36,
+   "explanation": "`title-artist-album-slash` differs from `title-artist-album` only in its separator, and the PR description gives no use case for a second one. Pick one separator, which reduces this setting to a simple on/off toggle and removes the separator lookup in `_display_metadata`.",
+   "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2228#discussion_r2149239694"
+  }
+ ],
+ "request_id": "server-9351-push-e9d10cb88976",
+ "seconds": 61.092293338999994,
+ "credits": 67.97618
+}
