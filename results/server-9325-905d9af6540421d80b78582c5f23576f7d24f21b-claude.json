@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "905d9af6540421d80b78582c5f23576f7d24f21b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "channel_conform defaults to True, so every existing caller that doesn't pass it keeps the automatic widening or folding ahead of its own filters.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 936
+  },
+  {
+   "fact": "In get_queue_item_stream, channel_conform is only turned off when a placement filter that outputs the full 5.1 or 7.1 layout was added, so stereo streams and the default setting behave as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2377
+  },
+  {
+   "fact": "get_media_stream doesn't pass channel_conform on for radio. This is safe because only the live source path passes False, and radio items are placed when they are read from their buffer.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1455
+  },
+  {
+   "fact": "get_output_channels keeps its signature, lookup order and stereo fallback after the move to a shared helper, so room correction and the squeezelite Sendspin bridge get the same value.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1856
+  },
+  {
+   "fact": "The layout and the placement of a queue item both use the protocol from _get_next_play_protocol, so they follow the settings of the same output.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6073
+  },
+  {
+   "fact": "The new setting is only added where the output channels entry offers 5.1 or 7.1, so the settings of stereo-only players don't change.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1336
+  },
+  {
+   "fact": "A stereo source in a 5.1 or 7.1 stream is never reported bit perfect, because its channel count differs from that of the output. The placement needs no extra flag for this.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 886
+  }
+ ],
+ "unread": [],
+ "summary": "No open findings: the stereo sources setting meets the requirements, leaves existing callers unchanged and is well tested. The output channel mode description now points to the new setting.",
+ "request_id": "server-9325-issue-8027746328",
+ "seconds": 82.29312972000001,
+ "credits": 99.4821
+}
