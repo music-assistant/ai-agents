@@ -10,31 +10,31 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The rows come from an aiosqlite cursor, which by default fetches 64 at a time on the database thread, so the loop suspends regularly and the work per row is tiny. No plausible stall of a few hundred milliseconds. The existing time series and play-count heatmap use the same iteration, and the same point was already raised on the PR and answered by a maintainer.",
-    "file": "music_assistant/helpers/database.py",
-    "line": 313
+    "reason": "The loop does suspend regularly: the rows come from an aiosqlite cursor, which fetches 64 rows at a time from its database thread and awaits each batch. Only 64 cheap dictionary additions run in between, on rows SQL already grouped into 15-minute buckets, so the event loop isn't held for a noticeable time. The existing time series uses the same iteration, and the maintainer already answered this same point on the PR with that explanation.",
+    "file": "music_assistant/controllers/statistics/time_series.py",
+    "line": 522
    }
   ],
   "spec": [
    {
     "requirement": "Statistics per audiobook, podcast, author and narrator, and over time.",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns this to music-assistant/server#9337, which this PR is stacked on."
+    "evidence": "Covered by music-assistant/server#9337 and music-assistant/frontend#3753, not by this PR."
    },
    {
     "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio (server part).",
     "status": "met",
-    "evidence": "music_assistant/controllers/statistics/time_series.py:168; radio sessions are recorded in music_assistant/controllers/player_queues/playback_tracker.py:1024; covered by test_listening_time_activity_adds_track_lengths_and_sessions in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3754."
+    "evidence": "music_assistant/controllers/statistics/time_series.py:168 adds statistics/listening_time_activity; music_assistant/controllers/player_queues/playback_tracker.py:1024 records radio sessions. Covered by test_listening_time_activity_adds_track_lengths_and_sessions in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3754."
    },
    {
     "requirement": "Top radio stations by listening time (server part).",
     "status": "met",
-    "evidence": "group_by=\"radio\" in get_listening_time, music_assistant/controllers/statistics/time_series.py; covered by test_listening_time_groups_session_seconds_by_item in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3763."
+    "evidence": "music_assistant/controllers/statistics/time_series.py:285 accepts group_by=\"radio\"; covered by test_listening_time_groups_session_seconds_by_item in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3763."
    },
    {
     "requirement": "Finished books, e.g. \"books finished this year\".",
     "status": "not-applicable",
-    "evidence": "The backlog item says this is a separate PR, not started."
+    "evidence": "The backlog item says this is a separate PR that has not started."
    }
   ],
   "human_points": [],
@@ -44,7 +44,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! This looks good and meets the server requirements in music-assistant/backlog#696 for listening time by weekday and hour and for ranking radio stations by listening time. A maintainer will take it from here.",
+  "review": "Thanks @fmunkes! This looks good and meets the server requirements in music-assistant/backlog#696 for listening time by weekday and hour, including radio, and for ranking radio stations by listening time. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -54,13 +54,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server side of listening time by weekday and hour, including radio, and of top radio stations by listening time (music-assistant/backlog#696).",
+    "covers": "The server part of listening time by weekday and hour, including radio, and of top radio stations by listening time (music-assistant/backlog#696).",
     "draft": null
    }
   },
-  "summary": "No requested changes: the only finding was rejected because the database cursor already suspends regularly. The server parts of the backlog item assigned to this PR are met."
+  "summary": "No changes are needed: the one finding was rejected because the database cursor already suspends the loop every 64 rows. The server requirements this PR covers are met."
  },
- "request_id": "server-9338-push-834a5324fab9",
- "seconds": 36.103703249000006,
- "credits": 42.45718
+ "request_id": "server-9338-refresh-834a5324fab9-2612241733",
+ "seconds": 34.85749408800001,
+ "credits": 42.95788
 }
