@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d764667ebd1c6b082758899962a6663a4c5ff9b2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 638,
+   "explanation": "The new private helpers, from `_channel_option` to `_ffmpeg_channel`, have multi-line docstrings with parameter lists, while the review guidelines ask for one-line docstrings on private functions.",
+   "fix": "Shorten each to one line and keep only the non-obvious details, such as the label contract of `_speaker_branches`, as a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The plan tells the filters whether a mono stream is widened, from the channel count of the handoff or output format. This matches the widening FFmpeg does ahead of the filters, so a one-channel output takes no front speaker preamp, band or delay.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1683
+  },
+  {
+   "fact": "The live DSP stage only takes two-channel input, so its filter process never gets a mono stream that the plan treats as widened, nor a 5.1 or 7.1 stream.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1189
+  },
+  {
+   "fact": "The subwoofer crossover also builds an all-channel high or low pass through the changed function. Sendspin, which asks for it, uses two-channel PCM, so the new LFE exception does not change the crossover.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3458
+  },
+  {
+   "fact": "Only a filter body that holds both {in} and {out} takes the new rendering path. The existing convolution, virtual bass and overlay bodies hold neither, so they render as before.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1237
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about docstring style. The mono playback fix and the test for a missing impulse response on a speaker are both in place, and the API schema version goes from 138 to 139.",
+ "request_id": "server-9363-issue-8039982738",
+ "seconds": 98.31324635200001,
+ "credits": 99.14092
+}
