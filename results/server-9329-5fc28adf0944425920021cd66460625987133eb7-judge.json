@@ -1,0 +1,109 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5fc28adf0944425920021cd66460625987133eb7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Letting playback pass a cooldown of up to 60 seconds is the deliberate, tested default of the shared ThrottlerManager, which most providers use the same way. A longer wait still blocks playback, and another 429 extends the cooldown. The proposed flag is meant for calls that can be served elsewhere, and would also make browsing and searching fail at once on a short cooldown. The gap is not specific to this PR.",
+    "file": "music_assistant/helpers/throttle_retry.py",
+    "line": 336
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The PR edits the summary line of this private-method docstring, which still has a multi-line parameter list and now mentions the rate limit. The team prefers a single line for private methods. The parameter list was already there, so this is optional.",
+    "file": "music_assistant/providers/storytel/storytel_helper.py",
+    "line": 951
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "The PR only changes the Storytel provider. Its description gives the related issue as n/a; backlog#123 appears only as an example in the PR template's comment."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work, unrelated to this Storytel provider change; the PR does not claim to cover this item."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work, unrelated to this Storytel provider change; the PR does not claim to cover this item."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work, unrelated to this Storytel provider change; the PR does not claim to cover this item."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "A 429 from Storytel must pause further API and stream info requests for the time given in `Retry-After`.",
+    "raised_by": [
+     "pullreview-6494463501",
+     "review-5044829889"
+    ],
+    "settled_by": [
+     "review-5044863510",
+     "review-5044894033"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A failed chapter request must not leave an audiobook cached without chapters for seven days.",
+    "raised_by": [
+     "pullreview-6494463501",
+     "review-5044829896"
+    ],
+    "settled_by": [
+     "pullreview-6494572106"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A 429 with a missing, invalid or zero `Retry-After` must also hold back further requests, with a test.",
+    "raised_by": [
+     "pullreview-6494572106",
+     "review-5044919992"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. All three earlier requests are now addressed.\n\nWhen Storytel reports too many requests without giving a usable wait time, Music Assistant now pauses API and stream info requests for 60 seconds. A new test covers the missing header. Both earlier fixes are still in place: the two types of requests share Storytel\u2019s specified wait time, and audiobooks without chapters are cached for 12 hours instead of seven days.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the earlier points are fixed in the code, and only one optional docstring remark remains. The linked backlog item is a template example and does not apply to this PR."
+ },
+ "request_id": "server-9329-issue-8029347960",
+ "seconds": 54.25126012999999,
+ "credits": 58.95624
+}
