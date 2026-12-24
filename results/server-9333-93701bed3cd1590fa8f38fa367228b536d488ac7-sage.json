@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "93701bed3cd1590fa8f38fa367228b536d488ac7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 72,
+   "explanation": "The pattern only matches keys that end in a secret word, so stored secrets such as Spotify's `refresh_token_global` and `refresh_token_dev` and nicovideo's `user_session` are never added to the exact-value redaction. They are then only masked if a generic pattern happens to match, although the PR says entered or stored tokens are replaced wherever they show up; allow suffixes after the secret word and add `session`, or treat every value that is stored encrypted under a non-account key as secret.",
+   "principle": "MUST handle secrets carefully: mask secure config values in serialization and never write credentials to logs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4882#discussion_r3634243924"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/diagnostics/__init__.py",
+   "line": 380,
+   "explanation": "Section data is still sanitized on the event loop, while this PR adds many regex passes plus an install-wide name alternation for every string and dict key. The profiler section alone holds up to 288 recorder samples of 18 keys each (thousands of strings), so building a report can stall playback; run this `sanitize_data` call in `asyncio.to_thread`, as the PR already does for the exceptions and the log tail.",
+   "principle": "Blocking I/O and heavy CPU work run in a thread (`asyncio.to_thread`), never in a coroutine, because the event loop also feeds audio to the players.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9333-issue-8030357053",
+ "seconds": 169.389830921,
+ "credits": 129.15966
+}
