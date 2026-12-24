@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "33cb1871f7f205cb75c02c4d157850545be059f7",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1876,
+   "explanation": "The layout check accepts any codec whose PlayableFormat lists six or eight channels, including MP3 and AAC, although the specification requires lossy output to remain stereo. Restrict surround negotiation to FLAC, WAV and PCM rather than relying on providers to enforce that restriction."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6058,
+   "explanation": "Stereo output still considers every format for the codec, including entries declared exclusively for surround. A player listing stereo at 44.1 kHz and 5.1 at 48 kHz can therefore receive unsupported 48 kHz stereo; filter the stereo rate and depth selection by channel count too."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1207,
+   "explanation": "This condition disables playback analysis entirely for a 7.1 source on a 5.1 player and for quad sources on surround players. Those tracks lose loudness and smart-fade measurements instead of being analyzed using the source's stereo mix as required."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 2104,
+   "explanation": "The setting offers surround layouts for protocols with SET_MEMBERS even though stream_channel_count always forces those protocols to stereo, including when playing alone. Exclude permanently ineligible protocols from the offered layouts so users cannot select a mode that never takes effect."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 500,
+   "explanation": "Convolution is silently skipped on surround streams, but the PR provides no corresponding indication on the DSP page that convolution and the other stereo-only filters are unavailable for this layout, as required by the specification."
+  }
+ ],
+ "request_id": "server-9300-issue-8017901531",
+ "seconds": 31.52826911999999,
+ "credits": 75.22256
+}
