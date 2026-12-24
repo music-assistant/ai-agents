@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d993e071550d70fb49f7e21ba859cedf3cfde714",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/session.py",
+   "line": 250,
+   "explanation": "`market` and `country` now come before the caller's parameters, so a search is sent as `?market=NL&country=NL&q=...`. This fails the exact-URL check in `tests/controllers/provider_proxy/test_spotify.py:106`, and because the proxy's cache key depends on the exact query, the same search no longer matches entries cached in the old order.",
+   "fix": "Keep the caller's parameters first and let them override the defaults: `params = {**params, \"market\": params.get(\"market\", market), \"country\": params.get(\"country\", market)}`, then drop the None values as now."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Letting callers override `market` and `country` changes no other Spotify request: within the provider, only the lookup in `remove_playlist_tracks` passes them.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1146
+  },
+  {
+   "fact": "The lookup without a market cannot be answered by the provider proxy, because the Spotify route only covers albums, artists, search and tracks; playlists stay direct.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 125
+  },
+  {
+   "fact": "Removals also drop the cached playlist pages, because the playlist controller calls `forget_playlist_tracks` after each change, even when the removal fails part way.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2387
+  },
+  {
+   "fact": "The prefix delete only reaches one playlist's pages: page cache keys start with the endpoint followed by a dot, and the delete is limited to the provider instance.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2180
+  }
+ ],
+ "unread": [],
+ "summary": "The playlist removal and cache fixes look sound. One problem is still open: the new order of the Spotify request parameters breaks an existing proxy test and changes the proxy's cache keys.",
+ "request_id": "server-9305-issue-8014305576",
+ "seconds": 44.355621634,
+ "credits": 81.92084
+}
