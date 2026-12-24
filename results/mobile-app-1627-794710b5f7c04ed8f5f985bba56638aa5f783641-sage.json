@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "794710b5f7c04ed8f5f985bba56638aa5f783641",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 163,
+   "explanation": "`measure()` clears `settingVolume` before the server accepts the command. After a retry whose noise has stopped (state `ready`, old check results still in the session), Continue switches to the check page with the old result at once, and if the pending volume is refused or the command fails, the user stays there without the volume slider; clear the flag on success or when the `phone_check` event arrives.",
+   "principle": "The measurement state comes from the session update events, not from the command that was sent.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/794710b5f7c04ed8f5f985bba56638aa5f783641/.claude/room-correction.md"
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 13,
+   "explanation": "`channels` is decoded but no production code in this PR reads it (only the decoding test does), and `Issue.cause` is not read at all. Add these fields in the PR that first uses them.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "mobile-app-1627-push-794710b5f7c0",
+ "seconds": 60.50124724099999,
+ "credits": 67.56388
+}
