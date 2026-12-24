@@ -1,0 +1,353 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5367064b9826d192e9aa7de528ed4ad56052288d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The estimate for an item without stream details does assume two channels. It only matters for a very long WAV item on a 5.1 or 7.1 player before its details load. The request itself uses the real output format and falls back to a normal stream, and no shipped player lists a multi-channel format yet.",
+    "file": "music_assistant/controllers/streams/delivery.py",
+    "line": 442
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A stereo live source on a 5.1 or 7.1 stream is widened and then folded with the clip-safe scale, so analysis reads it quieter than the source. Playback is unaffected and live source analysis is not stored.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 2550
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The layout is used only when the provider lists that channel count for that exact codec, and the default is stereo. The provider documentation says FLAC, WAV and raw PCM carry a layout. No provider lists a multi-channel lossy format, and a test covers MP3 staying stereo.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1877
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The cap on the source bit depth is existing behaviour that applies to stereo formats in the same way. This PR does not change it, and no player lists a 24-bit-only surround format.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 6085
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is a deliberate choice, documented in the streams README and covered by a test: the stereo mix of a buffer in another layout differs from what a stereo play of the item measures, so storing it would give a wrong result.",
+    "file": "music_assistant/controllers/streams/audio_buffer.py",
+    "line": 1207
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The server part, skipping these filters on a multi-channel stream, is in place. The explanation on the DSP page is a user interface change that belongs in the frontend repository.",
+    "file": "music_assistant/helpers/dsp.py",
+    "line": 500
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR description says the demo player follows in its own pull request, so it is outside this part of the backlog item. The tests exercise the feature through a demo player with multi-channel formats.",
+    "file": "tests/controllers/streams/test_multi_channel_routes.py",
+    "line": 91
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helper has a multi-line docstring with a parameter list, where the review guidelines ask for one line.",
+    "file": "music_assistant/controllers/config/players.py",
+    "line": 1213
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Folding down to fewer channels gives the same level in every format, and analysis measures the stereo mix.",
+    "status": "met",
+    "evidence": "Merged earlier in #9308 and extended to multi-channel buffers here: music_assistant/controllers/streams/audio_analysis.py:2581, covered by tests/controllers/streams/test_multi_channel_analysis.py:134"
+   },
+   {
+    "requirement": "A provider lists the channel counts its player takes, in its playable formats.",
+    "status": "met",
+    "evidence": "music_assistant/models/player_protocol.py:175"
+   },
+   {
+    "requirement": "5.1 and 7.1 in the setting \"Output channel mode\", next to stereo, left, right and mono; stereo stays the default.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/config/players.py:2117, covered by tests/controllers/config/test_output_channels_entry.py:105"
+   },
+   {
+    "requirement": "The audio buffer, the item stream and the flow stream carry that layout; a source with fewer channels lands on the front pair, one with more is folded.",
+    "status": "met",
+    "evidence": "tests/controllers/streams/test_multi_channel_routes.py:207 and tests/controllers/streams/test_multi_channel_routes.py:225"
+   },
+   {
+    "requirement": "Output in FLAC, WAV and PCM; MP3 and AAC stay stereo.",
+    "status": "met",
+    "evidence": "tests/controllers/streams/test_multi_channel_routes.py:143 and tests/controllers/streams/test_multi_channel_routes.py:402; the layout is chosen per listed codec in music_assistant/controllers/streams/audio.py:1877"
+   },
+   {
+    "requirement": "DSP: the preamp per channel leaves the other channels alone; balance, stereo width, crossfeed and convolution are skipped.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/dsp.py:370, covered by tests/helpers/test_multi_channel_audio.py:462 and tests/helpers/test_multi_channel_audio.py:517"
+   },
+   {
+    "requirement": "The DSP page says which filters are skipped.",
+    "status": "not-applicable",
+    "evidence": "The DSP page is part of the frontend repository, not of this server PR."
+   },
+   {
+    "requirement": "A paragraph for provider authors.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/players/README.md:1206"
+   },
+   {
+    "requirement": "A surround demo player.",
+    "status": "not-applicable",
+    "evidence": "The PR description says the demo player follows in its own pull request."
+   },
+   {
+    "requirement": "Tests: a tone per channel through every route; a stereo player is unchanged.",
+    "status": "met",
+    "evidence": "tests/controllers/streams/test_multi_channel_routes.py:143 and tests/controllers/streams/test_stereo_streams.py:135"
+   },
+   {
+    "requirement": "Tell the author of the community provider once this is in the nightly.",
+    "status": "not-applicable",
+    "evidence": "A follow-up for after the merge, not a code change."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The buffer mixes down to stereo on a player with only audio protocols.",
+    "raised_by": [
+     "review-5037662650"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A player with only audio protocols ignores the saved All speakers upmix setting.",
+    "raised_by": [
+     "review-5037662657"
+    ],
+    "settled_by": [
+     "review-5041225877"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Stereo players in surround groups lose their channel selection and stereo-only filters.",
+    "raised_by": [
+     "review-5037662663"
+    ],
+    "settled_by": [
+     "review-5041226033"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Speaker distance correction delays the wrong speakers.",
+    "raised_by": [
+     "review-5037662673"
+    ],
+    "settled_by": [
+     "review-5041226153"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A per-channel preamp asks for a centre channel in a stereo layout, which can stop mono tracks from playing.",
+    "raised_by": [
+     "review-5037662682"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "5.1 and 7.1 belong in Output channel mode, not in a separate setting.",
+    "raised_by": [
+     "review-5037662692"
+    ],
+    "settled_by": [
+     "issue-8017875042"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A 5.1 player with ALSA channel order in a 7.1 group can send audio to the wrong speakers.",
+    "raised_by": [
+     "review-5037662703"
+    ],
+    "settled_by": [
+     "issue-8017875042"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "One player's upmix choice can override another's in the same group.",
+    "raised_by": [
+     "review-5037662710"
+    ],
+    "settled_by": [
+     "issue-8017875042"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A group change during radio playback can keep the old channel count.",
+    "raised_by": [
+     "review-5037662722"
+    ],
+    "settled_by": [
+     "issue-8017875042"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Add tests for how Sendspin chooses the group's channel count and restarts playback.",
+    "raised_by": [
+     "review-5037662730"
+    ],
+    "settled_by": [
+     "issue-8017875042"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A speaker test tone can sound on other players in the group.",
+    "raised_by": [
+     "review-5037662740"
+    ],
+    "settled_by": [
+     "issue-8017875042"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Generating a test tone blocks the event loop.",
+    "raised_by": [
+     "review-5037662751"
+    ],
+    "settled_by": [
+     "issue-8017875042"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Changes to the separate surround output, channel order and upmix settings do not take effect during playback.",
+    "raised_by": [
+     "review-5037662763"
+    ],
+    "settled_by": [
+     "issue-8017875042"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The subwoofer default does not match the PR description.",
+    "raised_by": [
+     "review-5037662776"
+    ],
+    "settled_by": [
+     "issue-8017875042"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A missing setting can pick up a value saved for a different output of the player.",
+    "raised_by": [
+     "review-5037662786"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The shared player settings code checks for Sendspin by name to show speaker test buttons.",
+    "raised_by": [
+     "review-5037662795"
+    ],
+    "settled_by": [
+     "issue-8017875042"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Document the new playback rules and split the work into smaller PRs.",
+    "raised_by": [
+     "pullreview-6485764245"
+    ],
+    "settled_by": [
+     "issue-8017875042"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A stereo stream can use a sample rate or bit depth the player lists only for surround.",
+    "raised_by": [
+     "review-5041319317"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The room correction README does not match which streams are corrected and which speakers are measured.",
+    "raised_by": [
+     "review-5041319321"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @howels! The core 5.1 and 7.1 playback changes look good and meet the server requirements this PR takes on from [backlog #563](https://github.com/music-assistant/backlog/issues/563).\n\nBoth changes from the last review are fixed. Stereo playback now uses only sample rates and bit depths the player supports for stereo, with tests covering that choice. The room correction README now explains that setup measures the front pair for 5.1 and 7.1 and that streams with more than two channels play without room correction.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Squeezelite player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server core of backlog #563: channel counts per playable format, 5.1 and 7.1 in Output channel mode, multi-channel buffers, streams and output, and the DSP handling. The demo player and the DSP page text are not included.",
+    "draft": null
+   }
+  },
+  "summary": "No critical issues or problems remain, and both requested changes from the last review are fixed. Three minor points were left out of the review, and a test on real hardware is not confirmed yet."
+ },
+ "request_id": "server-9300-issue-8019649867",
+ "seconds": 108.32875806199996,
+ "credits": 110.46438
+}
