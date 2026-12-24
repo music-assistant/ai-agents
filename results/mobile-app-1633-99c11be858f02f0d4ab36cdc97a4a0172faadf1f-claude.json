@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "99c11be858f02f0d4ab36cdc97a4a0172faadf1f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupSettings.kt",
+   "line": 23,
+   "explanation": "The section is collapsed again when the user returns to the setup from the intro or reopens it, but the mono choice stays on in the view model. Nothing then shows that mono is on, so a stereo speaker can be measured as one channel by mistake.",
+   "fix": "Start expanded when mono is on: `rememberSaveable { mutableStateOf(mono) }`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of Request.RoomCorrection.start passes the new required mono argument. It is false unless the user turns the switch on, and a confirmed replace sends the same choice again.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 460
+  },
+  {
+   "fact": "The only caller of Request.RoomCorrection.design passes the new options argument, limited to the options named in the result's default_options.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 162
+  },
+  {
+   "fact": "Save now stores the preview's version instead of result.selected. A new session starts from the server's selected version, so a result nobody changed is still saved with that version.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 103
+  },
+  {
+   "fact": "The new fields of CorrectionResult all have defaults, so a session without them still decodes and existing constructor calls keep working.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 127
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the mono choice can stay on while its section is collapsed. The earlier requests about Save, the tags and the loudness note are fixed in the current code.",
+ "request_id": "mobile-app-1633-push-99c11be858f0",
+ "seconds": 84.08926787100002,
+ "credits": 77.75404
+}
