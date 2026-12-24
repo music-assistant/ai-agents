@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "88fec27e52c9811cbf3d6f59427af948850d348f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 221,
+   "explanation": "If the connection drops during a save and stays down for more than 10 seconds, the reload fails too and the state becomes `Error`, which drops the save failure. After the reconnect, `read` finds no `Content` to copy `saveFailed` from, so the old setting comes back without the \"Could not save the change.\" message.",
+   "fix": "When the reload fails, keep the content with `upToDate = false`, `saving = false` and `saveFailed = true` if the connection is down, so the read after the reconnect keeps the message."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The view model is only built here, and `ServiceClient` is registered as a single, so replacing the `MainDataSource` parameter with `ServiceClient` resolves without other changes.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 386
+  },
+  {
+   "fact": "The DSP methods of `MainDataSource` are unchanged and still used by the car DSP code, so moving the dialog to the client doesn't affect it.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/CarDspApplier.kt",
+   "line": 73
+  },
+  {
+   "fact": "The DSP config event now reaches every collector of `events`. The main collector has an `else` branch that only logs events it doesn't handle, so the new type is harmless there.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1691
+  },
+  {
+   "fact": "A lost connection fails every pending request, so a save can't stay unanswered across a reconnect and leave the dialog locked.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/RpcEngine.kt",
+   "line": 128
+  }
+ ],
+ "unread": [],
+ "summary": "The dialog now blocks overlapping saves, follows changes from other clients and stays read only until the config is read again after a lost connection. One minor point: the save failure message is lost after a longer connection loss.",
+ "request_id": "mobile-app-1619-push-88fec27e52c9",
+ "seconds": 173.34289439999998,
+ "credits": 103.1232
+}
