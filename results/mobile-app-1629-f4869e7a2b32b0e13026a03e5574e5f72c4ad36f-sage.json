@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f4869e7a2b32b0e13026a03e5574e5f72c4ad36f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotMap.kt",
+   "line": 235,
+   "explanation": "After \"Measure again\" on a kept spot, `nextSpot` points at a spot whose status is still OK and the session is not sweeping, so this condition is false and the map draws a check mark (\"Spot 1: done\") with no current spot. The page meanwhile says \"Go back to spot 1 and measure it again\", so the map and its accessibility description don't show where to go; treat a `measuredBefore` OK spot at `nextSpot` as CURRENT or REPEAT.",
+   "principle": "Prior project decision: UI text and state indicators shown together must not contradict each other.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2802#discussion_r4056610233"
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
+   "line": 64,
+   "explanation": "When the last spot is kept and the session stays in SPOT_DONE with `nextSpot >= spotsMax` (the state the new last-spot test sets up), this still returns \"Spot N recorded. Move to the next spot.\" under the heading \"All N spots done\". No next spot exists; the room-mode and left-out texts above have the same problem, so the last spot needs an outcome text that doesn't ask the user to move on.",
+   "principle": "Prior project decision: UI text and state indicators shown together must not contradict each other.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2802#discussion_r4056610233"
+  }
+ ],
+ "request_id": "mobile-app-1629-push-f4869e7a2b32",
+ "seconds": 117.59003393600001,
+ "credits": 119.79422
+}
