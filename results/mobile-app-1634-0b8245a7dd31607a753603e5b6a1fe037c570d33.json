@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0b8245a7dd31607a753603e5b6a1fe037c570d33",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 265,
+   "explanation": "The discard check treats a missing `open` session as proof that no changes will be lost. Because `loadOpen()` runs asynchronously and silently ignores failures, Adjust can open a different profile before the session list arrives or after it fails, causing the server to discard an existing adjustment without confirmation."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 287,
+   "explanation": "`hasUnsavedChanges()` checks only the profile ID, so a resumed adjustment that expires or is cancelled on another device still prompts the user to discard changes when leaving the stopped screen. Only an active result session can have changes left to discard."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 521,
+   "explanation": "The new discard request ignores its response, and room-correction requests suppress the global error notification. If the connection drops while discarding, the user receives no warning that the adjustment remains open on the server and may be offered those supposedly discarded changes again."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt",
+   "line": 54,
+   "explanation": "An unsaved measurement without `started_at` now displays the Unix epoch as its measurement date because the model defaults to `0.0`. Keep the undated message as a fallback when the timestamp is unavailable."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 510,
+   "explanation": "The revised private `release` docstring spans multiple lines and describes implementation details. The review guidelines call for a one-line private-method docstring describing its purpose."
+  }
+ ],
+ "request_id": "mobile-app-1634-push-0b8245a7dd31",
+ "seconds": 36.772920115999995,
+ "credits": 86.53524
+}
