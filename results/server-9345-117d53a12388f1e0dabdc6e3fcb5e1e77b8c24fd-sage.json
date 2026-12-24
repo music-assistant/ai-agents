@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "117d53a12388f1e0dabdc6e3fcb5e1e77b8c24fd",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2389,
+   "explanation": "When rebuilt pages expire a week after the full read and the listing is unchanged, this early return leaves `full_read_at` at its old value even though `_get_all_items` then requests all those pages again. The next liked song therefore fails the `LIBRARY_FULL_READ_INTERVAL` check and reads the whole library a second time (about 200 more requests for 10,000 songs) despite fresh cached pages; update `full_read_at` when the expired pages are re-read.",
+   "principle": "Do not call a music service's API to re-fetch what the cache already holds.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9345-issue-8033241680",
+ "seconds": 65.34783662000001,
+ "credits": 57.49194
+}
