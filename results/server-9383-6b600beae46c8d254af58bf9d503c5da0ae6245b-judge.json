@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The numbers are right: the tests put the only pair of a 7.1(wide) file at 0.5 of the level straight from the file and at about 0.414 from the buffer, so 1.6 dB lower, not 3 dB. The 3 dB does hold for the back centre of a 6.1 file. This is one imprecise figure in a README about a rare layout; playback is not affected and the tests pin the real levels.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The README says both cases play 3 dB lower than straight from the file. The PR's own tests give the only pair of a 7.1(wide) file 0.5 of its level directly and about 0.414 from the buffer, which is 1.6 dB lower. The 3 dB holds for the back centre of 6.1, and for the wide file only relative to its front channels. The repository's standards make a README that a change leaves wrong a problem. Playback is not affected.",
     "file": "music_assistant/controllers/streams/README.md",
     "line": 805
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both new private helpers sit between public tests and have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. The method order check only covers music_assistant/ and its own script, not tests.",
+    "reason": "Both new private helpers sit between public tests and have multi-line docstrings with parameter lists, which the review guidelines list as minor. Other helpers in this file are placed the same way.",
     "file": "tests/helpers/test_multi_channel_audio.py",
     "line": 144
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both new private helpers have multi-line docstrings with parameter lists and sit above the public tests, next to existing private helpers in the same place. This is a minor style point only.",
+    "reason": "Both new private helpers have multi-line docstrings with parameter lists and sit above the public tests, which the review guidelines list as minor. They follow the existing helper block of this file.",
     "file": "tests/providers/sendspin/test_multi_channel_session.py",
     "line": 136
    }
@@ -39,52 +39,52 @@
    {
     "requirement": "The group carries the layout of its widest player; every member gets its own version.",
     "status": "met",
-    "evidence": "Delivered earlier in #9365 and kept here with the new surround placement: tests/providers/sendspin/test_multi_channel_session.py:775 (test_every_member_is_sent_audio_in_its_own_channel_count)."
+    "evidence": "Delivered earlier in server#9365. This PR corrects the speaker placement in the 5.1 and 7.1 versions: music_assistant/helpers/ffmpeg.py:1103, covered by test_every_member_is_sent_audio_in_its_own_channel_count in tests/providers/sendspin/test_multi_channel_session.py:775."
    },
    {
     "requirement": "A stereo member gets the stereo mix.",
     "status": "met",
-    "evidence": "Delivered earlier in #9365 and unchanged: the stereo fold returns before the new step in music_assistant/helpers/ffmpeg.py; covered by tests/providers/sendspin/test_multi_channel_session.py:339."
+    "evidence": "Delivered earlier in server#9365 and unchanged here: outputs of one or two channels return before the new step in music_assistant/helpers/ffmpeg.py. Covered by tests/providers/sendspin/test_multi_channel_session.py:339."
    },
    {
     "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
     "status": "not-applicable",
-    "evidence": "The PR only changes how channels are placed when converting between up to six and more than six channels."
+    "evidence": "The PR only changes the conversion between up to six and more than six channels."
    },
    {
-    "requirement": "When a speaker is away the others keep their own channel; the subwoofer gets the bass below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
+    "requirement": "Decide what the others play when a speaker is away, and how the subwoofer channel and the crossover combine.",
     "status": "not-applicable",
-    "evidence": "A decision for surround sets, which this PR does not build."
+    "evidence": "A decision already recorded in the backlog item; this PR does not touch that behaviour."
    },
    {
     "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
     "status": "not-applicable",
-    "evidence": "Not part of what the PR describes or changes."
+    "evidence": "Outside the scope the PR describes."
    },
    {
     "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
     "status": "not-applicable",
-    "evidence": "Not part of what the PR describes or changes."
+    "evidence": "Outside the scope the PR describes."
    },
    {
-    "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
+    "requirement": "Decide which layouts between stereo and 5.1 a set can have.",
     "status": "not-applicable",
-    "evidence": "A decision for surround sets, which this PR does not build."
+    "evidence": "A decision already recorded in the backlog item; this PR does not add sets."
    },
    {
     "requirement": "The universal group follows the same rule.",
     "status": "not-applicable",
-    "evidence": "Not part of what the PR describes or changes."
+    "evidence": "Outside the scope the PR describes."
    },
    {
     "requirement": "More channels in the dialog that combines speakers.",
     "status": "not-applicable",
-    "evidence": "The PR has no change to that dialog."
+    "evidence": "Outside the scope the PR describes."
    },
    {
     "requirement": "Lab test: a tone per channel, each found at its own speaker.",
     "status": "not-applicable",
-    "evidence": "A separate open item of the backlog issue; the PR does not claim it."
+    "evidence": "Not part of this PR. Its FFmpeg tests check a tone per channel in the converted audio, not at real speakers."
    },
    {
     "requirement": "Combining speakers stays a Sendspin feature; other players do not get it.",
@@ -95,27 +95,36 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8049902835"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover speaker placement and volume levels in both directions between 5.1 and 7.1, and stereo and mono playback remain unchanged.\n\nA maintainer will take it from here.",
-  "inline": [],
+  "review": "Thanks @marcelveldt! The conversion between 5.1 and 7.1 works correctly and is well tested in both directions. Stereo and mono playback stay unchanged, and the only correction needed is in the documentation.\n\n**Requested changes**\n\n1. [PROBLEM] The streams README overstates how much quieter the surround speakers play from the buffer for files with wide front channels (see the comment on `README.md`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 805,
+    "body": "[PROBLEM] For a 7.1 file with wide front channels, the tests show that the surround pair plays at 50% of its original level directly from the file and about 41.4% from the eight-channel buffer. That's a drop of 1.6 dB, not 3 dB. Keep the 3 dB figure for the back centre channel of a 6.1 file only.",
+    "suggestion": "a part of it: the pair plays 1.6 dB lower than straight from the file, the back centre 3 dB lower."
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "7.1 surround player",
+   "device": "Sendspin player with 5.1 or 7.1 output",
    "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Places the surround channels correctly when 5.1 music plays on a 7.1 player and 7.1 music on a 5.1 player; surround sets, bass management and the other open items of backlog#566 are not part of it.",
+    "covers": "Corrects speaker placement for backlog#566: 5.1 music plays its surround pair on the side speakers of a 7.1 player, and 7.1 music on a 5.1 player favours the side channels. The open checklist items are not covered.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the new surround placement is correct in both directions and covered by tests. Only three minor documentation and test style points remain, and no test on a real device is confirmed yet."
+  "summary": "The conversion code holds up; one README sentence gives a wrong level difference for files with wide fronts. The author's run on real speakers covered stereo playback only, so the 5.1 and 7.1 conversion is confirmed by FFmpeg tests and not on a surround device."
  },
- "request_id": "server-9383-issue-8049174919",
- "seconds": 59.805290238,
- "credits": 43.85686
+ "request_id": "server-9383-issue-8049902835",
+ "seconds": 62.69173361600002,
+ "credits": 41.61548
 }
