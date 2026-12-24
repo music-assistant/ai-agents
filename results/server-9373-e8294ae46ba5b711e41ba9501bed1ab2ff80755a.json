@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e8294ae46ba5b711e41ba9501bed1ab2ff80755a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+   "line": 405,
+   "explanation": "The reader discards timed audio until a consumer attaches, including the first block that resolves wait_for_format() and all new-format blocks while playback restarts. This clips the beginning of playback even when those frames are still well ahead of their play times; retain a bounded queue for the incoming format and hand it to the new consumer."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+   "line": 410,
+   "explanation": "The consumer is permanently marked outdated before the provider confirms that it can restart playback. If the callback returns because the source is temporarily unselected or the restart fails, subsequent blocks in the new format are silently discarded without another restart attempt, leaving the stream emitting keepalive silence."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1359,
+   "explanation": "The new private _restart_playback method has a multiline docstring with a parameter list, contrary to the project's private-method docstring convention. Reduce it to a single line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/metadata.py",
+   "line": 445,
+   "explanation": "The private _parse_source_format method should have a one-line docstring rather than a multiline parameter description; the example format can be an inline comment."
+  }
+ ],
+ "request_id": "server-9373-issue-8047471963",
+ "seconds": 19.00472939299999,
+ "credits": 52.22416
+}
