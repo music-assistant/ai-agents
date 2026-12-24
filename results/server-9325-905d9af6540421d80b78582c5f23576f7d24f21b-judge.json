@@ -10,44 +10,49 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The radio branch of get_media_stream drops channel_conform and the docstring doesn't say so. Nothing goes wrong today: the only caller that passes False is the live AudioSource path, and radio items are placed when read from their buffer.",
+    "reason": "The radio branch of get_media_stream drops channel_conform, and the docstring doesn't say so. No effect today: the only caller here that passes False is the live source path, and radio items are placed when read from their buffer.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 1455
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_iter_audio_source_pcm and the three new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. It has no effect on behaviour.",
+    "reason": "The private helpers and _iter_audio_source_pcm have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. It has no effect on behaviour.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 5952
    }
   ],
   "spec": [
    {
-    "requirement": "A choice \"Stereo sources\" per surround player: front speakers only (default), all speakers, or surround.",
+    "requirement": "A choice \"Stereo sources\" per surround player.",
     "status": "met",
-    "evidence": "music_assistant/constants.py:603 and music_assistant/controllers/config/players.py:1336; tests/controllers/config/test_stereo_sources_entry.py:73"
+    "evidence": "music_assistant/controllers/config/players.py:1336 adds the setting only where 5.1 or 7.1 is a choice; covered by test_a_player_that_plays_surround_gets_the_setting and test_a_stereo_player_does_not_get_the_setting."
    },
    {
-    "requirement": "The surround upmix stays in sync with other players and leaves the subwoofer channel empty.",
+    "requirement": "Front speakers only (default), all speakers, or surround",
     "status": "met",
-    "evidence": "music_assistant/helpers/ffmpeg.py:752 compensates for the filter delay and silences the LFE; tests/helpers/test_stereo_source_filter.py:145 checks sample alignment and length, and line 99 checks the silent LFE"
+    "evidence": "music_assistant/constants.py:603 defines the three options with front speakers as the default; music_assistant/helpers/ffmpeg.py:732 builds the placement for the other two."
    },
    {
-    "requirement": "Tests on what each speaker gets.",
+    "requirement": "The surround upmix stays in sync with other players and leaves the subwoofer channel empty",
     "status": "met",
-    "evidence": "tests/helpers/test_stereo_source_filter.py:72, 89, 99 and 118; tests/controllers/streams/test_stereo_sources_routes.py:179, 204 and 255"
+    "evidence": "music_assistant/helpers/ffmpeg.py:755 silences the LFE and compensates for the filter delay; covered by test_the_placement_lines_up_with_its_source and test_the_upmix_spreads_a_stereo_source_over_the_speakers in tests/helpers/test_stereo_source_filter.py."
+   },
+   {
+    "requirement": "Tests on what each speaker gets",
+    "status": "met",
+    "evidence": "tests/helpers/test_stereo_source_filter.py and tests/controllers/streams/test_stereo_sources_routes.py check the audio on each channel in 5.1 and 7.1."
    }
   ],
   "human_points": [
    {
-    "point": "The surround mix may clip on loud music because it runs after the normalization limiter.",
+    "point": "The surround mix may clip on loud music after the normalization limiter has run.",
     "raised_by": [
-     "review-5044278677",
-     "pullreview-6493777297"
+     "pullreview-6493777297",
+     "review-5044278677"
     ],
     "settled_by": [
      "review-5044329385"
@@ -55,21 +60,25 @@
     "status": "waived"
    },
    {
-    "point": "The \"Output channel mode\" description says stereo music always plays on the front speakers in 5.1 or 7.1, whatever \"Stereo sources\" is set to.",
+    "point": "The \"Output channel mode\" description should point users to \"Stereo sources\" instead of saying stereo music always plays on the front speakers.",
     "raised_by": [
      "pullreview-6493924887"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6494011183"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8028169151"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. It meets all the requirements of backlog#564, and the tests cover what each speaker plays.\n\nThe earlier issue with the \u201cOutput channel mode\u201d description is fixed. It now points users to \u201cStereo sources\u201d.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets all the requirements of backlog#564. The tests check what each speaker plays, that playback stays in sync and that the subwoofer channel stays silent.\n\nThe earlier issue with the \u201cOutput channel mode\u201d description is fixed. It now points users to \u201cStereo sources\u201d.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -83,9 +92,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the spec is met, the earlier description point is fixed, and only two minor documentation points remain. No test on a real surround player is confirmed yet."
+  "summary": "No requested changes; only two minor points, and the spec is met. The lab run passed on this commit, but the author notes the new setting itself can't be reached on hardware yet because no player lists 5.1 or 7.1."
  },
- "request_id": "server-9325-issue-8027746328",
- "seconds": 44.19484687900001,
- "credits": 51.5615
+ "request_id": "server-9325-issue-8028170221",
+ "seconds": 35.52344989500001,
+ "credits": 46.45446
 }
