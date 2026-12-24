@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f13b6fa06cccea7c21589c84bf4dbdb06b5e8410",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/dspChannels.ts",
+   "line": 160,
+   "explanation": "On a 5.1 player this maps RL/RR onto SL/SR line by line, even when the file also has its own SL/SR sections. Importing a 7.1 export (which repeats every all-channel band in each section) therefore adds those bands twice to the surround pair, doubling their gain, and the rear trim overwrites the surround trim; only fall back to the surround pair when the file does not name it, and add a test for it.",
+   "principle": "New helpers must ship with Vitest unit tests that cover their edge cases",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 405,
+   "explanation": "When an imported file has no usable band or preamp (for example only unsupported channels), the import returns without any message, so the user picks a file and nothing visibly happens. Show a `toast.error` with an en.json string before returning.",
+   "principle": "Never silently swallow errors or anomalous data",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 1064,
+   "explanation": "`speaker_delays_ms` is typed as always present, yet `?? {}` (and the test 'shows no speaker delays when the details lack them') handles a server that does not send it. Drop the fallback and its test, since the paired server always sends the field.",
+   "principle": "The frontend ships in lockstep with the server: never add an older-server fallback, and assume the release-paired server's wire fields are present",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399"
+  }
+ ],
+ "request_id": "frontend-3744-push-f13b6fa06ccc",
+ "seconds": 144.035520512,
+ "credits": 121.65694
+}
