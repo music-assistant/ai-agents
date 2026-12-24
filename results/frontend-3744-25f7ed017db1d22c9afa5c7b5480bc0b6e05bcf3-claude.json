@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "25f7ed017db1d22c9afa5c7b5480bc0b6e05bcf3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 439,
+   "explanation": "A speaker that has its own section in the file but no filters in it keeps its old bands, while its trim is reset to 0. For example, exporting a 5.1 equalizer with only a high pass on All writes an empty `SUB` section, so importing it on a player with a subwoofer band leaves that band playing.",
+   "fix": "Collect the speakers named by the `Channel:` lines and also drop their existing bands. Speakers the file doesn't name still keep theirs."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/index.ts",
+   "line": 130,
+   "explanation": "The signal path now calls `Object.entries(dsp.speaker_delays_ms)` for every output, which throws if the server doesn't send that field. The public web app can meet the previous stable server, and the files here don't show whether schema 134 already rules out servers without the field.",
+   "fix": "Check which schema version first ships music-assistant/server#9363 and raise `MIN_SERVER_SCHEMA_VERSION` if the previous stable server is still accepted without it. Don't add a fallback."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The equalizer, high/low-pass and convolution editors now require `speakers`. Each is used only in EditPlayerDsp.vue, which passes it to all three.",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 188
+  },
+  {
+   "fact": "The removed `settings.dsp.channels.FL` and `FR` texts have no users left: speaker names now go through `channelLabelKey`, which maps both to the multi-channel player texts.",
+   "file": "src/helpers/dspChannels.ts",
+   "line": 32
+  },
+  {
+   "fact": "The larger `AudioChannel` enum doesn't add speakers a player lacks to the equalizer graph or export, because both now loop over the player's `speakers` instead of all enum values.",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 790
+  },
+  {
+   "fact": "The thumb label added to every DSP slider is safe because `Slider` already has an optional `thumbLabel` prop that only sets the thumb's `aria-label`.",
+   "file": "src/components/ui/slider/Slider.vue",
+   "line": 20
+  },
+  {
+   "fact": "Filter comparison now includes the high/low-pass speaker and the impulse response per speaker. New filters are created with both fields, so preset and save matching compare complete values.",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 676
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: importing a file with an empty speaker section keeps that speaker's old bands, and the minimum server version needs a check. The 0 dB preamp and explicit subwoofer import problems from the last review are fixed.",
+ "request_id": "frontend-3744-push-25f7ed017db1",
+ "seconds": 141.084695803,
+ "credits": 133.11366
+}
