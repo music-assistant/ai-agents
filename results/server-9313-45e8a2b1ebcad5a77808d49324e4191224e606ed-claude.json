@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "45e8a2b1ebcad5a77808d49324e4191224e606ed",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/_demo_sendspin_clients/constants.py",
+   "line": 15,
+   "explanation": "This comment says the Sendspin provider treats the manufacturer \"Music Assistant\" as a web/app player and skips the pairing UI. This PR removes that check, so the comment now gives a wrong reason for the value.",
+   "fix": "Shorten it to \"Manufacturer reported by every fake device.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only in-tree Sendspin client that hardcodes the manufacturer \"Music Assistant\" is the silent client behind virtual and multi-channel players. It now announces the built-in role, so virtual players still skip pairing setup without the manufacturer check.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 2598
+  },
+  {
+   "fact": "Multi-channel players share that silent client, but reset is_builtin_client and the hidden, private and session-only flags after each refresh, so the announced role does not hide them.",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 616
+  },
+  {
+   "fact": "Web players and apps that don't send the role yet are still recognized by the product names \"Web Player\" and \"Mobile Application\", and the Cast receiver by \"Web Browser\".",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2438
+  },
+  {
+   "fact": "A client claimed as a bridge still has is_builtin_client cleared in ride_on, so a Cast receiver that reports as \"Web Browser\" remains an output of its device.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 499
+  }
+ ],
+ "unread": [],
+ "summary": "The role-based detection is consistent across the provider and covered by tests, and no schema bump is needed. One minor point: a comment in the demo Sendspin clients still describes the removed manufacturer check.",
+ "request_id": "server-9313-issue-8018021833",
+ "seconds": 70.54929406100001,
+ "credits": 89.41744
+}
