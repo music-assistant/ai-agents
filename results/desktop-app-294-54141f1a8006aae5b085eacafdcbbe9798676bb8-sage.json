@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "54141f1a8006aae5b085eacafdcbbe9798676bb8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src-tauri/src/initial_navigation.rs",
+   "line": 439,
+   "explanation": "For a server that redirects http to https, this now saves the https address, but `save_connected_server` matches on the full URL including the scheme. An install that already has the http entry therefore gets a second saved server with the same name, and the old one is orphaned; replace the `pending.url` entry when the address is upgraded.",
+   "principle": "A change that alters data existing installs already hold must migrate it instead of silently switching and orphaning the old entries (documented for the server repository, the closest standard on record).",
+   "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+  },
+  {
+   "severity": "minor",
+   "file": "src-tauri/src/room_correction.rs",
+   "line": 78,
+   "explanation": "`list_inputs` uses `.ok()?` on the device description, default config and supported configs, so an input that fails any of these disappears from the list with nothing logged. A user whose microphone is busy or blocked then sees a missing device with no clue why; log the device and the error before skipping it.",
+   "principle": "Never silently swallow errors or collapse failures into `None` or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "desktop-app-294-push-54141f1a8006",
+ "seconds": 62.14502123,
+ "credits": 65.64112
+}
