@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fdf224a2c257a0a848eec390d80a85622d19de4d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1870,
+   "explanation": "On servers before 2.11, `resultAs<ServerMediaItem>()?.itemId ?: return null` treats a failed `music/get_library_item` request (timeout, lost connection, error answer or undecodable item) the same as \"not in the library\". `setFavorite` then returns without sending the removal or logging that it was dropped, so the favorite silently stays; handle a failed lookup separately from a successful null answer.",
+   "principle": "Never silently swallow errors or anomalous data: let them propagate or raise, and don't collapse failures into a bool, `None`/null, or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  }
+ ],
+ "request_id": "mobile-app-1652-push-fdf224a2c257",
+ "seconds": 59.87472906400001,
+ "credits": 64.19702
+}
