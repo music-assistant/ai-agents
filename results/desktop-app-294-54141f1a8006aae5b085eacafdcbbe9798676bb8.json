@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "54141f1a8006aae5b085eacafdcbbe9798676bb8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src-tauri/src/room_correction.rs",
+   "line": 118,
+   "explanation": "The capture destination comes from the mutable Sendspin session, not the selected server whose origin was checked. Since `configure_sendspin` accepts a frontend-supplied server URL, the microphone stream can go to a different server; validate the session destination against the selected server before opening the input."
+  },
+  {
+   "severity": "critical",
+   "file": "src-tauri/src/room_correction.rs",
+   "line": 265,
+   "explanation": "Awaiting the WebSocket send inside the selected branch prevents the loop from processing stop requests or server completion while a write is stalled. The microphone can remain active for up to three seconds after hiding the window and ten seconds after server completion; make the write interruptible and release the input immediately."
+  },
+  {
+   "severity": "problem",
+   "file": "src-tauri/src/room_correction.rs",
+   "line": 156,
+   "explanation": "`stop_session` does not invalidate a pending start that has not yet acquired the capture lock. If the wizard cancels while the start command is checking the window, the stop can return successfully before that same session begins recording."
+  },
+  {
+   "severity": "problem",
+   "file": "src-tauri/src/room_correction.rs",
+   "line": 340,
+   "explanation": "The ALSA plugin heuristic applies to every platform and every device advertising at least 64 channels. A real multichannel interface with a smaller default configuration will have its additional supported channels hidden from the wizard."
+  }
+ ],
+ "request_id": "desktop-app-294-push-54141f1a8006",
+ "seconds": 28.381955594000004,
+ "credits": 149.47684
+}
