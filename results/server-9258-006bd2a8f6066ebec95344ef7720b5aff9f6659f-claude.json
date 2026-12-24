@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "006bd2a8f6066ebec95344ef7720b5aff9f6659f",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "first_match_only defaults to False, so library matching, playlist adds and similar-track lookups still collect every matching copy.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1278
+  },
+  {
+   "fact": "The only caller that sets first_match_only turns it on just when no minimum quality is searched for, so a search for a better copy still checks every result.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 356
+  },
+  {
+   "fact": "The fetch is only skipped when the result has a full album, a duration, a track number and an explicit flag, plus an ISRC when the base track has one. Results with only an album name, such as those from Tidal and YouTube Music, are still fetched.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1430
+  },
+  {
+   "fact": "Spotify's get_track uses the same parse_track function whose output carries the album, position, ISRC, explicit flag and audio format, so a complete search result gives the compare the same kind of fields as a fetched track.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 695
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. Complete search results are compared without an extra request, incomplete ones are still fetched, and searches for a better copy still check every result.",
+ "request_id": "server-9258-push-006bd2a8f606",
+ "seconds": 91.49219742899999,
+ "credits": 115.64674
+}
