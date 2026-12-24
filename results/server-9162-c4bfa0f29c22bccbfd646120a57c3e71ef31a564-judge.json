@@ -10,18 +10,18 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The user list is indeed fetched three times (details, confirmation, role), but only on the first sign-in of an account without a username. Once linked, the confirmation is skipped. It is a small local Home Assistant call, so merging the lookups is optional.",
+    "reason": "The extra config/auth/list request is real: the user details lookup, the confirmation and the role lookup each fetch the list. It only happens on the first sign-in of an account without a username, over the local Home Assistant connection, and later sign-ins skip it because the account is linked. Avoiding it is an optional cleanup.",
     "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
     "line": 695
    },
    {
     "ids": [
      "A2",
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a parameter list; the review guidelines ask for one line on private functions.",
+    "reason": "The new private helper has a multi-line docstring with a parameter list, while the review guidelines ask for a single line on private functions.",
     "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
     "line": 681
    },
@@ -29,27 +29,27 @@
     "ids": [
      "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This repeats the objection a maintainer already raised in issue-7954931140, and names no defect in the code. It is tracked as an open point instead of being raised again.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The caught error holds the specific cause (plugin not connected, no user list, unknown ID) and is dropped. The refusal is still safe and the caller logs a general warning, so only diagnosis suffers.",
     "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
-    "line": 188
+    "line": 696
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The caught AuthenticationFailed carries the cause, which is dropped. The sign-in is still safely refused and the caller logs a generic warning, so only diagnosis suffers.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This repeats a concern a maintainer already raised in issue-7954931140, which is tracked as an open point. It names no separate defect in the code.",
     "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
-    "line": 696
+    "line": 188
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "This feels like a workaround: either Home Assistant should set the username header, or OIDC support should be properly implemented, which is planned for 2027.",
+    "point": "The approach feels like a workaround: either Home Assistant should set the username header, or OIDC support should be implemented properly, which is planned for 2027.",
     "raised_by": [
      "issue-7954931140"
     ],
@@ -65,7 +65,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @Shioku1337! The code looks good. Verifying the user ID with Home Assistant lets people sign in without a username while keeping their accounts separate from existing users with matching names.\n\nA maintainer will take it from here.",
+  "review": "Thanks @Shioku1337! The code looks good. For accounts without a username, Music Assistant checks the user ID with Home Assistant before creating a new user and never links the account to an existing user by name.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -79,9 +79,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking code findings, only three minor ones. A maintainer's objection to the overall approach is still open."
+  "summary": "The sign-in fix is sound and tested, with only minor findings. One maintainer's concern about the overall approach is still open."
  },
- "request_id": "server-9162-refresh-c4bfa0f29c22-2612240122",
- "seconds": 39.65546221599999,
- "credits": 36.0131
+ "request_id": "server-9162-refresh-c4bfa0f29c22-2612240145",
+ "seconds": 37.36581569600001,
+ "credits": 38.92412
 }
