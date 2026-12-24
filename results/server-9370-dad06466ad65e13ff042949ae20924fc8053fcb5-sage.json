@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "dad06466ad65e13ff042949ae20924fc8053fcb5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 49,
+   "explanation": "`PtpDaemon` is meant to be held by several providers, but it lives inside the `airplay` provider package, so the AirPlay Receiver would have to import another provider's internals to use it. Move the shared daemon and the CLI helpers it needs to a neutral module under `music_assistant/helpers/`, as is already done for the shared `PulseCaptureServer` in `helpers/pulse_capture.py`.",
+   "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; extract shared logic to a helper module.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/airplay/test_ptp_daemon.py",
+   "line": 693,
+   "explanation": "This test claims that the daemon restart waits while a holder pins the timeline, but it only registers `pinned=lambda: True` and asserts `clock.rate_pinned`, so it would pass without any `PtpDaemon` code. `TimelineClock` pinning is already covered in `tests/helpers/test_timeline_clock.py`, so drop this test or make it exercise the daemon.",
+   "principle": "MUST add or update tests under tests/ for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 256,
+   "explanation": "The private `_start` method has a multi-line docstring with a parameter list, and `_reset_warn_budget` and `_warn_line` explain their internal rationale at length in docstrings. Reduce each to one line and keep only the non-obvious reasoning as a short inline comment.",
+   "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9370-issue-8047471578",
+ "seconds": 111.61808291400001,
+ "credits": 91.57684
+}
