@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "36fa07967944264ccb4ec56f7b6903142e568bb2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 188,
+   "explanation": "`_compat_blocked` is only cleared when the last holder releases, so once UDP 9000 was taken, a user who stops nqptp and reloads the receiver still gets a daemon without `--nqptp-compat`, with no new warning, for as long as the AirPlay provider holds it. Clear the block when a holder that asked for nqptp compatibility releases or re-acquires, so the reload retries it.",
+   "principle": "Review for correctness and bugs: state left over from an earlier failure must not keep a feature disabled after the cause is gone and the provider is reloaded.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 171,
+   "explanation": "Any restart hands the daemon's output to the logger of the latest acquirer, while the trace flag is combined over all holders. If AirPlay holds it with the PTP trace on and a receiver at normal log level then acquires it with `nqptp_compat`, the daemon still runs with `--debug 10` but its verbose lines go to the receiver's logger and are dropped; log through the logger of the holder that asked for the trace, or a shared one.",
+   "principle": "Review for correctness and bugs: one holder's settings must keep working when another holder shares the daemon.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 46,
+   "explanation": "The `WeakKeyDictionary` never drops an entry, because each `PtpDaemon` value holds a strong reference to its key through `self.mass`. Either remove the entry on the last release or keep the daemon on the server object, so the weak mapping does not suggest a cleanup that never happens.",
+   "principle": "Prefer the simplest solution that works, and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/airplay/test_ptp_daemon.py",
+   "line": 654,
+   "explanation": "This test registers its own `pinned=lambda: True` on the clock and then asserts `clock.rate_pinned`, so it passes without `PtpDaemon` and does not show that a daemon restart waits. Remove it, since the timeline clock tests already cover pinning, or assert behavior of the daemon itself.",
+   "principle": "Tests must be added or updated for new functionality, so a test should exercise the behavior it names.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/airplay/test_provider.py",
+   "line": 43,
+   "explanation": "`DAEMON_UP_LINE` is no longer used in this file now that the readiness tests moved to `test_ptp_daemon.py`, which defines its own copy. Remove the leftover constant and its comment.",
+   "principle": "Keep the code simple and maintainable; do not leave dead code behind after a move.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 251,
+   "explanation": "The private `_start` has a multi-line docstring with a parameter list, and `_warn_line` and `_reset_warn_budget` explain their internals at length in theirs. Reduce these to one line and keep any needed rationale in a short inline comment.",
+   "principle": "Docstrings should not explain inner workings, and a single-line docstring is enough for simple functions; use inline comments for internals where needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9370-issue-8046630723",
+ "seconds": 101.86656934900002,
+ "credits": 93.95152
+}
