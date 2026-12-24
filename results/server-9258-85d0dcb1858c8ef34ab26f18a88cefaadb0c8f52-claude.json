@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "85d0dcb1858c8ef34ab26f18a88cefaadb0c8f52",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "first_match_only defaults to False, so match_providers, the similar-tracks lookup and adding to a playlist still collect every matching copy.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1278
+  },
+  {
+   "fact": "Only a search without a quality to reach stops at the first match. The search for a better copy passes min_tier, so it still compares every result.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 356
+  },
+  {
+   "fact": "The fetch is skipped only when the result has a full album, duration, track number and explicit flag, plus an ISRC when the base track has one. Thinner results are still fetched before the strict compare.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1311
+  },
+  {
+   "fact": "Spotify's get_track uses the same parse_track function that builds full track objects, so a complete result is read the same way as a fetched one.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 695
+  },
+  {
+   "fact": "The search ends early only on an available match, so a fetched copy that turns out unplayable doesn't hide a playable one later in the same results.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1327
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The earlier point about stopping at an unavailable match is fixed and has a test, and the other callers keep collecting every match.",
+ "request_id": "server-9258-issue-8015908746",
+ "seconds": 77.288476328,
+ "credits": 153.81442
+}
