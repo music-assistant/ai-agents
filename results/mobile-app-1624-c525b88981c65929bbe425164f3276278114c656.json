@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c525b88981c65929bbe425164f3276278114c656",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 148,
+   "explanation": "AudioEffect.setEnabled(false) can return an error without throwing, but its result is ignored and recording continues even if the effect remains enabled. This can silently send processed audio and produce an invalid room correction."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 202,
+   "explanation": "Checking only the port type cannot distinguish the bottom microphone from other data sources on the same built-in microphone port. A rejected data-source preference or a switch between built-in microphones can therefore go undetected, violating the single-microphone measurement requirement."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 197,
+   "explanation": "The unlimited channel queues PCM indefinitely when the consumer cannot keep up, such as during a stalled socket write. Use a bounded buffer and explicitly fail the measurement on overflow rather than accumulating stale audio or silently dropping samples."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 220,
+   "explanation": "A preferred rate of 48 kHz does not establish that the microphone still owns the session. If playback takes over and requests 48 kHz, cleanup can overwrite its preference with the pre-recording rate; the takeover test only covers a different rate."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/iosTest/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophoneTest.kt",
+   "line": 20,
+   "explanation": "The private set and record helpers precede the public test methods. Move them below the tests to follow the requested method ordering."
+  }
+ ],
+ "request_id": "mobile-app-1624-push-c525b88981c6",
+ "seconds": 27.852569079000006,
+ "credits": 30.32468
+}
