@@ -6,31 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "problem",
-    "reason": "Real: MusicMe search results are always marked available, but the fetched track can be unplayable. Its mapping is still added to matches, so if no playable copy follows, discover_alternative_provider_mappings sees a non-empty result, stops, and never searches the other services. This play is then skipped. Not critical: it needs a service whose search overstates availability, the base branch did the same, and the unavailable mapping does not block a search of the other services on a later play.",
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1327
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "No streaming provider in the repo was found to return a search result that passes the completeness check but lacks a disc number its full track has. Spotify, Qobuz and Apple Music read disc and track number from the same object, Deezer's search has neither so it is fetched, and Tidal and MusicMe give only an album mapping so they are always fetched.",
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1433
-   },
-   {
-    "ids": [
      "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The stored first match does keep that service out of later searches, but stopping at the first match is the PR's stated trade-off to beat the time limit. The effect is narrow: it needs several strict matches of different quality on one service, the ISRC lookup already returned a single copy, and the search for a better copy still compares every result on services without a mapping.",
+    "reason": "The effect is real: the first match is stored, and copy_search_providers then skips that service, so a better copy further down the results is not found later. It only matters on a service that lists the same recording in several qualities. The song still plays, and stopping early is this PR's stated trade-off to stay within the time limit. Searches for a better quality still compare every result.",
     "file": "music_assistant/controllers/streams/source_selection.py",
     "line": 356
    },
@@ -40,38 +20,62 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR carries `enhancement` with `backport-to-stable`, while AGENTS.md keeps the backport label for bugs that also exist in stable. This is a labelling choice for the maintainers, not a code issue.",
+    "reason": "The PR has the enhancement and backport-to-stable labels, while the repository's instructions reserve backports for bugs also present in stable. This is a labelling choice for the maintainers, not a code issue.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": null
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this same head commit and waived by a maintainer in review-5040808995. On dev, a service's matches also include unavailable ones and the search stops there, so this PR does not introduce it.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1327
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No realistic case found. Skipping the fetch needs a full album and a track number. The streaming parsers checked that can supply both (Spotify, Qobuz, Apple Music) read the disc number from the same track object as the track number. Deezer search results lack a track number, so they are still fetched. Tidal, YouTube Music, MusicMe and Zvuk only give an album mapping, so they are fetched too.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1433
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Only stop at the first match when the matched track is available, and add a test where the first match is unavailable and the next one is playable.",
+    "point": "Only stop at the first match when it is playable, and add a test where the first match is unavailable and the next one is playable.",
     "raised_by": [
-     "pullreview-6489230912",
      "review-5040543284"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "With first_match_only, return only playable matches so other services are still searched when a service has no playable copy.",
+    "raised_by": [
+     "review-5040749004"
+    ],
+    "settled_by": [
+     "review-5040808995"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8016074249"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! This is a good way to cut down on requests to music services. The earlier issue is fixed: the search now continues past an unavailable match on the same service, and a test covers that case.\n\n**Requested changes**\n\n1. [PROBLEM] An unavailable match can still cause Music Assistant to skip the song without trying other services (see the comment on `tracks.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1327,
-    "body": "[PROBLEM] If fetching a track reveals it can't be played, the search still returns it as a match. When that service has no playable copy, Music Assistant takes the search as a success and skips the song without checking other services. With `first_match_only` enabled, return only playable matches and update the new test to expect just the playable copy.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @OzGav! This looks good. The search avoids unnecessary requests while still checking every result when looking for better quality. The earlier issue is fixed: the search now continues past an unavailable match on the same service, and a test covers that case.\n\nA maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -84,9 +88,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: an unplayable match can still stop the search before other services are tried. The earlier requested change is fixed, and the PR links no backlog item."
+  "summary": "No requested changes. The earlier point about unavailable matches is fixed, and the cross-service fallback point was waived by a maintainer."
  },
- "request_id": "server-9258-issue-8015908746",
- "seconds": 102.36066455000002,
- "credits": 73.99712
+ "request_id": "server-9258-push-85d0dcb1858c",
+ "seconds": 78.067726799,
+ "credits": 65.74922
 }
