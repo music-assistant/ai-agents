@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "06478c73df5a6c9a14ff03a8ffdf3bf037dd7866",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant_models/dsp.py",
+   "line": 247,
+   "explanation": "The comment says ALL covers every channel, but backlog#568 decided that on 5.1 and 7.1 a high or low pass on ALL leaves the subwoofer channel alone. Server code that follows this comment would run a stored 80 Hz high-pass on the LFE channel and remove most of its bass.",
+   "fix": "Replace the comment with: \"Channel the filter applies to. On 5.1 and 7.1, ALL leaves the LFE channel alone.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Unknown channel names now become UNKNOWN instead of ALL. Stored ALL, FL and FR values are still enum members with the same values, so they never reach this fallback.",
+   "file": "music_assistant_models/dsp.py",
+   "line": 31
+  },
+  {
+   "fact": "HighLowPassFilter.channel defaults to ALL, so stored filters without the key still load with the all-channels target.",
+   "file": "music_assistant_models/dsp.py",
+   "line": 248
+  },
+  {
+   "fact": "source_channel is the only AudioChannel field outside dsp.py that existed before this PR. An unknown name there now loads as UNKNOWN instead of ALL, and nothing in this repository branches on it.",
+   "file": "music_assistant_models/audio_processing.py",
+   "line": 115
+  },
+  {
+   "fact": "The new speaker_delays_ms field defaults to an empty dict, so payloads without it still load.",
+   "file": "music_assistant_models/audio_processing.py",
+   "line": 105
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the comment on the high/low-pass channel contradicts the decision that ALL leaves the subwoofer channel alone on 5.1 and 7.1. The new fields have safe defaults, and stored DSP settings keep loading.",
+ "request_id": "models-539-push-06478c73df5a",
+ "seconds": 31.481238112000028,
+ "credits": 34.97796
+}
