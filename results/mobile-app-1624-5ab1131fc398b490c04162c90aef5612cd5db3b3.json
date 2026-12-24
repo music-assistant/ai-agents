@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "5ab1131fc398b490c04162c90aef5612cd5db3b3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 148,
+   "explanation": "AudioEffect.setEnabled(false) can return an error without throwing, for example when another client controls the effect. The recorder only logs the resulting state and continues even if processing remains enabled, which invalidates the room measurement."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 101,
+   "explanation": "AVAudioSession requires the session to be active before setting its preferred input, but activation happens at line 118. With an initially inactive session and a connected headset, the preference can fail and the subsequent route check rejects the recording despite an available built-in microphone."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 202,
+   "explanation": "Checking only the port type cannot distinguish the bottom microphone from another built-in data source. A rejected bottom-microphone preference or a switch between built-in microphones can therefore go unnoticed, allowing a measurement with the wrong or multiple microphones."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 197,
+   "explanation": "The unlimited channel accumulates PCM indefinitely when the collector falls behind, such as during a stalled socket write. Use a bounded buffer and explicitly fail capture on overflow rather than accumulating stale audio or silently dropping samples."
+  }
+ ],
+ "request_id": "mobile-app-1624-push-5ab1131fc398",
+ "seconds": 30.407411989999986,
+ "credits": 28.76572
+}
