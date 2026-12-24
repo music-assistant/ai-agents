@@ -1,0 +1,122 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "dc9479ba65c854dd0b86785a76891beffa3d2f91",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Episodes with an empty audioList are left out of the cached list, but the checksum only holds the unfiltered count and the newest coreId. When the audio of a listed episode appears later, neither value changes, so the episode stays hidden until the show changes, a forced refresh, or 7 days pass. Before this PR every listing was read fresh.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 914
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comprehension handles one page of at most 512 small dictionaries, so it cannot grow with the show and takes far less than the few hundred milliseconds the event loop rule is about. The loop over the whole listing awaits a network request for every page.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 934
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 894
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 only appears in the PR template's example comment; the description gives the related issue as n/a, and this PR only changes the ARD Audiothek provider."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from the template's example link; this PR does not cover it."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from the template's example link; this PR does not cover it."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from the template's example link; this PR does not cover it."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Hold back all GraphQL requests for the time ARD asks for in `Retry-After`, without the client timing out during the wait, and test it.",
+    "raised_by": [
+     "review-5044756283",
+     "pullreview-6494373691"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Pause all GraphQL requests for a default period when a 429 has no usable `Retry-After`, and test it.",
+    "raised_by": [
+     "review-5044887036",
+     "pullreview-6494532173"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Raise `RateLimited` with the backoff time for a 429, and update the two 429 tests to expect it.",
+    "raised_by": [
+     "review-5045022921",
+     "pullreview-6494695585"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The episode cache and shared rate limit cut down on requests to ARD as intended. There's one gap in how we check whether the cached list is still up to date.\n\nAll three earlier requests are fixed. All GraphQL requests now pause for as long as ARD asks without that wait counting towards the request timeout. A 429 without a usable `Retry-After` triggers a default pause, and Music Assistant now recognises a 429 as a temporary rate limit and knows how long to wait before retrying. Tests cover all three fixes.\n\n**Requested changes**\n\n1. [PROBLEM] An episode can stay hidden for up to seven days after its audio becomes available (see the comment on `__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 914,
+    "body": "[PROBLEM] If ARD lists a new episode before its audio is ready, Music Assistant leaves it out of the cached list. When the audio becomes available, neither the episode count nor the newest episode's ID changes, so listeners may not see the episode for up to seven days. Check whether the newest episode has audio when deciding whether to reuse the list, or let the cache expire sooner if an episode was skipped for missing audio, and add a test for this case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the cached episode list can keep hiding an episode whose audio appears after it was first listed. All three earlier requested changes are fixed."
+ },
+ "request_id": "server-9327-issue-8029627006",
+ "seconds": 79.72271263100001,
+ "credits": 57.69548
+}
