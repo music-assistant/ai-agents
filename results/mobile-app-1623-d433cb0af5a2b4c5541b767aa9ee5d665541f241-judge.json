@@ -1,0 +1,118 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d433cb0af5a2b4c5541b767aa9ee5d665541f241",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "CaptureLink.kt documents that inbound can end without a Closed when the socket goes away. That path completes with Failed(null), although LINK_FAILURE exists for a lost connection. After a failed send, the sender joins the receiver first, so the null outcome also wins over LINK_FAILURE. No test covers a normal end of the flow.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 72
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "AnnouncementLink and LinkInbound have the same members as the new types. Sharing them is a reasonable optional cleanup, but the duplication is small and causes no wrong behavior.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureLink.kt",
+    "line": 6
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A hang here is not realistic. The app's existing WebSocket link sends by handing frames to Ktor's outgoing queue, not by waiting for network delivery, and the handshake sends at most three small messages. The 15-second timeout therefore starts even on a stalled connection. The PR adds no link implementation whose sends block.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/announcement/AnnouncementLink.kt",
+    "line": 44
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "FakeMicrophone and directSession are only declared and no test in the merged code uses them. They are harmless test fixtures for a later PR in the stack.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureFakes.kt",
+    "line": 58
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private start and chunk helpers are above the public test methods, which the team's review guidelines list as a minor ordering point.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
+    "line": 24
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Treat a cancellation that comes from Ktor as a lost connection, so a measurement does not hang on iOS, and add a test for it.",
+    "raised_by": [
+     "pullreview-6487917232",
+     "review-5039413178",
+     "pullreview-6490792925"
+    ],
+    "settled_by": [
+     "review-5046679769",
+     "review-5046703485"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Put a time limit on closing the connection, so a dead connection cannot block reporting a failure or cancelling, and add a test for it.",
+    "raised_by": [
+     "pullreview-6496841005",
+     "review-5046729504"
+    ],
+    "settled_by": [
+     "review-5047703482",
+     "review-5047751261"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The capture client is well structured and well tested. Both earlier connection issues are fixed, but there's one more case where the client doesn't report why a measurement failed.\n\n**Requested changes**\n\n1. [PROBLEM] If the connection drops without a close message, the measurement fails without an error code (see the comment on `CaptureSession.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 72,
+    "body": "[PROBLEM] If the connection drops during a measurement, the incoming stream can end without a close message. The client then reports a failure without an error code, which can also hide a connection failure detected while sending audio. Report `LINK_FAILURE` here and add a test where the incoming stream ends normally without a close message.",
+    "suggestion": "        outcome.complete(CaptureOutcome.Failed(LINK_FAILURE))"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a connection that ends without a close message is reported without a failure code. Both earlier connection issues are fixed."
+ },
+ "request_id": "mobile-app-1623-push-d433cb0af5a2",
+ "seconds": 108.45931929,
+ "credits": 67.5521
+}
