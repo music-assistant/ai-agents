@@ -1,0 +1,200 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cfc63eaa2ee1ecd3611342560f845c4dc52ac428",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The width is read before the last preparation step, so a late format probe or a switch to another provider copy could change it. That is rare: the next item is normally prepared about 60 seconds before the end, so its format is already known here. If it does happen, the next stream converts the rest of the mix to its own format, so only the short faded intro plays in the narrower layout. No provider answers pull_channel_count() yet.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 2846
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Neither name exists anywhere in music_assistant/, so both mocks have no effect. The same leftover mocks are already in test_stream_channel_count.py.",
+    "file": "tests/controllers/streams/test_pull_channel_count.py",
+    "line": 100
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "tests/controllers/streams/test_pull_channel_count.py",
+    "line": 113
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "tests/controllers/streams/test_pull_channel_count.py",
+    "line": 261
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "stream_channel_count() is the only caller of requested_channel_count(), and the description doesn't mention the split. Behaviour is unchanged, so this is optional tidying.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1873
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "#566: The group carries the layout of its widest player; every member gets its own version.",
+    "status": "not-applicable",
+    "evidence": "The description limits this PR to preparation; surround on Sendspin players follows in the next PR."
+   },
+   {
+    "requirement": "#566: A stereo member gets the stereo mix.",
+    "status": "not-applicable",
+    "evidence": "Conversion per member is left to the protocol that pulls the audio; no provider is changed in this preparation PR."
+   },
+   {
+    "requirement": "#566: Speakers combined into a set with centre, surround and side speakers, a channel each.",
+    "status": "not-applicable",
+    "evidence": "Outside this preparation PR, which changes no Sendspin code."
+   },
+   {
+    "requirement": "#566: When a speaker is away the others keep their own channel; the subwoofer gets the bass below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
+    "status": "not-applicable",
+    "evidence": "Outside this preparation PR, which changes no Sendspin code."
+   },
+   {
+    "requirement": "#566: Bass management for a single 5.1 or 7.1 player, on the same crossover.",
+    "status": "not-applicable",
+    "evidence": "Outside this preparation PR."
+   },
+   {
+    "requirement": "#566: A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
+    "status": "not-applicable",
+    "evidence": "Outside this preparation PR."
+   },
+   {
+    "requirement": "#566: A set can have 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1; a centre and a subwoofer are added one at a time, surround and rear speakers as a pair.",
+    "status": "not-applicable",
+    "evidence": "Outside this preparation PR."
+   },
+   {
+    "requirement": "#566: The universal group follows the same rule.",
+    "status": "not-applicable",
+    "evidence": "Outside this preparation PR."
+   },
+   {
+    "requirement": "#566: More channels in the dialog that combines speakers.",
+    "status": "not-applicable",
+    "evidence": "Outside this preparation PR, which has no dialog changes."
+   },
+   {
+    "requirement": "#566: Lab test: a tone per channel, each found at its own speaker.",
+    "status": "not-applicable",
+    "evidence": "No provider pulls surround audio yet, so this belongs to the follow-up work."
+   },
+   {
+    "requirement": "#566: Combining speakers stays a Sendspin feature; other players do not get it.",
+    "status": "not-applicable",
+    "evidence": "This PR doesn't change how speakers are combined."
+   },
+   {
+    "requirement": "#567: The Sendspin spec lets a player offer one to eight channels and say which speakers it drives.",
+    "status": "not-applicable",
+    "evidence": "Covered in the Sendspin spec repository, not in this PR."
+   },
+   {
+    "requirement": "#567: sendspin-cpp-cli offers 6 and 8 channels and maps them to the sound device.",
+    "status": "not-applicable",
+    "evidence": "Tracked separately in backlog item #712."
+   },
+   {
+    "requirement": "#567: The Local Audio app plays 5.1 and 7.1.",
+    "status": "not-applicable",
+    "evidence": "Tracked separately in backlog item #716."
+   },
+   {
+    "requirement": "#567: The Python client takes more than two channels, for the tests.",
+    "status": "not-applicable",
+    "evidence": "Tracked separately in backlog item #713."
+   },
+   {
+    "requirement": "#567: Music Assistant: a player that offers a surround format gets it, and may report more than one speaker of its own.",
+    "status": "not-applicable",
+    "evidence": "This PR only adds the hook (music_assistant/models/player_protocol.py:658); the description says Sendspin players use it in the next PR."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "A sync group buffers surround audio in stereo even when its leader requests six channels.",
+    "raised_by": [
+     "pullreview-6497921653",
+     "review-5047593137"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The streams README is unclear about which method the audio formats use for their channel count.",
+    "raised_by": [
+     "pullreview-6498627591",
+     "review-5048175657"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A sync group that starts from idle buffers its first surround track in stereo and then opens the source again.",
+    "raised_by": [
+     "pullreview-6499219009",
+     "review-5048666519"
+    ],
+    "settled_by": [
+     "review-5048683156"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8040740315",
+    "issue-8040983546"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. Existing players are unaffected because no provider uses the new option yet.\n\nBoth earlier fixes are in place: sync groups with a leader now buffer the number of channels the leader requests, with a test covering that case, and the streams README makes clear that audio formats use `stream_channel_count()`. We've accepted the extra fetch of the first surround track when a sync group starts from idle as a known limitation.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Preparation for #567 and #566: a player protocol that pulls its audio can choose the channel count. Surround on Sendspin players itself follows in the next PR.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes; only optional minor points remain. Two earlier requests are fixed, a maintainer waived the third, and the change was tested on real Sendspin speakers."
+ },
+ "request_id": "server-9358-issue-8040983546",
+ "seconds": 86.63402444799999,
+ "credits": 75.47682
+}
