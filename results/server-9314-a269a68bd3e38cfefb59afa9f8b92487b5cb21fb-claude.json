@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a269a68bd3e38cfefb59afa9f8b92487b5cb21fb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 629,
+   "explanation": "Apple Music playlist listings request only `artists,catalog` (apple_music/media.py:377), so parse_track uses the album name as the album id. Saving the listed track stores that unusable id and no album year, so opening the album from the copied song fails; the earlier per-song lookup included `albums` and stored the real id.",
+   "fix": "Add `albums` to the include of the Apple Music playlist listing and refresh its cached pages, or look up listed tracks whose album has no real id."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "parent_uri is optional and defaults to None, so the player queue and MCP callers that pass only a playlist id and uris keep working.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 470
+  },
+  {
+   "fact": "The builtin add_playlist_tracks keeps its signature and delegates without listed items, so direct callers still look up each item.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 585
+  },
+  {
+   "fact": "The smart playlist generator calls the internal handler with three arguments, which stays valid. A failed lookup still raises there, but the songs resolved before it are now kept.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 493
+  },
+  {
+   "fact": "Listed tracks that are in the library or known only by an external id still go through the full lookup, so library mappings and external id matching are preserved.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 627
+  },
+  {
+   "fact": "A retry after a partial save skips the stored entries, because the dedup set is rebuilt from the playlist file on each run.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 610
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: songs copied from an Apple Music playlist are saved with the album name in place of a usable album id. The partial save, retry and hidden source handling hold up on reading.",
+ "request_id": "server-9314-issue-8017261498",
+ "seconds": 210.89546319000002,
+ "credits": 166.81052
+}
