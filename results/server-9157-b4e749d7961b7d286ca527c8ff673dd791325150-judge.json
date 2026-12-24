@@ -1,0 +1,332 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b4e749d7961b7d286ca527c8ff673dd791325150",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Every identity that isn't from Home Assistant is refused here, while the provider can be set up and its button is offered. The description discloses this, but merged as is, no OIDC sign-in can succeed. The tests replace this method with a mock.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 2447
+   },
+   {
+    "ids": [
+     "A2",
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The client form is the last step and nothing uses owner_user_id, so the test sign-in with 'link to my account' from backlog#189 is missing. The description doesn't say it is left for later. Claims are covered by the provider options, and provisioning belongs with the account work.",
+    "file": "music_assistant/providers/oidc/setup_flow.py",
+    "line": 176
+   },
+   {
+    "ids": [
+     "A3",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A known LAN origin is returned as the callback base before the External URL is considered. requires_https_callback is only read in the setup flow, so Google gets an http LAN redirect URI that setup left out. Opening the server on its https External URL still works.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1285
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The check is skipped for app sign-ins, which the description and README disclose. State, PKCE, nonce and the ID token issuer are still checked, and abuse would need an administrator to configure a malicious identity provider.",
+    "file": "music_assistant/providers/oidc/__init__.py",
+    "line": 213
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "No command exposes get_sign_in_methods, but auth/signin_methods is a backlog#186 item and the description leaves the rest of that item to other work. Available providers are still listed by auth/providers.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1062
+   },
+   {
+    "ids": [
+     "A6",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "For OIDC the sign-in method id is the instance id, such as oidc--AbCd1234. login.html uses provider_type as the button text for anything other than Home Assistant and Google, so users see that id.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1055
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap is real but narrow: the ID token must hold the email and every configured claim, including groups, yet leave out email_verified. Any other missing claim already triggers the UserInfo request, and the result errs on the safe side.",
+    "file": "music_assistant/providers/oidc/__init__.py",
+    "line": 210
+   },
+   {
+    "ids": [
+     "A8"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The setup flow framework strips every secure value from a form, so a placeholder can't be shown there. An empty field that keeps the stored secret is the existing convention, and the field description says so.",
+    "file": "music_assistant/models/setup_flow.py",
+    "line": 643
+   },
+   {
+    "ids": [
+     "A9",
+     "B4",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The README guide still describes redirect providers as LoginProvider subclasses and names the removed HomeAssistantProviderConfig, and the new AuthProvider model has no guidance. DEVELOPMENT.md now only links to the contributors site, so this README is the place in the repository to fix.",
+    "file": "music_assistant/controllers/webserver/README.md",
+    "line": 603
+   },
+   {
+    "ids": [
+     "A10"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor finding.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 2440
+   },
+   {
+    "ids": [
+     "B5",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "auth/providers leaves unavailable providers out and nothing exposes get_sign_in_methods, so the button disappears instead of being greyed out as the README says.",
+    "file": "music_assistant/providers/oidc/README.md",
+    "line": 61
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An empty secret always restores the stored one for the same issuer and client ID, so a reconfigure can't turn that client into a public one. Setting it up again is a workaround.",
+    "file": "music_assistant/providers/oidc/setup_flow.py",
+    "line": 182
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "LoginFlowError is logged at debug level and turned into None, so both callers report that the provider doesn't support OAuth, doesn't exist or isn't configured when it is only unreachable.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1308
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The assertion on the translation key was removed while the code still sets that key, and no other test checks it.",
+    "file": "tests/controllers/webserver/test_ingress_auth.py",
+    "line": 802
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Only a test of the defaults reads uses_pkce and logout_url. Core and both auth providers never use them.",
+    "file": "music_assistant/models/auth_provider.py",
+    "line": 51
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#189: provider files",
+    "status": "met",
+    "evidence": "music_assistant/providers/oidc/ holds the provider, setup flow, presets, constants, strings and icon; the client is in music_assistant/helpers/oidc.py"
+   },
+   {
+    "requirement": "backlog#189: setup flow with presets, issuer discovery checks, callback URLs to register and the client",
+    "status": "met",
+    "evidence": "music_assistant/providers/oidc/setup_flow.py:42; tests/providers/oidc/test_setup_flow.py"
+   },
+   {
+    "requirement": "backlog#189: claims can be configured",
+    "status": "met",
+    "evidence": "music_assistant/providers/oidc/__init__.py:78, as provider options with defaults instead of a setup step"
+   },
+   {
+    "requirement": "backlog#189: provisioning in the setup flow",
+    "status": "not-applicable",
+    "evidence": "The description leaves matching identities to accounts to #7858 and the rest of backlog#186"
+   },
+   {
+    "requirement": "backlog#189: the Google preset needs an https External URL",
+    "status": "met",
+    "evidence": "music_assistant/providers/oidc/setup_flow.py:87; test_google_needs_an_https_external_url. The callback used at sign-in is a separate requested change"
+   },
+   {
+    "requirement": "backlog#189: a reconfigure keeps the stored client secret",
+    "status": "met",
+    "evidence": "music_assistant/providers/oidc/setup_flow.py:182; test_reconfigure_keeps_the_secret_of_the_same_client"
+   },
+   {
+    "requirement": "backlog#189: login with PKCE, nonce, state, RFC 9207 iss, token endpoint auth methods, ID token checks, JWKS cache with key rotation and userinfo fallback",
+    "status": "met",
+    "evidence": "music_assistant/helpers/oidc.py; tests/helpers/test_oidc.py. The description says the iss check for remote app sign-ins is not covered yet"
+   },
+   {
+    "requirement": "backlog#189: a sign-in verifies the ID token and hands the identity to the shared linking rules",
+    "status": "partly-met",
+    "evidence": "The ID token is verified, but music_assistant/controllers/webserver/auth.py:2447 refuses every OIDC identity"
+   },
+   {
+    "requirement": "backlog#189: test sign-in step with \"link to my account\"",
+    "status": "not-met",
+    "evidence": "music_assistant/providers/oidc/setup_flow.py:176 makes the client form the last step"
+   },
+   {
+    "requirement": "backlog#189: tests against a fake identity provider",
+    "status": "met",
+    "evidence": "tests/helpers/test_oidc.py; tests/providers/oidc/test_provider.py; tests/providers/oidc/test_setup_flow.py"
+   },
+   {
+    "requirement": "backlog#189: DEVELOPMENT.md notes for auth providers",
+    "status": "not-applicable",
+    "evidence": "DEVELOPMENT.md now only links to the contributors site; the outdated guide in the webserver README is a separate requested change"
+   },
+   {
+    "requirement": "backlog#186: auth.db with users.email and user_identities, and its migration",
+    "status": "not-applicable",
+    "evidence": "The description leaves the rest of backlog#186 to other work"
+   },
+   {
+    "requirement": "backlog#186: resolve_federated_user",
+    "status": "not-applicable",
+    "evidence": "The description leaves this to #7858 and the rest of backlog#186"
+   },
+   {
+    "requirement": "backlog#186: auth/user/create without a password, has_password, login_methods and e-mail editing",
+    "status": "not-applicable",
+    "evidence": "The description leaves the rest of backlog#186 to other work"
+   },
+   {
+    "requirement": "backlog#186: auth/user/identities and auth/user/identity/unlink",
+    "status": "not-applicable",
+    "evidence": "The description leaves the rest of backlog#186 to other work"
+   },
+   {
+    "requirement": "backlog#186: a self password change asks the current password",
+    "status": "not-applicable",
+    "evidence": "The description leaves the rest of backlog#186 to other work"
+   },
+   {
+    "requirement": "backlog#186: sign-in policy",
+    "status": "not-applicable",
+    "evidence": "The description leaves the rest of backlog#186 to other work"
+   },
+   {
+    "requirement": "backlog#186: auth/signin_methods plus an update event; auth/providers gains name and icon",
+    "status": "not-applicable",
+    "evidence": "The description leaves the rest of backlog#186 to other work"
+   },
+   {
+    "requirement": "backlog#186: next free API_SCHEMA_VERSION",
+    "status": "not-applicable",
+    "evidence": "The description leaves the rest of backlog#186 to other work"
+   },
+   {
+    "requirement": "backlog#186: tests for the migration, linking matrix and policy",
+    "status": "not-applicable",
+    "evidence": "The description leaves the rest of backlog#186 to other work"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @ashtonian! The protocol checks and their tests look solid. As you noted, OIDC sign-in can't complete yet, and setup is also missing a required step.\n\n**Requested changes**\n\n1. [CRITICAL] Users can choose OIDC on the login page, but Music Assistant rejects every sign-in (see the comment on `auth.py` at line 2447).\n2. [CRITICAL] Setup ends before administrators can try signing in and link their account (see the comment on `setup_flow.py`).\n3. [PROBLEM] Google rejects the return address when users start signing in from a local HTTP address (see the comment on `auth.py` at line 1285).\n4. [PROBLEM] The login button shows an internal ID instead of the provider's name (see the comment on `auth.py` at line 1055).\n5. [PROBLEM] When the identity provider is unreachable, users get a misleading explanation for why sign-in failed (see the comment on `auth.py` at line 1308).\n6. [PROBLEM] The guide in `music_assistant/controllers/webserver/README.md` at line 603 still tells contributors to use `LoginProvider` for redirect sign-ins and refers to the removed `HomeAssistantProviderConfig`. Please [update the guide in this PR](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md) to describe `AuthProvider` instead, and remove the Home Assistant OAuth provider from the helper list at line 162.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 2447,
+    "body": "[CRITICAL] Even after the identity provider confirms who the user is, Music Assistant only accepts Home Assistant identities here, so every OIDC sign-in fails. Please wait for the account matching in music-assistant/backlog#186 or keep OIDC unavailable until that lands. Add a test that completes a successful sign-in using the real account lookup.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/oidc/setup_flow.py",
+    "line": 176,
+    "body": "[CRITICAL] Setup ends here, so an administrator can save the settings without ever trying to sign in. Please add the test sign-in and the option to link the identity to the administrator's own account, as required by music-assistant/backlog#189.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1286,
+    "body": "[PROBLEM] When someone opens Music Assistant over HTTP on their local network and signs in with Google, we send Google that local address to return to. Google rejects it, and setup leaves it off the list of addresses to register. For providers that require HTTPS, use the HTTPS External URL at sign-in too.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1055,
+    "body": "[PROBLEM] The login page uses the OIDC instance ID as the button text, so users see something like \u201cSign in with oidc--AbCd1234\u201d. Return a stable provider type and a separate sign-in label, then display the label as plain text in `login.html`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1308,
+    "body": "[PROBLEM] When the identity provider is unreachable, users can be told it doesn't exist, isn't configured or doesn't support OAuth. Pass along the original error and its translation key so the app can explain what happened, following the project's [guidance on preserving errors rather than returning `None`](https://github.com/music-assistant/server/pull/3722#discussion_r3106867386).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the OpenID Connect provider of backlog#189: presets, issuer checks, client setup, the verified sign-in protocol and tests. Not covered: the test sign-in with account linking, and matching identities to accounts (backlog#186).",
+    "draft": null
+   }
+  },
+  "placement": {
+   "verdict": "unsure",
+   "signals": [
+    "The linked request has no reactions and no other users joined in, though it is a backlog item that the author didn't open."
+   ],
+   "comment": ""
+  },
+  "summary": "Not ready yet: OIDC sign-ins are always refused at the end, and the test sign-in step from backlog#189 is missing. Four problems also need attention: the Google callback, the button label, the error for an unreachable provider and the outdated README guide."
+ },
+ "request_id": "server-9157-push-b4e749d7961b",
+ "seconds": 157.408384646,
+ "credits": 111.47944
+}
