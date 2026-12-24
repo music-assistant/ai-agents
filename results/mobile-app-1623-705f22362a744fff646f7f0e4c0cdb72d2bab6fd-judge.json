@@ -1,0 +1,107 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "705f22362a744fff646f7f0e4c0cdb72d2bab6fd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Both handlers rethrow every CancellationException. DirectTransport documents that Ktor ends a dead Darwin socket with one that is not the job's own cancellation. Before ready, that ends the child coroutine without completing outcome, so outcome.await() can hang; after ready, only the 12-second silence watchdog reports it. This was raised on the previous head and the code still has it.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 64
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Auth and hello are two tiny text messages sent on a newly opened socket, so a send suspending indefinitely there is not a plausible normal-use case. A broken socket makes the send or the receive side fail, and the existing live announcement client uses the same handshake structure.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 88
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No concrete way for close to block indefinitely in normal use is shown. The PR adds no real link implementation, and the existing live announcement client closes its link with the same NonCancellable pattern.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/announcement/LiveAnnouncementSession.kt",
+    "line": 96
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The document says all declarations outside its public API list are internal, but CaptureLink and CaptureInbound are public and not listed.",
+    "file": ".claude/room-correction.md",
+    "line": 17
+   },
+   {
+    "ids": [
+     "A3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A search of the repository finds only the declarations of FakeMicrophone and directSession, with no uses in this PR.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureFakes.kt",
+    "line": 54
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private start and chunk helpers are above the public test methods, which the review guidelines list as a minor style point.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
+    "line": 21
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Treat a lost iOS connection that Ktor reports as a cancellation as a link failure in both handlers, and add a test for it before the server is ready.",
+    "raised_by": [
+     "pullreview-6487917232",
+     "review-5039413178"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! The capture client is well structured. There's still one issue from the previous review to fix before the app starts using it.\n\n**Requested changes**\n\n1. [PROBLEM] On iOS, Ktor can report a lost connection as a cancellation, leaving a measurement stuck indefinitely if the server isn't ready yet or delaying the failure by 12 seconds if it is. In `CaptureSession.kt` at lines 64 and 106, follow `DirectTransport` by calling `currentCoroutineContext().ensureActive()` to check for a genuine cancellation, then report the connection failure and add a test where the connection throws `CancellationException` before the server is ready.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: adds the client that streams microphone audio to the server's room correction capture socket. Starting a measurement comes in a later PR.",
+    "draft": null
+   }
+  },
+  "summary": "One earlier problem is still open: a connection lost on iOS can leave the capture hanging. The other confirmed points are minor."
+ },
+ "request_id": "mobile-app-1623-push-705f22362a74",
+ "seconds": 62.37572692200001,
+ "credits": 47.87458
+}
