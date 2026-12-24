@@ -1,0 +1,111 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5d7c220f201c302d78b1dc553c8edd7018133fe4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A slash-only query is not a realistic search. It already reached providers as a blank string before this change (a single space instead of an empty string), and a provider error is caught and logged, so the search simply gets no results from that provider.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3657
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The per-media-type search does keep the old clean-up and sends the original casing. However, this PR is about terms a user types, which go through _search_provider. The other path serves background matching, with one media type and a limit of 10, so it would rarely share a cache entry with a typed search anyway. Nothing breaks; sharing the clean-up is an optional follow-up.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 900
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#721: The proxy service, hosted by the Open Home Foundation.",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item and lives in music-assistant/proxy; this PR only changes the search term sent to providers."
+   },
+   {
+    "requirement": "backlog#721: Music Assistant can send catalog and metadata requests through the proxy.",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item; this PR does not change the proxy routing, only the search term at music_assistant/controllers/music/controller.py:3657."
+   },
+   {
+    "requirement": "backlog#721: The MusicBrainz lookups for one item combined into a single request.",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item; not touched by this PR."
+   },
+   {
+    "requirement": "backlog#721: Switch the proxy on in the 2.12 beta.",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item, through music-assistant/server#9238."
+   },
+   {
+    "requirement": "backlog#721: Explain the proxy in the docs.",
+    "status": "not-applicable",
+    "evidence": "Tracked separately in music-assistant/music-assistant.io#1471; outside this PR's stated scope."
+   },
+   {
+    "requirement": "backlog#721: Switch the proxy on in the stable release.",
+    "status": "not-applicable",
+    "evidence": "A later rollout step; outside this PR's stated scope."
+   },
+   {
+    "requirement": "backlog#721: Remove the API keys that are built into Music Assistant.",
+    "status": "not-applicable",
+    "evidence": "A later step; outside this PR's stated scope."
+   },
+   {
+    "requirement": "backlog#123: Route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template comment; this PR does not implement it."
+   },
+   {
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template comment; this PR does not implement it."
+   },
+   {
+    "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template comment; this PR does not implement it."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template comment; this PR does not implement it."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both what providers receive and whether searches with different capitalization or spacing reuse the same cached result.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Sends typed search terms to providers in one spelling, so searches that differ only in capitals or spaces share a cached result in Music Assistant and on the provider proxy (backlog#721).",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the search term clean-up is sound and tested. One finding was rejected and one was downgraded to minor."
+ },
+ "request_id": "server-9320-issue-8017882812",
+ "seconds": 64.09993977299996,
+ "credits": 48.77602
+}
