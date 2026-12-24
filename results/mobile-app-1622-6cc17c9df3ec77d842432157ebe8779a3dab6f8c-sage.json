@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6cc17c9df3ec77d842432157ebe8779a3dab6f8c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionProfilesViewModel.kt",
+   "line": 131,
+   "explanation": "`select()` updates `enabled`/`profileId` optimistically, but if the set command gets no answer (connection lost or timeout), the fallback `loadSetting()` usually fails too and only sets `settingError`. `loaded` stays true, so the page and menu keep showing the unconfirmed choice as the active correction until a later reload; restore the previous setting when both requests fail.",
+   "principle": "Never silently swallow errors or anomalous data; don't collapse failures into a silent default (closest standard: a failed change must not be presented as the player's actual state).",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/architecture.md",
+   "line": 678,
+   "explanation": "This points readers to `.claude/room-correction.md` for \"the session, the microphone\", but that file covers neither, and this PR adds no measuring session or microphone code. Limit the reference to the ports, older servers and saved corrections until the later PRs land.",
+   "principle": "Keep `.claude/architecture.md` in step with the actual patterns in the code.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/main/.claude/guidelines.md"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionTopBar.kt",
+   "line": 34,
+   "explanation": "The `experimental` flag defaults to false, but the only caller always passes true, so the other branch is never used. Show the pill unconditionally and add the parameter when a second caller needs it.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "mobile-app-1622-push-6cc17c9df3ec",
+ "seconds": 66.26493112300001,
+ "credits": 84.0063
+}
