@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "99ee82e2cd2f20c24897f942efe5dd18c39d66e1",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_recent_exceptions became async. Its only caller outside the tests, the AI troubleshooter, awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "The personal_data parameter of sanitize_text is optional, so a call without it still works. The callers in the diagnostics controller and the troubleshooter all pass it.",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 289
+  },
+  {
+   "fact": "redact_sensitive_headers now hides every header that is not on its list. Its two callers, here and in the streams controller, only use the result as a log argument.",
+   "file": "music_assistant/helpers/webserver.py",
+   "line": 272
+  },
+  {
+   "fact": "Turning off plexapi's auto reload also affects Plex Connect. That provider reads only the key and playQueueItemID of play queue items, and loads the tracks through the Plex provider.",
+   "file": "music_assistant/providers/plex_connect/parsing.py",
+   "line": 21
+  },
+  {
+   "fact": "Listed Plex items no longer reload themselves on a missing attribute. The listings that need more details now load them in batches through _load_full_metadata, off the event loop.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1537
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found in the five backported fixes. The callers of the changed shared code are compatible with the new behavior, and no schema number changes or needs a bump.",
+ "request_id": "server-9341-push-99ee82e2cd2f",
+ "seconds": 111.44580122599999,
+ "credits": 216.19662
+}
