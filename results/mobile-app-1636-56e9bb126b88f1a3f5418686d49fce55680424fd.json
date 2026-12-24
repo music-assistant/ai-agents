@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "56e9bb126b88f1a3f5418686d49fce55680424fd",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 92,
+   "explanation": "When Android initially reports no routed device, polling can identify the external microphone without updating the initial device ID held by watchRoute. If the first routing callback then arrives on unplug, it treats the phone's microphone as the initial route instead of stopping capture, allowing uncalibrated audio into the measurement."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 241,
+   "explanation": "Choosing a calibrated microphone does not cancel the pending 800 ms phone-turn timer. If the phone was turned while the choice sheet was open, that timer can set prepared to true after the choice and skip calibration without either a file or a connected microphone."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 111,
+   "explanation": "Back remains available while the separate calibration view model is adding or selecting a file. If the session has not received that calibration yet, chooseMicrophone returns without clearing it, and the subsequent server update switches the user back to the calibrated microphone despite their decision to leave."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+   "line": 55,
+   "explanation": "An undecodable successful add response returns null, which send interprets as a successful operation with no follow-up. The file can be stored on the server without appearing in the list or being selected, and the user receives no error."
+  }
+ ],
+ "request_id": "mobile-app-1636-push-56e9bb126b88",
+ "seconds": 28.713010932000003,
+ "credits": 59.34216
+}
