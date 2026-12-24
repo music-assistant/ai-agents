@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0c916ab64eeaf5ba366b6dce21103eff8b36b325",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2119,
+   "explanation": "A cold cache or unexplained episode-list change fetches every remaining page of a Spotify show with use_cache=False. This makes requests grow with the show's catalogue, contrary to the repository's two-page limit for service listings; load further pages on demand instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1298,
+   "explanation": "An unavailable full track still populates matches at line 1323, so the outer loop stops before trying another credited artist or the version-specific query even with first_match_only enabled. Only stop that search once a playable mapping has been found."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2097,
+   "explanation": "Building held_ids and known_ids synchronously traverses the entire cached episode listing on the event loop. The repository requires cooperative suspension for potentially large listings; use a cooperative loop or move this processing off the event loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2186,
+   "explanation": "Refreshing one page of playback progress rebuilds the entire episode list synchronously, even for shows with thousands of episodes. Process the listing cooperatively to avoid blocking audio playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wled_audio_sync/setup_flow.py",
+   "line": 34,
+   "explanation": "Removing the range also removes the setup form's port bounds without adding replacement validation. Keep the numeric input but reject ports outside 1024\u201365535 before saving the configuration."
+  }
+ ],
+ "request_id": "server-9169-push-0c916ab64eea",
+ "seconds": 28.012634991999988,
+ "credits": 194.39628
+}
