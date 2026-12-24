@@ -1,0 +1,223 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2edd094d738eb52d929df772b97190b054dadbea",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new helper file has no colocated test, and no test imports it directly. Component and view tests only cover the plural \"1,612 plays\", not the singular form or another locale. The README requires a colocated test for every new helper.",
+    "file": "src/helpers/statistics_labels.ts",
+    "line": 5
+   },
+   {
+    "ids": [
+     "B1",
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR: a maintainer waived the failed state because nothing would read it. A failed request shows no banner, the same as having no wrap.",
+    "file": "src/composables/useSeasonalWrap.ts",
+    "line": 76
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Asking again on a reconnect is deliberate, documented and tested. It lets a long-open app recover from a failed load or pick up a new wrap. It is one quiet request per connection, and the earlier recheck accepted quiet reloads on reconnect.",
+    "file": "src/components/statistics/wrap/SeasonalWrapDialog.vue",
+    "line": 103
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The one-line comment explains the intent of a long class list with position-dependent translations, which is not obvious at a glance.",
+    "file": "src/components/statistics/wrap/SeasonalWrapScene.vue",
+    "line": 4
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "StatisticsMostPlayed.vue keeps a local playsLabel with the same translation key and formatCount call as the new shared helper. The duplication is small and harmless.",
+    "file": "src/components/statistics/StatisticsMostPlayed.vue",
+    "line": 75
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "#685: getSeasonalWrap in StatisticsApi and StatisticsSeasonalWrap in interfaces.ts.",
+    "status": "met",
+    "evidence": "src/plugins/api/statistics.ts:100 and src/plugins/api/interfaces.ts:1320; covered by tests/plugins/api/statisticsSeasonalWrap.test.ts"
+   },
+   {
+    "requirement": "#685: useSeasonalWrap loads the wrap once per session, with loading and failed states, and holds whether the dialog is open.",
+    "status": "met",
+    "evidence": "src/composables/useSeasonalWrap.ts:60 loads on connection and exposes loading and open; later reconnects refresh quietly. A maintainer waived the failed state in review-4966887175."
+   },
+   {
+    "requirement": "#685: SeasonalWrapDialog has swipe, arrow keys, shared dots, previous and next buttons on desktop, close, no wrap-around and reduced motion.",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapDialog.vue and src/composables/useSlideNavigation.ts; covered by SeasonalWrapDialogNavigation.test.ts, SeasonalWrapDialog.test.ts and useSlideNavigation.test.ts"
+   },
+   {
+    "requirement": "#685: A SlideDots variant for dots on dark artwork.",
+    "status": "met",
+    "evidence": "src/components/ui/slide-dots/index.ts; covered by tests/components/ui/SlideDotsVariant.test.ts"
+   },
+   {
+    "requirement": "#685: Icon-only buttons have aria labels, and a new slide is announced.",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapDialog.vue has labelled buttons and an aria-live region; covered by SeasonalWrapDialogNavigation.test.ts"
+   },
+   {
+    "requirement": "#685: Full screen on phones; 560 px wide on desktop, with the height capped to the window.",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapDialog.vue:6"
+   },
+   {
+    "requirement": "#685: The wrap is named by its months, from its dates and in the user's language, with no season names or icons.",
+    "status": "met",
+    "evidence": "src/helpers/statistics_wrap.ts:13; covered by src/helpers/statistics_wrap.test.ts"
+   },
+   {
+    "requirement": "#685: The headline slide shows approximate hours, days listened, plays, tracks and artists.",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapHeadlineSlide.vue; covered by SeasonalWrapDialog.test.ts"
+   },
+   {
+    "requirement": "#685: The banner sits between the page header and the hero card whichever users are selected, and the page does not jump when it appears.",
+    "status": "met",
+    "evidence": "src/views/StatisticsView.vue:47; covered by tests/views/StatisticsViewSeasonalWrap.test.ts"
+   },
+   {
+    "requirement": "#685: Strings in en.json; tests; checked at 390 px.",
+    "status": "met",
+    "evidence": "src/translations/en.json:3443; tests cover the API, composables, dialog and view; the author reports a check at 390 px in review-4966886281. The missing colocated helper test is a separate project-standard point."
+   },
+   {
+    "requirement": "#681: The remaining five slides, and playing or saving the season's top tracks.",
+    "status": "not-applicable",
+    "evidence": "The PR covers only the first frontend step, #685; the other slides follow in their own PRs."
+   },
+   {
+    "requirement": "#681: The wrap opens once automatically after the season ends.",
+    "status": "not-applicable",
+    "evidence": "Outside this step; #685 describes the auto-open as later work."
+   },
+   {
+    "requirement": "#681: The wrap stays reachable from the Statistics page while the server has one.",
+    "status": "met",
+    "evidence": "src/views/StatisticsView.vue:47 shows the banner whenever a wrap is held"
+   },
+   {
+    "requirement": "#681: Season boundaries, per-user plays, the 50-play minimum and the first available wrap.",
+    "status": "not-applicable",
+    "evidence": "These rules belong to the server command in the related backend PR."
+   },
+   {
+    "requirement": "#681: Comparison with the previous season and discovered artists.",
+    "status": "not-applicable",
+    "evidence": "Not part of the headline slide in #685; only the optional response types are added here."
+   },
+   {
+    "requirement": "#681: The existing Statistics page and its commands stay unchanged.",
+    "status": "met",
+    "evidence": "src/views/StatisticsView.vue only adds the banner and its placeholder; src/plugins/api/statistics.ts only adds a command"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Hold the banner's place while the wrap loads, so the page does not jump.",
+    "raised_by": [
+     "pullreview-6396841639",
+     "review-4966500036"
+    ],
+    "settled_by": [
+     "review-4966886281",
+     "issue-7816076763"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Expose a loading state in useSeasonalWrap.",
+    "raised_by": [
+     "pullreview-6396841639",
+     "review-4966500051"
+    ],
+    "settled_by": [
+     "review-4966887175",
+     "issue-7816076763"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Expose a failed state in useSeasonalWrap.",
+    "raised_by": [
+     "pullreview-6396841639",
+     "review-4966500051"
+    ],
+    "settled_by": [
+     "review-4966887175"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Do not show the banner placeholder again on every reconnect.",
+    "raised_by": [
+     "pullreview-6398793909",
+     "review-4968023989"
+    ],
+    "settled_by": [
+     "review-4968503196",
+     "issue-7819574702"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This meets backlog#685, with the separate failed state waived as agreed. Just one test is missing.\n\n**Requested changes**\n\n1. [PROBLEM] The new play-count helper has no test of its own (see the comment on `statistics_labels.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/helpers/statistics_labels.ts",
+    "line": 5,
+    "body": "[PROBLEM] The existing tests check \u201c1,612 plays\u201d but wouldn't catch \u201c1 plays\u201d or the wrong number separators for someone using another language. The [project's standard](https://github.com/music-assistant/frontend/blob/HEAD/README.md) requires a test alongside each new helper. Add `src/helpers/statistics_labels.test.ts` to check singular and plural labels and number formatting in another locale.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers #685: the wrap dialog with its headline slide and the Statistics page banner. This is the first frontend step of #681; the other slides follow separately.",
+    "draft": null
+   }
+  },
+  "summary": "The linked frontend step is met, with the failed state waived. One problem remains: the new play-count helper needs a colocated test."
+ },
+ "request_id": "frontend-3678-push-2edd094d738e",
+ "seconds": 65.465547238,
+ "credits": 65.26636
+}
