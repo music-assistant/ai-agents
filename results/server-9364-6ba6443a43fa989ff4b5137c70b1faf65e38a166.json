@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "6ba6443a43fa989ff4b5137c70b1faf65e38a166",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1025,
+   "explanation": "`get_library_items_by_external_id_batch` returns only the first library item carrying each ID. If multiple library rows share the incorrectly stored release track ID, the mapping check can discard the only returned row and leave the matching Jellyfin track uncorrected; look up all candidates and select by provider instance and item ID."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/jellyfin/__init__.py",
+   "line": 372,
+   "explanation": "The track generator can process a buffered page without suspending, since yielding an item does not guarantee an event-loop switch and the correction only runs every 100 tracks during sync. Add `await asyncio.sleep(0)` per iteration to comply with the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/jellyfin/test_musicbrainz_track_ids.py",
+   "line": 175,
+   "explanation": "The new tests verify stored identifiers but never exercise the reported cross-provider matching failure. Add a regression test with an existing Jellyfin/local-file duplicate pair and verify reconciliation merges it after sync, as the Plex tests do."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/jellyfin/test_musicbrainz_track_ids.py",
+   "line": 48,
+   "explanation": "The private `_raw_track` and `_make_provider` helpers have multiline docstrings with parameter lists. Use one-line docstrings for these private helpers."
+  }
+ ],
+ "request_id": "server-9364-issue-8039210799",
+ "seconds": 29.180004886000006,
+ "credits": 107.66048
+}
