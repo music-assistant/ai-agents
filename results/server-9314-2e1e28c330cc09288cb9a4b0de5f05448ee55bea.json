@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "2e1e28c330cc09288cb9a4b0de5f05448ee55bea",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2310,
+   "explanation": "On a cache miss, selecting even two songs walks every page of the parent playlist, including public service playlists. This introduces an unbounded service-listing fetch for a selection; use the retained listing when available and otherwise bound the work to the selected items."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2121,
+   "explanation": "The batch query already returns full library tracks, but discarding each match forces `_build_m3u_entry_from_uri` to query the library again individually. Reuse the visible library tracks returned by the batch query to avoid an additional lookup per library song."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2117,
+   "explanation": "The loop processing library matches does not suspend for each track; awaiting the query only suspends between batches. Add `await asyncio.sleep(0)` inside the loop to follow the repository's event-loop rule."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2018,
+   "explanation": "The rewritten comment restates the two declarations immediately below it, and the existing comment already explains what is being collected. Remove the redundant comment."
+  }
+ ],
+ "request_id": "server-9314-issue-8017907948",
+ "seconds": 28.21265657699996,
+ "credits": 150.21636
+}
