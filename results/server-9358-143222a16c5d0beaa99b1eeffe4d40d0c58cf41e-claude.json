@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "143222a16c5d0beaa99b1eeffe4d40d0c58cf41e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1873,
+   "explanation": "`requested_channel_count()` is split out as a public method, but only `stream_channel_count()` calls it and the PR description doesn't mention it. This PR doesn't need the split.",
+   "fix": "Keep the logic in `stream_channel_count()` and split it in the PR that needs it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`pull_channel_count()` returns None by default and no provider in the repo overrides it, so buffer widths and crossfade decisions stay the same for every existing player.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 672
+  },
+  {
+   "fact": "`stream_channel_count()` keeps its result for every input: the setting and format checks moved to a helper it calls first, and the checks for groups, leaders and members still follow.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1906
+  },
+  {
+   "fact": "The new `pulled` argument defaults to False and only the raw PCM path of `get_stream()` sets it, so the HTTP and HLS streams keep their crossfade width check.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3272
+  },
+  {
+   "fact": "The buffer width of a sync group's item now asks the protocol of its leader, which falls back to the group itself without a leader, so the call always has a protocol to ask.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 251
+  }
+ ],
+ "unread": [],
+ "summary": "The change leaves existing players unaffected, and the earlier sync group and README points are both resolved. One optional point is left: a method split this PR doesn't need yet.",
+ "request_id": "server-9358-issue-8040740315",
+ "seconds": 56.754554477,
+ "credits": 65.97824
+}
