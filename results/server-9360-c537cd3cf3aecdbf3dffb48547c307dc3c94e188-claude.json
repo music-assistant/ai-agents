@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c537cd3cf3aecdbf3dffb48547c307dc3c94e188",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No server or provider code sets or reads `open_page`, so menu actions answer it as null. A models pin bump on its own needs no API_SCHEMA_VERSION bump, according to the comment above the constant.",
+   "file": "music_assistant/constants.py",
+   "line": 71
+  },
+  {
+   "fact": "The menu action command returns the provider's ConfigActionResult without rebuilding it field by field, so the new field only adds a key to the answer.",
+   "file": "music_assistant/mass.py",
+   "line": 702
+  },
+  {
+   "fact": "The one place that copies a result uses dataclasses.replace and only clears `open_url`, so `open_page` is kept.",
+   "file": "music_assistant/helpers/action_result.py",
+   "line": 45
+  },
+  {
+   "fact": "The edited tests still compare the whole answer, and the message and `open_url` expectations are unchanged. They only add the new null key, so they don't hide a regression.",
+   "file": "tests/core/test_provider_menu_actions.py",
+   "line": 205
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: the models pin matches in both dependency files and the test changes only expect the new null `open_page` field. The source of the models package isn't in the repository, so its other changes in 1.1.274 were not checked.",
+ "request_id": "server-9360-issue-8037932418",
+ "seconds": 30.86645531100001,
+ "credits": 36.8663
+}
