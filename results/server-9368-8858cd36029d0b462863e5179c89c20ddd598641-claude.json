@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8858cd36029d0b462863e5179c89c20ddd598641",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 84,
+   "explanation": "The new account rule also matches iHeartRadio's \"Signed in to iHeartRadio as a guest (no account configured)\" (providers/iheartradio/auth.py line 120). The cleaned log then reads \"as <account-\u2026>\", which wrongly suggests that an account is set up.",
+   "fix": "Skip the guest text in the pattern, for example with a negative lookahead for \"a guest\" after \"as \", and add a test case for it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new player_names parameter of get_personal_data defaults to empty, so the diagnostics report and the troubleshoot flows, which call it through the controller without names, collect the same names as before.",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 116
+  },
+  {
+   "fact": "The new substring checks in sanitize_text only skip patterns that need that text to match: the mDNS pattern always ends in \"._tcp\" or \"._udp\", for example. Existing callers lose no redaction.",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 335
+  },
+  {
+   "fact": "The troubleshoot code only uses the sanitized text as readable detail lines, so the extra account and clock id placeholders don't break it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 275
+  },
+  {
+   "fact": "The log file format is time, level, (thread) and [logger], which is what the record pattern in sanitize_log expects, so records are split correctly.",
+   "file": "music_assistant/__main__.py",
+   "line": 97
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the new account rule also hides iHeartRadio's guest sign-in message. The changes to tests/core/test_diagnostics.py were read in the diff only, as the file is missing from the merged code provided, and the supplied spec covers an unrelated onboarding page, so it was not applied.",
+ "request_id": "server-9368-issue-8044750606",
+ "seconds": 112.65388692100001,
+ "credits": 70.99216
+}
