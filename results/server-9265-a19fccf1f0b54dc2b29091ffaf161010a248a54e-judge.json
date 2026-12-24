@@ -1,26 +1,26 @@
 {
  "status": "ok",
- "model": "claude-opus-5.5",
+ "model": "claude-opus-5.6",
  "head_sha": "a19fccf1f0b54dc2b29091ffaf161010a248a54e",
  "answer": {
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The new tests check the search queries that are sent and when the extra version search stops, which is the behaviour this PR changes. Because the fixture shares a default ISRC and uses a different artist name, the result match depends on the ISRC rather than artist and title. That makes the test less realistic, but it does not make the code wrong.",
-    "file": "tests/controllers/music/helpers.py",
-    "line": 46
+    "reason": "The fixture does share the default ISRC and leaves the found track's artist as \"Test Artist\", so the match is accepted on ISRC. But the PR changes only which searches run, and this test pins both query strings and fails without the retry. The comparison code is unchanged, so more realistic fixture data is optional.",
+    "file": "tests/controllers/music/test_tracks.py",
+    "line": 358
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "match_provider and _search_provider_track_matches each build the same version query with the same comment. This is small duplication with no effect on behaviour.",
+    "reason": "Both search paths build the same version query and repeat the same comment. It is one short expression in two places, and both paths are tested, so a shared helper is optional.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1442
    }
@@ -28,11 +28,13 @@
   "spec": [],
   "human_points": [
    {
-    "point": "_search_provider_track_matches should also retry with the version when the plain search finds no match.",
+    "point": "The search used when moving playlists, filling in track details or opening shared links should also retry with the version included when the first search finds no match.",
     "raised_by": [
+     "pullreview-6463877174",
      "review-5020273922"
     ],
     "settled_by": [
+     "review-5020568093",
      "review-5021044328"
     ],
     "status": "addressed"
@@ -40,11 +42,13 @@
   ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8015284062"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! The iHeartRadio title and version handling and the extra search look good and are well tested. You've also fixed the earlier issue: when moving playlists, filling in track details or opening shared links, Music Assistant now retries with the version included if it finds no match.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @OzGav! The iHeartRadio title handling looks good, and the extra search only runs when needed. You've also fixed the earlier issue: when moving playlists, filling in track details or opening shared links, Music Assistant now tries again with the version included if it finds no match.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -58,9 +62,9 @@
     "draft": null
    }
   },
-  "summary": "Splits versions out of iHeartRadio titles and adds a fallback search with the version; the earlier point is fixed and only minor test and duplication notes remain."
+  "summary": "No changes are needed: only two optional minor points remain, and the earlier requested change is fixed. The PR links no backlog item."
  },
- "request_id": "server-9265-push-a19fccf1f0b5",
- "seconds": 23.715625216999996,
- "credits": 21.20428
+ "request_id": "server-9265-refresh-a19fccf1f0b5-2612240059",
+ "seconds": 30.733357059,
+ "credits": 35.16592
 }
