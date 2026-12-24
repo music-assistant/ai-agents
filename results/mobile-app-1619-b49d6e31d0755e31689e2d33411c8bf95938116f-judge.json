@@ -6,13 +6,43 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Reopening does reset the saving flag while the old save keeps running, but it needs a close, reopen, reload and new tap before the first save is answered. The reopened dialog reads the config again after that save was sent, so losing a change this way is unlikely in normal use.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+    "line": 69
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a failed save, a change from another client during the short reload, and an older answer arriving after the newer event. Answers and events share one connection and are handled in order of arrival, so an answer read before the change would normally arrive before its event. No plausible way to hit this in normal use was shown.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+    "line": 219
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A lost connection fails every pending request, because replies never cross connections. A preset request pending at that moment therefore returns a failure and goes to reloadConfig, not to the success branch that restores the earlier snapshot.",
+    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/RpcEngine.kt",
+    "line": 130
+   },
+   {
+    "ids": [
+     "A4",
      "B2",
-     "C4"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new test sits below the private `preset` helper, while the other tests are above the helpers. This only affects ordering.",
+    "reason": "The new test sits below the private preset helper, while the project's order is public methods first and private helpers at the bottom. This only affects readability.",
     "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
     "line": 304
    },
@@ -22,45 +52,15 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The view model repeats the small DSP request and decode calls that MainDataSource still offers to the car code. The duplication is real but small, and the PR description explains the switch to the client.",
+    "reason": "The view model now has its own DSP requests next to the ones in MainDataSource, which the car DSP code still uses. The duplication is small, and the description explains that the change lets the tests run against a fake server, so sharing them is an optional cleanup.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
     "line": 232
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Reopening does reset the saving flag while the old save still runs. Losing a change also needs the later config read to be answered before the earlier save is processed, and a new tap before the update event arrives. That is unlikely in normal use.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
-    "line": 69
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "It needs a failed save, a change from another client during the short reload, and an older answer delivered after the newer event. A change made before the server reads the config is already in the answer, and one made after it normally arrives as a later event. This is not plausible in normal use.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
-    "line": 219
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Every pending request fails when its transport is lost, and replies never cross connections. A preset request pending during a drop therefore takes the failure path and reloads the config instead of restoring the snapshot.",
-    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/RpcEngine.kt",
-    "line": 130
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Collecting the API events on the main thread can hold up every pending request. Queue them without blocking the sender, keep the order and early subscription, and add a test with a blocked consumer.",
+    "point": "Collecting the client's events on the main thread can hold up every pending request; queue them without losing order or the early subscription, and add a test with a blocked consumer.",
     "raised_by": [
      "issue-7977549978"
     ],
@@ -68,15 +68,16 @@
     "status": "open"
    },
    {
-    "point": "The DSP dialog needs to work on small screens, where the web editor link could be cut off.",
+    "point": "The web editor link can be out of reach on small or short screens.",
     "raised_by": [
+     "review-5039438331",
      "review-5041440566"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Disable editing after a lost connection until the current config has been read again.",
+    "point": "Editing must stay disabled after a lost connection until the current config has been read again.",
     "raised_by": [
      "review-5039438317"
     ],
@@ -87,9 +88,10 @@
     "status": "addressed"
    },
    {
-    "point": "Tell the user when a DSP change or preset fails to save, and log the failure.",
+    "point": "Tell the user when a DSP change could not be saved, and log the failure.",
     "raised_by": [
-     "review-5039438322"
+     "review-5039438322",
+     "review-5046709446"
     ],
     "settled_by": [
      "review-5047703022",
@@ -98,18 +100,7 @@
     "status": "addressed"
    },
    {
-    "point": "Keep the web editor link reachable on short screens.",
-    "raised_by": [
-     "review-5039438331"
-    ],
-    "settled_by": [
-     "review-5046677546",
-     "review-5046709950"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Add a test that decodes a raw player_dsp_config_updated message and checks the player ID and DSP settings.",
+    "point": "Add a test that decodes the raw DSP update event and checks the player ID and the settings.",
     "raised_by": [
      "review-5039438337"
     ],
@@ -120,7 +111,7 @@
     "status": "addressed"
    },
    {
-    "point": "Clear the old save error when a preset is applied successfully, and add a test for it.",
+    "point": "Applying a preset after a failed save must clear the old error message, with a test.",
     "raised_by": [
      "review-5047789401"
     ],
@@ -137,7 +128,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good, and all five earlier requests are addressed.\n\nAfter a disconnect, editing stays disabled until the latest DSP settings load. The app logs failed saves and tells users when a change wasn't saved, even if it can't reload the settings. Applying a preset successfully clears any previous save error. The web editor link stays visible on short screens, and a new test checks that the app reads the player ID and settings from the server's raw DSP update message.\n\nA maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The DSP dialog now handles quick changes and failed saves reliably, and stays in sync with other clients.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -147,13 +138,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: the DSP dialog no longer loses quick changes, reloads after a failed save, follows changes from other clients and links to the web editor.",
+    "covers": "Part of #1618: stops the DSP dialog from losing changes, keeps it in sync with the server and other clients, and adds a link to the web editor.",
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems were confirmed, only three minor points. The earlier requested changes are fixed, and two points from a maintainer still await their confirmation."
+  "summary": "No critical bugs or problems are confirmed; three minor points remain. Two points from a maintainer still await that maintainer's confirmation."
  },
- "request_id": "mobile-app-1619-refresh-b49d6e31d075-2612242235",
- "seconds": 67.37406355800002,
- "credits": 61.82464
+ "request_id": "mobile-app-1619-refresh-b49d6e31d075-2612242240",
+ "seconds": 67.97068767100001,
+ "credits": 61.84268
 }
