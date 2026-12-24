@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0f4cf39f7ac7a16810347d187f9b1feedd9dfa0e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2050,
+   "explanation": "The one-time repair only selects a book whose library item still maps to more than one local file. If the earlier part was itself stored with the folder signature (an untagged `b.mp3` before `a.mp3`, or `CD2/01` before `CD1/01`), the old sync kept that part's length on the item but then removed its mapping, leaving one mapping with a matching signature, so the book is never repaired and the done flag is still set.",
+   "principle": "A migration must match exactly the legacy data it owns and cover every state earlier versions could have left behind.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5525#discussion_r3743632273"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3287,
+   "explanation": "One unreadable file makes the whole folder return None, even when the other files are unrelated single-file books. In a flat folder (or the source root) of `.m4b` books, one permanently corrupt file means a first sync adds none of them, and later new or changed books there are never stored and are read again every sync; previously only the corrupt file was skipped.",
+   "principle": "Prior project decision: one bad entry must not skip the rest of the items being processed.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5799#discussion_r3806588845"
+  }
+ ],
+ "request_id": "server-9336-issue-8031308196",
+ "seconds": 134.07834319800003,
+ "credits": 111.33172
+}
