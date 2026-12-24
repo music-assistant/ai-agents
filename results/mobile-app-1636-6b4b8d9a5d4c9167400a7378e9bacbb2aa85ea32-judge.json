@@ -1,0 +1,136 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6b4b8d9a5d4c9167400a7378e9bacbb2aa85ea32",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "remove() passes no onError, so an invalid_calibration answer shows the unreadable-file text and keeps the row, while pick() reloads the list and says the file was removed. It only matters when another device has already removed the file, and nothing else breaks.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+    "line": 76
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still names PlaylistFilePicker.ios.kt, which this PR renames to TextFilePicker.ios.kt, and mentions only playlist files. This is a stale comment with no effect on behavior.",
+    "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+    "line": 22
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Polling does not update the listener's own first device ID. However, the listener is registered right after the start and takes the first routing callback as the initial input, so a late identification normally sets it. The failure needs an unknown input at the start, a missed callback for its identification and then an unplug. The author reports that pulling the cable stopped the recording on a real phone.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 93
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The link opens only after the input is known to be external, and runCapture drops every sample queued before the server's ready message. CaptureSessionTest covers that drop, so audio from before the input was identified is not sent.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 95
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The race exists: going back while the calibration request is pending clears nothing, and the later session update selects the calibrated microphone again. It needs Back during a short request on a direct connection. Normally the calibration step just reappears, and going back again takes the calibration off.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+    "line": 108
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The diff has no old mode or new mode lines for this file, and its index line shows an unchanged mode of 100755. The file was already executable on the base branch.",
+    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "After recording fails, the calibration step must not say it is recording or let the user continue.",
+    "raised_by": [
+     "review-5039883069",
+     "pullreview-6488470663",
+     "pullreview-6490849471"
+    ],
+    "settled_by": [
+     "review-5046691822",
+     "review-5046724975"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "On Android, the calibration step must learn which microphone is in use when it is identified after the start, or offer a reconnect.",
+    "raised_by": [
+     "review-5039883073",
+     "pullreview-6488470663",
+     "pullreview-6490849471"
+    ],
+    "settled_by": [
+     "review-5046692265",
+     "review-5046725206"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm a test on a real phone with a USB measurement microphone, and say what was tested.",
+    "raised_by": [
+     "issue-8014739255"
+    ],
+    "settled_by": [
+     "issue-8034488501"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034488501",
+    "review-5046692265",
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good. Both earlier requested changes are fixed, and we have no further changes to request.\n\nAfter recording fails, the calibration step no longer shows \u201cRecording with\u201d or lets the user continue. On Android, it now shows the microphone as soon as Android identifies it and offers a reconnect button if that takes longer than two seconds.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone with a USB measurement microphone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Measuring room correction with a calibrated microphone connected to the phone, including adding, picking and removing its calibration files.",
+    "draft": null
+   }
+  },
+  "summary": "No critical bugs or problems remain; four minor points were kept and two findings were rejected. Both earlier requested changes are fixed, and the author confirmed tests on real Android and iOS devices."
+ },
+ "request_id": "mobile-app-1636-push-6b4b8d9a5d4c",
+ "seconds": 112.39462174200003,
+ "credits": 93.2109
+}
