@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This needs a delete on the local cache database to fail right after a successful Spotify request, which isn't plausible in normal use. The controller's reads right after a move use the same cache and don't catch such an error either, and the Jellyfin provider also calls forget_playlist_tracks unguarded from its own code.",
+    "reason": "This needs a delete in the local cache database to fail right after a successful Spotify request, which is not plausible in normal use. The move path already depends on the same database directly afterwards for the page refresh and metadata update, and the Jellyfin provider also calls forget_playlist_tracks unguarded after its edits.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2263
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, while the team's style asks for one line on private helpers. It is style only.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line without parameters on private methods. This is style only.",
     "file": "tests/providers/spotify/test_playlist_remove.py",
     "line": 17
    }
@@ -28,10 +28,10 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Keep the caller's Spotify request parameters in front of market and country, so the proxy test passes and cached requests still match.",
+    "point": "Keep the caller's parameters ahead of market and country in Spotify GET requests, so the proxy still recognizes cached requests and its existing test passes.",
     "raised_by": [
-     "review-5040183388",
-     "pullreview-6488817726"
+     "pullreview-6488817726",
+     "review-5040183388"
     ],
     "settled_by": [
      "pullreview-6488987190"
@@ -45,7 +45,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The fix looks good. Removals now target the songs actually in the playlist, and edits show up right away.\n\nThe earlier issue with Spotify requests is fixed: the caller's parameters come before `market` and `country` again.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The fix looks good. Removing a song now targets the version saved in the playlist, and edits show up right away.\n\nThe earlier request is addressed: Spotify requests once again put the caller's parameters before `market` and `country`.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "The Spotify playlist removal and stale listing fixes look sound, and the earlier point about parameter order is fixed. Only a minor docstring style remark remains, so no changes are requested."
+  "summary": "No critical bugs or problems remain, only one minor docstring style point. The earlier request about the parameter order is fixed."
  },
- "request_id": "server-9305-issue-8014305576",
- "seconds": 39.326497656000015,
- "credits": 45.5219
+ "request_id": "server-9305-issue-8014654987",
+ "seconds": 32.87453228799998,
+ "credits": 42.34352
 }
