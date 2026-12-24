@@ -1,61 +1,63 @@
 {
  "status": "ok",
- "model": "claude-opus-5.5",
+ "model": "claude-opus-5.6",
  "head_sha": "c294ba52933d8f83652cf397b431434787554e5d",
  "answer": {
   "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The hook does skip _update_player_playing_progress(), so a refreshed track without its own position can fall back to the last stored one. In normal use the now-playing event of the takeover already updates the progress before this delayed check runs, and the next progress event corrects it. At worst the displayed position is briefly wrong; playback and the restart decision are unaffected.",
+    "file": "music_assistant/providers/heos/player.py",
+    "line": 274
+   },
    {
     "ids": [
      "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The HEOS return value is not redundant. `_update_player_current_media()` does nothing while the device reports STOP or while Music Assistant playback is starting, so the active source can stay stale. The explicit check on the source ID is the reliable guard against a restart.",
-    "file": "music_assistant/providers/heos/player.py",
-    "line": 274
+    "reason": "The return value is not redundant. The core only sees a takeover when the reported source is on the player's source list, so an external source HEOS does not list, other than Spotify, would still look like the MA queue. The media update can also return early while MA playback starts. The direct source check covers both.",
+    "file": "music_assistant/models/player_state.py",
+    "line": 951
    },
    {
     "ids": [
      "A2",
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the base hook doesn't say what True and False mean, or that the default allows a restart.",
+    "reason": "The docstring of this overridable method does not say what the return value means or that the default allows a restart. The streams README does explain both, so this is only a small documentation gap.",
     "file": "music_assistant/models/player_protocol.py",
-    "line": 1496
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Progress events already call `_update_player_playing_progress()` for any source, including Spotify, and the new `PlayerMedia` carries its own elapsed time. At worst the position is stale until the next progress event, a second or so later.",
-    "file": "music_assistant/providers/heos/player.py",
-    "line": 395
+    "line": 1485
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Apply the refreshed HEOS now-playing info so Music Assistant shows Spotify as the active source after a takeover.",
+    "point": "Apply the refreshed HEOS playback information to the player, so Music Assistant shows the new source after a Spotify Connect takeover.",
     "raised_by": [
-     "pullreview-6442582336",
-     "review-5003070983"
+     "review-5003070983",
+     "pullreview-6442582336"
     ],
     "settled_by": [
-     "pullreview-6467453003"
+     "pullreview-6467453003",
+     "pullreview-6468290043"
     ],
     "status": "addressed"
    },
    {
-    "point": "Update the lost-stream recovery section of the streams README to describe the new restart check.",
+    "point": "Describe the new check before a restart in the lost-stream recovery section of the streams README.",
     "raised_by": [
      "pullreview-6442582336"
     ],
     "settled_by": [
-     "pullreview-6467453003"
+     "pullreview-6467453003",
+     "pullreview-6468290043"
     ],
     "status": "addressed"
    }
@@ -63,12 +65,13 @@
   "hardware": {
    "needed": true,
    "evidence": [
+    "issue-8017935625",
     "body"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @realholgi! The HEOS restart check and the source list fix both look good. Both earlier requests are addressed: Music Assistant now shows Spotify as the active source after a takeover, and the streams README explains when HEOS prevents a restart.\n\nA maintainer will take it from here.",
+  "review": "Thanks @realholgi! This looks good. Spotify Connect keeps playing after a disconnect, and recovery for other providers is unchanged.\n\nBoth earlier requests are addressed: Music Assistant now shows Spotify as the active source after a takeover, and the streams README explains the check before a restart and when HEOS prevents one.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -82,9 +85,9 @@
     "draft": null
    }
   },
-  "summary": "The HEOS lost-stream fix is sound and the earlier bot requests are fixed. Only minor docstring and progress-timing points remain, so the PR is almost ready."
+  "summary": "No requested changes: the HEOS restart check and Spotify source handling work as intended, and both earlier requests are fixed. Two minor points remain, on the displayed position and a docstring."
  },
- "request_id": "server-9226-push-c294ba52933d",
- "seconds": 55.59761761499999,
- "credits": 33.69658
+ "request_id": "server-9226-refresh-c294ba52933d-2612240241",
+ "seconds": 49.255023359999996,
+ "credits": 44.28
 }
