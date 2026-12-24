@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7d6a16b0801952419679443993dbf6632420849a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 244,
+   "explanation": "When a capture fails, `RoomCorrectionCapture` keeps the old `input` and only sets `failed`, but this check (and the Continue button in CalibrationStep.kt:82) looks at `input.builtIn` alone. After a lost link or a stopped USB microphone, the page still says \"Recording with \u2026\" and lets the user continue although nothing records; also require `!microphone.failed`.",
+   "principle": "Never silently swallow errors or anomalous data: a failed recording must not be treated as a working one.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 74,
+   "explanation": "`routedDevice` can still be null right after `startRecording()` (`watchRoute` handles that case), and a calibrated capture then treats the null input as the phone's own microphone. With a microphone already plugged in, no device watch is registered and the first routing callback only stores the id, so the calibration step stays on \"waiting\" with no reconnect button; wait for the route to be known before emitting `Started`, or report it when it arrives.",
+   "principle": "Stay event-driven: when state looks stale, add or fix the missing event.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+   "line": 55,
+   "explanation": "If the answer to `calibration/add` can't be parsed, `return@send null` ends the action as a success: no file is listed or selected and no error shows. `load()` reports the same case with `CommandError(\"\")`, so do that here too.",
+   "principle": "Never silently swallow errors or anomalous data; don't collapse failures into None or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+   "line": 22,
+   "explanation": "This comment justifies the file-attribute API use by pointing to `PlaylistFilePicker.ios.kt` and the playlist file only. The PR renames that file to `TextFilePicker.ios.kt` and also uses it for calibration files, so the comment is now outdated.",
+   "principle": "Comments must describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1636-push-7d6a16b08019",
+ "seconds": 88.62171304799999,
+ "credits": 95.08684
+}
