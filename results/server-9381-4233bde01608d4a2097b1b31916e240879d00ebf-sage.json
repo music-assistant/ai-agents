@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4233bde01608d4a2097b1b31916e240879d00ebf",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/README.md",
+   "line": 91,
+   "explanation": "The claim that `throttle_with_retries` sits out the background-share wait does not hold for the routed `lrclib` provider: it sets `low_priority_retry_attempts=1`, so a held-back background lyrics lookup raises `RetriesExhausted` at once, without sleeping. That track then goes without lyrics until a later metadata refresh; wrap the LRCLIB request (inside its throttled method) with `wait_for_background_share` as done for fanart.tv, TheAudioDB and Last.fm, or document the exception.",
+   "principle": "A change must keep the README next to the code correct: one that the change makes wrong or incomplete is a problem, and the change must fully resolve the problem it describes.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/constants.py",
+   "line": 51,
+   "explanation": "The background share is fixed at half of a 60 points/minute, 300 point budget, but this controller's README says the proxy gives new keys a lower budget. A fresh install doing its first library scan, the case the PR describes, therefore lets background work spend more than half of its real budget, and possibly all of it if the new-key budget is at or below 30 points/minute and 150 points; size the share for the new-key budget or derive it from the budget the proxy grants.",
+   "principle": "Judge whether the change actually resolves the reported problem; leaving part of it unaddressed is a review finding.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9381-issue-8049135591",
+ "seconds": 99.23827972999999,
+ "credits": 107.80402
+}
