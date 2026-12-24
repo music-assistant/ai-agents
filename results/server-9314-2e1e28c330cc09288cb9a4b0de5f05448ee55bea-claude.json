@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2e1e28c330cc09288cb9a4b0de5f05448ee55bea",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new parent_uri parameter is optional and comes last, so the queue, MCP server and smart playlist callers, which don't pass it, still work as before.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 477
+  },
+  {
+   "fact": "The builtin add_playlist_tracks still exists and passes its arguments on to add_playlist_items without listed items, so direct callers still have every song looked up.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 589
+  },
+  {
+   "fact": "A listed song skips its lookup only when it has a duration, artists, an album with a year, an ISRC, and artist and album ids that differ from their names. Less complete listings are still looked up.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2411
+  },
+  {
+   "fact": "Only permanent listing errors fall back to looking up songs one by one. Rate limits, timeouts and unavailable services end the add, on later playlist pages too, because iter_tracks raises them.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2315
+  },
+  {
+   "fact": "kept_listing only reads the listing cache, which never keeps incomplete or dynamic playlists, so a partial listing can't be mistaken for the whole playlist.",
+   "file": "music_assistant/controllers/music/listing_cache.py",
+   "line": 134
+  },
+  {
+   "fact": "The new command parameter needs an API schema bump. The merged number is 137 and the diff shows 136 on the base branch, so the bump is in place.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The earlier points about rate limits, incomplete song details, retry messages and event loop yielding are addressed in the current code.",
+ "request_id": "server-9314-issue-8017907948",
+ "seconds": 135.24311733399998,
+ "credits": 120.55592
+}
