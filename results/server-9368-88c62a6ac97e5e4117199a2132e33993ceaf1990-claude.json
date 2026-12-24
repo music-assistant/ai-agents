@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "88c62a6ac97e5e4117199a2132e33993ceaf1990",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 84,
+   "explanation": "The new account rule doesn't match `WebSocket client authenticated as %s`, which `websocket_client.py` line 532 logs at info level. Known names come only from current users, so if a user is deleted or renamed after signing in, their old username stays readable in the downloaded log.",
+   "fix": "Also match `authenticated as` in `_RE_SIGNED_IN_ACCOUNT`, and add a test with a username the server no longer knows."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new substring checks in sanitize_text only skip patterns that need that same literal text to match, so existing callers in the diagnostics report and troubleshooting code keep the same redaction.",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 318
+  },
+  {
+   "fact": "The new player_names argument defaults to empty, so callers that don't pass it collect the same personal data as before.",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 116
+  },
+  {
+   "fact": "The existing logging/get command still returns the raw log file, so the log on the Diagnostics page is unchanged.",
+   "file": "music_assistant/mass.py",
+   "line": 837
+  },
+  {
+   "fact": "The log file format matches the record pattern sanitize_log splits on, so each record is sanitized separately with its time kept.",
+   "file": "music_assistant/__main__.py",
+   "line": 97
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the username of a deleted or renamed user can stay in the downloaded log. Names in player removal messages are now collected too, with a test for a rotated log.",
+ "request_id": "server-9368-issue-8044976740",
+ "seconds": 121.96503769,
+ "credits": 80.47188
+}
