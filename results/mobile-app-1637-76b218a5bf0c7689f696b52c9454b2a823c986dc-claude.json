@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "76b218a5bf0c7689f696b52c9454b2a823c986dc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 205,
+   "explanation": "The switch still depends on whether the calibration list request succeeds, so one failed request hides \"Keep the recordings\" on a supported server until the user reopens the setup. It also infers support from an unrelated command, while the app's other version checks compare the server's `schema_version` with a `*_MIN_SCHEMA` constant.",
+   "fix": "Add a `*_MIN_SCHEMA` constant and a `supports...` helper for keeping recordings, as in `RoomCorrectionSupport.kt`, and derive `canKeepRecordings` from the connected server's schema version. Use the schema number that the companion server PR ships with."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`Request.RoomCorrection.start` has a new required parameter, and its only caller passes it.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 531
+  },
+  {
+   "fact": "The new `RoomCorrectionProfile` fields have defaults, so existing constructor calls and answers from servers without these fields still work.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionProfile.kt",
+   "line": 12
+  },
+  {
+   "fact": "`SetupSettings` has new required parameters, and its only caller passes them.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupStep.kt",
+   "line": 107
+  }
+ ],
+ "unread": [],
+ "summary": "One problem remains: the switch's visibility depends on a calibration list request instead of the server's schema version. The rest of the change looks sound.",
+ "request_id": "mobile-app-1637-push-76b218a5bf0c",
+ "seconds": 53.44427183900001,
+ "credits": 69.1192
+}
