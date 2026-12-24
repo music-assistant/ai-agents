@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4233bde01608d4a2097b1b31916e240879d00ebf",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/__init__.py",
+   "line": 73,
+   "explanation": "Background LRCLIB lookups get one attempt (`low_priority_retry_attempts=1`), so `throttle_with_retries` fails at once with RetriesExhausted when the background share is empty, instead of waiting about 2 seconds for its 1 point. `_update_track_metadata` then marks the track for retry only after 7 days, so tracks refreshed while TheAudioDB or Last.fm drains the share go without LRCLIB lyrics for a week.",
+   "fix": "Put `@wait_for_background_share` directly beneath `@throttle_with_retries` on `_get_data`, add a test for a held-back background lookup, and name LRCLIB in the proxy README's list of wrapped providers."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Shared fetches are now split by background and other work. The new task id is built only in use_cache, and calls that are not background work keep the old id, so no other code depends on the changed format.",
+   "file": "music_assistant/controllers/cache/helpers.py",
+   "line": 219
+  },
+  {
+   "fact": "A background aggregate held back by the share returns None, which its only caller already treats as no answer before asking MusicBrainz itself or raising AggregateMissError in an aggregate-only scope.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 270
+  },
+  {
+   "fact": "The share is reserved before the circuit breakers are asked, so a held-back background request can't use up the one recovery attempt of an open breaker.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 422
+  },
+  {
+   "fact": "Only LOW priority requests take points from the share, so user actions and playback are neither held back nor counted by it.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 440
+  },
+  {
+   "fact": "Managed background tasks run at LOW priority, so their fanart.tv, TheAudioDB and Last.fm lookups wait for the share through wait_for_background_share instead of failing on a short wait.",
+   "file": "music_assistant/controllers/tasks/controller.py",
+   "line": 783
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: background LRCLIB lookups still fail at once when the background share is empty, which can leave tracks without its lyrics for a week. The three points from the previous review are fixed.",
+ "request_id": "server-9381-issue-8049135591",
+ "seconds": 157.441178708,
+ "credits": 138.2694
+}
