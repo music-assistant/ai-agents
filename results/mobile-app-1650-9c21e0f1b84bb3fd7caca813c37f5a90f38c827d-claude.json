@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9c21e0f1b84bb3fd7caca813c37f5a90f38c827d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 412,
+   "explanation": "Play now takes `pauseMark` when it is given, but a Pause only raises the count later, inside its launched coroutine (`sendOrQueue`). If Play follows a Pause before that coroutine runs, for example on a very short audio focus loss and regain, the older Pause counts as a later one and the resume is dropped.",
+   "fix": "Raise the pause count synchronously in `handleLocalCommand` when a Pause or Stop is given, before the launch."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 645,
+   "explanation": "A server update that says \"playing\" clears `pendingPlay` even while the output is held and that state is treated as stale. If the session returns before the player and the server still reports the old playback, the spinner disappears while Play waits, and a second tap sends another Play instead of cancelling it. Whether the server reports this during such an outage can't be settled from this code.",
+   "fix": "Keep `current.pendingPlay` while `outputHeld` is true, and don't cancel its timeout in that case."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The app builds `Endpoint.WebRtc` in one place only, and passes `openFreshChannel`, which accepts the new `ChannelRequest`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerEndpoints.kt",
+   "line": 108
+  },
+  {
+   "fact": "`openChannel` is called from one place in the library, and that call passes the request on.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/transport/TransportConnector.kt",
+   "line": 27
+  },
+  {
+   "fact": "The stream restart after a format change calls `sendOrDrop` with the defaults, so it keeps the 10 s wait.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 287
+  },
+  {
+   "fact": "`wantsSession` is only used to turn the playback keep-alive on and off, so including a pending Play keeps the background session alive and changes nothing else.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 975
+  }
+ ],
+ "unread": [],
+ "summary": "The stalled-link recovery and the longer Play wait look sound, and the changed callers are safe. Two minor points remain about rare cases where a waiting Play is dropped or loses its spinner.",
+ "request_id": "mobile-app-1650-push-9c21e0f1b84b",
+ "seconds": 171.33167428899998,
+ "credits": 116.11458
+}
