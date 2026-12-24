@@ -1,0 +1,146 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4ba9c5aba7f37239d89203a4a02b1fea5173d0a7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already requested on the earlier head and still in the code. onQueryChanged also calls search.onSearch(), and the 500 ms debounce only merges fast typing, so each pause searches the selected sources with unfinished text. The main search screen searches on submit through onSearchAction.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/ChooseMusicSheet.kt",
+    "line": 83
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already requested on the earlier head and still in the code. The list uses lazyListKey(), whose documentation says search results can repeat an item and need lazyListOccurrenceKeys(). Duplicate keys crash a LazyColumn, and nothing removes duplicates first.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/ChooseMusicSheet.kt",
+    "line": 114
+   },
+   {
+    "ids": [
+     "A2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already requested as a problem on the earlier head and still in the code. dragged is cleared on release while VolumeSet only sends a request, so the old volume shows until the server reports the new one. The other volume sliders keep the chosen value in state keyed on the reported volume.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/PlayerVolume.kt",
+    "line": 47
+   },
+   {
+    "ids": [
+     "B4",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already requested on the earlier head and still in the code. preview.on is false when Off is selected, so the non-null check still shows the quieter-playback notice without the correction.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultStep.kt",
+    "line": 55
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The code uses the last known previewSwitching when the answer arrives, so the line could be wrong if the answer came before the session event. Nothing here shows the server uses that order, and the next session event corrects the text. At most a brief wrong status line, not broken playback.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 48
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a second choice queued behind an unanswered request while another device starts a blind comparison of the same result in that same short window. That is not a plausible case in normal use, and select() blocks new choices once the comparison is known.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 70
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The map already holds ROOM_CORRECTION_SESSION_PREVIEW with the same null response, so the added entry has no effect.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt",
+    "line": 54
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The music picker sends unfinished searches to streaming services while the user is still typing.",
+    "raised_by": [
+     "review-5039419963",
+     "pullreview-6487925131"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The app can crash when the same item appears twice in the search results.",
+    "raised_by": [
+     "review-5039419970",
+     "pullreview-6487925131"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The volume slider jumps back to the old volume when the user lets go.",
+    "raised_by": [
+     "review-5039419977",
+     "pullreview-6487925131"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The page says the music is quieter even when the correction is off.",
+    "raised_by": [
+     "review-5039419987",
+     "pullreview-6487925131"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! The preview flow is well structured and tested. All four requests from the last review are still open, but we have no new changes to ask for.\n\n**Requested changes**\n\n1. [PROBLEM] Each pause of more than half a second while typing sends an unfinished search to the user's streaming services. In `ChooseMusicSheet.kt:83`, wait for the user to submit the search, as the main search screen does, to avoid [unnecessary load on music services](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md).\n2. [PROBLEM] The app can crash when the same item appears twice in the search results because both rows share a key. In `ChooseMusicSheet.kt:114`, use `lazyListOccurrenceKeys()` with `itemsIndexed` to give each occurrence its own key.\n3. [PROBLEM] When the user lets go of the volume slider, both the slider and the number jump back to the old volume. In `PlayerVolume.kt:47`, keep showing the chosen volume until the server reports a change.\n4. [PROBLEM] The result page still says the music is quieter when the user selects Off. In `ResultStep.kt:55`, show that notice only when the correction is on.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker that supports room correction",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: listening to a measured room correction on your own music, with volume control and an off/on switch, before saving it.",
+    "draft": null
+   }
+  },
+  "summary": "The four problems from the last review are still in the code; nothing new needs a requested change. A test on a real speaker is not confirmed yet."
+ },
+ "request_id": "mobile-app-1631-push-4ba9c5aba7f3",
+ "seconds": 76.866611699,
+ "credits": 70.87754
+}
