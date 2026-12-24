@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "da34f29727b64f2e0d0d12716881252ac77e3e38",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupSettings.kt",
+   "line": 25,
+   "explanation": "If someone turns on Mono speaker, then goes on to the intro and back, or closes and reopens the setup, the section is collapsed again while mono stays on. Nothing on the page shows this, so they can measure a stereo speaker as mono without noticing.",
+   "fix": "Start expanded when mono is on, or show a changed count next to the link as AdvancedCard does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "startNow is the only caller of Request.RoomCorrection.start, and it passes the new mono argument from the setup state, which is false by default.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 450
+  },
+  {
+   "fact": "ResultPreview.design is the only caller of Request.RoomCorrection.design. Sound changes also go through it, so they send the current options along and don't drop them.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 162
+  },
+  {
+   "fact": "Save now uses the preview's version instead of result.selected. Without a local pick or an active preview, that version falls back to result.selected, so a plain save keeps its old behavior.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 175
+  },
+  {
+   "fact": "The new fields of CorrectionResult all have defaults, so existing constructor calls and server answers without these fields still work.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 127
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the setup doesn't show that Mono speaker is still on once its section is collapsed. Both earlier requested changes are fixed in the current code.",
+ "request_id": "mobile-app-1633-push-da34f29727b6",
+ "seconds": 54.088211329000046,
+ "credits": 62.39432
+}
