@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "834a5324fab9ce806d748a8ace184b89078459ec",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "LISTENING_EVENTS_QUERY now needs `media_types` instead of the nullable `media_type`. Its only direct user passes the tuple and falls back to audiobook and podcast, so listening time over time still leaves out the new radio sessions.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 137
+  },
+  {
+   "fact": "The other user of LISTENING_EVENTS_QUERY, through LISTENING_ACTIVITY_QUERY, also passes `media_types` and adds radio there explicitly.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 195
+  },
+  {
+   "fact": "LISTENED_ITEMS_CTE filters on one media type, so radio rows in listening_sessions can't leak into the audiobook, podcast, author or narrator totals.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 91
+  },
+  {
+   "fact": "The seasonal wrap still counts plays: `_get_listening_activity` keeps its play-count query, and its local-timezone path only moved the same summing into a helper.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 444
+  },
+  {
+   "fact": "The listening_sessions table stores the media type as free text, so radio sessions need no database migration.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 362
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The new listening time by weekday and hour, and the radio time per station, meet the server side of the spec, and the existing statistics keep their behavior.",
+ "request_id": "server-9338-push-834a5324fab9",
+ "seconds": 52.86136612499999,
+ "credits": 75.80852
+}
