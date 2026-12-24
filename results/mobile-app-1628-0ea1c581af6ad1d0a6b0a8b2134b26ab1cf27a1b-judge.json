@@ -6,41 +6,41 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A direct session never turns remote by itself: reconnects keep the same kind of connection. It takes a user disconnecting and connecting to a remote ID or another route elsewhere in the app, then signing in again, which does not realistically fit within a three-second spot countdown.",
-    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
-    "line": 560
+    "reason": "A direct session reconnects as direct. A remote connection only starts at app launch or when the user picks one in the settings, so a switch within the three-second countdown isn't plausible in normal use.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ServerSwitcher.kt",
+    "line": 71
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The list is a short read whose answer comes over the same connection as the events, so a newer event overtaking it needs a very narrow race. A stale offer also clears itself: continuing or stopping a session the server forgot removes it, and later events or a reconnect refresh it.",
+    "reason": "Answers and events are read in order from one connection, and nothing in the code shows that this read-only list is answered with older data than an event already received. A stale entry would also do little harm: continuing fetches the session again, an unknown session is dropped, and the next event corrects the offer.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 542
+    "line": 211
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The lookup does drop its error, but it only feeds an optional offer. It runs again after every reconnect, session events also fill the offer, and the saved corrections on the same page show their own load errors. A result stays on the server, so nothing is lost.",
+    "reason": "The lookup does ignore errors, but it only feeds an optional offer to continue. It runs again after every reconnect, session events also fill the offer, and nothing on the server is lost. Showing the failure would be a nice extra.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 538
    },
    {
     "ids": [
-     "C4"
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private release function spans two lines of text, while the team's guideline asks for one line on private methods.",
+    "reason": "The docstring of the private release function spans two lines of text, while the review guidelines ask for one line on private methods.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 440
    }
@@ -50,44 +50,46 @@
    {
     "point": "Cancel the spot countdown when another phone takes over the microphone.",
     "raised_by": [
-     "review-5039429784",
-     "pullreview-6487936388"
+     "review-5039429784"
     ],
     "settled_by": [
-     "review-5046684417"
+     "review-5046684417",
+     "review-5046706789"
     ],
     "status": "addressed"
    },
    {
     "point": "Track which countdown is running, so the quiet and spot countdowns each end with their own step.",
     "raised_by": [
-     "review-5039429792",
-     "pullreview-6487936388"
+     "review-5039429792"
     ],
     "settled_by": [
-     "review-5046684865"
+     "review-5046684865",
+     "review-5046722453"
     ],
     "status": "addressed"
    },
    {
-    "point": "Do not let a measurement that still needs the microphone continue over a remote connection.",
+    "point": "Block continuing a measurement over a remote connection while it still needs the microphone.",
     "raised_by": [
-     "review-5041886380",
-     "pullreview-6490805458"
+     "review-5041886380"
     ],
     "settled_by": [
-     "review-5046685342"
+     "review-5046685342",
+     "review-5046722622"
     ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8034483685"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good and is well tested. All three earlier requests are now fixed:\n\n- The spot countdown stops when another phone takes over the microphone.\n- The quiet and spot countdowns each stop when their own step ends.\n- Users can resume a measurement remotely only once the server is calculating the result or the result is ready.\n\nWe have no further changes to request. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good and is well tested. All three earlier requests are now fixed: the spot countdown stops when another phone takes over the microphone, each countdown ends with its own step, and users can only resume remotely once the measurement no longer needs the microphone.\n\nWe have no further changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -101,9 +103,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the three earlier ones are fixed in the code, and only two minor points remain. A test on real hardware is not confirmed yet."
+  "summary": "No changes are needed: two findings were rejected and two are minor. The three earlier requests are fixed in the code, and the author confirmed a test on real devices."
  },
- "request_id": "mobile-app-1628-push-0ea1c581af6a",
- "seconds": 92.987639494,
- "credits": 77.36056
+ "request_id": "mobile-app-1628-refresh-0ea1c581af6a-2612241336",
+ "seconds": 93.91429017099999,
+ "credits": 80.84384
 }
