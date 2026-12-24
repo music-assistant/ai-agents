@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5309f4dcccb4e08a35a971c50ccae28c4f647985",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/TestVolumeCard.kt",
+   "line": 96,
+   "explanation": "In right-to-left layouts the slider is mirrored, but the touch layer still uses physical left-to-right positions. Dragging or tapping toward the minimum therefore makes the test tones louder.",
+   "fix": "Read layoutDirection in the pointer input, negate moved.x in right-to-left layouts, and mirror the tap position before comparing it with thumbX."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 57,
+   "explanation": "If a measurement fails to start, closeSetup() returns to the profiles without clearing its error, and that error takes precedence here. If selecting, renaming or deleting a profile then fails, the text stays the same or hides the new error, so no message appears.",
+   "fix": "Show measurement and profile errors from separate LaunchedEffects, or clear the measurement error in closeSetup()."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupStep.kt",
+   "line": 67,
+   "explanation": "This page asks for the microphone to record test tones, but the iOS permission text in Info.plist and docs/PRIVACY-POLICY.md say it is used only while the talk button is held, for announcements. Both will be wrong once these pages can be opened.",
+   "fix": "Add room measurement to NSMicrophoneUsageDescription and the privacy policy before the button that opens these pages ships."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "RoomCorrectionScreen keeps its signature, and its only caller passes an onClose that removes this page from the back stack, so calling it from the new back handler on the profiles page still just closes the page.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 240
+  },
+  {
+   "fact": "StepLayout's new actions parameter is optional and comes before the trailing content lambda, so the existing ProfilesStep call still passes its content and shows no action bar.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ProfilesStep.kt",
+   "line": 67
+  },
+  {
+   "fact": "StepCard's new title defaults to null, so the existing profile cards that pass only a content lambda look the same.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/StepCard.kt",
+   "line": 20
+  },
+  {
+   "fact": "The new dismissLabel defaults to the Cancel text, so the existing delete confirmation keeps its button.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ConfirmationDialog.kt",
+   "line": 16
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems remain: the test volume slider's touch direction in right-to-left layouts, and measurement errors that hide later profile errors. One minor point concerns the microphone permission and privacy texts.",
+ "request_id": "mobile-app-1626-push-5309f4dcccb4",
+ "seconds": 100.55314863900003,
+ "credits": 81.71456
+}
