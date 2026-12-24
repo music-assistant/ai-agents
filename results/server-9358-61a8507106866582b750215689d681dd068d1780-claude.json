@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "61a8507106866582b750215689d681dd068d1780",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1933,
+   "explanation": "For a sync group's queue, `_get_next_play_protocol()` returns the group's own protocol, which inherits the default None from `pull_channel_count()`, so `stream_channel_count()` gives 2. When the leader's protocol overrides the hook and pulls a 5.1 item in 6 channels, the buffer has already folded that item to stereo, while the crossfade check does ask the leader.",
+   "fix": "Ask the protocol that renders, for example `protocol.resolve_output_protocol().pull_channel_count(None)`, or override `pull_channel_count()` in `SyncGroupPlayer` to delegate to its active session protocol. Add a test with a sync group."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1873,
+   "explanation": "`requested_channel_count()` is split out as a public method, but only `stream_channel_count()` calls it, so this PR adds API surface that nothing needs yet.",
+   "fix": "Keep the check inside `stream_channel_count()` until the PR that needs it separately."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 772,
+   "explanation": "The new paragraph separates \"all ask it\" from the text about `stream_channel_count()`, so \"it\" now reads as `pull_channel_count()`. That contradicts the sentence just before, which says format selection never asks that method.",
+   "fix": "Name `stream_channel_count()` in this sentence, or move the new paragraph below it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The default `pull_channel_count()` returns None and no provider in the repository overrides it, so existing protocols keep their buffer width and crossfade check.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 672
+  },
+  {
+   "fact": "`stream_channel_count()` still returns 2 for groups, leaders and synced players after the split, so its callers get the same result as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1906
+  },
+  {
+   "fact": "`pulled` defaults to False and only the raw PCM path of a single queue item sets it, so the HTTP routes and other callers of the smart fade stream keep the old width check.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3272
+  },
+  {
+   "fact": "A buffer of a source with more than two channels is rejected when its channel count no longer matches the wanted one, so a changed pull count leads to a new buffer.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 354
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the audio of a sync group's queue is prepared in stereo even when its leader's protocol pulls more channels. Two minor points cover an unneeded public method and an ambiguous README sentence.",
+ "request_id": "server-9358-issue-8037128188",
+ "seconds": 89.42961379899998,
+ "credits": 89.1864
+}
