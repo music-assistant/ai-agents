@@ -24,9 +24,14 @@ RUNS = 3
 RUN_SECONDS = 600
 BUILD_SECONDS = 1800
 MAX_JUNIT = 20_000_000
+MAX_FILE = 100_000_000
 ABSENT = "000000"
 # No hidden files (a .gitattributes changes what git archive writes), no "..", nothing pytest reads as more than a path
 PATH_PART = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_ .+@-]*")
+TEST_NAME = re.compile(r"[A-Za-z0-9_]+(?:(?:\.|::)[A-Za-z0-9_]+)*")
+EXCEPTION_NAME = re.compile(r"[A-Za-z0-9_]+")
+MAX_NAME = 200
+MAX_NAMES = 50
 AGENT_FILES = {"agents.md", "claude.md"}
 # From worst to best: a test that fails and then breaks in its teardown is an error
 STATES = {"error": "error", "failure": "failed", "skipped": "skipped"}
@@ -90,9 +95,13 @@ def is_test(path):
     return path.startswith("tests/") and name.startswith("test_") and name.endswith(".py")
 
 
-def is_allowed(path):
+def is_allowed(change):
+    """Whether the patch may touch this path, and out.json may hold it. A new path may have no spaces."""
+    path = change.path
     parts = path.split("/")
-    if not all(PATH_PART.fullmatch(part) and part.lower() not in AGENT_FILES for part in parts):
+    if len(path) > MAX_NAME or not all(PATH_PART.fullmatch(part) and part.lower() not in AGENT_FILES for part in parts):
+        return False
+    if change.is_new and " " in path:
         return False
     return path.startswith("tests/") or is_source(path) or (path.startswith("music_assistant/") and path.endswith(".md"))
 
@@ -108,7 +117,7 @@ def scope_problems(changes):
     """What the patch may not have, as fixed words."""
     sources = [change for change in changes if is_source(change.path)]
     problems = {
-        "other-file": any(not is_allowed(change.path) for change in changes),
+        "other-file": any(not is_allowed(change) for change in changes),
         "not-plain": any(not is_plain(change) for change in changes),
         "file-removed": any(change.new_mode == ABSENT for change in changes),
         "too-many-files": len(sources) > MAX_FILES,
@@ -119,8 +128,10 @@ def scope_problems(changes):
 
 
 def changed_tests(changes):
-    """The existing files under tests/ that lost or changed a line."""
-    return [change.path for change in changes if change.path.startswith("tests/") and not change.is_new and change.removed != 0]
+    """The files under tests/ that can weaken a test: every existing one, and a new one that is no test module or empty __init__.py."""
+    def is_harmless(change):
+        return change.is_new and (is_test(change.path) or (change.path.endswith("/__init__.py") and change.added == 0))
+    return [change.path for change in changes if change.path.startswith("tests/") and not is_harmless(change)]
 
 
 # What the tests say
@@ -178,6 +189,28 @@ def verdict(before, after, nearby_before, nearby_after, report_text):
     return problems
 
 
+# What out.json may hold: a parametrize id or a made-up name can be any text of the patch
+
+def safe_name(test):
+    name = test.split("[", 1)[0]
+    return name if len(name) <= MAX_NAME and TEST_NAME.fullmatch(name) else "unnamed"
+
+
+def safe_names(tests):
+    """These tests without their parametrize ids, each once."""
+    return sorted({safe_name(test) for test in tests})[:MAX_NAMES]
+
+
+def safe_failures(before):
+    """Each failed test and its exception. A test with several gets the first one."""
+    found = {}
+    for test, (state, exception) in before.items():
+        if state == "failed":
+            known = len(exception) <= 80 and EXCEPTION_NAME.fullmatch(exception)
+            found.setdefault(safe_name(test), exception if known else "unnamed")
+    return sorted([test, exception] for test, exception in found.items())[:MAX_NAMES]
+
+
 # Where the tests run
 
 def build(tree, base):
@@ -196,7 +229,9 @@ def run(image, tree, targets):
         junit.touch()
         junit.chmod(0o666)
         args = ["docker", "run", "--rm", f"--name={name}", "--pull=never", "--network=none", "--read-only", "--cap-drop=ALL",
-                "--user=65534:65534", "--security-opt=no-new-privileges", "--memory=6g", "--pids-limit=1024", "--log-driver=none",
+                "--user=65534:65534", "--security-opt=no-new-privileges", "--memory=6g", "--pids-limit=1024",
+                # The junit file is on the host's disk
+                f"--ulimit=fsize={MAX_FILE}:{MAX_FILE}", "--log-driver=none",
                 "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=2g", "--workdir=/src", "--env=HOME=/tmp", "--env=PYTHONDONTWRITEBYTECODE=1",
                 "--mount", f"type=bind,source={Path(tree).resolve()},target=/src,readonly",
                 "--mount", f"type=bind,source={junit},target=/junit.xml",
@@ -255,7 +290,7 @@ def nearby(tree, paths):
 def gone_from(files, nearby_before, nearby_after):
     """The nearby tests on dev that are gone from these test files."""
     modules = tuple(path.removesuffix(".py").replace("/", ".") + end for path in files for end in (".", "::"))
-    return sorted(test for test in nearby_before if test not in nearby_after and test.startswith(modules))
+    return [test for test in nearby_before if test not in nearby_after and test.startswith(modules)]
 
 
 # The proof
@@ -281,10 +316,12 @@ def run_tests(repo, base, head, found, report_text, result):
         before = timed("before", lambda: [run(image, trees["before"], targets) for _ in range(RUNS)])
         after = timed("after", lambda: [run(image, trees["after"], targets) for _ in range(RUNS)])
         near_before, near_after = timed("nearby", lambda: [run(image, trees[name], near) if near else {} for name in ("base", "after")])
-    # Names only: a failure's message is text of the patch
-    result["failed_on_dev"] = sorted([test, exception] for test, (state, exception) in before[0].items() if state == "failed")
-    result["dropped_nearby"] = gone_from(result["changed_tests"], near_before, near_after)
-    for test in result["dropped_nearby"]:
+    result["failed_on_dev"] = safe_failures(before[0])
+    # Added lines alone don't rename or replace a test, so one that is gone then was hidden
+    rewritten = [change.path for change in found if is_test(change.path) and not change.is_new and change.removed != 0]
+    dropped = gone_from(rewritten, near_before, near_after)
+    result["dropped_nearby"] = safe_names(dropped)
+    for test in dropped:
         del near_before[test]
     return verdict(before, after, near_before, near_after, report_text)
 
@@ -300,8 +337,9 @@ def prove(repo, base, head, issue, out):
     out.unlink(missing_ok=True)
     base, head = (git(repo, "rev-parse", "--verify", "--end-of-options", f"{name}^{{commit}}").decode().strip() for name in (base, head))
     found = changes(repo, base, head)
+    listed = [change for change in found if is_allowed(change)]
     result = {"ok": False, "problems": scope_problems(found), "base": base, "head": head,
-              "files": blobs(repo, head, [change.path for change in found]), "changed_tests": changed_tests(found),
+              "files": blobs(repo, head, [change.path for change in listed]), "changed_tests": changed_tests(listed),
               "nearby_scope": "none", "failed_on_dev": [], "dropped_nearby": [], "seconds": {}}
     if not result["problems"]:
         result["problems"] = run_tests(repo, base, head, found, report_of(issue), result)

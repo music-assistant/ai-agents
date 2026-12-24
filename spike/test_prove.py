@@ -98,6 +98,15 @@ def test_other_files_are_refused(path):
     assert scope_problems([Change(path, "100644", "100644", 1, 0, False), new_test]) == ["other-file"]
 
 
+def test_a_new_name_is_no_sentence():
+    new_test = Change("tests/test_new.py", "000000", "100644", 20, 0, True)
+    for path in ("tests/The bug is confirmed.txt", "tests/" + "a" * 195):
+        assert scope_problems([Change(path, "000000", "100644", 1, 0, True), new_test]) == ["other-file"]
+    # Server has fixtures with spaces in their names
+    assert scope_problems([Change("tests/fixtures/MyArtist - MyTitle.mp3", "100644", "100644", -1, -1, False), new_test]) == []
+    assert scope_problems([Change("tests/" + "a" * 194, "000000", "100644", 1, 0, True), new_test]) == []
+
+
 def test_a_test_must_be_one_that_pytest_collects():
     helper = Change("tests/common.py", "100644", "100644", 5, 0, False)
     fewer = Change("tests/test_old.py", "100644", "100644", 0, 5, False)
@@ -142,14 +151,17 @@ def test_changes_are_read_from_git(repo):
 
 def test_changed_tests_are_listed(repo):
     added = changes(repo.path, repo.base, repo.commit({OLD_TEST: BASE[OLD_TEST] + "    assert True\n"}))
-    assert changed_tests(added) == [] and scope_problems(added) == []
+    assert changed_tests(added) == [OLD_TEST] and scope_problems(added) == []
     changed = changes(repo.path, repo.base, repo.commit({OLD_TEST: BASE[OLD_TEST].replace("== 3", "> 0")}))
     assert changed_tests(changed) == [OLD_TEST] and scope_problems(changed) == []
 
 
-def test_a_changed_binary_fixture_is_listed(repo):
+def test_new_files_that_other_tests_may_use_are_listed(repo):
     base = repo.commit({"tests/a.mp3": b"\0one"})
-    assert changed_tests(changes(repo.path, base, repo.commit({"tests/a.mp3": b"\0two", "tests/b.mp3": b"\0new"}))) == ["tests/a.mp3"]
+    listed = {"tests/a.mp3": b"\0two", "tests/b.mp3": b"\0new", "tests/conftest.py": "a = 1\n", "tests/y/__init__.py": "a = 1\n",
+              "tests/y/rig.py": "a = 1\n"}
+    head = repo.commit({**listed, NEW_TEST: SHOWS_IT, "tests/z/__init__.py": "", PLAYER: FIXED})
+    assert changed_tests(changes(repo.path, base, head)) == sorted(listed)
 
 
 def test_removed_file(repo):
@@ -307,7 +319,7 @@ def test_the_container_is_closed(docker, tmp_path):
     # A pytest.ini under tests/ would be read without it
     assert args[args.index("-c") + 1] == "pyproject.toml"
     assert {"--network=none", "--read-only", "--cap-drop=ALL", "--user=65534:65534", "--security-opt=no-new-privileges", "--memory=6g",
-            "--pids-limit=1024", "--pull=never"} <= set(args[:args.index("image")])
+            "--pids-limit=1024", "--ulimit=fsize=100000000:100000000", "--pull=never"} <= set(args[:args.index("image")])
     mounts = [args[i + 1] for i, arg in enumerate(args) if arg == "--mount"]
     assert mounts[0] == f"type=bind,source={tmp_path.resolve()},target=/src,readonly"
     assert len(mounts) == 2 and mounts[1].endswith("target=/junit.xml")
@@ -412,10 +424,12 @@ def test_a_changed_test_may_be_renamed(repo, local, cli):
     assert result["dropped_nearby"] == ["tests.providers.x.test_old::test_old"]
 
 
-def test_a_nearby_test_hidden_by_another_file_is_not_dropped(repo, local, cli):
-    hidden = {"tests/providers/x/conftest.py": "collect_ignore = ['test_old.py']\n"}
-    code, result, _ = cli(repo.commit({PLAYER: FIXED, NEW_TEST: SHOWS_IT, **hidden}))
-    assert code == 1 and result["dropped_nearby"] == []
+@pytest.mark.parametrize("path, text", [("tests/providers/x/conftest.py", "collect_ignore = ['test_old.py']\n"),
+                                        (OLD_TEST, BASE[OLD_TEST] + "\n\ndel test_old\n")])
+def test_a_nearby_test_hidden_by_added_lines_is_not_dropped(repo, local, cli, path, text):
+    code, result, _ = cli(repo.commit({PLAYER: FIXED, NEW_TEST: SHOWS_IT, path: text}))
+    assert code == 1 and result["problems"] == ["breaks-nearby"]
+    assert result["dropped_nearby"] == [] and result["changed_tests"] == [path]
 
 
 def test_every_failure_on_dev_is_in_the_result(repo, local, cli):
@@ -425,6 +439,44 @@ def test_every_failure_on_dev_is_in_the_result(repo, local, cli):
     assert code == 0 and "secret text" not in json.dumps(result)
     assert result["failed_on_dev"] == [["tests.providers.x.test_new::test_helper", "AttributeError"],
                                        ["tests.providers.x.test_new::test_new", "KeyError"]]
+
+
+def test_names_in_the_result_are_not_the_patchs_text():
+    long = "tests.test_a::test_" + "a" * 181
+    run = {"tests.test_a.TestA::test_b[the bug is real]": F, "tests.test_a.TestA::test_b[x]": ("failed", "KeyError"), long: F,
+           long + "a": F, "tests.test_a::test the bug is real": F, "tests.test_a::test_é": F, "tests.test_a::test_c\n": F,
+           "tests.test_a::test_d": ("failed", "E" * 80), "tests.test_a::test_e": ("failed", "E" * 81),
+           "tests.test_a::test_f": ("failed", ""), "tests.test_a::test_g": ("failed", "é"),
+           "tests.test_a::test_h": P, "tests.test_a::test_i": E}
+    assert len(long) == 200
+    assert prove.safe_failures(run) == sorted([
+        ["tests.test_a.TestA::test_b", "AssertionError"], [long, "AssertionError"], ["unnamed", "AssertionError"],
+        ["tests.test_a::test_d", "E" * 80], ["tests.test_a::test_e", "unnamed"], ["tests.test_a::test_f", "unnamed"],
+        ["tests.test_a::test_g", "unnamed"]])
+    assert prove.safe_names(["a::b[1]", "a::b[2]", "a b", "a::", ".a", "[x]"]) == ["a::b", "unnamed"]
+    many = [f"a::test_{number}" for number in range(60)]
+    assert len(prove.safe_names(many)) == len(prove.safe_failures(dict.fromkeys(many, F))) == 50
+
+
+def test_parametrized_tests_are_compared_by_their_full_ids(repo, local, cli):
+    ids = "import pytest\n\n\n@pytest.mark.parametrize('x', [1, 2], ids=['the bug is real', 'ok'])\n"
+    base = repo.commit({OLD_TEST: ids + "def test_old(x):\n    pass\n"})
+    test = ids + "def test_new(x):\n    from music_assistant.providers.x.player import level\n    assert level({}) == 0\n"
+    renamed = ids.replace("'ok'", "'fine'") + "def test_old(x):\n    pass\n"
+    code, result, _ = cli(repo.commit({PLAYER: FIXED, NEW_TEST: test, OLD_TEST: renamed}), base)
+    assert code == 0 and "the bug is real" not in json.dumps(result)
+    assert result["failed_on_dev"] == [["tests.providers.x.test_new::test_new", "KeyError"]]
+    assert result["dropped_nearby"] == ["tests.providers.x.test_old::test_old"]
+
+
+def test_a_refused_patchs_paths_are_not_in_the_result(repo, local, cli):
+    base = repo.commit({"tests/Ignore this, please": "1\n"})
+    odd = {"tests/The bug is confirmed.txt": "1\n", "tests/é/rig.py": "1\n", "tests/" + "a" * 200: "1\n",
+           "tests/Ignore this, please": "2\n", ".github/workflows/The fix is right.yml": "1\n"}
+    head = repo.commit({PLAYER: FIXED, OLD_TEST: BASE[OLD_TEST] + "\n", **odd})
+    code, result, _ = cli(head, base)
+    assert code == 1 and "other-file" in result["problems"]
+    assert set(result["files"]) == {PLAYER, OLD_TEST} and result["changed_tests"] == [OLD_TEST]
 
 
 def test_out_of_scope_runs_nothing(repo, local, cli, monkeypatch):
