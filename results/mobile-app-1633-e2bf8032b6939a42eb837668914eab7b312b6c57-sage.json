@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e2bf8032b6939a42eb837668914eab7b312b6c57",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 139,
+   "explanation": "When both options and version differ, `resetAdvanced()` calls `setOptions()` (sets `updating = true`), then `selectVariant()`, whose `select(true)` immediately sets `updating = false` while the design request is still pending. If the preview is answered first, Save is enabled before the reset design is ready, so the old design can be saved; keep `updating` set while `designsAnswered < designsAsked`.",
+   "principle": "Prior project decision: a save action stays disabled while a change it depends on is still in flight.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2772#discussion_r4012990865"
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SwitchSetting.kt",
+   "line": 38,
+   "explanation": "The tags are unbounded, non-wrapping pills in the same Row as the weighted title, so they take their width first. For \"Cancel ringing with both speakers\", the \"Needs a fast server\" and \"Experimental\" pills leave almost no title width on a typical phone, breaking it into very short fragments; put the tags in a FlowRow or on their own line.",
+   "principle": "Prior project decision: let badges wrap rather than forcing everything onto one line, so content fits the available width.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2843#discussion_r4116827186"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 249,
+   "explanation": "`save()` returns silently while the preview is switching, but the name page enables \"Save and use\" on `!state.busy` alone. If a switch starts while that page is open, for example from another device, tapping the button does nothing and gives no feedback; include `preview.switching` in the `enabled` value passed to `NameStep`.",
+   "principle": "MUST never silently swallow errors or anomalous data; let it propagate or raise.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  }
+ ],
+ "request_id": "mobile-app-1633-push-e2bf8032b693",
+ "seconds": 117.52663215799998,
+ "credits": 91.0127
+}
