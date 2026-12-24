@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0a0e1488ab3136649ae25c7049de254d84f2f5b4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2118,
+   "explanation": "The loop over up to 500 library matches per batch never gives other tasks a turn, and each `has_visible_source` call re-reads and parses the access settings of every music source. Copying a long playlist that is mostly in the library can hold the event loop and make playback stutter, which the event loop standard in AGENTS.md forbids.",
+   "fix": "Add `await asyncio.sleep(0)` per library track, and work out the hidden sources once before the loop with `hidden_music_sources`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2308,
+   "explanation": "The source playlist is read to its end even once every selected song has been found. When its pages are no longer cached, adding two songs from the top of a very long playlist requests every page, and a temporary error on a later, unneeded page stops the add.",
+   "fix": "Pass the selected uris to `_list_parent` and stop reading once all of them are found."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 646,
+   "explanation": "`PROVIDER_FETCH_ERRORS` includes `ProviderPermissionDenied`, which FeiNiu raises for a track outside the account's scope. After at least one song is resolved, such a song ends the copy with \"retry to add the rest\", but a retry stops at the same song and the songs after it are never added.",
+   "fix": "Catch `ProviderPermissionDenied` with the per-song errors, so that song is left out with its reason and the copy continues."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`parent_uri` is optional and comes last, so the existing callers in the player queues controller and the MCP server, which pass only the playlist id and uris, keep working.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 475
+  },
+  {
+   "fact": "Only the builtin provider goes through `add_playlist_items`; every other provider still gets `add_playlist_tracks` with the same arguments.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2292
+  },
+  {
+   "fact": "The builtin `add_playlist_tracks` keeps its signature and passes no listed items, so direct callers still have every new song looked up.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 589
+  },
+  {
+   "fact": "The database helper adds a LIMIT only for a non-zero limit, so `limit=0` in the batched library lookup returns all matches.",
+   "file": "music_assistant/helpers/database.py",
+   "line": 299
+  },
+  {
+   "fact": "API_SCHEMA_VERSION goes from 136 to 137 in the diff, which covers the new `parent_uri` parameter.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: matching a long playlist against the library can hold up the event loop. Two minor points cover reading more of the source playlist than needed and a retry message for songs that a retry can't add.",
+ "request_id": "server-9314-issue-8018037720",
+ "seconds": 153.02983127099998,
+ "credits": 111.41586
+}
