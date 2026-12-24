@@ -1,0 +1,119 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7d6a16b0801952419679443993dbf6632420849a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "On failure the capture state keeps its last input and only sets failed. Continue, the \"Recording with\" row and calibratedMicrophoneReady() check only input.builtIn, so a stopped external microphone still counts as ready. This was already requested as a problem and the code still does it. It is not critical: the step also shows the microphone card with the failure.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt",
+    "line": 82
+   },
+   {
+    "ids": [
+     "A4",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A null routedDevice is refused as the phone's own microphone. With a microphone already connected no device watch is registered, and the first routing callback only stores the ID. The step keeps waiting, and the reconnect card is hidden for this failure. This was already requested and is still open.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 74
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Keeping the refused recording open is the documented and tested way to notice a newly connected microphone. The samples are discarded before any link to the server opens, so none of this audio reaches a calibrated measurement.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+    "line": 126
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The recorder explicitly prefers a USB or wired microphone, or else the built-in one. Nothing here starts Bluetooth communication routing, and the finding shows no normal case where Android would pick a Bluetooth input instead. The step also shows the name of the input in use.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 188
+   },
+   {
+    "ids": [
+     "B3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still names PlaylistFilePicker.ios.kt and only the playlist file, while the picker is now TextFilePicker.ios.kt and also reads calibration files.",
+    "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+    "line": 22
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An add answer that can't be parsed returns no follow-up request and no error, so the action ends silently. load() reports the same case as an error. It needs a malformed success answer, so the impact is small.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+    "line": 55
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "After recording fails, the calibration step still says it is recording and lets the user continue.",
+    "raised_by": [
+     "pullreview-6488470663",
+     "review-5039883069"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "On Android, the calibration step can keep waiting for a microphone that is already plugged in, with no reconnect button.",
+    "raised_by": [
+     "pullreview-6488470663",
+     "review-5039883073"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! The approach looks sound. Both changes we requested last time are still open, but we have no new ones to add.\n\n**Requested changes**\n\n1. [PROBLEM] After recording fails, the app remembers the last microphone, still shows \u201cRecording with\u201d and lets the user continue. At `CalibrationStep.kt:82`, check that recording hasn\u2019t failed before showing that row or enabling Continue, and apply the same check in `calibratedMicrophoneReady()` in `RoomCorrectionViewModel.kt`.\n2. [PROBLEM] If Android takes a moment to identify a microphone that\u2019s already plugged in, the app can stay on \u201cWaiting for the microphone\u201d with no reconnect button. At `AudioRecordMeasurementMicrophone.kt:74`, tell the calibration step which microphone is in use as soon as Android identifies it, or restart recording.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "phone with a USB measurement microphone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: measuring a room with a calibrated microphone connected to the phone, including adding, picking and removing its calibration files.",
+    "draft": null
+   }
+  },
+  "summary": "Two earlier requested changes to the calibration step's microphone status are still open. A test on a real phone with a measurement microphone is also still needed."
+ },
+ "request_id": "mobile-app-1636-push-7d6a16b08019",
+ "seconds": 58.74213055500002,
+ "credits": 58.61814
+}
