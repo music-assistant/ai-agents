@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a6124b3a9eb04e79980345255b53b029489263b3",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_recent_exceptions is now async. Its only caller outside the tests is the AI troubleshooter, which awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "The personal_data parameter of sanitize_text defaults to None, so a call without it still works. Every call in the server's own code that builds a report, a prompt or provider details passes it.",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 289
+  },
+  {
+   "fact": "redact_sensitive_headers now hides every header that is not on its list. Its result is only used in log messages, here and in the stream server's request log, so request handling does not depend on it.",
+   "file": "music_assistant/helpers/webserver.py",
+   "line": 272
+  },
+  {
+   "fact": "The image helper uses redact_url_credentials only to build an error message, so the wider query pattern does not affect fetching.",
+   "file": "music_assistant/helpers/images.py",
+   "line": 593
+  },
+  {
+   "fact": "The library sync reads get_library_tracks to its end, so the ids of the original liked songs are stored after each complete listing. A listing that breaks off keeps the earlier ids.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2273
+  },
+  {
+   "fact": "Removing a liked song still sends one request through the throttled session. The original ids come from the cache, so there are no extra calls to Spotify.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1129
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found in this backport of the Spotify liked songs fix and the wider redaction of diagnostics. The callers of the changed shared helpers fit the new behavior, and no schema bump is needed.",
+ "request_id": "server-9341-push-a6124b3a9eb0",
+ "seconds": 117.72092396900001,
+ "credits": 114.15032
+}
