@@ -837,5 +837,91 @@
    "a maintainer decides whether this new provider belongs in the server or the community catalog"
   ],
   "backport_applies": true
+ },
+ {
+  "request_id": "server-9047-refresh-a6e86160c8a6-2612241100",
+  "attempt": 1,
+  "time": "2026-12-24T11:31:28Z",
+  "talk_at": "2026-12-24T11:26:19Z",
+  "action": "refresh",
+  "requested_by": "",
+  "head_sha": "a6e86160c8a6df7cfe83d60480eea30541c627db",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "a6e86160c8a6df7cfe83d60480eea30541c627db",
+   "mode": "full"
+  },
+  "still_open": [
+   "[problem] music_assistant/providers/creative_tonie/provider.py:800: Already requested in an earlier round and unchanged. The save errors are plain English and reach the view through job.error; the tempo and draft conflict errors have no translation key either. The project standard requires strings.j",
+   "[problem] tests/providers/creative_tonie/test_provider.py:162: Already requested in an earlier round and unchanged. Every save test patches _export_track, so the filesystem-only selection in the real export is never exercised.",
+   "[problem] music_assistant/providers/creative_tonie/provider.py:660: Real, and already requested as a problem on this same head, so it keeps that severity. It needs a cloud outage that hits both an append and the reload after it. The IDs then become known while the cached tonie lacks the chapters, so",
+   "[problem] music_assistant/providers/creative_tonie/tonie_cloud.py:102: The demo plugin template says a plugin that talks to an external service needs a dedicated async library listed in the manifest. This client is written inside the provider and the manifest requirements are empty."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "schema": {},
+  "hardware": {
+   "needed": false,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "The provider belongs in the community catalog, not in the server repository.",
+    "raised_by": [
+     "marcelveldt",
+     "marcelveldt",
+     "marcelveldt"
+    ],
+    "team": true
+   },
+   {
+    "point": "Route the save, tempo and draft conflict errors through strings.json.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Add a focused test of the real _export_track and its filesystem-only selection.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "When an append and the reload after it both fail, uploaded chapters can be deleted by a later save.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ],
+  "placement": {
+   "verdict": "community",
+   "signals": [
+    "A maintainer decided on the PR that it belongs in the community catalog and closed it for that reason.",
+    "No demand from others: the author opened the only linked request minutes before the PR, and nobody else commented on it.",
+    "Narrow audience: it only puts a user's own local files on official Creative Tonies through a mytonies account.",
+    "Brittle by design: it relies on the unofficial Tonie Cloud API that the mytonies app uses.",
+    "It exports music to another device's cloud service, which is outside what Music Assistant is for.",
+    "It is a large provider from an author without merged server PRs."
+   ],
+   "held": true
+  }
  }
 ]
