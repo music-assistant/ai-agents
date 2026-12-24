@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7f28a80dbb110534b7456cc2d02890c0fac471a4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1065,
+   "explanation": "`pull_channels` is read after `_sync_member_pipeline` was awaited, so if the next item switches from stereo to 5.1 during that wait, `config.input_channels` is still 2 and the stale check passes. The catch-up process then takes stereo, but promotion puts it in a pipeline whose new config takes 6 channels, so the joining 5.1 or 7.1 member gets garbled audio until its pipeline next starts over. The window is short: a join right at a layout change.",
+   "fix": "For a config with `output_channels > 2`, also treat the catch-up as stale when `config.input_channels != self._pull_channels`, and drop the cached config before starting over. Add a test where the pull changes while `_sync_member_pipeline` runs."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2665,
+   "explanation": "Several new private helpers (`_item_pull_channels`, `_pull_channels_for`, `_restart_due`, `_member_layout`, `_with_channels` and others) have multi-line docstrings, most with parameter lists. The review guidelines ask for one line on private methods.",
+   "fix": "Shorten them to one line, and keep only the non-obvious reasons as inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_plays_as_flow` was only renamed to `plays_as_flow`; its body is unchanged, all three callers in the streams controller use the new name, and no use of the old name is left in `music_assistant/` or `tests/`.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4143
+  },
+  {
+   "fact": "The 5.1 and 7.1 entries added to a Sendspin player's `playable_formats` don't change its stereo sample rates, because `get_supported_sample_rates` only uses formats that list the requested channel count, which defaults to 2.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1998
+  },
+  {
+   "fact": "The added layout formats bring no new codec or playback quality level: `playable_formats` already lists every codec the client offers before the layout entries.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 519
+  },
+  {
+   "fact": "A group without a 5.1 or 7.1 member still pulls every source in stereo, because the session returns 2 when no member has a layout.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2693
+  },
+  {
+   "fact": "The core does not crossfade items of different widths: it compares the next item's pulled channel count with that of the current stream and plays them gapless when they differ.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2853
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found. Two minor points: a short race when a 5.1 or 7.1 member joins right at a layout change, and long docstrings on private helpers.",
+ "request_id": "server-9365-issue-8041758858",
+ "seconds": 165.30204879899998,
+ "credits": 161.27838
+}
