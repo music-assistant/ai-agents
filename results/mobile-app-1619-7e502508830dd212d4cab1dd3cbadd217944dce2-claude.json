@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7e502508830dd212d4cab1dd3cbadd217944dce2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
+   "line": 290,
+   "explanation": "The new test `aPresetAnswerReplacesAChangeSeenBeforeThePresetWasPicked` sits below the private `preset` helper, away from the other tests, so it is easy to miss.",
+   "fix": "Move it next to `aPresetAnswerKeepsANewerChangeFromAnotherClient`, above the private helpers."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "DSP config events now reach every collector of the event stream. The main collector in MainDataSource only logs event types it doesn't handle, so its behavior doesn't change beyond a log line.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1691
+  },
+  {
+   "fact": "The view model is only built in production through dependency injection, which resolves the constructor argument by type, so changing it from MainDataSource to ServiceClient needs no other edit.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 386
+  },
+  {
+   "fact": "The DSP dialog has one call site, and it passes the same arguments as before, so the new load and close lifecycle affects no other screen.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayerDialogHost.kt",
+   "line": 70
+  },
+  {
+   "fact": "The DSP functions in MainDataSource are unchanged, so the car DSP code that still calls them keeps its behavior.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/CarDspApplier.kt",
+   "line": 73
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: saves are serialized, a failed save is reported even when the config can't be read again, and editing stays disabled after a lost connection until the config is reloaded. One minor point about test placement.",
+ "request_id": "mobile-app-1619-push-7e502508830d",
+ "seconds": 110.27578578400002,
+ "credits": 85.82864
+}
