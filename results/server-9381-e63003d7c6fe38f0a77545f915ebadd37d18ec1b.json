@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e63003d7c6fe38f0a77545f915ebadd37d18ec1b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/lrclib/__init__.py",
+   "line": 161,
+   "explanation": "Placing the retry decorator inside `@throttle_with_retries` lets repeated requests reuse an old throttler slot without checking whether another request has armed a cooldown during the wait. Ensure every retry reacquires the throttler and respects its current cooldown."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 262,
+   "explanation": "An unreadable HTTP 200 aggregate can already have incurred mirror fetch charges, particularly when the proxy returns a newer response version. Refunding all 12 points allows repeated incompatible responses to drain the actual proxy budget without consuming the background share; retain the reservation when the cost cannot be determined."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 353,
+   "explanation": "The proxy's own `503 Not served; retry` explicitly indicates that no provider fetch occurred, but `_handle_refusal` classifies it as `proxy_error`, so this check retains the reservation. Distinguish that refusal from charged failures and refund its points."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/cache/helpers.py",
+   "line": 352,
+   "explanation": "The expanded private helper docstring describes implementation details and lists parameters; keep it to a single line as required by the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 436,
+   "explanation": "The new private method has a multiline docstring with parameter and return descriptions. Keep the docstring to one line and explain the non-obvious cancellation behavior in an inline comment."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 660,
+   "explanation": "The expanded `_budget_limited` docstring adds a parameter list to a private method; retain a concise single-line description instead."
+  }
+ ],
+ "request_id": "server-9381-issue-8049398098",
+ "seconds": 37.794363458999996,
+ "credits": 118.65932
+}
