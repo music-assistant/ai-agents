@@ -56,5 +56,74 @@
    "tests/controllers/player_queues/test_external_tracks.py is outside providers"
   ],
   "backport_applies": false
+ },
+ {
+  "request_id": "server-9379-issue-8047241603",
+  "attempt": 1,
+  "time": "2026-12-24T21:49:54Z",
+  "talk_at": "2026-12-24T21:46:57Z",
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "04d20d7790c1520847f8975277745059c4d032f4",
+  "comments": [
+   "issue-8047241603"
+  ],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "04d20d7790c1520847f8975277745059c4d032f4",
+   "mode": "full"
+  },
+  "still_open": [
+   "[critical] music_assistant/providers/listenbrainz/client.py:94: validate_token sends its request directly, outside the class-level throttler that _get_top_recordings uses, so a reload or reconfiguration ignores an active cooldown. A 429 falls through to raise_for_status, arms no cooldown and is repo",
+   "[problem] music_assistant/controllers/music/media/artists.py:1279: Last.fm's get_artist_toptracks returns only matched library tracks, without their original ranks, while ListenBrainz can return a full ranking. zip_longest pairs them by position, so a low-ranked library track can land in the top two",
+   "[problem] tests/controllers/music/test_artist_top_tracks.py:86: The PR removes test_a_provider_filter_leaves_listenbrainz_out, and no remaining test passes a provider filter to get_library_artist_toptracks. The controller tests load only Last.fm as a metadata provider, so the combined order and dedu"
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "schema": {},
+  "hardware": {
+   "needed": false,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "Token validation must use the shared request limits and waiting period, and setup must handle a rate limit explicitly.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Combining the Last.fm and ListenBrainz lists by position can put a low-ranked library track near the top.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Add tests for the combined order, deduplication and provider filtering with both providers enabled.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  }
 ]
