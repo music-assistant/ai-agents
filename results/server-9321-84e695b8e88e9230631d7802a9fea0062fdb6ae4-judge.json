@@ -6,66 +6,68 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The lookup is batched per page of 500, and only tracks still holding the wrong id get a re-read and a write. That happens once per track, since a corrected track no longer matches. The sync already runs queries for every track, so the extra cost is a bounded one-off, and the re-read keeps ids added since the lookup.",
+    "reason": "The loop does re-read and rewrite each affected track, but only tracks that still hold the wrong id reach it, so it is a one-time correction. The candidates come from one batch query per page, the re-read deliberately keeps ids added since that lookup, and the normal track sync already does a lookup per track. A batch replacement would be nicer, but it isn't needed for this fix.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 1453
    },
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "set_external_ids does a delete and then an upsert, and this call is not inside deferred_commit(), so each corrected track gets separate commits. It is a one-off cost, and losing ids needs a stop exactly between the two statements, so it is optional.",
+    "reason": "set_external_ids does a delete and then an upsert, and this call is outside deferred_commit(), so each corrected track costs two commits. That happens once per affected track, and losing ids needs a stop exactly between the two writes.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 1456
    },
    {
     "ids": [
      "A2",
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-paragraph docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "reason": "The private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 1432
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, admin only for now, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR changes only the Plex provider and its tests."
+    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment in pr.md; this PR changes the Plex provider."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The onboarding page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; not part of this Plex fix."
+    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment in pr.md; this PR has no frontend code."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; not part of this Plex fix."
+    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment in pr.md; this PR has no frontend code."
    },
    {
-    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "requirement": "Only shadcn/Tailwind components from `src/components/ui/*`, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; this PR has no frontend code."
+    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment in pr.md; this PR has no frontend code."
    }
   ],
   "human_points": [
    {
-    "point": "The Plex provider should not read the database directly; the lookup and correction of stored ids should go through the tracks controller.",
+    "point": "The Plex provider should look up and correct stored ids through the tracks controller instead of reading the database directly.",
     "raised_by": [
      "pullreview-6490213886",
      "review-5041383800"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6490349463"
+    ],
     "status": "addressed"
    }
   ],
@@ -75,7 +77,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover both new and existing tracks, including how duplicates are matched and merged.\n\nThe earlier request is addressed: Plex now uses the tracks controller to look up and correct stored IDs instead of reading the database directly.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover how Plex tracks are matched with other sources, how existing library entries are corrected on the next sync and how duplicates are merged.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -89,9 +91,9 @@
     "draft": null
    }
   },
-  "summary": "The Plex id fix looks sound and the earlier requested change is fixed. Only minor, optional points remain."
+  "summary": "The fix is sound and well tested, with no requested changes. Only minor points remain, about the one-time correction's writes and a docstring."
  },
- "request_id": "server-9321-issue-8018772814",
- "seconds": 38.95206782299999,
- "credits": 37.65102
+ "request_id": "server-9321-issue-8026380472",
+ "seconds": 40.01567620499999,
+ "credits": 32.84166
 }
