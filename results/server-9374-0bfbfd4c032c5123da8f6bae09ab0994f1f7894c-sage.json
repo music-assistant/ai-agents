@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0bfbfd4c032c5123da8f6bae09ab0994f1f7894c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1922,
+   "explanation": "Returning here for dropped audio (inserted silence, flushed, late or skipped) never advances `self._produced_audio_us`, while the producer's `produced_us` counts every chunk. `_place_announcement` starts the overlay at `_produced_audio_us` but `_queue_chunk` mixes new chunks at `produced_us`, so after a pause longer than the clip, chunks queued after placement fall past the overlay's end and the announcement is cut off or not heard; keep both on one offset and add a test for an announcement after dropped audio.",
+   "principle": "Correctness: bugs and broken functionality must be fixed before merge, and new behavior needs test coverage.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1920,
+   "explanation": "While the AirPlay sender is paused, the session only receives keepalive silence, and this branch drops it even when an announcement is mixed into it. The session still accepts announcements (`plays_audio` stays true), but `overlay.on_committed` is never called, so `wait_started()` blocks and the clip is not heard while paused; commit chunks that carry an active overlay, or decline the mix so the default announcement path is used.",
+   "principle": "Correctness: bugs and broken functionality must be fixed before merge.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2017,
+   "explanation": "`clear_task` gets no done-callback and is only cancelled, never awaited, so if `_clear_on_new_epoch` raises, the error is not logged when it happens and later flushes stop clearing the players. Attach `self._attach_task_exception_logger(clear_task, ...)`, as is done for `commit_task`.",
+   "principle": "Background asyncio tasks must be managed: keep a reference, cancel them on teardown, and give them a done-callback so failures surface.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/README.md",
+   "line": 327,
+   "explanation": "The README is not updated for this change: the Files table lacks `live_timeline.py`, and nothing explains playing a live source at its own play times, the drift resampling, or the latency that is added and later won back. The \"Sending ahead\" section still describes only the push stream's own scheduling.",
+   "principle": "A change that makes a provider's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9374-issue-8046343286",
+ "seconds": 127.415738696,
+ "credits": 110.89146
+}
