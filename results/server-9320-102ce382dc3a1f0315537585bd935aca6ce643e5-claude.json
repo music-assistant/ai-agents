@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "102ce382dc3a1f0315537585bd935aca6ce643e5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 900,
+   "explanation": "The per-media-type `search` cleans the term with its own copy of the old code and calls `prov.search` directly, so matching and version lookups still ask a provider for the original casing and spacing. The same term in another spelling can therefore still miss the provider proxy's cache, although the description says a provider is now asked for a term in one spelling.",
+   "fix": "Move the clean-up into a small shared helper and use it for the provider call here too, or narrow the description to the global search and `search_provider`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The global search passes the typed term to `_search_provider`, which normalizes only its own local copy, so the library search, share-link lookup and final sorting still use the original text.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 867
+  },
+  {
+   "fact": "`search_provider` returns the provider's results without comparing them to the search term, so the lowercase term does not affect its own handling.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1031
+  },
+  {
+   "fact": "Track matching compares results with the base track's own name, not with the search term, so lowercasing the term does not change the comparison.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1475
+  },
+  {
+   "fact": "Phish.in's \"Artist - Track\" handling still works: joining on single spaces keeps the \" - \" separator, and the artist part is already compared in lowercase.",
+   "file": "music_assistant/providers/phishin/provider.py",
+   "line": 104
+  },
+  {
+   "fact": "Nugs casefolds the term before it resolves artists, venues and dates, so a lowercase term gives the same filters.",
+   "file": "music_assistant/providers/nugs/__init__.py",
+   "line": 565
+  }
+ ],
+ "unread": [],
+ "summary": "The change does what it says for the global search and `search_provider`, and the new tests cover it. One minor point: the per-media-type search still asks providers for the original spelling.",
+ "request_id": "server-9320-issue-8017966492",
+ "seconds": 102.44957259299998,
+ "credits": 87.45558
+}
