@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "71aa53e80165a82aadf368664e69412663eb9c96",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt",
+   "line": 221,
+   "explanation": "The existing test `finishing with all recommended spots does not ask again` is moved further down the file without any change to it. This adds unrelated churn to the diff and makes the new tests harder to review.",
+   "fix": "Leave the test where it was and only add the two virtual bass tests."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "SoundCard has one caller, SoundStep, and it passes both new required parameters, so the changed signature breaks no other code.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundStep.kt",
+   "line": 68
+  },
+  {
+   "fact": "resetAdvanced is only used by the reset button of the advanced settings. That button is enabled by changedAdvanced, which counts only options with a text in OPTION_TEXTS. Virtual bass has none there, so the count and the reset agree.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/AdvancedChoices.kt",
+   "line": 123
+  },
+  {
+   "fact": "A design change sends only options found in the result's default options, so a server that doesn't list virtual_bass there is never sent it.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 167
+  }
+ ],
+ "unread": [],
+ "summary": "The virtual bass switch shows only when the result offers it, and resetting the advanced settings leaves it alone; tests and documentation cover both. One optional point about an unrelated test move.",
+ "request_id": "mobile-app-1646-push-71aa53e80165",
+ "seconds": 55.573426817,
+ "credits": 57.77098
+}
