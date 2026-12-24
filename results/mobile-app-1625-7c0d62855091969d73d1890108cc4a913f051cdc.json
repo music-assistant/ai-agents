@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7c0d62855091969d73d1890108cc4a913f051cdc",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 343,
+   "explanation": "A reconnect's session/get answer unconditionally overwrites events received while the request was in flight. A stale active session can therefore replace a newer cancellation event and reopen the microphone after the measurement ended."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 369,
+   "explanation": "Clearing the error before checking the pending volume lets startLevel proceed if the server already refused the slider's last volume and no request remains pending. The test noise can consequently play at the previous, potentially much louder volume; the existing test covers only a refusal that arrives while starting."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 132,
+   "explanation": "Confirming replacement bypasses the direct-connection check in start(). If the connection switches to WebRTC while the confirmation is open, this can cancel the player's existing measurement and start one that cannot receive microphone audio."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 145,
+   "explanation": "A delayed successful level/start answer starts the countdown even if a newer event has already supplied a live reading or ended the step. Check that the session still needs a countdown before launching it, rather than relying on another event to clear it."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+   "line": 83,
+   "explanation": "The unlimited channel accumulates microphone samples whenever the socket connects slowly or sends more slowly than the recorder produces audio. A sustained network slowdown can consume unbounded memory and deliver increasingly stale measurements; bound the buffer and fail the capture explicitly if it cannot keep up."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 323,
+   "explanation": "The private follow() docstring spans multiple lines and describes its implementation. Reduce it to one line describing the subscription guarantee."
+  }
+ ],
+ "request_id": "mobile-app-1625-push-7c0d62855091",
+ "seconds": 40.038088821,
+ "credits": 62.84876
+}
