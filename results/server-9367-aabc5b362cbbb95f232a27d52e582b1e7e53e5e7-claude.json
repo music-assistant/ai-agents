@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "aabc5b362cbbb95f232a27d52e582b1e7e53e5e7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/universal_group/ugp_stream.py",
+   "line": 147,
+   "explanation": "A HEOS member of a universal group fetches its WAV from `_serve_ugp_stream`, which calls `UGPStream.get_stream`, and this `get_ffmpeg_stream` call doesn't pass `zero_wav_data_size`. The member still gets a data size of 0xFFFFFFFF, so it stops near 2 GiB: after about 2.3 hours at 44.1 kHz/24-bit, or 3.4 hours at 16-bit.",
+   "fix": "Add a `zero_wav_data_size` parameter to `UGPStream.get_stream`, pass `output_protocol.requires_zero_wav_data_size` from `_serve_ugp_stream` (False without an output protocol), and add a test for it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 390,
+   "explanation": "The \"Players by Trait\" table lists the protocol traits that change what a player is streamed, but the new `requires_zero_wav_data_size` trait is missing. The project standards ask for the README to be updated in the same PR when a change makes it incomplete.",
+   "fix": "Add a row for `requires_zero_wav_data_size`: a WAV stream without a length declares a data size of zero, for HEOS, which stops near 2 GiB otherwise."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new header argument is keyword-only and defaults to False, so callers that don't pass it, such as live announcements, still get 0xFFFFFFFF for an unknown length.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 264
+  },
+  {
+   "fact": "The zero size only applies when `data_size` is None, so WAV files with a known length keep their real size in the header.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 285
+  },
+  {
+   "fact": "`get_ffmpeg_stream` takes the flag as keyword-only with a default of False, so existing callers are unaffected. The universal group's call also keeps the old value for HEOS members, which is reported as a finding.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 572
+  },
+  {
+   "fact": "The base protocol returns False and only the HEOS player overrides it, so the streams of all other players keep their header.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 414
+  },
+  {
+   "fact": "All queue streams encoded for a player (flow, single item, file and HLS) go through `_player_encode`, which passes the trait of the protocol that renders the audio.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3509
+  }
+ ],
+ "unread": [],
+ "summary": "The fix covers queue streams and live sources, but HEOS members of a universal group still get the old WAV header and stop near 2 GiB. The new trait is also missing from the streams README.",
+ "request_id": "server-9367-push-aabc5b362cbb",
+ "seconds": 58.473748107999995,
+ "credits": 94.86652
+}
