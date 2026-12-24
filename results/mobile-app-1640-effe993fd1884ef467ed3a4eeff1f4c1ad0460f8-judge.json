@@ -6,32 +6,32 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A maintainer explicitly asked to keep canPlayPause a non-null Boolean, because the app needs schema 63 or newer and those servers always send can_play_pause. The code sets that same minimum and warns below it. A player without a listed queue entry still falls through to the media-type rule. The PR description's text about nullable flags is out of date; the code follows the maintainer's request.",
+    "reason": "A maintainer asked on this PR to keep canPlayPause a non-null Boolean, because the oldest supported server (schema 63, 2.10.0) always sends can_play_pause, and later approved the result. The code matches that floor, and a queue with no listed entry still falls back to the media default. The description's text on nullable flags is only out of date.",
     "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/ServerInfo.kt",
     "line": 10
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The maintainer asked to drop the tests for a missing flag, since supported servers always send it. The tests cover an explicit true and false, a radio stream on a pausable queue, and the Stop button.",
+    "reason": "The maintainer asked to drop the tests for a missing flag, since supported servers always send it. The explicit true and false cases and the radio case are covered.",
     "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/data/model/client/PlayerDataCanPauseContentTest.kt",
     "line": 55
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The lookup repeats the comparison in isActive. Reusing it would be a small optional cleanup; behavior is the same.",
+    "reason": "The lookup repeats the predicate that isActive already holds in the same class. Behavior is identical, so this is an optional cleanup.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/Player.kt",
     "line": 71
    }
@@ -39,48 +39,59 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Radio streams must still show Stop on a queue that supports pausing, with a test for it.",
-    "raised_by": [
-     "pullreview-6467528877",
-     "review-5023150483"
-    ],
-    "settled_by": [
-     "issue-7966429164",
-     "pullreview-6468376929"
-    ],
-    "status": "addressed"
-   },
-   {
     "point": "Keep canPlayPause a non-null Boolean, revert the related changes and drop the tests for a missing flag.",
     "raised_by": [
      "issue-7966429164"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7967934493",
+     "pullreview-6501673600"
+    ],
+    "status": "addressed"
    },
    {
-    "point": "Correct the KDoc of queueSource and preferably rename it, for example to activeSourceEntry.",
+    "point": "Correct the KDoc of queueSource and give it a better name, such as activeSourceEntry.",
     "raised_by": [
      "issue-7966429164"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7967934493",
+     "pullreview-6501673600"
+    ],
+    "status": "addressed"
    },
    {
-    "point": "Update architecture.md to remove the sentence about a flag the server does not send.",
+    "point": "Update architecture.md and remove the sentence about a flag that the server does not send.",
     "raised_by": [
      "issue-7966429164"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7967934493",
+     "pullreview-6501673600"
+    ],
+    "status": "addressed"
    },
    {
     "point": "Which provider makes the Web Broadcast player?",
     "raised_by": [
      "issue-7966429164"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7967934493",
+     "pullreview-6501673600"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Radio streams must still show Stop on a queue that supports pausing, with a test for it.",
+    "raised_by": [
+     "pullreview-6467528877",
+     "review-5023150483"
+    ],
+    "settled_by": [
+     "pullreview-6468376929"
+    ],
+    "status": "addressed"
    }
   ],
   "hardware": {
@@ -89,7 +100,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MF1DD! This looks good. The app now shows Stop when the active queue can't pause, and radio streams still show Stop even when the queue supports pausing.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @MF1DD! This looks good. The app shows Stop when the queue can't pause, and the earlier issue with radio streams is fixed. The new test confirms that radio still shows Stop even when the queue supports pausing.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -103,9 +114,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed. The code follows the maintainer's requests, which still await that maintainer's confirmation."
+  "summary": "No changes are needed: the Stop button follows the queue's own pause flag, radio behavior is kept, and the maintainer's earlier points are settled. One optional cleanup remains."
  },
- "request_id": "mobile-app-1640-push-effe993fd188",
- "seconds": 38.837015275,
- "credits": 37.00658
+ "request_id": "mobile-app-1640-refresh-effe993fd188-2612242232",
+ "seconds": 31.8159014,
+ "credits": 33.99728
 }
