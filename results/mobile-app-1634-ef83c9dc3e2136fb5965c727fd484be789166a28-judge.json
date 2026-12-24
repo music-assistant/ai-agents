@@ -1,0 +1,79 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ef83c9dc3e2136fb5965c727fd484be789166a28",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The design handler checks only the request counter, not the session, so a late answer could show the old sound. That needs a design still running after the user goes back, confirms the discard and opens another correction, and the server still answering it successfully for a discarded session. Nothing here shows that happens in normal use. A refusal falls back to the new session's design, and the next session update corrects the display.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 83
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The card formats startedAt without checking for the 0.0 default, so a missing timestamp would show a 1970 date. It affects only the text of the unsaved measurement card, and nothing here shows a server that leaves the field out.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt",
+    "line": 54
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Use \"Stay here\" instead of \"Cancel\" on the dialog for leaving with unsaved changes.",
+    "raised_by": [
+     "issue-7978354123"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Only ask about discarding changes while the adjustment session can still be saved, and add a test for it.",
+    "raised_by": [
+     "review-5039885701",
+     "pullreview-6488473602",
+     "pullreview-6490842099"
+    ],
+    "settled_by": [
+     "review-5046690452",
+     "review-5046721331"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034487635"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The app now only asks users to discard changes while they can still save them, and the new test covers what happens when the session ends. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone with a speaker that has a saved room correction",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers adjusting a saved room correction and saving the changes in place, as part of #1618.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: both findings are minor, and the earlier requested change is fixed. The author confirmed a test on real hardware; a maintainer's dialog wording request still awaits their acceptance."
+ },
+ "request_id": "mobile-app-1634-push-ef83c9dc3e21",
+ "seconds": 66.46378514999998,
+ "credits": 62.76222
+}
