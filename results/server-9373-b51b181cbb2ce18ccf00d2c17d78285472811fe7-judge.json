@@ -1,0 +1,163 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b51b181cbb2ce18ccf00d2c17d78285472811fe7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The streams controller only adds an input -readrate for a live source when needs_pacing is set, which this source leaves off, and 0 is ffmpeg's default. The argument has no effect and its comment misleads.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 384
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_handle_record returns before consumer.put when play_ns is None, so queued records always have a play time. The None checks in iter_audio and _early_s are dead code, but harmless.",
+    "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+    "line": 364
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Audio that arrives with no stream attached is dropped, but a session normally starts with untimed lead-in silence, which already wakes wait_for_format and gives the player time to attach. The class docstring states that a stream gets the audio from when it attaches. A buffer would only help for audio still far enough ahead of its play time; handing over older audio would make a player that plays it as it arrives run late.",
+    "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+    "line": 405
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "New-format audio is dropped until the replacement stream attaches, so a switch can clip a short moment. The restart is the described behaviour. Audio is handed over at most 1.5 s early and players that play it as it arrives need a 1 s lead, so queueing could save at most about half a second without making them run late.",
+    "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+    "line": 409
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private _find_cut method has a multi-line docstring, while the team's review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+    "line": 178
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private _parse_source_format method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/providers/airplay_receiver/metadata.py",
+    "line": 445
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private _on_format_change and _restart_playback methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1330
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Read the sender's codec after waiting for the first audio, not before.",
+    "raised_by": [
+     "review-5050240352"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the running stream and what the player shows when the codec changes during playback.",
+    "raised_by": [
+     "review-5050240362"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Apply the latest codec when playback resumes after a pause, with a test.",
+    "raised_by": [
+     "review-5050409604"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Make the full lip sync correction range work on players that play audio as it arrives.",
+    "raised_by": [
+     "review-5050409610"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Stop the audio reader in _stop_receiver too, so a stop during shutdown leaves nothing open.",
+    "raised_by": [
+     "review-5050409617"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Explain play times and silence reporting in the streams README and add follows_source_play_times to the traits table.",
+    "raised_by": [
+     "review-5050545118"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a test that inserted silence is reported to an AudioSourceMixin provider with the right details.",
+    "raised_by": [
+     "review-5050545123"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good, and all earlier requested changes are fixed. The streams README now explains play times and how the receiver learns about inserted silence, and lists `follows_source_play_times` in the player traits table. The new test checks that the provider gets the right stream, position and length when Music Assistant inserts silence.\n\nA maintainer will take it from here. As noted in the PR description, merging needs to wait until the server uses the base image from #9369, since the receiver won't start with an older version of shairport-sync.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay sender such as an iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": true,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: all seven earlier points are fixed and only minor findings remain. No real-device test is confirmed yet, and the merge waits for the base image of #9369."
+ },
+ "request_id": "server-9373-issue-8047934524",
+ "seconds": 122.66866245299997,
+ "credits": 94.00686
+}
