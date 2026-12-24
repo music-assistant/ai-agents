@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "407aa38cf5082825b3cc1ff2192866393e9b9214",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1673,
+   "explanation": "iTunes Podcasts counts as a streaming provider, so its RSS feeds now sync every 24 hours, and its feed cache follows that schedule (24 hours plus 10 minutes). New episodes of followed podcasts can therefore show up as much as a day late, while the Podcast Feed provider keeps checking every 12 hours.",
+   "fix": "If the delay isn't intended, keep iTunes Podcasts at 12 hours with an override of the default schedule, and leave it out of the migration."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4339,
+   "explanation": "The docstring of this private method has several paragraphs and a parameter list, while the team's style is one line for private methods. The docstring of the new helper with the same name in migrations.py is also too long.",
+   "fix": "Cut both docstrings to one line and move any reasoning that is still needed to a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new default only reaches providers that don't override it: builtin is the only provider that still does, and it keeps its own 3 hour schedule.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 260
+  },
+  {
+   "fact": "Dropping the Apple Music override is safe: it doesn't override is_streaming_provider, so it inherits True from the base class and still gets 24 hours.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 624
+  },
+  {
+   "fact": "The iTunes Podcasts feed cache reads the effective schedule, so it grows with the 24 hour interval and does not expire between syncs.",
+   "file": "music_assistant/providers/itunes_podcasts/__init__.py",
+   "line": 499
+  },
+  {
+   "fact": "The stored schedules are moved before the sync tasks are registered, so the registration restores 24 hours and not the old 12.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2976
+  },
+  {
+   "fact": "Saving a provider's config keeps stored values that have no config entry, so a pending marker survives a save made before the provider loads.",
+   "file": "music_assistant/controllers/config/helpers.py",
+   "line": 69
+  }
+ ],
+ "unread": [],
+ "summary": "The daily default and the one-time move of stored schedules look correct, and Apple Music users keep a 12 hour schedule they chose. Two minor points: later podcast updates for iTunes Podcasts, and long docstrings on private methods.",
+ "request_id": "server-9346-issue-8034246887",
+ "seconds": 92.32830929100001,
+ "credits": 87.9381
+}
