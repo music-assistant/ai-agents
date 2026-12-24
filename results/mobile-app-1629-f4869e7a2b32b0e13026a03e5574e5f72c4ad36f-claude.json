@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f4869e7a2b32b0e13026a03e5574e5f72c4ad36f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
+   "line": 64,
+   "explanation": "After the last spot, when the session stays in the spot-done state, the heading says \"All 5 spots done\" but the text below still says \"Spot 5 recorded. Move to the next spot.\" There is no next spot and Start is off; the room text and the left-out text have the same problem.",
+   "fix": "When nextSpot >= spotsMax and no spot needs a repeat, use a text that doesn't ask to move on, such as \"Spot 5 recorded.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only other caller of IssueCards is the microphone check. It passes no onMeasureAgain, so it gets no new button, and info issues there now show as notes instead of warnings.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/PhoneCheckStep.kt",
+   "line": 122
+  },
+  {
+   "fact": "Dropping the phoneChecked condition from the volume step is safe because volumeReady returns to the spots without a new command when the check still holds, and otherwise runs measure as before.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 246
+  },
+  {
+   "fact": "ProfilesStep has one caller, which passes both new parameters.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 119
+  },
+  {
+   "fact": "The iOS vibration can play while the microphone is open because the recording session allows haptics and system sounds.",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 95
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the text after the last spot still asks the user to move to the next one. Both earlier requests, the missing \"Measure again\" button and the unneeded finish confirmation, are fixed in the code.",
+ "request_id": "mobile-app-1629-push-f4869e7a2b32",
+ "seconds": 121.697376327,
+ "credits": 123.6962
+}
