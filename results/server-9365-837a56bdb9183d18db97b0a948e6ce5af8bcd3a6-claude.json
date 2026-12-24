@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "837a56bdb9183d18db97b0a948e6ce5af8bcd3a6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1933,
+   "explanation": "An idle client that reconnects with its 5.1/7.1 formats back (receiver switched on again) keeps the old `streamed_layout`. When it then joins a playing group, the channel lookup caches a stereo pipeline before `add_member` sets the layout, so it plays the stereo mix in a 5.1 format; no restart follows if the item is already pulled in 5.1 for another member or is stereo.",
+   "fix": "Update the layout and format on an idle reconnect too, or drop the member's cached pipeline config in `add_member` after `_follow_session_sample_rate`. Add a test for this join."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/sendspin/test_stereo_session_calls.py",
+   "line": 23,
+   "explanation": "This test pins the exact number of calls per commit of about 30 private functions and generator expressions, so any harmless refactor of the session breaks it without a change in behavior.",
+   "fix": "Assert only that the layout-specific helpers are not called for a stereo session."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_plays_as_flow` was only renamed to `plays_as_flow`: its body is unchanged and no reference to the old name is left in the repository.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4143
+  },
+  {
+   "fact": "The added 5.1 and 7.1 playable formats don't change the sample rates of stereo streams, because `get_supported_sample_rates` only uses formats that list the requested channel count, 2 by default.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1998
+  },
+  {
+   "fact": "A group without a 5.1 or 7.1 member still gets stereo buffers and pulls, because `pull_channel_count` returns 2 when no member has a layout.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1887
+  },
+  {
+   "fact": "Announcements in stereo sessions mix as before: a chunk in the clip's own format takes the same path, and only a chunk with more channels at the same rate and depth is newly accepted.",
+   "file": "music_assistant/providers/sendspin/announce_overlay.py",
+   "line": 125
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a client that regains its 5.1 or 7.1 formats while idle can join a playing group with a stale stereo pipeline. One minor point about a brittle test.",
+ "request_id": "server-9365-issue-8041008636",
+ "seconds": 515.289653391,
+ "credits": 341.8042
+}
