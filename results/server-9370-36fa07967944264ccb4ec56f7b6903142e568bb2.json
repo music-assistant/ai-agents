@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "36fa07967944264ccb4ec56f7b6903142e568bb2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 63,
+   "explanation": "The daemon holds a strong reference to its server, so the global WeakKeyDictionary retains both indefinitely even after the last holder releases it. Store the daemon on the server itself or use a weak reference back to the server."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 153,
+   "explanation": "The effective trace setting is captured only at acquisition, but log-level-only changes do not reload the AirPlay provider. With the trace toggle enabled, switching to verbose logging will not enable tracing, even on subsequent timeline restarts; refresh the holder's settings when its log level changes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 171,
+   "explanation": "A restart triggered by another holder replaces the daemon logger even when an existing holder still requests tracing. If the new holder's logger is not verbose, the daemon generates per-packet traces but silently discards them; select a logger belonging to a holder that requested tracing."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 182,
+   "explanation": "Releasing the only holder that requested tracing leaves the daemon running with `--debug 10` indefinitely when another holder remains. Reconcile the effective trace setting on release as well as acquisition so disabling the tracing provider stops the per-packet output."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 251,
+   "explanation": "The private methods `_start`, `_reset_warn_budget` and `_warn_line` have multiline docstrings, including parameter lists and implementation details. Keep their docstrings to one line and move necessary rationale into inline comments."
+  }
+ ],
+ "request_id": "server-9370-issue-8046630723",
+ "seconds": 25.61863709299999,
+ "credits": 92.06508
+}
