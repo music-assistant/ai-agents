@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ac4177022cd992cb0d94aad7bde1a70e11cf68f1",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only two callers use the shared listing helper. The top albums caller doesn't pass longest_only, so it keeps the default and still gets every provider's listing. Only top tracks are reduced to the longest metadata or plugin ranking.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 1536
+  },
+  {
+   "fact": "The longest-only choice applies only after the music providers all answered with nothing. Rankings from music services are returned earlier and are still combined as before.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 1869
+  },
+  {
+   "fact": "The artist identification lookup limits its top tracks request to music providers, so it never relied on the removed ListenBrainz fallback.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1485
+  },
+  {
+   "fact": "The token check and the top tracks request share one class-level throttler, so a reload that creates a new client still respects a wait ListenBrainz asked for.",
+   "file": "music_assistant/providers/listenbrainz/client.py",
+   "line": 76
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. The token check now respects ListenBrainz's rate limit, only the longest metadata ranking is shown, and tests cover both the choice of ranking and the provider filter.",
+ "request_id": "server-9379-issue-8047375087",
+ "seconds": 90.34074242800011,
+ "credits": 111.94084
+}
