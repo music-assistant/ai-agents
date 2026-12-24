@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "79835c18266ff753ac4a28b583c5f685a205ffae",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/constants.py",
+   "line": 52,
+   "explanation": "A Last.fm refresh with all rows on makes up to 57 proxied lookups of 5 points (285), so it can outrun the 150 saved points plus refill. `get_tag_top_artists` and the other chart, tag and country calls don't catch the refusal, so `_refresh_recommendations` drops every row it built until the next run in 6 hours; refused tag lookups return empty, so genres from partial data can be cached for a day.",
+   "fix": "Let the Last.fm client wait out a share refusal and retry (it doesn't use `throttle_with_retries`), and add a test for a refresh that exceeds the share."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 419,
+   "explanation": "The refusal is only waited out by callers using `throttle_with_retries`, which fanart.tv and TheAudioDB don't, so their background lookup fails at once when, for example, a Tidal or Spotify job has drained the share. The enrichment code then stamps the item as refreshed with a retry after 7 days, and the missing-metadata scan only selects never-refreshed items, so a wait of a few seconds can leave artwork missing for a week or more.",
+   "fix": "Wait for the refill in the fanart.tv and TheAudioDB providers, for example with `ThrottlerManager` and `throttle_with_retries`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 209,
+   "explanation": "`_check_usable` runs first, and `breaker.allows()` uses up the single try of an open breaker before the share can refuse the request. A background aggregate refused for having under 132 points then sends nothing, yet the aggregate stays off for another pause, for user requests too.",
+   "fix": "Check the share before the breaker's try is taken, here and in `_send_via_proxy`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/constants.py",
+   "line": 47,
+   "explanation": "The README says the proxy gives new keys a lower budget, but the share is always half of the full 60 and 300 points. On a new install, the first-scan case this PR targets, background work may still use up most or all of the budget; the lower numbers aren't in this repository, so this can't be settled by reading.",
+   "fix": "Check the proxy's budget for new keys, and size the share to it while the key is new if needed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 396,
+   "explanation": "The docstrings of the private methods `_reserve_background_points` and `_budget_limited` span several lines with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten both to one line and keep the note on cancelled requests as an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "User actions and playback are unaffected by the share: the reservation returns 0 for any priority other than LOW, so they are never refused or counted.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 406
+  },
+  {
+   "fact": "A refused background aggregate is safe for its only caller: `aggregate` returns None, and the MusicBrainz client then sends the request to the mirror through its own throttler.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 270
+  },
+  {
+   "fact": "The new required `miss_cost` field breaks no constructor: all routes in the table, the aggregate route and the routes built in the tests pass it.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 40
+  },
+  {
+   "fact": "A share refusal doesn't hold back a provider's other calls: `throttle_with_retries` sets a cooldown only for `RateLimited`, which `ProxyBudgetUsedUpError` is not.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: a full Last.fm refresh can exceed the new background share and lose all its rows, and fanart.tv and TheAudioDB lookups fail instead of waiting a few seconds. Three minor points; the supplied spec describes a frontend wizard page and doesn't apply to this PR.",
+ "request_id": "server-9381-issue-8048460316",
+ "seconds": 175.62677517099996,
+ "credits": 162.64202
+}
