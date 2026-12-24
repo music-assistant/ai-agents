@@ -12,7 +12,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already requested on the earlier head and still in the code. onQueryChanged also calls search.onSearch(), and the 500 ms debounce only merges fast typing, so each pause searches the selected sources with unfinished text. The main search screen searches on submit through onSearchAction.",
+    "reason": "onQueryChanged calls search.onSearch() on every edit. The view model only debounces it, so each typing pause searches the selected sources with an unfinished term. The main search screen passes onSearchAction and searches on submit. This was already requested on this head and the code is unchanged.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/ChooseMusicSheet.kt",
     "line": 83
    },
@@ -22,7 +22,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already requested on the earlier head and still in the code. The list uses lazyListKey(), whose documentation says search results can repeat an item and need lazyListOccurrenceKeys(). Duplicate keys crash a LazyColumn, and nothing removes duplicates first.",
+    "reason": "The rows use lazyListKey(), whose documentation says search results can repeat an item and need lazyListOccurrenceKeys(). Duplicate keys crash a LazyColumn. This was already requested on this head and the code is unchanged.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/ChooseMusicSheet.kt",
     "line": 114
    },
@@ -33,7 +33,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already requested as a problem on the earlier head and still in the code. dragged is cleared on release while VolumeSet only sends a request, so the old volume shows until the server reports the new one. The other volume sliders keep the chosen value in state keyed on the reported volume.",
+    "reason": "dragged is cleared on release, so the slider and number fall back to the player's last reported volume until an update arrives. This was already requested as a problem on this head and the code is unchanged, so that decision stands.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/PlayerVolume.kt",
     "line": 47
    },
@@ -44,7 +44,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already requested on the earlier head and still in the code. preview.on is false when Off is selected, so the non-null check still shows the quieter-playback notice without the correction.",
+    "reason": "preview.on is false when Off is selected, so the non-null check still shows the quieter-playback notice. This was already requested on this head and the code is unchanged.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultStep.kt",
     "line": 55
    },
@@ -54,7 +54,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The code uses the last known previewSwitching when the answer arrives, so the line could be wrong if the answer came before the session event. Nothing here shows the server uses that order, and the next session event corrects the text. At most a brief wrong status line, not broken playback.",
+    "reason": "If the answer is handled before the session update, the old previewSwitching value can briefly show the wrong status line. The next session update corrects it through show(), and playback and saving are not affected.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
     "line": 48
    },
@@ -64,9 +64,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This needs a second choice queued behind an unanswered request while another device starts a blind comparison of the same result in that same short window. That is not a plausible case in normal use, and select() blocks new choices once the comparison is known.",
+    "reason": "This needs a second device to start a blind comparison during the short time one preview request is unanswered, while another choice is already queued here. That is not plausible in normal use, and select() blocks new choices once the comparison is known.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
-    "line": 70
+    "line": 42
    },
    {
     "ids": [
@@ -74,7 +74,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The map already holds ROOM_CORRECTION_SESSION_PREVIEW with the same null response, so the added entry has no effect.",
+    "reason": "The same map key with the same null value is already on line 49, so the added entry is redundant but harmless.",
     "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt",
     "line": 54
    }
@@ -82,37 +82,49 @@
   "spec": [],
   "human_points": [
    {
+    "point": "On iOS, characters typed after the first one in the 'Choose music' search are put in front of it, so 'eagles' becomes 'aglese'.",
+    "raised_by": [
+     "issue-8029738842"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
     "point": "The music picker sends unfinished searches to streaming services while the user is still typing.",
     "raised_by": [
      "review-5039419963",
-     "pullreview-6487925131"
+     "pullreview-6487925131",
+     "pullreview-6490808336"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "The app can crash when the same item appears twice in the search results.",
+    "point": "The app can crash when the same item appears twice in the music picker's search results.",
     "raised_by": [
      "review-5039419970",
-     "pullreview-6487925131"
+     "pullreview-6487925131",
+     "pullreview-6490808336"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "The volume slider jumps back to the old volume when the user lets go.",
+    "point": "The volume slider and number jump back to the old volume when the user lets go.",
     "raised_by": [
      "review-5039419977",
-     "pullreview-6487925131"
+     "pullreview-6487925131",
+     "pullreview-6490808336"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "The page says the music is quieter even when the correction is off.",
+    "point": "The result page says the music is quieter even when the correction is off.",
     "raised_by": [
      "review-5039419987",
-     "pullreview-6487925131"
+     "pullreview-6487925131",
+     "pullreview-6490808336"
     ],
     "settled_by": [],
     "status": "open"
@@ -124,7 +136,7 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @maximmaxim345! The preview flow is well structured and tested. All four requests from the last review are still open, but we have no new changes to ask for.\n\n**Requested changes**\n\n1. [PROBLEM] Each pause of more than half a second while typing sends an unfinished search to the user's streaming services. In `ChooseMusicSheet.kt:83`, wait for the user to submit the search, as the main search screen does, to avoid [unnecessary load on music services](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md).\n2. [PROBLEM] The app can crash when the same item appears twice in the search results because both rows share a key. In `ChooseMusicSheet.kt:114`, use `lazyListOccurrenceKeys()` with `itemsIndexed` to give each occurrence its own key.\n3. [PROBLEM] When the user lets go of the volume slider, both the slider and the number jump back to the old volume. In `PlayerVolume.kt:47`, keep showing the chosen volume until the server reports a change.\n4. [PROBLEM] The result page still says the music is quieter when the user selects Off. In `ResultStep.kt:55`, show that notice only when the correction is on.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @maximmaxim345! The preview flow is well structured and tested. All four requests from the earlier reviews are still open, and we have no new changes to ask for.\n\n**Requested changes**\n\n1. [PROBLEM] Pausing while typing in the music picker sends an unfinished search to streaming services. In `ChooseMusicSheet.kt:83`, wait until the user submits the search, as the main search screen does, to avoid [unnecessary load on music services](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md).\n2. [PROBLEM] The app can crash when the same item appears twice in the search results because both rows share a key. In `ChooseMusicSheet.kt:114`, use `lazyListOccurrenceKeys()` with `itemsIndexed` so each row gets its own key.\n3. [PROBLEM] The volume slider and number jump back to the previous volume when the user lets go. In `PlayerVolume.kt:47`, keep showing the chosen volume until the player reports a change.\n4. [PROBLEM] The result page still says the music is quieter when the user selects Off. In `ResultStep.kt:55`, show that notice only when the correction is on.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -134,13 +146,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: listening to a measured room correction on your own music, with volume control and an off/on switch, before saving it.",
+    "covers": "Covers listening to a measured room correction on your own music, with volume control and an on/off switch, before saving it (part of #1618).",
     "draft": null
    }
   },
-  "summary": "The four problems from the last review are still in the code; nothing new needs a requested change. A test on a real speaker is not confirmed yet."
+  "summary": "Four earlier requested changes are still open: searches while typing, a possible crash on duplicate results, the volume slider jumping back, and a wrong quieter-music notice. There are no new requested changes, and a test on real hardware is not confirmed yet."
  },
- "request_id": "mobile-app-1631-push-4ba9c5aba7f3",
- "seconds": 76.866611699,
- "credits": 70.87754
+ "request_id": "mobile-app-1631-refresh-4ba9c5aba7f3-2612241030",
+ "seconds": 63.74814290400002,
+ "credits": 57.86874
 }
