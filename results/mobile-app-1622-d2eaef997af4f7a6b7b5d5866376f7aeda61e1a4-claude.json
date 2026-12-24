@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d2eaef997af4f7a6b7b5d5866376f7aeda61e1a4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/AppRoomCorrectionPlayers.kt",
+   "line": 20,
+   "explanation": "The first output naming the player wins, across all queues in list order. If a former group leader's current item still lists a player that has left the group, that player could keep showing \"Paused while grouped\" while its own queue plays with correction. Whether the server clears those old outputs can't be settled from this repository.",
+   "fix": "Look in the player's own queue outputs first, then fall back to those of other players."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/architecture.md",
+   "line": 677,
+   "explanation": "This points to `.claude/room-correction.md` for \"the session, the microphone and the ports\", but that file describes no session or microphone, and this PR adds neither.",
+   "fix": "Mention only the ports, older servers and saved corrections until the measuring PRs land."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/build.gradle.kts",
+   "line": 67,
+   "explanation": "The new module declares `:nav`, but none of its sources import it. `kermit`, `koin.android` and the test dependency `turbine` are also not used by the module's sources.",
+   "fix": "Drop the unused dependencies and add them in the PR that needs them."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`reportsError` defaults to true, so callers that don't pass it still send server errors to the shared error bus.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/RpcEngine.kt",
+   "line": 115
+  },
+  {
+   "fact": "`showsOwnError` is transient and defaults to false, so it is never sent to the server and existing requests keep their error toast. Only the room correction builders set it.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": 61
+  },
+  {
+   "fact": "The only production caller of `PlayersPager` passes the new required `onOpenRoomCorrection` callback, and both test callers were updated.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+   "line": 548
+  },
+  {
+   "fact": "The room correction page stays open after a reconnect only when the session origin is unchanged or not known yet. A known different server still resets the back stack.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 157
+  },
+  {
+   "fact": "The new `dsp` field is nullable with a null default, so servers that don't send it still decode and existing constructor calls still work.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/ServerQueueItem.kt",
+   "line": 78
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found. Three minor points: a possibly outdated \"Paused while grouped\" state, an inaccurate documentation pointer and unused module dependencies.",
+ "request_id": "mobile-app-1622-push-d2eaef997af4",
+ "seconds": 107.459106308,
+ "credits": 99.52118
+}
