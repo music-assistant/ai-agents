@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "fb1c4bf109cdcc2081ba21a173db15dace550b7e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 80,
+   "explanation": "The wrap queries do not exclude the user's hidden tracks as required by #683. Hidden plays can qualify a season for a wrap and appear in its totals, rankings, discoveries and activity; apply the per-user exclusion consistently across the history queries and invalidate cached wraps when visibility changes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 96,
+   "explanation": "The 500-result cap silently drops genres for users with more than 500 distinct genres in a season, inflating the shares calculated from the returned counts. Use an unlimited internal query or return the complete denominator."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 303,
+   "explanation": "The unbounded set comprehension processes every newly discovered artist without yielding, contrary to the repository's event-loop standard. Build the set cooperatively or calculate the discovery count and highest-ranked new artist in SQL."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 90,
+   "explanation": "`_get_top_items` already refreshes track references, and `_refresh_wrap_references` repeats those database lookups immediately on a cache miss. Move the ranking refresh to the public ranking command so the wrap refreshes its references only once."
+  }
+ ],
+ "request_id": "server-9093-push-fb1c4bf109cd",
+ "seconds": 30.17310744999999,
+ "credits": 78.76556
+}
