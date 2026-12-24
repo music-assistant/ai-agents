@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "03aa4e67252d35b8bf27c927338f7056868c6cfd",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 48,
+   "explanation": "A successful command clears `switching` using the last session snapshot, even if the event reporting the new preview has not arrived yet. This can display \u201cThis is what you hear now\u201d while the speaker is still playing buffered audio from the previous selection."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 41,
+   "explanation": "A preview queued before another device starts a blind comparison is still sent once the in-flight request finishes. The comparison guard only runs when enqueueing, so the queued request can interrupt the comparison even after the UI has disabled the switch."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt",
+   "line": 770,
+   "explanation": "`getArgOrNull` uses `JsonPrimitive.content`, which returns the literal string `\"null\"` for the JSON null sent when ending a preview. The fake therefore retains a non-null preview and incorrectly suppresses restarting the correction when the result is reopened."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt",
+   "line": 195,
+   "explanation": "The new music-picker tests stop at listing search results. None selects an item and verifies that it plays on the measured speaker, leaving the central playback behavior and its target player untested."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt",
+   "line": 55,
+   "explanation": "`ROOM_CORRECTION_SESSION_PREVIEW` is already registered with the same null response on line 50. Remove the duplicate map entry."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/pages/RoomCorrectionPage.kt",
+   "line": 94,
+   "explanation": "The new `assertNotShown` helper has no callers. Remove it until a test needs it."
+  }
+ ],
+ "request_id": "mobile-app-1631-push-03aa4e67252d",
+ "seconds": 43.20315775600001,
+ "credits": 132.04336
+}
