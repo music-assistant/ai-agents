@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c0423428cb1e0af31dea7f52c01172007345b56c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/composeResources/values/strings.xml",
+   "line": 67,
+   "explanation": "The intro says the test tones play \"At the volume you set in the next step.\", but this PR puts the turn-the-phone step directly after the intro, so the volume is set one step later. Say \"in a later step\" or name the volume step.",
+   "principle": "No written standard covers inaccurate UI text; closest prior project decision: a message that does not match what actually happens is misleading and should be corrected.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3611#discussion_r3698897309"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/IntroStep.kt",
+   "line": 33,
+   "explanation": "\"Got it\" is only disabled while busy, but `start()` returns silently when `state.remote` is true. If the connection switches to remote while the intro is open, the button does nothing and gives no reason, whereas SetupStep disables its button and shows the direct-connection notice.",
+   "principle": "Never silently swallow errors or anomalous states; let them surface instead of collapsing them into a silent no-op.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/Motion.ios.kt",
+   "line": 36,
+   "explanation": "The `Accelerometer` singleton keeps a listener list and start/stop bookkeeping for multiple subscribers, but `rememberPhoneHold` is the only consumer of `AccelerometerEffect`. Starting and stopping one `CMMotionManager` directly in the effect would be simpler.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "mobile-app-1630-push-c0423428cb1e",
+ "seconds": 129.69217341,
+ "credits": 91.3387
+}
