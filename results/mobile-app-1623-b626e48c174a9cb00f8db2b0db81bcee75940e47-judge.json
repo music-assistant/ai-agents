@@ -6,69 +6,79 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "link.close() runs in NonCancellable without a time limit, so a stalled socket can hold back both the outcome and a cancel. This was already requested on this same head and the code is unchanged. SourceStreamer limits its shutdown message with withTimeoutOrNull.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 121
+   },
+   {
+    "ids": [
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The two sends are tiny text messages sent right after the socket opens, before any audio can fill the send buffer, so a stall there isn't realistic in normal use. A connection that breaks at this point is still reported by the receiving side.",
+    "reason": "The auth and hello messages are the first two small frames on a socket that has just opened. A send normally only hands the frame to the WebSocket's outgoing queue, so a stall there before any audio is queued isn't plausible in normal use. If the server doesn't answer after that, the handshake timeout covers it.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
     "line": 88
+   },
+   {
+    "ids": [
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A search of the repository finds only the definitions of FakeMicrophone and directSession and no use of either. They are test-only and harmless, so moving them to the later PR that needs them is optional.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureFakes.kt",
+    "line": 54
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private start and chunk helpers are above the public test methods, which the team's review guidelines list as a minor style point.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
+    "line": 23
    },
    {
     "ids": [
      "C2"
     ],
     "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The result is returned only after link.close(), which runs in NonCancellable without a time limit. If the network drops while audio is streaming, a close that has to wait behind queued audio can hold back the watchdog's failure and the caller's cancel. Comparable shutdown sends in SourceStreamer and ConnectionSupervisor are limited to 1 second.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
-    "line": 121
-   },
-   {
-    "ids": [
-     "B1",
-     "C3"
-    ],
-    "decision": "confirmed",
     "severity": "minor",
-    "reason": "A search of the repository finds only the definitions of FakeMicrophone and directSession, with no uses.",
-    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureFakes.kt",
-    "line": 54
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "CaptureLink and CaptureInbound have the same members as AnnouncementLink and LinkInbound in composeApp. Sharing them is an optional cleanup.",
+    "reason": "CaptureLink and CaptureInbound have the same members as AnnouncementLink and LinkInbound in composeApp, and both modules depend on :client. The duplication is small and causes no fault, so sharing the types is optional.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureLink.kt",
     "line": 6
-   },
-   {
-    "ids": [
-     "C4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private start and chunk helpers are above the public tests, which the review guidelines list as a minor style point.",
-    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
-    "line": 23
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Treat a cancellation that comes from Ktor as a lost connection in both handlers, and test it before the server is ready.",
+    "point": "On iOS, a cancellation that comes from Ktor must count as a lost connection, with a test for losing the connection before the server is ready.",
     "raised_by": [
      "review-5039413178",
      "pullreview-6487917232",
      "pullreview-6490792925"
     ],
     "settled_by": [
-     "review-5046679769"
+     "review-5046679769",
+     "review-5046703485"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Put a short time limit on closing the capture connection and add a test where the close never returns.",
+    "raised_by": [
+     "review-5046729504",
+     "pullreview-6496841005"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -77,15 +87,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The capture client is well structured and well tested, with one shutdown issue to fix before the app starts using it. The earlier iOS issue is fixed: both handlers now treat a cancellation from Ktor as a lost connection, and the tests cover losing the connection before the server is ready and failing to send audio.\n\n**Requested changes**\n\n1. [PROBLEM] If the network drops during a measurement, the app can get stuck closing the connection instead of reporting the failure or responding to Cancel (see the comment on `CaptureSession.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
-    "line": 121,
-    "body": "[PROBLEM] If the network drops while the microphone is streaming, closing the connection can take indefinitely because there's no time limit and the close can't be cancelled. That can leave the user waiting even after the app has detected the failure or the user has cancelled the measurement. Wrap `link.close()` in a short `withTimeoutOrNull`, as `SourceStreamer` and `ConnectionSupervisor` do for their shutdown messages, and add a test where the close never returns.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The capture client is well structured and well tested, with one change still open from the last review. The earlier iOS issue is fixed: the app now treats a cancellation from Ktor as a lost connection, and tests cover this both before the server is ready and while sending audio.\n\n**Requested changes**\n\n1. [PROBLEM] If the network stalls, the app can wait indefinitely for the connection to close instead of reporting the failure or responding to Cancel. In `CaptureSession.kt` at line 121, wrap `link.close()` in a short `withTimeoutOrNull` and add a test where closing the connection never finishes.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -94,13 +97,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "",
+    "covers": "Part of #1618: the client that streams microphone audio to the server's room correction capture socket. Starting a measurement comes in a later PR.",
     "draft": null
    }
   },
-  "summary": "One problem remains: closing the capture connection has no time limit. The earlier iOS cancellation issue is fixed and tested."
+  "summary": "One earlier problem is still open: closing the capture connection has no time limit. The earlier iOS cancellation issue is fixed, and the other confirmed findings are minor."
  },
- "request_id": "mobile-app-1623-push-b626e48c174a",
- "seconds": 97.54429729399999,
- "credits": 69.55882
+ "request_id": "mobile-app-1623-refresh-b626e48c174a-2612241334",
+ "seconds": 56.446477211,
+ "credits": 46.17038
 }
