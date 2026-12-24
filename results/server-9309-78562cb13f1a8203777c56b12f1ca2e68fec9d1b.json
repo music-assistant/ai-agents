@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "78562cb13f1a8203777c56b12f1ca2e68fec9d1b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5092,
+   "explanation": "An independent embedded-chapter book named `Author.m4b` with no track tag is deleted when `part1.mp3` and `part2.mp3` with album `Author` arrive alongside it. `_get_chapters_for_audiobook` raises `IsChapterFile` even though the stored file is not among the tagged chapters; verify membership before deleting it and extend the existing single-part preservation test to cover two parts."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5067,
+   "explanation": "The name filter misses a new track-tagged chapter without title or album tags when the stored first part has an album name different from the folder name. `_get_chapters_for_audiobook` accepts that chapter regardless of album because it has no title, but this lookup uses only the folder name, leaving the stored duration and chapters stale."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5065,
+   "explanation": "Every changed file in a folder with an unchanged standalone book is parsed again sequentially after the sync workers already read its tags. Collect the candidate names during the initial processing instead, avoiding redundant file probes and the possibility that a transient failure on the second read silently skips the recheck."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5080,
+   "explanation": "The loop over stored books can traverse an entire large folder without suspending when paths do not match. Add `await asyncio.sleep(0)` per iteration to comply with the repository's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5053,
+   "explanation": "The new private method has a multiline docstring with a parameter list; reduce it to a single-line description of its purpose."
+  }
+ ],
+ "request_id": "server-9309-issue-8016051322",
+ "seconds": 22.49178179799999,
+ "credits": 84.43276
+}
