@@ -1,0 +1,125 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "493592e8e7c6be4f79dc5d766d33a57646f9f5ee",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_write_wav` and `_converted` sit between public tests and have multi-line docstrings with parameter lists. The project puts private functions at the bottom, and the review guidelines count this as a minor style point. It has no effect on behaviour.",
+    "file": "tests/helpers/test_multi_channel_audio.py",
+    "line": 144
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_in_layout` and `_assert_in_layout` sit above the public tests and have multi-line docstrings with parameter lists. This is a minor style point under the review guidelines, with no effect on behaviour.",
+    "file": "tests/providers/sendspin/test_multi_channel_session.py",
+    "line": 136
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "The group carries the layout of its widest player; every member gets its own version.",
+    "status": "met",
+    "evidence": "Delivered earlier in server#9365 and kept here: tests/providers/sendspin/test_multi_channel_session.py:775 checks that every member is sent audio in its own channel count, now with the surround pair on the side pair of 7.1."
+   },
+   {
+    "requirement": "A stereo member gets the stereo mix.",
+    "status": "met",
+    "evidence": "Delivered earlier in server#9365 and unchanged here: folds to one or two channels return before the new branch (music_assistant/helpers/ffmpeg.py:1091), covered by tests/providers/sendspin/test_multi_channel_session.py:339."
+   },
+   {
+    "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
+    "status": "not-applicable",
+    "evidence": "This PR only changes how channels are converted between 5.1 and 7.1; combining speakers into a set is outside its described scope."
+   },
+   {
+    "requirement": "What the others play when a speaker is away, and how the subwoofer channel and the crossover combine, as decided on 2026-12-24.",
+    "status": "not-applicable",
+    "evidence": "The decision concerns surround sets, which this PR does not build."
+   },
+   {
+    "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
+    "status": "not-applicable",
+    "evidence": "Outside the PR's described scope; no crossover or bass code is changed."
+   },
+   {
+    "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
+    "status": "not-applicable",
+    "evidence": "This is about speakers within a set, which is outside the PR's described scope."
+   },
+   {
+    "requirement": "The layouts a set can have between stereo and 5.1, as decided on 2026-12-24.",
+    "status": "not-applicable",
+    "evidence": "The decision concerns surround sets, which this PR does not build."
+   },
+   {
+    "requirement": "The universal group follows the same rule.",
+    "status": "not-applicable",
+    "evidence": "Outside the PR's described scope; no universal group code is changed."
+   },
+   {
+    "requirement": "More channels in the dialog that combines speakers.",
+    "status": "not-applicable",
+    "evidence": "Outside the PR's described scope; the dialog is not changed."
+   },
+   {
+    "requirement": "Lab test: a tone per channel, each found at its own speaker.",
+    "status": "not-applicable",
+    "evidence": "The PR does not claim this lab test. It adds FFmpeg tests with a tone per channel in tests/helpers/test_multi_channel_audio.py:200, which do not replace it."
+   },
+   {
+    "requirement": "Combining speakers stays a Sendspin feature; other players do not get it.",
+    "status": "not-applicable",
+    "evidence": "The PR adds no way to combine speakers for any player."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The streams README said both wide-front and 6.1 audio play 3 dB lower than straight from the file, which did not match the levels in the tests.",
+    "raised_by": [
+     "issue-8049990671"
+    ],
+    "settled_by": [
+     "issue-8050021869"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8049902835",
+    "issue-8050021869"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover surround speaker placement and volume levels in both directions between 5.1 and 7.1, and stereo and mono playback remain unchanged.\n\nThe earlier issue in `music_assistant/controllers/streams/README.md` is fixed. The 3 dB comparison is now clearly relative to the file's other channels, which matches the tests.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player with 5.1 or 7.1 output",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Places the surround channels correctly when 5.1 and 7.1 audio is converted for a group member (part of backlog#566); surround sets, bass management, the universal group and the dialog are not covered.",
+    "draft": null
+   }
+  },
+  "summary": "The channel conversion is correct and well tested, and the earlier README point is fixed. Only two minor test style points remain, so no changes are requested."
+ },
+ "request_id": "server-9383-issue-8050021869",
+ "seconds": 45.225718876,
+ "credits": 39.2416
+}
