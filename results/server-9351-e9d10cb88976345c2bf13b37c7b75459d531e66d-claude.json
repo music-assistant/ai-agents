@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e9d10cb88976345c2bf13b37c7b75459d531e66d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 548,
+   "explanation": "The UTF-8 option lets the shared helper escape non-ASCII characters, then undoes that with nested regexes over the finished XML. This is more complicated than needed and silently stops working if the helper's tags or escaping change.",
+   "fix": "Add an optional parameter to create_didl_metadata that skips the non-ASCII escaping for these text fields, with the current behavior as default, and pass the setting to it."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/test_dlna_title_format.py",
+   "line": 40,
+   "explanation": "The test only calls the private _display_metadata on a stand-in object, so it would still pass if play_media or enqueue_next_media stopped sending the formatted title and metadata. It also sits outside tests/providers/dlna/, where the other DLNA tests are.",
+   "fix": "Move it to tests/providers/dlna/ and check the title and metadata passed to async_set_transport_uri and async_set_next_transport_uri."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared create_didl_metadata helper is unchanged and the new formatting is applied only inside the DLNA player, so the other providers that call the helper keep their output.",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 546
+  },
+  {
+   "fact": "While a Music Assistant queue is active, the published current media comes from the queue item, so a combined title reported back by the renderer does not replace the real title there.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 1250
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found; both settings default to the current behavior. Two minor points: a simpler way to send UTF-8 metadata, and test coverage and placement.",
+ "request_id": "server-9351-push-e9d10cb88976",
+ "seconds": 84.85114732299999,
+ "credits": 67.96252
+}
