@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e746a9666e8a9d5e3d4bcdb5b243667d557cbec6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2098,
+   "explanation": "If a previously available first-page episode becomes unresolved, `_page_episodes` removes it but this merge puts it back from the cached list, incorrectly moving it below the first page. With an unchanged total, subsequent refreshes keep returning the unavailable episode indefinitely."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2072,
+   "explanation": "With progress sync enabled, opening an uncached long podcast immediately requests a progress page even though the full listing just supplied every episode's current progress. Skip the additional request after a full load and record that progress was checked."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2087,
+   "explanation": "Building `known_ids` and merging the stored episodes synchronously walks an unbounded podcast listing without yielding to the event loop. Process these passes cooperatively, as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2114,
+   "explanation": "The synchronous filtering pass over `other_episodes` walks the entire listing again without yielding, despite collecting it cooperatively. Filter while consuming the async generator with a suspending await per item."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2145,
+   "explanation": "The index is calculated after unresolved entries have been removed, so it does not reliably identify the first Spotify page. For example, one unresolved first-page entry puts Spotify's 51st episode at index 49, preventing its progress from ever being refreshed by this path."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2176,
+   "explanation": "Updating progress rebuilds the entire potentially large episode list synchronously, and the preceding oldest-unplayed search can also scan every episode without suspending. Both passes should yield cooperatively or run outside the event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2121,
+   "explanation": "The private method's multiline docstring explains internal pagination and includes a parameter list. Keep it to a single-line description of the result and move any necessary implementation rationale into an inline comment."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/spotify/test_podcast_episode_list.py",
+   "line": 79,
+   "explanation": "The private `_make_provider` helper has a multiline docstring with a parameter list; the review guidelines call for a single-line private helper docstring."
+  }
+ ],
+ "request_id": "server-9289-push-e746a9666e8a",
+ "seconds": 32.47593529699999,
+ "credits": 67.0154
+}
