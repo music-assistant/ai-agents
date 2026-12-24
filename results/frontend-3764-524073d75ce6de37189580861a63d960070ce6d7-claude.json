@@ -1,0 +1,79 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "524073d75ce6de37189580861a63d960070ce6d7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider_pages.ts",
+   "line": 85,
+   "explanation": "`opensPagesInApp` gates on `schema_version` and falls back to a new window on older servers. The project standards forbid both, because the frontend ships in lockstep with the server (https://github.com/music-assistant/server/pull/6523). If the server PR lands with a schema below 138, pages also silently keep opening in a window.",
+   "fix": "Drop the constant, the check and the fallback, and always open pages in the app. Raise `MIN_SERVER_SCHEMA_VERSION` only if the previous stable server would break."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider-page/bridge-client.js",
+   "line": 50,
+   "explanation": "When a page aborts a fetch or cancels its response stream (line 88), only the page's own entry is dropped and the app is never told. On a direct connection an event stream the page closed keeps running until the frame goes away, so a page that reopens streams piles up connections and can use up the browser's per-host limit the app shares.",
+   "fix": "Post an `abort` message with the request id from both the abort listener and the stream's `cancel`, and abort the matching controller in `bridge.ts`."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider-page/bridge.ts",
+   "line": 148,
+   "explanation": "Leaving is detected only by a second `load` event. If a page redirects before its own load event fires, for example while an image is still loading, the foreign document's load counts as the first one: it stays under the app's header and can send requests to the provider through the bridge.",
+   "fix": "Tie the bridge to the document the app built, for example with a MessagePort or one-time token handed to the bridge client, and treat a load without that handshake as having left."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider-page/bridge-client.js",
+   "line": 34,
+   "explanation": "The bridge client's behavior (fetch replacement, streaming, aborts, link handling) has no tests; the only checks are that it is embedded and has no closing script tag. `ProviderPageView.vue` has none either, so its load, failure, left and reload states are uncovered.",
+   "fix": "Add a few focused tests that run the client against a fake parent window, and a view test for the failed and left states."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/ProviderPageView.vue",
+   "line": 144,
+   "explanation": "The response status is never checked, so an error answer is rendered as the page. A second 410 or a 5xx with an empty body shows a blank frame instead of \"This page could not be loaded\" with its Reload button.",
+   "fix": "Set `failed` when the response is not ok, or at least when it is not ok and has no HTML body."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/provider-page/relay.ts",
+   "line": 21,
+   "explanation": "The 64 KiB limit applies before base64, which grows such a body to about 87 KB, and `sendHttpProxyRequest` sends it whole without checking `sctp.maxMessageSize` as `send()` does. If the server advertises a 64 KiB message limit, bodies over roughly 48 KiB make `channel.send` throw instead of getting the 413; the server's limit can't be confirmed from this repository.",
+   "fix": "Derive the limit from `sctp.maxMessageSize`, allowing for base64 and the JSON around it, or confirm that the server accepts messages of that size."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/ProviderPageView.vue",
+   "line": null,
+   "explanation": "This adds a new view, but the PR description has no screenshots or video. The project standards ask for them in any PR that changes UI, and for a check at phone width.",
+   "fix": "Add screenshots of the page on desktop and at about 390px wide, including the failed or left state."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The other caller of `sendHttpProxyRequest`, the service worker proxy, passes no body, and the body field is only added when one is given, so its requests are unchanged.",
+   "file": "src/plugins/remote/webrtc-transport.ts",
+   "line": 701
+  },
+  {
+   "fact": "The new `options` parameter of `getItemByUri` is optional, and the existing callers in `useShortcuts.ts` and `useSmartPlaylistRulesForm.ts` pass only the uri, so they keep the global error handling.",
+   "file": "src/plugins/api/index.ts",
+   "line": 1972
+  },
+  {
+   "fact": "`openProviderPage` now navigates inside the app. Its callers outside the new view, the sidebar entry and `showActionResult`, ignore its result and don't rely on a new tab opening.",
+   "file": "src/helpers/action_result.ts",
+   "line": 31
+  }
+ ],
+ "unread": [],
+ "summary": "Four problems: a forbidden schema version gate, page aborts that never reach the app, a gap in detecting that a page left, and missing tests for the bridge client and view. Three minor points; the supplied spec covers an onboarding page, so it could not be used to check this PR.",
+ "request_id": "frontend-3764-issue-8033887226",
+ "seconds": 219.28983699999998,
+ "credits": 110.1135
+}
