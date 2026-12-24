@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Not new: before this PR, the account language was also applied when the user signed in, so the same locale watcher already fetched the state alongside initialization. The second fetch only refreshes the same data. The watcher sends set_locale before initialization sends its fetch, and the new test in tests/App.test.ts checks that order.",
+    "reason": "The overlapping fetch isn't new: the old code also set the account locale before initialization, and the same watcher refetched then. The second fetch only rewrites the same state. The watcher sends set_locale before initialization calls fetchState, and a test in tests/App.test.ts covers that order.",
     "file": "src/App.vue",
-    "line": 554
+    "line": 563
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Intended behaviour: the switchLocale docstring says a failed load keeps the current language, and a test covers it. The description's English fallback is about starting the app, where English is the current language. Keeping the browser's language when the account's file fails to load is a reasonable fallback, and nothing breaks.",
+    "reason": "Keeping the current language when a download fails is deliberate, documented on switchLocale and tested. The description's promise is about app start, where the current language is still English, so a failed start language does leave the app in English.",
     "file": "src/plugins/i18n.ts",
     "line": 151
    }
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The faster startup still respects the user's account language and keeps every supported language available to choose from.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The app starts faster while still showing the first screen in the user's language and keeping every language available to choose from.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -47,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed. Both findings were rejected: the double state fetch already existed before this PR and is harmless, and keeping the current language after a failed load is intended and tested."
+  "summary": "No changes needed. Loading only English and the language in use holds up against the code, and the failure and ordering cases are tested."
  },
- "request_id": "frontend-3757-push-945adecac6c1",
- "seconds": 38.08829583100001,
- "credits": 41.59822
+ "request_id": "frontend-3757-issue-8032278411",
+ "seconds": 35.997197763,
+ "credits": 40.57866
 }
