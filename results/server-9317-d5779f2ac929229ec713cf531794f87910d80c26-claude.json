@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d5779f2ac929229ec713cf531794f87910d80c26",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 777,
+   "explanation": "This still says a playlist entry is left out when every service it would be searched on \"had no match for\" it. A service that only has an unplayable match now counts as a miss too, so the text no longer covers every case and differs from the updated streams README.",
+   "fix": "Say that every service it would be searched on had no playable match for it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only mappings flagged unavailable are dropped from a search result, and stream selection already skips those, so no copy that could have played is lost.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 364
+  },
+  {
+   "fact": "The search for a track without a playable copy only rebuilds its candidates when the returned set is not empty. An empty result falls through to the existing MediaNotFoundError.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4551
+  },
+  {
+   "fact": "The stream-limit search handles an empty result by falling back to a last wait or try on the known copies, so dropping unplayable matches is safe there.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4878
+  },
+  {
+   "fact": "match_provider only stops early at a playable track, so an unplayable result does not hide a later playable one in the same search results.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1332
+  }
+ ],
+ "unread": [],
+ "summary": "The change correctly continues to the next service after an unplayable match, and the new tests cover both the unplayable-track and better-quality searches. One minor documentation point remains in the player queues README.",
+ "request_id": "server-9317-issue-8018026072",
+ "seconds": 47.48175833900001,
+ "credits": 86.07714
+}
