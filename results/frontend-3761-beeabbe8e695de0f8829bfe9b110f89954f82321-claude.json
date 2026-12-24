@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "beeabbe8e695de0f8829bfe9b110f89954f82321",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 1120,
+   "explanation": "The text promises that passwords, accounts, IP addresses and player names are left out and calls the report safe to attach, but the download asks for the server's log tail (`include_log_tail: true` in `useDiagnosticsDownload.ts`). Whether free-form log lines are cleaned of all of these is decided in the server and can't be confirmed from this repository; if they aren't, users would post private data publicly on the strength of this text.",
+   "fix": "Confirm that music-assistant/server#9333 also cleans the log tail and ships in the same release, or soften \"so it is safe to attach\"."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/SetupFlowDialog.test.ts",
+   "line": 1268,
+   "explanation": "The test for a user who may not manage the server checks that the download button is hidden, but not the new privacy text. If its `v-if` were lost, the text would show without a download button and no test would fail.",
+   "fix": "Also assert that `[data-testid=\"problem-report-privacy\"]` does not exist in this test."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The troubleshooter's text is an added paragraph behind the same `canDownloadDiagnostics` check as the download button; the component's props, download action and report link are unchanged, so its only user, `SetupFlowDialog.vue`, is unaffected.",
+   "file": "src/components/SetupFlowProblemReport.vue",
+   "line": 26
+  },
+  {
+   "fact": "The Diagnostics page only gains a static paragraph below the existing button row in the card header; its log, refresh and download logic is unchanged.",
+   "file": "src/views/settings/Diagnostics.vue",
+   "line": 42
+  },
+  {
+   "fact": "The translation key is new and only the two changed views use it, so no existing text changes.",
+   "file": "src/translations/en.json",
+   "line": 1120
+  }
+ ],
+ "unread": [],
+ "summary": "The change is small and follows the project's standards, with no blocking issues. Two minor points: confirm that the privacy promise also holds for the included log tail, and cover the hidden privacy text in the existing permission test.",
+ "request_id": "frontend-3761-issue-8032784046",
+ "seconds": 34.736764899000036,
+ "credits": 34.3825
+}
