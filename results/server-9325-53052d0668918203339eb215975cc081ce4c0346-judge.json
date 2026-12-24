@@ -1,0 +1,116 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "53052d0668918203339eb215975cc081ce4c0346",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The surround filter is added after the normalization limiter, and nothing limits or attenuates its output unless the player's own DSP chain does. The PR's README and setting text say the upmix can play louder than the source, so loud, centred music can pass full scale and clip at an integer output, most likely with normalization off. The exact peak gain was not measured. The room correction stage already gets a limiter for the same reason.",
+    "file": "music_assistant/helpers/ffmpeg.py",
+    "line": 755
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The output channel mode text still says stereo music plays on the front left and right speakers, which only holds for the default of the new setting. The new setting's own text, shown next to it, explains the choices, so the impact is small.",
+    "file": "music_assistant/strings.json",
+    "line": 208
+   },
+   {
+    "ids": [
+     "A3",
+     "C2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The three new private helpers and _iter_audio_source_pcm have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 6055
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The radio branch drops channel_conform although the docstring names no exception. The only caller that passes False is the live source path, so nothing goes wrong today.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1455
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is a short encode of a small test file, done before the test starts its stream, so no playback is stalled. The existing write_tones helper in the same test rig runs FFmpeg the same way.",
+    "file": "tests/controllers/streams/multi_channel_rig.py",
+    "line": 86
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A choice \"Stereo sources\" per surround player.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/config/players.py adds the entry only where 5.1 or 7.1 is an option; covered by test_a_player_that_plays_surround_gets_the_setting and test_a_stereo_player_does_not_get_the_setting."
+   },
+   {
+    "requirement": "Front speakers only (default), all speakers, or surround.",
+    "status": "met",
+    "evidence": "CONF_ENTRY_STEREO_SOURCES in music_assistant/constants.py and get_ffmpeg_stereo_source_filter in music_assistant/helpers/ffmpeg.py; covered by tests/controllers/config/test_stereo_sources_entry.py."
+   },
+   {
+    "requirement": "The surround upmix stays in sync with other players and leaves the subwoofer channel empty.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/ffmpeg.py:755 sets lfe=0 and the filter delay is padded and trimmed around it; covered by test_the_placement_lines_up_with_its_source and test_the_upmix_spreads_a_stereo_source_over_the_speakers."
+   },
+   {
+    "requirement": "Tests on what each speaker gets.",
+    "status": "met",
+    "evidence": "tests/helpers/test_stereo_source_filter.py and tests/controllers/streams/test_stereo_sources_routes.py check the output per channel in 5.1 and 7.1."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This meets all the requirements of backlog#564 and is well tested. There's one playback issue to address.\n\n**Requested changes**\n\n1. [PROBLEM] Loud music can sound distorted when played in Surround mode (see the comment on `ffmpeg.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/ffmpeg.py",
+    "line": 755,
+    "body": "[PROBLEM] The surround mix can raise the volume after the normalization limiter has already run, so loud sounds shared equally by the left and right channels may clip and sound distorted. Measure the peak output in both 5.1 and 7.1 using a full-scale signal that's identical on the left and right. If the peak exceeds full scale, lower the mix by a fixed amount or add a limiter after the mix and compensate for its delay to keep players in sync.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "5.1 or 7.1 surround player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers all of backlog#564: the \"Stereo sources\" choice per surround player, an upmix that stays in sync with a silent subwoofer channel, and tests on what each speaker gets.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the surround upmix has no headroom or limiter after it, so loud music may clip. The spec is met, and a test on a real surround player is not confirmed yet."
+ },
+ "request_id": "server-9325-issue-8027130101",
+ "seconds": 79.91721577799996,
+ "credits": 68.5665
+}
