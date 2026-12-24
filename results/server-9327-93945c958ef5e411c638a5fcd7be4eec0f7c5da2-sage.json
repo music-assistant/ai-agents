@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "93945c958ef5e411c638a5fcd7be4eec0f7c5da2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 186,
+   "explanation": "The new throttled transport never calls `GRAPHQL_THROTTLER.set_cooldown()`, so after a 429/503 with `Retry-After` from the ARD API every following GraphQL request is still sent at up to 5 per second. Catch the transport's server error here, read `Retry-After` and arm the cooldown, as `auth.py` and `_fetch_now_playing` in this provider already do; keep the cooldown wait outside the gql client's execute timeout, which also covers time spent in this method.",
+   "principle": "Never bypass a throttler or keep sending requests while a service has asked us to wait.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 866,
+   "explanation": "The private helper `_get_episode_nodes` has a multi-line docstring with a parameter list for one self-explanatory argument. A single-line docstring is enough.",
+   "principle": "Keep docstrings brief and caller-facing; for simple functions a single-line docstring is fine, and private-method docstrings should not carry parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9327-issue-8028614874",
+ "seconds": 71.867577781,
+ "credits": 70.84854
+}
