@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "abba68455562d649e5a614ea24eaaa093e0bff4d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerControlBtn/ShuffleBtn.vue",
+   "line": 80,
+   "explanation": "The comment still says this state drives the \"twinkling smart-shuffle indicator\", but the sparkle no longer twinkles after this PR.",
+   "fix": "Drop the word \"twinkling\" from the comment."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/layouts/PlayerFullscreenHeaderControls.test.ts",
+   "line": 133,
+   "explanation": "The test name \"animates our own smart fade\" and the two \"does not animate\" names at lines 116 and 124 describe an animation that no longer exists. They now only check whether the icon is marked as smart.",
+   "fix": "Rename them to describe the smart marker, for example \"marks our own smart fade as smart\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "AutoplayIcon is only used in the fullscreen header, and neither use passes the removed active or paused props. The enabled state is still shown by data-active on the button.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreenHeaderControls.vue",
+   "line": 144
+  },
+  {
+   "fact": "The header's active crossfade button passes only smart to CrossfadeIcon, so nothing there relies on the removed paused prop.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreenHeaderControls.vue",
+   "line": 193
+  },
+  {
+   "fact": "The audio processing details render CrossfadeIcon dynamically with only a size, so they keep showing the plain rings.",
+   "file": "src/components/AudioProcessingStage.vue",
+   "line": 12
+  },
+  {
+   "fact": "ShuffleBtn is the only component that renders ShuffleIcon and passes only size and smart, which are both unchanged. The still sparkle path fits inside the 24x24 view box, so dropping overflow: visible does not clip it.",
+   "file": "src/layouts/default/PlayerOSD/PlayerControlBtn/ShuffleBtn.vue",
+   "line": 18
+  }
+ ],
+ "unread": [],
+ "summary": "The icons are now still, and no remaining caller relies on the removed props or animations. Only two minor wording leftovers remain: a code comment and some test names.",
+ "request_id": "frontend-3751-issue-8030929274",
+ "seconds": 42.454050245000005,
+ "credits": 38.87602
+}
