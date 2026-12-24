@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f2dcb13f90e12400f72a44c8e476e7cee674623b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/playlists.py",
+   "line": 1003,
+   "explanation": "Episodes whose podcast is an ItemMapping (Audiobookshelf, Plex) now store the bare domain, and the reader at line 580 uses only `provider_domain`, ignoring the stored instance. With two Audiobookshelf servers, an episode saved from the second gets a podcast link that resolves to whichever server loaded first, where that id doesn't exist; before, the instance id in this field kept the link right.",
+   "fix": "When reading an entry, use the podcast's `provider_instance` while that instance exists and fall back to the domain, as `_construct_track` does for albums. Do the same for artists at line 823, and add a test with two instances of one domain."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 602,
+   "explanation": "The `listed_items` description still says the items come from a playlist listing, but they can now also come from a queue.",
+   "fix": "Describe them as items whose details are already at hand, by uri."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Queue tracks without a duration, artists, an album year, an ISRC or real artist and album ids are still looked up, so passing slim queue items does not save incomplete track entries.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2415
+  },
+  {
+   "fact": "Tracks with a library or external-id uri are never taken from the given items, so they are still resolved by a lookup.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2103
+  },
+  {
+   "fact": "Items on a source hidden from the user are left out by uri before the given items are used, so skipping the lookup does not bypass source access.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2149
+  },
+  {
+   "fact": "The new `known_items` parameter defaults to None, so the direct call from the smart playlist provider keeps its behavior.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2003
+  },
+  {
+   "fact": "Album links are safe with the changed domain field, because the reader prefers the stored instance and uses the domain only when that instance is gone.",
+   "file": "music_assistant/helpers/playlists.py",
+   "line": 837
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: podcast links in saved playlists can point to the wrong server when two instances of one provider are set up. There is also one minor docstring point.",
+ "request_id": "server-9324-issue-8026555451",
+ "seconds": 129.42188254500002,
+ "credits": 100.61296
+}
