@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e1ac1de073a3bf8a0f608f0c63e83ba8f27f35ed",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 59,
+   "explanation": "Closing and reopening the same player's dialog while a save is pending resets the saving guard, because the save runs independently in viewModelScope. The reopened dialog can submit another whole-config save, and the first response can overwrite the new state or prematurely re-enable the controls."
+  },
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 198,
+   "explanation": "Unlike the initial read, the failed-save reload unconditionally replaces the displayed config with its response. If another client changes the config while this request is pending, an older response can discard that event and cause the next whole-config save to overwrite the other client's change."
+  },
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 74,
+   "explanation": "The readiness collector suspends inside read(), so a disconnect and reconnect while either request is pending can be conflated by StateFlow into the previously observed true value. The dialog then misses the reconnect refresh and can remain in Error or display stale configuration until another reconnect."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsDialog.kt",
+   "line": 98,
+   "explanation": "The web editor link is placed after an unweighted preset list that can consume all remaining dialog height. On short screens or in landscape with several presets, the link can be clipped entirely because only the preset list scrolls."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
+   "line": 230,
+   "explanation": "The new public test appears below the private preset helper. Move it alongside the other public tests to keep private methods last."
+  }
+ ],
+ "request_id": "mobile-app-1619-push-e1ac1de073a3",
+ "seconds": 28.928835077000002,
+ "credits": 72.95684
+}
