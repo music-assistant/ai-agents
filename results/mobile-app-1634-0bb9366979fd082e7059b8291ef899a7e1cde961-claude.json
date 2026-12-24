@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0bb9366979fd082e7059b8291ef899a7e1cde961",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt",
+   "line": 54,
+   "explanation": "If the server doesn't send `started_at`, `startedAt` falls back to 0.0 and the unsaved measurement card shows a date around January 1, 1970. Whether servers that support room correction but not this PR's server change already send the field can't be settled from this repository.",
+   "fix": "Make `startedAt` nullable and show a text without the date when it is missing, unless every server with room correction already sends the field."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Changes of a saved correction now count as open sessions. The code that offers them only stores them while no session is shown, and clears them once an event reports that the session ended.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 670
+  },
+  {
+   "fact": "Leaving only discards a finished session when it has a `profileId`, so an unsaved new measurement still just ends its preview and stays on the server.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 564
+  },
+  {
+   "fact": "Both save buttons now call `saveResult`, which still opens the name page for a new measurement and saves directly only for a saved correction.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 265
+  },
+  {
+   "fact": "The new `profileOptions` parameter of `ProfilesStep` defaults to an empty list, and its only caller passes it.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 145
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about the date on the unsaved measurement card when the server doesn't send a start time. The adjust, save and discard flows otherwise look correct, and the discard question is limited to changes that can still be saved.",
+ "request_id": "mobile-app-1634-push-0bb9366979fd",
+ "seconds": 89.68913087300001,
+ "credits": 81.4816
+}
