@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A stale PLAYING report during a track change or seek can set the flag again, but the effect is bounded. If that load then fails, the queue is resumed once; that resume goes through play_media, which clears the flag, and the speaker no longer plays the old load, so nothing sets it again. It also needs the stream server to become unreachable during playback, or another source to be playing at the start. The result is at most one extra start, not the endless loop this PR fixes.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A late report about the replaced load can set the flag, but only if the speaker was playing and then lost the stream server right at a seek or track change. Even then it leads to at most one extra start: that resume goes through play_media, which clears the flag, and a speaker that no longer plays can't set it again. The endless restart does not come back, and one retry after real playback is harmless.",
     "file": "music_assistant/providers/sonos/player.py",
-    "line": 1757
+    "line": 968
    }
   ],
   "spec": [],
@@ -25,7 +25,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The fix stops repeated restarts without affecting the speaker\u2019s play button, and the new test covers both a speaker that accepts a track but never plays it and one that never responds.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The fix stops the endless retries while keeping the speaker\u2019s play button working, and the new test covers both a speaker that accepts a track but never plays it and one that never responds.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes. The one finding is minor: a stale playing report can cause at most one extra start, not a loop. The author confirmed the fix on a real Sonos Port."
+  "summary": "No requested changes: the fix ends the endless restarts and keeps the speaker's play button working. The author tested it on a real Sonos Port; a group or stereo pair was not covered."
  },
- "request_id": "server-9349-issue-8034198449",
- "seconds": 35.793245477,
- "credits": 39.30384
+ "request_id": "server-9349-refresh-655d62883845-2612241323",
+ "seconds": 32.213317536999995,
+ "credits": 36.12924
 }
