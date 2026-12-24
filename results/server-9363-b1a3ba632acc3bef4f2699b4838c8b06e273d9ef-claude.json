@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1a3ba632acc3bef4f2699b4838c8b06e273d9ef",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 628,
+   "explanation": "The new private helpers from here on (`_channel_option`, `_high_low_pass_channel_option`, `_speaker_branches`, `_speaker_convolution`, `_stream_speakers`, `_ffmpeg_channel`) have multi-line docstrings with parameter lists, where the review guidelines ask for one line on private methods.",
+   "fix": "Shorten each to one line and keep only the non-obvious parts, such as the label contract of `_speaker_branches`, as a short comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The crossover builds its high or low pass without a channel, so it runs on all channels. Only a stream with an LFE channel now gets a channel selection for that, so the crossover filters of a stereo stream are unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6468
+  },
+  {
+   "fact": "The new pad naming only applies to a body that holds both `{in}` and `{out}`. The existing bodies (room correction, virtual bass, stereo convolution, audio overlay) hold neither, so they still render as before.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1237
+  },
+  {
+   "fact": "The live DSP stage only takes two-channel float streams, so the new convolution per speaker on 5.1 and 7.1 never runs in it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1189
+  },
+  {
+   "fact": "Streams of up to two channels still use only `ir_id` for convolution, so stored stereo convolution settings play as before.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 533
+  },
+  {
+   "fact": "API_SCHEMA_VERSION goes from 138 in the diff to 139 in the merged code, so the bump for the new fields sent to clients is not lost.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "No bugs found by reading the code: the DSP per speaker follows the spec, and the stereo paths checked keep their behavior. One minor point on docstring style.",
+ "request_id": "server-9363-issue-8038253100",
+ "seconds": 120.88383685299999,
+ "credits": 100.01898
+}
