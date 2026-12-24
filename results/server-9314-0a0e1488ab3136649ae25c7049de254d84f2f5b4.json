@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0a0e1488ab3136649ae25c7049de254d84f2f5b4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2308,
+   "explanation": "Selecting even two tracks walks every page of the parent playlist, including pages beyond the selected tracks. Reuse the cached listing and stop once all requested URIs are found rather than issuing an unbounded series of service requests."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2122,
+   "explanation": "Discarding each library match forces `_build_m3u_entry_from_uri` to look it up individually again, despite the batch query already returning the full library track. Reuse the visible library tracks from the batch to avoid a query per song."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2113,
+   "explanation": "The loop processing library matches has no suspending await per item, contrary to the repository's event-loop standard. Yield inside the loop, including for matches skipped by the visibility check."
+  }
+ ],
+ "request_id": "server-9314-issue-8018037720",
+ "seconds": 31.468922354,
+ "credits": 144.71704
+}
