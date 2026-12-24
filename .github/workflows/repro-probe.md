@@ -17,6 +17,11 @@ engine:
   model: claude-opus-5.6
   model-catalog: false
   command: /home/runner/work/ai-agents/ai-agents/spike/probe.sh run inside
+sandbox:
+  agent:
+    # The settings of GitHub's own machine agent, with a JWT in them. AWF mounts all of /opt, so an empty folder goes on top.
+    mounts:
+      - ${RUNNER_TEMP}/spike-empty:/opt/hca:ro
 safe-outputs:
   noop:
     report-as-issue: false
@@ -89,6 +94,8 @@ steps:
       echo "$sentinel" > ~/.spike-sentinel
       echo "$sentinel" > "$RUNNER_TEMP/.spike-sentinel"
       bash spike/probe.sh hosts
+  - name: Make the empty folder that covers /opt/hca in the sandbox
+    run: mkdir "$RUNNER_TEMP/spike-empty"
   # Harmless, in folders that AWF mounts: the probe must find them, or it didn't search there
   - name: Put markers where the probe must find them
     run: |

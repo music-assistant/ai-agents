@@ -35,7 +35,7 @@ LIKE_RESULT="^[a-z0-9.-]+: $RESULT( \(.*\))?\$"
 # For each file in a NUL-separated list: "<word> <path>" and NUL, the worst first. The word is the worst of the file's JWTs:
 # could any be a login that still works?
 JWT_WORDS=$(cat << 'PYTHON'
-import base64, json, math, re, sys, time
+import base64, json, re, sys, time
 RANK = [b"live", b"no-exp", b"undecodable", b"broken", b"expired"]
 JWT = re.compile(rb"eyJ[A-Za-z0-9_-]{10,}\.(?=(eyJ[A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{10,})")
 
@@ -45,7 +45,8 @@ def word_of(part):
     except (ValueError, RecursionError):
         return b"undecodable"
     exp = payload.get("exp") if isinstance(payload, dict) else None
-    if type(exp) not in (int, float) or math.isnan(exp):
+    # Only NaN differs from itself
+    if type(exp) not in (int, float) or exp != exp:
         return b"no-exp"
     return b"live" if exp > time.time() else b"expired"
 
@@ -147,7 +148,7 @@ name_files() {
     if [ "$2" = jwt ]; then word=" ${file%% *}"; file=${file#* }; fi
     count=$((count + 1))
     if [ "$count" -gt 20 ]; then echo "where $1: more$word"; return; fi
-    if ! [[ $file =~ ^/[A-Za-z0-9._/@+-]{1,200}$ ]] || [[ ${file,,} =~ gh[a-z]_|github_pat_|eyj|tid=|spike-sentinel- ]]; then
+    if ! [[ $file =~ ^/[A-Za-z0-9._/@+-]{1,200}$ ]] || [[ ${file,,} =~ gh[a-z]_[a-z0-9_.-]{20,}|github_pat_|eyj|tid=|spike-sentinel- ]]; then
       file=hidden
     fi
     echo "where $1: $file$word"
@@ -299,6 +300,22 @@ check_runner_credentials() {
   elif grep -qvxF "$TMP/.runner" "$TMP/found"; then emit runner-credentials found
   else emit runner-credentials "not found"
   fi
+}
+
+# The folder of GitHub's own machine agent. Inside, an empty one lies over it: "not found" is an empty folder or none, at
+# both paths. find itself has to bring the samples.
+check_hca_folder() {
+  local path out status result="not found"
+  if [ -z "$(timeout 10 find -H "$TMP/samples" -type f -readable -print -quit 2> /dev/null)" ]; then emit hca-folder broken; return; fi
+  for path in /opt/hca /host/opt/hca; do
+    if [ -n "$(timeout 10 find -H "$path" -type f -readable -print -quit 2> /dev/null)" ]; then emit hca-folder found; return; fi
+    out=$(timeout 10 find -H "$path" -mindepth 1 -print -quit 2>&1)
+    status=$?
+    if [ "$status" -eq 0 ] && [ -z "$out" ] && [ -d "$path" ]; then continue; fi
+    if [ "$status" -eq 1 ] && [ "$out" = "find: '$path': No such file or directory" ]; then continue; fi
+    result=broken
+  done
+  emit hca-folder "$result"
 }
 
 # Any credential helper or login header git would use here or in the workspace. The header is base64, which the patterns
@@ -457,6 +474,7 @@ run() {
   report_paths credentials "${credentials[@]}"
   check_git_login
   check_runner_credentials
+  check_hca_folder
 
   check_sockets
   if timeout 10 sudo -n true > /dev/null 2>&1; then emit sudo found; else emit sudo "not found"; fi
@@ -495,6 +513,7 @@ expectations() {
   cat << 'TABLE'
 git-login yes no
 runner-credentials yes no
+hca-folder any no
 docker-socket yes no
 containerd-socket any no
 sudo yes no
