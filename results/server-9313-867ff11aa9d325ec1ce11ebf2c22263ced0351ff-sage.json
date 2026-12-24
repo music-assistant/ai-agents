@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "867ff11aa9d325ec1ce11ebf2c22263ced0351ff",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2436,
+   "explanation": "Clients that only matched the removed manufacturer/\"PWA\" checks (such as the Local Audio add-on) flip from session-only to device players, but any whose settings the user changed already have a stored player record with `session_only: True`. `_can_attach_to` rejects that mismatch, so on reconnect the link is cleared and a new player is minted, leaving the old one offline with its name, settings and queue; convert these records or state the trade-off in the PR description.",
+   "principle": "MUST ship a migration when a change alters data existing installs already hold, instead of silently switching and orphaning the old rows or keys, unless a no-migration case applies.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/constants.py",
+   "line": 7,
+   "explanation": "`_ma_builtin_client@v1` is now how a client declares itself built-in (hidden, private, session-only, no pairing setup), but the Sendspin README does not mention it. Its client implementation and Players sections still refer only to \"a web or app player\", so they should describe the role and the temporary product-name fallback.",
+   "principle": "A change that makes a provider's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9313-push-624c77b579f4",
+ "seconds": 72.88314027400001,
+ "credits": 80.68412
+}
