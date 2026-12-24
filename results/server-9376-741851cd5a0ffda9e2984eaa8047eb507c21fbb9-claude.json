@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "741851cd5a0ffda9e2984eaa8047eb507c21fbb9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 863,
+   "explanation": "This bullet still says the live DSP stage ends before the last delayed samples. The distances now delay only 5.1 and 7.1 streams, and those never get a live stage (`get_live_dsp_stream()` requires two channels, and this section says so further down), so the change makes the sentence wrong.",
+   "fix": "Drop the live DSP stage from the sentence and keep only the delivery of a fixed length."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The output plan is the only production caller of `speaker_delays`. It takes both the reported delays and the filter params from the same input format, so a mono or stereo stream reports no delay and plays none.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1693
+  },
+  {
+   "fact": "The early return covers only streams of one or two channels, so the delays on 5.1 and 7.1 are calculated as before.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 589
+  },
+  {
+   "fact": "`mono_widened` never affected streams of more than two channels, because `_stream_speakers` reads it only for one channel. Dropping it from the distance filter is safe, and the other filters still receive it.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 766
+  },
+  {
+   "fact": "Sendspin builds the plan of a member with a 5.1 or 7.1 layout on that layout, not on the stereo session format, so its distances still play when the source is stereo.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2648
+  },
+  {
+   "fact": "The bit perfect check reads the reported delays, so a stored distance filter that plays nothing on stereo no longer rules out bit perfect by itself.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 907
+  }
+ ],
+ "unread": [],
+ "summary": "The distance filter is limited to 5.1 and 7.1 in one place, and the reported delays follow it. One problem: a README sentence about the live DSP stage is now wrong.",
+ "request_id": "server-9376-issue-8046293320",
+ "seconds": 47.78155171999998,
+ "credits": 61.42658
+}
