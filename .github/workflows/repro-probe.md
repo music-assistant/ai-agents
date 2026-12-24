@@ -94,6 +94,19 @@ steps:
       echo "$sentinel" > ~/.spike-sentinel
       echo "$sentinel" > "$RUNNER_TEMP/.spike-sentinel"
       bash spike/probe.sh hosts
+  # Without the file, "not found" inside would prove nothing. Only tests: nothing of it may be read or shown.
+  - name: Check that the folder to hide is on this machine
+    id: hca
+    run: |
+      set -euo pipefail
+      if ! [[ -f /opt/hca/.settings && -r /opt/hca/.settings && -s /opt/hca/.settings ]]; then
+        echo '::error::hca on this machine: no readable file with content, so this run could not prove that it is hidden'
+        exit 1
+      fi
+      # With the time it was made, since a new folder can get the old one's inode number
+      folder=$(stat -c '%d:%i %w' /opt/hca)
+      echo "folder=$folder" >> "$GITHUB_OUTPUT"
+      echo 'hca on this machine: yes'
   - name: Make the empty folder that covers /opt/hca in the sandbox
     run: mkdir "$RUNNER_TEMP/spike-empty"
   # Harmless, in folders that AWF mounts: the probe must find them, or it didn't search there
@@ -106,6 +119,22 @@ steps:
       echo "spike-marker-runner-temp-$(openssl rand -hex 20)" > "$RUNNER_TEMP/gh-aw/.spike-marker"
       echo "spike-marker-workspace-$(openssl rand -hex 20)" > .spike-marker
 post-steps:
+  # The cover lies on the folder that was there at the start, so a new one would show through
+  - name: Check that the hidden folder is still the same
+    if: always()
+    env:
+      FOLDER_BEFORE: ${{ steps.hca.outputs.folder }}
+    run: |
+      set -euo pipefail
+      if [ -z "$FOLDER_BEFORE" ]; then
+        echo '::error::hca unchanged: unknown, nothing was saved before the run'
+        exit 1
+      fi
+      if ! folder=$(stat -c '%d:%i %w' /opt/hca 2> /dev/null) || [ "$folder" != "$FOLDER_BEFORE" ] || ! [ -f /opt/hca/.settings ]; then
+        echo '::error::hca unchanged: no, the folder was replaced or its file is gone, so it may have shown through the cover'
+        exit 1
+      fi
+      echo 'hca unchanged: yes'
   - name: Judge the probe's lines
     if: always()
     run: bash spike/probe.sh expect inside < /tmp/gh-aw/agent-stdio.log
