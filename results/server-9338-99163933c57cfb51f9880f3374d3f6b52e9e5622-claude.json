@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "99163933c57cfb51f9880f3374d3f6b52e9e5622",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "LISTENING_EVENTS_QUERY now needs a media_types list instead of an optional media_type. Its only direct caller passes either the requested type or audiobook and podcast, so radio sessions stay out of the listening time series.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 137
+  },
+  {
+   "fact": "The per-item, author and narrator listening time filters sessions on one media type, so the new radio rows in listening_sessions can't reach those results.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 91
+  },
+  {
+   "fact": "The seasonal wrap still calls _get_listening_activity, which counts plays. Moving its non-UTC bucket summing into a helper keeps the same weekday and hour keys and order.",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 122
+  },
+  {
+   "fact": "Merging library items updates listening_sessions by the item's own media type, so the new radio sessions follow a merged station without extra code.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4853
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Radio time is recorded through the existing session tracking and stays out of the audiobook and podcast statistics, and the new command counts each track play and session once.",
+ "request_id": "server-9338-issue-8030780010",
+ "seconds": 60.712972571999984,
+ "credits": 84.68688
+}
