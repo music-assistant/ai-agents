@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "5bf2a317aec7e35eba408a46dcce14dbb7756db8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2098,
+   "explanation": "An unchanged total does not guarantee a valid merge. If Spotify replaces an episode within the first page while retaining the newest episode, `new_count` and `dropped` are both zero, but the removed episode is appended back from storage and remains in the list indefinitely; validate the overlapping IDs before accepting the merge."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2107,
+   "explanation": "The fallback explicitly disables page caching and walks every remaining page, even when browsing a show outside the user's library. A single request for a 2,000-episode show can therefore trigger 40 Spotify requests; bound catalogue browsing and defer subsequent pages until needed."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2072,
+   "explanation": "After a full listing fetch, progress sync immediately requests another page of episodes whose resume points were just fetched. Skip the progress request and record its freshness when the full listing was loaded, and reuse a freshly fetched tail page when it already covers the oldest unplayed episode."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2087,
+   "explanation": "The new ID-set construction and merge comprehensions traverse the entire episode list without yielding, as do the subsequent filtering and progress scans. Make these unbounded passes cooperative to meet the repository's event-loop requirements; `collect_cooperatively` only covers fetching the remaining pages."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2158,
+   "explanation": "The progress offset uses an index in the filtered episode list, but Spotify's offsets include unresolved entries that `_page_episodes` and `_get_all_items` discard. Even one unresolved entry before the oldest unplayed episode makes the requested page end before that episode, so its played state never gets refreshed; preserve the source offsets or account for missing entries."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2116,
+   "explanation": "The private helper's multiline docstring explains its implementation and lists parameters. Keep the docstring to one line describing the result and move the non-obvious paging rationale into an inline comment."
+  }
+ ],
+ "request_id": "server-9289-push-5bf2a317aec7",
+ "seconds": 28.041658761999997,
+ "credits": 62.0032
+}
