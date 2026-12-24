@@ -6,41 +6,42 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Virtual players no longer match the built-in check, so their settings can show an unencrypted or disconnected status. They stay hidden, private and session-only through is_virtual_player, and playback and grouping don't use this check. The effect is one misleading status line on a hidden player's settings page.",
-    "file": "music_assistant/providers/sendspin/player.py",
-    "line": 1090
-   },
-   {
-    "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This is the same upgrade case already raised on this line, and a maintainer waived it: only Local Audio add-on players below v0.3.4 flip, and those could not be paired or used anyway.",
+    "reason": "Already raised on this PR and waived by the maintainer: the clients that flip are Local Audio add-on players below v0.3.4, which could not be paired or used anyway, and only a hidden record is left behind.",
     "file": "music_assistant/providers/sendspin/player.py",
     "line": 2436
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The README never described how built-in clients are detected, and its statement that web and app players exist only while connected is still correct. A line about the role would help, but the change makes nothing there wrong, and the role is only meant for Music Assistant's own clients.",
+    "reason": "The README never described how built-in clients are detected, and its statement that web and app players are session-only is still correct. The role is only for Music Assistant's own clients, so documenting it is a nice-to-have.",
     "file": "music_assistant/providers/sendspin/README.md",
     "line": 348
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Virtual players do now reach the security section, but they stay hidden and private through is_virtual_player. The only effect is an inaccurate status text if someone opens the settings of such a hidden player; needs_setup and setup_flow_available still return False for them, and playback is unaffected.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 1090
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Clients that are no longer session-only after the upgrade can get a new player without their saved name, settings or queue.",
+    "point": "Existing clients saved as session-only because of the old manufacturer or PWA check can get a new player after the upgrade, without their saved name, settings or queue.",
     "raised_by": [
+     "pullreview-6489807821",
      "review-5041039781"
     ],
     "settled_by": [
@@ -55,7 +56,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover both the new role check and the fallback for older clients.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both the new Sendspin role and the product-name fallback for older clients.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,9 +70,9 @@
     "draft": null
    }
   },
-  "summary": "The role-based detection of built-in Sendspin clients is sound and tested, with no requested changes. Two minor points remain, and the earlier upgrade concern was waived by a maintainer."
+  "summary": "No requested changes: the upgrade case was already waived by the maintainer, and the remaining points are minor. No test on real hardware is confirmed yet."
  },
- "request_id": "server-9313-push-624c77b579f4",
- "seconds": 43.323879696999995,
- "credits": 47.13952
+ "request_id": "server-9313-issue-8017491242",
+ "seconds": 55.245743585000014,
+ "credits": 52.17312
 }
