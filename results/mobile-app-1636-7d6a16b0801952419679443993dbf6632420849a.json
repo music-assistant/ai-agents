@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7d6a16b0801952419679443993dbf6632420849a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+   "line": 126,
+   "explanation": "While waiting for an external microphone, the app continuously records and discards audio from the phone's own microphone, even after a calibration file is selected. This violates the stated guarantee that calibrated measurements never record with the built-in microphone; wait for device availability without continuously capturing audio."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt",
+   "line": 82,
+   "explanation": "A failed capture retains its last input, so an interrupted external microphone or failed server connection leaves Continue enabled and the screen claiming it is recording. Both this condition and calibratedMicrophoneReady should reject failed captures."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 188,
+   "explanation": "The actual routed input is classified as a measurement microphone whenever it is not TYPE_BUILTIN_MIC, regardless of the CONNECTED_MICROPHONES allowlist. If Android ignores the preferred device and routes recording through a Bluetooth headset, the app can apply the measurement microphone's calibration to the wrong input."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt",
+   "line": 94,
+   "explanation": "An unknown input is rejected as BUILT_IN_MIC_FAILURE, but this screen displays the waiting message and suppresses the reconnect card for that failure. If Android initially reports a null routed device and subsequently identifies the already-connected microphone, watchRoute only stores its ID, leaving the user stuck without a retry action."
+  }
+ ],
+ "request_id": "mobile-app-1636-push-7d6a16b08019",
+ "seconds": 31.763970260000008,
+ "credits": 55.49244
+}
