@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "18e65434e21e864e95a1df36e00ad68aaeca73fe",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 928,
+   "explanation": "The recheck runs only after the new files are processed, and by then a new first part is already stored with the current folder signature. If the server restarts before this loop, or a read of the stored book fails inside `_recheck_audiobooks`, the next sync sees the folder as unchanged and never rechecks it, so the old length and mixed chapters stay until the folder changes or the user runs \"Refresh item\"; keep the folder pending, or do not store its signature until the recheck succeeds.",
+   "principle": "Prior project decision: a file that fails on a transient error must be retried on the next scan, so the checksum that marks it as done is only stored after a successful import.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3862#discussion_r3304835718"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5046,
+   "explanation": "The provider README's \"How files become an audiobook\" section still says only that a file with embedded chapters is a book of its own, stored with its own checksum. It does not mention that such an unchanged book is now rechecked when files are added or changed next to it, or that it can be removed even after an incomplete scan.",
+   "principle": "A change that makes a controller's or provider's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9309-issue-8017033300",
+ "seconds": 167.98346840899998,
+ "credits": 122.4096
+}
