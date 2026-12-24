@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "18e65434e21e864e95a1df36e00ad68aaeca73fe",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5072,
+   "explanation": "The name filter misses a new track with neither an album nor a title tag when the stored first part has an album tag different from the folder name. `_get_chapters_for_audiobook` accepts that track because it has no title, but the recheck searches only for the folder name, leaving the original duration and chapters unchanged."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5097,
+   "explanation": "The recheck deletes the old book without confirming that the replacement was successfully stored. If processing the new first part failed transiently but its tags can subsequently be read, the old book can lose its last mapping and library history without a replacement."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5066,
+   "explanation": "Every changed file was already parsed during normal processing, but the recheck reads its tags again sequentially, adding another potentially expensive pass over large multipart books on network storage. Collect the candidate book names during the existing processing pass instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5086,
+   "explanation": "The loop over unchanged books can traverse an entire audiobook folder without suspending when most paths do not match. Add `await asyncio.sleep(0)` per iteration to follow the repository's event-loop requirements."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5053,
+   "explanation": "The new private method has a multiline docstring with a parameter list. Reduce it to a single sentence describing when stored audiobooks are rechecked."
+  }
+ ],
+ "request_id": "server-9309-issue-8017033300",
+ "seconds": 25.938388985999993,
+ "credits": 89.95816
+}
