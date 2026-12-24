@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b2f48dd54bbd9dc7af53b01aa384a99977301739",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/room-correction.md",
+   "line": 27,
+   "explanation": "The \"Older servers\" section still says `supportsRoomCorrection` is the only gate. This PR adds `supportsKeepRecordings` as a second one, so the section now contradicts the note under \"Measurement\".",
+   "fix": "Say that `supportsRoomCorrection` gates the feature and `supportsKeepRecordings` gates the \"Keep the recordings\" switch."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt",
+   "line": 1063,
+   "explanation": "`RoomCorrectionViewModel` never requests the calibration list; only `RoomCorrectionCalibrationViewModel` does. The simulated failure here and the `\"[]\"` stub on line 67 therefore have no effect, and the test looks like it covers a failed request when it doesn't.",
+   "fix": "Remove the error on line 1063 and the `ROOM_CORRECTION_CALIBRATION_LIST` stub on line 67."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`Request.RoomCorrection.start` has one caller, which passes the new required `keepRecordings` argument from the state, where it is false by default.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 574
+  },
+  {
+   "fact": "The new `RoomCorrectionProfile` fields come last and have defaults, so existing constructor calls still compile and profiles from servers without these fields still decode.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionProfile.kt",
+   "line": 12
+  },
+  {
+   "fact": "`SetupSettings` is internal and has one caller, which passes all the new parameters and leaves the switch out when the server doesn't support it.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupStep.kt",
+   "line": 107
+  }
+ ],
+ "unread": [],
+ "summary": "The switch, its server version check, the reset after each start and the deletion warning all look correct. Two minor points remain: an outdated line in the developer notes and test setup that has no effect.",
+ "request_id": "mobile-app-1637-push-b2f48dd54bbd",
+ "seconds": 51.51864902900002,
+ "credits": 77.75562
+}
