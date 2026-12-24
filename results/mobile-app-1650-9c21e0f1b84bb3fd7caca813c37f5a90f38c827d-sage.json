@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9c21e0f1b84bb3fd7caca813c37f5a90f38c827d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 492,
+   "explanation": "The pending flag set here can be lost while the Play is still waiting: `onServerPlayerUpdate` clears `pendingPlay` on any `isPlaying=true` update, even while `outputHeld` marks that value as stale. After a starved outage, if the MA session returns before the Sendspin link and the server still reports playing, the spinner disappears and a second tap resolves to another Play instead of the Pause that should cancel it; keep `pendingPlay` while the output is held.",
+   "principle": "The project's architecture document states that a Play stays pending for its whole wait, so a second tap resolves to a Pause, which drops it.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/9c21e0f1b84bb3fd7caca813c37f5a90f38c827d/.claude/architecture.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 592,
+   "explanation": "This KDoc still says `armPendingPlayTimeout` bounds the spinner of an offline Play. With this PR, `markPlayPending` shows that spinner with no timeout and the `sendOrDrop` wait of up to 30 s bounds it; the timeout only starts when the Play is sent.",
+   "principle": "Comments must describe the current behavior of the code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1650-push-9c21e0f1b84b",
+ "seconds": 131.676709314,
+ "credits": 102.71146
+}
