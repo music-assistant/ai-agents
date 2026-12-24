@@ -6,12 +6,22 @@
   "decisions": [
    {
     "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A `#` link has an empty hash, so it goes to the app as an `open`, which reloads a page opened at a fragment. `#top` scrolls only when an element has that id or name. A page can still handle the click itself, so the impact is small.",
+    "file": "src/helpers/provider-page/bridge-client.js",
+    "line": 165
+   },
+   {
+    "ids": [
      "A2",
      "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The query is kept, but only when a page's own script explicitly calls navigate() with an app path and one of the app's own deep-link keys. The accidental case, a page's own link parameters mixing with the app's keys, is already fixed by keeping them under `q`. Dropping the keys here is optional hardening.",
+    "reason": "The query is kept and Default.vue acts on it, but only when a provider deliberately passes the app's own deep-link keys to navigate(). The accidental clash with a page's own query is already prevented by the separate `q` key, and switching the active player starts no playback.",
     "file": "src/helpers/provider_pages.ts",
     "line": 173
    },
@@ -21,19 +31,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The first load event is not tied to the handshake, so a page that redirects while still loading can leave the other site visible in the frame. The harm raised earlier is fixed: the token and the private channel keep that document from reaching the app, and earlier reviews settled the point as fixed. What remains is a display issue in an unusual case.",
+    "reason": "The earlier request's main risk is fixed: the bridge accepts only the document with the token, so a replacement page cannot reach the app. What remains is that a navigation before the first load can skip the page-left message. That affects display only, and Reload stays available in the header menu.",
     "file": "src/helpers/provider-page/bridge.ts",
-    "line": 173
-   },
-   {
-    "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "A link to `#` has an empty hash and is sent to the app as an open, and `#top` scrolls only when an element has that id or name. Links whose click the page handles itself are left alone, so the effect is small.",
-    "file": "src/helpers/provider-page/bridge-client.js",
-    "line": 165
+    "line": 171
    },
    {
     "ids": [
@@ -41,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A link to the current URL without a fragment is prevented and sent to router.push with the same location, which does nothing. The header menu still offers Reload.",
+    "reason": "A link to the page's current URL without a fragment is sent as `open`, and pushing the same route is a duplicate navigation, so nothing reloads. The header menu offers Reload and a page can handle the click itself.",
     "file": "src/helpers/provider_pages.ts",
     "line": 94
    },
@@ -51,7 +51,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The PR doesn't link that backlog item. `music-assistant/backlog#123` appears only as an example inside the PR template's HTML comment, and the onboarding wizard is unrelated to this change.",
+    "reason": "The onboarding item comes from the example reference `music-assistant/backlog#123` in the PR template's HTML comment. The PR does not link it as its scope: it links a server PR comment and is about provider pages.",
     "file": "src/plugins/router.ts",
     "line": 974
    },
@@ -61,7 +61,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The abort listener is added after the body is read, so an abort in between is missed. That window is very short for normal in-memory bodies, and the caller still gets the answer or an error rather than waiting forever. Checking the signal again after the read would close it.",
+    "reason": "An abort while the body is being read is missed, because the listener is added afterwards. The window is only the read of an in-memory body, and the caller still gets the app's answer or error instead of waiting forever. A second throwIfAborted() after the read would close it.",
     "file": "src/helpers/provider-page/bridge-client.js",
     "line": 59
    },
@@ -71,7 +71,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A rejected navigation does leave the page's promise pending. The realistic cause is a view that fails to load, and the router's error handler already reloads the app on the first such failure, which removes the page. Only a repeated failure leaves the promise waiting.",
+    "reason": "A rejected navigation sends no `done` message, but the realistic cause, a failed lazy-loaded route, makes the router's error handler reload the whole app, which removes the waiting page. Only a repeated failure after that reload leaves the promise pending.",
     "file": "src/helpers/provider-page/bridge.ts",
     "line": 117
    },
@@ -81,64 +81,72 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method sits above the public sendHttpProxyRequest, against the ordering guideline. The file already mixes private and public methods this way, so it is only a style remark.",
+    "reason": "The new private method sits above the public sendHttpProxyRequest, which the review guidelines list as a minor style point. It has no effect on behaviour.",
     "file": "src/plugins/remote/webrtc-transport.ts",
     "line": 231
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item: backlog#123 is only the example in the PR template's comment in pr.md."
+    "evidence": "backlog#123 appears only as the example in the PR template's HTML comment; this PR is about provider pages."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item: backlog#123 is only the example in the PR template's comment in pr.md."
+    "evidence": "backlog#123 appears only as the example in the PR template's HTML comment; this PR does not cover the setup wizard."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item: backlog#123 is only the example in the PR template's comment in pr.md."
+    "evidence": "backlog#123 appears only as the example in the PR template's HTML comment; this PR does not cover the setup wizard."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item: backlog#123 is only the example in the PR template's comment in pr.md."
+    "evidence": "This is a requirement for the onboarding page of backlog#123, which appears only as the example in the PR template's HTML comment."
    }
   ],
   "human_points": [
    {
-    "point": "Remove the page-specific schema version check and the separate-window fallback.",
+    "point": "Remove the server schema version check and the separate-window fallback for provider pages.",
     "raised_by": [
      "review-5046601362"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6497180272"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Check the full encoded Remote Access message against the connection's size limit.",
+    "point": "Check the full encoded request against the Remote Access message limit.",
     "raised_by": [
      "review-5046601373"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6497180272"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Stop the app's request when the provider page cancels it or its response stream.",
+    "point": "Stop the matching request in the app when the provider page cancels it.",
     "raised_by": [
      "review-5046601379"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6497180272"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Keep a document that replaces the provider page while it loads from communicating with the app.",
+    "point": "Keep a page that replaces the provider page while it loads from communicating with the app.",
     "raised_by": [
      "review-5046601388"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6497180272"
+    ],
     "status": "addressed"
    },
    {
@@ -146,15 +154,19 @@
     "raised_by": [
      "review-5046601396"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6497180272"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Add tests that run the bridge client and cover what the view shows when a page fails to load or navigates away.",
+    "point": "Add tests that run the bridge client and cover failed loads and pages that navigate away.",
     "raised_by": [
      "review-5046601409"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6497180272"
+    ],
     "status": "addressed"
    },
    {
@@ -162,23 +174,29 @@
     "raised_by": [
      "review-5047004407"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6497527951"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Let the provider page handle a click first and skip clicks it already cancelled.",
+    "point": "Let the provider page handle a click first, and skip clicks it already cancelled.",
     "raised_by": [
      "review-5047004418"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6497527951"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Keep the fragment of links and actions that open a specific section of a provider page.",
+    "point": "Keep the fragment of links and actions, and scroll to the requested section once the page loads.",
     "raised_by": [
      "review-5047283596"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6497870045"
+    ],
     "status": "addressed"
    }
   ],
@@ -188,7 +206,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good, and we have no further changes to request. A maintainer will take it from here.\n\nAll nine changes we requested earlier are now fixed: the server version check, the Remote Access size limit, request cancellation, how the app identifies the provider page, failed page loads, missing tests, separation of URL parameters, click handling and links to specific sections.",
+  "review": "Thanks @marcelveldt! This looks good, and we have no further changes to request. A maintainer will take it from here.\n\nAll nine changes we requested earlier are fixed. The server version check is gone, Remote Access requests respect the size limit, and cancelling a request stops it in the app. Replacement pages can no longer communicate with the app, failed loads show a Reload button, and the missing tests are in place. The app also keeps the provider page\u2019s URL parameters separate from its own, lets the page handle clicks first, and scrolls to the right section when users follow a link or open an action.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -202,9 +220,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems remain, only minor remarks, and all earlier requested changes are fixed. The backlog item in the spec is only the PR template's example, so it doesn't apply."
+  "summary": "No requested changes: the remaining points are minor, and all earlier requested changes are fixed. The onboarding spec does not apply, because it comes from an example reference in the PR template."
  },
- "request_id": "frontend-3764-push-ffd3176cbff8",
- "seconds": 102.63372376599999,
- "credits": 70.16446
+ "request_id": "frontend-3764-refresh-ffd3176cbff8-2612241513",
+ "seconds": 114.65085931600001,
+ "credits": 74.70048
 }
