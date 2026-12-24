@@ -1,0 +1,106 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b626e48c174a9cb00f8db2b0db81bcee75940e47",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The two sends are tiny text messages sent right after the socket opens, before any audio can fill the send buffer, so a stall there isn't realistic in normal use. A connection that breaks at this point is still reported by the receiving side.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 88
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The result is returned only after link.close(), which runs in NonCancellable without a time limit. If the network drops while audio is streaming, a close that has to wait behind queued audio can hold back the watchdog's failure and the caller's cancel. Comparable shutdown sends in SourceStreamer and ConnectionSupervisor are limited to 1 second.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 121
+   },
+   {
+    "ids": [
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A search of the repository finds only the definitions of FakeMicrophone and directSession, with no uses.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureFakes.kt",
+    "line": 54
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "CaptureLink and CaptureInbound have the same members as AnnouncementLink and LinkInbound in composeApp. Sharing them is an optional cleanup.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureLink.kt",
+    "line": 6
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private start and chunk helpers are above the public tests, which the review guidelines list as a minor style point.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
+    "line": 23
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Treat a cancellation that comes from Ktor as a lost connection in both handlers, and test it before the server is ready.",
+    "raised_by": [
+     "review-5039413178",
+     "pullreview-6487917232",
+     "pullreview-6490792925"
+    ],
+    "settled_by": [
+     "review-5046679769"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The capture client is well structured and well tested, with one shutdown issue to fix before the app starts using it. The earlier iOS issue is fixed: both handlers now treat a cancellation from Ktor as a lost connection, and the tests cover losing the connection before the server is ready and failing to send audio.\n\n**Requested changes**\n\n1. [PROBLEM] If the network drops during a measurement, the app can get stuck closing the connection instead of reporting the failure or responding to Cancel (see the comment on `CaptureSession.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 121,
+    "body": "[PROBLEM] If the network drops while the microphone is streaming, closing the connection can take indefinitely because there's no time limit and the close can't be cancelled. That can leave the user waiting even after the app has detected the failure or the user has cancelled the measurement. Wrap `link.close()` in a short `withTimeoutOrNull`, as `SourceStreamer` and `ConnectionSupervisor` do for their shutdown messages, and add a test where the close never returns.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: closing the capture connection has no time limit. The earlier iOS cancellation issue is fixed and tested."
+ },
+ "request_id": "mobile-app-1623-push-b626e48c174a",
+ "seconds": 97.54429729399999,
+ "credits": 69.55882
+}
