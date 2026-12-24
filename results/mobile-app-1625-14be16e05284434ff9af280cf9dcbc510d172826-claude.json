@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "14be16e05284434ff9af280cf9dcbc510d172826",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 371,
+   "explanation": "No caller passes `onError` to the private `send` function, so the parameter and its branch on line 389 do nothing.",
+   "fix": "Remove `onError` and add it back in the PR that first needs it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new session event has its own branch in the event decoder, and a payload that doesn't decode is logged and dropped, so a malformed update can't break the shared event stream.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
+   "line": 81
+  },
+  {
+   "fact": "The shared client that the capture socket reuses already installs WebSockets with a ping interval, and this PR doesn't change its configuration, so its existing users are unaffected.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/WebRTCModule.kt",
+   "line": 28
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: an unused callback parameter. The refused volume is now sent again before the noise starts, the noise stays off while the server refuses it, and a new test covers this.",
+ "request_id": "mobile-app-1625-push-14be16e05284",
+ "seconds": 113.06541334,
+ "credits": 84.31688
+}
