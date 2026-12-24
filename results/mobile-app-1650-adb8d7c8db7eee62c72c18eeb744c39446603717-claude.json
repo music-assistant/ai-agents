@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "adb8d7c8db7eee62c72c18eeb744c39446603717",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalCommandQueue.kt",
+   "line": 135,
+   "explanation": "The wait is now 30 s, but requestRecovery() is called once and its session hold lasts only 10 s (KtorServiceClient.kt:174). If the app is in the background after a confirmed pause and a connect attempt fails after 10 s, the next Reconnecting state tears the session down to Backgrounded (SessionMachine.kt:336), `recovering` turns false and the Play is dropped.",
+   "fix": "Keep the session held for the whole wait, for example by renewing the hold when the long wait starts and giving it a TTL that covers the remaining 20 s."
+  },
+  {
+   "severity": "problem",
+   "file": "sendspin-kmp/CHANGELOG.md",
+   "line": 7,
+   "explanation": "The public `Endpoint.WebRtc.openChannel` type changes and `ChannelRequest` is new, but the 0.3.0 section mentions neither. The module README requires a changelog entry for each public API change, and this one breaks consumers that pass a no-argument function reference or call `openChannel()`.",
+   "fix": "Add the new `openChannel` signature under \"Changes that need action\" and describe `ChannelRequest.stalledAfterMillis` under \"API\"."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 776,
+   "explanation": "When the MA session is ready but the player is still reconnecting, Play shows the spinner at once, and this 10 s timeout clears it while the command can wait 20 s more. The button then shows Play again, so another tap queues a second Play instead of cancelling the first, and playback can start with no pending indication.",
+   "fix": "Keep the pending state until the waiting Play is sent or dropped, or start the confirmation timeout after the send."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The connector is the only production code that invokes openChannel, and it passes the request through; WebSocket endpoints ignore it.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/transport/TransportConnector.kt",
+   "line": 27
+  },
+  {
+   "fact": "The app builds Endpoint.WebRtc in one place, with a reference to openFreshChannel, which now takes the ChannelRequest.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerEndpoints.kt",
+   "line": 108
+  },
+  {
+   "fact": "A stall is reported only when the attempt ended as Silent after it was active, and each new run starts with an empty request, so config restarts still reopen.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/connection/ConnectionSupervisor.kt",
+   "line": 113
+  },
+  {
+   "fact": "sendOrDrop defaults to the short wait, so the format-change restart, which passes no wait, keeps its 10 s limit.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 279
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems and one minor point: the 10 s session hold can cut the new 30 s Play wait short in the background, and the library changelog misses a breaking API change. The stall detection and the one-rebuild limit look sound.",
+ "request_id": "mobile-app-1650-push-adb8d7c8db7e",
+ "seconds": 134.18668272999997,
+ "credits": 137.72504
+}
