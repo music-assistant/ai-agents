@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "load() does drop the saving flag while an earlier save still runs. But the user must close the dialog, reopen it, let it load and make another change before the first save is answered, which is a narrow window in normal use.",
+    "reason": "Reopening does drop the saving guard while the old save runs in viewModelScope. It only matters if the dialog is closed, reopened, reloaded and changed again before the first save is answered. The usual effect is that the controls unlock early.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
     "line": 59
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "The old config stays editable while the session is down and until read() finishes, and sendRequest waits for the session and then sends that whole old config. Returning from an edit in the web interface makes this plausible, but it needs a dropped connection, a change elsewhere and a tap before the refresh, so it isn't critical.",
+    "reason": "Already raised as a problem on this same head, and that decision stands. Nothing disables the controls when the connection drops, so a change made before the refresh finishes sends the old whole config.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
     "line": 74
    },
@@ -30,9 +30,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It needs a failed save and another client's change landing in the short moment between the server reading the config for the reload and the app handling that answer. That is not a realistic case in normal use.",
+    "reason": "This needs a failed save, then another client's change landing in the short gap between the server reading the config for the reload and the app handling that answer. A change before that read is already in the answer, and an event handled after the answer still updates the dialog. That is not plausible in normal use.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
-    "line": 193
+    "line": 198
    },
    {
     "ids": [
@@ -41,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The link is measured after a preset list of up to 300 dp in a column that doesn't scroll and has no weights. On a phone in landscape, a handful of presets uses the remaining height and the new link is cut off.",
+    "reason": "Already raised as a problem on this same head and seconded by a maintainer. The link follows a preset list of up to 300 dp in a column that doesn't scroll, so it can be cut off on short screens.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsDialog.kt",
     "line": 98
    },
@@ -52,9 +52,19 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "EventTest decodes raw JSON for other modeled events but has no case for player_dsp_config_updated, and the view model tests build the event object directly. A payload mismatch would stop live updates without a failing test.",
+    "reason": "Already raised as a problem on this same head, and that decision stands. The view model tests build the event object directly, and no client test decodes a raw player_dsp_config_updated message.",
     "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
     "line": 67
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised as a problem on this same head, and that decision stands. A failed save becomes null and only triggers a reload, with no message to the user and no log here. Presets behave the same way.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+    "line": 102
    },
    {
     "ids": [
@@ -63,27 +73,17 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new test sits below the private preset() helper, apart from the other public tests.",
+    "reason": "The public test sits below the private preset helper, apart from the other tests.",
     "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
     "line": 230
    },
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Both save paths turn a failure into null and only reload the config, with no message or log in the view model. The app's architecture notes ask for errors to be shown by toast or inline. The old code was silent too, but this PR rewrites the failure handling.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
-    "line": 102
-   },
-   {
-    "ids": [
      "C2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The broad catch shows the error state without logging the exception. It was already there before this PR, and request and decode failures normally don't reach it.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The broad catch without a log was already in load() before this PR and only moved into read(). The PR improves it by rethrowing cancellation, and the user still sees the error state.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
     "line": 186
    },
@@ -93,9 +93,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The view model repeats four short request wrappers that MainDataSource still has for the car DSP code. The duplication is small and has no effect on behavior.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
-    "line": 1160
+    "reason": "The four DSP requests repeat the equivalent methods in MainDataSource. They are thin wrappers, so sharing them is optional cleanup.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+    "line": 206
    },
    {
     "ids": [
@@ -111,9 +111,42 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Collecting the events on the main thread can hold up every pending request when the UI stalls. Queue the events in a shared client helper that keeps the order and the early subscription, and add a test with a blocked consumer.",
+    "point": "Collecting events on the main thread can hold up every pending request. Queue them without blocking the sender, keep the order and early subscription, and add a test with a blocked consumer.",
     "raised_by": [
      "issue-7977549978"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The web editor link can be cut off on small screens.",
+    "raised_by": [
+     "review-5039438331",
+     "review-5041440566"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Disable editing from the moment the connection drops until the current DSP settings are loaded again.",
+    "raised_by": [
+     "review-5039438317"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Tell the user when saving a DSP change or preset fails, and log the failure.",
+    "raised_by": [
+     "review-5039438322"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add an EventTest case that decodes a raw player_dsp_config_updated message.",
+    "raised_by": [
+     "review-5039438337"
     ],
     "settled_by": [],
     "status": "open"
@@ -124,34 +157,9 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The approach is sound, with four things left to address.\n\n**Requested changes**\n\n1. [PROBLEM] Editing DSP settings before the app finishes reconnecting and refreshing can overwrite changes made elsewhere (see the comment on `DspSettingsViewModel.kt`).\n2. [PROBLEM] Users get no explanation when a DSP change fails to save (see the comment on `DspSettingsViewModel.kt`).\n3. [PROBLEM] The web editor link can be cut off on short screens (see the comment on `DspSettingsDialog.kt`).\n4. [PROBLEM] The tests wouldn't catch a mismatch between the DSP update message the server sends and what the app expects (see the comment on `Event.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
-    "line": 74,
-    "body": "[PROBLEM] If the connection drops, the dialog still lets you edit the old settings until the refresh finishes. Toggling a switch in that window sends the entire old configuration and can undo changes you just made in the web editor. Disable editing as soon as the connection drops and keep it disabled until the app has loaded the current settings from the server.",
-    "suggestion": null
-   },
-   {
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
-    "line": 102,
-    "body": "[PROBLEM] When a save fails, the switch flips back without telling the user why, and the failure isn't logged here. Saving a preset on line 132 has the same problem. In both places, show a toast or an inline error and log the failure.",
-    "suggestion": null
-   },
-   {
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsDialog.kt",
-    "line": 98,
-    "body": "[PROBLEM] On a phone in landscape, even a handful of presets can take up all the remaining space and leave the web editor link out of reach. Reserve space for the link by limiting the height of the preset list, or include the link in the scrolling content.",
-    "suggestion": null
-   },
-   {
-    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
-    "line": 67,
-    "body": "[PROBLEM] The existing tests supply an already decoded event, so they could pass even if the app can't read the server's message and changes from other clients stop appearing in the dialog. Add a case to `EventTest` that decodes a raw `player_dsp_config_updated` message and checks both the player ID (`objectId`) and the DSP settings.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! The approach is sound, and we have no new changes to request. The four earlier requests are still open, so the PR isn't ready yet.\n\n**Requested changes**\n\n1. After a connection drop, editing the old DSP settings can overwrite changes made elsewhere. In `DspSettingsViewModel.kt:74`, disable editing as soon as the connection drops and keep it disabled until the current settings have loaded.\n2. When a DSP change or preset fails to save, the user gets no explanation and the failure isn't logged. In `DspSettingsViewModel.kt:102` and the preset save on line 132, show an error and log the failure.\n3. The web editor link can fall out of reach on short screens. In `DspSettingsDialog.kt:98`, reserve space for the link or let it scroll with the presets.\n4. The tests could pass even if the app can't read the DSP update message defined in `Event.kt:67`. Add a case to `EventTest` that reads a raw `player_dsp_config_updated` message and checks the player ID and DSP settings.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -160,13 +168,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: the DSP dialog no longer loses quick changes, reloads after a failed save, follows changes from other clients and links to the web editor.",
+    "covers": "",
     "draft": null
    }
   },
-  "summary": "The DSP dialog fix is sound, with four problems left: edits on an old config after a reconnect, silent save failures, a link that can be cut off on short screens, and a missing event decoding test."
+  "summary": "No new requested changes. The four problems raised earlier on this same commit are still open, including the web editor link on small screens, which a maintainer seconded."
  },
- "request_id": "mobile-app-1619-push-8aa359b110f7",
- "seconds": 162.65254358599998,
- "credits": 93.12628
+ "request_id": "mobile-app-1619-refresh-8aa359b110f7-2612240313",
+ "seconds": 81.88578747599999,
+ "credits": 55.94494
 }
