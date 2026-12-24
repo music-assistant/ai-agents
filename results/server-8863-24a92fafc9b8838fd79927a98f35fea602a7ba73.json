@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "24a92fafc9b8838fd79927a98f35fea602a7ba73",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 610,
+   "explanation": "Discovery accepts providers that omit `code_challenge_methods_supported`, contrary to the stated requirement that providers advertise S256. Require a list containing `S256` and update the test that currently expects missing metadata to succeed."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 437,
+   "explanation": "PyJWT can raise `TypeError` when a provider returns a nonnumeric claim such as an array for `iat` or `exp`, before the subsequent type checks run. Translate malformed claim errors into `OIDCError` so callers consistently receive the documented sign-in failure."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 479,
+   "explanation": "An empty or null `preferred_username` triggers the UserInfo request, but the presence check prevents the returned username from replacing it. Treat an empty username consistently as missing when merging the profile."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 571,
+   "explanation": "Discovery accepts an empty key set or one containing no usable signing keys and reports the provider as usable even though sign-in cannot verify any token. Validate that discovery finds at least one usable signing key compatible with the advertised algorithms."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/helpers/test_oidc.py",
+   "line": 89,
+   "explanation": "The fake provider only signs successful ID tokens with RS256, leaving the advertised PS and ES signature support untested. Add successful sign-in cases using representative PS and ES algorithms and their corresponding public keys."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 489,
+   "explanation": "The private module helpers beginning with `_request_json` use multiline docstrings with parameter lists. Condense these to single-line docstrings in accordance with the review guidelines."
+  }
+ ],
+ "request_id": "server-8863-push-24a92fafc9b8",
+ "seconds": 26.271825608,
+ "credits": 49.11216
+}
