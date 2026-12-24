@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f13b6fa06cccea7c21589c84bf4dbdb06b5e8410",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 523,
+   "explanation": "The LFE exclusion only runs when `isMultiChannel` is true. A 5.1 or 7.1 EQ containing only an All-channel high/low-pass and no speaker trims takes the simple export path, so Equalizer APO applies the filter to the subwoofer too."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 749,
+   "explanation": "The graph likewise uses the single-response path when a surround player has only All-channel bands and no trims. An All-channel high/low-pass therefore shows one filtered total instead of also showing the unaffected subwoofer response; the new graph tests mask this by adding a center-specific band."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/dspChannels.ts",
+   "line": 164,
+   "explanation": "Collapsing an explicit list of every surround speaker into ALL changes the meaning of imported high/low-pass filters. For example, `Channel: L R C SUB SL SR` explicitly includes the subwoofer, but the resulting ALL band excludes it on 5.1."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 386,
+   "explanation": "The new per-speaker import loop stores `parseFloat(q)` instead of the already calculated `finalQ`. For supported `BW Oct` filter lines, `q` is undefined, so every imported speaker gets a NaN Q that cannot be saved as a valid numeric setting."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 1064,
+   "explanation": "The `?? {}` fallback accommodates a server omitting `speaker_delays_ms`, despite the new API interface requiring it and the repository explicitly prohibiting older-server fallbacks. The accompanying missing-field test also codifies this unsupported behavior."
+  }
+ ],
+ "request_id": "frontend-3744-push-f13b6fa06ccc",
+ "seconds": 35.480515442,
+ "credits": 200.68612
+}
