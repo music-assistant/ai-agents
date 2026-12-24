@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0c916ab64eeaf5ba366b6dce21103eff8b36b325",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 994,
+   "explanation": "`_folder_if_there` turns every `MusicAssistantError`/`OSError` into \"folder is gone\" without logging, so a permission error or a brief share/cloud outage on a folder that still exists silently skips the files that should be read again in this sync. Return None only when the folder is really missing, and let other errors propagate or at least log them.",
+   "principle": "Never silently swallow errors or anomalous data: let it propagate or raise; don't collapse failures into a bool, `None`, or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 391,
+   "explanation": "The new public provider hooks `pause_for_announcement` and `resume_after_announcement` (line 398) have multi-line docstrings that leave out `source_id` and `player_id`, and the second describes its return value in prose instead of `:return:`. Provider authors implement these hooks, so document them like the neighbouring hooks.",
+   "principle": "Write Sphinx-style docstrings with `:param:` syntax that give the caller clarity.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9169-push-0c916ab64eea",
+ "seconds": 388.66478988800003,
+ "credits": 335.1159
+}
