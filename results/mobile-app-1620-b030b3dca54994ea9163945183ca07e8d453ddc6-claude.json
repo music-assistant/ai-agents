@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b030b3dca54994ea9163945183ca07e8d453ddc6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/DspClasses.kt",
+   "line": 20,
+   "explanation": "The [server release plan](https://github.com/music-assistant/server/pull/8354#issuecomment-7801576799) stops at schema 134, but this requires 135. On a 134 server, \u201cApplying\u2026\u201d disappears when the save finishes instead of when the change is heard, and changes from other clients never show it.",
+   "fix": "Set `DSP_APPLIED_EVENT_MIN_SCHEMA` to 134 to match the server."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 85,
+   "explanation": "The tests only cover `DspApplying` on its own. They would still pass if the app failed to decode `player_dsp_applied`, if the dialog ignored it, or if another player's event cleared \u201cApplying\u2026\u201d.",
+   "fix": "Add a decoding test to `EventTest`. In `DspSettingsViewModelTest`, check that only the shown player's event clears the indicator, that another client's change shows it, and that on older servers it shows only while saving."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new event type is decoded in its own branch and no existing branch changes, so the other events decode as before.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
+   "line": 69
+  },
+  {
+   "fact": "The main event collector picks events by concrete type, so it does not mistake the new event for a player update.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1493
+  },
+  {
+   "fact": "The dialog still follows only events whose object id is the shown player, so widening the filter to two event types does not let in other players' events.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 71
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems remain: the minimum schema does not match the server's release plan, and the dialog's handling of the new event is untested.",
+ "request_id": "mobile-app-1620-push-b030b3dca549",
+ "seconds": 63.714370992,
+ "credits": 54.67306
+}
