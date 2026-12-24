@@ -1,0 +1,109 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b21d17dfaecdd219479df227d955beccc7c1ba3a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Apple Music already defaulted to 24 hours, and `_migrate_apple_music_sync_schedule` runs earlier in the same `migrate()`, so an Apple Music task still on hourly/12 was set by the user. It is marked anyway and the music controller resets it to 24, against the PR's promise to keep picked schedules. It is a problem and not a critical: it only affects Apple Music users who went back to 12 hours, and they can set it again.",
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 1972
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`update_task_schedule` calls `_schedule_managed_task` without a delay, so for a sync that never ran or is over 24 hours old the initial 10 second delay is replaced by a full 24 hour wait. It happens once, delays one sync, and a sync can be started by hand.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4358
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A media type with its sync turned off has no registered task and is skipped. Its stored state survives the reload, because unregistering a task that is not registered returns before clearing it. Turning that sync on later restores 12 hours. This is narrow and only means the old interval stays.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4355
+   },
+   {
+    "ids": [
+     "A3",
+     "B2",
+     "B3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private helpers have multi-line docstrings that explain the marker mechanism, and the one in the music controller also has a parameter list. The team keeps private-method docstrings to one line.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4337
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR gives its related issue as n/a and does not touch the frontend."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from a backlog item this PR does not link; it only appears as an example in the PR template's comment."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from a backlog item this PR does not link; it only appears as an example in the PR template's comment."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from a backlog item this PR does not link; it only appears as an example in the PR template's comment."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach is sound and well tested, with one change needed to preserve custom schedules.\n\n**Requested changes**\n\n1. [PROBLEM] The upgrade overwrites a 12-hour sync schedule that an Apple Music user chose (see the comment on `migrations.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 1972,
+    "body": "[PROBLEM] Apple Music already defaults to 24 hours, and its own migration runs just before this one to update the old default. Anyone still syncing every 12 hours chose that schedule, but this step resets it to 24 hours. Skip Apple Music here and add a test that confirms the user's 12-hour schedule is kept.",
+    "suggestion": "            or provider_cfg.get(\"type\") != ProviderType.MUSIC.value\n            # its own migration already moved the former default, so 12 hours is a user's choice\n            or provider_cfg.get(\"domain\") == \"apple_music\""
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the migration overwrites a 12 hour sync schedule that an Apple Music user picked. The rest of the change holds up, with a few minor points."
+ },
+ "request_id": "server-9346-issue-8032455673",
+ "seconds": 64.77647388299997,
+ "credits": 55.81638
+}
