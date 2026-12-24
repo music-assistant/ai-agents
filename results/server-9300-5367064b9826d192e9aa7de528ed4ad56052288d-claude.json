@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5367064b9826d192e9aa7de528ed4ad56052288d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 441,
+   "explanation": "For an item whose stream details aren't loaded yet, this size estimate still assumes two channels, although it should use the largest format the player takes. A long WAV item on a 5.1 or 7.1 player can be announced as a file, then go out as a stream without a length because the real audio exceeds the 4 GB WAV limit.",
+   "fix": "Get the channel count from `stream_channel_count(player, output_codec)`, then use it for both `get_supported_sample_rates` and the `AudioFormat` built here."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`PlayableFormat.channels` defaults to stereo and no provider in the repository sets it, so filtering sample rates by channel count returns the same pairs as before for every existing player.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 175
+  },
+  {
+   "fact": "A stream gets more than two channels only when the setting asks for it and a playable format lists that count for the codec, so existing players keep stereo streams.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1877
+  },
+  {
+   "fact": "Only a source with more than two channels ties its buffer to the stream's channel count, so mono and stereo buffers are reused as before.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1117
+  },
+  {
+   "fact": "PCM of one or two channels is returned as the original iterator, so the whole-frame handling doesn't change existing mono and stereo streams.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 194
+  },
+  {
+   "fact": "The new channel conversion returns a filter only for a 5.1 or 7.1 output, so FFmpeg conversions to mono and stereo stay the same.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1043
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the WAV file size estimate assumes stereo for items whose stream details aren't loaded yet. The core 5.1 and 7.1 playback changes look sound, and existing stereo players keep their behavior.",
+ "request_id": "server-9300-issue-8019649867",
+ "seconds": 197.875462057,
+ "credits": 211.1792
+}
