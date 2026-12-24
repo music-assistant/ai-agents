@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "21be9ef47b78a3835ee696374d27606c684260a9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 99,
+   "explanation": "Only the path, username and server of a storage location are collected, not its share name. A failed mount logs \"Unable to mount network share alice_music: ...\" (storage/controller.py:1247), and that name, derived from the user's own share, stays readable in the report although the PR says network shares are replaced.",
+   "fix": "Also add location.share_name and location.share to the names, and cover a mount warning in test_users_and_shares."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 189,
+   "explanation": "A stored URL is only replaced as that exact text, so anything below it stays readable. When a WebDAV folder times out during a sync, webdav/helpers.py raises \"WebDAV connection timeout: <base url>/Music/Pink%20Floyd\", which leaves the folder names in the report; a URL stored with a trailing slash does not match at all, because the provider strips the slash.",
+   "fix": "Strip the trailing slash before storing the URL, and replace everything below it too, as is done for folders. Add a test with a trailing slash and a subfolder."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 188,
+   "explanation": "Names are now matched case-sensitively, while the troubleshooter's removed _redact ignored case. An account entered as \"Alice99\" that a service reports as \"alice99\" is no longer replaced in AI questions, nor in the report.",
+   "fix": "Match account and user names without regard to case, or also add their lowercase form, as is done for hosts."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 187,
+   "explanation": "This urlparse call is not guarded, unlike the one in _add_host. A malformed stored address such as \"http://[fe80::1\" raises ValueError here, and since collecting personal data is not isolated, the whole diagnostics report fails.",
+   "fix": "Catch ValueError here as well, and treat the malformed value as private."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_recent_exceptions became async; its only caller outside the tests awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "The new personal_data argument of sanitize_text is optional, so a call without it stays valid.",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 228
+  },
+  {
+   "fact": "The stricter header redaction only affects log output: the stream server's request log and the webserver's unhandled-request warning are its only callers outside the tests.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3779
+  },
+  {
+   "fact": "redact_url_credentials, which image fetching also uses, keeps its behavior.",
+   "file": "music_assistant/helpers/images.py",
+   "line": 593
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: network share names and folders below a stored URL can still appear in the report. Two minor points concern case-sensitive name matching and an unguarded URL parse that can fail the whole report.",
+ "request_id": "server-9333-issue-8029893511",
+ "seconds": 300.831711915,
+ "credits": 172.70914
+}
