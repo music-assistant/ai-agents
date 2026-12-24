@@ -8,41 +8,41 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "When the reload after a failed save also fails, the state becomes Error. The read after the reconnect then finds no Content to copy saveFailed from, so the message is lost. It needs an outage longer than the 10-second request gate, and the config shown afterwards is correct.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
-    "line": 221
-   },
-   {
-    "ids": [
-     "B1"
-    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A failed presets request does become an empty list, but it is not unlogged: RpcEngine logs server errors and lost connections, and Answer logs decode failures. If the connection drops again, the next reconnect reads the presets again. The old data source call had the same empty fallback, so only the brief loss of presets already on screen is new.",
+    "reason": "The claim that nothing is logged is wrong: RpcEngine logs server errors and passes their details to the user, and Answer.decodeOrNull logs decode failures. A lost connection normally fails the config request too or restarts the read. What remains is that shown presets disappear if only the presets request fails on a reconnect, which is unlikely. The empty-list fallback already existed in MainDataSource.getDspPresets.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
     "line": 179
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The broad catch discards the exception without logging it. The impact is small: sendRequest returns a Result, decode failures are handled and logged in Answer, and the user still sees the load error. The old load code had the same catch.",
+    "reason": "read() catches every Exception and drops it without a log. The old load() had the same catch, and request and decode failures normally come back as a failed Result or null, so this only hides unexpected programming errors.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
     "line": 203
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The test sits below the private preset() helper, apart from the other view model tests. This only affects the order of the file.",
+    "reason": "The new test aPresetAnswerReplacesAChangeSeenBeforeThePresetWasPicked sits below the private preset() helper. This is only a matter of ordering.",
     "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
-    "line": 273
+    "line": 274
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "getConfig waits up to 10 seconds for the connection. After a longer outage reloadConfig sets Error, and the next read finds no Content to copy saveFailed from. The user still sees a load error and then the server's real config, so only the save message is lost in a long outage during a save. This gap was already raised in the earlier thread on failed saves.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+    "line": 221
    },
    {
     "ids": [
@@ -50,7 +50,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Reopening the dialog does reset the saving guard while an earlier save is pending. But the reopened dialog reads the config again after that save was sent, and it follows the config events, so a second change normally starts from the saved config. Losing a change needs a close, reopen, load and tap before the first save takes effect, which is unlikely in normal use.",
+    "reason": "load() does reset the saving guard while the old save continues. To cause harm, the user must close and reopen the dialog, have its config and presets load, and make another change, all before the first save is answered. The reopened dialog also reads the config after that save was sent and follows update events, so a lost change is very unlikely in normal use.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
     "line": 67
    },
@@ -60,7 +60,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Unlike read(), reloadConfig ignores an event that arrives during its request. Events and answers share one ordered connection, so the answer is only older if the server read the config before the other change and sent it after that event. That also has to coincide with a failed save, so it is a small inconsistency rather than a realistic loss of data.",
+    "reason": "reloadConfig does not check eventConfig the way read() does. It only matters when a save fails, another client changes the same player's DSP during the short reload, and the server's older answer arrives after that event. That combination is too rare in normal use to be critical.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
     "line": 216
    },
@@ -70,7 +70,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A lost connection fails every pending request, so a preset request that was outstanding when it dropped returns null and goes to reloadConfig, not to the success branch that restores the earlier state. reloadConfig copies the latest state and leaves upToDate unchanged.",
+    "reason": "A lost connection fails every pending request through RpcEngine.failAll, so an outstanding preset request that loses its connection goes to reloadConfig, not to the success branch. If the request was still waiting to be sent and succeeds after the reconnect, its answer is the full config the server just stored, so editing does not resume on an old config.",
     "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/RpcEngine.kt",
     "line": 130
    }
@@ -78,7 +78,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Collecting the client's events on the main thread can hold up every pending request. Queue them in a helper in the client module that keeps the order and the early subscription, with a test for a blocked consumer.",
+    "point": "Collecting the events on the main thread can hold up every pending request; queue them without blocking the sender, keep the order and early subscription, and add a test with a blocked consumer.",
     "raised_by": [
      "issue-7977549978"
     ],
@@ -86,7 +86,7 @@
     "status": "open"
    },
    {
-    "point": "The DSP dialog needs to work on small screens, so the web editor link stays reachable.",
+    "point": "The DSP dialog needs to work on small screens, with the web editor link within reach.",
     "raised_by": [
      "review-5041440566"
     ],
@@ -94,46 +94,46 @@
     "status": "open"
    },
    {
-    "point": "The web editor link can be cut off on short screens.",
+    "point": "Disable editing from a lost connection until the current settings have been read again.",
     "raised_by": [
-     "review-5039438331",
-     "pullreview-6487946089"
+     "review-5039438317"
     ],
     "settled_by": [
-     "review-5046677546"
+     "review-5046677127",
+     "review-5046709738"
     ],
     "status": "addressed"
    },
    {
-    "point": "Tell the user when a DSP change fails to save, and log the failure.",
+    "point": "Tell the user when a DSP change or preset could not be saved, and log the failure.",
     "raised_by": [
-     "review-5039438322",
-     "pullreview-6487946089"
+     "review-5039438322"
     ],
     "settled_by": [
-     "review-5046675872"
+     "review-5046675872",
+     "pullreview-6496858465"
     ],
     "status": "addressed"
    },
    {
-    "point": "Disable editing from a lost connection until the current settings are loaded again.",
+    "point": "Keep the web editor link reachable when the preset list fills a short screen.",
     "raised_by": [
-     "review-5039438317",
-     "pullreview-6487946089"
+     "review-5039438331"
     ],
     "settled_by": [
-     "review-5046677127"
+     "review-5046677546",
+     "review-5046709950"
     ],
     "status": "addressed"
    },
    {
-    "point": "Add a test that decodes a raw player_dsp_config_updated message and checks the player ID and the DSP settings.",
+    "point": "Add an EventTest case that decodes a raw player_dsp_config_updated message and checks the player ID and the DSP settings.",
     "raised_by": [
-     "review-5039438337",
-     "pullreview-6487946089"
+     "review-5039438337"
     ],
     "settled_by": [
-     "review-5046677929"
+     "review-5046677929",
+     "review-5046710217"
     ],
     "status": "addressed"
    }
@@ -144,7 +144,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good, and all four earlier requests are addressed.\n\nEditing now stays disabled after a disconnect until the latest settings load. Failed saves are logged and the dialog tells users what happened. Only the options scroll, keeping the web editor link visible on short screens. The new test also checks that the app reads both the player ID and the settings from the server\u2019s raw DSP update message.\n\nA maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good, and all four earlier requests are addressed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -158,9 +158,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems remain, only minor points, and the four earlier requested changes are fixed in the code. Two points from a maintainer still wait for that maintainer's confirmation."
+  "summary": "No critical bugs or problems remain; the confirmed points are all minor. Two points from a maintainer still await that maintainer's confirmation."
  },
- "request_id": "mobile-app-1619-push-88fec27e52c9",
- "seconds": 117.29356687000006,
- "credits": 78.25104
+ "request_id": "mobile-app-1619-refresh-88fec27e52c9-2612241335",
+ "seconds": 115.151564942,
+ "credits": 71.47282
 }
