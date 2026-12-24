@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7dad3362015630fa5f4239de7ca8cbdbde1ee9d5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
+   "line": 90,
+   "explanation": "\"Measure again\" is still missing when two kept spots have the same issues, because `singleOrNull` then returns null. An adaptive EQ can affect every spot, so after a second spot with the same `speaker_changed` note, the card still says to measure again but has no button, and \"Start\" moves on to the next spot.",
+   "fix": "Pick the most recently measured matching spot instead of requiring exactly one, or change the advice when no button is shown. Update the test that expects null for two matches."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
+   "line": 64,
+   "explanation": "In seat mode, when the session waits in `spot_done` after the last spot, the heading says \"All 5 spots done\" but the text below still says \"Spot 5 recorded. Move to the next spot.\" There is no next spot.",
+   "fix": "Use a text without \"Move to the next spot\" when `nextSpot >= spotsMax`."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/MeasureStep.kt",
+   "line": 48,
+   "explanation": "In seat mode, \"Finish now\" always opens the confirmation. If the session waits after the last spot with every recommended spot kept, it asks \"Finish with 5 of 5 spots?\" and warns that the result is less accurate than with all 5.",
+   "fix": "Call `viewModel.finish()` directly when `session.keptSpots >= session.spotsRecommended`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The microphone check calls `IssueCards` with only the issues, so the new parameters keep their defaults and it gets no \"Measure again\" button. Info issues there now show as notes instead of warnings.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/PhoneCheckStep.kt",
+   "line": 122
+  },
+  {
+   "fact": "Continue on the volume step now also works after the microphone check passed. `volumeReady` returns to the spots only when no noise plays and no volume change is pending, and otherwise sends the measure command as before.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 236
+  },
+  {
+   "fact": "`ProfilesStep` has one caller, which passes both new parameters, so their defaults affect no other page.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 119
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: \"Measure again\" is still missing when two kept spots have the same note. Two minor points concern misleading texts after the last spot in seat mode.",
+ "request_id": "mobile-app-1629-push-7dad33620156",
+ "seconds": 141.93042604599998,
+ "credits": 126.05868
+}
