@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7fbff530e5b5a0b3c634c2461ef53870d325abff",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1127,
+   "explanation": "A new source codec is only stored on the daemon, and stream details that already exist are not updated. If the sender switches from ALAC to AAC at the same sample rate and bit depth, no format change fires and the player keeps showing the old codec; the same happens if the codec item arrives after the stream details were made.",
+   "fix": "When the codec changes while `daemon.audio_stream` is set, also update the `audio_format` of its stream details and refresh what the player shows."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 868,
+   "explanation": "The audio reader is only stopped here, after `await shairport.close()`. If `_stop_receiver` cancels the runner while it is in that close (the case its own comment describes for mDNS), this cleanup is skipped, so the pipe's descriptor and event loop reader leak and an attached stream is never ended.",
+   "fix": "Also stop `daemon.audio_reader` and set it to None in `_stop_receiver`, as is done for the metadata reader."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 376,
+   "explanation": "`-readrate 0` has no effect: the server only adds an input readrate to a live source when `needs_pacing` is set, which it isn't here. The comment suggests this prevents a second pacing, but the readrate on the output encode (`output_pacing_args`) still applies.",
+   "fix": "Remove `extra_input_args` and its comment."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 337,
+   "explanation": "The `get_audio_sources` docstring still names shairport-sync as a `NAMED_PIPE` producer that writes silence during a pause. The AirPlay Receiver now uses `StreamType.CUSTOM` and relies on the server's silence keepalive.",
+   "fix": "Drop shairport-sync from that example."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1276,
+   "explanation": "The new private methods `_on_format_change` and `_restart_playback`, and `_parse_source_format` in `metadata.py`, have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten them to one line each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`on_silence` defaults to None and is only called when silence is inserted, so the keepalive relays audio and silence as before for callers that don't pass it.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 535
+  },
+  {
+   "fact": "The silence hook is only bound for providers that are an `AudioSourceMixin`, whose default implementation does nothing, so other custom live sources keep their behavior.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6080
+  },
+  {
+   "fact": "Errors raised by a provider's silence hook are caught and logged once, so they can't end the stream.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 584
+  },
+  {
+   "fact": "Selecting the same source again on its player keeps the session and its stream details, so the format written to them on a format change is the one the restarted stream opens with.",
+   "file": "music_assistant/controllers/players/audio_source_sessions.py",
+   "line": null
+  },
+  {
+   "fact": "Removing the silence write on pause and stop is safe because the receiver's stream is now `StreamType.CUSTOM`, which the server wraps with the silence keepalive.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6075
+  }
+ ],
+ "unread": [],
+ "summary": "Five minor points and nothing blocking: the shown codec can go stale, the audio reader can leak when a stop lands during process shutdown, and the rest is small cleanup. The format restart and the silence accounting hold up when traced through the shared stream code.",
+ "request_id": "server-9373-issue-8046342876",
+ "seconds": 223.767071752,
+ "credits": 160.87294
+}
