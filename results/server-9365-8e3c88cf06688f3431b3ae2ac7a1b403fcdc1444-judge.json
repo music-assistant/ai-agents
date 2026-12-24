@@ -6,83 +6,83 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This is a deliberate choice: the README says a continuous stream starts again when a joining member changes its layout, and a test case named for this exact situation (the stereo member leaves a continuous stream of 5.1 members) expects no restart. Playback continues correctly as the stereo mix, without an interruption, and the next stream start uses the surround layout.",
+    "reason": "This is intended and tested: the case 'the stereo member leaves a continuous stream of 5.1 members' expects no restart. The Sendspin README lists as an accepted limit that a continuous stream starts again only when a joining member changes its layout. The remaining players keep playing the correct stereo mix until the next start.",
     "file": "tests/providers/sendspin/test_multi_channel_restart.py",
     "line": 269
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private method _restart_due runs over several lines and explains its internal conditions, while the guidelines ask for one line on private methods. It is style only.",
+    "reason": "The private method _restart_due has a multi-line docstring that explains its internal checks, while the review guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/sendspin/playback.py",
     "line": 2708
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#567: Music Assistant: a player that offers a surround format gets it, and may report more than one speaker of its own",
+    "requirement": "backlog#567: Music Assistant: a player that offers a surround format gets it, and may report more than one speaker of its own.",
     "status": "met",
-    "evidence": "music_assistant/providers/sendspin/player.py:1844 picks the 5.1 or 7.1 layout the client lists and its setting asks for; covered by tests/providers/sendspin/test_member_layout.py:144 and tests/providers/sendspin/test_multi_channel_session.py:306"
+    "evidence": "SendspinPlayer.layout_channel_count and _layout_formats in music_assistant/providers/sendspin/player.py give a client the 5.1 or 7.1 layout it lists and add those formats to its playable formats; sending each member its own channel count is covered by tests/providers/sendspin/test_multi_channel_session.py:743."
    },
    {
-    "requirement": "backlog#567: A Sendspin player that offers a surround format gets it, in sync with the rest of the house",
+    "requirement": "backlog#567: A Sendspin player that offers a surround format gets it, in sync with the rest of the house.",
     "status": "met",
-    "evidence": "Each member is sent the same audio in its own channel count: tests/providers/sendspin/test_multi_channel_session.py:743"
+    "evidence": "Each chunk carries both the pulled audio and its stereo mix, so members stay aligned; tests/providers/sendspin/test_multi_channel_session.py:743 and tests/providers/sendspin/test_multi_channel_join.py:173 cover groups and joins."
    },
    {
-    "requirement": "backlog#567: Sendspin spec: a player may offer one to eight channels and says which speakers it drives",
+    "requirement": "backlog#567: Sendspin spec: a player may offer one to eight channels and says which speakers it drives.",
     "status": "not-applicable",
-    "evidence": "Already ticked off, and part of the Sendspin spec repository."
+    "evidence": "Already ticked on the item and done in the Sendspin spec repository."
    },
    {
-    "requirement": "backlog#567: sendspin-cpp-cli offers 6 and 8 channels and maps them to the sound device",
+    "requirement": "backlog#567: sendspin-cpp-cli offers 6 and 8 channels and maps them to the sound device.",
     "status": "not-applicable",
-    "evidence": "Tracked separately as #712, outside this server PR."
+    "evidence": "Client work tracked separately in #712; this PR covers the server."
    },
    {
-    "requirement": "backlog#567: The Local Audio app plays 5.1 and 7.1",
+    "requirement": "backlog#567: The Local Audio app plays 5.1 and 7.1.",
     "status": "not-applicable",
-    "evidence": "Tracked separately as #716, outside this server PR."
+    "evidence": "App work tracked separately in #716; this PR covers the server."
    },
    {
-    "requirement": "backlog#567: The Python client takes more than two channels, for the tests",
+    "requirement": "backlog#567: The Python client takes more than two channels, for the tests.",
     "status": "not-applicable",
-    "evidence": "Tracked separately as #713, outside this server PR."
+    "evidence": "Client work tracked separately in #713; this PR covers the server."
    },
    {
-    "requirement": "backlog#123: route onboarding at /onboarding, with the trigger in App.vue",
+    "requirement": "backlog#123: route onboarding at /onboarding, with the trigger in App.vue routed to it.",
     "status": "not-applicable",
-    "evidence": "Frontend work. The PR only mentions this item in the example text of the description template."
+    "evidence": "The PR only names backlog#123 in the example text of the description template; it is unrelated frontend work."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress",
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress.",
     "status": "not-applicable",
-    "evidence": "Frontend work, not an item this PR is for."
+    "evidence": "Unrelated frontend work, named only in the description template's example text."
    },
    {
-    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog",
+    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog.",
     "status": "not-applicable",
-    "evidence": "Frontend work, not an item this PR is for."
+    "evidence": "Unrelated frontend work, named only in the description template's example text."
    },
    {
-    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui only, no new Vuetify",
+    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work, not an item this PR is for."
+    "evidence": "Unrelated frontend work, named only in the description template's example text."
    }
   ],
   "human_points": [
    {
-    "point": "A surround player that reconnects while idle could get the stereo mix when it joins a group that is already playing.",
+    "point": "A surround player that reconnects while idle can get the stereo mix when it joins a group that is already playing.",
     "raised_by": [
-     "review-5048839606",
-     "pullreview-6499432215"
+     "pullreview-6499432215",
+     "review-5048839606"
     ],
     "settled_by": [
      "review-5048924203"
@@ -90,19 +90,19 @@
     "status": "waived"
    },
    {
-    "point": "A surround player could get garbled audio if it joins just as the music switches between stereo and surround.",
+    "point": "A surround player can get garbled audio if it joins a playing group just as the music switches between stereo and surround.",
     "raised_by": [
-     "review-5048996796",
-     "pullreview-6499618190"
+     "pullreview-6499618190",
+     "review-5048996796"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The stereo playback test counted internal calls and could fail after a harmless code change.",
+    "point": "The stereo playback test counts internal calls and can fail after a harmless code change; simplify or remove it.",
     "raised_by": [
-     "review-5049238785",
-     "pullreview-6499902636"
+     "pullreview-6499902636",
+     "review-5049238785"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -110,27 +110,29 @@
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8044821854"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and covers the Music Assistant part of backlog#567. Both earlier requests are resolved.\n\nA player joining a group just as the music switches between stereo and surround now restarts with the right number of channels, and a test covers that case. You've also removed the stereo playback test that counted internal calls.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and covers the Music Assistant part of backlog#567, including surround playback in groups with stereo players.\n\nBoth earlier requests are resolved. A player joining a group during a switch between stereo and surround now restarts with the right number of channels, and a test covers that case. You've also removed the stereo playback test that counted internal calls.\n\nYou tested this commit on two real stereo speakers. So far, only automated tests cover 5.1 and 7.1 output, not a real surround device.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin player with a 5.1 or 7.1 sound card or HDMI output",
+   "device": "Sendspin player with 5.1 or 7.1 output",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The Music Assistant part of backlog#567: a Sendspin player that offers 5.1 or 7.1 gets it, also in a group with stereo players. The client and app items are not part of it.",
+    "covers": "Covers the Music Assistant part of backlog#567: a Sendspin player that offers 5.1 or 7.1 gets it, in sync with stereo players in its group. The C++ client, Local Audio app and Python client parts are separate.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the two earlier open points are fixed and the Music Assistant part of backlog#567 is met. Only a minor docstring style point remains, and no test on real hardware is confirmed yet."
+  "summary": "No changes are needed: one minor docstring point, and the Music Assistant part of backlog#567 is met. The author tested on real stereo speakers; 5.1 and 7.1 output is covered by automated tests only."
  },
- "request_id": "server-9365-issue-8042884435",
- "seconds": 67.36636944000003,
- "credits": 64.19604
+ "request_id": "server-9365-issue-8044821854",
+ "seconds": 63.746363212000006,
+ "credits": 56.5465
 }
