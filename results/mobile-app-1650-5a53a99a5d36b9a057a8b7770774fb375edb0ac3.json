@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "5a53a99a5d36b9a057a8b7770774fb375edb0ac3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 740,
+   "explanation": "Clearing `waitingResume` on logout or disable does not cancel the coroutine waiting in `sendOrDrop`. If the session and player become ready again within the wait budget, the old Play can still be sent after the reset, potentially starting playback unexpectedly."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 430,
+   "explanation": "The resume token is released before any request is sent, so if the resync pause or Play fails, the subsequent `releaseResume(token, dropped = true)` cannot clear the pending state. The spinner and session keep-alive remain active until the confirmation timeout even though the command was already dropped."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalCommandQueue.kt",
+   "line": 157,
+   "explanation": "The first ten seconds of `awaitClear` ignore `recovering`, so a waiting Play survives a terminal session or player failure during that interval. This contradicts the documented immediate cancellation when recovery stops and allows an obsolete Play to run if the player is restarted before the short timeout expires."
+  }
+ ],
+ "request_id": "mobile-app-1650-push-5a53a99a5d36",
+ "seconds": 26.512721881000004,
+ "credits": 53.16404
+}
