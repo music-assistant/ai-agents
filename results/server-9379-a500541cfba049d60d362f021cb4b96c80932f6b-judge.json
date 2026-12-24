@@ -1,0 +1,109 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a500541cfba049d60d362f021cb4b96c80932f6b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "validate_token calls http_session directly, while the throttler is shared by every client instance, so a setup or reload during a cooldown still sends a request. A 429 is only raised as a generic HTTP error, which arms no cooldown and becomes a SetupFailedError. The load is then retried after 10, 30, 60 and 120 seconds, whatever wait ListenBrainz asked for. The project's usage policy names bypassing a throttler as critical.",
+    "file": "music_assistant/providers/listenbrainz/client.py",
+    "line": 94
+   },
+   {
+    "ids": [
+     "A2",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. Style only.",
+    "file": "music_assistant/providers/listenbrainz/provider.py",
+    "line": 128
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The setting is labelled 'Artist top tracks only', and test_top_tracks_excludes_library_tracks asserts that it never plays library tracks. The default, prefer_library, plays the library tracks first. An empty result when no provider ranks the artist follows from that choice, and the PR states that ListenBrainz is no longer asked without the provider.",
+    "file": "music_assistant/controllers/player_queues/media_resolver.py",
+    "line": 851
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The old 401 answers came from requests without a token: the maintainer's comment on backlog#480 says those 401s asked for a token and only cached artists were answered. Every request now carries a token that was checked at load, and nothing shows that a valid token gets a 401 for an unknown artist.",
+    "file": "music_assistant/providers/listenbrainz/provider.py",
+    "line": 75
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The icon uses the same logo artwork as listenbrainz_scrobble, whose __init__.py credits the source and the CC BY-SA 4.0 license. The new provider has no such credit.",
+    "file": "music_assistant/providers/listenbrainz/__init__.py",
+    "line": 1
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "MetaBrainz: a token for the popularity endpoint, for the project as a whole.",
+    "status": "not-applicable",
+    "evidence": "The maintainer's comment on backlog#480 says there are only personal tokens, no project ones."
+   },
+   {
+    "requirement": "Infrastructure: can our MusicBrainz mirror also serve or cache ListenBrainz artist popularity?",
+    "status": "not-applicable",
+    "evidence": "The maintainer's comment on backlog#480 gives this as the alternative to personal tokens, and this PR takes the personal token route."
+   },
+   {
+    "requirement": "People use their own ListenBrainz token for the top tracks (one of the two options in the maintainer's comment).",
+    "status": "met",
+    "evidence": "music_assistant/providers/listenbrainz/setup_flow.py:17 asks for the token and music_assistant/providers/listenbrainz/client.py:84 sends it with every request; covered by test_stored_token_is_checked_when_the_provider_loads in tests/providers/listenbrainz/test_provider.py."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The personal token approach fits the backlog request. There's one change needed before merge.\n\n**Requested changes**\n\n1. [CRITICAL] The token check can contact ListenBrainz while the service has asked us to wait, contrary to our [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md) (see the comment on `client.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/listenbrainz/client.py",
+    "line": 94,
+    "body": "[CRITICAL] Setting up or reloading the provider sends a token check even when ListenBrainz has asked us to wait. If ListenBrainz responds with a rate limit (429) here, automatic retries also ignore the requested wait. Put the check through the same shared throttler as the top tracks request and, on a 429, raise `RateLimited` with the wait from `X-RateLimit-Reset-In`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the personal token route for ListenBrainz top tracks from backlog#480; a project-wide token and serving the data from our own mirror are not part of it.",
+    "draft": null
+   }
+  },
+  "summary": "One critical point: the token check bypasses the ListenBrainz throttler and does not honor a rate limit. The personal token route from the backlog item is met."
+ },
+ "request_id": "server-9379-issue-8046857361",
+ "seconds": 93.55634425199997,
+ "credits": 88.12938
+}
