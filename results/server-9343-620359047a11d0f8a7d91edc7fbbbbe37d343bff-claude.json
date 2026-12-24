@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "620359047a11d0f8a7d91edc7fbbbbe37d343bff",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1548,
+   "explanation": "When the marker check fails, the full sync runs but the marker saved by the last complete sync is kept, even if items then fail in this run. Once the check works again and the library is unchanged, the next scheduled sync matches that old marker and is skipped, so the failed items can wait up to a week for a retry.",
+   "fix": "Also delete the saved state when a run without a marker reports failures, or delete it before every full run. Add a test with a failing marker check, a stored matching marker and a failed item."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The base get_library_sync_marker returns None, and only Apple Music overrides it with a real marker, so all other providers that use the shared sync still run every sync in full.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1526
+  },
+  {
+   "fact": "The music controller, the only direct caller of a provider's sync_library outside the provider overrides, already catches NothingToSync and treats it as a skipped sync.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3904
+  },
+  {
+   "fact": "The album tracks setting removed from Apple Music's own marker is added back by the shared check in the same position, so album markers saved before this change still match.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1735
+  },
+  {
+   "fact": "Apple Music catches the shared NothingToSync, refreshes ratings where needed and raises it again, so skipped album and track runs still record ratings made in the Apple Music app.",
+   "file": "music_assistant/providers/apple_music/provider.py",
+   "line": 362
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a sync whose marker check failed can still leave an old marker behind, so items that failed in that run may not be retried at the next scheduled sync. The case where a user starts a sync of an unchanged library is now handled and tested.",
+ "request_id": "server-9343-issue-8032399627",
+ "seconds": 83.406677238,
+ "credits": 95.47516
+}
