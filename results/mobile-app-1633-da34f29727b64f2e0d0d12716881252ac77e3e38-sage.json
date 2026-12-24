@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "da34f29727b64f2e0d0d12716881252ac77e3e38",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultStep.kt",
+   "line": 65,
+   "explanation": "The \"plays quieter\" note still reads `result.selected`, but `save()` now saves `preview.variant`. After picking a precision step while the correction is off, the result page describes the loudness of the old version while Save stores the newly picked one; use `preview.variant` here and on line 68.",
+   "principle": "Bugs and broken functionality caused by a change must be fixed before merge (review severity scale)",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 120,
+   "explanation": "`pickedOff` is cleared when a preview is queued, not when the server has accepted it. If the user picks two precision steps quickly and then taps Off while the first request is in flight, the conflated channel drops the second pick, and the next session update silently reverts `variant` to the server's older `selected`, which Save then stores.",
+   "principle": "Never silently swallow errors or anomalous data; don't collapse failures into a silent default",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 256,
+   "explanation": "`save()` returns without any feedback while the preview is switching, but the name page enables \"Save and use\" on `!state.busy` only. If another device switches the preview while the user is on that page, the tap does nothing; also disable the button while `preview.switching`.",
+   "principle": "Never silently swallow errors or anomalous data; don't collapse failures into a silent default",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "mobile-app-1633-push-da34f29727b6",
+ "seconds": 97.68711604699996,
+ "credits": 84.8669
+}
