@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "011f424e43f9d37d089135513c4cdb590ebfaf7e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2308,
+   "explanation": "`tracks()` suppresses provider fetch errors after the first page and returns an incomplete listing. If a later page is rate-limited, selected tracks missing from that listing trigger individual lookups against the service that just asked us to wait; preserve and propagate transient listing failures instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2120,
+   "explanation": "Discarding each library match from `usable` sends it back through `_build_m3u_entry_from_uri`, performing individual library lookups despite having fetched the full tracks in batches. Reuse the visible library tracks returned by the batch query to preserve their mappings without querying again per song."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2412,
+   "explanation": "`all()` returns true for an empty list, so tracks with neither artists nor an album qualify as fully populated. The builtin Recently Played playlist constructs exactly these minimal tracks for non-library items, so copying it now saves incomplete metadata instead of fetching the full tracks."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1990,
+   "explanation": "Validating a long selection can run without yielding because `parse_uri()` need not suspend for ordinary provider URIs. Add `await asyncio.sleep(0)` per iteration as required by the event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2288,
+   "explanation": "The new loop processes every rejected item without yielding, which can include an entire long playlist of duplicates. Yield per iteration to keep the event loop responsive."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2026,
+   "explanation": "The inline `yield to eventloop` comments repeat what `await asyncio.sleep(0)` already expresses; omit them here and at the other newly added yield points."
+  }
+ ],
+ "request_id": "server-9314-issue-8017630188",
+ "seconds": 32.585659553,
+ "credits": 137.8258
+}
