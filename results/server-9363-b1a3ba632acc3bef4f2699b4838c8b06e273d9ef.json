@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b1a3ba632acc3bef4f2699b4838c8b06e273d9ef",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 752,
+   "explanation": "Treating every mono input as stereo is incorrect when the output is also mono, because FFmpeg does not widen it in that case. Front-speaker distances can consequently delay the only channel, and an FL/FR preamp can produce silence; resolve speaker targets against the layout actually entering DSP."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1692,
+   "explanation": "Multiple enabled distance filters apply their delays cumulatively, but assigning each delay to the dictionary overwrites any earlier delay for that speaker. Accumulate the sample counts before converting them to milliseconds so the reported processing matches playback."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 629,
+   "explanation": "The new private helpers from `_channel_option` through `_ffmpeg_channel` have multiline docstrings with parameter lists. Use concise one-line private-helper docstrings and keep necessary implementation details in inline comments."
+  }
+ ],
+ "request_id": "server-9363-issue-8038253100",
+ "seconds": 29.24789069899998,
+ "credits": 41.34928
+}
