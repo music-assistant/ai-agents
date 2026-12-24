@@ -1,0 +1,81 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0cb24c9e23c845c76b51c0c9ec8309b6acfd1f57",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "sourceRowVisible keeps the row when the selected source is empty but another can be picked, and a failed request is stored as an empty list. ReleaseShelf only shows a message when emptyMessage is passed, so the shelf is blank. The other rows with a source picker on this page all pass one.",
+    "file": "src/views/ArtistDetails.vue",
+    "line": 44
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "ReleaseShelf.test.ts only covers album subtitles and the artist page test stubs ReleaseShelf, so the owner subtitle and its fallback are untested. It is a small display branch.",
+    "file": "src/components/details/ReleaseShelf.vue",
+    "line": 162
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The test builds a partial provider object by hand, without type, available or is_streaming_provider. The repository's instructions say to reuse the typed factories in tests/fixtures, and name providerInstance.ts.",
+    "file": "tests/views/ArtistDetails.test.ts",
+    "line": 262
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @gegere! The Playlists row fits in well with the other rows on the artist page and makes no requests while hidden. We\u2019d like two small changes before merging.\n\n**Requested changes**\n\n1. [PROBLEM] The Playlists row can appear blank with no explanation when the selected source returns no playlists or fails to load (see the comment on `ArtistDetails.vue`).\n2. [PROBLEM] The new test uses an incomplete SoundCloud provider (see the comment on `ArtistDetails.test.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/views/ArtistDetails.vue",
+    "line": 44,
+    "body": "[PROBLEM] When the selected source has no playlists or the request fails, the row stays visible if there\u2019s another source to choose from. Users see the title and source badge above a blank space. Show the same `artist_row_empty` message as the Top Tracks and Similar Artists rows.",
+    "suggestion": "          :items=\"playlistItems\"\n          :empty-message=\"$t('artist_row_empty')\""
+   },
+   {
+    "file": "tests/views/ArtistDetails.test.ts",
+    "line": 262,
+    "body": "[PROBLEM] The SoundCloud provider built by hand here is missing required fields, including `type`, `available` and `is_streaming_provider`. Use `providerInstance()` from `tests/fixtures/providerInstance.ts` and pass the SoundCloud values as overrides so the test gets a complete provider.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two small problems: the Playlists shelf has no empty message, and a new test hand-builds a provider instead of using the shared fixture. No backlog item is linked."
+ },
+ "request_id": "frontend-3178-push-0cb24c9e23c8",
+ "seconds": 45.12268351099999,
+ "credits": 50.22598
+}
