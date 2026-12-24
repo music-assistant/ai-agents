@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "18e65434e21e864e95a1df36e00ad68aaeca73fe",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/README.md",
+   "line": 220,
+   "explanation": "The audiobook section says a single file with embedded chapters is a book of its own, stored with that file's checksum. It doesn't mention that new or changed files next to it can now make the sync read that book again, then turn it into a multi-file book or remove it as a chapter.",
+   "fix": "Add a sentence saying that a stored single-file book is checked again when a new or changed file with a track tag in its book folder gives the same book name."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_changed_audiobook_files` has one caller in the repository, and it passes the new `books_to_recheck` argument in the right position.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 859
+  },
+  {
+   "fact": "The WebDAV provider inherits the sync and only overrides how tags are read. It uses the same tag parser, which reports failed or timed-out reads as `InvalidDataError`, the error the recheck catches.",
+   "file": "music_assistant/providers/webdav/provider.py",
+   "line": 248
+  },
+  {
+   "fact": "The cloud storage providers inherit the sync and read tags through the same parser, so the recheck handles their read errors in the same way.",
+   "file": "music_assistant/providers/filesystem_cloud/base.py",
+   "line": 396
+  },
+  {
+   "fact": "Removing a chapter's mapping keeps the library item when another mapping remains. If only one is left, the item is rebuilt from it, which gives the merged book its full length and chapters.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1868
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "why": "All changed parts and the related sync, audiobook parsing and deletion code were read, but not the unrelated rest of this very large file."
+  }
+ ],
+ "summary": "No blocking issues: the recheck handles both a later part and a first part that was stored as its own book, and failed tag reads are now reported. One minor README point remains; `spec.md` describes an unrelated onboarding page, so the change was checked against the PR description instead.",
+ "request_id": "server-9309-issue-8017033300",
+ "seconds": 109.115658691,
+ "credits": 90.63264
+}
