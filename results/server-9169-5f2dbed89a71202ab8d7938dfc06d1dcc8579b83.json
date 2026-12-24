@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "5f2dbed89a71202ab8d7938dfc06d1dcc8579b83",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2119,
+   "explanation": "A cache miss or an unexplained listing change fetches every remaining page of a Spotify show's catalogue with caching disabled. This violates the repository's two-page limit per catalogue request; load subsequent pages on demand instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2113,
+   "explanation": "The incremental update treats an unchanged episode count and matching first page as proof that the entire listing is current. Removing an episode and adding another further down leaves the deleted episode cached and the replacement missing indefinitely, because each update renews the 30-day expiration even on an explicit refresh."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2097,
+   "explanation": "Building the complete ID list and set synchronously traverses an arbitrarily large podcast listing on the event loop. The subsequent episode filtering and progress replacement have the same issue; process these collections cooperatively or offload the work."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 500,
+   "explanation": "Neither playlist enumeration loop guarantees a suspension per item, since `_get_all_items` yields an entire page without awaiting between entries. Add a cooperative yield per playlist as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1323,
+   "explanation": "An unavailable fetched match is added to `matches` before checking playability, so the outer loop skips subsequent artist and version queries and source selection stops searching other providers. With `first_match_only`, an unavailable match must not count as a successful search."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/wled_audio_sync/setup_flow.py",
+   "line": 34,
+   "explanation": "Removing the range also removes the port bounds without replacing them with validation. The setup can now accept an invalid UDP port such as 70000, which fails when the provider sends audio packets; validate the original bounds independently of the slider."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 994,
+   "explanation": "Suppressing every `MusicAssistantError` and `OSError` treats permission failures, storage errors and unrelated folder-processing failures as if the folder had been removed. Limit suppression to errors that actually indicate a missing folder so other failures remain visible."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2079,
+   "explanation": "The new private episode-update helpers have multiline docstrings with parameter lists and implementation details. Keep private-method docstrings to one line and leave the algorithm explanation in the provider README."
+  }
+ ],
+ "request_id": "server-9169-push-5f2dbed89a71",
+ "seconds": 34.73047032599999,
+ "credits": 193.17128
+}
