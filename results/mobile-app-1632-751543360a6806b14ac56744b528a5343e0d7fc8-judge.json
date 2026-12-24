@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "751543360a6806b14ac56744b528a5343e0d7fc8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs the session event for the first sound to arrive later than a whole second design request that also fails. `show()` stores every session event, even while a sound change is pending, so the rollback session is normally current by then. A late event also corrects the controls by itself.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 84
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "If the answer arrives before the event, `updating` can clear early because the answer's `previewSwitching` isn't read. The server has already designed the new sound by then, so Save stores the right one. The following event still shows the switch as busy. The effect is a brief wrong status, not a wrong save.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 75
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Requests go out one at a time, so a newer change doesn't cancel the earlier one. An error here means the server really refused a request or didn't answer it. Reporting it matches how the preview loop keeps errors, and the sound shown still follows the newest answer.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 61
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`nameResult(false)` only clears `naming`, so the page returns to the sound page when naming was opened from there. The comment mentions only the result.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 247
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep Save disabled until the server has answered every sound change, also when correction is switched off, and add a test for it.",
+    "raised_by": [
+     "review-5039867737",
+     "pullreview-6488453024",
+     "pullreview-6490810758"
+    ],
+    "settled_by": [
+     "review-5046688977",
+     "review-5046723379"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034486592"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good, and the earlier timing issue is fixed. Save now stays disabled until the server has answered every sound change, including those still waiting to be sent, even if someone switches room correction off. The new tests cover this.\n\nWe have no further changes to request. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker that supports room correction",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed: two minor points remain, and the earlier Save timing issue is fixed. The author tested the change on a Home Assistant Voice PE."
+ },
+ "request_id": "mobile-app-1632-push-751543360a68",
+ "seconds": 61.01676432299999,
+ "credits": 49.64474
+}
