@@ -1,0 +1,167 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "dad06466ad65e13ff042949ae20924fc8053fcb5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The daemon does keep a strong reference to its key through self.mass, so the weak registry never drops an entry. A normal process runs one server for its whole life, so this only matters to tests that create several.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 46
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The restart does take the logger of whoever acquires last. It needs a second holder with a quieter log level next to a sender with the PTP trace opt-in; only the AirPlay provider acquires the daemon today, and the effect is limited to lost debug output.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 171
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Release does not reconcile the trace setting, but a reload does so on the next acquire, which a test covers. It only remains when the tracing provider is disabled while another one holds the daemon, and no second holder exists yet. The effect is extra debug output.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 187
+   },
+   {
+    "ids": [
+     "A4",
+     "B3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private methods _start, _reset_warn_budget and _warn_line have multi-line docstrings, two of them with parameter lists, while the review guidelines ask for one line. This is style only.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 257
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Acquiring with nqptp compatibility restarts a running daemon without checking for active streams. Nothing requests compatibility yet, and the Python code does not show whether running streams reattach, so this is a point to check when the receiver starts using it.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 170
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "DAEMON_UP_LINE is defined in this file but no longer used there; the tests that read it moved to test_ptp_daemon.py, which has its own copy.",
+    "file": "tests/providers/airplay/test_provider.py",
+    "line": 43
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "No other provider imports the daemon in this PR, so nothing crosses a provider boundary yet. The module wraps the cliairplay binary and CLI helpers that live in the AirPlay package. Where it should live is a choice for the follow-up that adds the second holder.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 49
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test registers its own pin and only asserts clock.rate_pinned, so it does not exercise the daemon. Pinning itself is already covered in tests/helpers/test_timeline_clock.py, so no behaviour is left untested.",
+    "file": "tests/providers/airplay/test_ptp_daemon.py",
+    "line": 693
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A restart could leave the clock daemon running after the last release, or start a second copy.",
+    "raised_by": [
+     "review-5050231684"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a test that the last release cancels a running output reader and waits for it to finish.",
+    "raised_by": [
+     "review-5050231693"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Try nqptp compatibility again once the last provider that needs it has released the clock.",
+    "raised_by": [
+     "review-5050299423"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Correct the README and code comment about running next to a real nqptp.",
+    "raised_by": [
+     "review-5050299427"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Log a warning when the check for nqptp support fails.",
+    "raised_by": [
+     "review-5050394255"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Check that the daemon still runs right after an unknown provider tries to release it.",
+    "raised_by": [
+     "review-5050394265"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The shared AirPlay clock daemon looks good, and all six earlier requests are now addressed.\n\nA failed check for nqptp support now produces a warning, with a test covering it. The test for a provider that never took the clock now checks immediately that trying to release it leaves the daemon running.\n\nThe four earlier fixes are still in place: restarts are coordinated with providers taking and releasing the clock, a test checks that shutdown waits for the output reader to stop, nqptp compatibility can be retried once the last provider that needs it releases the clock, and the README and code comment explain the port conflicts correctly.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay 2 speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the shared clock daemon looks sound and all six earlier requests are fixed. Only minor points remain, and no test on real hardware is confirmed yet."
+ },
+ "request_id": "server-9370-issue-8047471578",
+ "seconds": 73.177147176,
+ "credits": 70.54894
+}
