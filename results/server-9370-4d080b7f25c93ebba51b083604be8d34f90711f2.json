@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4d080b7f25c93ebba51b083604be8d34f90711f2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 160,
+   "explanation": "Timeline and crash restarts run outside `_lock` and temporarily clear `_process`. A holder acquiring during that window can start a second daemon, leaving the two processes competing for UDP ports and potentially losing track of the working one; serialize all lifecycle transitions."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 300,
+   "explanation": "A crash or nqptp fallback restart can be awaiting binary or interface lookup when the last holder releases the daemon. Resetting `_stop_requested` here discards that release and allows the monitor to spawn a daemon nobody holds."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 182,
+   "explanation": "Releasing the only holder that requested tracing returns immediately when another holder remains, leaving per-packet tracing enabled indefinitely without an opt-in. Reconcile the effective trace setting on release as well as acquisition."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 171,
+   "explanation": "When a non-verbose receiver requests compatibility and restarts an already tracing sender daemon, its logger replaces the verbose sender logger. The daemon still generates the trace, but the receiver logger discards it; retain a verbose requesting holder's logger while tracing."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 46,
+   "explanation": "The weak-key registry strongly retains each daemon, which in turn strongly retains its server through `self.mass`, so entries can never be garbage-collected. Store the daemon on the server or break the registry's strong reference chain."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/airplay/test_provider.py",
+   "line": 104,
+   "explanation": "The existing test that verifies unload awaits cancellation of the stdout reader was removed without equivalent coverage in the daemon tests. Restore it against the last holder's `release()` to protect process cleanup ordering."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 409,
+   "explanation": "The private `_warn_line` docstring describes implementation details and includes a parameter list. Reduce it to one line, and similarly shorten `_start` and `_reset_warn_budget`, keeping essential rationale in concise inline comments."
+  }
+ ],
+ "request_id": "server-9370-issue-8046342008",
+ "seconds": 32.127966149,
+ "credits": 103.06256
+}
