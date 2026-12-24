@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "88fec27e52c9811cbf3d6f59427af948850d348f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 179,
+   "explanation": "A failed or undecodable presets request becomes an empty list with no log or error, so it looks the same as a server without presets. `read()` now also runs on every reconnect, so one failed request removes presets already on screen; keep the shown presets and log the failure.",
+   "principle": "Never silently swallow errors or anomalous data; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 203,
+   "explanation": "The new `read()` catches every `Exception` and discards it, so a programming error appears only as the generic load error with nothing in the log. `sendRequest` already returns a `Result` and `resultAs` handles decode failures, so drop this catch or narrow it, and log the failed result as `save()` does.",
+   "principle": "Catch specific, expected exception types; no broad or bare except that hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
+   "line": 274,
+   "explanation": "This new public test sits below the private `preset()` helper, apart from the other view model tests. Move it up next to `aPresetAnswerKeepsANewerChangeFromAnotherClient` so the private helpers stay together at the bottom.",
+   "principle": "Order class contents with public methods first and private/helper methods at the bottom.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+  }
+ ],
+ "request_id": "mobile-app-1619-push-88fec27e52c9",
+ "seconds": 182.858648388,
+ "credits": 110.49704
+}
