@@ -1,0 +1,83 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "76b218a5bf0c7689f696b52c9454b2a823c986dc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This was already requested on the earlier head and still applies. openSetup() infers support from the calibration list request, and any failed answer sets canKeepRecordings to false until setup is reopened. Other optional server features in the app compare schema_version with a *_MIN_SCHEMA constant.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 205
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The path exists: closeSetup() keeps keepRecordings, and a failed list request hides the switch without clearing it. But the user must have turned the switch on themselves, backed out and reopened setup, and then have only that one request fail while the start succeeds. A schema check instead of the request removes this path too.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 206
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The policy says the server keeps nothing unless \"you\" turn the switch on. A phone can join by QR code or continue a measurement that another device started, and neither the join text nor the policy says that its recordings may then be kept.",
+    "file": "docs/PRIVACY-POLICY.md",
+    "line": 57
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Check the server's schema version instead of using the calibration file list to decide whether to show the \"Keep the recordings\" switch, because a failed request hides it.",
+    "raised_by": [
+     "pullreview-6488456252",
+     "review-5039870556"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The switch resets after each measurement and the deletion warning looks good. The server support check from the last review is still open, and the privacy policy needs a small correction.\n\n**Requested changes**\n\n1. [PROBLEM] If the app can't load the calibration file list, it hides \u201cKeep the recordings\u201d until the user reopens setup, even on a server that supports it. In `RoomCorrectionViewModel.kt:205`, follow the [project standard](https://github.com/music-assistant/server/pull/4487#discussion_r3634100959) and check the server's `schema_version` against a `*_MIN_SCHEMA` constant instead.\n2. [PROBLEM] The privacy policy overlooks recordings kept because someone turned on the switch on another device (see the comment on `docs/PRIVACY-POLICY.md`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "docs/PRIVACY-POLICY.md",
+    "line": 57,
+    "body": "[PROBLEM] When someone joins or continues a measurement on their phone, the server can keep that phone's recordings even if they never turned on the switch themselves. Make it clear that the setting applies to the whole measurement and may have been turned on from the device that started it.",
+    "suggestion": "- While you measure a room for room correction: the **sound your microphone records** and the **model name of your phone**. The server analyses the sound to work out the correction and does not keep it, unless **Keep the recordings** is on for that measurement. If another device started the measurement, it may have been turned on there. Then your server stores the recordings so that you can download them later, until you delete the corrections saved from that measurement, or for up to 7 days if you do not save one. During a measurement, the app also reads the motion sensor to check whether you hold the phone upside down. These readings stay on your phone."
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Adds a \"Keep the recordings\" switch to the room correction setup in the app, so the server keeps the microphone recordings of one measurement for later download (#1618).",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: the earlier request to check the server's schema version is still open, and the privacy policy doesn't cover measurements started on another device. The rest of the change looks sound."
+ },
+ "request_id": "mobile-app-1637-push-76b218a5bf0c",
+ "seconds": 65.00571984499999,
+ "credits": 51.27682
+}
