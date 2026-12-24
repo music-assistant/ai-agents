@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c5773ac7cc37276543b2c54b60f16b6fdbe0b6bf",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 396,
+   "explanation": "The final record retains its trailing newline, so the secret-assignment regex's `\\Z` alternative cannot match an unterminated quoted password there. A log ending with `password=\"open sesame\\n` exposes the password, unlike the same record followed by another entry; sanitize the final record without its line terminator and restore it afterward."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 139,
+   "explanation": "The full log, which can reach 10 MB, is scanned synchronously on the event loop before sanitization moves to a worker thread. Move logged-name extraction into a worker too, so this pass cannot stall audio playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 385,
+   "explanation": "The pause deadline is checked only on cache misses, so a large log of repeated messages can run through nearly the entire file without taking a break. Check the deadline independently of cache hits and cover repeated records in the pause test."
+  }
+ ],
+ "request_id": "server-9368-issue-8045266427",
+ "seconds": 27.320377625000006,
+ "credits": 47.77536
+}
