@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1b357e8558a25522962631911b2f7167af79c663",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/pages/RoomCorrectionPage.kt",
+   "line": 100,
+   "explanation": "The new test helper `assertNotShown` isn't used by any test, so it is dead code.",
+   "fix": "Remove `assertNotShown`, or use it in a test that needs it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`RoomCorrectionScreen` gained a required `playerControls` parameter. Its only caller is `TopLevelNavRoot`, which passes it.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 241
+  },
+  {
+   "fact": "Saving now stores the result's `selected` version instead of `recommended`. The On side of the preview requests the same `selected` version, so the user saves the version they heard.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 246
+  },
+  {
+   "fact": "Leaving a result now ends the preview through `ResultPreview.end()`. The job is added to `leaving`, which `leave` joins before the scope is cancelled, so the command is still answered after the page closes.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 390
+  }
+ ],
+ "unread": [],
+ "summary": "The preview flow holds up, and the earlier requests are fixed or settled. There is one minor point: an unused test helper.",
+ "request_id": "mobile-app-1631-push-1b357e8558a2",
+ "seconds": 83.79751170999998,
+ "credits": 80.78546
+}
