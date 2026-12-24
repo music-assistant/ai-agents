@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "57f63e3daba773a04d6c92a3aad0403bead5bb2f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/bridge_manager.py",
+   "line": 858,
+   "explanation": "Once a browser or app client with an old link to the device disconnects, `get_protocol` returns None and the link counts as the device's own client again, so the next evaluation (such as a saved player setting) stops the bridge. The player controller also checks `_unattached` and still ignores that link, so the AirPlay player loses its Sendspin output although the controller leaves the place to the bridge.",
+   "fix": "Use the controller's rule here, including clients that disconnected (`_unattached`), and extend the web player test with a disconnect followed by an evaluation."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_hold_derived_protocols_without_place` now takes the player. Its three callers (attach, merge and switching an output on) all pass a live player, so no caller still uses the old protocol id argument.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 124
+  },
+  {
+   "fact": "A protocol that rides on another one still counts every other protocol of its domain, so two bridges still can't share a player. Only a protocol that rides on nothing now ignores bridges.",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 345
+  },
+  {
+   "fact": "When a new protocol attaches to an existing player, a bridge that loses its place is detached before the new protocol is added, so the relaxed domain check doesn't leave two Sendspin protocols attached.",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 486
+  },
+  {
+   "fact": "Merging still refuses two players that each have a bridge or each have a client of their own, because the domain is compared together with whether the protocol rides on another one.",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 516
+  },
+  {
+   "fact": "The new bridge check applies to the AirPlay, squeezelite and Chromecast managers. It skips ids with the bridge prefix, so a Cast receiver app that connected before its bridge can still be claimed.",
+   "file": "music_assistant/providers/sendspin/bridge_manager.py",
+   "line": 847
+  },
+  {
+   "fact": "Saving a player's config evaluates its bridges, so a bridge can come back when the device's own client is switched off while it is away.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 3124
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the bridge can stop after a browser or app client with an old link to the device disconnects. The linking, merging and restore paths otherwise hold up, and no schema bump is needed.",
+ "request_id": "server-9340-issue-8044344536",
+ "seconds": 111.07357059200001,
+ "credits": 151.0641
+}
