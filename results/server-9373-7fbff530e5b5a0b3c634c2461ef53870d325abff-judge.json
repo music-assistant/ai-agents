@@ -1,0 +1,123 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7fbff530e5b5a0b3c634c2461ef53870d325abff",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Python reads daemon.source_codec before it awaits _get_pcm_format, which can wait up to 2 seconds for the first audio. A codec report that arrives during that wait is missed, and the stream details are then kept for the whole session.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 364
+   },
+   {
+    "ids": [
+     "A1",
+     "B3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The codec is only stored on the daemon. The session keeps its stream details, and only _on_format_change rewrites them, which needs a different PCM format. A late codec report or an ALAC/AAC switch at the same rate and depth leaves the wrong codec on display.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1127
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is the documented live behaviour: a stream gets the audio from the moment it attaches. Each record has a play time at most about 1.5 seconds ahead, so replaying audio from before the stream attached would make it late or add lasting delay. The PR also states that a format switch restarts playback once.",
+    "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+    "line": 388
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap exists, but a normal stop cancels the runner while it reads stderr, and the cleanup then runs in full. It only leaks when shairport-sync exits by itself and a stop lands during that short close, and what remains is one idle descriptor and its reader callback.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 868
+   },
+   {
+    "ids": [
+     "A3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The server only adds an input readrate to an audio source when needs_pacing is set, which it is not here, so the argument repeats ffmpeg's default and changes nothing.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 376
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring still names shairport-sync as a named pipe producer that writes silence during a pause, while the receiver now uses a custom stream with the server's silence keepalive.",
+    "file": "music_assistant/models/media_capabilities.py",
+    "line": 337
+   },
+   {
+    "ids": [
+     "A5",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods have multi-line docstrings with parameter lists, where the review guidelines ask for one line.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1277
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach looks sound, but there are two cases where the player can show the wrong codec.\n\n**Requested changes**\n\n1. [PROBLEM] The receiver can miss the sender's codec while waiting for the first audio (see the comment on `provider.py` at line 364).\n2. [PROBLEM] Once playback starts, the player can keep showing an outdated codec (see the comment on `provider.py` at line 1127).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 364,
+    "body": "[PROBLEM] The receiver reads the codec before waiting for the first audio to determine the sample rate and bit depth. If the sender reports the codec during that wait, the player can show ALAC for an AAC stream or show the previous session's codec. Wait for the audio format first, then read the codec.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1127,
+    "body": "[PROBLEM] The receiver records the new codec but doesn't update the running stream. If the codec arrives late or the sender switches between ALAC and AAC without changing the sample rate or bit depth, the player keeps showing the old codec. Update the active stream's audio format with the new codec and refresh what the player shows.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "iPhone streaming over AirPlay 2",
+   "bugfix": false,
+   "breaking": false,
+   "held": true,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems, both about the codec shown for a stream; the other confirmed points are minor. The description says this can only be merged once the server runs on the base image of #9369."
+ },
+ "request_id": "server-9373-issue-8046342876",
+ "seconds": 100.53734111699998,
+ "credits": 88.66948
+}
