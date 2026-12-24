@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0d3e9a5aeb82f10700c668ac6d1859f70ac051a8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/pages/RoomCorrectionPage.kt",
+   "line": 94,
+   "explanation": "The new test helper `assertNotShown` is never called by any test, so it is dead code.",
+   "fix": "Remove it, or use it in a test that needs it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`RoomCorrectionScreen` has a single caller, and it passes the new required `playerControls` argument.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 241
+  },
+  {
+   "fact": "Saving now uses `selected` instead of `recommended`. The preview plays the same `selected` version, so the user saves the version they heard.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 73
+  },
+  {
+   "fact": "Leaving a result still sends a preview with a null variant and waits for the answer. It now goes through the same queue as the other previews, so an older one cannot finish after it.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 84
+  },
+  {
+   "fact": "The new `RoomCorrectionSession` and `CorrectionResult` fields all have defaults, so session data without them still decodes.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 48
+  }
+ ],
+ "unread": [],
+ "summary": "The preview flow, music picker and volume control hold up, and the earlier fixes are in place. There is one optional point about an unused test helper.",
+ "request_id": "mobile-app-1631-push-0d3e9a5aeb82",
+ "seconds": 110.30984401000002,
+ "credits": 97.8191
+}
