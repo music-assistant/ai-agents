@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9bb3f0111691eed6e6b0d1f007ea29eed4622f26",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4339,
+   "explanation": "The private method `_migrate_library_sync_schedule` has a multi-paragraph docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Keep the first sentence as the docstring and move the note about running before the tasks are registered to a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new default is 24 hours only when `is_streaming_provider` is true. The file, Plex, Jellyfin, Emby, Subsonic, Audiobookshelf and other self-hosted providers return False there, so they stay on 12 hours.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1620
+  },
+  {
+   "fact": "Apple Music inherits the base `is_streaming_provider`, which is True, so it still syncs every 24 hours without its own override.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 619
+  },
+  {
+   "fact": "The new migration skips Apple Music, so a 12-hour schedule picked after its own earlier migration is kept.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1974
+  },
+  {
+   "fact": "The stored schedules are moved after the old tasks are unregistered and before the new ones are registered, so the tasks are restored with the moved schedule.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2976
+  },
+  {
+   "fact": "Saving a provider's settings keeps stored values that have no config entry, so the pending marker survives until the provider loads.",
+   "file": "music_assistant/controllers/config/helpers.py",
+   "line": 69
+  },
+  {
+   "fact": "The iTunes podcast cache takes its lifetime from the effective sync schedule plus 10 minutes, so it follows the 24-hour interval without a separate change.",
+   "file": "music_assistant/providers/itunes_podcasts/__init__.py",
+   "line": 504
+  }
+ ],
+ "unread": [],
+ "summary": "The daily sync default and the move of existing schedules hold up, and a 12-hour schedule chosen for Apple Music is now kept, with a test. One minor docstring style point remains.",
+ "request_id": "server-9346-issue-8032908468",
+ "seconds": 77.00004632000001,
+ "credits": 85.41032
+}
