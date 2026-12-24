@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "eb6710ad0ccc935f460177e341b062c8025bc08b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2012,
+   "explanation": "On a track skip this clears the players while the same stream goes on, but the AirPlay bridge only drops its `_unplayed` copy on a clear and the Squeezelite bridge has no clear callback, so a bridged speaker can play the old track on and lose the overlapping start of the new one. I couldn't confirm this by reading, because it depends on whether aiosendspin starts the stream of a bridge again after a clear.",
+   "fix": "Check a track skip with an AirPlay and a Squeezelite player in the group. If the old audio plays on, have both bridges drop their queued and written audio on a clear."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A bridge drops the audio it already queued or wrote when a stream starts, not on a plain clear. The new clear in the middle of a stream is only safe for bridges if aiosendspin starts their stream again after it, which the files here don't show.",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 703
+  },
+  {
+   "fact": "The AirPlay Receiver is the only code that reads follows_source_play_times. With True it sends audio as soon as it arrives instead of holding it back, which the Sendspin session now places by play time.",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 481
+  },
+  {
+   "fact": "now_ns() returns the same value as before: from_raw_ns() holds the same formula and gets the same raw clock reading.",
+   "file": "music_assistant/helpers/timeline_clock.py",
+   "line": 105
+  },
+  {
+   "fact": "Only media of type AUDIO_SOURCE looks for play times, so queue tracks and radio keep committing without an explicit start time.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3559
+  },
+  {
+   "fact": "Joining players start over inside the commit loop, before it picks the DSP processes to read, so the loop can't wait for a player that is halfway through its restart.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2080
+  },
+  {
+   "fact": "A chunk that was cleared while its commit was in flight returns before it is added to the history or sent to joining players.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1869
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a track skip may leave old audio playing on bridged AirPlay and Squeezelite speakers, which needs a check. The two requests from the last review, about players with DSP that join during a track skip, are both fixed and have tests.",
+ "request_id": "server-9374-issue-8049613448",
+ "seconds": 229.433004622,
+ "credits": 195.6229
+}
