@@ -10,9 +10,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The loop does fetch the first page before it checks the threshold, and can read one page too many when the last needed match ends a page. That is at most one extra request per run, with no effect on the notes.",
+    "reason": "True, but the cost is small: the list is read lazily, so a release with ten or fewer PRs makes one extra request, and a match at the end of a page can cause at most one more. The notes stay correct.",
     "file": ".github/actions/generate-release-notes/generate_notes.py",
-    "line": 122
+    "line": 123
    },
    {
     "ids": [
@@ -21,7 +21,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The listing is outside the try block, so a GitHub error there does stop the script. It only matters when an error outlasts the client's own retries, and the compare calls just before it already stop the run in the same way. A fallback is a nice-to-have.",
+    "reason": "The list is read outside the try block, so a lasting GitHub error would stop the notes step. That needs an error that outlasts the client's own retries, and the comparison calls just before it are unguarded in the same way, so an outage could already stop this step. Falling back to a warning is optional hardening.",
     "file": ".github/actions/generate-release-notes/generate_notes.py",
     "line": 187
    }
@@ -34,7 +34,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The speedup keeps the same PRs in the same order in the release notes, and the new test covers a large release.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The faster lookup preserves which PRs appear in the release notes and in what order, and the new test covers a large release.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -48,9 +48,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes; the two points raised are minor. The bulk listing keeps the notes' filtering and order the same."
+  "summary": "No changes are needed: the faster lookup keeps the same PRs in the same order. Only two optional minor points remain."
  },
- "request_id": "server-9328-issue-8028826970",
- "seconds": 27.983560660000023,
- "credits": 32.26896
+ "request_id": "server-9328-issue-8029374746",
+ "seconds": 25.418105928999992,
+ "credits": 30.30844
 }
