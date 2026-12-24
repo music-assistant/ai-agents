@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ffd3176cbff8c38782b70c70df1fcc7006131baf",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/provider-page/bridge-client.js",
+   "line": 165,
+   "explanation": "Back-to-top links don't work: `#top` is cancelled and then finds no element unless the page defines one, and `#` has an empty hash, so it is sent to the app as an `open`. If the page was opened at a fragment such as `edit#advanced`, clicking `#` changes the route and reloads the page, losing anything typed in it.",
+   "fix": "Treat a same-page link whose href is `#`, or `#top` without a matching element, as a scroll to the top, and don't send it to the app."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/provider_pages.ts",
+   "line": 165,
+   "explanation": "`navigateFromPage` keeps the query of the path a page asks for, so `musicAssistant.navigate(\"/albums?player=kitchen\")` switches the active player and `?frameless=1` hides the menu and player bar, without a click from the user. Links inside a page are already kept away from these keys, but this call is not.",
+   "fix": "Drop `player`, `showFullscreenPlayer` and `frameless` from the resolved query before pushing the route, and add a test for it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "openProviderPage now replaces the current view instead of opening a tab. Settings forms in a routed view hold that navigation in their leave guard while there are unsaved changes, so edits there are not lost silently.",
+   "file": "src/views/settings/EditConfig.vue",
+   "line": 632
+  },
+  {
+   "fact": "An action run from the setup wizard can now navigate the app, and the wizard already pauses itself after a route change, so it does not cover the provider page.",
+   "file": "src/components/onboarding/OnboardingDialog.vue",
+   "line": 103
+  },
+  {
+   "fact": "The body parameter of sendHttpProxyRequest is optional and the existing service worker bridge passes none, so its requests keep the same message format.",
+   "file": "src/plugins/remote/http-proxy.ts",
+   "line": 354
+  },
+  {
+   "fact": "The new options parameter of getItemByUri is optional, and the existing callers pass only a uri, so their error handling is unchanged.",
+   "file": "src/plugins/api/index.ts",
+   "line": 1974
+  },
+  {
+   "fact": "send() uses the extracted maxMessageSize(), which returns the same value as the inline expression it replaces, so chunking of API messages is unchanged.",
+   "file": "src/plugins/remote/webrtc-transport.ts",
+   "line": 220
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: back-to-top links inside a provider page don't work, and a page's navigate call can still switch the active player or hide the app's controls. Links and actions that open a specific section now keep their fragment, with tests for both.",
+ "request_id": "frontend-3764-issue-8036931550",
+ "seconds": 258.79165313600004,
+ "credits": 171.86784
+}
