@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5d7c220f201c302d78b1dc553c8edd7018133fe4",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The normalized term is set before the cache key, the task id and the provider call are built from it, so all three always use the same spelling.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3659
+  },
+  {
+   "fact": "Track matching compares result titles with the original track name, not with the lowercased search term, so the new spelling does not affect which candidates are accepted.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1491
+  },
+  {
+   "fact": "Nugs casefolds the query itself before it resolves artist, venue and date filters, so a lowercase term gives the same filters.",
+   "file": "music_assistant/providers/nugs/__init__.py",
+   "line": 565
+  },
+  {
+   "fact": "Pandora lowercases both the query and the station name before its local substring match, so it did not rely on the original casing.",
+   "file": "music_assistant/providers/pandora/provider.py",
+   "line": 819
+  },
+  {
+   "fact": "File based providers search the library database, which normalizes the search term itself before matching.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3201
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The search term is normalized before the cache key and the provider call, the provider-side matching I checked ignores case, and the new tests cover casing, spacing and the shared cache entry.",
+ "request_id": "server-9320-issue-8017882812",
+ "seconds": 100.02043092699998,
+ "credits": 100.22022
+}
