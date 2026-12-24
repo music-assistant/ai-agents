@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "34b3f91ba7c424a4a0e805184bc7f2deef106857",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 417,
+   "explanation": "The Play snapshots `pauseMark` synchronously, but Pause and Stop still increment it inside their asynchronously launched `sendOrQueue`. A quick Pause followed by Play can therefore capture the old count and incorrectly drop the newer Play when the earlier Pause coroutine runs."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 660,
+   "explanation": "A server playing update can still clear `pendingPlay` before the waiting resume is sent whenever the output is not held. If the server subsequently reports paused during reconnection, the spinner disappears, `wantsSession` becomes false, and a second tap starts another Play instead of cancelling the waiting one."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalCommandQueue.kt",
+   "line": 133,
+   "explanation": "The new private `awaitClear` helper appears before the public `clear` method. Move it below the public methods to follow the project's method-ordering convention."
+  }
+ ],
+ "request_id": "mobile-app-1650-push-34b3f91ba7c4",
+ "seconds": 21.752377783,
+ "credits": 43.27556
+}
