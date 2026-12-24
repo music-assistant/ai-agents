@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ff3e26b82c7f1fb0a2b53c7304b9b4786fe3b017",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+   "line": 80,
+   "explanation": "The bass and treble sliders have no accessible name or dB value, because their label and value are separate texts. A screen reader user who focuses a slider can't tell which one it is and hears a generic value instead of the dB setting.",
+   "fix": "Add semantics to the Slider with the label as contentDescription and the formatted dB text as stateDescription."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "CorrectionSwitch is the only caller of CurveSwitch and passes the new compact argument by name, so adding it before enabled doesn't shift any argument.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CorrectionSwitch.kt",
+   "line": 29
+  },
+  {
+   "fact": "The view model state is the only production caller of pageOf and passes changingSound; the parameter defaults to false, so the other calls in the tests keep their behavior.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 81
+  },
+  {
+   "fact": "The new design and follows_speaker fields of CorrectionResult have defaults, so results without them still decode and existing constructor calls still compile.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 125
+  },
+  {
+   "fact": "Save now waits for pending sound changes, and it can't stay disabled forever because every request without an answer fails after a timeout.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 971
+  }
+ ],
+ "unread": [],
+ "summary": "One minor accessibility point about the new sliders. Save stays disabled until every sound change is answered, and the tests cover this.",
+ "request_id": "mobile-app-1632-push-ff3e26b82c7f",
+ "seconds": 93.19234206699991,
+ "credits": 89.6083
+}
