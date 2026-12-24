@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c6a459a95d2868d99272880244ad3a6ecdcd7b6d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 2535,
+   "explanation": "The details request for a hub runs outside the per-item try, so one failure (a timeout, or the 404 Plex gives when none of the keys exist, such as a one-item hub whose item was just deleted) aborts the whole payload. Every Plex home row is then missing on a cold start or stays stale, where before only the failing item was skipped.",
+   "fix": "Catch PlexApiException and requests.exceptions.RequestException around this call, log it, and fall back to hub._partialItems for that hub. Let ProviderUnavailableError propagate."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 2285,
+   "explanation": "The listing is now read cooperatively, but the loop that builds the episodes from it still never suspends. A podcast with many hundreds of episodes can therefore still hold the event loop, which is the stutter this PR fixes and which the event loop rule in AGENTS.md names for podcast episodes.",
+   "fix": "Add `await asyncio.sleep(0)` at the start of each round of the loop, before the `continue`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1812,
+   "explanation": "This comment still explains the code by plexapi reloading partial objects on an attribute read, which this PR turns off for the whole process. The comments in `_mix_playlist_fields` (line 1986) and in `get_musicbrainz_id` in helpers.py (line 472) are outdated in the same way.",
+   "fix": "Shorten or remove the parts of these comments about automatic reloads."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The auto reload setting is process-wide, so it also affects Plex Connect. That provider reads only the key and playQueueItemID of play queue items, both with a None fallback, and resolves tracks through the Plex provider's get_track.",
+   "file": "music_assistant/providers/plex_connect/parsing.py",
+   "line": 23
+  },
+  {
+   "fact": "The resume position check calls reload() explicitly in a thread, so it does not depend on the automatic reload that was turned off.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 781
+  },
+  {
+   "fact": "Items that the details request does not return fall back to the listing item, so playlists, stations and individual missing items keep their place.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1608
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems and one minor point: a failed details request for one hub drops all Plex home rows, and the podcast episode loop can still hold the event loop. The supplied spec describes a frontend onboarding page unrelated to this PR, so it was not used to judge the change.",
+ "request_id": "server-9342-issue-8031984544",
+ "seconds": 168.42303984400002,
+ "credits": 106.699
+}
