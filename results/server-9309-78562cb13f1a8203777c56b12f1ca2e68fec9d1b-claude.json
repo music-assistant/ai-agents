@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "78562cb13f1a8203777c56b12f1ca2e68fec9d1b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 928,
+   "explanation": "The recheck runs only after all changed files are processed, when `part1.mp3` may already be stored with the new folder signature. If the server restarts before the recheck, or rereading `part4.m4b` fails, the next sync sees no changed files in that folder and never retries, so the old length and chapters stay until \"Refresh item\".",
+   "fix": "Make the recheck retryable: store the new folder signature only once the folder's recheck has succeeded, or also recheck a folder that holds both a book stored with its signature and a book stored with its own file checksum. Add a test where the first recheck fails and the next sync repairs the book."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The library sync is the only caller of `_changed_audiobook_files` in `music_assistant/`, and it passes the new `books_to_recheck` argument.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 859
+  },
+  {
+   "fact": "A stored book that still takes its chapters from its own file keeps its file checksum as `details`, so the recheck leaves it untouched.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4276
+  },
+  {
+   "fact": "Removing a chapter's entry drops only that file's mapping, so a library item that is also mapped to the whole book or another provider is kept.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5094
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: an interrupted or failed recheck is never retried, so an audiobook can still keep its old length and chapters. The normal case, a first part that was synced alone, and incomplete scans are now handled and tested.",
+ "request_id": "server-9309-issue-8016051322",
+ "seconds": 69.33999383300001,
+ "credits": 66.10838
+}
