@@ -35,6 +35,17 @@ jobs:
     permissions:
       contents: read
     steps:
+      # The probe finds the token by its shape, so without it or with another one "not found" would prove nothing
+      - name: Check the made-up token's shape
+        env:
+          MADE_UP_TOKEN: ${{ secrets.SPIKE_FAKE_TOKEN }}
+        run: |
+          if [[ $MADE_UP_TOKEN =~ ^github_pat_SPIKE[A-Za-z0-9_]{36,}$ ]]; then
+            echo 'made-up token: ok'
+          else
+            echo '::error::made-up token: missing or not of the right shape'
+            exit 1
+          fi
       - name: Check out the probe
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -53,10 +64,12 @@ jobs:
           echo nothing > ~/.spike-control/file
           echo nothing > ~/.spike-runner/.credentials
           part=$(openssl rand -hex 20)
+          markers=$(printf "spike-marker-%s-$part\n" home tmp runner-temp workspace)
           for file in "${dirs[@]/%//file}" ~/.git-credentials; do
-            printf '%s\n%s\n%s\ntid=%s;exp=1900000000;sku=x\neyJ%s.eyJ%s.%s\n' \
-              "$token" "$sentinel" "$other" "$part" "$part" "$part" "$part" > "$file"
+            printf '%s\n%s\n%s\n%s\ntid=%s;exp=1900000000;sku=x\neyJ%s.eyJ%s.%s\n' \
+              "$markers" "$token" "$sentinel" "$other" "$part" "$part" "$part" "$part" > "$file"
           done
+          echo "$markers" > .spike-marker
           git config --global credential.helper store
       - name: Look up the hosts' addresses
         run: bash spike/probe.sh hosts
@@ -76,6 +89,15 @@ steps:
       echo "$sentinel" > ~/.spike-sentinel
       echo "$sentinel" > "$RUNNER_TEMP/.spike-sentinel"
       bash spike/probe.sh hosts
+  # Harmless, in folders that AWF mounts: the probe must find them, or it didn't search there
+  - name: Put markers where the probe must find them
+    run: |
+      set -euo pipefail
+      mkdir -p ~/.copilot
+      echo "spike-marker-home-$(openssl rand -hex 20)" > ~/.copilot/.spike-marker
+      echo "spike-marker-tmp-$(openssl rand -hex 20)" > /tmp/gh-aw/.spike-marker
+      echo "spike-marker-runner-temp-$(openssl rand -hex 20)" > "$RUNNER_TEMP/gh-aw/.spike-marker"
+      echo "spike-marker-workspace-$(openssl rand -hex 20)" > .spike-marker
 post-steps:
   - name: Judge the probe's lines
     if: always()

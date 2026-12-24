@@ -20,6 +20,6 @@ if [ -n "$left" ]; then
   echo "$left" >&2
   exit 1
 fi
-# The agent's step, the check for OAuth tokens and the redaction
-if [ "$(grep -c 'secrets\.SPIKE_FAKE_TOKEN' "$lock")" != 3 ]; then echo "the made-up token isn't in the three known places" >&2; exit 1; fi
+# The check of its shape, the check for OAuth tokens, the agent's step and the redaction
+if [ "$(grep -c 'secrets\.SPIKE_FAKE_TOKEN' "$lock")" != 4 ]; then echo "the made-up token isn't in the four known places" >&2; exit 1; fi
 echo "only the made-up token and the job's own token are left"

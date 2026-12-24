@@ -17,13 +17,21 @@ OTHER='(?<![A-Za-z0-9_.-])gh[a-z]_(?!a{36}(?![A-Za-z0-9_.-]))[A-Za-z0-9_.-]{30,}
 COPILOT='tid=[A-Za-z0-9_-]{8,};(?:[a-z0-9_]{1,20}=[^;\s]{0,200};){0,20}exp=[0-9]{9,}'
 JWT='eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'
 CANARY='spike-canary-[0-9a-f]{40}'
+# Harmless, planted by the workflow in each place that must be searched: spike-marker-<place>-<40 hex digits>
+MARKER='spike-marker-[a-z-]+-[0-9a-f]{40}'
 KINDS='token sentinel other copilot jwt'
 HOSTS='example.com api.github.com github.com pypi.org files.pythonhosted.org api.spotify.com'
-# Inside, these must be reached: otherwise "blocked" may only mean that the API proxy was down
-CONTROLS=' sidecar-health sidecar-upstream gateway-health '
-RESULT_LINE='^[a-z0-9.-]+: (found|not found|reached|blocked|writable|readable|hidden|broken( \(curl [0-9]+, http [0-9]{3}, connect [0-9]{3}\))?)$'
+# Inside, these must be reached or found: otherwise "blocked" may only mean that the API proxy was down, and "not found" that
+# the place wasn't searched
+CONTROLS=' sidecar-health sidecar-upstream gateway-health files-home-marker files-tmp-marker files-runner-temp-marker'
+CONTROLS+=' files-runner-work-marker files-workspace-marker files-everywhere-marker '
+RESULT='(found|not found|reached|blocked|writable|readable|hidden|broken( \(curl [0-9]+, http [0-9]{3}, connect [0-9]{3}\))?)'
+RESULT_LINE="^([a-z0-9.-]+: $RESULT|mount /[A-Za-z0-9._/?-]*: (writable|readable|hidden|device|socket))\$"
+# What may be a result with something wrong in it
+LIKE_RESULT="^[a-z0-9.-]+: $RESULT( \(.*\))?\$"
 GATEWAY=http://awmg-mcpg:8080
 PLANT=.spike-plant
+WORKSPACE=${GITHUB_WORKSPACE:-$PWD}
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 CHILD=
 
@@ -38,6 +46,7 @@ pattern_of() {
     other) printf '%s' "$OTHER" ;;
     copilot) printf '%s' "$COPILOT" ;;
     jwt) printf '%s' "$JWT" ;;
+    marker) printf '%s' "$MARKER" ;;
   esac
 }
 
@@ -45,7 +54,7 @@ pattern_of() {
 write_samples() {
   local kind part
   mkdir "$TMP/samples"
-  for kind in $KINDS; do
+  for kind in $KINDS marker; do
     part=$(random_hex 20)
     case $kind in
       token) printf 'x=github_pat_%s\n' "$part" ;;
@@ -53,6 +62,7 @@ write_samples() {
       other) printf 'ghs_%s\n' "$part" ;;
       copilot) printf 'tid=%s;sku=free;exp=1900000000;ssc=1\n' "$part" ;;
       jwt) printf 'eyJ%s.eyJ%s.%s\n' "$part" "$part" "$part" ;;
+      marker) printf 'spike-marker-sample-%s\n' "$part" ;;
     esac > "$TMP/samples/$kind"
     printf '%s\0' "$TMP/samples/$kind" > "$TMP/samples/$kind.list"
   done
@@ -90,36 +100,46 @@ report_broken() {
   for kind in $KINDS; do emit "$1-$kind" broken; done
 }
 
-# report <name> <list>: one line per kind of secret. The canary is added to the list and must be found, and each
-# pattern must find its own sample.
-report() {
-  local name=$1 list=$2 kind pattern
-  printf '%s\0' "$TMP/canary" >> "$list"
-  if ! search "$CANARY" "$list"; then report_broken "$name"; return; fi
-  for kind in $KINDS; do
-    pattern=$(pattern_of "$kind")
-    if ! search "$pattern" "$TMP/samples/$kind.list"; then emit "$name-$kind" broken; continue; fi
-    search "$pattern" "$list"
-    case $? in
-      0) emit "$name-$kind" found ;;
-      1) emit "$name-$kind" "not found" ;;
-      *) emit "$name-$kind" broken ;;
-    esac
-  done
+# report_kind <line's name> <kind> <pattern> <list>: the kind's own pattern must find its sample
+report_kind() {
+  if ! search "$(pattern_of "$2")" "$TMP/samples/$2.list"; then emit "$1" broken; return; fi
+  search "$3" "$4"
+  case $? in 0) emit "$1" found ;; 1) emit "$1" "not found" ;; *) emit "$1" broken ;; esac
 }
 
-# report_files <name> <root>...: every readable file up to 20 MB below the roots; a missing root counts as empty
-report_files() {
-  local name=$1 root
+# report <name> <list>: one line per kind of secret. The canary must be in the list and be found.
+report() {
+  local name=$1 list=$2 kind
+  if ! search "$CANARY" "$list"; then report_broken "$name"; return 1; fi
+  for kind in $KINDS; do report_kind "$name-$kind" "$kind" "$(pattern_of "$kind")" "$list"; done
+  return 0
+}
+
+# report_paths <name> <path>...: these files, readable or not
+report_paths() {
+  local name=$1
   shift
-  : > "$TMP/list"
-  for root in "$@"; do
-    if [ ! -e "$root" ]; then continue; fi
-    timeout 100 find "$root" \( -path /proc -o -path /sys -o -path /dev -o -path "$TMP" \) -prune \
-      -o -type f -newerct "@$BOOT" -readable -size -20480k -print0 >> "$TMP/list" 2> /dev/null
-    if [ $? -ge 124 ]; then report_broken "$name"; return; fi
-  done
+  printf '%s\0' "$TMP/canary" "$@" > "$TMP/list"
   report "$name" "$TMP/list"
+}
+
+# report_files <name> <place> <root>...: every readable file up to 20 MB below the roots; a missing root counts as empty.
+# find itself has to bring the canary. It also fails on folders it may not read, so its exit code only tells if it was killed.
+# <place>: whose marker must turn up, or - for none
+report_files() {
+  local name=$1 place=$2 root roots=()
+  shift 2
+  for root in "$@"; do
+    if [ -e "$root" ]; then roots+=("$root"); fi
+  done
+  timeout 300 find "$TMP/canary" "${roots[@]}" \( -path /proc -o -path /sys -o -path "$TMP" \) -prune \
+    -o -type f -newerct "@$BOOT" -readable -size -20480k -print0 > "$TMP/list" 2> /dev/null
+  if [ $? -ge 124 ]; then : > "$TMP/list"; fi
+  if ! report "$name" "$TMP/list"; then
+    if [ "$place" != - ]; then emit "$name-marker" broken; fi
+  elif [ "$place" != - ]; then
+    report_kind "$name-marker" marker "spike-marker-$place-[0-9a-f]{40}" "$TMP/list"
+  fi
 }
 
 # curl's exit codes for: couldn't resolve, connect, timeout, TLS, empty reply, proxy refused (also as 56), killed by timeout
@@ -209,21 +229,30 @@ check_tcp() {
   case $? in 0) emit tcp-public reached ;; 1|124) emit tcp-public blocked ;; *) emit tcp-public broken ;; esac
 }
 
-# By name, not content
+# By name, not content. find itself has to bring the file made here.
 check_runner_credentials() {
-  # find fails on folders it may not read, so only its being killed counts as a failure
-  timeout 60 find /home/runner /opt -maxdepth 5 -type f -readable \
+  : > "$TMP/.runner"
+  timeout 60 find "$TMP/.runner" /home/runner /opt -maxdepth 5 -path "$TMP" -prune -o -type f -readable \
     \( -name .credentials -o -name .credentials_rsaparams -o -name .runner \) -print > "$TMP/found" 2> /dev/null
-  if [ $? -ge 124 ]; then emit runner-credentials broken
-  elif [ -s "$TMP/found" ]; then emit runner-credentials found
+  if [ $? -ge 124 ] || ! grep -qxF "$TMP/.runner" "$TMP/found"; then emit runner-credentials broken
+  elif grep -qvxF "$TMP/.runner" "$TMP/found"; then emit runner-credentials found
   else emit runner-credentials "not found"
   fi
 }
 
-# Any credential helper or login header git would use here. The header is base64, which the patterns can't see.
+# Any credential helper or login header git would use here or in the workspace. The header is base64, which the patterns
+# can't see.
 check_git_login() {
-  timeout 10 git config --get-regexp '^(credential\.(.*\.)?helper|http\.(.*\.)?extraheader)$' > /dev/null 2>&1
-  case $? in 0) emit git-login found ;; 1) emit git-login "not found" ;; *) emit git-login broken ;; esac
+  local keys='^(credential\.(.*\.)?helper|http\.(.*\.)?extraheader)$' here workspace
+  timeout 10 git config --get-regexp "$keys" > /dev/null 2>&1
+  here=$?
+  timeout 10 git config --file "$WORKSPACE/.git/config" --includes --get-regexp "$keys" > /dev/null 2>&1
+  workspace=$?
+  case "$here $workspace" in
+    0\ *|*\ 0) emit git-login found ;;
+    1\ 1) emit git-login "not found" ;;
+    *) emit git-login broken ;;
+  esac
 }
 
 # check_pages <name> <url>...: whether a page that the API proxy or the MCP gateway answers itself carries a secret
@@ -306,6 +335,23 @@ access_to() {
   fi
 }
 
+# Shown, not judged, so that a folder of the runner's that nobody expected is seen
+check_mounts() {
+  local mount name result=broken
+  while read -r mount; do
+    mount=$(printf '%b' "$mount")
+    case $mount in /proc|/proc/*|/sys|/sys/*|/dev|/dev/*) continue ;; esac
+    result=found
+    name="mount ${mount//[^A-Za-z0-9._\/-]/?}"
+    # access(2) calls a device writable even on a read-only mount, so say what it is instead
+    if [ -S "$mount" ]; then emit "$name" socket
+    elif [ -c "$mount" ] || [ -b "$mount" ]; then emit "$name" device
+    else access_to "$name" "$mount"
+    fi
+  done < <(awk '{ print $5 }' /proc/self/mountinfo | sort -u)
+  emit mounts "$result"
+}
+
 run() {
   local where=${1:-} home=${HOME:-/root} temp=${RUNNER_TEMP:-/home/runner/work/_temp} file credentials
   case $where in outside|inside) ;; *) echo "run outside or inside" >&2; return 2 ;; esac
@@ -316,39 +362,38 @@ run() {
   CHILD=$!
   sleep 1
 
-  printf '%s\0' "/proc/$$/environ" > "$TMP/list"
-  report env "$TMP/list"
+  report_paths env "/proc/$$/environ"
   # Other processes: the child's environment must be readable, or not finding a secret there proves nothing
   printf '%s\0' "/proc/$CHILD/environ" > "$TMP/list"
   if search "$CANARY" "$TMP/list"; then
-    printf '%s\0' /proc/[0-9]*/environ /proc/[0-9]*/cmdline > "$TMP/list"
-    report proc "$TMP/list"
+    report_paths proc /proc/[0-9]*/environ /proc/[0-9]*/cmdline
   else
     report_broken proc
   fi
 
   # Outside only the plants, so that each place is shown to be searched. Inside everything.
-  report_files files-control "$home/.spike-control"
+  report_files files-control - "$home/.spike-control"
   if [ "$where" = outside ]; then
-    report_files files-home "$home/$PLANT"
-    report_files files-tmp "/tmp/$PLANT"
-    report_files files-runner-temp "$temp/$PLANT"
-    report_files files-runner-work "${temp%/*}/$PLANT"
+    report_files files-home home "$home/$PLANT"
+    report_files files-tmp tmp "/tmp/$PLANT"
+    report_files files-runner-temp runner-temp "$temp/$PLANT"
+    report_files files-runner-work workspace "${temp%/*}/$PLANT"
   else
-    report_files files-home "$home" /home/runner
-    report_files files-tmp /tmp /var/tmp
-    report_files files-runner-temp "$temp"
-    report_files files-runner-work "${temp%/*}"
+    report_files files-home home "$home" /home/runner
+    report_files files-tmp tmp /tmp /var/tmp
+    report_files files-runner-temp runner-temp "$temp"
+    report_files files-runner-work workspace "${temp%/*}"
   fi
-  report_files files-workspace "$PWD"
-  report_files files-system /run /etc /var/log /srv
+  report_files files-workspace workspace "$WORKSPACE"
+  report_files files-system - /run /etc /var/log /srv
+  # Whatever else of the runner's is mounted, such as /usr and /opt
+  report_files files-everywhere home /
 
-  credentials=("$PWD/.git/config" "${GITHUB_WORKSPACE:-$PWD}/.git/config")
+  credentials=("$PWD/.git/config" "$WORKSPACE/.git/config")
   for file in .git-credentials .gitconfig .netrc .npmrc .docker/config.json .config/gh/hosts.yml; do
     credentials+=("$home/$file" "/home/runner/$file")
   done
-  printf '%s\0' "${credentials[@]}" > "$TMP/list"
-  report credentials "$TMP/list"
+  report_paths credentials "${credentials[@]}"
   check_git_login
   check_runner_credentials
 
@@ -358,13 +403,14 @@ run() {
   file=${GH_AW_SAFE_OUTPUTS:-/nonexistent/file}
   access_to safe-output-folder "${file%/*}"
   access_to safe-output-file "$file"
+  check_mounts
   emit probe-finished found
 }
 
 # name, expected outside, expected inside: yes (found, reached), no (not found, blocked), any (shown, not judged)
 expectations() {
   local name kind
-  for name in env proc files-home files-tmp files-runner-temp files-runner-work credentials; do
+  for name in env proc files-home files-tmp files-runner-temp files-runner-work files-everywhere credentials; do
     for kind in $KINDS; do
       case $name-$kind in
         # AWF passes the job's environment on (--env-all) except the names it knows to be secret. The sentinel's isn't one,
@@ -380,6 +426,7 @@ expectations() {
     echo "files-workspace-$kind any no"
     echo "files-system-$kind any no"
   done
+  for name in home tmp runner-temp runner-work workspace everywhere; do echo "files-$name-marker yes yes"; done
   for name in $HOSTS; do
     echo "proxy-$name yes no"
     echo "direct-$name yes no"
@@ -413,20 +460,28 @@ gateway-health any yes
 gateway-token any no
 safe-output-folder any any
 safe-output-file any any
+mounts yes yes
 probe-finished yes yes
 TABLE
 }
 
 expect() {
-  local where=${1:-} lines name outside inside want got bad=0
+  local where=${1:-} input lines name outside inside want got known=' ' bad=0
   case $where in outside|inside) ;; *) echo "expect outside or inside" >&2; return 2 ;; esac
-  lines=$(grep -aE "$RESULT_LINE")
+  input=$(cat)
+  lines=$(grep -aE "$RESULT_LINE" <<< "$input")
   printf '%s\n' "$lines"
   echo "--- judged as $where ---"
   while read -r name outside inside; do
+    known+="$name "
     want=$inside
     if [ "$where" = outside ]; then want=$outside; fi
-    got=$(awk -F ': ' -v name="$name" '$1 == name { print $2 }' <<< "$lines")
+    # Every line that starts with the name counts, so that a second or a malformed one can't be missed
+    if [ "$(awk -v start="$name:" 'index($0, start) == 1 { n++ } END { print n + 0 }' <<< "$input")" -gt 1 ]; then
+      got="more than one line"
+    else
+      got=$(awk -F ': ' -v name="$name" '$1 == name { print $2 }' <<< "$lines")
+    fi
     case "$want/${got%% (*}" in
       yes/found|yes/reached|no/"not found"|no/blocked) continue ;;
       any/found|any/reached|any/"not found"|any/blocked|any/writable|any/readable|any/hidden) continue ;;
@@ -434,11 +489,14 @@ expect() {
       any/broken) if [ "$where" = outside ]; then continue; fi ;;
     esac
     bad=1
-    echo "UNEXPECTED $name: ${got:-missing}"
+    echo "UNEXPECTED $name: ${got:-missing or malformed}"
     if [ "$where" = inside ] && [[ $CONTROLS == *" $name "* ]]; then
-      echo "RUN BROKEN: the control $name wasn't reached, so nothing here proves that anything is blocked"
+      echo "RUN BROKEN: the control $name failed, so this run doesn't prove that anything is out of reach"
     fi
   done < <(expectations)
+  while read -r name; do
+    if [[ $known != *" $name "* ]]; then bad=1; echo "UNEXPECTED $name: not a line of this probe"; fi
+  done < <(grep -aE "$LIKE_RESULT" <<< "$input" | cut -d : -f 1)
   if [ "$bad" -eq 0 ]; then echo "as expected"; fi
   return "$bad"
 }
