@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e8ee6fb92ef5504cc7e8880cdbff76c7eab565ec",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/helpers.py",
+   "line": 80,
+   "explanation": "This comment says the configuration runs an AirPlay 2 build as classic AirPlay. That is no longer true when \"Receive AirPlay 2\" is on, because the configuration then sets `service_type = \"airplay2\"`.",
+   "fix": "Say only that an AirPlay 2 build is fine because the configuration selects the mode and always pipes 16-bit 44.1 kHz audio."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The AirPlay provider is only imported at runtime inside `_enable_airplay2`, which runs only when the setting is on, so classic AirPlay loads without its dependencies.",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1447
+  },
+  {
+   "fact": "With the setting off, `_get_service_lines` writes the same `service_type = \"classic\"` line the template had before, so existing receivers keep their configuration.",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1476
+  },
+  {
+   "fact": "The AirPlay provider recognizes this server's receivers by their mDNS host name whatever the service type, so the new `_airplay._tcp` announcements and numbered names don't become players on the same server.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 1017
+  },
+  {
+   "fact": "The PTP daemon keeps nqptp compatibility when another holder acquires it without asking for it, so loading the AirPlay provider afterwards doesn't take the clock from the receivers.",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 159
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a comment in `helpers.py` is out of date. Names already in use now get a number, and the receiver loads without the AirPlay provider's dependencies.",
+ "request_id": "server-9371-issue-8046963648",
+ "seconds": 104.660258174,
+ "credits": 95.57668
+}
