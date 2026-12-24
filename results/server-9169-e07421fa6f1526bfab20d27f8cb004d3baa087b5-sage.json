@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e07421fa6f1526bfab20d27f8cb004d3baa087b5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/siriusxm/streaming.py",
+   "line": 129,
+   "explanation": "When the feed returns no cut (ad breaks and gaps between songs), `started_at` is None, so this replaces the whole pending list and clears the metadata at once. The listener is still about 37 seconds behind the live edge, so the song they are hearing loses its title early, and any announced song they have not reached yet is dropped; queue the empty entry at the current live-edge time instead of resetting the list.",
+   "principle": "Reviews cover correctness and bugs: a fix should fully resolve the reported problem (live titles should follow what the listener actually hears).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wled_audio_sync/setup_flow.py",
+   "line": 34,
+   "explanation": "Removing `range` to get rid of the slider also removes the only bounds check on the port, and neither the setup flow nor `handle_async_init` replaces it. A mistyped port such as 119880 is now accepted by the form and only fails when the UDP socket is opened; check for 1024-65535 after the form returns and show a translated form error.",
+   "principle": "Reviews cover correctness and bugs: a UI fix should not drop existing input validation.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9169-push-688314714b9b",
+ "seconds": 140.844568855,
+ "credits": 224.49662
+}
