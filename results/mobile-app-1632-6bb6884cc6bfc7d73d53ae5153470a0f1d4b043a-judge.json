@@ -1,0 +1,82 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6bb6884cc6bfc7d73d53ae5153470a0f1d4b043a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The sliders have no accessible name of their own, but the visible label and dB value come directly before each one in reading order. Other sliders in the app, such as those in the ambient sound and announcement dialogs, follow the same pattern. The recorded accessibility standard covers custom interactive elements in the web frontend, not this stock slider. A label would be a nice improvement, not a required one.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+    "line": 80
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "show() stores every session event, even while a sound change is pending. The rollback is therefore only stale if the event for the first change still hasn't arrived after a second request has gone out and failed. That needs both a late event and a refused change, which isn't plausible in normal use, and a later session event or the reload after a reconnect corrects the shown sound.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 85
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "end() waits only for previews, so a second sound change still queued behind the first can be dropped when the screen closes. It takes two quick changes and closing the whole screen before the first is answered. Save is disabled during that time, so only the last tweak to an unsaved result is lost, and reopening the result shows the sound the server kept.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 117
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep Save disabled until the server has answered every sound change, also when room correction is switched off or back on, and add a test for it.",
+    "raised_by": [
+     "review-5039867737",
+     "pullreview-6488453024",
+     "pullreview-6490810758"
+    ],
+    "settled_by": [
+     "review-5046688977",
+     "review-5046723379"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034486592"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good, and the earlier timing issue is fixed. Save stays disabled until the server has answered every sound change, even if someone switches room correction off or back on, and the new tests cover this.\n\nWe have no further changes to request. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker that supports room correction",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The part of #1618 that lets users adjust the character, bass and treble of a room correction result before saving it.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are requested: two minor points remain and one finding was rejected. The earlier Save timing issue is fixed, and the author tested the change on a real speaker."
+ },
+ "request_id": "mobile-app-1632-push-6bb6884cc6bf",
+ "seconds": 56.54953688799998,
+ "credits": 63.62234
+}
