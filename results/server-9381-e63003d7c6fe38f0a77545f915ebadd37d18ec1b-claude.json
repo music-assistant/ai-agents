@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e63003d7c6fe38f0a77545f915ebadd37d18ec1b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 262,
+   "explanation": "A 200 aggregate that can't be read gives back all 12 points, although the proxy may already have fetched and charged for it. If the proxy's answer format changes, every background aggregate on an older server would go uncounted, so background work could spend more than its share of the budget.",
+   "fix": "Keep the reserved points for an unreadable 200, as for a failed aggregate, and adjust `test_background_aggregate_without_answer_spends_nothing`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/tunein/__init__.py",
+   "line": 558,
+   "explanation": "TuneIn's `Describe.ashx` lookups go through the proxy, but `__get_data` neither retries nor waits for the background share. If the share is empty when the background check for unavailable stations runs, a station's lookup fails at once instead of waiting about two seconds, and it stays unavailable until a later check.",
+   "fix": "Put `@wait_for_background_share` on `__get_data` and add TuneIn to the providers the proxy README lists for that helper."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 435,
+   "explanation": "The docstrings of the private methods `_reserve_background_points` and `_budget_limited` span several lines with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten both to one line and keep the note about cancelled requests as a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Shared cache fetches are now split only between background work and all other callers. Callers within each group still share one fetch, so the most a key can cost at once is one extra provider call.",
+   "file": "music_assistant/controllers/cache/helpers.py",
+   "line": 223
+  },
+  {
+   "fact": "User requests and playback reserve no points and return before the share is checked, so the new limit can't hold them back.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 447
+  },
+  {
+   "fact": "The MusicBrainz client treats a missing aggregate as no answer and sends its own throttled request, so an aggregate held back by the share doesn't fail the lookup.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 270
+  },
+  {
+   "fact": "`miss_cost` is a required field without a default. Every entry in the routing table sets it, and so does the aggregate's own route.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 41
+  },
+  {
+   "fact": "LRCLIB's wait sits inside its single background attempt, so a lookup held back by the share is repeated without using up that attempt.",
+   "file": "music_assistant/providers/lrclib/__init__.py",
+   "line": 161
+  }
+ ],
+ "unread": [],
+ "summary": "Three minor points and nothing that blocks the merge. LRCLIB now waits for the background share, and the README covers the higher price for new keys as the maintainer explained.",
+ "request_id": "server-9381-issue-8049398098",
+ "seconds": 159.50512169,
+ "credits": 148.4926
+}
