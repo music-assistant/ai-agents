@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1a4b9c495cad3b25730ec433c9808e744c4e7af0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 309,
+   "explanation": "The server forgets a session once it ends, so a reconnect after a failure gets `unknown_session` here. This overwrites the failed session with a cancelled one, and the user loses the reason it failed.",
+   "fix": "Only mark the session as cancelled if it is still measuring or in an unknown state, and add a test for reconnecting after a failure."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 286,
+   "explanation": "Events are followed only after the start answer is handled on the main thread, and the event flow has no replay. A session update that arrives in between is lost, so the app shows an outdated step until the next event or a reconnect.",
+   "fix": "Follow the events before sending the start request and filter by session ID once it is known, or get the session once after following starts."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 251,
+   "explanation": "A failed request, a server error and an unreadable answer all return false here, the same as a confirmed free microphone. After returning to the front, `checkCaptureOnReturn` then reopens the microphone and can take the recording away from another phone.",
+   "fix": "Return null when the check fails, and keep the microphone closed until a check succeeds or the user reconnects it. Add a test for a failed check."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 335,
+   "explanation": "No caller passes `onError` to `send`, so the parameter and its call add code that does nothing.",
+   "fix": "Remove `onError` until something needs it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new event type only adds a decoding branch for session updates. The existing room correction branches are unchanged, and the profiles view model filters by its own event classes.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
+   "line": 81
+  },
+  {
+   "fact": "The app is the only place that loads roomCorrectionModule, and it binds the newly required CaptureSocket next to it.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 366
+  },
+  {
+   "fact": "The new view model is only registered as a Koin factory and no screen requests it yet, so existing pages behave as before.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionModule.kt",
+   "line": 12
+  }
+ ],
+ "unread": [],
+ "summary": "Three problems remain in how the app follows the server: a lost failure reason, a missed first update and a failed microphone check treated as free. There is also one minor point about an unused parameter.",
+ "request_id": "mobile-app-1625-push-1a4b9c495cad",
+ "seconds": 105.43808275699999,
+ "credits": 70.47994
+}
