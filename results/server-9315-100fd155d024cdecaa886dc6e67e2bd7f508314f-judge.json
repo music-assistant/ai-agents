@@ -6,77 +6,77 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The longest stored length is intended. Rows of one provider and item ID are the same track, and a backfilled value is the seconds played of a completed play, which can be as low as 90% of the track. In the example, 180 seconds is a partial position in a 200-second track, so counting 200 for both plays matches backlog #681: each completed play counts at the length of its track.",
+    "reason": "All plays grouped here are of the same provider item, so they share one real length. The backfilled value is the seconds played, which can fall short of the full length because a track completes before its end. Taking the longest stored value is therefore the better estimate, and it also fills plays without a length. The comment above PLAY_SECONDS documents this choice. In the example, 400 seconds is closer to the real length than 380.",
     "file": "music_assistant/controllers/statistics/queries.py",
     "line": 84
    },
    {
     "ids": [
-     "A2",
-     "B1",
+     "A1",
+     "B2",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring that explains where the backfilled values come from. The team's guidelines ask for one line on private methods, with inner workings in inline comments.",
+    "reason": "The private helper has a multi-line docstring whose second paragraph explains where the backfilled values come from. The project's standards keep inner workings out of docstrings and in inline comments.",
     "file": "music_assistant/controllers/music/migrations.py",
     "line": 2297
    }
   ],
   "spec": [
    {
-    "requirement": "#622: a `metric` argument (plays or listening time) on the statistics commands, with top lists ranked by the chosen metric.",
+    "requirement": "backlog#622: a `metric` argument on the statistics commands, with top lists ranked by the chosen metric",
     "status": "not-applicable",
-    "evidence": "The PR only covers where listening time comes from."
+    "evidence": "The PR only covers where listening time comes from and links this item as related."
    },
    {
-    "requirement": "#622: in listening time every `value` is whole seconds, and a top item carries its seconds next to its play count.",
+    "requirement": "backlog#622: in listening time every `value` is whole seconds, and a top item carries its seconds next to its play count",
     "status": "not-applicable",
-    "evidence": "Part of the metric argument, which this PR does not cover."
+    "evidence": "Belongs to the metric argument, which this PR does not cover."
    },
    {
-    "requirement": "#622: listening time for top tracks and albums, next to artists and genres.",
+    "requirement": "backlog#622: listening time for top tracks and albums",
     "status": "not-applicable",
-    "evidence": "The PR only covers listening time per artist and in the seasonal wrap."
+    "evidence": "Not part of this PR, which covers listening time per artist and in the seasonal wrap."
    },
    {
-    "requirement": "#622: decide where listening time comes from: the library track length, or that plus a value stored with every new play (schema migration), which also covers tracks outside the library.",
+    "requirement": "backlog#622: decide where listening time comes from, including tracks outside the library",
     "status": "met",
-    "evidence": "music_assistant/controllers/statistics/queries.py:76 uses the library length first and the stored length otherwise; music_assistant/controllers/music/migrations.py:2296 adds the column. Covered by test_listening_time_covers_tracks_outside_the_library and test_migration_adds_the_length_of_plays."
+    "evidence": "The library length goes first, else the length stored with the plays: music_assistant/controllers/statistics/queries.py:76. New plays store it at music_assistant/controllers/music/controller.py:2278. Covered by test_listening_time_covers_tracks_outside_the_library."
    },
    {
-    "requirement": "#622: decide which plays count in listening time: tracks only, or audiobooks and podcast episodes too.",
+    "requirement": "backlog#622: decide which plays count in listening time: tracks only, or audiobooks and podcast episodes too",
     "status": "not-applicable",
-    "evidence": "Not covered by this PR; listening time still counts tracks only."
+    "evidence": "The PR stores the length of audiobooks and episodes but does not change which plays count; listening time still covers tracks only."
    },
    {
-    "requirement": "#622: decide whether `statistics/listening_time` stays once `statistics/top_items` ranks artists by listening time.",
+    "requirement": "backlog#622: decide whether `statistics/listening_time` stays",
     "status": "not-applicable",
-    "evidence": "Not covered by this PR; the command is kept."
+    "evidence": "Depends on ranking top items by listening time, which this PR does not cover."
    },
    {
-    "requirement": "#622: tests for both metrics on every command, and the API registration test updated for the new argument.",
+    "requirement": "backlog#622: tests for both metrics on every command, and the API registration test updated",
     "status": "not-applicable",
-    "evidence": "The PR does not add the metric argument."
+    "evidence": "No metric argument is added in this PR."
    },
    {
-    "requirement": "#681: the wrap dialog, its availability, season rules, playlist actions and comparison with the previous season.",
-    "status": "not-applicable",
-    "evidence": "The PR only changes how the wrap's listening time is calculated."
-   },
-   {
-    "requirement": "#681: listening time stays an estimate: each completed play counts at the length of its track.",
+    "requirement": "backlog#681: listening time stays an estimate, where each completed play counts at the length of its track",
     "status": "met",
-    "evidence": "music_assistant/controllers/statistics/queries.py:76, covered by test_wrap_listening_time_covers_tracks_outside_the_library in tests/controllers/statistics/test_wrap.py."
+    "evidence": "music_assistant/controllers/statistics/wrap.py:170, covered by test_wrap_listening_time_covers_tracks_outside_the_library in tests/controllers/statistics/test_wrap.py."
    },
    {
-    "requirement": "#681: the Statistics page and its commands stay.",
+    "requirement": "backlog#681: the Statistics page and its commands stay",
     "status": "met",
-    "evidence": "music_assistant/controllers/statistics/time_series.py:215 changes only the source of the duration; the command's arguments and result type are unchanged."
+    "evidence": "The arguments and result fields of the listening time command are unchanged; only its query covers more plays: music_assistant/controllers/statistics/time_series.py:215."
+   },
+   {
+    "requirement": "backlog#681: the wrap dialog, its slides, playback and playlist actions, season rules and comparison with the previous season",
+    "status": "not-applicable",
+    "evidence": "This PR only changes how the wrap's listening time is counted."
    }
   ],
   "human_points": [],
@@ -86,7 +86,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Listening time still uses the track length from the library when available, and the tests cover the migration, how track lengths are saved, and the estimates for both artists and the seasonal wrap.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The listening time estimates now include tracks outside the library without changing the totals for tracks with a known library length. The tests cover the migration, saving track lengths and the estimates for both artists and the seasonal wrap.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -96,13 +96,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Stores the length of each new play so listening time per artist (#622) and in the seasonal wrap (#681) also covers tracks outside the library; the metric argument of #622 is not included.",
+    "covers": "Settles where listening time comes from (backlog#622) by storing the length of each play, and uses it for tracks outside the library in listening time per artist and in the seasonal wrap (backlog#681).",
     "draft": null
    }
   },
-  "summary": "No changes requested: the only confirmed point is a minor docstring remark. The parts of the linked backlog items this PR covers are met."
+  "summary": "No changes are needed: the listening time estimate is sound and the part of the backlog items this PR covers is met. Only a minor docstring style point remains."
  },
- "request_id": "server-9315-issue-8017729177",
- "seconds": 46.15232820599999,
- "credits": 47.34596
+ "request_id": "server-9315-issue-8018090361",
+ "seconds": 36.24928310200001,
+ "credits": 36.19492
 }
