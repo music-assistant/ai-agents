@@ -1,0 +1,57 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e50af7e0f706c460af2afe181abc92aa65afd314",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4336,
+   "explanation": "The docstring of the private `_migrate_library_sync_schedule` spans several lines and has a parameter list, while private methods should have a one-line docstring. The function of the same name in `config/migrations.py` also has a long docstring that explains internals.",
+   "fix": "Shorten both docstrings to one line and keep the reason for the marker in a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new default follows `is_streaming_provider`, which is True unless a provider overrides it. Local files, Plex, Jellyfin, Emby and Subsonic return False, so they stay on 12 hours.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1620
+  },
+  {
+   "fact": "The builtin provider has its own 3 hour schedule, so the changed default does not affect it.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 260
+  },
+  {
+   "fact": "Apple Music stays on 24 hours without its override because it now gets the same value from the base class, and its existing test still checks this.",
+   "file": "tests/providers/apple_music/test_sync_schedule.py",
+   "line": 18
+  },
+  {
+   "fact": "The iTunes podcast cache takes its lifetime from the effective sync schedule, so it follows the move to 24 hours.",
+   "file": "music_assistant/providers/itunes_podcasts/__init__.py",
+   "line": 499
+  },
+  {
+   "fact": "Stored schedules are moved after the old tasks are unregistered and before the new ones are registered, so the tasks restore the moved schedule.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2973
+  },
+  {
+   "fact": "The pending marker survives a provider settings save, because stored values without a config entry are kept.",
+   "file": "music_assistant/controllers/config/helpers.py",
+   "line": 69
+  },
+  {
+   "fact": "The migration skips Apple Music, so a 12 hour schedule its user picked after the earlier Apple Music move is kept.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1974
+  }
+ ],
+ "unread": [],
+ "summary": "The daily default and the one-time move of existing schedules look correct, and 12 hour schedules picked by Apple Music users are now kept. There is one minor point about docstring length.",
+ "request_id": "server-9346-issue-8032908468",
+ "seconds": 73.321724659,
+ "credits": 73.83286
+}
