@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "33cb1871f7f205cb75c02c4d157850545be059f7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 446,
+   "explanation": "For an item whose stream details are not loaded yet, `_fits_in_file` still builds an `AudioFormat` without a channel count, so it sizes the WAV as stereo even when `stream_channel_count()` now makes the stream 5.1 or 7.1. The estimate is 3-4x too small, so a long item can be announced as a file and then go out as a plain stream once the real six- or eight-channel format is known; pass the stream's channel count here and to `get_supported_sample_rates`.",
+   "principle": "Review for correctness and bugs, and for consistency with the surrounding code: callers that size or describe a stream must follow the format the stream really gets.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 189,
+   "explanation": "Room correction is now skipped on every stream of more than two channels, including for one-channel profiles, but `controllers/room_correction/README.md` (line 50) still says only a profile with more than one channel is skipped. Its line 119 also still says `FL` and `FR` are measured only when the output channels are stereo, while 5.1 and 7.1 now count as stereo too; update both in this PR.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9300-issue-8017901531",
+ "seconds": 155.09006601500005,
+ "credits": 180.02132
+}
