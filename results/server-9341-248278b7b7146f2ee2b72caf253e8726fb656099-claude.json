@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "248278b7b7146f2ee2b72caf253e8726fb656099",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "`can_look_up_recordings` was only used by the ListenBrainz top tracks code that this PR removes. Nothing in the repository calls it any more, so it is dead code.",
+   "fix": "Remove the method, on `dev` first if it is unused there too."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Top tracks was the only listing that passed the removed `fallback_fetch`. It now goes from the music providers straight to the metadata and plugin providers, which is the documented fallback.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 1265
+  },
+  {
+   "fact": "External tracks listed before the update stay playable by their uri: the queue uses the kept listed form, or a placeholder when none is kept.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1463
+  },
+  {
+   "fact": "`get_recent_exceptions` became async, and its only caller outside the tests awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "The stricter header redaction only affects log output: both callers of `redact_sensitive_headers` pass the result to a log call.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3482
+  },
+  {
+   "fact": "Turning off plexapi's auto reload is process-wide, but the Plex provider now loads the full metadata of listed items in batches off the event loop, and an explicit `reload()` still works.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1537
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a helper method left without callers. The six backported fixes otherwise look sound, and the PR changes no schema version.",
+ "request_id": "server-9341-push-248278b7b714",
+ "seconds": 181.502358379,
+ "credits": 181.9858
+}
