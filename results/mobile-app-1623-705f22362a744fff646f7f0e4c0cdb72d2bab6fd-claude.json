@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "705f22362a744fff646f7f0e4c0cdb72d2bab6fd",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+   "line": 64,
+   "explanation": "On iOS, Ktor can end a dead socket with a CancellationException, which this handler and the one at line 106 rethrow, so only that child coroutine ends and `outcome` is never completed. If the connection drops before `ready`, `outcome.await()` can hang forever; after `ready`, the failure is only reported by the 12-second silence timeout.",
+   "fix": "In both handlers, call `currentCoroutineContext().ensureActive()` and then treat the exception as a link failure, as `DirectTransport` does. Add a test where the link throws CancellationException before `ready`."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/room-correction.md",
+   "line": 17,
+   "explanation": "This list of the module's public API says all other declarations are internal, but the PR adds the public `CaptureLink` and `CaptureInbound`.",
+   "fix": "Add `CaptureLink` and `CaptureInbound` to the public API list."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureFakes.kt",
+   "line": 54,
+   "explanation": "`FakeMicrophone` and `directSession` (line 79) aren't used by any test in this PR, so they are dead test code for now.",
+   "fix": "Move them to the later PR whose tests use them."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The code changes only add new files, and `runCapture` has no callers outside its tests, so no existing app behavior changes.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+   "line": 35
+  }
+ ],
+ "unread": [],
+ "summary": "One problem remains: a lost connection on iOS can leave a capture hanging. There are also two minor points about documentation and unused test helpers.",
+ "request_id": "mobile-app-1623-push-705f22362a74",
+ "seconds": 44.530696727999995,
+ "credits": 35.54962
+}
