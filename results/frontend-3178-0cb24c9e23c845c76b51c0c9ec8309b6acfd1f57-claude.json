@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0cb24c9e23c845c76b51c0c9ec8309b6acfd1f57",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/ArtistDetails.vue",
+   "line": 44,
+   "explanation": "The Playlists shelf gets no `empty-message`, unlike the other rows with a source picker. If an artist is mapped to two sources that support playlists and the selected one returns none, `sourceRowVisible` keeps the row for its picker, so the user sees a title above a blank shelf.",
+   "fix": "Pass `:empty-message=\"$t('artist_row_empty')\"`, as the top tracks and similar artists rows do."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/details/ReleaseShelf.vue",
+   "line": 162,
+   "explanation": "The new playlist subtitle (the owner, or the media type when there is no owner) has no test. The view test stubs ReleaseShelf, and the existing ReleaseShelf subtitle tests only cover albums.",
+   "fix": "Add a playlist case to tests/components/details/ReleaseShelf.test.ts using the playlist fixture."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The owner subtitle only applies to items with media type playlist, so the album shelves on the artist and album pages and the discography rows keep their subtitles.",
+   "file": "src/components/details/ReleaseShelf.vue",
+   "line": 162
+  },
+  {
+   "fact": "The year is still shown for every item that has one. The added `in` check only skips items without a year field, such as playlists.",
+   "file": "src/components/details/ReleaseShelf.vue",
+   "line": 57
+  },
+  {
+   "fact": "The early return for source candidates only matches the playlists row, so the other rows keep their sources and defaults.",
+   "file": "src/components/artist/artistRows.ts",
+   "line": 148
+  },
+  {
+   "fact": "A row missing from a user's saved order is inserted after its nearest preceding default row, so existing row preferences stay valid with the new row.",
+   "file": "src/helpers/rowsConfig.ts",
+   "line": 141
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: the Playlists shelf has no empty message when the selected source returns nothing, and the playlist subtitle has no test. The row otherwise follows the existing artist row patterns, and the album shelves behave as before.",
+ "request_id": "frontend-3178-push-0cb24c9e23c8",
+ "seconds": 55.62246608699999,
+ "credits": 77.9654
+}
