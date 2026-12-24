@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "04d20d7790c1520847f8975277745059c4d032f4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 1279,
+   "explanation": "With both Last.fm and ListenBrainz set up, their lists are now interleaved by position, but Last.fm returns only library tracks with the unmatched ranks removed. If the user's only track of an artist is ranked 40th, it is Last.fm's first entry and lands in the top two, ahead of far more popular tracks.",
+   "fix": "Don't interleave a list that holds only library tracks with a full ranking: use the ListenBrainz list when it has one and Last.fm otherwise, or keep the original rank when merging. Add a test with both providers loaded."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/listenbrainz/__init__.py",
+   "line": 1,
+   "explanation": "icon.svg is the same MetaBrainz logo that listenbrainz_scrobble credits as CC BY-SA 4.0 in its __init__.py, but this provider ships it, plus an adapted monochrome version, without that attribution.",
+   "fix": "Copy the source and license comment from listenbrainz_scrobble/__init__.py and mention that the monochrome icon is adapted from it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/listenbrainz/provider.py",
+   "line": 128,
+   "explanation": "The private helpers _library_tracks_of_recordings and _external_top_track have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed fallback_fetch parameter was optional, and neither remaining caller of _get_library_artist_listings (top tracks here, the other at line 1534) passes it.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 1266
+  },
+  {
+   "fact": "The MusicBrainz id lookup narrows its top tracks request to music providers, so it never used the removed ListenBrainz fallback and doesn't reach the new provider through this call.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1485
+  },
+  {
+   "fact": "The new provider doesn't implement get_artist_toptrack_titles; the base method returns an empty list, so the title lookup moves on to the next provider, such as Last.fm.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 229
+  },
+  {
+   "fact": "Without the provider, more artists have no top tracks; genre playback handles that by falling back to the artist's own tracks when the list is empty.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 302
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: combining Last.fm's library-only list with the full ListenBrainz ranking distorts the order of the top tracks. Two minor points cover the icon attribution and private docstrings.",
+ "request_id": "server-9379-issue-8046857361",
+ "seconds": 174.384901848,
+ "credits": 161.9511
+}
