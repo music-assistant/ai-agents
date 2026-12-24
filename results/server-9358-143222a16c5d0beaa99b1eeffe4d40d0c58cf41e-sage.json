@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "143222a16c5d0beaa99b1eeffe4d40d0c58cf41e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1934,
+   "explanation": "A sync group has no `sync_leader` until `play_media` forms it, so on a cold start `resolve_output_protocol()` returns the group itself, whose `pull_channel_count(None)` is None, and the first surround item is buffered in stereo. Once the leader is set the wanted width changes, `is_valid()` rejects that buffer and the source is opened and buffered a second time; resolve the leader a fresh start would pick, and test a group that is not formed yet.",
+   "principle": "Changes are reviewed for correctness and performance: audio prepared ahead of a start must be in the layout that start plays, not discarded and fetched again.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1873,
+   "explanation": "`requested_channel_count()` is split out as a new public method, but its only caller is `stream_channel_count()` directly below it, and the PR description does not mention it. Keep the logic inline until the follow-up PR adds a second consumer.",
+   "principle": "Prefer not introducing an abstraction (helper method, separate file) for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-9358-issue-8040740315",
+ "seconds": 71.33133564399999,
+ "credits": 80.83226
+}
