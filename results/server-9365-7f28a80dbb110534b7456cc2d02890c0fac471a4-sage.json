@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7f28a80dbb110534b7456cc2d02890c0fac471a4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1065,
+   "explanation": "`pull_channels` is captured after `_sync_member_pipeline()` has awaited an ffmpeg start, so if the item layout switches during that await, `config.input_channels` is still the old count while the captured value is already the new one, and the `stale` check passes. At promotion the pipeline is rebuilt with the new input count but takes over this processor, so 6-channel PCM can be fed to a 2-channel ffmpeg input and play as noise; capture the value before the sync, or compare `config.input_channels` with the current pull for layout members.",
+   "principle": "Reviews cover correctness and bugs, including broken functionality that CI cannot see.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1844,
+   "explanation": "The linked issue asks that a player offering a surround format gets it and may report more than one speaker of its own, but the layout comes only from the manual output channels setting (default stereo) and ignores the speakers the client reports. A 5.1 client therefore stays in stereo until the user changes that setting; handle the reported speakers here, or state in the description that this part is left for a follow-up.",
+   "principle": "A change is judged on whether it resolves the linked issue; leaving part of the issue unaddressed must be flagged.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/sendspin/test_stereo_session_calls.py",
+   "line": 118,
+   "explanation": "This test uses `sys.monitoring` to assert the exact number of calls per commit for over 25 private functions and generator expressions, so any harmless refactor of the session breaks it without a behavior change. Asserting that the layout-specific helpers are not called in a stereo session would cover the same intent far more simply.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9365-issue-8041758858",
+ "seconds": 142.79279345900005,
+ "credits": 160.3385
+}
