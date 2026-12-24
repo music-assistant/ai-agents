@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4ba9c5aba7f37239d89203a4a02b1fea5173d0a7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/ChooseMusicSheet.kt",
+   "line": 83,
+   "explanation": "Every query edit calls `onSearch()`, so each typing pause over 500 ms sends a search for a partial term to all selected music services. The app's Search screen uses the same view model but searches only on submit; pass `onSearchAction = search::onSearch` here and only update the query in `onQueryChanged`.",
+   "principle": "Load on music services is critical: avoid unnecessary requests to rate-limited services for a single user action.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/PlayerVolume.kt",
+   "line": 47,
+   "explanation": "`dragged` is cleared as soon as the drag ends, but `playerAction(playerId, VolumeSet)` makes no optimistic update for a remote player, so the slider and number jump back to the old volume until the server reports the new one. The existing volume sliders avoid this by keeping the dragged value in state keyed on the reported volume (`remember(player.volumeLevel) { ... }`); do the same here.",
+   "principle": "Prefer reusing existing shared helpers and patterns over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1631-push-4ba9c5aba7f3",
+ "seconds": 88.38699748700002,
+ "credits": 80.03198
+}
