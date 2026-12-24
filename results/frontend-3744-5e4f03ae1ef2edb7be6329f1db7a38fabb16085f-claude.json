@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5e4f03ae1ef2edb7be6329f1db7a38fabb16085f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 1064,
+   "explanation": "On app.music-assistant.io, a previous stable server that doesn't send `speaker_delays_ms` makes `Object.entries` throw, so the signal path can't be built for any player with an output. `MIN_SERVER_SCHEMA_VERSION` is still 134, and the files here don't show whether that already excludes such servers.",
+   "fix": "Don't add a fallback. If schema 134 doesn't guarantee this field, raise `MIN_SERVER_SCHEMA_VERSION` in `src/plugins/api/index.ts` to the first schema version that does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The equalizer, high/low-pass and convolution editors now require `speakers`. The DSP page is the only place in `src/` that renders them, and it passes the prop to all three.",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 183
+  },
+  {
+   "fact": "The `FL` and `FR` labels were removed from `settings.dsp.channels`. Nothing in `src/` still looks them up, because speaker names now come from `channelLabelKey`.",
+   "file": "src/helpers/dspChannels.ts",
+   "line": 120
+  },
+  {
+   "fact": "`AudioChannel` has new members, but no code in `src/` iterates over the whole enum any more. The equalizer graph and export use the speakers of the player instead.",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 765
+  },
+  {
+   "fact": "The signal path places loudness after inserting speaker distance, and the loudness position is never later than the speaker distance position, so both land in the intended order.",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 509
+  },
+  {
+   "fact": "The new `thumb-label` on the shared DSP slider only sets the accessible name of the slider thumb, so other DSP sliders keep their behavior.",
+   "file": "src/components/ui/slider/Slider.vue",
+   "line": 66
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: check that the minimum server version covers the new speaker delay field. The five changes requested in the last review are all in place.",
+ "request_id": "frontend-3744-push-5e4f03ae1ef2",
+ "seconds": 127.28469361900005,
+ "credits": 127.38812
+}
