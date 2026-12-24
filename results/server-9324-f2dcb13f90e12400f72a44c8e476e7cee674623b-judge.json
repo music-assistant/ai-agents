@@ -1,0 +1,106 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f2dcb13f90e12400f72a44c8e476e7cee674623b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "For ItemMapping artists and podcasts the stored domain field used to hold the instance id; it now holds the bare domain. The readers at lines 580 and 823 use only that field, and get_provider resolves a domain to the first loaded instance. Jellyfin, Plex, OpenSubsonic and Audiobookshelf all set such mappings with their instance id, so with two servers of one kind the link can go to the wrong one. Albums already prefer the stored instance.",
+    "file": "music_assistant/helpers/playlists.py",
+    "line": 937
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The new queue test does check the domain for artists and albums: its expected entry comes from full items with their own mappings, while the queued ones are ItemMappings that go through the new helper, so a wrong domain would fail it. Only podcast links and two instances of one domain are uncovered, and the test for the link fix would cover those.",
+    "file": "tests/controllers/music/test_add_to_own_playlist.py",
+    "line": 449
+   },
+   {
+    "ids": [
+     "C1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Both places walk the whole queue on the event loop without suspending, and the first can also build a new track and metadata object per song. The event loop section of AGENTS.md asks for a suspending await in every round of a loop over a listing that can grow large, and long queues are what this change is for.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3951
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The parameter description still says the items come from a playlist listing, but they can now also come from a queue.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 602
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "tests/controllers/music/test_add_to_own_playlist.py",
+    "line": 171
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach is sound, and keeping the lookups for songs with missing details makes sense. Two things need fixing before this is ready.\n\n**Requested changes**\n\n1. [PROBLEM] Artist and podcast links can open on the wrong server when someone has two servers of the same kind (see the comment on `helpers/playlists.py`).\n2. [PROBLEM] Saving a long queue can leave Music Assistant unresponsive while it works through the songs (see the comments on `player_queues/controller.py` and `media/playlists.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/playlists.py",
+    "line": 937,
+    "body": "[PROBLEM] This now saves the provider type separately from the specific server, but the code that opens podcast links at line 580 and artist links at line 823 uses only the type. With two Jellyfin servers, for example, a link can open on the wrong one. As with albums, use the saved server while it's available, fall back to the provider type otherwise, and add a test with two servers of the same type.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3951,
+    "body": "[PROBLEM] Saving a long queue can hold up other requests because Music Assistant goes through the entire queue and may build a new track for every song without giving other work a turn. Make `_playlist_items` async and add `await asyncio.sleep(0)` for each item, as the [event loop standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md#event-loop) requires.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/playlists.py",
+    "line": 502,
+    "body": "[PROBLEM] These two lists also take two trips through the whole queue without letting Music Assistant handle other requests during a long save. Build `known_items` and `uris` in one loop with `await asyncio.sleep(0)` for each item, keeping the URIs in their original order, including duplicates.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: artist and podcast links can resolve to the wrong server when two of the same kind are set up, and long queues are walked without yielding to the event loop. The PR links no backlog item."
+ },
+ "request_id": "server-9324-issue-8026555451",
+ "seconds": 114.17408367799999,
+ "credits": 77.16256
+}
