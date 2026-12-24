@@ -1,0 +1,127 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "56e9bb126b88f1a3f5418686d49fce55680424fd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The polled device ID is indeed not passed to watchRoute, but this needs Android to report no device at the start, the listener to miss the later identification, and the cable to be pulled in that same recording. When the listener does hear the identification, it stores the microphone as the starting input and an unplug then stops the recording. The author also reports that pulling the cable stopped the recording on a real phone. Sharing the ID would be a small hardening.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 92
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "chooseMicrophone does not cancel the turning job, but the user has to tap the choice within 800 ms of turning the phone over; after that the page has already moved on. A later session update before the volume step starts also sets prepared back to false while no calibration is set, which returns to the calibration step. Cancelling the job is a cheap improvement, but the case is too narrow to request.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 239
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Back does skip clearing the calibration while its request is still under way, so the later update selects the calibrated microphone again. This needs Back during a short server round trip, and the result is visible and recoverable: before the volume step the calibration step normally shows again, and going back then clears the file.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 242
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs the server to answer a successful add without a valid calibration, which breaks the command's contract. Only calibration_id is required to decode it, and server errors are already shown. There is no plausible way to reach this in normal use.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+    "line": 55
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still names PlaylistFilePicker.ios.kt and only the playlist file, while the picker is now TextFilePicker.ios.kt and also reads calibration files. The declared privacy reason itself is unchanged.",
+    "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+    "line": 22
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Continue needs a calibration file, but the intro text reads as if the file is optional and nothing explains the disabled button. The option is named for a calibrated microphone and Back still works, so this is a wording improvement.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt",
+    "line": 82
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "After recording fails, the calibration step must not show the microphone as recording or let the user continue.",
+    "raised_by": [
+     "review-5039883069",
+     "pullreview-6488470663",
+     "pullreview-6490849471"
+    ],
+    "settled_by": [
+     "review-5046691822",
+     "review-5046724975"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "On Android, the calibration step must learn which microphone is in use as soon as Android identifies it, or offer to reconnect.",
+    "raised_by": [
+     "review-5039883073",
+     "pullreview-6488470663",
+     "pullreview-6490849471"
+    ],
+    "settled_by": [
+     "review-5046692265",
+     "review-5046725206"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034488501",
+    "review-5046692265",
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good. Both earlier issues are fixed, and we have no further changes to request.\n\nIf recording fails, the calibration step now hides \u201cRecording with\u201d and disables Continue. On Android, it shows the microphone as soon as Android identifies it and offers a reconnect button if that takes longer than two seconds.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone with a USB measurement microphone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: measuring a room with a calibrated microphone connected to the phone, including adding, picking and removing its calibration files.",
+    "draft": null
+   }
+  },
+  "summary": "No changes to request: the remaining findings are minor, and both earlier requested changes are fixed. The author confirmed testing on real Android and iOS devices."
+ },
+ "request_id": "mobile-app-1636-push-56e9bb126b88",
+ "seconds": 125.73257679899999,
+ "credits": 91.79098
+}
