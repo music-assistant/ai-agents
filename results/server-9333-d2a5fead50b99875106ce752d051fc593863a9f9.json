@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d2a5fead50b99875106ce752d051fc593863a9f9",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 71,
+   "explanation": "The secret-key pattern only matches keys ending in `token`, so Spotify's `refresh_token_global` and `refresh_token_dev` are never collected. Include these suffixed token keys so their decrypted values are redacted even when the generic token regex does not recognize them."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 213,
+   "explanation": "Applying `_is_generic` to secrets excludes every four-digit numeric PIN and passwords such as `admin` or `music`. These are still credentials when stored in a secret field, and an error quoting their value without a password assignment will expose them."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 139,
+   "explanation": "The share regex stops at whitespace, so `smb://nas/Alice Smith Music` becomes `smb://<share-\u2026> Smith Music`. Because this substitution runs before known-name redaction, even a configured share named `Alice Smith Music` can no longer be matched in full."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 274,
+   "explanation": "Building a provider prompt can collect and decrypt the entire installation's settings three times: in `_get_provider_details`, here, and again in `get_recent_exceptions`. Reuse one personal-data snapshot for the prompt to avoid repeated synchronous scanning and regex compilation on the playback event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/troubleshoot/provider.py",
+   "line": 376,
+   "explanation": "The modified private helper retains a multiline docstring with a parameter list, contrary to the project's private-method style. Reduce it to a single line describing the returned details."
+  }
+ ],
+ "request_id": "server-9333-issue-8030746295",
+ "seconds": 38.10993538699999,
+ "credits": 119.03088
+}
