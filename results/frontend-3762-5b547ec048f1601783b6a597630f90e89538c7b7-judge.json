@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "While the action runs, the provider settings page shows a full-screen overlay that blocks clicks, so the user can't pick another provider. Leaving for a different page keeps the first provider's config. The wrong page could only open through browser history between two provider settings pages, with the second config loaded before the action answers, which is not normal use. The settings page composable uses the config it captured before the call.",
+    "reason": "Not plausible in normal use: a full-screen overlay blocks the provider's settings page while the action runs, and going back to the list leaves the old config in place. The settings dialogs keep a fixed instance and the settings page captures the loaded config, so a result would only reach another provider through browser history between two provider pages mid-request.",
     "file": "src/views/settings/EditProvider.vue",
     "line": 280
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "An empty open_page is indeed treated as absent. But the field is documented as a relative path, an empty open_url is also treated as none, and a provider can already open its start page with './'. Nothing in the PR relies on an empty path, so this is an optional clarification.",
+    "reason": "An empty open_page is indeed ignored, but the field is described as a relative path inside the page, nothing here shows a provider sending an empty one, and './' already opens the start page. An empty open_url is treated as absent in the same way.",
     "file": "src/helpers/action_result.ts",
     "line": 30
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The origin and path prefix check in pageUrl already catches other addresses, leading slashes and dot segments after the browser's own normalization. Only the encoded slash check adds clear protection. The overlap is harmless and tested, so simplifying it is optional.",
+    "reason": "The origin and pathname check in pageUrl already catches the scheme, leading slash and dot-segment cases; only the encoded slash check adds clear protection. The overlap is deliberate, documented and harmless, so simplifying it is optional.",
     "file": "src/helpers/provider_pages.ts",
     "line": 112
    },
@@ -40,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The menu and settings page tests never return an open_page result, so the instance passed there is not asserted. The helper, the path handling and the shared composable are tested, and what is left is simple argument wiring.",
+    "reason": "No menu or settings page test returns open_page, so the wiring in those two callers is untested. The shared result handling, the config action composable and the path checks are tested, and the untested part only passes an instance id.",
     "file": "src/layouts/default/ItemContextMenu.vue",
     "line": 1850
    },
@@ -50,7 +50,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The five-line comment above isPagePath could be shorter. This is style only.",
+    "reason": "The comment above isPagePath is one five-line sentence and could be shorter, though it does explain non-obvious reasons.",
     "file": "src/helpers/provider_pages.ts",
     "line": 107
    }
@@ -59,22 +59,22 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "The PR description only mentions backlog#123 as an example in the template's hidden comment; this PR does not cover the onboarding wizard."
+    "evidence": "backlog#123 appears only as an example link in the PR template's comment; this PR is about opening provider pages."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "The PR does not cover the onboarding wizard; backlog#123 appears only in the template's example text."
+    "evidence": "backlog#123 appears only as an example link in the PR template's comment; this PR doesn't touch the wizard."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "The PR does not cover the onboarding wizard; backlog#123 appears only in the template's example text."
+    "evidence": "backlog#123 appears only as an example link in the PR template's comment; this PR doesn't touch these dialogs."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "This is a requirement of the onboarding wizard, which the PR does not cover; the diff adds no UI components."
+    "evidence": "backlog#123 appears only as an example link in the PR template's comment; this PR adds no UI components."
    }
   ],
   "human_points": [],
@@ -84,7 +84,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Paths that would take users outside the provider's page open its start page instead, and other actions still work as before.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Opening the provider's start page when a path would take users elsewhere is a sensible fallback, and other actions still work as before.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -98,9 +98,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking findings: one was rejected and the rest are minor. The linked spec text comes from the PR template's example and does not apply to this change."
+  "summary": "No critical bugs or problems hold up against the code; only optional minor points remain. The linked backlog item is just the PR template's example, so its requirements don't apply."
  },
- "request_id": "frontend-3762-push-5b547ec048f1",
- "seconds": 73.130758684,
- "credits": 57.14732
+ "request_id": "frontend-3762-issue-8035286933",
+ "seconds": 56.05609745699999,
+ "credits": 47.38638
 }
