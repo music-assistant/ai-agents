@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9660807bbf4b9debf743ddc08084e986721a5423",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/statistics/StatisticsArtistTimeCard.vue",
+   "line": null,
+   "explanation": "The card visibly changes, but the description has no before and after screenshots, which the project standards ask for in any PR that changes UI.",
+   "fix": "Add before and after screenshots of the card to the description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The card uses the new empty-text key, which exists in en.json. No code in src or tests still uses the two removed keys; they only remain in the other locale files, which are synced from Lokalise.",
+   "file": "src/translations/en.json",
+   "line": 3416
+  },
+  {
+   "fact": "Locales without the new key fall back to English, so the empty state never shows a raw key.",
+   "file": "src/plugins/i18n.ts",
+   "line": 128
+  },
+  {
+   "fact": "The title-info slot is optional content in the shared card and other cards still fill it, so dropping it here affects only this card.",
+   "file": "src/components/statistics/StatisticsCard.vue",
+   "line": 26
+  },
+  {
+   "fact": "The edited test drops only the listening time explanation and still checks the exact list of remaining library notes, so it matches the intended change and hides no regression.",
+   "file": "tests/views/StatisticsView.test.ts",
+   "line": 185
+  }
+ ],
+ "unread": [],
+ "summary": "The change is small and consistent, with one minor point about missing screenshots. The new text is only accurate with the related server change (server PR 9315), which could not be checked here, so the two should ship together.",
+ "request_id": "frontend-3749-issue-8018428355",
+ "seconds": 29.331299840999975,
+ "credits": 31.78876
+}
