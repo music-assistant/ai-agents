@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4d080b7f25c93ebba51b083604be8d34f90711f2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 300,
+   "explanation": "`_start()` clears `_stop_requested` only after awaiting the binary check. If the last holder releases while a crash restart from `_monitor` is in that await, the stop request is lost and a daemon with no holder keeps UDP 319/320, so the next daemon cannot bind.",
+   "fix": "Clear the flag in `acquire()` rather than in `_start()`, and have `_stop()` also wait for a restart started by `_monitor`. Add a test that releases during the binary check."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 160,
+   "explanation": "`_monitor` and `_restart` set `_process` to None and call `_start()` without the lock, so an `acquire()` in that window sees no running daemon and spawns a second one. For example, after the nqptp fallback (exit code 3) both compete for UDP 319/320, and the later spawn overwrites `_process`, leaving the other untracked and never closed.",
+   "fix": "Run crash, fallback and rate restarts under the same lock as `acquire()` and `release()`, and recheck the process and holders once the lock is held."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 170,
+   "explanation": "A holder that asks for `nqptp_compat` while AirPlay is playing restarts the daemon at once, without checking for streams attached with `--ptp-shared`. Nothing asks for it yet, and the code here does not show whether cliairplay streams survive losing the shared clock.",
+   "fix": "Confirm that running streams reattach to the new daemon, or delay the restart until none is running."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 62,
+   "explanation": "The daemon keeps a strong reference to `mass`, which is also its key in the `_DAEMONS` WeakKeyDictionary, so the entry and the whole server object are never freed. `PulseCaptureServer` in `helpers/pulse_capture.py` avoids this for the same kind of registry.",
+   "fix": "Keep a weak reference to `mass`, or remove the registry entry when the last holder releases."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/airplay/test_provider.py",
+   "line": 43,
+   "explanation": "`DAEMON_UP_LINE` and its comment are no longer used here, as the tests that used them moved to `test_ptp_daemon.py`.",
+   "fix": "Remove the constant and its comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The provider keeps `ptp_daemon_ready` and `wait_ptp_daemon_ready` with the same meaning and default timeout, so the stream session's timing decision still works through the shared daemon.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1034
+  },
+  {
+   "fact": "A stream without a session-wide decision still reads `prov.ptp_daemon_ready`, which now delegates to the shared daemon.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 1477
+  },
+  {
+   "fact": "The daemon derives its clock identity from `server_id[:16].upper()`, the same expression the provider uses for `dacp_id`, so the advertised identity does not change.",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 269
+  },
+  {
+   "fact": "The provider still pins the timeline rate while its streams run, so moving the restart listener into the daemon does not let a rate change through during AirPlay playback.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 389
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: restarts of the shared clock daemon are not serialized with acquire and release, which can leave an untracked daemon holding the PTP ports. There are also three minor points.",
+ "request_id": "server-9370-issue-8046342008",
+ "seconds": 139.74360786500003,
+ "credits": 110.40902
+}
