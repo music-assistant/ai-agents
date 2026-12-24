@@ -6,90 +6,55 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Labels are hidden only below the sm breakpoint and, for the decade chart, only with more than eight decades. The four-decade fixture hides none. Ambiguity needs nine or more played decades plus a gap beside a hidden label, which is rare, and the chart's accessible label still names every decade.",
+    "reason": "The decade chart doesn't set sparseLabels, so it hides labels only on a phone and only with more than 8 decades. The four-decade fixture shows every label. Ambiguity needs nine or more decades with a gap between them, which is rare, and the accessible label still names every decade.",
     "file": "src/components/statistics/wrap/SeasonalWrapBarChart.vue",
-    "line": 84
+    "line": 63
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This is deliberate and documented: the function returns undefined when either period has no hours to compare. Against a previous season of under 30 minutes, the chip would show a percentage in the thousands for a typical wrap, which tells the user nothing useful. Leaving out the optional chip is reasonable.",
+    "reason": "This is deliberate and documented: the function returns undefined when either period has no hours to compare. A wrap needs at least 50 plays, so comparing it with under 30 minutes would usually give a percentage in the hundreds or thousands that tells the user little. Leaving the chip out is reasonable.",
     "file": "src/helpers/statistics_wrap.ts",
-    "line": 49
+    "line": 41
    }
   ],
   "spec": [
    {
     "requirement": "backlog#687: \"When you listen\" shows the listener profile, hours and weekdays, busiest day and longest streak.",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapListenSlide.vue, covered by tests/components/statistics/wrap/SeasonalWrapListenSlide.test.ts"
+    "evidence": "src/components/statistics/wrap/SeasonalWrapListenSlide.vue:16; covered by tests/components/statistics/wrap/SeasonalWrapListenSlide.test.ts"
    },
    {
     "requirement": "backlog#687: \"Your taste\" shows the top genre with the genre split, and the release decades.",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapTasteSlide.vue, covered by tests/components/statistics/wrap/SeasonalWrapTasteSlide.test.ts"
+    "evidence": "src/components/statistics/wrap/SeasonalWrapTasteSlide.vue:8; covered by tests/components/statistics/wrap/SeasonalWrapTasteSlide.test.ts"
    },
    {
-    "requirement": "backlog#687: The comparison with the previous season on the headline slide and the discovered artists on the taste slide show only when the server sends them.",
+    "requirement": "backlog#687: the comparison with the previous season and the discovered artists show only when the server sends them.",
     "status": "met",
-    "evidence": "Covered by \"is left out without the months before or their listening time\" in SeasonalWrapHeadlineSlide.test.ts and \"shows no new artists when there are $new_artists\" in SeasonalWrapTasteSlide.test.ts"
+    "evidence": "The headline slide checks previous_summary and the taste slide checks new_artists and top_new_artist. Covered by SeasonalWrapHeadlineSlide.test.ts and SeasonalWrapTasteSlide.test.ts in tests/components/statistics/wrap/."
    },
    {
-    "requirement": "backlog#687: Strings in en.json, tests, and checked at 390 px.",
+    "requirement": "backlog#687: strings in en.json, tests, and checked at 390 px.",
     "status": "met",
-    "evidence": "New strings are in src/translations/en.json and tests cover both slides and the chip. The PR description includes phone screenshots, though it doesn't state their exact width."
+    "evidence": "The new strings are in src/translations/en.json:3460 and tests cover both slides and the chip. The PR description includes phone screenshots, though it doesn't state their width."
    },
    {
-    "requirement": "backlog#681: A story-style dialog with six slides, including when you listen and your taste.",
+    "requirement": "backlog#681: the Statistics page and its commands stay as they are.",
     "status": "met",
-    "evidence": "This PR's part, the fourth and fifth slides, is in src/components/statistics/wrap/wrapSlides.ts and covered by wrapSlides.test.ts. The wrap-up slide is outside this PR."
+    "evidence": "The genre and decade cards only move their label logic to shared helpers with the same calculation: src/helpers/statistics_rankings.ts:69"
    },
    {
-    "requirement": "backlog#681: Play the season's top tracks or save them as a playlist from the last slide.",
+    "requirement": "backlog#681: the wrap-up slide, playing or saving the top tracks, opening once after the season, and the server's season rules.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the listening and taste slides and the headline comparison."
-   },
-   {
-    "requirement": "backlog#681: The wrap opens once after the season ended and stays reachable from the Statistics page.",
-    "status": "not-applicable",
-    "evidence": "Outside the part this PR covers."
-   },
-   {
-    "requirement": "backlog#681: A wrap covers three whole months and is named by those months, never by a season name.",
-    "status": "met",
-    "evidence": "The new comparison chip names the earlier period by its months through wrapMonths, covered by SeasonalWrapHeadlineSlide.test.ts. The period itself is set by the server."
-   },
-   {
-    "requirement": "backlog#681: One wrap per user, from that user's plays only, and none below 50 track plays.",
-    "status": "not-applicable",
-    "evidence": "Server behaviour, outside this frontend PR."
-   },
-   {
-    "requirement": "backlog#681: The first wrap covers Dec 2026 to Feb 2027 and shows from 1 March 2027.",
-    "status": "not-applicable",
-    "evidence": "Server behaviour, outside this frontend PR."
-   },
-   {
-    "requirement": "backlog#681: With enough history, the wrap compares with the previous season and shows the artists you discovered.",
-    "status": "met",
-    "evidence": "Covered by SeasonalWrapHeadlineSlide.test.ts and SeasonalWrapTasteSlide.test.ts"
-   },
-   {
-    "requirement": "backlog#681: The Statistics page and its commands stay unchanged.",
-    "status": "met",
-    "evidence": "StatisticsDecadeCard.vue and StatisticsGenreCard.vue only move label logic to src/helpers/statistics_rankings.ts, with the same totals and percentages."
-   },
-   {
-    "requirement": "backlog#681: Listening time stays an estimate, and skip rate and radio time are left out.",
-    "status": "met",
-    "evidence": "src/helpers/statistics_wrap.ts:36 still rounds to whole hours, and the new slides show neither skip rate nor radio time."
+    "evidence": "This PR covers only the fourth and fifth slides and the optional parts from backlog#687."
    }
   ],
   "human_points": [],
@@ -99,7 +64,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good. It meets the requirements in backlog#687, and the tests cover the new slides and how they handle missing listening history.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @stvncode! This looks good. It meets the requirements in backlog#687, and the tests cover both new slides and the comparison with the previous season.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -109,13 +74,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers backlog#687: the \"When you listen\" and \"Your taste\" slides, the previous-season comparison and the discovered artists. This is part of the seasonal wrap in backlog#681.",
+    "covers": "All of backlog#687: the \"When you listen\" and \"Your taste\" slides, the previous-season comparison and the discovered artists. This is one part of the seasonal wrap in backlog#681.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: one finding is a rare cosmetic case and the other is documented, intended behaviour. The PR meets backlog#687 and its part of backlog#681."
+  "summary": "The PR meets backlog#687 and no changes are requested. One finding is a minor phone label edge case, and the other is deliberate, documented behaviour."
  },
- "request_id": "frontend-3687-push-eb98d141b695",
- "seconds": 41.21950715800003,
- "credits": 43.48396
+ "request_id": "frontend-3687-refresh-eb98d141b695-2612240211",
+ "seconds": 43.49285085099996,
+ "credits": 48.97502
 }
