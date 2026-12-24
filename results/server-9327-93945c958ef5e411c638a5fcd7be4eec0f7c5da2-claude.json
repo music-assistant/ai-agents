@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "93945c958ef5e411c638a5fcd7be4eec0f7c5da2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 185,
+   "explanation": "The new throttler never gets a cooldown: when ARD answers 429 with a Retry-After, the error is passed on and the next request goes out at the normal rate. The project standards forbid sending requests while a service has asked us to wait, and a library sync carries on with the next podcast right after such a failure.",
+   "fix": "On a 429, read Retry-After from the response, call GRAPHQL_THROTTLER.set_cooldown() and raise RateLimited, as _fetch_now_playing does for its own throttler. Check that the wait isn't cut short by the gql client's execute timeout, since the slot is acquired inside the transport's execute. Add a test for it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 909,
+   "explanation": "Episodes without audio are dropped before the list is cached, but the checksum only covers the count and the newest id. If ARD lists a new episode before its audio is available, it stays missing until the next episode or for up to 7 days, where before the next read picked it up; whether ARD does this can't be settled from the code.",
+   "fix": "Cache the list for a much shorter time when the newest episode was filtered out, or include in the checksum whether it has audio."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 866,
+   "explanation": "The docstring of the private method _get_episode_nodes has several lines and a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to \"\"\"Return the title and the playable episodes of a show as the API lists them.\"\"\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All GraphQL clients of the provider are built in get_client with the throttled transport, so no GraphQL request skips the rate limit.",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 260
+  },
+  {
+   "fact": "The cached list holds raw API episodes only; listening progress is added on each read, so a reused list doesn't serve old progress.",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 534
+  },
+  {
+   "fact": "The sync sets the cache bypass when a podcast's episode count changed, and the new cache read respects it through allow_bypass=True.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2449
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the new rate limiter doesn't hold back requests after ARD asks to wait. Two minor points, on episodes whose audio arrives late and on a docstring; spec.md describes an onboarding page unrelated to this PR, so it was not applied.",
+ "request_id": "server-9327-issue-8028614874",
+ "seconds": 118.97769079500003,
+ "credits": 79.92802
+}
