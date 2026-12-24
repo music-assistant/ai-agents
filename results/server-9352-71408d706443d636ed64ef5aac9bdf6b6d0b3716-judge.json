@@ -1,0 +1,113 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "71408d706443d636ed64ef5aac9bdf6b6d0b3716",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "On a 400, showItems puts the error in the card but returns an empty list, and the pick handler then always shows a success toast, \"Picked 0 track(s)\". The picker is opened without a limit, so picking more than 25 tracks triggers it. The error is still visible in the card and this is a demo page, so it isn't critical.",
+    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+    "line": 726
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "An address with no requests for 15 minutes answers a plain-text 410 (provider_pages.py:243-246), and the page does not poll to keep it alive. response.json() then throws and neither caller of showItems catches it, so the user sees nothing after picking. loadStatus does handle this kind of failure.",
+    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+    "line": 695
+   },
+   {
+    "ids": [
+     "A3",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "builtin://track/<url> does pass the media type check and gets probed, so the comment overstates the guard. But music/item_by_uri allows the same lookup with the same library.read scope the page requires, so it adds no access. The cited decision is not in the recorded standards. Rewording the comment is enough.",
+    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+    "line": 609
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is a template: on_source_selected deliberately shows the claim and release of the source as an example comment for authors to fill in. The existing list_sources tool already reports the same field the same way, and the demo never claims the source, so \"free\" matches its state.",
+    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+    "line": 467
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The base docstring still says the app opens the page in a new tab, while the updated demo comment says it is shown inside the app or in a tab of its own.",
+    "file": "music_assistant/models/provider.py",
+    "line": 152
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private test helpers have multi-line docstrings with parameter lists, which the review guidelines ask to keep to one line. They do follow the style of the neighbouring helpers in this file.",
+    "file": "tests/controllers/webserver/test_provider_pages.py",
+    "line": 664
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This is a useful example for provider authors, with good test coverage for the new routes. There are two error cases to fix in the page script.\n\n**Requested changes**\n\n1. [PROBLEM] The app shows a success message even when the server rejects the selected tracks (see the comment on `__init__.py`).\n2. [PROBLEM] Once the page address expires, picking tracks gives the user no feedback (see the comment on `__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+    "line": 726,
+    "body": "[PROBLEM] If someone picks more than 25 tracks, the server rejects the request and the card shows the error, but the app also says \u201cPicked 0 track(s)\u201d as if it worked. Show the success message only when the server returns tracks.",
+    "suggestion": "      if (items.length) ma.toast(`Picked ${items.length} track(s)`, \"success\");"
+   },
+   {
+    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+    "line": 695,
+    "body": "[PROBLEM] After 15 minutes of inactivity, the page address expires and the server sends back plain text instead of JSON. The page can't read that response, so nothing happens when someone picks tracks. Handle failed requests and non-JSON responses by showing a message in the card, just as the page does when it can't load the status.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems in the demo page's script: a success toast after a refused request, and no message when the page address has expired. The rest is minor."
+ },
+ "request_id": "server-9352-issue-8035351401",
+ "seconds": 53.91639204500001,
+ "credits": 48.98658
+}
