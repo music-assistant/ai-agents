@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b43dc059fbbe210b31b81e4adff9151632f2fd67",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 1757,
+   "explanation": "The docstring of the private helper `_official_digital_editions` grew from one line to a block with a parameter list. The team keeps private docstrings to one line, and the names and types already explain the arguments.",
+   "fix": "Use one line, such as \"Return a release group's official digital editions, without the clean ones for an explicit album.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The one resolve_release caller that does not pass `explicit` skips albums without a MusicBrainz release id. That id is looked up first, so the release group and name rules normally don't apply there.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1380
+  },
+  {
+   "fact": "resolve_release combines the argument with the album's own flag, so a caller that leaves out `explicit` still excludes clean editions for an album that is itself marked explicit.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 290
+  },
+  {
+   "fact": "Only an explicit library track paired with a provider track marked as not explicit is skipped. Services that leave the flag unset still link by position, and the ISRC match runs before this check.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 2298
+  },
+  {
+   "fact": "The new `disambiguation` field is optional and defaults to None, so release listings without it still parse and are not treated as clean.",
+   "file": "music_assistant/providers/musicbrainz/models.py",
+   "line": 278
+  },
+  {
+   "fact": "The YouTube Music album flag only changes when the response includes tracks and one is explicit. Listings without tracks keep the flag the service gives.",
+   "file": "music_assistant/providers/ytmusic/__init__.py",
+   "line": 1335
+  }
+ ],
+ "unread": [],
+ "summary": "One minor docstring point. Album matching and the playable copy lookup now read the library tracks before the first MusicBrainz lookup, and the metadata README describes the new rule.",
+ "request_id": "server-9330-issue-8029946790",
+ "seconds": 99.703899465,
+ "credits": 87.63752
+}
