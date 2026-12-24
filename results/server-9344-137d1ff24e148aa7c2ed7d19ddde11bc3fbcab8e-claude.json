@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "137d1ff24e148aa7c2ed7d19ddde11bc3fbcab8e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1857,
+   "explanation": "The docstring of the private function `_cache_frontend_asset` spans several lines and lists its parameters, while the review guidelines ask for one line on private functions.",
+   "fix": "Keep only the first sentence as a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new hook only changes responses whose path starts with `/assets/` and whose status is below 400, so API, WebSocket, provider page and error responses keep their headers.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1864
+  },
+  {
+   "fact": "`index.html`, the service worker and the other top-level frontend files go through `serve_static`, which still sends `no-cache`, so an app update is picked up on the next visit.",
+   "file": "music_assistant/helpers/webserver.py",
+   "line": 228
+  },
+  {
+   "fact": "The provider page hook returns early for any path outside its own route, so the two hooks never act on the same response and their order doesn't matter.",
+   "file": "music_assistant/controllers/webserver/provider_pages.py",
+   "line": 205
+  }
+ ],
+ "unread": [],
+ "summary": "The long cache lifetime is limited to successful responses under `/assets/`, and the tests cover both the cached and the uncached files. There is one minor docstring point.",
+ "request_id": "server-9344-issue-8032197003",
+ "seconds": 38.447281127,
+ "credits": 48.34696
+}
