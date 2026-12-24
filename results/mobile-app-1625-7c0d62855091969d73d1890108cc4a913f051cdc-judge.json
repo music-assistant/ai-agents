@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "send() clears the error before it checks for a refused volume. If the refusal arrived before the tap on play noise, nothing is pending, so the noise starts at the server's old volume. The existing test only covers a refusal that arrives while starting. It counts as a problem because the refusal was already shown and the user has to tap again.",
+    "reason": "send() clears the error before it checks it. When the refusal arrived earlier and no volume is pending, sendPendingVolume() sends nothing, so the noise starts at the old volume. The existing test only covers a refusal that arrives while starting. This is already an open requested change on this same head, raised as a problem, and it keeps that severity.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 369
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Answers and events arrive over one socket and are handled in arrival order. It would need the measurement to end in the brief moment between the server building the session/get answer and sending it, right after a reconnect. That isn't a plausible case in normal use.",
+    "reason": "The answer to session/get and the events arrive in order over one connection, and both are handled on the main dispatcher. A stale answer would need the session to end in the brief moment that request is in flight right after a reconnect, and the server to send the event before the older answer. That isn't plausible in normal use, and session/get is the documented source of the state after a reconnect.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 343
    },
@@ -30,9 +30,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The app doesn't move from a direct to a remote connection by itself: a reconnect keeps its type. A switch by the user disconnects first, and that disconnect replaces the room correction page with the Connect screen, so the open question goes away with it.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
-    "line": 141
+    "reason": "replace() does skip the remote check, but the app doesn't switch from a direct to a remote connection by itself: a reconnect of a direct session stays direct. Changing the route is a user action in the settings, which can't normally happen while this confirmation is open.",
+    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/SessionMachine.kt",
+    "line": 393
    },
    {
     "ids": [
@@ -40,7 +40,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The countdown does start without checking the current session, but a live reading would have to arrive before the answer to the command that starts the noise. The effect is a countdown of at most three seconds, which the next session update that no longer needs it clears.",
+    "reason": "The success callback doesn't check whether the session still needs a countdown. It only matters when the answer arrives after the first live reading, and the effect is a countdown that the next session event clears or that ends by itself after three seconds.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 145
    },
@@ -50,19 +50,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Captures are short and run over a direct connection. Audio from before ready is dropped, the wait for ready is limited to 15 seconds, and a link on which the server goes silent ends after 12 seconds. A slowdown long enough to use a harmful amount of memory isn't plausible in normal use.",
+    "reason": "Audio recorded before ready is dropped, the handshake has a 15-second limit, and a link on which the server goes silent for 12 seconds ends the capture. The stream is roughly 1.2 Mbit/s on a direct connection and only runs while the volume step is in front, so a harmful backlog isn't plausible in normal use.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
-    "line": 80
-   },
-   {
-    "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Neither caller of the private send() passes onError, so the parameter and its branch are unused.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 366
+    "line": 93
    },
    {
     "ids": [
@@ -70,15 +60,25 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private follow() spans several lines, and the team's guidelines ask for one line on private methods.",
+    "reason": "The docstring of the private follow() spans several lines and explains how it works. The team's guidelines ask for one line on private methods.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 323
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "send() is private and neither of its two callers passes onError, so the parameter and its branch are unused.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 366
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Follow the session events without holding up the sender on the main thread, while still subscribing before the get is sent, and make the same change in #1628.",
+    "point": "Follow the session events without holding up the sender on the main thread, while still subscribing before the request is sent.",
     "raised_by": [
      "review-5027207078"
     ],
@@ -86,57 +86,57 @@
     "status": "open"
    },
    {
-    "point": "Reconnecting after a measurement failed must keep the reason it failed instead of showing it as cancelled, with a test.",
+    "point": "Reconnecting after a failed measurement must keep the original failure reason instead of showing it as cancelled.",
     "raised_by": [
-     "review-5039433185",
-     "pullreview-6487940275",
-     "pullreview-6490816774"
+     "review-5039433185"
     ],
     "settled_by": [
-     "review-5046681132"
+     "review-5046681132",
+     "review-5046706463"
     ],
     "status": "addressed"
    },
    {
     "point": "Listen for session updates before sending the start request, so the first update isn't missed.",
     "raised_by": [
-     "review-5039433204",
-     "pullreview-6487940275",
-     "pullreview-6490816774"
+     "review-5039433204"
     ],
     "settled_by": [
-     "review-5046681559"
+     "review-5046681559",
+     "review-5046706663"
     ],
     "status": "addressed"
    },
    {
-    "point": "Keep the microphone off when the check for another recording phone fails after returning to the app, with a test.",
+    "point": "Keep the microphone closed on return to the app when the check for another recording phone fails.",
     "raised_by": [
-     "review-5039433209",
-     "pullreview-6487940275",
-     "pullreview-6490816774"
+     "review-5039433209"
     ],
     "settled_by": [
-     "review-5046682001"
+     "review-5046682001",
+     "review-5046706886"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Don't start the test noise at the old volume after the server refused a volume change, and add a test where the refusal arrives before the user taps play.",
+    "raised_by": [
+     "review-5046747504"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8034482034"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The measurement and microphone handling are well structured and well tested. There's one change left to make.\n\nAll three earlier requests are now fixed: reconnecting preserves the reason a measurement failed, the app listens for updates before sending the start request, and the microphone stays off if the check for another recording phone fails.\n\n**Requested changes**\n\n1. [PROBLEM] The test noise can play louder than the user chose if the server rejected their volume change (see the comment on `RoomCorrectionViewModel.kt:369`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 369,
-    "body": "[PROBLEM] If the server rejects a volume change before the user taps play, starting the test noise clears the error and uses the old volume, which may be louder than the user chose. Retry the requested volume before starting, or keep playback blocked until the server accepts a volume. Please add a test where the rejection arrives before the user taps play.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The measurement and microphone handling are well structured and well tested. One request from the previous review is still open.\n\nThe three earlier issues are fixed: reconnecting preserves the reason a measurement failed, the app starts listening for updates before requesting a measurement, and the microphone stays off if the check for another recording phone fails.\n\n**Requested changes**\n\n1. [PROBLEM] If the server rejects a volume change before the user taps play, the app clears the error and starts the test noise at the old volume, which may be louder than the user chose. In `RoomCorrectionViewModel.kt:369`, retry the requested volume or wait until the server accepts a volume before playing, and add a test where the rejection arrives before the user taps play.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -145,13 +145,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: the state behind a room measurement, which follows the server's session and turns the microphone on and off. The pages come in later PRs.",
+    "covers": "Part of #1618: the state behind a room measurement and the microphone control for it. The pages follow in later PRs.",
     "draft": null
    }
   },
-  "summary": "One problem: the test noise can start at the old volume after the server refused a change. The three earlier requested changes are fixed, and a test on a real phone is not confirmed yet."
+  "summary": "One problem is still open from the previous review: the test noise can start at the old volume after a refused volume change. The three earlier requested changes are fixed, and the author confirmed a test on real phones."
  },
- "request_id": "mobile-app-1625-push-7c0d62855091",
- "seconds": 140.95492886100004,
- "credits": 91.05782
+ "request_id": "mobile-app-1625-refresh-7c0d62855091-2612241336",
+ "seconds": 155.73284164799998,
+ "credits": 97.7453
 }
