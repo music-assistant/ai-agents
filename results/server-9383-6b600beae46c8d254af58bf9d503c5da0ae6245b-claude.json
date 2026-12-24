@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6b600beae46c8d254af58bf9d503c5da0ae6245b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The channel conversion filter has one production call site, get_ffmpeg_args, so every stream, buffer read and Sendspin member that converts between up to six and more than six channels gets the same placement.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 941
+  },
+  {
+   "fact": "The new step only applies to a source of more than two channels going into a 5.1 or 7.1 output across the six-channel boundary, so mono and stereo sources and stereo outputs keep their old filters.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1106
+  },
+  {
+   "fact": "The DSP code already names channels 5 and 6 of 5.1 and channels 7 and 8 of 7.1 as the surround pair SL/SR, so per-speaker filters match the new placement.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 46
+  },
+  {
+   "fact": "A Sendspin member with a layout passes its pulled and output channel counts to the shared conversion and skips it only when a stereo placement filter is used, so 5.1 on a 7.1 member and 7.1 on a 5.1 member follow the new rule.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2603
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. The surround pair now lands on the side speakers of 7.1, 7.1 folds to 5.1 with the side pair leading, and the tests and both READMEs match the new behavior.",
+ "request_id": "server-9383-issue-8049174919",
+ "seconds": 88.69943301500007,
+ "credits": 101.06856
+}
