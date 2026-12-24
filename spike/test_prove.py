@@ -198,6 +198,13 @@ def test_exception_must_be_in_the_report():
     assert verdict([{"t": ("failed", "")}] * 3, [{"t": P}] * 3, {}, {}, "any text") == ["wrong-failure"]
 
 
+def test_one_right_failure_is_enough():
+    other = ("failed", "AttributeError")
+    assert verdict([{"t": F, "u": other}] * 3, [{"t": P, "u": P}] * 3, {}, {}, "") == []
+    assert verdict([{"t": other, "u": ("failed", "KeyError")}] * 3, [{"t": P, "u": P}] * 3, {}, {}, "a KeyError") == []
+    assert verdict([{"t": other, "u": ("failed", "KeyError")}] * 3, [{"t": P, "u": P}] * 3, {}, {}, "") == ["wrong-failure"]
+
+
 def test_pytests_own_failure_is_not_the_reports():
     assert verdict([{"t": ("failed", "Failed")}] * 3, [{"t": P}] * 3, {}, {}, "Failed to play") == ["wrong-failure"]
 
@@ -243,6 +250,9 @@ def test_local():
     raise Local("x")
 def test_import(): import not_there
 def test_pytest_fail(): pytest.fail("x")
+def test_timeout(): pytest.fail("Timeout (>1.0s) from pytest-timeout.")
+def test_no_raise():
+    with pytest.raises(ValueError): pass
 def test_setup(bad_setup): pass
 def test_teardown(bad_teardown): pass
 def test_both(bad_teardown): assert 0
@@ -264,8 +274,8 @@ def test_outcomes_of_real_pytest(tmp_path):
     assert {test.removeprefix("test_real::test_"): outcome for test, outcome in found.items()} == {
         "assert": F, "assert_message": F, "assert_bare": F, "mock": F, "raised": ("failed", "AttributeError"), "own": ("failed", "Mine"),
         "own_bare": ("failed", "Mine"), "local": ("failed", "Local"), "import": ("failed", "ModuleNotFoundError"),
-        "pytest_fail": ("failed", "Failed"), "setup": ("error", ""), "teardown": ("error", ""), "both": ("error", ""),
-        "skip": S, "xfail": S,
+        "pytest_fail": ("failed", "Failed"), "timeout": ("failed", "Failed"), "no_raise": F, "skip": S, "xfail": S,
+        "setup": ("error", ""), "teardown": ("error", ""), "both": ("error", ""),
         "test_real.TestGroup::test_ok[a b]": P, "::test_broken": ("error", "")}
 
 
@@ -378,6 +388,7 @@ def test_a_right_patch_is_proven(repo, local, cli):
     assert code == 0 and printed == "proven\n"
     assert set(result.pop("seconds")) == {"build", "before", "after", "nearby"}
     assert result == {"ok": True, "problems": [], "base": repo.base, "head": head, "changed_tests": [], "nearby_scope": "provider",
+                      "failed_on_dev": [["tests.providers.x.test_new::test_new", "KeyError"]], "dropped_nearby": [],
                       "files": {path: repo.git("rev-parse", f"{head}:{path}") for path in (PLAYER, NEW_TEST)}}
     near = [("base", ["tests/providers/x"]), ("after", ["tests/providers/x"])]
     assert local == [("before", [NEW_TEST])] * 3 + [("after", [NEW_TEST])] * 3 + near
@@ -398,6 +409,22 @@ def test_a_wrong_patch_is_refused(repo, local, cli, files, problem):
 def test_a_changed_test_may_be_renamed(repo, local, cli):
     code, result, _ = cli(repo.commit({PLAYER: FIXED, NEW_TEST: SHOWS_IT, OLD_TEST: BASE[OLD_TEST].replace("test_old", "test_level")}))
     assert code == 0 and result["changed_tests"] == [OLD_TEST]
+    assert result["dropped_nearby"] == ["tests.providers.x.test_old::test_old"]
+
+
+def test_a_nearby_test_hidden_by_another_file_is_not_dropped(repo, local, cli):
+    hidden = {"tests/providers/x/conftest.py": "collect_ignore = ['test_old.py']\n"}
+    code, result, _ = cli(repo.commit({PLAYER: FIXED, NEW_TEST: SHOWS_IT, **hidden}))
+    assert code == 1 and result["dropped_nearby"] == []
+
+
+def test_every_failure_on_dev_is_in_the_result(repo, local, cli):
+    test = (SHOWS_IT + "\n\ndef test_helper():\n    from music_assistant.providers.x import player\n"
+            "    assert player.helper() == 'secret text'\n")
+    code, result, _ = cli(repo.commit({PLAYER: FIXED + "\n\ndef helper():\n    return 'secret text'\n", NEW_TEST: test}))
+    assert code == 0 and "secret text" not in json.dumps(result)
+    assert result["failed_on_dev"] == [["tests.providers.x.test_new::test_helper", "AttributeError"],
+                                       ["tests.providers.x.test_new::test_new", "KeyError"]]
 
 
 def test_out_of_scope_runs_nothing(repo, local, cli, monkeypatch):
@@ -406,6 +433,7 @@ def test_out_of_scope_runs_nothing(repo, local, cli, monkeypatch):
     code, result, printed = cli(head)
     assert code == 1 and local == [] and printed == "refused: other-file\n"
     assert result["problems"] == ["other-file"] and result["nearby_scope"] == "none" and result["seconds"] == {}
+    assert result["failed_on_dev"] == result["dropped_nearby"] == []
 
 
 def test_a_core_change_runs_the_mirrored_tests(repo, local, cli):

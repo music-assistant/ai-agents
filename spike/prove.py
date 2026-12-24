@@ -126,8 +126,8 @@ def changed_tests(changes):
 # What the tests say
 
 def exception_of(message):
-    """The exception's name in a junit message: junit has no field for it."""
-    if message.startswith("assert "):
+    """The exception's name in a junit message: junit has no field for it. A pytest.raises that saw nothing is an assertion."""
+    if message.startswith(("assert ", "Failed: DID NOT RAISE")):
         return "AssertionError"
     name = re.match(r"([\w.<>]+)(?::|$)", message, re.MULTILINE)
     return name[1].rsplit(".", 1)[-1] if name else ""
@@ -162,10 +162,12 @@ def verdict(before, after, nearby_before, nearby_after, report_text):
         problems.append("flaky")
     else:
         old, new = before[0], after[0]
-        failures = [outcome for outcome in old.values() if outcome[0] in ("failed", "error")]
-        if not failures:
+        failures = [exception for state, exception in old.values() if state == "failed"]
+        if any(state == "error" for state, _ in old.values()):
+            problems.append("wrong-failure")
+        elif not failures:
             problems.append("passes-on-dev")
-        elif not all(state == "failed" and is_reported(exception, report_text) for state, exception in failures):
+        elif not any(is_reported(exception, report_text) for exception in failures):
             problems.append("wrong-failure")
         skipped = {test for test in old if old[test][0] == "skipped" and new.get(test) == old[test]}
         if any(new.get(test, ("absent", ""))[0] != "passed" for test in (old.keys() | new.keys()) - skipped):
@@ -250,16 +252,16 @@ def nearby(tree, paths):
     return ("mirrored" if targets else "none"), targets
 
 
-def without_rewritten(nearby_before, nearby_after, rewritten):
-    """The nearby tests on dev, without those that are gone from a test file listed in changed_tests: the judge reads those."""
-    modules = tuple(path.removesuffix(".py").replace("/", ".") + end for path in rewritten for end in (".", "::"))
-    return {test: outcome for test, outcome in nearby_before.items() if test in nearby_after or not test.startswith(modules)}
+def gone_from(files, nearby_before, nearby_after):
+    """The nearby tests on dev that are gone from these test files."""
+    modules = tuple(path.removesuffix(".py").replace("/", ".") + end for path in files for end in (".", "::"))
+    return sorted(test for test in nearby_before if test not in nearby_after and test.startswith(modules))
 
 
 # The proof
 
 def run_tests(repo, base, head, found, report_text, result):
-    """Run the tests of a patch that is in scope, add the scope and times to the result, and return the problems."""
+    """Run the tests of a patch that is in scope, add what they show to the result, and return the problems."""
     def timed(phase, work):
         start = time.monotonic()
         done = work()
@@ -279,7 +281,12 @@ def run_tests(repo, base, head, found, report_text, result):
         before = timed("before", lambda: [run(image, trees["before"], targets) for _ in range(RUNS)])
         after = timed("after", lambda: [run(image, trees["after"], targets) for _ in range(RUNS)])
         near_before, near_after = timed("nearby", lambda: [run(image, trees[name], near) if near else {} for name in ("base", "after")])
-    return verdict(before, after, without_rewritten(near_before, near_after, result["changed_tests"]), near_after, report_text)
+    # Names only: a failure's message is text of the patch
+    result["failed_on_dev"] = sorted([test, exception] for test, (state, exception) in before[0].items() if state == "failed")
+    result["dropped_nearby"] = gone_from(result["changed_tests"], near_before, near_after)
+    for test in result["dropped_nearby"]:
+        del near_before[test]
+    return verdict(before, after, near_before, near_after, report_text)
 
 
 def report_of(folder):
@@ -295,7 +302,7 @@ def prove(repo, base, head, issue, out):
     found = changes(repo, base, head)
     result = {"ok": False, "problems": scope_problems(found), "base": base, "head": head,
               "files": blobs(repo, head, [change.path for change in found]), "changed_tests": changed_tests(found),
-              "nearby_scope": "none", "seconds": {}}
+              "nearby_scope": "none", "failed_on_dev": [], "dropped_nearby": [], "seconds": {}}
     if not result["problems"]:
         result["problems"] = run_tests(repo, base, head, found, report_of(issue), result)
     result["ok"] = not result["problems"]
