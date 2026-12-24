@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ce53e85fcd2126388a8992b02944bd3441d279ee",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1899,
+   "explanation": "After a member joins a running surround flow, the next surround source is buffered in stereo. `get_queue_item_stream()` uses that buffer's channel count to select the stereo-source filter, so users with `upmix` or `all_speakers` enabled get the folded surround source redistributed across speakers instead of on the front pair; check the original source channel count before applying that filter."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/integration/test_multi_channel_members.py",
+   "line": 239,
+   "explanation": "Both fetch helpers call `_as_pcm()` synchronously on the booted server's event loop, blocking it while ffprobe and FFmpeg run. Move decoding and the similarly blocking audio-file generation helpers to `asyncio.to_thread()` so they do not stall server tasks during these timing-sensitive tests."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/integration/test_multi_channel_members.py",
+   "line": 281,
+   "explanation": "The private helpers beginning with `_as_pcm` appear above the public tests and several have multiline docstrings with parameter lists. Move them below the tests and use single-line docstrings."
+  }
+ ],
+ "request_id": "server-9334-issue-8030036079",
+ "seconds": 28.714238681000012,
+ "credits": 245.18928
+}
