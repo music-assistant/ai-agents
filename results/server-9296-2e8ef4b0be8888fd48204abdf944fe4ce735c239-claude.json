@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2e8ef4b0be8888fd48204abdf944fe4ce735c239",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`hands_over_own_queue` is False by default and only Sonos overrides it, so leaders on every other protocol skip the new path and keep the existing hand-over.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1022
+  },
+  {
+   "fact": "The leadership transfer now resumes only a queue that no command has halted. A pause or stop sets `halted_by_command` before it reaches the player, so a queue paused or stopped during the hand-over moves without playing.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 462
+  },
+  {
+   "fact": "The leadership transfer has one caller, which ignores its return value and only passes members that stay and can be played to, so returning early after a completed queue move is safe.",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 443
+  },
+  {
+   "fact": "A move made in the Sonos app still calls `_move_own_queue` without the new `leave` and `deadline` arguments, whose defaults keep the old timeout and reporting.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2193
+  },
+  {
+   "fact": "The queue move takes the two players' locks inside the removal, which already holds them. Locks are re-entrant within one task, so the nested acquisition does not deadlock.",
+   "file": "music_assistant/controllers/players/locks.py",
+   "line": 332
+  }
+ ],
+ "unread": [],
+ "summary": "No new issues found. The Sonos queue hand-over is limited to protocols that opt in, falls back to the usual restart, and is covered by tests for pausing, clearing, a pending Next and a failed step-out.",
+ "request_id": "server-9296-issue-8030396065",
+ "seconds": 71.581082587,
+ "credits": 85.35878
+}
