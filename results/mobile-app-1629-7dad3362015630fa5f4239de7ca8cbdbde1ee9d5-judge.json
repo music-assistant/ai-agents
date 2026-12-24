@@ -6,13 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1",
-     "C3"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "In seat mode the finish button always sets confirmFinish, with no check of keptSpots against spotsRecommended. The session can wait after the last spot (the PR has a heading and a test for that), so the dialog can ask to finish with 5 of 5 spots and call that less accurate than all 5.",
+    "reason": "Already requested on this same head, so that decision stands. singleOrNull returns null when two kept spots have equal issues, so the note still advises measuring again but has no button. A speaker with adaptive EQ can plausibly cause this at several spots, and the unit test expects null for that case.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
+    "line": 90
+   },
+   {
+    "ids": [
+     "A3",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already requested on this same head, so that decision stands. In seat mode the finish button always opens FinishDialog, without comparing keptSpots with spotsRecommended, so it can warn that 5 of 5 spots is less accurate than all 5.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/MeasureStep.kt",
     "line": 48
    },
@@ -24,68 +34,76 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "spotOutcome doesn't check whether a spot is left, so the text can say to move to the next spot below the heading that all spots are done. It is a wording slip: the heading is right, and the finish and measure again buttons still work.",
+    "reason": "spotOutcome does not check whether a spot is left, so the text can say to move to the next spot under a heading that says all spots are done. The heading is correct and no action is blocked, so this is only a wording mismatch.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
     "line": 64
    },
    {
     "ids": [
-     "A3",
-     "B3"
+     "B3",
+     "C3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A kept spot chosen for measuring again keeps its check mark on the map until the sweep starts. The text below the map names the spot to go back to, and the map highlights it once recording starts, so the user is still guided.",
+    "reason": "A kept spot chosen for measuring again stays a check mark on the map until the sweep starts. The page text already names the spot to go back to, and the map highlights it once recording starts, so the effect is small.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotMap.kt",
     "line": 235
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "keptSpotWithIssues uses singleOrNull, so two kept spots with equal issues give null and no button. An adaptive EQ can plausibly cause the same speaker_changed note at several spots, and the note still advises measuring again. The unit test expects null here, so it locks in the gap.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
-    "line": 90
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The note about a change in a speaker's sound advises measuring again but offers no Measure again button; show it once, even when both speakers have the note.",
+    "point": "The note about a change in a speaker's sound asks the user to measure again, but offers no button for it.",
     "raised_by": [
      "pullreview-6487927337",
      "review-5039421924",
      "pullreview-6490812028"
     ],
     "settled_by": [
-     "review-5046685877"
+     "review-5046685877",
+     "review-5046719321"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Has this been tested on a real phone with a speaker that supports room correction?",
+    "raised_by": [
+     "issue-8012716064"
+    ],
+    "settled_by": [
+     "issue-8034484329"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "\"Measure again\" disappears when two kept spots have the same issues, while the note still advises measuring again.",
+    "raised_by": [
+     "pullreview-6496852782",
+     "review-5046739340"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "In seat mode, finishing asks for confirmation and warns about accuracy even when all recommended spots are kept.",
+    "raised_by": [
+     "pullreview-6496852782",
+     "review-5046739350"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8034484329"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The room measurement flow is nearly ready, with two changes left. The earlier request is fixed: the note about a change in a speaker\u2019s sound now shows \u201cMeasure again\u201d even after the last spot, and shows it just once when both speakers have the note.\n\n**Requested changes**\n\n1. [PROBLEM] When two spots the app kept have the same issues, it still asks the user to measure again but the button disappears (see the comment on `SpotText.kt`).\n2. [PROBLEM] In seat mode, the app warns about finishing early even when it has kept all the recommended spots (see the comment on `MeasureStep.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
-    "line": 90,
-    "body": "[PROBLEM] A speaker\u2019s adaptive EQ can trigger the same warning at several spots. When two spots the app kept have the same issues, the note still advises measuring again, but \u201cMeasure again\u201d disappears and \u201cStart\u201d moves on to the next spot. Show \u201cMeasure again\u201d for the spot the latest note refers to, or change the advice when there\u2019s no button, and update the test that currently expects no spot to be selected when two match.",
-    "suggestion": null
-   },
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/MeasureStep.kt",
-    "line": 48,
-    "body": "[PROBLEM] In seat mode, tapping \u201cFinish\u201d can ask the user to confirm finishing with 5 of 5 spots and warn that this is less accurate than measuring all 5. Finish without asking for confirmation once the app has kept at least the recommended number of spots.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! Room measurement is nearly ready, with the same two changes still open and no new requests. The earlier request is fixed: the note about a change in a speaker\u2019s sound now shows \u201cMeasure again\u201d even after the last spot, and only once when both speakers show the note.\n\n**Requested changes**\n\n1. [PROBLEM] When two spots the app kept have the same issues, the note still asks the user to measure again, but the button disappears and \u201cStart\u201d moves on to the next spot. In `SpotText.kt:90`, show \u201cMeasure again\u201d for the spot the latest note refers to, or change the advice when there\u2019s no button, and update the test that expects no spot to be selected when two match.\n2. [PROBLEM] In seat mode, \u201cFinish now\u201d warns that the result will be less accurate even when the app has kept all the recommended spots. In `MeasureStep.kt:48`, skip the confirmation and finish directly once the app has kept at least the recommended number of spots.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -94,13 +112,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: measuring a room with the phone, from setup and the spot map to naming and saving the correction, and continuing or stopping an open measurement.",
+    "covers": "Part of #1618: measuring a room with the phone, spot by spot, then naming and saving the correction, and continuing or stopping an open measurement.",
     "draft": null
    }
   },
-  "summary": "Two problems remain: the Measure again button is missing when several spots have the same note, and the finish confirmation appears even with all recommended spots kept. The earlier requested change is fixed, and a test on real hardware is not confirmed yet."
+  "summary": "Two earlier requested changes are still open: the missing \"Measure again\" button when two kept spots share the same issues, and the needless finish warning in seat mode. The other findings are minor, and the author confirmed a test on a real phone and speaker."
  },
- "request_id": "mobile-app-1629-push-7dad33620156",
- "seconds": 64.13970669600002,
- "credits": 57.5513
+ "request_id": "mobile-app-1629-refresh-7dad33620156-2612241335",
+ "seconds": 55.267628589,
+ "credits": 47.27234
 }
