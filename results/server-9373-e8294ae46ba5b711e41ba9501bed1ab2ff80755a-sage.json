@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e8294ae46ba5b711e41ba9501bed1ab2ff80755a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 407,
+   "explanation": "This PR adds a cross-component contract for live sources: `get_audio_source_timing`, `on_audio_source_silence` and the player trait `follows_source_play_times`. The \"Live Sources\" and \"Players by Trait\" sections of `controllers/streams/README.md` don't mention it, so the README no longer fully describes how live audio is timed and handed to players.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates that README in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6079,
+   "explanation": "No test covers the wiring that passes inserted silence to the provider. The existing path tests use a plain `MagicMock` provider, which is not an `AudioSourceMixin`, and their keepalive fakes were changed to discard the new argument through `**_`, so a dropped callback or wrong argument order would shift play times without failing a test. Add a case with an `AudioSourceMixin` provider that asserts `on_audio_source_silence` receives the stream details, the provider's own stream, the position and the frames.",
+   "principle": "Add or update tests under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 384,
+   "explanation": "`-readrate 0` is ffmpeg's default (no limit), and the streams controller only adds input pacing for an AudioSource when `needs_pacing` is set, which this source leaves off. The argument has no effect and its comment suggests it prevents pacing that would not happen, so both can be removed.",
+   "principle": "Prefer the simplest solution that works, and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+   "line": 87,
+   "explanation": "`PcmFormat.encode` is only called from `test_block_audio.py`; the provider only ever decodes formats. Move the encoding into the test's `_Writer` helper so production code carries no test-only method.",
+   "principle": "Prior project decision: remove unused methods.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2210#discussion_r2161912211"
+  }
+ ],
+ "request_id": "server-9373-issue-8047471963",
+ "seconds": 307.16033329100003,
+ "credits": 216.18226
+}
