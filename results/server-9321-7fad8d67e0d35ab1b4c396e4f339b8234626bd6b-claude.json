@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7fad8d67e0d35ab1b4c396e4f339b8234626bd6b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1433,
+   "explanation": "The docstring of the private method `_correct_stored_recording_ids` spans several lines and has a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line, such as \"Move release track ids stored as recording ids to the right type, keeping other ids.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "An id type missing on either side compares as None instead of a mismatch, so a Plex track without a recording id falls through to the other ids and the metadata checks.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1068
+  },
+  {
+   "fact": "SYNC_RUN_STATE is set by sync_library and reset when it ends, so the correction runs during a library sync and not when browsing lists the tracks.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1506
+  },
+  {
+   "fact": "set_external_ids replaces all stored ids of the item, and the correction passes the item's full current set with only the wrong id swapped, so other recording ids and ISRCs are kept.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1465
+  },
+  {
+   "fact": "The unique index on the external id table starts with media_type and external_id, so the lookup for each page of up to 500 tracks can use an index.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 585
+  }
+ ],
+ "unread": [],
+ "summary": "One minor docstring point. Plex ids are now stored as release track ids, and the sync corrects existing rows without touching other ids; the requirements in the spec describe an unrelated onboarding page, so the change was checked against its own description.",
+ "request_id": "server-9321-issue-8018318566",
+ "seconds": 81.51899446800002,
+ "credits": 96.53764
+}
