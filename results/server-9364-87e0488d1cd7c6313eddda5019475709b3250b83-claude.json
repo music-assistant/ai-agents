@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "87e0488d1cd7c6313eddda5019475709b3250b83",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared correction only touches a library track that is mapped to the same provider instance and item id as the listed track, so another track holding the same id is left alone.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1029
+  },
+  {
+   "fact": "Plex adds only the release track id as external id when it parses a track, so storing all external ids of the provider track gives the same result as the removed Plex method.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 2096
+  },
+  {
+   "fact": "Plex, the only former user of the removed private method, now calls the shared one under the same sync-only condition. No other caller of the old method remains in the repository.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 635
+  },
+  {
+   "fact": "Jellyfin corrects stored ids only when a sync run is active, so browsing the library doesn't write to it.",
+   "file": "music_assistant/providers/jellyfin/__init__.py",
+   "line": 355
+  },
+  {
+   "fact": "Track comparison skips the recording id when one side has none and goes on to the release track id, so Jellyfin tracks without a recording id can still match.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 456
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: Jellyfin's release track and recording ids are now stored as the right types, and the correction shared with Plex keeps its behavior there. The linked spec is about an onboarding page and doesn't apply to this PR.",
+ "request_id": "server-9364-issue-8042393198",
+ "seconds": 51.02713920900001,
+ "credits": 71.2912
+}
