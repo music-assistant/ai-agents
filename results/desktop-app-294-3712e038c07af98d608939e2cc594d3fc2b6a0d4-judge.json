@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Only a page on the selected server's origin can start a capture now, and that page is trusted with the recording anyway. The session address is the one that server's own interface sets when it connects, so a plausible way to send audio to another server is missing. This is also the check the earlier review asked for.",
+    "reason": "Recording only starts from a page on the selected server, and that page sets the session address itself when it connects. Going back to the launcher or logging out clears the session. Sending audio elsewhere would need another page to replace the session and the selected server's page to then record without reconnecting, which isn't plausible in normal use.",
     "file": "src-tauri/src/lib.rs",
-    "line": 1671
+    "line": 1669
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The command indeed has no page check, but it only returns input names, ids and channel counts, and can't open a microphone. It takes an unrelated page loaded in the app window, and the existing output device list is open to the same pages.",
+    "reason": "The command has no origin check, but it only returns input names, IDs and channel counts, never audio. The existing list_audio_devices command exposes output devices to the same pages in the same way. A matching check would be optional hardening.",
     "file": "src-tauri/src/lib.rs",
     "line": 1652
    },
@@ -30,9 +30,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A blocked send does delay seeing the stop, but stop_capture aborts the task after 3 seconds, which drops the input. It only happens on a stalled connection and the delay is short and bounded.",
+    "reason": "A blocked send does delay the stop signal, but only when the connection is already stalled. stop_capture aborts the task after 3 seconds, which drops the input. The delay is short and bounded, so this is not critical.",
     "file": "src-tauri/src/room_correction.rs",
-    "line": 178
+    "line": 264
    },
    {
     "ids": [
@@ -40,7 +40,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It needs an interface that offers 64 or more channels at its default rate while its default config has fewer. That is not a plausible setup for a room measurement, and the default channels would still be listed.",
+    "reason": "It needs an interface offering at least 64 channels at its default rate while its default config exposes fewer, and a user measuring on one of the hidden channels. That is not a realistic room correction setup, and the default channels stay available.",
     "file": "src-tauri/src/room_correction.rs",
     "line": 344
    },
@@ -48,40 +48,59 @@
     "ids": [
      "B1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The three .ok()? calls skip an input whose description or configs can't be read, without a log line. The other inputs still work, so this only makes a missing microphone harder to diagnose.",
-    "file": "src-tauri/src/room_correction.rs",
-    "line": 78
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this PR. The maintainer who wrote the PR stated this limit as intended: if the address redirects to another one, the final address has to be entered in the launcher to record. That workaround keeps the origin check strict.",
+    "file": "src-tauri/src/lib.rs",
+    "line": 1671
    },
    {
     "ids": [
      "C1"
     ],
     "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The launcher adds http:// to an address without a scheme, and the preflight accepts a redirect. After a redirect to https the origins differ, so acknowledge_initial_navigation returns before saving last_server_url. The interface loads, but is_selected_server then refuses every capture.",
-    "file": "src-tauri/src/lib.rs",
-    "line": 1671
+    "severity": "minor",
+    "reason": "Errors reading the description, default config or supported configs are dropped by .ok()? without a log line, so an input can go missing from the list with no trace of the cause.",
+    "file": "src-tauri/src/room_correction.rs",
+    "line": 78
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Only let a page from the server the user selected start a recording.",
+    "point": "Only a page from the server the user selected may start a recording.",
     "raised_by": [
-     "review-5039559689"
+     "review-5039559689",
+     "pullreview-6488092989"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-5046693660",
+     "review-5046729148"
+    ],
     "status": "addressed"
    },
    {
     "point": "Refuse to start recording while the app window is hidden.",
     "raised_by": [
-     "review-5039559691"
+     "review-5039559691",
+     "pullreview-6488092989"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-5046694138",
+     "review-5046729359"
+    ],
     "status": "addressed"
+   },
+   {
+    "point": "Recording fails when the entered address redirects from HTTP to HTTPS. The maintainer's stated behavior is that the final address must be entered in the launcher to record.",
+    "raised_by": [
+     "review-5046725876",
+     "pullreview-6496836569"
+    ],
+    "settled_by": [
+     "review-5046693660"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
@@ -92,19 +111,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This is in good shape overall. Both earlier requests are fixed: only a page from the selected server can start recording, and recording can't start while the app window is hidden.\n\n**Requested changes**\n\n1. [PROBLEM] The interface works after a redirect from HTTP to HTTPS, but every attempt to record fails (see the comment on `lib.rs`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "src-tauri/src/lib.rs",
-    "line": 1671,
-    "body": "[PROBLEM] When someone enters a server address without `http://` or `https://`, the app starts with HTTP. If the server redirects to HTTPS, the app doesn't save the selected server because the two addresses have different origins, so the interface loads but every recording attempt fails with \u201cCapture request came from an untrusted page\u201d. Allow the switch from HTTP to HTTPS on the same host when saving the selected server, without trusting redirects to other sites.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! This looks good. Both earlier requests are fixed: only the server selected in the launcher can start a recording, and recording can't start while the app window is hidden.\n\nNo change is needed for HTTP to HTTPS redirects. As you explained, users need to enter the final address in the launcher to record.\n\nYou confirmed a successful measurement on macOS. Recording on Windows and Linux is still untested.\n\nA maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "microphone or audio interface",
+   "device": "Windows or Linux computer with a microphone",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -113,9 +125,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: recording is always refused when the entered server address redirects to another origin, such as http to https. Both earlier requested changes are fixed."
+  "summary": "No requested changes remain: both earlier recording safeguards are in place and the redirect limit was accepted by a maintainer. Recording was tested on macOS, but not on Windows or Linux."
  },
- "request_id": "desktop-app-294-push-3712e038c07a",
- "seconds": 80.39067113499999,
- "credits": 61.35028
+ "request_id": "desktop-app-294-refresh-3712e038c07a-2612241333",
+ "seconds": 59.303136407,
+ "credits": 47.13034
 }
