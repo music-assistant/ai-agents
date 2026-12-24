@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "837a56bdb9183d18db97b0a948e6ce5af8bcd3a6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/providers/sendspin/test_stereo_session_calls.py",
+   "line": 25,
+   "explanation": "This test hard-codes exact per-commit call counts for about 30 private functions, nested closures and generator expressions of the session, measured through sys.monitoring. Any harmless refactor (extracting or inlining a helper, turning a genexpr into a loop) fails it without a behaviour change; assert the outcome instead, for example that no layout helper such as fold_pcm_to_stereo runs in a stereo session, as test_multi_channel_session.py already does.",
+   "principle": "Prior project decision: do not add tests that reach into private internals to pin an implementation detail.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6076#discussion_r3876822624"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 526,
+   "explanation": "The SendspinPlaybackSession docstring still says that members without DSP share MAIN_CHANNEL and receive the raw PCM directly. With this change a member with a 5.1 or 7.1 layout always gets its own ffmpeg processor and channel, even with DSP off, so the docstring should mention layout members too.",
+   "principle": "Reviews cover docs the change makes wrong; docstrings must give the caller an accurate description of current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9365-issue-8041008636",
+ "seconds": 174.05732970500003,
+ "credits": 182.11856
+}
