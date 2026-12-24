@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "624c77b579f4c41ed210b9e21313001d1266be68",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2436,
+   "explanation": "A client the old manufacturer or \"PWA\" check caught (such as the Local Audio add-on) and that was renamed or left with a queue has a stored player with `session_only: True`. It now connects as not session-only, so `_can_attach_to` refuses that player, its link is cleared and a new player is created: the user's settings and queue stay behind on a hidden, unavailable player.",
+   "fix": "Migrate the stored player when its client is no longer session-only (clear `session_only` and the stored `protocol_defaults`) before it attaches, and add a test for a kept player that changes this way."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1090,
+   "explanation": "Virtual players report the manufacturer \"Music Assistant\", so the old check also kept them out of the security section. They no longer match here and have no connection security, so their settings now show a misleading status: connected without encryption, or disconnected.",
+   "fix": "Also return no security entries when `provider.is_virtual_player(self.protocol_id)` is true."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/README.md",
+   "line": null,
+   "explanation": "The README describes web and app players as session-only, but not that a client is now recognized by announcing `_ma_builtin_client@v1`, nor that the product names are a temporary fallback.",
+   "fix": "Add a sentence on the role and the fallback to the \"Players\" section."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Virtual players no longer match the built-in client check, but stay hidden, private and session-only because `is_standalone` also checks `is_virtual_player`.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2453
+  },
+  {
+   "fact": "Multi-channel players also report the manufacturer \"Music Assistant\", but they reset the flag and the session-only defaults themselves, so dropping the manufacturer check does not change them.",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 616
+  },
+  {
+   "fact": "The Cast receiver still matches by the product name \"Web Browser\", and a bridge that claims it resets the flag through `ride_on`.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 499
+  },
+  {
+   "fact": "The only use of the renamed attribute outside the player classes is the check in `pair_web_player`, which is updated; no reference to `is_web_player` is left in the repository.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1676
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: clients that are no longer treated as built-in lose the settings and queue of a player that was already stored for them. Two minor points cover the settings of virtual players and the README.",
+ "request_id": "server-9313-issue-8017006585",
+ "seconds": 106.49859235100001,
+ "credits": 211.20874
+}
