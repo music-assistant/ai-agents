@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7e502508830dd212d4cab1dd3cbadd217944dce2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 69,
+   "explanation": "Closing and reopening the same player's dialog resets the saving guard while the previous save continues in viewModelScope. The reopened dialog can issue another full-config save before the first finishes, and the old response can overwrite the new dialog's state because shownPlayerId matches again."
+  },
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 155,
+   "explanation": "A successful preset application restores the pre-save snapshot, including saveFailed=true after a previous failure. This brings back the failure message despite the successful retry and can also undo a disconnect's upToDate=false guard; update the latest state instead."
+  },
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 218,
+   "explanation": "Unlike the initial read, the failed-save reload unconditionally replaces the configuration even if another client's newer DSP event arrived while the request was pending. The next toggle can therefore send the stale configuration back and erase that client's changes."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
+   "line": 290,
+   "explanation": "The new public test appears below the private preset helper. Move it alongside the other public tests, before the private helpers."
+  }
+ ],
+ "request_id": "mobile-app-1619-push-7e502508830d",
+ "seconds": 27.252629423000002,
+ "credits": 81.37308
+}
