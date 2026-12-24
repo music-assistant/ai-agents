@@ -1,0 +1,120 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "da84e3b435a91a8749b6beadd0b9791fd9cdcf40",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The internal saveSession sits below the private helpers onBuiltInMic and number. This is only an ordering issue and doesn't affect behaviour.",
+    "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+    "line": 212
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Nothing shows this happening in normal use. The recorder picks the unprocessed source, or voice recognition where that is missing, and turns off effects as an extra step. It logs each effect's state before and after, so an effect that stays on is visible.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 149
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The code selects the bottom data source before activation and logs a refusal, which it deliberately treats as non-fatal. No other code in the app changes the data source, and no plausible trigger is given for iOS switching it mid-recording. Port changes and engine configuration changes already end the capture.",
+    "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+    "line": 116
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Playback only sets a preferred rate for a stream above 48 kHz, or after one has already played. The overlap therefore needs an earlier high-rate stream and then a 48 kHz stream starting during a measurement. The effect is limited to the preferred hardware rate, and iOS resamples if it differs from the stream.",
+    "file": "iosApp/NativeAudioController.swift",
+    "line": 428
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private set and record helpers are above the public tests. This is only an ordering issue.",
+    "file": "room-correction/src/iosTest/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophoneTest.kt",
+    "line": 20
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Restore the iOS audio session category and sample rate only while the session still has the values the recorder set, so playback that starts during a recording isn't overwritten.",
+    "raised_by": [
+     "review-5027214417"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the volume button observer from switching the audio session to playback while a recording is using play-and-record.",
+    "raised_by": [
+     "review-5039411383",
+     "pullreview-6487915082",
+     "pullreview-6490800595"
+    ],
+    "settled_by": [
+     "review-5046680296"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Log each audio setting iOS refuses to restore after a measurement, and keep restoring the others.",
+    "raised_by": [
+     "review-5039411390",
+     "pullreview-6487915082",
+     "pullreview-6490800595"
+    ],
+    "settled_by": [
+     "review-5046680684"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "review-5046680296"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! Both recorders look good, and both earlier requests are now fixed. The volume button observer leaves the audio session alone while recording, and if iOS refuses to restore a setting after a measurement, the app logs the failure and continues restoring the others.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone and iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Adds the Android and iOS measurement microphone recorders for #1618. Starting a measurement comes in a later PR.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are requested, and both earlier requests are fixed in the code. The author reports a run on an iPhone 13 mini, but no comment confirms a test on an Android phone."
+ },
+ "request_id": "mobile-app-1624-push-da84e3b435a9",
+ "seconds": 51.337646834,
+ "credits": 48.25426
+}
