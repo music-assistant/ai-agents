@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "14be16e05284434ff9af280cf9dcbc510d172826",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 348,
+   "explanation": "A delayed session/get response after reconnect can overwrite a newer session event processed while the request was in flight. This can even reopen the microphone after a cancellation event; discard the snapshot if a newer event has arrived."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 272,
+   "explanation": "A response without capture information is treated as confirmation that no microphone is connected. This lets the app automatically take recording back from another phone when the server has not established that it is safe to reopen the microphone."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 137,
+   "explanation": "Replacement bypasses the remote-connection guard in start(). If the connection switches to WebRTC while the confirmation dialog is open, confirming can cancel the existing measurement and start one that cannot receive microphone audio."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 150,
+   "explanation": "A successful but delayed level/start answer starts the countdown even if a newer event already supplied a live reading or ended the measurement. The countdown then incorrectly reappears for three seconds instead of respecting the newer server state."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 413,
+   "explanation": "When an in-flight volume change fails but a newer queued volume succeeds, the successful request preserves the earlier error. Consequently, send() can refuse to start the noise even though the server accepted the user's latest volume."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+   "line": 83,
+   "explanation": "The unlimited samples channel allows microphone data to accumulate indefinitely when the WebSocket stalls or sends more slowly than the recorder produces audio. Bound the backlog and handle overflow explicitly so a poor connection cannot exhaust memory or build up stale measurement audio."
+  }
+ ],
+ "request_id": "mobile-app-1625-push-14be16e05284",
+ "seconds": 30.310958508,
+ "credits": 39.32008
+}
