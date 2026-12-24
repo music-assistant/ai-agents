@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "bd947db6fcaf451fd7e1da89a0c2580eae995cc4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1038,
+   "explanation": "When consecutive reports straddle a UTC hour, the entire interval is credited to the previous hour. Split the interval at the boundary and carry the remainder into the new session so hourly and daily totals are accurate."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1038,
+   "explanation": "The queue ignores player updates while an announcement interrupts playback, but the listening session remains open and subsequently credits up to 35 seconds of the announcement as listening time. End the session when the queue is held for an announcement and restart it when playback resumes."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 90,
+   "explanation": "Filtering by session start discards listening that overlaps the beginning of a rolling period. For example, a session from 10:00 to 11:00 contributes nothing when the weekly cutoff is 10:05, losing 55 minutes; both ranking and time-series queries should count the overlapping portion."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 267,
+   "explanation": "The author and narrator query treats every database-backed audiobook as a library audiobook, including mappings retained solely for metadata or dislikes. Check actual library membership rather than relying on provider = 'library', which only establishes database identity."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 353,
+   "explanation": "The local-time aggregation consumes an unbounded async listing without explicitly yielding to the event loop between rows. Add a cooperative suspension per iteration as required by the repository's event-loop guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/player_queues/test_listening_session.py",
+   "line": 112,
+   "explanation": "The private `_play` helper has a multiline docstring despite the project's one-line convention for private helpers. Condense it to a single line."
+  }
+ ],
+ "request_id": "server-9337-push-bd947db6fcaf",
+ "seconds": 40.902670261,
+ "credits": 247.84948
+}
