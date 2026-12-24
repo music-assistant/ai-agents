@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1a3ba632acc3bef4f2699b4838c8b06e273d9ef",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/dsp.py",
+   "line": 544,
+   "explanation": "Saving a player config or preset now also rejects an unknown impulse response in `per_channel_irs`, but no test covers it: the existing rejection tests only set `ir_id=\"gone\"`, and the new config test only covers removal. Add a case that saves `per_channel_irs={AudioChannel.FC: \"gone\"}` and expects `InvalidDataError`.",
+   "principle": "Add or update tests under tests/ for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 659,
+   "explanation": "`_speaker_branches` is only called by `_speaker_convolution`, which always passes `inputs` and a 5.1 or 7.1 channel count, so the `inputs=None` default and the \"stereo\" layout fallback are never used. Drop that unused flexibility, or fold the helper into its caller, which would also remove the label contract between the two.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-9363-issue-8038253100",
+ "seconds": 98.678311004,
+ "credits": 99.93708
+}
