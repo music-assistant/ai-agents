@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ec8682dc7004aa128a269b30e08dab8a0cc49055",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 371,
+   "explanation": "No caller passes `onError`, so this parameter and the `else onError(error)` branch never do anything. They make the shared command path harder to follow than it needs to be.",
+   "fix": "Drop `onError` and add it in the PR that first needs it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new event type is handled in the decoder's `when`, the only place in the repository that branches over the server event types, so other events decode as before.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
+   "line": 81
+  },
+  {
+   "fact": "The session requests are only additions next to the existing room correction requests, whose names and arguments are unchanged.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": 1366
+  },
+  {
+   "fact": "The app binds the new `CaptureSocket` port that the module now needs, so the measurement view model can be created.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 366
+  },
+  {
+   "fact": "The capture socket reuses the announcement link through its existing `connect` function without changing it, so spoken announcements behave as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/AppCaptureSocket.kt",
+   "line": 15
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found, and the four earlier requests remain fixed in the current code. One optional cleanup: an unused error callback.",
+ "request_id": "mobile-app-1625-push-ec8682dc7004",
+ "seconds": 150.364019735,
+ "credits": 97.82016
+}
