@@ -1,0 +1,123 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "da34f29727b64f2e0d0d12716881252ac77e3e38",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "With the correction off, selectVariant changes only preview.variant, and save() stores that version. Both loudness checks still read result.selected, so the note can describe a different version than the one Save stores.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultStep.kt",
+    "line": 65
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "select(true) clears pickedOff when the preview is queued, and Off can replace that queued preview in the conflated channel. The next session update then falls back to the server's selected version. It takes several quick taps during one request, and the page shows the version it fell back to.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 120
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "save() returns silently while the preview switches, and the name page is enabled on !state.busy only. Both pages that lead there already block Save while switching, so it takes a second device changing the preview at that moment, and a later tap works.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 256
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The section always starts collapsed when the setup page is shown anew, while mono stays in the view model until a measurement starts. Nothing on the collapsed link shows that mono is on. The user did turn it on themselves, so this is a small visibility gap.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupSettings.kt",
+    "line": 23
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a result with no known option and no allowed precision step, and nothing shows that a supported server returns one. The PR says a measurement can't start on an older server. The lists themselves already show only what the server offers.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/AdvancedChoices.kt",
+    "line": 122
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Reword \"correct more strongly\" to \"correct stronger\" or \"stronger correction\". The text now reads \"Stronger correction\", but the maintainer who asked hasn't come back to accept it.",
+    "raised_by": [
+     "issue-7978324231"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep Save disabled until the server has answered all outstanding requests for a new correction.",
+    "raised_by": [
+     "review-5039876913",
+     "pullreview-6488463740",
+     "pullreview-6490838675"
+    ],
+    "settled_by": [
+     "review-5046689457",
+     "review-5046721003"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Let the tags next to a switch wrap, so its title stays readable on narrow phones.",
+    "raised_by": [
+     "review-5039876940",
+     "pullreview-6488463740",
+     "pullreview-6490838675"
+    ],
+    "settled_by": [
+     "review-5046689936",
+     "review-5046721162"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034487124"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The code is well structured and the new logic has tests. Both earlier requests are fixed: Save stays disabled until the new correction is ready, and the tags next to switches wrap on narrow phones. There's one small fix left.\n\n**Requested changes**\n\n1. [PROBLEM] If someone changes the precision while correction is off, the note about quieter playback still describes the previous version, even though Save stores the new one. In `ResultStep.kt` on lines 65 and 68, use `preview.variant` instead of `result.selected` for both loudness checks.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone and stereo speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the loudness note on the result page can describe a different version than the one Save stores. Both earlier requested changes are fixed, and the author tested on real devices."
+ },
+ "request_id": "mobile-app-1633-push-da34f29727b6",
+ "seconds": 82.49254427999995,
+ "credits": 62.74418
+}
