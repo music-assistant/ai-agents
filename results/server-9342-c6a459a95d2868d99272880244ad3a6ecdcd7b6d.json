@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c6a459a95d2868d99272880244ad3a6ecdcd7b6d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1000,
+   "explanation": "This fetches full metadata for every collection entry, including ignored artists and albums that `get_album_tracks()` fetches again. Only batch-load track entries and retain the original album entries for expansion."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1608,
+   "explanation": "The generator can yield 500 items between suspensions, and the parsers commonly complete without suspending, so large listings can still monopolize the event loop. Add `await asyncio.sleep(0)` per item as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 2421,
+   "explanation": "The metadata fetch checks the number of listed tracks rather than playable tracks. An audiobook with one playable file and another entry without media will still bypass the selected transcoding quality because the playable track lacks its stream details; load metadata for the single playable track instead."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/plex/test_event_loop.py",
+   "line": 138,
+   "explanation": "The shallow config copy shares an existing nested `plexapi` dictionary with the original configuration, so disabling autoreload can leak into subsequent tests. Deep-copy the configuration or independently copy the nested section."
+  }
+ ],
+ "request_id": "server-9342-issue-8031984544",
+ "seconds": 26.875832212999995,
+ "credits": 58.26476
+}
