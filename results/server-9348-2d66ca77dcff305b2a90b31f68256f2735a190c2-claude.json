@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2d66ca77dcff305b2a90b31f68256f2735a190c2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/constants.py",
+   "line": 75,
+   "explanation": "`open_page` is a new model field the server now sends to clients, which the comment above this constant says needs a bump, but the PR leaves `API_SCHEMA_VERSION` at 137. Unless 137 is still unreleased (which can't be seen from the files here), companion apps and other separate clients can't tell whether the server supports it.",
+   "fix": "Raise `API_SCHEMA_VERSION` to 138, unless the latest release, nightlies included, has a number below 137: one bump covers all changes since then (https://github.com/music-assistant/server/pull/7930#issuecomment-6993863191)."
+  },
+  {
+   "severity": "minor",
+   "file": "pyproject.toml",
+   "line": 30,
+   "explanation": "The PR doesn't change the models pin (1.1.273), and the old tests expected action results without `open_page`, so the pinned release may lack the field. If it does, `checked_action_result` raises an AttributeError for every action result it checks; this can't be settled from the files here.",
+   "fix": "Confirm that 1.1.273 contains music-assistant/models#540, or bump the pin here and in `requirements_all.txt` to the release that does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The renamed helper keeps the old `open_url` rule: only a community provider's url that is not https is dropped, on a copy of the result.",
+   "file": "music_assistant/helpers/action_result.py",
+   "line": 40
+  },
+  {
+   "fact": "Menu actions use the renamed helper, and no reference to the old name `without_insecure_open_url` is left in the repository.",
+   "file": "music_assistant/mass.py",
+   "line": 706
+  },
+  {
+   "fact": "Provider settings actions use the renamed helper with the default, so a valid page path is kept.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 296
+  },
+  {
+   "fact": "Player settings actions are the only caller that passes `from_player_settings=True`, so only they always drop `open_page`.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 396
+  },
+  {
+   "fact": "Every request to a provider page checks the user's scope again, so access to the page doesn't depend on the new check of the action result.",
+   "file": "music_assistant/controllers/webserver/provider_pages.py",
+   "line": 165
+  }
+ ],
+ "unread": [],
+ "summary": "One problem, a likely missing API schema bump, and one minor point about the models pin. The text in `spec.md` describes an onboarding wizard unrelated to this change, so the PR was reviewed against its own description.",
+ "request_id": "server-9348-issue-8032931965",
+ "seconds": 115.32439674199999,
+ "credits": 73.70234
+}
