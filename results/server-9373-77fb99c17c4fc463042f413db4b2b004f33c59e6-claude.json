@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "77fb99c17c4fc463042f413db4b2b004f33c59e6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1163,
+   "explanation": "A codec reported while the source is paused never reaches the player: the stream has ended, so `in_use_by_player` is empty and only `daemon.source_codec` changes. On resume the session reuses its old stream details, so a switch between ALAC and AAC at the same sample rate and bit depth keeps showing the old codec.",
+   "fix": "In `on_source_selected`, after claiming the player, call `update_codec` with `daemon.source_codec`. Add a test for a codec change during a pause."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 981,
+   "explanation": "The lead shrinks as the correction grows, so audio is handed over at most 1.7 s before the sender's play time: 1.5 s at 0 ms, and 1.7 s from 200 ms up. Nothing in this PR reads the play times yet, so on players that play audio as it arrives any correction above 200 ms has no further effect, while the setting says the sound plays that many milliseconds earlier.",
+   "fix": "Use a lead that leaves room for the full correction on players without play times (1 s fits the 700 ms maximum), or limit the setting and correct its description for those players."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`on_silence` is optional and defaults to None, so the silence keepalive behaves as before for any caller that doesn't pass it.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 535
+  },
+  {
+   "fact": "The only production caller passes the silence callback only for providers that mix in `AudioSourceMixin`, so other stream providers never need the new method.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6080
+  },
+  {
+   "fact": "The new `on_audio_source_silence` hook does nothing by default, so the other live source providers keep their behavior without changes.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 419
+  },
+  {
+   "fact": "A session that already has stream details reuses them for its next stream, so updating those details in place makes the restart after a format change open in the new format.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 588
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: a codec change during a pause isn't shown after resuming, and the lip sync correction has no further effect above 200 ms on players that play audio as it arrives.",
+ "request_id": "server-9373-issue-8046964099",
+ "seconds": 240.325146261,
+ "credits": 169.50822
+}
