@@ -1,0 +1,187 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5b88dffd5e58946187163cca0ed7595cf6319617",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The use_cache key holds only the method name and call arguments under the instance ID, and reconfiguring only stores the setup data and reloads the provider. Search and the starred, newest and most-played rows can therefore show the old scope after a folder change. It clears itself within 3 hours and library sync isn't affected, so it isn't critical.",
+    "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+    "line": 409
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap is real: no test reads the folder ID through handle_async_init(), and the newest and most-played rows, later pages and the ParameterError fallback aren't asserted. The new tests do cover search, artists, first-page albums and tracks, and starred items. What is left is simple pass-through code that reads correctly.",
+    "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+    "line": 266
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description still says get_library_artists() uses conn.get_indexes, but the code calls get_artists() with the folder ID.",
+    "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+    "line": 464
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The provider no longer calls get_indexes, and the get_artists assertions already cover the behavior, so these mocks and checks are redundant but harmless.",
+    "file": "tests/providers/opensubsonic/test_provider.py",
+    "line": 538
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A maintainer asked on this PR for collect_cooperatively in the tests instead of async list comprehensions, so this small change follows that request.",
+    "file": "tests/providers/opensubsonic/test_provider.py",
+    "line": 259
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep get_artists() for artist sync, pass the folder ID to it, and resolve the open review comment about this so the PR can leave draft.",
+    "raised_by": [
+     "issue-7935489404",
+     "issue-8012862283"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Artist sync used get_indexes() even with no folder set, and the new test enforced that.",
+    "raised_by": [
+     "pullreview-6463824582",
+     "review-5020237571"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Demand isn't established, and the provider's owner @khers should decide whether he is happy with the option.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [
+     "pullreview-6483365716",
+     "issue-8012862283"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The option text should say what is scoped and what is not.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [
+     "issue-8012862283"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use collect_cooperatively in the tests.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [
+     "issue-8012862283"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Open a documentation PR against music-assistant.io for the new option.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [
+     "issue-8010725838",
+     "issue-8012862283"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Say which servers this was tested on, and check that musicFolderId works on more than Navidrome.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [
+     "issue-8010725838",
+     "issue-8012862283"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Test on an instance that does not use music folders and confirm nothing broke.",
+    "raised_by": [
+     "pullreview-6483365716"
+    ],
+    "settled_by": [
+     "issue-8010725838"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Make sure the concerns from the earlier review are also addressed.",
+    "raised_by": [
+     "pullreview-6483365716"
+    ],
+    "settled_by": [
+     "review-5041022174"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @jdou! The folder filtering looks sound, with one change still needed. The earlier artist sync issue is fixed: it now requests artists directly whether or not a folder is set, and the test reflects that.\n\n**Requested changes**\n\n1. [PROBLEM] Search and recommendations can still show results from the previous folder setting for up to three hours (see the comment on `sonic_provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+    "line": 409,
+    "body": "[PROBLEM] When someone sets, changes or clears the music folder, search results and the starred, newest and most-played rows can still reflect the previous setting for up to three hours. Music Assistant reuses cached results regardless of the folder ID, and changing the settings doesn't clear them. Include the folder ID in the cache key for each of these results or clear them when the folder setting changes.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: cached search results and recommendation rows can show the old folder scope for up to 3 hours after a change. The earlier critical point on artist sync is fixed."
+ },
+ "request_id": "server-9244-review-5041022174",
+ "seconds": 83.48444819,
+ "credits": 60.30608
+}
