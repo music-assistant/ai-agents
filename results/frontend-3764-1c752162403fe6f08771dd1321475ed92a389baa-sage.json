@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1c752162403fe6f08771dd1321475ed92a389baa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider_pages.ts",
+   "line": 90,
+   "explanation": "The page's own query is copied onto the app route, but `layouts/default/Default.vue` acts on `player`, `showFullscreenPlayer` and `frameless` for every route. A page link such as `edit?player=kitchen` therefore silently switches the user's active player, and `?frameless=1` hides the app's navigation, so keep the page's query apart from the app's (for example, in a single namespaced parameter).",
+   "principle": "MUST preserve volume-safety interactions: playback must never silently target an unexpected speaker.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1809#issuecomment-4553018975"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/provider-page/bridge-client.js",
+   "line": 138,
+   "explanation": "The click listener runs in the capture phase, before the page's own handlers, and never checks `event.defaultPrevented`. A link the page handles itself (`<a href=\"edit\">` with a handler that calls `preventDefault()`) therefore still makes the app navigate and rebuild the frame, losing the page's state; listen in the bubble phase and skip events that are already prevented.",
+   "principle": "No recorded standard covers this directly; the closest is: Prefer framework defaults over custom overrides, since deviations need justification.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/20#discussion_r1190079170"
+  }
+ ],
+ "request_id": "frontend-3764-issue-8035097631",
+ "seconds": 146.154062287,
+ "credits": 104.6632
+}
