@@ -1,0 +1,187 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bba4d59afdcb4f790af5908629385ee5056211fc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It is true that no test runs handle_async_init() with a folder ID; the folder tests set _music_folder_id directly. But the read is one simple conversion using the same constant as the setup form, the scoping itself is well tested, and the author reports that setting and clearing the folder works on a live server. An extra test is optional.",
+    "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+    "line": 266
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The controller does cache provider searches without the folder ID, and nothing clears that entry on a reconfigure. But this provider is not a streaming provider, so entries last only 15 minutes (combined results 10), and only a repeat of the same search shortly after a rare settings change is affected. This is existing controller behaviour that corrects itself, not a critical bug in this PR.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3660
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A maintainer asked on this PR for collect_cooperatively in the tests instead of async list comprehensions. The three small edits follow that request and leave the assertions unchanged.",
+    "file": "tests/providers/opensubsonic/test_provider.py",
+    "line": 259
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The provider's owner, @khers, should decide whether he is happy with this option.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [
+     "pullreview-6483365716",
+     "issue-8017304405"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use get_artists() with the optional folder ID for artist sync and leave the default path unchanged.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [
+     "issue-8017304405"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The option text should say what is scoped and what is not.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Use collect_cooperatively in the tests instead of async list comprehensions.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Open a documentation PR against music-assistant.io for the new option.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Say which servers this was tested on, and confirm the folder ID works on more than Navidrome.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Confirm it was tested on an instance that does not use music folders, and address the bot's concerns.",
+    "raised_by": [
+     "pullreview-6483365716"
+    ],
+    "settled_by": [
+     "issue-8010725838",
+     "issue-8018564372"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Resolve the open bot comment and the draft status to move the PR forward.",
+    "raised_by": [
+     "issue-8012862283"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Confirm that everything still syncs as before with the Music Folder ID left blank.",
+    "raised_by": [
+     "issue-8017304405"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Update the PR description, which still said the artist list uses get_indexes.",
+    "raised_by": [
+     "issue-8017304405"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Artist sync used the folder-browsing API even when no folder was set.",
+    "raised_by": [
+     "pullreview-6463824582",
+     "review-5020237571"
+    ],
+    "settled_by": [
+     "issue-8017274589"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The provider's cached search and recommendation results could reflect the previous folder for up to three hours.",
+    "raised_by": [
+     "pullreview-6489840698",
+     "review-5041067753"
+    ],
+    "settled_by": [
+     "review-5041361367",
+     "review-5041378636"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Tests should cover search and all three recommendation rows with two folder IDs and a shared cache.",
+    "raised_by": [
+     "pullreview-6490332267",
+     "review-5041486456"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @jdou! This looks good. Library sync, search and the starred, newest and most-played rows respect the selected folder, and leaving the setting blank keeps all libraries included.\n\nAll three earlier concerns are resolved. Artist sync now requests artists directly whether or not a folder is set, and the provider keeps cached search and recommendation results separate for each folder. The tests now cover search and all three recommendation rows using two folder IDs with the same cache.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the folder scoping is sound and all three earlier requested changes are fixed. Two minor points remain, and several maintainer requests still await the maintainer's confirmation."
+ },
+ "request_id": "server-9244-push-bba4d59afdcb",
+ "seconds": 67.64971995600001,
+ "credits": 55.82926
+}
