@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3bc30a4d437f658516bfeaa2e5ca712d353c9f96",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 606,
+   "explanation": "The PR description says the provider \"has to advertise PKCE with S256\", but this check accepts a discovery document with no `code_challenge_methods_supported`, and a test locks that in. For such a provider nothing shows that PKCE is enforced, so either reject the missing entry or correct the description so this security trade-off is reviewed as it really is.",
+   "principle": "The PR description must be specific and state what actually changed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 128,
+   "explanation": "`discover()` never checks the issuer with `is_valid_oidc_url(issuer, issuer=True)`, so an `http://` issuer is fetched in plaintext and can be returned as usable, after which `OIDCClient` refuses it with a `ValueError`. A malformed issuer (e.g. a non-numeric port) also escapes as a raw `ValueError` from `URL(url)` in `_request_json` instead of the documented `OIDCError`; validate it up front and raise `OIDCError` with a reason.",
+   "principle": "Raise from the typed exception hierarchy, chaining the original error, so callers get the documented error for a failure.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 261,
+   "explanation": "The docstring promises that profile claims missing from the ID token are read from UserInfo, but that only happens when `preferred_username` or a requested extra claim is missing. A token with a username but no `email` or `name` comes back without them, so tell callers to list such claims in `extra_claims`.",
+   "principle": "A docstring should make clear to the caller what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 475,
+   "explanation": "`authenticate()` treats an empty or null `preferred_username` as missing and requests UserInfo, but this `name not in claims` check then skips the value because the key exists. The request is wasted and the user still has no username; use the same emptiness test in both places.",
+   "principle": "Never silently swallow anomalous data or let it collapse into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 494,
+   "explanation": "The private module helpers from here down (`_request_json`, `_fetch_metadata`, `_fetch_keys`, `_check_metadata`, `_id_token_error` and others) carry multi-line docstrings with full `:param:` lists that mostly restate the argument names. A single-line docstring is enough for these.",
+   "principle": "For simple functions a single-line docstring is fine; docstrings exist to give the caller clarity.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8863-push-3bc30a4d437f",
+ "seconds": 81.02552440600002,
+ "credits": 58.34952
+}
