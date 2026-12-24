@@ -1,0 +1,48 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "71408d706443d636ed64ef5aac9bdf6b6d0b3716",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+   "line": 726,
+   "explanation": "The success toast is shown even when `api/items` refuses the request. Picking more than 25 tracks, or one track that can't be resolved, gives a 400, so the card shows an error while the app says \"Picked 0 track(s)\" as a success.",
+   "fix": "Have showItems report failure (for example return null when !response.ok) and only show the success toast when it worked; also tell the user about the 25 item limit."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+   "line": 695,
+   "explanation": "`response.json()` throws on a non-JSON answer, and neither caller of showItems catches it. After 15 idle minutes the page address lapses and the server answers a plain-text 410, so \"Pick tracks\" then does nothing visible after the user picks.",
+   "fix": "Catch a failed request in showItems and show a short message in the card, as loadStatus does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+   "line": 610,
+   "explanation": "The comment says this check keeps the server from looking up a URL, but `builtin://track/https://host/file.mp3` parses as a TRACK, passes it, and the builtin provider probes that address. The normal item API allows the same lookup, so this adds no new access, but authors copying the example would rely on a guard that isn't there.",
+   "fix": "Reword the comment to say it only limits the kinds of item, or also refuse builtin track uris whose item id is a URL."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/provider.py",
+   "line": 152,
+   "explanation": "The docstring of the base `handle_page_request` still says the app opens the page in a new tab, while the demo now says it is shown inside the app or in a tab of its own. Provider authors read both.",
+   "fix": "Update the sentence to match the demo's comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR changes only the demo plugin and its tests. The page's root and the `item` path that the show_on_page menu action opens are both still served.",
+   "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+   "line": 276
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the page reports success when the picked tracks were refused. Three minor points cover error handling, a misleading comment and an outdated docstring.",
+ "request_id": "server-9352-issue-8035351401",
+ "seconds": 54.00682959500001,
+ "credits": 52.58452
+}
