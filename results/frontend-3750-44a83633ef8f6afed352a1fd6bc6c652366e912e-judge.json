@@ -10,89 +10,89 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The note's v-if combines a flag with an includes() lookup on the selected filter's type, and the repository asks for complex template expressions to be computed properties. It is only a readability point; the behaviour is correct.",
+    "reason": "The note's v-if combines a flag with a multi-line includes() lookup, and the repository's standards ask for complex template expressions to move to a computed property. It is only a readability point: the condition is correct and selectedStage is already checked by the surrounding block.",
     "file": "src/views/settings/EditPlayerDsp.vue",
     "line": 273
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The setting is read only when the player ID changes, so the note can go stale. That takes a change from another client or tab while this page is open: the setting is edited on a different page, and this page is not kept alive, so returning to it reads the setting again. Only an informational note is affected, never the audio or the saved filters.",
+    "reason": "The watcher only reloads on a player change, so the note can go stale. That needs a second client or tab to change the output mode while this page is open: the setting is on another page, and the config is fetched again each time the DSP page is opened. Only an informational note is affected, not playback or saved settings.",
     "file": "src/views/settings/EditPlayerDsp.vue",
-    "line": 905
+    "line": 904
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The one-line comment names the setting the two literal values belong to, \"Output channel mode\", which the constant's name and values don't say.",
+    "reason": "The one-line comment says which server setting the literal values belong to, which the constant's name and values do not.",
     "file": "src/views/settings/EditPlayerDsp.vue",
     "line": 475
    }
   ],
   "spec": [
    {
+    "requirement": "The DSP page says that balance, stereo width, crossfeed and convolution are skipped on 5.1 and 7.1.",
+    "status": "met",
+    "evidence": "src/views/settings/EditPlayerDsp.vue:272 shows the note for the four filter types; covered by tests/views/EditPlayerDsp.test.ts:1006."
+   },
+   {
+    "requirement": "DSP: the preamp per channel leaves the other channels alone, and the four stereo filters are skipped during playback.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns the server part to music-assistant/server#9300; this PR only adds the text on the DSP page."
+   },
+   {
     "requirement": "Folding down to fewer channels gives the same level in every format, and analysis measures the stereo mix.",
     "status": "not-applicable",
-    "evidence": "Server work, listed under music-assistant/server#9308; this PR covers only the text on the DSP page."
+    "evidence": "Server work, listed as done in music-assistant/server#9308."
    },
    {
     "requirement": "A provider lists the channel counts its player takes, in its playable formats.",
     "status": "not-applicable",
-    "evidence": "Server work, listed under music-assistant/server#9300."
+    "evidence": "Server work, listed as done in music-assistant/server#9300."
    },
    {
     "requirement": "5.1 and 7.1 in the setting \"Output channel mode\", next to stereo, left, right and mono; stereo stays the default.",
     "status": "not-applicable",
-    "evidence": "Server work, listed under music-assistant/server#9300; this PR only reads the setting."
+    "evidence": "Server work, listed as done in music-assistant/server#9300; this PR only reads the setting."
    },
    {
-    "requirement": "The audio buffer, the item stream and the flow stream carry that layout; a source with fewer channels lands on the front pair, one with more is folded.",
+    "requirement": "The audio buffer, the item stream and the flow stream carry the chosen layout.",
     "status": "not-applicable",
-    "evidence": "Server work, listed under music-assistant/server#9300."
+    "evidence": "Server work, listed as done in music-assistant/server#9300."
    },
    {
     "requirement": "Output in FLAC, WAV and PCM; MP3 and AAC stay stereo.",
     "status": "not-applicable",
-    "evidence": "Server work, listed under music-assistant/server#9300."
-   },
-   {
-    "requirement": "DSP, server part: the preamp per channel leaves the other channels alone; balance, stereo width, crossfeed and convolution are skipped.",
-    "status": "not-applicable",
-    "evidence": "The backlog item places the server part in music-assistant/server#9300."
-   },
-   {
-    "requirement": "The DSP page says that balance, stereo width, crossfeed and convolution are skipped.",
-    "status": "met",
-    "evidence": "src/views/settings/EditPlayerDsp.vue:273 shows the note on these four filters when an output is set to 5.1 or 7.1; covered by the \"EditPlayerDsp multi-channel note\" tests in tests/views/EditPlayerDsp.test.ts."
+    "evidence": "Server work, listed as done in music-assistant/server#9300."
    },
    {
     "requirement": "A surround demo player and a paragraph for provider authors.",
     "status": "not-applicable",
-    "evidence": "A separate open checklist item that this PR doesn't claim to cover."
+    "evidence": "Outside this PR, which covers only the text on the DSP page."
    },
    {
     "requirement": "Tests: a tone per channel through every route; a stereo player is unchanged.",
     "status": "not-applicable",
-    "evidence": "Server tests, listed under music-assistant/server#9300."
+    "evidence": "Server tests, listed as done in music-assistant/server#9300."
    },
    {
     "requirement": "Tell the author of the community provider once this is in the nightly.",
     "status": "not-applicable",
-    "evidence": "A follow-up message after release, not part of this PR's code."
+    "evidence": "A follow-up after release, not part of this PR's code."
    }
   ],
   "human_points": [
    {
-    "point": "Show the usual API error message when the player settings fail to load, instead of suppressing it.",
+    "point": "Show the usual API error when the player settings fail to load, instead of suppressing it.",
     "raised_by": [
-     "review-5044269204",
-     "pullreview-6493764971"
+     "pullreview-6493764971",
+     "review-5044269204"
     ],
     "settled_by": [
      "pullreview-6493837298"
@@ -100,10 +100,10 @@
     "status": "addressed"
    },
    {
-    "point": "Use the shared playerSettingsConfig fixture in the new tests instead of incomplete, type-cast player settings.",
+    "point": "Use the shared playerSettingsConfig fixture in the new tests instead of incomplete player settings.",
     "raised_by": [
-     "review-5044269215",
-     "pullreview-6493764971"
+     "pullreview-6493764971",
+     "review-5044269215"
     ],
     "settled_by": [
      "pullreview-6493837298"
@@ -117,7 +117,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the DSP page requirement in music-assistant/backlog#563.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the DSP page requirement in music-assistant/backlog#563. Both earlier requests are addressed: users see the usual error message when player settings fail to load, and the new tests use the shared player settings fixture.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -127,13 +127,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The DSP page text of music-assistant/backlog#563: a note on balance, stereo width, crossfeed and convolution that they are skipped when the player is set to 5.1 or 7.1.",
+    "covers": "The DSP page text of music-assistant/backlog#563: a note that balance, stereo width, crossfeed and convolution are skipped on 5.1 and 7.1.",
     "draft": null
    }
   },
-  "summary": "The DSP page note meets its part of the backlog item, and both earlier requested changes are fixed. Only minor points remain, so no changes are requested."
+  "summary": "No changes requested: the DSP page note meets its part of the backlog item, and both earlier requests are fixed. Only two minor points remain."
  },
- "request_id": "frontend-3750-push-44a83633ef8f",
- "seconds": 48.19337107199999,
- "credits": 41.0029
+ "request_id": "frontend-3750-issue-8027573348",
+ "seconds": 45.76720809,
+ "credits": 43.50454
 }
