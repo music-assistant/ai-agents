@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "454e18e93887c738e1c35352f9d698e7b03401f3",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A message without a `body` gives `None`, so existing clients that send no body still make the same local request as before.",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 613
+  },
+  {
+   "fact": "The `ma-api` caller passes no send lock, so the new 400 reply goes out as one hex-encoded JSON message, the framing clients on that channel already expect.",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 949
+  },
+  {
+   "fact": "The `http_proxy` caller passes its send lock, which the new 400 reply also uses, so it can't interleave with another response on that channel.",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 1166
+  },
+  {
+   "fact": "The client's `content-length` and `transfer-encoding` headers are dropped before the local request, so aiohttp sets the length from the decoded body and the two can't disagree.",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 75
+  },
+  {
+   "fact": "Bodies can now reach the local POST routes over Remote Access, but `/api` still authenticates each command itself and doesn't trust a caller for being local.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1052
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: the request body is decoded and forwarded on both proxy channels, and requests without a body behave as before. The size limit is documented in the webserver README, and the API schema version goes from 137 to 138.",
+ "request_id": "server-9347-issue-8033505380",
+ "seconds": 50.86991293700001,
+ "credits": 71.00296
+}
