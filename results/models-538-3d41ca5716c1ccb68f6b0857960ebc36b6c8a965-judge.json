@@ -6,24 +6,34 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A1",
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on this head, and a maintainer decided against it: the value has to be saved with the track, the same way the existing last_musicbrainz_lookup field is. The recording lookup timestamp follows that same pattern.",
-    "file": "music_assistant_models/media_items/metadata.py",
-    "line": 310
+    "reason": "Already raised on this same head and waived by a maintainer: the server never fills credits in track listings, so a summary credit type would go unused.",
+    "file": "music_assistant_models/media_items/summary.py",
+    "line": 123
    },
    {
     "ids": [
-     "A2",
      "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised, and a maintainer decided it doesn't apply: the server never fills credits in track listings, only on the full track and the classical pages. The field defaults to an empty list, so summary rows stay small.",
-    "file": "music_assistant_models/media_items/summary.py",
-    "line": 123
+    "reason": "MediaType.ALL is a hand-picked list that already leaves out several types. Nothing in this repository relies on it containing works, and adding WORK would change what existing users of the list handle before the server PR supports works. No concrete failure is shown.",
+    "file": "music_assistant_models/enums.py",
+    "line": 15
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The co_performers comment packs its meaning, the ordering and the fill condition into one three-line sentence that could be shorter. This is optional wording only.",
+    "file": "music_assistant_models/media_items/classical.py",
+    "line": 50
    },
    {
     "ids": [
@@ -31,40 +41,25 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "MediaType.ALL is an explicit list that already leaves out several types, and nothing in this repository loops over it. No consumer that needs works from it is shown, and leaving WORK out keeps existing consumers on the types they already handle.",
-    "file": "music_assistant_models/enums.py",
-    "line": 15
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The three-line comment is accurate but hard to read and could be shorter. This is optional wording only.",
-    "file": "music_assistant_models/media_items/classical.py",
-    "line": 50
+    "reason": "A maintainer waived recording_source on this same head, as a small value saved with the track the same way last_musicbrainz_lookup already is. last_musicbrainz_recording_lookup follows that same existing pattern, so the decision covers it too.",
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 310
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Use compact credits in track summaries, or leave credits out of them.",
+    "point": "Why is it called ClassicalPerformer and not just Performer, and does this need its own subset or is it an extension of the existing models?",
     "raised_by": [
-     "review-5036136621",
-     "pullreview-6483865488",
-     "pullreview-6488449472"
+     "review-5046316589"
     ],
-    "settled_by": [
-     "review-5039970524"
-    ],
-    "status": "waived"
+    "settled_by": [],
+    "status": "open"
    },
    {
     "point": "Keep the server's MusicBrainz movement lookup list out of the metadata sent to clients.",
     "raised_by": [
-     "review-5036136645",
-     "pullreview-6483865488"
+     "review-5036136645"
     ],
     "settled_by": [
      "review-5039973945"
@@ -72,10 +67,9 @@
     "status": "addressed"
    },
    {
-    "point": "Move an artist's period into the metadata, next to country and life span.",
+    "point": "Move an artist's musical period into the metadata, next to country and life span.",
     "raised_by": [
-     "review-5036136659",
-     "pullreview-6483865488"
+     "review-5036136659"
     ],
     "settled_by": [
      "review-5039975643"
@@ -83,10 +77,19 @@
     "status": "addressed"
    },
    {
+    "point": "Use compact credits in track summaries or leave credits out of them.",
+    "raised_by": [
+     "review-5036136621"
+    ],
+    "settled_by": [
+     "review-5039970524"
+    ],
+    "status": "waived"
+   },
+   {
     "point": "Keep recording_source on the server instead of in the metadata sent to clients.",
     "raised_by": [
-     "review-5039864422",
-     "pullreview-6488449472"
+     "review-5039864422"
     ],
     "settled_by": [
      "review-5039984138"
@@ -100,7 +103,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! The classical music models look good, and we have no further changes to request. A maintainer will take it from here.\n\nTwo earlier requests are now fixed: the server\u2019s MusicBrainz movement lookup list is no longer in the metadata, and an artist\u2019s musical period now sits alongside their country and life span.\n\nYour explanations also resolve the other two requests. Track summaries can stay as they are because the server leaves credits empty in track listings. The recording source can stay in the metadata because it needs to be saved with the track, just like the date of the last MusicBrainz lookup.",
+  "review": "Thanks @OzGav! This looks good. Existing data still loads because the new fields are optional or have defaults.\n\nBoth earlier metadata requests are fixed: the server now keeps its MusicBrainz movement lookup list out of the metadata sent to clients, and an artist\u2019s musical period now sits alongside their country and life span.\n\nNo requested changes remain. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -114,9 +117,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes remain: two earlier points are fixed and a maintainer waived the other two. One optional comment-wording point is left out of the review."
+  "summary": "No requested changes: the earlier points are fixed or waived, and only one optional comment-wording point is confirmed. A maintainer's question about the ClassicalPerformer name and the separate classical models is still open."
  },
- "request_id": "models-538-refresh-3d41ca5716c1-2612232342",
- "seconds": 40.70369102699999,
- "credits": 38.5935
+ "request_id": "models-538-refresh-3d41ca5716c1-2612241243",
+ "seconds": 43.637448836000004,
+ "credits": 40.2161
 }
