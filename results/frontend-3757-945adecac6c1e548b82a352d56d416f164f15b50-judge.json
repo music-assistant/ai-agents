@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The second state fetch comes from the existing locale watcher, which this PR doesn't change: before it, the account language was also applied at sign-in and triggered the same fetch next to initialization. The extra fetch only refreshes the same data. The locale command is sent before the first fetch on the same connection, and a new test checks that order.",
+    "reason": "Not new: before this PR, the account language was also applied when the user signed in, so the same locale watcher already fetched the state alongside initialization. The second fetch only refreshes the same data. The watcher sends set_locale before initialization sends its fetch, and the new test in tests/App.test.ts checks that order.",
     "file": "src/App.vue",
-    "line": 558
+    "line": 554
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Keeping the current language when another one fails to load is the documented and tested behaviour of switchLocale. At startup the current language is English, which matches the description. Staying in the browser's working language after a rare failed download is a reasonable fallback and breaks nothing.",
+    "reason": "Intended behaviour: the switchLocale docstring says a failed load keeps the current language, and a test covers it. The description's English fallback is about starting the app, where English is the current language. Keeping the browser's language when the account's file fails to load is a reasonable fallback, and nothing breaks.",
     "file": "src/plugins/i18n.ts",
     "line": 151
    }
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The faster startup keeps the first screen in the user's language without limiting the languages they can choose from.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The faster startup still respects the user's account language and keeps every supported language available to choose from.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -47,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: both reported points were checked against the code and rejected. The PR links no backlog item and needs no hardware test."
+  "summary": "No changes needed. Both findings were rejected: the double state fetch already existed before this PR and is harmless, and keeping the current language after a failed load is intended and tested."
  },
- "request_id": "frontend-3757-issue-8032028039",
- "seconds": 34.96883463900002,
- "credits": 37.6842
+ "request_id": "frontend-3757-push-945adecac6c1",
+ "seconds": 38.08829583100001,
+ "credits": 41.59822
 }
