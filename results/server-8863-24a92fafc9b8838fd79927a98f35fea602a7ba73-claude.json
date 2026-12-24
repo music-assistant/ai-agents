@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "24a92fafc9b8838fd79927a98f35fea602a7ba73",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 293,
+   "explanation": "The docstring of `authenticate` says profile claims the ID token leaves out are read from UserInfo, but that only happens when `preferred_username` or an extra claim is missing. If the ID token has `preferred_username` but no `email`, the caller gets no email and nothing tells it to pass `email` in `extra_claims`.",
+   "fix": "Say in the docstring when UserInfo is read, and that a caller that needs `email` or another profile claim must name it in `extra_claims`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 479,
+   "explanation": "An empty or null `preferred_username` in the ID token triggers the UserInfo request, but `name not in claims` then skips the claim because the key exists. The request is made and the username still stays empty.",
+   "fix": "Drop an empty `preferred_username` from the claims before merging, or test `not claims.get(name)` for that claim."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 609,
+   "explanation": "The PR description says the provider has to advertise PKCE with S256, but the code also accepts a provider that names no challenge methods, and a test covers that. The description no longer matches the behavior.",
+   "fix": "Update the description to say that only a provider listing methods without S256 is refused."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 489,
+   "explanation": "The private module functions from here down have multi-line docstrings, most with parameter lists. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten them to one line each."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/helpers/test_oidc.py",
+   "line": 76,
+   "explanation": "`IdentityProvider.authorize` is never called, and no caller passes the `**claims` argument of `sign_with`, so both are unused test code.",
+   "fix": "Remove both, or use `authorize` in a test that runs the whole flow from authorization URL to verified claims."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR only adds two new files, and the only import of the new module in the repository is in its own test, so no existing caller is affected.",
+   "file": "tests/helpers/test_oidc.py",
+   "line": 23
+  }
+ ],
+ "unread": [],
+ "summary": "No critical issues or problems found, only five minor points about UserInfo handling, documentation and unused test code. The earlier request to validate the issuer before discovery is addressed and tested.",
+ "request_id": "server-8863-push-24a92fafc9b8",
+ "seconds": 82.32642140500002,
+ "credits": 61.50602
+}
