@@ -7,62 +7,62 @@
    {
     "ids": [
      "A1",
-     "B1",
-     "C6"
+     "B6",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new test helper assertNotShown has no callers anywhere in the repository. It is harmless dead test code.",
+    "reason": "A search of the repository finds only the definition of `assertNotShown` and no caller. It is an unused test helper with no effect on the app.",
     "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/pages/RoomCorrectionPage.kt",
     "line": 94
    },
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "show() stores each session event even while a request is pending, so the answer uses the newest previewSwitching value. A wrong status needs the server to answer before it sends the event, which nothing in the code shows, and the next event would correct it.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
-    "line": 60
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This needs a second choice queued behind an unanswered request at the moment another device starts a blind comparison on the same result. That window is too narrow to be plausible in normal use, and select() and end() both check for a running comparison.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
-    "line": 73
-   },
-   {
-    "ids": [
-     "C3"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The fake does turn a JSON null variant into the string \"null\", but this is test support only and no test that uses this fake leaves a result and opens it again. The view model tests cover ending and resuming a preview with a different fake.",
+    "reason": "`show` stores the session even while a preview is pending, so an event that arrives before the answer sets `switching` correctly. Only an event that arrives after the answer leaves a wrong status line, and that event then corrects it. The playback itself is not affected.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 48
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs two quick choices here while the first request is still in flight, and another device starting a blind comparison of the same result in that same short window. That is not plausible in normal use, and `select` and `end` already stop once a comparison is known.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 72
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fake does turn a JSON null into the text \"null\", but no test using this fake leaves a result and reopens it, so no current test is wrong. The view model tests cover ending and resuming a preview with a different fake that reads null correctly.",
     "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt",
     "line": 770
    },
    {
     "ids": [
-     "C4"
+     "B4"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "No test picks an item, but the untested part is a one-line call that passes the measured player's ID to the shared PlayDispatcher, which has its own tests. An extra test would be nice to have.",
+    "reason": "No test picks a result, but the untested part is a one-line call that passes the measured player's ID to the shared `PlayDispatcher`, which has its own tests. Reading the code shows the right player and queue option, so an extra test is optional.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/ResultPlayerViewModel.kt",
     "line": 38
    },
    {
     "ids": [
-     "C5"
+     "B5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The preview command is already registered with the same null response on line 50, so the added entry is redundant.",
+    "reason": "The same key with the same null value is already in the map on line 50, so the added entry is redundant and harmless.",
     "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt",
     "line": 55
    }
@@ -70,19 +70,21 @@
   "spec": [],
   "human_points": [
    {
-    "point": "In the music picker on iOS, characters typed after the first one are put in front of it.",
+    "point": "On iOS, letters typed in the music picker after the first one are put in front of it.",
     "raised_by": [
      "issue-8029738842"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-8034486109"
+    ],
     "status": "addressed"
    },
    {
     "point": "The music picker sends unfinished searches to streaming services while the user types.",
     "raised_by": [
+     "review-5039419963",
      "pullreview-6487925131",
-     "pullreview-6490808336",
-     "review-5039419963"
+     "pullreview-6490808336"
     ],
     "settled_by": [
      "review-5046687162"
@@ -92,9 +94,9 @@
    {
     "point": "The app can crash when the same item appears twice in the search results.",
     "raised_by": [
+     "review-5039419970",
      "pullreview-6487925131",
-     "pullreview-6490808336",
-     "review-5039419970"
+     "pullreview-6490808336"
     ],
     "settled_by": [
      "review-5046687532"
@@ -104,9 +106,9 @@
    {
     "point": "The volume slider jumps back to the old volume when the user lets go.",
     "raised_by": [
+     "review-5039419977",
      "pullreview-6487925131",
-     "pullreview-6490808336",
-     "review-5039419977"
+     "pullreview-6490808336"
     ],
     "settled_by": [
      "review-5046687942"
@@ -114,11 +116,11 @@
     "status": "addressed"
    },
    {
-    "point": "The result page says the music is quieter even when the correction is off.",
+    "point": "The result page says the music is quieter when the correction is off.",
     "raised_by": [
+     "review-5039419987",
      "pullreview-6487925131",
-     "pullreview-6490808336",
-     "review-5039419987"
+     "pullreview-6490808336"
     ],
     "settled_by": [
      "review-5046688516"
@@ -128,11 +130,13 @@
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8034485635"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good, and we have no further changes to request.\n\nThree earlier issues are now fixed: the music picker waits until the user submits a search, duplicate results no longer crash the app, and the volume slider keeps the chosen value until the player reports a new one.\n\nThanks for explaining how the server matches the volume with correction on and off. The quieter music notice is accurate in both cases, so our earlier request to hide it when Off is selected no longer applies.\n\nA maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good, and we have no further changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -142,13 +146,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: listening to a measured room correction on your own music, with volume control and an on/off switch, before saving it.",
+    "covers": "Covers the part of #1618 that lets users listen to a measured room correction on their own music, and switch it off and on, before saving it.",
     "draft": null
    }
   },
-  "summary": "No requested changes remain: three earlier points are fixed and the fourth was settled by a maintainer's explanation. Only minor test cleanups were found, and a test on real hardware is not yet confirmed."
+  "summary": "No changes to request: only minor test cleanups and a brief status-line inaccuracy remain. Earlier points are fixed or waived, and a maintainer confirmed a test on a real speaker."
  },
- "request_id": "mobile-app-1631-push-03aa4e67252d",
- "seconds": 95.53897211100002,
- "credits": 87.81196
+ "request_id": "mobile-app-1631-refresh-03aa4e67252d-2612241334",
+ "seconds": 64.28308757899998,
+ "credits": 66.42172
 }
