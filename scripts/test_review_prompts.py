@@ -177,6 +177,15 @@ def test_both_support_prompts_look_for_what_an_update_changed_first(name):
     assert "`releases.md`" in rule and "default" in rule and "switching it back" in rule
 
 
+@pytest.mark.parametrize("name", ["support.md", "support-check.md"])
+def test_both_support_prompts_say_from_which_version_the_diagnostics_are_safe_to_attach(name):
+    doc = text(name)
+    rule = next(line for line in doc.split("\n") if "safe to attach" in line)
+    assert "2.11.3" in rule and "2.12.0b2" in rule and "older or unknown version" in rule and "server log" in rule
+    # The one ask that may be repeated
+    assert "holds the diagnostics report back for privacy" in doc
+
+
 def test_support_check_prompt_names_the_draft_and_the_verdicts():
     doc = text("support-check.md")
     assert "`draft.json`" in doc and "`releases.md`" in doc
