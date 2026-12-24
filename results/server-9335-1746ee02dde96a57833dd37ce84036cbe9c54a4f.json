@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1746ee02dde96a57833dd37ce84036cbe9c54a4f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1386,
+   "explanation": "Removing each track mapping through `remove_provider_mapping` triggers `_refresh_from_provider_mapping` when one copy remains, fetching every track individually, and `_after_provider_mapping_removed` checks album mappings again for every track. This makes service requests grow with the track count and performs fallible lookups after deletion has begun; use the already fetched album tracklists for a targeted cleanup instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1369,
+   "explanation": "The repair fetches the user's album directly, then `refresh_item` immediately fetches the same album again with `force_refresh=True`. Reuse the fetched copy for the refresh and cover the real repair path in the existing single-fetch regression test rather than mocking it out."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1296,
+   "explanation": "The private `_clean_edition_link` method has a multiline docstring with parameter descriptions. Keep it to a single line describing what it returns."
+  }
+ ],
+ "request_id": "server-9335-issue-8030447419",
+ "seconds": 27.716809566000023,
+ "credits": 165.97112
+}
