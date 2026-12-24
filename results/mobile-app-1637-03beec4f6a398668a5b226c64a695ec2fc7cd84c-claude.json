@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "03beec4f6a398668a5b226c64a695ec2fc7cd84c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/room-correction.md",
+   "line": 27,
+   "explanation": "The \"Older servers\" section still says `supportsRoomCorrection` is the only gate, but `supportsKeepRecordings` now gates the \"Keep the recordings\" switch too. The two parts of this file contradict each other.",
+   "fix": "Say that `supportsRoomCorrection` gates the feature, and `supportsKeepRecordings` gates the switch."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt",
+   "line": 1063,
+   "explanation": "`RoomCorrectionViewModel` never requests the calibration list, so this simulated failure and the list answer added at line 67 have no effect. They suggest that the switch still depends on that request.",
+   "fix": "Remove both `ROOM_CORRECTION_CALIBRATION_LIST` lines from this test file."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `Request.RoomCorrection.start` passes the new required `keepRecordings` argument, so no other caller breaks.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 574
+  },
+  {
+   "fact": "The new `RoomCorrectionProfile` fields come last and have defaults, so existing constructor calls still work and answers without these fields still parse.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionProfile.kt",
+   "line": 12
+  },
+  {
+   "fact": "`SetupStep` is the only caller of `SetupSettings` and passes both new parameters, with a null callback that hides the switch on servers without support.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupStep.kt",
+   "line": 107
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: the switch is off by default, resets once a measurement starts and only shows on servers with schema 136 or newer. Two minor points remain, an outdated line in the room correction notes and unused test setup.",
+ "request_id": "mobile-app-1637-push-03beec4f6a39",
+ "seconds": 46.40302392800001,
+ "credits": 55.26882
+}
