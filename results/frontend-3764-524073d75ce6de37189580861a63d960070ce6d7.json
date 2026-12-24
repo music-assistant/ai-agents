@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "524073d75ce6de37189580861a63d960070ce6d7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider_pages.ts",
+   "line": 85,
+   "explanation": "The schema-version gate and older-server fallback violate the frontend's explicit lockstep-release standard. Open pages in-app unconditionally and use the existing minimum-server-version mechanism if compatibility requires it."
+  },
+  {
+   "severity": "critical",
+   "file": "src/plugins/remote/webrtc-transport.ts",
+   "line": 701,
+   "explanation": "A permitted 64 KiB request body expands to roughly 87 KiB in base64 before the JSON envelope is added. Sending it as one message fails on connections with a 64 KiB SCTP message limit, unlike the existing transport's chunked send path."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/provider-page/bridge-client.js",
+   "line": 55,
+   "explanation": "Aborting a fetch only removes the client's waiting entry; it never tells the host to abort the underlying request. A cancelled event stream therefore continues consuming network and server resources until the frame is destroyed, and reconnecting creates additional live streams."
+  },
+  {
+   "severity": "critical",
+   "file": "src/views/ProviderPageView.vue",
+   "line": 144,
+   "explanation": "The initial page load treats every HTTP response as a successful HTML document. A 404, 500, or repeated 410 therefore displays the error body or a blank frame instead of the failure state and Reload button."
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/router.ts",
+   "line": 974,
+   "explanation": "The supplied specification requires an admin-only `/onboarding` wizard route and corresponding App.vue trigger, but this change adds only a provider-page route. The requested wizard, step navigation, deep links and dialog handoff remain unimplemented."
+  }
+ ],
+ "request_id": "frontend-3764-issue-8033887226",
+ "seconds": 28.552813496,
+ "credits": 37.66268
+}
