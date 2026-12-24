@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b2c31be1112c893987bcb56ebca2d7db0d69b256",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/providers/opensubsonic/test_recommendations.py",
+   "line": 207,
+   "explanation": "No test changes the folder between two calls, so the stale-results bug fixed in this PR could return unnoticed. The new test makes one starred call with one folder ID, and nothing checks that the newest and most-played rows forward the ID.",
+   "fix": "With the dict-backed cache, request each folder-dependent row with folder 1, then 2, then None, and assert that each call reaches the server with the matching ID. Do the same for search."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The cache key joins the method name with all call arguments, so passing the folder ID to the search and recommendation methods keeps results for different folders apart.",
+   "file": "music_assistant/controllers/cache/helpers.py",
+   "line": 307
+  },
+  {
+   "fact": "The three recommendation builders that gained a required argument are only called in get_recommendation_items, which passes the folder ID to each.",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 354
+  },
+  {
+   "fact": "The public search signature is unchanged and it delegates to the cached private method, so existing callers keep working and results stay cached for three hours.",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 395
+  },
+  {
+   "fact": "When the folder setting is absent or None, the folder ID stays None, so existing installs make unfiltered requests, and artist sync still uses get_artists.",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 266
+  }
+ ],
+ "unread": [],
+ "summary": "The folder filtering is sound, and the earlier artist sync and stale cache issues are both fixed. One minor point remains: a test for switching folders would protect the cache fix.",
+ "request_id": "server-9244-push-b2c31be1112c",
+ "seconds": 42.88298698099999,
+ "credits": 60.64928
+}
