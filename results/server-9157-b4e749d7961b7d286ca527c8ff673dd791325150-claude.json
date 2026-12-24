@@ -1,0 +1,89 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b4e749d7961b7d286ca527c8ff673dd791325150",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2448,
+   "explanation": "Every OIDC sign-in ends here with \"Signing in with this identity type is not supported\", because only Home Assistant identities are accepted. The provider can still be set up and adds a button to the login page, so users get a sign-in that can never work.",
+   "fix": "Merge this only after the account matching from backlog#186 lands, or keep the provider from being offered until then."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1055,
+   "explanation": "`provider_type` is now the sign-in method id, which for OIDC is the random instance id. The server's login page (`login.html` line 136) uses it as the button text, so users see \"Sign in with oidc--AbCd1234\" instead of the provider's name.",
+   "fix": "Add the sign-in label (and icon) to the `auth/providers` entries and show that label in `login.html`, set as text rather than through `innerHTML`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/oidc/__init__.py",
+   "line": 175,
+   "explanation": "The Google preset only lists https redirect URIs, but a sign-in started from a LAN address such as `http://192.168.1.10:8095` sends that address as `redirect_uri`. Google refuses it, and the user can't register it either, so Google sign-in fails for everyone who opens Music Assistant on its local address.",
+   "fix": "Let a provider require an https callback, and have core use the External URL for its sign-ins whatever the origin is."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/README.md",
+   "line": 603,
+   "explanation": "The guide for adding authentication providers still describes redirect providers as `LoginProvider` subclasses registered in `_setup_login_providers()`, and points to the removed `HomeAssistantProviderConfig`. Line 162 also still lists the Home Assistant provider under `helpers/auth_providers.py`.",
+   "fix": "Describe the `AuthProvider` model and provider folders for redirect sign-ins, and drop the references to the removed classes."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/oidc/README.md",
+   "line": 61,
+   "explanation": "The README says an unreachable provider is listed as unavailable and its button is greyed out (line 66). `get_login_providers` leaves unavailable providers out, and no API command or route exposes `get_sign_in_methods`, so the button just disappears.",
+   "fix": "Describe the button as missing, or expose the sign-in methods with their unavailable reason."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/oidc/setup_flow.py",
+   "line": 182,
+   "explanation": "On a reconfigure, an empty secret always keeps the stored one for the same issuer and client ID. A client changed from confidential to public at the identity provider can't have its secret removed, although the field says to leave it empty for a public client.",
+   "fix": "Add a way to clear the stored secret, such as a public client switch."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/oidc/setup_flow.py",
+   "line": null,
+   "explanation": "backlog#189 also asks for a test sign-in step with \"link to my account\", and for notes on auth providers in `DEVELOPMENT.md`. Neither is in this PR, and the description doesn't say they are left for later.",
+   "fix": "Add them, or name the follow-up in the description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `get_auth_callback_base` passes the new `origin` argument and handles the new None result, so dropping `return_url` and `request_host` breaks no caller.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1285
+  },
+  {
+   "fact": "The only production caller of `handle_oauth_callback` uses the new signature without a provider id; the provider now comes from the single-use state.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1534
+  },
+  {
+   "fact": "Core now accepts any printable ASCII in an authorization code, but the Home Assistant provider still checks its own strict pattern before it exchanges the code.",
+   "file": "music_assistant/providers/hass_auth/__init__.py",
+   "line": 150
+  },
+  {
+   "fact": "`is_allowed_redirect_url` passes the request host on to the new helper, so its existing callers keep the same trust decisions.",
+   "file": "music_assistant/helpers/redirect_validation.py",
+   "line": 56
+  },
+  {
+   "fact": "Regular provider loading skips auth providers, because they are loaded and awaited earlier in the startup, also in safe mode.",
+   "file": "music_assistant/mass.py",
+   "line": 1734
+  }
+ ],
+ "unread": [],
+ "summary": "Four problems and three minor points. The main ones are that OIDC sign-ins are always refused at the end, the login button shows a raw instance id, and Google sign-in fails from a LAN address.",
+ "request_id": "server-9157-push-b4e749d7961b",
+ "seconds": 200.499432202,
+ "credits": 197.58182
+}
