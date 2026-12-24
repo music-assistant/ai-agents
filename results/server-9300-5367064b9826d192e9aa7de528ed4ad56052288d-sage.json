@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5367064b9826d192e9aa7de528ed4ad56052288d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 442,
+   "explanation": "For an item whose stream details are not loaded yet, `_fits_in_file` still sizes the WAV from the stereo sample rates and an `AudioFormat` with the default two channels, although every item on a 5.1/7.1 player now goes out in 6 or 8 channels. A long item (e.g. a 2 hour audiobook at 48 kHz/24 bit: about 2 GB in stereo, about 6 GB in 5.1) is predicted to be served as a file, but the actual request then finds it too large and serves a stream; use `stream_channel_count()` for both the rates and the channel count here.",
+   "principle": "Review for correctness and bugs, and consistency with the surrounding code: callers that depend on a changed default must follow the new behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2550,
+   "explanation": "A live source is fed to analysis in the stream's format, so a plain stereo source on a player set to 5.1 is first widened to six channels and then folded back with the clip-safe scale, which makes the analysed audio about 7.7 dB quieter than the source (more in 7.1). Buffered items avoid this because their buffer keeps the source's channels; for a source of one or two channels, take the front pair instead of folding.",
+   "principle": "Review for correctness and bugs, and consistency with the surrounding code: analysis should get the source's own stereo mix, as it does for buffered items.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9300-issue-8019649867",
+ "seconds": 180.09006772100003,
+ "credits": 219.89114
+}
