@@ -6,22 +6,22 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "A session-only player that was renamed, configured or left with a queue is stored with session_only: True. When its client now reports session_only False, _can_attach_to refuses that player, _resolve_player_id clears the link and a new player is minted. Nothing clears the stored marker, and no test covers this change for a kept player.",
-    "file": "music_assistant/controllers/players/protocol_linking.py",
-    "line": 195
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This point was already raised on this same commit and a maintainer waived it: the affected Local Audio add-on versions could not be paired or used anyway, and only a hidden record is left behind. It is not a critical bug or security issue, so the waiver stands.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 2436
    },
    {
     "ids": [
-     "B1",
-     "C2"
+     "A2",
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Virtual players report the manufacturer Music Assistant and only the bridge role, so they no longer match and their settings gain a misleading security status. They are server-side players hidden by default and the effect is limited to that status: playback and needs_setup are unaffected.",
+    "reason": "Virtual players report the manufacturer \"Music Assistant\" and only the bridge role, so they no longer match the early return and their settings can show a misleading connection status. They are server-owned, hidden and private by default, and playback and setup are unaffected, so this is cosmetic.",
     "file": "music_assistant/providers/sendspin/player.py",
     "line": 1090
    },
@@ -31,42 +31,47 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment still says the Sendspin provider reads the manufacturer Music Assistant as a web/app player, which this PR removes.",
+    "reason": "The comment still says the Sendspin provider reads the manufacturer \"Music Assistant\" as a web/app player, and this PR removes that check. Only the comment is outdated; the demo devices behave the same.",
     "file": "music_assistant/providers/_demo_sendspin_clients/constants.py",
     "line": 15
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The Players section describes web and app players as session-only but not how they are recognized. Nothing in it is wrong, so adding the role is optional.",
+    "reason": "The Players section describes web and app players as session-only but not how they are recognized. The existing text is still correct, so this is an optional addition.",
     "file": "music_assistant/providers/sendspin/README.md",
     "line": 348
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Keep the saved player, settings and queue of a client that is no longer session-only after the upgrade.",
+    "raised_by": [
+     "pullreview-6489807821",
+     "review-5041039781"
+    ],
+    "settled_by": [
+     "review-5041079618"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The role-based check is clear and well tested. There's one upgrade case to cover for existing users.\n\n**Requested changes**\n\n1. [PROBLEM] After an upgrade, some clients can get a new player without their saved name, settings or queue (see the comment on `player.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/sendspin/player.py",
-    "line": 2436,
-    "body": "[PROBLEM] A client like the Local Audio add-on may still have a saved player marked as session-only because of the old manufacturer or \u201cPWA\u201d check. When it reconnects as a regular client, Music Assistant creates a new player and leaves the user's name, settings and queue on the hidden, unavailable one. Before reconnecting a client that's no longer session-only to its saved player, clear `session_only` and `protocol_defaults` on that player, and add a test that verifies the client keeps its existing player.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both the new Sendspin role and the fallback for older clients.\n\nWe've dropped the earlier request to preserve saved players on upgrade, since the affected Local Audio versions couldn't be paired or used anyway. No changes are needed.\n\nA maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Linux host running the Local Audio add-on",
+   "device": "Sendspin speaker",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -75,9 +80,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: stored session-only players of clients that are no longer seen as built-in are left behind with their settings and queue. The other points are minor, and no test on real hardware is confirmed yet."
+  "summary": "No changes are requested: the one earlier problem was waived by a maintainer, and only minor points remain. No test on a real device is confirmed yet."
  },
- "request_id": "server-9313-issue-8017006585",
- "seconds": 80.98196164299998,
- "credits": 73.6637
+ "request_id": "server-9313-issue-8017344085",
+ "seconds": 41.661052806,
+ "credits": 44.3277
 }
