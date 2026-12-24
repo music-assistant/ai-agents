@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "78a001f8ee37d981959728f46fe31640669b5685",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 903,
+   "explanation": "The checksum covers only the total count and the newest coreId, but the listing cached under it leaves out episodes whose `audioList` is empty. If ARD lists a new episode before its audio is attached, adding the audio changes neither value, so the episode can stay missing for up to 7 days unless a refresh is forced; include the audio/status state in the checksum, or don't cache (or only briefly cache) a listing with skipped episodes.",
+   "principle": "MUST never silently swallow errors or anomalous data: let it propagate or raise; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 200,
+   "explanation": "The shared cooldown is only set when the response has a parseable, non-zero `Retry-After`, so after a 429 without that header all callers keep sending at up to 5 requests per second. Fall back to a default backoff for a 429, as `_temporary_error` in this provider's `auth.py` does with `BACKOFF_SECONDS`.",
+   "principle": "Never bypass a throttler, or keep sending requests while a service has asked us to wait.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  }
+ ],
+ "request_id": "server-9327-issue-8028965397",
+ "seconds": 96.49310170499999,
+ "credits": 86.72988
+}
