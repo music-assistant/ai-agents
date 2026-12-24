@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "93701bed3cd1590fa8f38fa367228b536d488ac7",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 260,
+   "explanation": "Replacing known secrets before stripping URL queries introduces angle brackets that terminate the query regex early. For example, with a configured password of `hunter2`, `https://example.com/?password=hunter2&sig=private123` leaves `&sig=private123` visible, whereas the previous sanitizer removed the entire query."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 213,
+   "explanation": "Applying the generic-name filter to secrets excludes every four-digit PIN and passwords such as `admin` or `music`. These configured credentials remain visible when an error repeats their value without a recognized assignment, despite the explicit support for PINs and passwords."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 270,
+   "explanation": "For an unquoted mDNS name such as `Alices Bedroom._googlecast._tcp.local.`, the pattern replaces only `Bedroom`, leaving `Alices` visible. This also prevents the subsequent personal-name matcher from recognizing and removing the full configured player name."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 274,
+   "explanation": "Building a prompt collects and decrypts the installation's configuration and lists all users here, then repeats that work in `get_recent_exceptions`, and potentially already did it in `_get_provider_details`. Collect one personal-data snapshot per troubleshooting operation and reuse it for all three redaction paths."
+  }
+ ],
+ "request_id": "server-9333-issue-8030357053",
+ "seconds": 36.94635350600004,
+ "credits": 122.18516
+}
