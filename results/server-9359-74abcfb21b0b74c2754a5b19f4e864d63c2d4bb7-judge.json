@@ -12,7 +12,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The mechanism is real: healing B on playback records B as the original id of C, even when A is already recorded for B, so a removal sends C and B but not A. It needs a second replacement of the same track, a playback heal and a removal, all before the next library sync, which records the right id again (default interval 12 hours). It is not a regression: without this change a playback heal recorded no original id, so A was not sent either. The track can be removed again after the sync. Carrying the known id forward is an optional improvement.",
+    "reason": "The code does record B as the original id of C while the collection may still hold A. But it takes a second replacement of the same track, a repair on playback and a removal, all before the next library sync (every 12 hours by default), which records the right original id again. The effect is limited to the track coming back on a sync, and before this PR a playback repair recorded no original id at all, so it is not a regression.",
     "file": "music_assistant/providers/tidal/provider.py",
     "line": 479
    }
@@ -21,22 +21,22 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the example link in the PR template's comment; the PR gives its related issue as n/a and only changes the Tidal provider and its tests."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR gives its related issue as n/a and only changes the Tidal provider."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; not part of this PR."
+    "evidence": "Frontend item from the PR template's example link; this PR only changes the Tidal provider."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; not part of this PR."
+    "evidence": "Frontend item from the PR template's example link; this PR only changes the Tidal provider."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; not part of this PR."
+    "evidence": "Frontend item from the PR template's example link; this PR only changes the Tidal provider."
    }
   ],
   "human_points": [],
@@ -46,7 +46,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good, and the new tests cover both library retention and removal from Tidal after a track is repaired. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The new tests cover both keeping repaired tracks in the library and removing them from Tidal after a repair during playback.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -60,9 +60,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested. The only point found is a rare case of a track replaced twice between syncs, which is minor and not a regression."
+  "summary": "No changes are requested. The one point found, a track replaced twice between library syncs, is a rare edge case and counts as minor."
  },
- "request_id": "server-9359-issue-8037582778",
- "seconds": 38.880828538,
- "credits": 34.9666
+ "request_id": "server-9359-issue-8037452160",
+ "seconds": 41.384515402000034,
+ "credits": 38.87462
 }
