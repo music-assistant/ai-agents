@@ -1,0 +1,136 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4d080b7f25c93ebba51b083604be8d34f90711f2",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "B2",
+     "C1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_monitor (lines 465 and 485) and _restart (line 351) call _start without _lock while _process is None. _stop only waits for _restart_task, so if the last holder releases while a crash restart awaits the binary or interface lookup, line 300 clears the stop flag and a daemon nobody holds is spawned. An acquire in the same window sees running as False and spawns a second daemon. The old code never cleared the flag, so the lost release is new. It is not critical: the window is short, and only one provider holds the daemon today.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 300
+   },
+   {
+    "ids": [
+     "A3",
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "test_unload_awaits_cancelled_ptp_stdout_reader was removed, but _stop still cancels and awaits the stdout reader. No test in test_ptp_daemon.py covers that: in the release tests the reader task is a MagicMock whose done() is truthy, so the branch is skipped.",
+    "file": "tests/providers/airplay/test_ptp_daemon.py",
+    "line": 188
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Release does leave the trace on while another holder remains, but a provider reload acquires again and corrects it. Only removing or disabling the tracing provider leaves it on, there is no second holder today, and the effect is limited to extra trace output.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 182
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The logger is replaced by that of the holder causing the restart, so a non-verbose one would drop the trace. That needs a second holder, which does not exist yet, and only affects opt-in debug output.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 171
+   },
+   {
+    "ids": [
+     "B5",
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The value holds its own weak key through self.mass, so the entry is never freed; pulse_capture.py avoids this on purpose. A server process normally has one MusicAssistant for its whole life, so there is no practical leak in normal use.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 63
+   },
+   {
+    "ids": [
+     "A2",
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private methods _start, _reset_warn_budget and _warn_line have multi-line docstrings, two of them with a parameter list, where the team wants one line. The latter two were largely moved over from the provider.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 252
+   },
+   {
+    "ids": [
+     "A4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "DAEMON_UP_LINE is defined but no longer used in this file; the tests that used it moved to test_ptp_daemon.py, which has its own copy.",
+    "file": "tests/providers/airplay/test_provider.py",
+    "line": 43
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Nothing requests nqptp_compat yet, and nothing in the code shows that running streams fail when the daemon restarts. This is a question for the later receiver change, not a demonstrated fault here.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 170
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The split between the providers and the shared clock daemon is clear. There are two things to address around restarts and shutdown.\n\n**Requested changes**\n\n1. [PROBLEM] A restart can leave the clock daemon running after the last provider stops using it or start a second copy (see the comment on `ptp_daemon.py`).\n2. [PROBLEM] The new tests no longer check that shutdown waits for the daemon's output reader to stop (see the comment on `test_ptp_daemon.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 300,
+    "body": "[PROBLEM] If the last provider unloads while the daemon is restarting after a crash, clearing the stop request here can leave the daemon running and holding UDP ports 319 and 320. A provider requesting the clock during a restart can also start a second copy. Clear the stop request only when a provider acquires the clock, coordinate restarts with acquire and release, and check that a provider still needs the clock and no daemon is running before starting one. Avoid making the restart task wait for a lock that shutdown holds while waiting for that task.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/providers/airplay/test_ptp_daemon.py",
+    "line": 188,
+    "body": "[PROBLEM] The old shutdown test was removed, and the new tests treat the output reader as already finished, so they skip the step that cancels it and waits for it to stop. Add a test with a real reader task that's still running and check that releasing the clock for the last provider cancels the task and waits for it to finish.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay 2 speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: daemon restarts can race with acquire and release, and the stdout reader cleanup lost its regression test. No test on a real AirPlay device is confirmed yet."
+ },
+ "request_id": "server-9370-issue-8046342008",
+ "seconds": 92.53624221299998,
+ "credits": 67.05396
+}
