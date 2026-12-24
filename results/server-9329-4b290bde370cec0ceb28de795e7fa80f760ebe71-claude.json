@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4b290bde370cec0ceb28de795e7fa80f760ebe71",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/storytel/storytel_helper.py",
+   "line": 214,
+   "explanation": "A cooldown is only set when the response has a usable Retry-After header. If Storytel sends a 429 without one, it becomes a plain ProviderUnavailableError, and the library sync skips that item and keeps sending requests for the rest, although the usage policy says to pause when a service asks us to wait.",
+   "fix": "For status 429, fall back to a default wait when Retry-After is missing or 0, for example 60 seconds, and add a test for a 429 without the header."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A request held back by a long cooldown is turned into ProviderUnavailableError, which the audiobook, podcast and episode loops already catch.",
+   "file": "music_assistant/providers/storytel/storytel_helper.py",
+   "line": 962
+  },
+  {
+   "fact": "get_stream_details can now let RateLimited through when a long cooldown is active, and the playback source selection handles that error explicitly.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 494
+  },
+  {
+   "fact": "handle_refresh sets a context variable and resets it afterwards, so turning the bypass off inside each episode task does not affect the refresh of the podcast or its episode list.",
+   "file": "music_assistant/controllers/cache/controller.py",
+   "line": 474
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a 429 without a Retry-After header still doesn't pause requests. The pause for responses with that header and the shorter cache time for audiobooks without chapters both look right.",
+ "request_id": "server-9329-issue-8029077928",
+ "seconds": 48.226799478999965,
+ "credits": 61.7207
+}
