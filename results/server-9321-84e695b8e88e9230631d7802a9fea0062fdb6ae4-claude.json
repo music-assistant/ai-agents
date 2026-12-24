@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "84e695b8e88e9230631d7802a9fea0062fdb6ae4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1456,
+   "explanation": "`set_external_ids` deletes the stored ids and inserts the new ones with a commit each, and this call runs outside `deferred_commit()`. The first sync after the update therefore does two commits for every affected track, which is slow on a large library, and a stop between the two loses all external ids of that track.",
+   "fix": "Wrap the `set_external_ids` call in `async with self.mass.music.database.deferred_commit():`, as the sync does for its own writes per item."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1432,
+   "explanation": "The docstring of this private method has several paragraphs and a parameter list, while the review guidelines ask for a single line on private methods.",
+   "fix": "Shorten it to one line, such as \"Store release track ids as such on library tracks that hold them as recording id.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [],
+ "unread": [],
+ "summary": "The fix looks sound: new Plex tracks get the right id type, and stored tracks are corrected through the tracks controller during a sync. Two minor points remain, about batching the writes and a docstring.",
+ "request_id": "server-9321-issue-8018772814",
+ "seconds": 67.20911800900001,
+ "credits": 84.12708
+}
