@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7e502508830dd212d4cab1dd3cbadd217944dce2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 155,
+   "explanation": "The success path copies `current`, which was captured before `saveFailed` was reset on line 141, so applying a preset after a failed save succeeds but shows \"Could not save the change.\" again. Copy from the latest state or set `saveFailed = false` here, and add a preset test, since `theNextChangeClearsTheFailedOne` only covers the toggle.",
+   "principle": "API-call failures must be surfaced to the user, and stale error state must be cleared on the success path.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1942#discussion_r3448964378"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
+   "line": 290,
+   "explanation": "This new public test sits below the private `preset()` helper, apart from the other tests. Move it up with the other preset-answer test so the private helpers stay together at the bottom.",
+   "principle": "Order class contents with public methods first and private/helper methods at the bottom.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+  }
+ ],
+ "request_id": "mobile-app-1619-push-7e502508830d",
+ "seconds": 109.27005612699998,
+ "credits": 82.07354
+}
