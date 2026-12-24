@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "5e4f03ae1ef2edb7be6329f1db7a38fabb16085f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 420,
+   "explanation": "Importing a preset for one surround speaker removes every existing ALL band, including bands that should continue playing on the other speakers. For example, importing a center-only correction deletes the existing room correction from both front speakers and the surrounds."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 403,
+   "explanation": "An explicitly imported global preamp of 0 dB is recorded but subsequently ignored by the truthiness check on `importPreamp.ALL`. Importing an exported surround preset into an equalizer with a nonzero global preamp therefore produces the wrong playback level."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 765,
+   "explanation": "The graph still takes the single-response path when all bands target ALL and there are no per-speaker trims. On a 5.1 or 7.1 player with only an all-channel high-pass or low-pass, this hides the subwoofer's unaffected response even though the export correctly distinguishes it."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/dspChannels.ts",
+   "line": 171,
+   "explanation": "Collapsing an explicit list of every speaker to ALL changes the meaning of imported high-pass and low-pass filters. For example, `Channel: L R C SUB SL SR` explicitly includes the subwoofer, but the resulting ALL band excludes it on 5.1."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 342,
+   "explanation": "The PR adds substantially more parsing, export and channel-selection logic to an already 1,100-line component, contrary to the repository's component-size and pure-helper standards. Extract the APO conversion logic into a focused helper with colocated tests."
+  }
+ ],
+ "request_id": "frontend-3744-push-5e4f03ae1ef2",
+ "seconds": 34.32245257799997,
+ "credits": 201.11792
+}
