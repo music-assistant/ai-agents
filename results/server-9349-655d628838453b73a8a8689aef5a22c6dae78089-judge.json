@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A PLAYING report from the replaced playback can set the flag while a load is in flight, but this can't restart the endless loop. The resume goes through play_media, which clears the flag again, and by then the speaker holds nothing and no longer reports PLAYING. The worst case is one extra start, and only when a speaker that can't reach the stream server was still playing something else when the load began.",
+    "reason": "The mechanism is real: line 1757 doesn't check which load a PLAYING report belongs to, so a late report from the replaced load can set the flag again. The effect is limited to one extra start. A resume needs a queue that isn't playing (_resumable_queue), and it loads through play_media, which clears the flag again while the speaker is no longer playing. The endless restarts can't return this way. It also needs a speaker that was just playing from the server to lose it during a track change or seek.",
     "file": "music_assistant/providers/sonos/player.py",
     "line": 1757
    }
@@ -19,11 +19,13 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8034169805"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The fix stops the endless restarts without breaking the speaker\u2019s play button, and the new tests cover both a speaker that accepts a track but never plays it and one that never responds.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The new test covers both cases where the speaker fails to start playback: when it accepts a track but never plays it and when it never responds. It also checks that pressing play on the speaker still resumes the queue after successful playback.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -37,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: the fix ends the restart loop, and the one finding is minor because it allows at most one extra start. A test on a real Sonos speaker is not confirmed yet."
+  "summary": "No changes are needed: the fix stops the endless restarts and was tested on a real Sonos Port. The one finding is minor, as a late playing report can cause at most one extra start."
  },
- "request_id": "server-9349-issue-8034103192",
- "seconds": 40.953248849000005,
- "credits": 35.6763
+ "request_id": "server-9349-push-655d62883845",
+ "seconds": 36.826118595,
+ "credits": 39.05696
 }
