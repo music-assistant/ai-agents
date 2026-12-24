@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "900cb37e6fdf5936c61e4c37b2c3ab010a89c1dd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+   "line": 76,
+   "explanation": "If another device already removed the file, deleting it here can answer `invalid_calibration`, as it does for `pick`. The page would then say the file can't be read and keep the stale row; the server's answer to this command couldn't be checked here.",
+   "fix": "If the server answers `invalid_calibration` for an unknown file, handle it in `remove` as `pick` does: reload the list and show the removed-file text."
+  },
+  {
+   "severity": "minor",
+   "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+   "line": 22,
+   "explanation": "The comment still names `PlaylistFilePicker.ios.kt`, which this PR renames, and mentions only playlist files although the picker now also reads calibration files.",
+   "fix": "Name `TextFilePicker.ios.kt` and mention both playlist and calibration files."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The playlist import is the only caller moved from the old picker, and it passes the same 3 MiB limit and the playlist file kind.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/LibraryListScreen.kt",
+   "line": 94
+  },
+  {
+   "fact": "The import still checks for the #EXTM3U header after decoding, so accepting text that isn't UTF-8 doesn't let other files through.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/M3uPlaylistFile.kt",
+   "line": 17
+  },
+  {
+   "fact": "The only production caller of record() passes whether the recording is calibrated, so measurements without a calibration still ask for the phone's own microphone.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+   "line": 110
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found. Two minor points: the error shown when removing a calibration file that is already gone, and an outdated comment in the iOS privacy manifest.",
+ "request_id": "mobile-app-1636-push-900cb37e6fdf",
+ "seconds": 113.65873314799998,
+ "credits": 108.45404
+}
