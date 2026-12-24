@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0bfbfd4c032c5123da8f6bae09ab0994f1f7894c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/live_timeline.py",
+   "line": 104,
+   "explanation": "The catch-up calculation ignores the latency already being added to the source's play times. With a 600 ms buffer floor and 300 ms accumulated latency, a source whose lead improves to 650 ms stays 300 ms late indefinitely despite having enough lead to recover fully; calculate the recoverable latency from the current delayed schedule."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1863,
+   "explanation": "A flush during commit_audio() clears the history, but the returning commit appends the flushed audio again, advances the session position and feeds it to joining players. Check the placement generation before updating session state, not just afterward in LiveTimeline.committed()."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1944,
+   "explanation": "When the first chunk is too short for soxr to produce output, the timeline remains unanchored, so the next chunk resets the resampler and discards those held frames. A stream delivering consistently short chunks can consequently produce no audio at all; preserve the pending anchor and resampler state until the first output arrives."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1867,
+   "explanation": "Announcements are mixed using the producer's input position, but their placement and commit notifications use the resampled output position. After dropped silence, skipped audio or accumulated drift, these positions differ, so an announcement can lose its beginning or be skipped entirely while its volume changes are scheduled against the wrong audio."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/live_timeline.py",
+   "line": 1,
+   "explanation": "The Sendspin README's scheduling and announcement sections no longer describe timed live sources, and its architecture file list omits the new timeline module. Update it to explain source-provided play times, drift correction, latency recovery and why timed audio cannot be resent for announcements."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/sendspin/test_live_timing_playback.py",
+   "line": 106,
+   "explanation": "The private _play helper has a multiline docstring with a parameter list; use a single-line description in accordance with the project's private-method documentation convention."
+  }
+ ],
+ "request_id": "server-9374-issue-8046343286",
+ "seconds": 33.060276930000015,
+ "credits": 116.97228
+}
