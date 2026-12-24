@@ -1,0 +1,173 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e63003d7c6fe38f0a77545f915ebadd37d18ec1b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A held-back lookup was never sent, so repeating it in the same slot sends one request per slot. The share's wait for LRCLIB's 1 point is about 2 seconds, while the default throttler grants one slot per 30 seconds, so another request arming a cooldown in that window isn't realistic. This placement is also the one asked for in the previous review.",
+    "file": "music_assistant/providers/lrclib/__init__.py",
+    "line": 161
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The refund on an unreadable 200 is real, but it only matters if the proxy starts sending an aggregate format this server can't read. That is a hypothetical future mismatch, not normal use today. Keeping the points would be a safer default.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 262
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The proxy's own 503 does end as proxy_error and keeps the points although no fetch ran. The only effect is that background work loses a few points that refill within seconds; user requests are unaffected and the request still goes directly.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 353
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The wrapper sits outside the throttler, so a held-back lookup does use a slot and takes another for the repeat. It only happens while the share is empty, the background lookup still completes, and the delay a user can see is the same as after any ordinary background fanart.tv lookup.",
+    "file": "music_assistant/providers/fanarttv/__init__.py",
+    "line": 175
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "TuneIn's request method neither retries nor waits for the share, so a background Describe.ashx lookup fails when the share is empty. The daily check of unavailable stations catches that error and tries again the next day, and TuneIn's own background pace stays below the refill, so it needs other background work to have emptied the share at that moment.",
+    "file": "music_assistant/providers/tunein/__init__.py",
+    "line": 558
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper's docstring grew further with a parameter list, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/cache/helpers.py",
+    "line": 352
+   },
+   {
+    "ids": [
+     "A5",
+     "A6",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstrings of _reserve_background_points and _budget_limited span several lines with parameter lists, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 436
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "The PR gives its related issue as n/a; backlog#123 appears only as the example in the description template, and this is a frontend item."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend item that this PR doesn't link or cover."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend item that this PR doesn't link or cover."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend item that this PR doesn't link or cover."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Last.fm should wait for the background budget to refill and retry, so a refresh doesn't lose its rows.",
+    "raised_by": [
+     "review-5050761040"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "fanart.tv and TheAudioDB should wait for the background budget to refill instead of giving up.",
+    "raised_by": [
+     "review-5050761046"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A background lookup held back by the budget should not use up the proxy's one recovery attempt after a pause.",
+    "raised_by": [
+     "review-5050761048"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "LRCLIB's background lookup should wait for the budget to refill within its single attempt, with a test and a README mention.",
+    "raised_by": [
+     "review-5050920152"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The background share assumes the full proxy budget, while new installations may start with a smaller one.",
+    "raised_by": [
+     "review-5050920157"
+    ],
+    "settled_by": [
+     "review-5050940333"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The background budget keeps room for user requests and playback without making either wait or counting them against it.\n\nLRCLIB now waits for the budget to refill within its single attempt, with a test and a note in the README. Your clarification settles the question about new installations: they pay the normal rate until February 1, 2027, and the README now explains that limit.\n\nThe fixes from the first review still hold: Last.fm, fanart.tv and TheAudioDB wait for the budget to refill, and a blocked background lookup no longer uses up the proxy\u2019s chance to recover after a pause.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the remaining findings are minor, and the earlier requested changes are fixed or settled by a maintainer. The backlog item in the spec is only the description template's example and doesn't apply."
+ },
+ "request_id": "server-9381-issue-8049398098",
+ "seconds": 113.94405286300002,
+ "credits": 97.71772
+}
