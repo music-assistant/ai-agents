@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The helper drops the caught AuthenticationFailed, and get_ha_user_role doesn't log its cause, so a disconnected plugin, a failed lookup and an unknown ID all give the same warning. The sign-in is still refused safely and a warning is logged, so only diagnosis suffers.",
+    "reason": "The caught error is dropped, so a disconnected plugin, a failed user list lookup and an unknown user ID all give the same warning. The sign-in is still refused and a warning is logged, so only the diagnostic detail is lost.",
     "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
     "line": 696
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The user list is indeed fetched three times, but only on the first sign-in of an unlinked account without a username, and against the local Home Assistant. Linked users skip both the confirmation and the creation lookup. Avoiding the extra request is an optional cleanup.",
+    "reason": "The user list is indeed fetched three times, but only on the first sign-in of an account without a username. These are calls to the user's own Home Assistant over an open connection, and linked users skip the extra lookups, so there is no real impact in normal use.",
     "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
     "line": 695
    },
@@ -31,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a parameter list, while the review guidelines ask for a single line on private methods.",
+    "reason": "The private helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private functions.",
     "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
     "line": 681
    },
@@ -41,7 +41,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This repeats the maintainer's own comment on the PR and names no separate code defect. It is tracked as an open point from that maintainer, so it isn't raised again.",
+    "reason": "This repeats a point a maintainer already raised on the PR and names no defect in the code. It stays tracked as an open point from that maintainer and isn't raised again.",
     "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
     "line": 188
    }
@@ -49,7 +49,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The approach feels like a workaround: either Home Assistant should set the username header, or OIDC support should be implemented properly, which is planned for 2027.",
+    "point": "The fix feels like a workaround: either Home Assistant should set the username header, or OIDC support should be implemented properly, which is planned for 2027.",
     "raised_by": [
      "issue-7954931140"
     ],
@@ -63,7 +63,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @Shioku1337! The code looks good. The tests cover first sign-in, accounts that are already linked, names that are already taken and unknown user IDs.\n\nThis review covers the code only. A maintainer will take it from here and decide whether to go ahead with this approach.",
+  "review": "Thanks @Shioku1337! The code looks good. The tests cover the new sign-in cases, and checking the user ID with Home Assistant keeps accounts without a username from being linked to someone else by name.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -77,9 +77,9 @@
     "draft": null
    }
   },
-  "summary": "The code has no critical bugs or problems, only minor cleanups. A maintainer's objection to the approach is still open."
+  "summary": "No critical bugs or problems found, only minor points. A maintainer's question about whether this approach is the right one is still open."
  },
- "request_id": "server-9162-push-c4bfa0f29c22",
- "seconds": 38.247191289,
- "credits": 34.61304
+ "request_id": "server-9162-issue-8015909174",
+ "seconds": 29.187231286,
+ "credits": 30.42984
 }
