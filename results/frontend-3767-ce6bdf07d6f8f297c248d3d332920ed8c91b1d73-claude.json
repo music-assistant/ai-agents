@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ce6bdf07d6f8f297c248d3d332920ed8c91b1d73",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/ProviderPagePickerDialog.vue",
+   "line": 16,
+   "explanation": "If a page calls `pick()` again as soon as the first one answers (an album, then a track), the dialog reopens during its 200 ms close animation, so `MediaSearch` isn't remounted. Its search keeps the first call's `allowedMediaTypes`, which is read once at setup (MediaSearch.vue:206), so it requests albums while the list shows only tracks, and the user sees no results.",
+   "fix": "Give each pick request its own key, such as a counter, on `MediaSearch` or on the dialog in `ProviderPageView.vue`, and test two picks in a row with different types."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ProviderPagePickerDialog.vue",
+   "line": null,
+   "explanation": "This adds a new dialog, but the PR description has no screenshots or video, which the repository's standards ask for in every PR that changes UI.",
+   "fix": "Add screenshots of the dialog on desktop and at phone width (about 390px)."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only non-test caller of `connectPageBridge` is `ProviderPageView`, and it passes the newly required `pick` host method, so no caller is left without it.",
+   "file": "src/views/ProviderPageView.vue",
+   "line": 228
+  },
+  {
+   "fact": "The bridge client handles `picked` in a new switch case of its own, so the existing fetch, `openItem` and `navigate` answers keep their behavior.",
+   "file": "src/helpers/provider-page/bridge-client.js",
+   "line": 129
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a second pick right after the first can search the wrong media types and show no results. One minor point: the new dialog has no screenshots.",
+ "request_id": "frontend-3767-issue-8035369256",
+ "seconds": 95.66710028399996,
+ "credits": 69.55166
+}
