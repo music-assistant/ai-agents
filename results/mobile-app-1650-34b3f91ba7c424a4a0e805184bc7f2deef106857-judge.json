@@ -10,18 +10,18 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "When the MA session is ready but the player is reconnecting, sendOrDrop applies the optimistic Play at once and lifts the hold while the Play still waits. The new check only looks at outputHeld, so a stale server 'playing' clears pendingPlay before the Play is sent. If the server then reports paused, the spinner is gone, wantsSession is false and a second tap resolves to Play. The two paths fixed earlier both had the output held; this one does not.",
+    "reason": "Already raised on this same head and still in the code. When the session is ready but the player is reconnecting, Play lifts the hold before it is sent, so a stale server 'playing' passes the !outputHeld check and clears pendingPlay. A following 'paused' then ends the spinner and wantsSession, and a second tap resolves to another Play.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
     "line": 660
    },
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The ordering gap is real: Play reads pauseMark synchronously, while Pause raises the count inside its launched coroutine. That coroutine only builds a request before counting, so Play would have to follow within the coroutine's start-up time. Separate taps are normally much further apart.",
+    "reason": "The ordering gap is real: Pause raises the count inside its launched coroutine, while Play reads it synchronously. It only matters if Play is given before that coroutine starts, normally a very short window and much shorter than the gap between two taps. Counting the pause before the launch would be a small hardening.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
     "line": 417
    },
@@ -31,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private awaitClear sits above the public clear. The team's review guidelines treat private methods above public ones as a minor point.",
+    "reason": "The new private awaitClear sits above the public clear, while the other private helpers are below it. This is ordering only and has no effect on behavior.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalCommandQueue.kt",
     "line": 133
    }
@@ -44,19 +44,17 @@
      "review-5041481454"
     ],
     "settled_by": [
-     "review-5041752011",
-     "review-5041775202"
+     "review-5041752011"
     ],
     "status": "addressed"
    },
    {
-    "point": "Keep Play marked as pending past 10 seconds while the player reconnects, so a second tap cancels it.",
+    "point": "Keep Play marked as pending past 10 seconds while the player is still reconnecting, so a second tap cancels it.",
     "raised_by": [
      "review-5041481460"
     ],
     "settled_by": [
-     "review-5041753267",
-     "review-5041775354"
+     "review-5041753267"
     ],
     "status": "addressed"
    },
@@ -66,13 +64,12 @@
      "review-5041481466"
     ],
     "settled_by": [
-     "review-5041755135",
-     "review-5041775541"
+     "review-5041755135"
     ],
     "status": "addressed"
    },
    {
-    "point": "While the output is held, keep a waiting Play pending through a stale server 'playing' update and through the app's own pause of a held stream.",
+    "point": "Keep Play pending when a stale 'playing' update or the app's own pause of a new stream arrives while playback is held.",
     "raised_by": [
      "review-5041897527"
     ],
@@ -82,7 +79,7 @@
     "status": "addressed"
    },
    {
-    "point": "Make the test for silence before activation reach that case instead of ending on the handshake timeout.",
+    "point": "Make the test for silence before activation reach that case instead of ending on a handshake timeout.",
     "raised_by": [
      "review-5041897536"
     ],
@@ -90,6 +87,14 @@
      "review-5050598168"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Keep Play pending until it is sent or dropped even when playback is not held, so a stale 'playing' update can't clear it.",
+    "raised_by": [
+     "review-5050638864"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -98,15 +103,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @formatBCE! The stalled-link recovery and the longer wait for Play look sound overall. There's one more case where the app stops treating Play as pending too early.\n\nAll five earlier requests are fixed. The session stays alive while Play is pending, the 10-second confirmation timeout starts when Play is sent, and the library changelog covers the public API change. While the app holds playback paused, neither a stale \u201cplaying\u201d update nor the app's own pause of a new stream clears a waiting Play. The test for silence before the connection becomes active now reaches that case.\n\n**Requested changes**\n\n1. [PROBLEM] If only the player is reconnecting, the spinner can still disappear and a second tap can send another Play instead of cancelling the first (see the comment on `LocalPlayerAdapter.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
-    "line": 660,
-    "body": "[PROBLEM] When the Music Assistant session is ready but the player is still reconnecting, tapping Play releases the hold on playback before the app sends Play, so a stale \u201cplaying\u201d update can clear the pending state. If the server then reports \u201cpaused\u201d, the spinner disappears, the app stops keeping the session alive for Play, and a second tap sends another Play instead of cancelling the first. Keep Play pending while it waits to be sent, whether or not playback is held, and clear it after sending if the player already shows as playing.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @formatBCE! The recovery for stalled WebRTC links and the longer wait for Play look sound overall. One earlier request is still open.\n\nFive earlier requests are fixed. The session stays alive while Play is pending, and the 10-second confirmation timeout starts when the app sends Play. While the app holds playback paused, neither an outdated \u201cplaying\u201d update nor the app pausing a new stream clears a waiting Play. The library changelog now covers the public API change, and the test for silence before the connection becomes active now reaches that case.\n\n**Requested changes**\n\n1. [PROBLEM] When the session is ready but the player is still reconnecting, tapping Play releases the hold too early: an outdated \u201cplaying\u201d update followed by \u201cpaused\u201d can hide the spinner, stop the app keeping the session alive and make a second tap send another Play instead of cancelling the first. In `LocalPlayerAdapter.kt:660`, keep Play pending until the app sends it or drops it, whether or not playback is held.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -119,9 +117,9 @@
     "draft": null
    }
   },
-  "summary": "One problem remains: a waiting Play can lose its pending state when the output is not held. All earlier requested changes are fixed, and a test on real hardware is not yet confirmed."
+  "summary": "The link recovery looks sound and five earlier requests are fixed. One earlier problem is still open: a stale \"playing\" update can clear a waiting Play when playback isn't held. No test on a real device is confirmed yet."
  },
- "request_id": "mobile-app-1650-push-34b3f91ba7c4",
- "seconds": 92.68523793099999,
- "credits": 70.39462
+ "request_id": "mobile-app-1650-refresh-34b3f91ba7c4-2612242224",
+ "seconds": 66.590658473,
+ "credits": 61.90696
 }
