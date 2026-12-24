@@ -1,0 +1,97 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "33d10bbc687009235ceb04402ccd117cc260d574",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised in the last review and still open. The speaker_changed text says to measure again, but the button only shows for phone_unsteady. On a kept spot, Start measures the next spot instead.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/IssueCards.kt",
+    "line": 35
+   },
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "spotOutcome doesn't check nextSpot against spotsMax, so its text can contradict the heading after the last spot. The server computes the result by itself once all spots are measured, so this is a short-lived wording mismatch that blocks nothing.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
+    "line": 64
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "spotStatus only marks a spot that was measured before as current while it is recording, so a kept spot chosen for another try still shows as done. The heading and the text below the map do name the right spot.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotMap.kt",
+    "line": 235
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The ready and retry logic and the cancel, continue anyway, start and change volume actions are the same as in SpotActions. Sharing them is an optional cleanup, as the skip and finish actions differ per mode.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomSpotActions.kt",
+    "line": 33
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "measuring includes COMPUTING, while the computing page doesn't use the microphone, so the prompt isn't needed there. It only matters when reopening during the computing stage without permission, and the result can be continued without the microphone once it is ready.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ProfilesHeader.kt",
+    "line": 44
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The note that a speaker changed its sound asks the user to measure again, but no Measure again button shows for it.",
+    "raised_by": [
+     "pullreview-6487927337",
+     "review-5039421924"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The room measurement flow is nearly ready. The one change we asked for last time is still open, and we have no new requests.\n\n**Requested changes**\n\n1. [PROBLEM] When a speaker\u2019s sound changes, the app asks the user to measure the spot again, but if it kept the measurement, \u201cStart\u201d moves on to the next spot. In `IssueCards.kt:35`, show \u201cMeasure again\u201d for this warning too, just once even if both speakers show the warning, or change the advice when the app keeps the measurement.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone with a speaker that supports room correction",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: measuring a room spot by spot with the phone, saving and playing the correction, and continuing or stopping an open measurement.",
+    "draft": null
+   }
+  },
+  "summary": "One earlier problem is still open: the note about a changed speaker sound asks to measure again without offering a button for it. The other findings are minor, and no test on real hardware is confirmed yet."
+ },
+ "request_id": "mobile-app-1629-push-33d10bbc6870",
+ "seconds": 74.04493533799996,
+ "credits": 64.80924
+}
