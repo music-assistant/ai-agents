@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "fe7008bccaae7a604691e822f7b7f5d78a34be1f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 236,
+   "explanation": "Secret collection applies the generic-name filter, which rejects every four-digit PIN and passwords such as `admin` or `music`. These configured credentials remain visible when an error quotes their value without a recognized assignment; collect secrets independently of the name filter."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 61,
+   "explanation": "The relative URL pattern cannot match a path containing a placeholder inserted by `redact_secrets`. For example, with `hunter2` configured as a password, `GET /hunter2?code=abc123` retains the OAuth code, whereas the previous sanitizer removed the entire query; allow placeholders in the path as the absolute URL pattern does."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 122,
+   "explanation": "The unquoted folder pattern stops at a space followed by a lowercase word when there is no subsequent slash or error colon. A message such as `cannot scan /media/my private recordings` therefore exposes `private recordings` in the shared report."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 336,
+   "explanation": "Personal names are matched only after generic redaction has potentially changed part of them. For example, a configured player named `Alice Smith (alice@example.com)` becomes `Alice Smith (<redacted-email>)`, so the full-name match fails and the owner's name remains visible; redact complete known names before transforming their components."
+  }
+ ],
+ "request_id": "server-9333-issue-8031981829",
+ "seconds": 33.278623219999986,
+ "credits": 52.2526
+}
