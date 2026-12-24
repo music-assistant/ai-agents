@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "011f424e43f9d37d089135513c4cdb590ebfaf7e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2308,
+   "explanation": "`self.tracks()` only raises when the first page fails: `_list_provider_playlist` catches `RetriesExhausted`/`ResourceTemporarilyUnavailable` on a later page and returns a partial list, so `_PARENT_LISTING_ERRORS` never sees it. For a long parent playlist that is rate limited part way, every selected song missing from the partial listing is then looked up one by one, starting while the service has asked us to wait; read the parent with `iter_tracks` (which propagates the error) or detect the incomplete listing.",
+   "principle": "Never keep sending requests while a music service has asked us to wait.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2100,
+   "explanation": "`_has_linked_ids` only checks that ids differ from names, so a track whose album is a bare `ItemMapping` (as the Tidal and YouTube Music parsers produce, without a year) counts as fully listed. The replaced lookup resolved that mapping to the full album via `tracks.get`, so these entries are now saved without `album_year` and possibly without the album version and image; fill in the missing album details, for example with one lookup per distinct album, or do not treat such a track as complete.",
+   "principle": "Review for correctness: a change must not break or degrade existing behavior, here the full metadata stored with each playlist entry.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9314-issue-8017630188",
+ "seconds": 134.296747738,
+ "credits": 121.87634
+}
