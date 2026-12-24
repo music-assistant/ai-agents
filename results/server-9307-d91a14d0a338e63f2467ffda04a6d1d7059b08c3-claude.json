@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d91a14d0a338e63f2467ffda04a6d1d7059b08c3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 444,
+   "explanation": "The private helper `_on_stand_ins` has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line, such as \"Return a copy of the item, addressed on the accounts that stand in for the ones it is on.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Hidden artists, albums and tracks are now returned as copies made with `replace`, with a new mapping set, so the listings shared by all users keep their original provider, uri and mappings.",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 456
+  },
+  {
+   "fact": "The stand-in account comes from `visible_provider`, which only picks accounts the user may see and prefers their own, so the new address gives no access to a hidden account.",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 254
+  },
+  {
+   "fact": "Playback refuses an item addressed on a source outside the user's visible ones, even if they have their own account of that service. Moving the item to a visible account passes this check.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4875
+  },
+  {
+   "fact": "Search results are narrowed after the shared cache is read, so one user's re-addressed items are not stored for another user.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3669
+  },
+  {
+   "fact": "Similar tracks are narrowed after the listing is assembled or read from the cache, so the re-addressed copies stay out of the shared listing.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 806
+  },
+  {
+   "fact": "The change only alters what existing fields hold, which the comment above `API_SCHEMA_VERSION` says needs no bump.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found: hidden artists, albums and tracks are moved to an account the user may see, without changing the shared listings. There is one minor docstring style point; the supplied spec describes an unrelated onboarding page, so it was not applied.",
+ "request_id": "server-9307-issue-8015081214",
+ "seconds": 88.26220167899999,
+ "credits": 81.15668
+}
