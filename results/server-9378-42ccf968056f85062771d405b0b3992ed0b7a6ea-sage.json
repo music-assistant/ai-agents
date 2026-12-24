@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "42ccf968056f85062771d405b0b3992ed0b7a6ea",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "`can_look_up_recordings()` was only called by the removed `_most_listened_tracks`, so this PR leaves it with no callers in the code or the tests. Remove it too, since the description says the code for the ListenBrainz top tracks is removed.",
+   "principle": "Remove unused methods instead of leaving them behind (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/2210#discussion_r2161912211"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_artist_top_tracks.py",
+   "line": null,
+   "explanation": "The deleted `test_listed_form_names_no_library_artist_the_user_may_not_see` was the only test that `get_listed_external_item` hides library artists on another user's private source. That filter is still live, because `_item_by_uri` serves forms cached by earlier 2.11 releases for up to 30 days; keep the test by seeding the form with `store_listed_external_item` instead of ListenBrainz.",
+   "principle": "Tests must be added or updated under `tests/` where applicable; behaviour that stays in use should not lose its coverage when a feature is removed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-9378-issue-8046650250",
+ "seconds": 55.786501556000076,
+ "credits": 93.4872
+}
