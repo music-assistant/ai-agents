@@ -1,0 +1,185 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b948338a2b480901728894fb276d209a9d81ba1c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A restart does set self.logger to the latest acquirer while --debug 10 follows any holder. But no second provider acquires the daemon yet, and only an opt-in debug trace is lost; reloading the AirPlay provider with a changed trace setting brings it back.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 171
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The daemon's self.mass keeps its own weak key alive, so entries never drop. A process normally runs one server instance for its whole life, so in practice this only keeps a few objects alive across tests.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 46
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "DAEMON_UP_LINE is defined in test_provider.py but no longer used there; test_ptp_daemon.py has its own copy.",
+    "file": "tests/providers/airplay/test_provider.py",
+    "line": 43
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "There is no rollback, but a failure here is unlikely: a missing binary is handled inside _start, and the binary has just passed its --check before the spawn. A retried load uses the same instance_id and replaces the entry, and no other provider holds the daemon today.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 152
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Release does not re-evaluate the trace while another holder remains, but a reload acquires again and restarts the daemon on the right setting. Only unloading the tracing provider for good leaves it on, and that needs a second holder, which does not exist yet.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 187
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The verbosity is stored at acquire, so a level-only change is not seen by a later crash or rate restart. The old code did not apply such a change to a running daemon either, it affects only an opt-in debug trace, and reloading the provider applies it.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 153
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The only assertion comes after the real holder has also released, so the test passes even if an unknown release stops the daemon, which is the behaviour its name says it covers.",
+    "file": "tests/providers/airplay/test_ptp_daemon.py",
+    "line": 256
+   },
+   {
+    "ids": [
+     "B6",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_start, _reset_warn_budget and _warn_line are private and have multi-line docstrings, two of them with parameter lists.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 256
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A failed or timed-out --help probe returns False with no log line, while the unsupported-binary case does warn. A holder that asked for nqptp compatibility silently gets a daemon without it, against the project's standard on swallowed errors.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 248
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The lifecycle paragraph names a crash and a new network address, but not the restarts for a changed trace setting, newly needed nqptp compatibility or a new timeline rate.",
+    "file": "music_assistant/providers/airplay/README.md",
+    "line": 704
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Coordinate daemon restarts with acquire and release, so no daemon outlives the last holder and no second copy starts.",
+    "raised_by": [
+     "review-5050231684"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Test that the last release cancels a running output reader and waits for it to finish.",
+    "raised_by": [
+     "review-5050231693"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Clear the nqptp compatibility block once the last provider that needs it releases the clock.",
+    "raised_by": [
+     "review-5050299423"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Correct the README and the comment in _monitor: PTP timing is kept only when UDP port 9000 alone is in use, not next to a real nqptp.",
+    "raised_by": [
+     "review-5050299427"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The shared clock daemon looks sound and preserves the AirPlay provider's existing behaviour. Two small changes remain.\n\nAll four earlier requests are now addressed: restarts are coordinated with providers taking and releasing the clock, a test covers stopping the output reader, nqptp compatibility can be retried once the last provider that needs it releases the clock, and the README and code comment now explain the port conflict correctly.\n\n**Requested changes**\n\n1. [PROBLEM] A failed check for nqptp support leaves users with no explanation for why compatibility is disabled (see the comment on `ptp_daemon.py`).\n2. [PROBLEM] The test would pass even if a provider that never took the clock could stop it for everyone else (see the comment on `test_ptp_daemon.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 248,
+    "body": "[PROBLEM] If the check for nqptp support fails or times out, the daemon starts without the compatibility a provider requested, and the logs don't say why. Log the error as a warning before falling back, in line with our [standard on reporting errors](https://github.com/music-assistant/server/pull/3722#discussion_r3106867386).",
+    "suggestion": "            except (RuntimeError, OSError, TimeoutError) as err:\n                self.logger.warning(\"Could not check cliairplay for nqptp support: %r\", err)"
+   },
+   {
+    "file": "tests/providers/airplay/test_ptp_daemon.py",
+    "line": 256,
+    "body": "[PROBLEM] The test only checks the daemon after the provider using the clock has released it too, so it wouldn't catch an earlier shutdown that interrupted playback. Check that the daemon is still running immediately after the unknown provider tries to release it.",
+    "suggestion": "    await daemon.release(\"someone else\")\n    assert daemon.running"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay 2 speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two small problems remain: a silently dropped error in the nqptp support check and a test that does not verify what its name says. All four earlier requested changes are fixed; a test on a real device is not confirmed yet."
+ },
+ "request_id": "server-9370-issue-8046963213",
+ "seconds": 94.45559605699998,
+ "credits": 73.06844
+}
