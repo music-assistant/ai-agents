@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fb388b76a0d7f7ff1a3a987ea81fa2437c5077a6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/statistics_labels.ts",
+   "line": 5,
+   "explanation": "`StatisticsMostPlayed.vue:75` already has a local `playsLabel` that does exactly the same, so the same label is now built in two places and a later change can miss one.",
+   "fix": "Use the new helper in `StatisticsMostPlayed.vue` and drop its local copy, here or in a follow-up."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only other user of `SlideDots` passes no `variant`, and the default variant keeps the same muted grey classes, so its dots look the same. The only other change is that they no longer animate under reduced motion.",
+   "file": "src/components/settings/catalog/CatalogTopPick.vue",
+   "line": 84
+  },
+  {
+   "fact": "The dialog is mounted for every session, but the wrap is only requested once the connection is initialized and the user may read the library, so guests without that scope send no request.",
+   "file": "src/composables/useSeasonalWrap.ts",
+   "line": 63
+  },
+  {
+   "fact": "The connection only becomes initialized after the signed-in user and the role scopes are loaded, so the dialog's watcher asks for the right user's wrap.",
+   "file": "src/App.vue",
+   "line": 444
+  },
+  {
+   "fact": "The new fields on `StatisticsTopItemResult` are optional, so existing users of the type are unaffected.",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 1299
+  },
+  {
+   "fact": "All statistics commands suppress the global error toast, so a server without the new command shows no banner and no error.",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 113
+  }
+ ],
+ "unread": [],
+ "summary": "The seasonal wrap dialog, headline slide and banner meet backlog#685, with the failed state waived earlier, and the play-count helper now has its own test. Only one optional point is left: a duplicated label function.",
+ "request_id": "frontend-3678-issue-8017729164",
+ "seconds": 69.66021923,
+ "credits": 84.38018
+}
