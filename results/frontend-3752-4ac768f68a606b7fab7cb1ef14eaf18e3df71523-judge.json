@@ -10,49 +10,49 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A dashboard opened with only a Remote ID does not reconnect after a reload, but that was already so before this PR. The function's comment states the limit and a test asserts it, so it is a possible follow-up and not a regression.",
+    "reason": "The connection order, failure mapping and probes are already in src/helpers/dashboard_connection.ts with tests. What is left in Login.vue is mostly wiring to its own step, emits and messages, used by no other component. A composable would be tidier, but this doesn't need to hold up the PR.",
     "file": "src/views/Login.vue",
-    "line": 1150
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Cancellation is checked right before the diagnostics, which are only a local permission query and a local WebRTC probe that sends nothing. Cancelling within that very short window is not plausible in normal use.",
-    "file": "src/helpers/dashboard_connection.ts",
-    "line": 98
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This path only runs for a dashboard viewer with a token. A rejected token shows the ended-session screen or reloads into the device's own session, so \"failed\" only remains for a lost connection, where App.vue signs in again after the reconnect.",
-    "file": "src/views/Login.vue",
-    "line": 824
-   },
-   {
-    "ids": [
-     "A4"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The comment was already there. The PR only makes it plural because a second method is now exposed.",
-    "file": "src/views/Login.vue",
-    "line": 2093
+    "line": 936
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The method order and failure checks are in a helper, but the pending attempt, both connectors, the server wait, the failure mapping and the remembered target are all added to Login.vue, which is already over 2,400 lines. The project's standard asks for heavy logic to go into a composable.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The behaviour is real but not a regression: the old remote-only flow also removed the URL parameters without remembering the Remote ID. The doc comment and a test show it is deliberate. Remembering the Remote ID too would be an optional improvement.",
     "file": "src/views/Login.vue",
-    "line": 936
+    "line": 1150
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "There is no cancel check after getFailure, but it only awaits a local permission query or a local WebRTC offer, which are normally very short. Cancelling in exactly that window is unlikely. Cancelling during the connection attempt or the image check is handled and tested.",
+    "file": "src/helpers/dashboard_connection.ts",
+    "line": 99
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The remembered path only runs for a dashboard viewer session. There a rejected token shows the ended-session screen or reloads the tab, so \"failed\" is left for a lost connection, and App.vue signs in again with the stored token once the transport reconnects.",
+    "file": "src/views/Login.vue",
+    "line": 822
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comment was already there. The PR only makes it plural because a second method is exposed.",
+    "file": "src/views/Login.vue",
+    "line": 2093
    },
    {
     "ids": [
@@ -60,7 +60,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The advice depends only on whether Remote Access is set up, so a local address that already starts with https:// but can't be reached still gets the advice to use https://. The reason lines below it still show what failed.",
+    "reason": "The message depends only on whether Remote Access is set up, so a failing https:// address still gets the advice to use an https:// address. The per-connection reasons are still shown, so this is a wording improvement.",
     "file": "src/views/Login.vue",
     "line": 1016
    }
@@ -69,27 +69,27 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 only appears as an example in the PR template's comment; this PR is about cast dashboard connections."
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment. This PR is about cast dashboard connections."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 only appears as an example in the PR template's comment; this PR doesn't touch the onboarding wizard."
+    "evidence": "The PR doesn't link this item; the reference is the PR template's example."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 only appears as an example in the PR template's comment; this PR doesn't touch the provider dialogs."
+    "evidence": "The PR doesn't link this item; the reference is the PR template's example."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "This is a requirement for the onboarding page of backlog#123, which this PR doesn't build."
+    "evidence": "This requirement is for the onboarding page, which this PR doesn't touch."
    }
   ],
   "human_points": [
    {
-    "point": "Add before-and-after screenshots of the connection error screen to the PR description, at TV size and phone width. The description now has them.",
+    "point": "Add before-and-after screenshots of the connection error screen to the PR description, ideally at TV size and phone width.",
     "raised_by": [
      "pullreview-6495913760",
      "review-5045975891"
@@ -106,19 +106,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The direct connection, fallback to Remote Access and reconnection after a reload look good and are covered by tests. The before-and-after screenshots for TV and phone address our earlier request.\n\n**Requested changes**\n\n1. [PROBLEM] Managing dashboard connections in the login view makes an already large file harder to maintain (see the comment on `Login.vue`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "src/views/Login.vue",
-    "line": 936,
-    "body": "[PROBLEM] When a cast dashboard connects or reloads, the login view now tracks the current attempt, tries both connection methods, waits for the server, prepares failure messages and remembers where to reconnect. That's a lot of connection logic in a view that's already over 2,400 lines long. Please move it into a composable such as `src/composables/useDashboardConnection.ts`, as our [project standard](https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885) calls for, so the view only needs to show the current step and the reasons each connection failed.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! This looks good. The before-and-after screenshots of the connection error screen at both TV and phone sizes address our earlier request.\n\nNo further changes needed. A maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Cast-enabled TV or smart display",
+   "device": "Google Cast display or TV with built-in Cast",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -127,9 +120,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: the new dashboard connection flow belongs in a composable instead of Login.vue. The earlier screenshot request is fixed, and the author tested the change on real Cast devices."
+  "summary": "No critical bugs or problems were confirmed; only optional minor points remain. The earlier screenshot request is fixed, and the author tested direct connection and Remote Access fallback on real Cast devices."
  },
- "request_id": "frontend-3752-push-4ac768f68a60",
- "seconds": 91.02225976399995,
- "credits": 81.47516
+ "request_id": "frontend-3752-issue-8033603703",
+ "seconds": 77.08614742800002,
+ "credits": 67.52022
 }
