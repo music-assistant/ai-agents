@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "85d0dcb1858c8ef34ab26f18a88cefaadb0c8f52",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 356,
+   "explanation": "The first match is not only used for this playback: it is also stored on the track, and `copy_search_providers` skips every service the track already has a mapping on. If the first search hit is a lower quality copy, the better copies on that service (which the old code collected and ranked) are never found by later plays or by the `upgrade_below_quality` search, so keep the already-returned complete results that match without an extra fetch, or let a later quality search revisit that service.",
+   "principle": "Stream source selection ranks the known copies of a track by quality tier and then quality score, and searches other services for a better copy when the chosen one is below the upgrade quality (closest documented behavior; no explicit standard covers storing only the first match).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/streams/README.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": null,
+   "explanation": "The PR is labelled `enhancement` together with `backport-to-stable`, but the backport label is reserved for bugs that also exist in stable. Either classify it as a bugfix, if the skipped songs are a bug in stable, or drop the backport label.",
+   "principle": "MUST reserve the `bugfix` + `backport-to-stable` labels for bugs that also exist in `stable`.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9258-issue-8015908746",
+ "seconds": 85.85423307800002,
+ "credits": 88.37232
+}
