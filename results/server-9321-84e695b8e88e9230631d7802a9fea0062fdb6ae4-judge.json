@@ -10,64 +10,62 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The loop does re-read and rewrite each affected track, but only tracks that still hold the wrong id reach it, so it is a one-time correction. The candidates come from one batch query per page, the re-read deliberately keeps ids added since that lookup, and the normal track sync already does a lookup per track. A batch replacement would be nicer, but it isn't needed for this fix.",
+    "reason": "The lookup is one batched query per page. The re-read and write run only for tracks that still hold the wrong id, so this is a one-time repair that later syncs skip. The sync already does a query per track, and the re-read deliberately keeps ids added since the lookup.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 1453
    },
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "set_external_ids does a delete and then an upsert, and this call is outside deferred_commit(), so each corrected track costs two commits. That happens once per affected track, and losing ids needs a stop exactly between the two writes.",
+    "reason": "set_external_ids does a delete and an upsert that each commit, and this call is not inside deferred_commit(), unlike the sync's own writes. The cost is limited to the one-time correction, and losing ids needs a stop exactly between the two commits.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 1456
    },
    {
     "ids": [
-     "A2",
-     "B2"
+     "B2",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "reason": "The new private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 1432
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, admin only for now, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment in pr.md; this PR changes the Plex provider."
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment. This PR is a Plex bugfix related to music-assistant/support#7648."
    },
    {
-    "requirement": "The onboarding page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment in pr.md; this PR has no frontend code."
+    "evidence": "Frontend onboarding item, linked only through the PR template's example text."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment in pr.md; this PR has no frontend code."
+    "evidence": "Frontend onboarding item, linked only through the PR template's example text."
    },
    {
-    "requirement": "Only shadcn/Tailwind components from `src/components/ui/*`, no new Vuetify.",
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment in pr.md; this PR has no frontend code."
+    "evidence": "Frontend onboarding item, linked only through the PR template's example text."
    }
   ],
   "human_points": [
    {
-    "point": "The Plex provider should look up and correct stored ids through the tracks controller instead of reading the database directly.",
+    "point": "Move the lookup and correction of stored ids from direct database access in the Plex provider to the tracks controller.",
     "raised_by": [
      "pullreview-6490213886",
      "review-5041383800"
     ],
-    "settled_by": [
-     "pullreview-6490349463"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -77,7 +75,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover how Plex tracks are matched with other sources, how existing library entries are corrected on the next sync and how duplicates are merged.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover matching Plex tracks with other sources, correcting existing library entries on the next sync and merging duplicates.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -91,9 +89,9 @@
     "draft": null
    }
   },
-  "summary": "The fix is sound and well tested, with no requested changes. Only minor points remain, about the one-time correction's writes and a docstring."
+  "summary": "The Plex id fix is sound and well tested, and the earlier request to use the tracks controller is addressed. Only minor points remain."
  },
- "request_id": "server-9321-issue-8026380472",
- "seconds": 40.01567620499999,
- "credits": 32.84166
+ "request_id": "server-9321-refresh-84e695b8e88e-2612240821",
+ "seconds": 37.088328460000014,
+ "credits": 36.80756
 }
