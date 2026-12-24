@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ce53e85fcd2126388a8992b02944bd3441d279ee",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2377,
+   "explanation": "When a member joins a player on a continuous 5.1 stream, the next 5.1 file is buffered in stereo, and this check sees only the buffer's two channels. With stereo sources set to all speakers or upmix, the folded 5.1 file is then spread over all speakers, while the streams README says it fills the front pair and that a source of more than two channels is never placed this way.",
+   "fix": "Decide on the channel count of the source (streamdetails.audio_format.channels) instead of the buffer's, or document that a folded file follows the stereo sources setting. Add a test with a setting other than front speakers."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/_demo_player_provider/player.py",
+   "line": 147,
+   "explanation": "`getattr(self, \"protocol_id\", \"\")` guards against a missing id, but the base `__init__` always sets it. In a template that provider authors copy, this suggests a check they don't need.",
+   "fix": "Use `self.protocol_id` and set `_protocol_id` in any test that builds the protocol without `__init__`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The demo player is the only provider in the repository that lists more than two channels, so dropping the SET_MEMBERS check changes no stream of the other bundled providers.",
+   "file": "music_assistant/providers/_demo_player_provider/player.py",
+   "line": 155
+  },
+  {
+   "fact": "The published group_members is empty when the player itself is the only member, so a player that plays alone is not mistaken for a leader.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 1113
+  },
+  {
+   "fact": "A buffer whose width no longer matches what its player gets is invalid for reuse, so a change of members makes the next read open a new buffer.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 354
+  },
+  {
+   "fact": "A file served in parts keeps the PCM and output format it was created with, so a later range request does not change its channel count after a member joins.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2576
+  },
+  {
+   "fact": "A crossfade that was already mixed when the width changes is converted to the format of the next stream, so the new width check does not have to cover that case.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2663
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a 5.1 file folded to stereo after a member joins can be spread over all speakers, against the README. One minor point about the demo player; the callers of the changed channel count are otherwise safe.",
+ "request_id": "server-9334-issue-8030036079",
+ "seconds": 145.220348708,
+ "credits": 146.00854
+}
