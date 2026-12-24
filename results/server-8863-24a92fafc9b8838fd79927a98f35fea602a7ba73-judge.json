@@ -6,143 +6,164 @@
   "decisions": [
    {
     "ids": [
-     "A3",
+     "A1",
      "B2",
-     "C1"
+     "C3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Accepting a provider that names no challenge methods is deliberate: a comment says so, a test covers it, and S256 is always sent. A list without S256 is still refused. Only the PR description is out of step.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR description says a provider that lists no challenge methods is accepted, which is what the code does. S256 is still always sent, a list without S256 is refused, and a test covers the omission.",
     "file": "music_assistant/helpers/oidc.py",
     "line": 610
    },
    {
     "ids": [
-     "A2",
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs the user's own configured provider to sign an ID token with an array or object as iat or exp. No working provider does that, so there is no plausible way to hit it in normal use, and the sign-in would still fail.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 437
+   },
+   {
+    "ids": [
+     "A3",
      "B1",
-     "C3"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The two checks do differ, so an empty preferred_username is not replaced. It only matters if a provider sends an empty or null username in the ID token but a filled one in UserInfo, which is unlikely in normal use. Sign-in still verifies correctly.",
+    "reason": "The mismatch is real: an empty preferred_username triggers the UserInfo request, but the key-presence check then keeps the empty value. It only matters when a provider sends an empty username in the ID token and a filled one in UserInfo, which is unusual, and the verified identity is unaffected.",
     "file": "music_assistant/helpers/oidc.py",
     "line": 479
    },
    {
     "ids": [
-     "A1",
-     "B4"
+     "A4"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "UserInfo is only read when preferred_username or a requested extra claim is missing, and the docstring does not state that condition.",
+    "reason": "Discovery only checks that keys is a list, so an empty key set passes. That takes a misconfigured provider that still advertises a supported algorithm, and the sign-in then fails safely with a clear error. An earlier check would only be a nicety.",
     "file": "music_assistant/helpers/oidc.py",
-    "line": 293
-   },
-   {
-    "ids": [
-     "A4",
-     "B5",
-     "C6"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private module functions have multi-line docstrings with parameter lists, while the review guidelines ask for one line.",
-    "file": "music_assistant/helpers/oidc.py",
-    "line": 498
+    "line": 571
    },
    {
     "ids": [
      "A5"
     ],
     "decision": "confirmed",
-    "severity": "minor",
-    "reason": "No test calls IdentityProvider.authorize, and no caller of sign_with passes extra claims.",
+    "severity": "problem",
+    "reason": "Already requested on this same head and still open: the fake provider signs with RS256 only, and no test completes a sign-in with a PS or ES signature.",
     "file": "tests/helpers/test_oidc.py",
-    "line": 76
+    "line": 108
    },
    {
     "ids": [
      "B3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "OIDCError is a dedicated typed error with a reason, documented on the methods that raise it, not a bare Python built-in. Other helpers follow the same pattern, such as SupervisorError in helpers/hassio.py, and no caller exists yet that would miss it.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "OIDCError is a dedicated typed error with a reason for the caller, not a bare built-in, and other helpers such as SupervisorError use the same pattern. Nothing in this code calls the client yet, so no handler misses it.",
     "file": "music_assistant/helpers/oidc.py",
     "line": 73
    },
    {
     "ids": [
-     "C2"
+     "B4",
+     "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "It needs the configured provider to sign an ID token with an array or similar as iat or exp. That is not plausible in normal use, and the sign-in would still fail rather than be accepted.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "UserInfo is only read when preferred_username or a requested extra claim is missing, so the docstring promises more than the code does for email, name and picture.",
     "file": "music_assistant/helpers/oidc.py",
-    "line": 437
+    "line": 265
    },
    {
     "ids": [
+     "A6",
+     "B5",
      "C4"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A working provider that advertises a supported signing algorithm publishes its keys. If none match, sign-in fails with a clear OIDCError after one key refresh, which tests cover.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private module helpers from _request_json down have multi-line docstrings, most with parameter lists, while the review guidelines ask for one line.",
     "file": "music_assistant/helpers/oidc.py",
-    "line": 571
+    "line": 489
    },
    {
     "ids": [
      "C5"
     ],
     "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Every successful sign-in in the tests uses RS256. The PR states that PS and ES signatures are accepted, and the key selection has its own EC branch, but no test verifies a token through either.",
+    "severity": "minor",
+    "reason": "Nothing calls IdentityProvider.authorize, and no sign_with call passes extra claims, so both are unused test code.",
     "file": "tests/helpers/test_oidc.py",
-    "line": 108
+    "line": 76
    }
   ],
   "spec": [
    {
-    "requirement": "Provider files: __init__.py, client.py, setup_flow.py, presets.py, constants.py, strings.json, icon.svg",
+    "requirement": "The oidc auth provider and its files: __init__.py, client.py, setup_flow.py, presets.py, constants.py, strings.json, icon.svg",
     "status": "not-applicable",
-    "evidence": "The PR covers only the OpenID Connect client; the description leaves the provider to #9157."
+    "evidence": "The PR says it is only the first piece, the client; the sign-in provider is in #9157."
    },
    {
-    "requirement": "Setup flow: preset, issuer with discovery checks, client, claims, provisioning, Google preset and stored client secret",
+    "requirement": "Setup flow: preset, issuer with discovery checks, client, claims, provisioning, Google preset with an https External URL, and a reconfigure that keeps the stored client secret",
     "status": "not-applicable",
-    "evidence": "The setup flow belongs to the later provider PR. This PR only adds the discover() helper it can use."
+    "evidence": "The setup flow is outside this PR. The discovery checks it can use are in music_assistant/helpers/oidc.py:117."
    },
    {
     "requirement": "Login: PKCE, nonce and state, RFC 9207 iss, token endpoint auth methods, every ID token check, JWKS cache with key rotation, userinfo fallback",
     "status": "met",
-    "evidence": "Implemented by OIDCClient in music_assistant/helpers/oidc.py and covered by tests/helpers/test_oidc.py. The caller supplies and matches the state, as the description explains."
+    "evidence": "music_assistant/helpers/oidc.py:204 to 482, for the client part; the caller creates and stores the state, nonce and verifier. Covered by tests/helpers/test_oidc.py."
    },
    {
-    "requirement": "Test sign-in step with \"link to my account\"",
+    "requirement": "Test sign-in step with \"link to my account\" (SetupFlowContext.owner_user_id)",
     "status": "not-applicable",
-    "evidence": "Part of the later provider PR."
+    "evidence": "Not part of this first piece, which only adds the client."
    },
    {
     "requirement": "Tests against a fake identity provider on a pytest-aiohttp test server",
     "status": "met",
-    "evidence": "The idp fixture in tests/helpers/test_oidc.py starts a fake HTTPS identity provider with aiohttp_server."
+    "evidence": "tests/helpers/test_oidc.py:187 starts the fake provider over HTTPS with aiohttp_server. The missing PS and ES sign-in cases are a separate requested change."
    },
    {
     "requirement": "DEVELOPMENT.md notes for auth providers",
     "status": "not-applicable",
-    "evidence": "This PR adds no auth provider; the notes belong with the later provider PR."
+    "evidence": "No auth provider is added in this PR."
+   },
+   {
+    "requirement": "A sign-in verifies the ID token",
+    "status": "met",
+    "evidence": "music_assistant/helpers/oidc.py:372"
+   },
+   {
+    "requirement": "A sign-in hands the identity to the shared linking rules",
+    "status": "not-applicable",
+    "evidence": "The client returns the verified claims; linking belongs to the sign-in provider in a later PR."
    }
   ],
   "human_points": [
    {
-    "point": "Check the issuer URL before fetching anything, raise an OIDCError for an invalid port or an HTTP issuer, and test both cases.",
+    "point": "Discovery should refuse an invalid or HTTP issuer URL with an OIDCError before fetching anything, with tests for both cases.",
     "raised_by": [
-     "review-5041929950",
-     "pullreview-6490856136"
+     "pullreview-6490856136",
+     "review-5041929950"
+    ],
+    "settled_by": [
+     "pullreview-6497387840"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add successful sign-in tests for one PS and one ES signing algorithm.",
+    "raised_by": [
+     "pullreview-6497387840",
+     "review-5047173095"
     ],
     "settled_by": [],
-    "status": "addressed"
+    "status": "open"
    }
   ],
   "hardware": {
@@ -151,15 +172,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ashtonian! The client covers the sign-in requirements of backlog#189 well and is close to ready, with one gap in the tests. Nothing uses it yet, so existing sign-ins are unaffected.\n\nThe earlier issue is fixed: discovery now rejects an invalid issuer URL or an HTTP issuer before making any requests, with the expected error and tests for both cases.\n\n**Requested changes**\n\n1. [PROBLEM] The tests don't show that users can sign in with providers that use PS or ES signatures (see the comment on `tests/helpers/test_oidc.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "tests/helpers/test_oidc.py",
-    "line": 108,
-    "body": "[PROBLEM] The fake provider only signs with RS256, so the tests wouldn't catch a failure to sign in with a provider that uses PS or ES signatures. Add a successful sign-in test for one PS algorithm and one ES algorithm, with the fake provider advertising the chosen algorithm in its discovery document and publishing the matching public key in each case.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @ashtonian! This covers the sign-in requirements of backlog#189 well and is close to ready, with one gap in the tests. Existing sign-ins are unaffected because nothing uses the client yet.\n\nThe earlier issuer URL issue is fixed: discovery now rejects invalid URLs and HTTP issuers before making a request, with tests for both cases.\n\n**Requested changes**\n\n1. [PROBLEM] The test gap from the last review is still open: the fake provider only signs with RS256, so the tests wouldn't catch sign-in failures with PS or ES signatures. In `tests/helpers/test_oidc.py` at line 108, add a successful sign-in test for one PS algorithm and one for an ES algorithm, with the fake provider publishing the matching public key in each case.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -168,13 +182,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The OpenID Connect client for the login part of backlog#189, with tests against a fake identity provider. The provider itself, its setup flow and the docs follow later.",
+    "covers": "The OpenID Connect client for backlog#189: discovery checks, PKCE, ID token verification, key rotation and the UserInfo fallback, with tests. The provider, setup flow and docs come later.",
     "draft": null
    }
   },
-  "summary": "One problem: PS and ES sign-ins are untested. The login part of the spec is met and the earlier requested change is fixed."
+  "summary": "The client meets the login part of the backlog item it covers. One earlier request is still open: sign-in tests for PS and ES signatures."
  },
- "request_id": "server-8863-push-24a92fafc9b8",
- "seconds": 70.55296267400001,
- "credits": 55.11846
+ "request_id": "server-8863-refresh-24a92fafc9b8-2612241932",
+ "seconds": 73.824362676,
+ "credits": 52.5801
 }
