@@ -1,0 +1,187 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ec8682dc7004aa128a269b30e08dab8a0cc49055",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "send() clears the error and then waits for the volume in flight. If that one is refused and the newer one is accepted, `error ?: it.error` keeps the old error, so the check at line 380 skips level/start. The existing test only covers both volumes being refused.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 413
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The answer is applied without checking for a newer event, but the client handles messages in the order they arrive. It needs the server to send an event ahead of an older answer to a plain read, in the short moment after a reconnect. Nothing here shows that happens in normal use, so a guard is optional.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 348
+   },
+   {
+    "ids": [
+     "A3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No caller passes onError, and sessionCommand has only stopLevel as its caller. This is an optional cleanup.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 371
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "capture is an optional field, and a readable session without it is treated as having no phone connected, which the tests rely on. Failed requests, server errors and unreadable answers already keep the microphone closed. Nothing shows the server leaving the field out while another phone records.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 272
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "replace() does skip the remote check in start(), but the connection would have to switch to remote while the confirmation is open. The microphone still stays closed on a remote connection, and the user has already agreed to end the old measurement.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 137
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The countdown covers the quiet before the noise, so a live reading is not expected before the start is answered. A leftover countdown would last at most three seconds, and the next session update that no longer keeps it clears it.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 150
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Once the socket is open, a stalled capture ends by itself: after 15 seconds without ready, or 12 seconds without a server message. Audio from before ready is dropped. The buffer therefore stays at a few megabytes in a realistic stall.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 82
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of the private follow() is longer than the one line the review guidelines ask for.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 327
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Follow the session events without holding up the sender on the main thread, and keep the subscription in place before the request is sent. Make the same change in #1628.",
+    "raised_by": [
+     "review-5027207078"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Reconnecting after a failed measurement must keep the reason it failed instead of showing it as cancelled.",
+    "raised_by": [
+     "review-5039433185",
+     "pullreview-6487940275",
+     "pullreview-6490816774"
+    ],
+    "settled_by": [
+     "review-5046681132",
+     "review-5046706463"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Listen for updates before sending the start request, so the first update is not missed.",
+    "raised_by": [
+     "review-5039433204",
+     "pullreview-6487940275",
+     "pullreview-6490816774"
+    ],
+    "settled_by": [
+     "review-5046681559",
+     "review-5046706663"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the microphone off when the check for another recording phone fails.",
+    "raised_by": [
+     "review-5039433209",
+     "pullreview-6487940275",
+     "pullreview-6490816774"
+    ],
+    "settled_by": [
+     "review-5046682001",
+     "review-5046706886"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Do not start the test noise at the old volume after the server refused the chosen one.",
+    "raised_by": [
+     "review-5046747504",
+     "pullreview-6496862099"
+    ],
+    "settled_by": [
+     "review-5047704099",
+     "review-5047750027"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034482034"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The measurement and microphone handling are well structured and well tested. There's one case left to fix when the user changes the volume twice in quick succession.\n\n**Requested changes**\n\n1. [PROBLEM] An earlier volume error can stop the test noise from playing even after the server accepts the latest volume (see the comment on `RoomCorrectionViewModel.kt:413`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 413,
+    "body": "[PROBLEM] If the user changes the volume again before the server replies, the server can reject the first volume but accept the second. The first error stays on screen, and if the user already tapped play, the test noise never starts. Clear the earlier volume error when the server accepts the new volume, and add a test where it rejects the first change and accepts the second.",
+    "suggestion": "            it.copy(\n                refusedVolume = volume.takeIf { refused },\n                error = error ?: it.error.takeIf { _ -> it.refusedVolume == null },\n            )"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone or iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: the state behind a room measurement, covering the session commands and events, the volume step and the microphone handling. The pages follow in later PRs.",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: an accepted volume keeps the error of an earlier refused one, which can stop the test noise from starting. The earlier requested changes are fixed, and the author confirmed a test on real phones."
+ },
+ "request_id": "mobile-app-1625-push-ec8682dc7004",
+ "seconds": 130.93955538200004,
+ "credits": 82.34402
+}
