@@ -1,0 +1,97 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "93945c958ef5e411c638a5fcd7be4eec0f7c5da2",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The transport only takes a slot from GRAPHQL_THROTTLER and passes errors on. Nothing calls set_cooldown() on it, so requests keep going out after ARD answers with Retry-After. auth.py and _fetch_now_playing do arm a cooldown on their own throttlers. The repository's review standards rate sending requests while a service has asked us to wait as critical.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 186
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list; the team's review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 866
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It depends on ARD listing a published episode before its audio exists, which nothing in the code shows. A new episode, a changed count or a forced refresh also reads the list again, and the cache expires after 7 days.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 909
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; the description gives the related issue as n/a."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR changes only the ARD Audiothek provider and its tests."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR changes only the ARD Audiothek provider and its tests."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR has no frontend code."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The episode cache and shared rate limit should take a lot of load off ARD. There's one gap in how we handle requests when ARD asks us to wait.\n\n**Requested changes**\n\n1. [CRITICAL] Music Assistant keeps sending requests during the pause ARD asks for (see the comment on `__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 186,
+    "body": "[CRITICAL] When ARD returns an error with a `Retry-After` header during a podcast sync, other requests can still go out at up to five per second throughout the requested pause. Use the wait time from that header to call `set_cooldown()` on the shared GraphQL throttler, as the provider already does for now-playing requests. Make sure the GraphQL client doesn't time out while waiting for the pause to end, and add a test for this.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical point: the new GraphQL throttler ignores ARD's Retry-After, so requests continue while the service has asked us to wait. The PR links no backlog item; the one in the spec comes from the PR template's example."
+ },
+ "request_id": "server-9327-issue-8028614874",
+ "seconds": 49.705431265000016,
+ "credits": 44.64608
+}
