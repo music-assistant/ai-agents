@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7d6a16b0801952419679443993dbf6632420849a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt",
+   "line": 82,
+   "explanation": "When a recording fails after it started, for example because the connection drops, the capture state keeps its last input. The step then still shows \"Recording with\" and lets the user tap Continue although nothing records.",
+   "fix": "Also require that `state.microphone.failed` is false for Continue, for the \"Recording with\" row and in `calibratedMicrophoneReady()` in `RoomCorrectionViewModel.kt`."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 74,
+   "explanation": "`routedDevice` can still be null right after recording starts, even with a microphone plugged in. The capture then waits as if the phone's own microphone recorded, and `watchRoute` only stores the device Android reports later, so the calibration step stays on \"Waiting for the microphone\" with no reconnect button.",
+   "fix": "Report the input once Android identifies it, or end the recording with a route change so that it starts again."
+  },
+  {
+   "severity": "minor",
+   "file": "repo/iosApp/iosApp/PrivacyInfo.xcprivacy",
+   "line": 22,
+   "explanation": "The comment still names `PlaylistFilePicker.ios.kt`, which this PR renames to `TextFilePicker.ios.kt`. The same file size check now also runs on calibration files.",
+   "fix": "Name `TextFilePicker.ios.kt` and mention both playlist and calibration files."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The playlist import is the only caller of the old picker, and it passes the same `MAX_M3U_FILE_BYTES` limit to the new one, so its size limit is unchanged.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/LibraryListScreen.kt",
+   "line": 94
+  },
+  {
+   "fact": "The playlist import still checks the decoded text for the `#EXTM3U` header, so the new text decoding doesn't let other files through.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/M3uPlaylistFile.kt",
+   "line": 17
+  },
+  {
+   "fact": "`RoomCorrectionCapture` is the only caller of `MeasurementMicrophone.record`, and it asks for a connected microphone only for a calibrated recording, so other measurements still prefer the phone's own microphone.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+   "line": 103
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems remain in how the calibration step tracks the microphone: it can continue after a failed recording, and on Android it can wait for a microphone that is already plugged in. One minor point is an outdated file name in a comment.",
+ "request_id": "mobile-app-1636-push-7d6a16b08019",
+ "seconds": 92.791828589,
+ "credits": 100.53628
+}
