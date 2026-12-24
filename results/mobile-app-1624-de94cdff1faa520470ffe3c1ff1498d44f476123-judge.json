@@ -1,0 +1,123 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "de94cdff1faa520470ffe3c1ff1498d44f476123",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "saveSession is internal and sits below the private helpers onBuiltInMic and number, against the project's ordering standard. This only affects readability.",
+    "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+    "line": 212
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The effects are created on the recorder's own new audio session, so another client controlling them is not plausible in normal use. The recorder also prefers the unprocessed source and logs each effect's state after disabling it.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 148
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The bottom source is selected explicitly before activation and a refusal is logged. The code deliberately treats these preferences as non-fatal, and nothing shows iOS refusing the source or changing it during a recording in normal use.",
+    "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+    "line": 202
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A recording is short and mono at 48 kHz, so a backlog stays small. The capture session drops audio queued before ready and ends when the server is silent for 12 seconds, so a stalled link does not build up audio indefinitely.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 85
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private set and record helpers are above the public test methods, against the project's ordering standard. This only affects readability.",
+    "file": "room-correction/src/iosTest/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophoneTest.kt",
+    "line": 20
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Restore the iOS audio category and sample rate only while the session still has the values the recording set, so playback that starts meanwhile keeps its own.",
+    "raised_by": [
+     "review-5027214417"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the volume button observer from changing the audio session category during a recording.",
+    "raised_by": [
+     "pullreview-6487915082",
+     "review-5039411383",
+     "pullreview-6490800595"
+    ],
+    "settled_by": [
+     "review-5046680296",
+     "review-5046705123"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Log each audio setting iOS refuses to restore after a measurement and continue restoring the others.",
+    "raised_by": [
+     "pullreview-6487915082",
+     "review-5039411390",
+     "pullreview-6490800595"
+    ],
+    "settled_by": [
+     "review-5046680684",
+     "review-5046705284"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034481506",
+    "review-5046680296"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! Both the Android and iOS recorders look good, and both earlier requests are fixed. The volume button observer no longer changes the audio session during recording, and the app logs each setting iOS refuses to restore without skipping the others.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone and iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: adds the Android and iOS microphone recorders for room measurements. Starting a measurement comes in a later PR.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are requested; only two minor ordering points were confirmed. Both earlier requested changes are fixed, and the author tested on a real Android phone and iPhone."
+ },
+ "request_id": "mobile-app-1624-push-de94cdff1faa",
+ "seconds": 50.14841258499999,
+ "credits": 43.9151
+}
