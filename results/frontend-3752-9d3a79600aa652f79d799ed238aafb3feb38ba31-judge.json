@@ -1,0 +1,100 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9d3a79600aa652f79d799ed238aafb3feb38ba31",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Not a regression: before this PR a remote-only dashboard also connected without remembering its remote ID and removed it from the URL. The PR keeps that on purpose: the function's comment says only a known local address is picked up after a reload, and a test expects no stored remote ID in this case.",
+    "file": "src/views/Login.vue",
+    "line": 1150
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The old remote ID does stay in sessionStorage. It only matters when the same tab first got a cast with a remote ID, then one without, and the local address fails after a reload. The effect is then an extra Remote Access attempt or a less exact failure reason.",
+    "file": "src/views/Login.vue",
+    "line": 1152
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "There is no cancel check after getFailure, but the gap only lasts for a local permission query or an offer that sends nothing, normally a very short time. Cancelling during the connection attempt or the image check is handled. Hitting this gap in normal use is unlikely.",
+    "file": "src/helpers/dashboard_connection.ts",
+    "line": 99
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't link this item: backlog#123 only appears as the example in the PR template's comment. The PR is about cast dashboard connections."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, following `MusicQuizSetupWizard.vue`; no `KeepAlive`; `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 is only the PR template's example; this PR doesn't touch onboarding."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 is only the PR template's example; this PR doesn't touch onboarding."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "This is a requirement for the onboarding page of backlog#123, which is only the PR template's example."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Add before-and-after screenshots of the connection error screen to the PR description, ideally at TV size and phone width.",
+    "raised_by": [
+     "pullreview-6495913760",
+     "review-5045975891"
+    ],
+    "settled_by": [
+     "pullreview-6496545658"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8032561681"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The before-and-after screenshots of the connection error screen at both TV and phone sizes address our earlier request.\n\nNo further changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Google Cast display or TV with built-in Cast",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed: one finding was rejected and two are minor. The earlier screenshot request is fixed, and the author tested the connection paths on real Cast devices."
+ },
+ "request_id": "frontend-3752-push-9d3a79600aa6",
+ "seconds": 50.412278111000035,
+ "credits": 58.8847
+}
