@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ce68de0095e4dc819a36db49054e4a5562c66167",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/Login.vue",
+   "line": null,
+   "explanation": "The error screen gets a new reason list and larger text, but the description has no before and after screenshots, which the repository's standards ask for in every PR that changes UI.",
+   "fix": "Add before and after screenshots of the failed dashboard screen, ideally at TV size and at phone width."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/Login.vue",
+   "line": 967,
+   "explanation": "`connectDashboard` is internal to this component, but its docstring spans several lines and has a parameter list. The review guidelines ask for one-line docstrings without parameter lists on private functions.",
+   "fix": "Shorten it to one line, such as \"Connect a dashboard viewer, or show why no way to connect worked.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`handleConnectionError` only rejects a pending dashboard connection and does nothing otherwise, so the other sign-in and guest flows keep their own timeout handling when App.vue reports a failure.",
+   "file": "src/views/Login.vue",
+   "line": 2090
+  },
+  {
+   "fact": "`handleLocalConnect` now catches a failed `api.initialize` instead of rejecting. It is only used as the handler of the `local-connect` event, so no caller awaited or relied on the rejection.",
+   "file": "src/App.vue",
+   "line": 22
+  },
+  {
+   "fact": "`api.disconnect()` drops the transport and clears `serverInfo`, so the Remote Access attempt after a failed direct one can initialize again and can't mistake the old server info for a new connection.",
+   "file": "src/plugins/api/index.ts",
+   "line": 476
+  }
+ ],
+ "unread": [],
+ "summary": "No functional problems found in the direct connection, the Remote Access fallback or the reload path; two minor points on screenshots and a docstring. The supplied spec describes the onboarding wizard, not this change, so the PR was checked against its own description instead.",
+ "request_id": "frontend-3752-issue-8032082361",
+ "seconds": 148.90544670600002,
+ "credits": 109.14794
+}
