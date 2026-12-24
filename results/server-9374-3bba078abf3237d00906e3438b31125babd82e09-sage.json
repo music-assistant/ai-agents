@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3bba078abf3237d00906e3438b31125babd82e09",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/live_timeline.py",
+   "line": 179,
+   "explanation": "`committed()` also adds to `latency_us` when an `append()` placement is moved, so if the sender pauses or skips during an announcement, inserted silence that aiosendspin moves later counts as source latency. Afterwards `_end_us` is still set, so `place()` drops that latency only once the source's lead is 40 ms above the floor; with a source whose lead is close to what the players need, the next audio is anchored late by the whole stall and stays out of sync, although the README says the play times count again after the clip. Leave moves of appended chunks out of `latency_us`, or recompute the latency at the first `place()` after an announcement, and add a test for a short-lead source.",
+   "principle": "Review for correctness and bugs, and for docs the change makes wrong",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9374-issue-8047934906",
+ "seconds": 233.977931138,
+ "credits": 162.13608
+}
