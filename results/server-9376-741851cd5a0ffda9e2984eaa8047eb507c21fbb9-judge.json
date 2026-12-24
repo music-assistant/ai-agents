@@ -1,0 +1,95 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "741851cd5a0ffda9e2984eaa8047eb507c21fbb9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "get_live_dsp_stream() only gives the stage to streams with exactly 2 channels, and speaker_delays() now returns nothing for 1 or 2 channels. The README still says the live DSP stage cuts off the delayed samples, which can no longer happen and contradicts its own later line that a 5.1 or 7.1 stream has no live stage.",
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 863
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The added comment only repeats what the two assertions below it show.",
+    "file": "tests/helpers/test_dsp_multi_channel.py",
+    "line": 650
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
+    "status": "met",
+    "evidence": "For the part this PR covers: speaker distances delay nothing on mono and stereo streams (music_assistant/helpers/dsp.py:589), covered by test_speaker_distances_delay_nothing_on_mono_or_stereo."
+   },
+   {
+    "requirement": "A player with 5.1 or 7.1 chosen gets every stream in that layout, with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "status": "not-applicable",
+    "evidence": "The PR only limits where the speaker distance filter plays. Its delays on 5.1 and 7.1 are unchanged, covered by test_plan_plays_speaker_distances_on_5_1_and_7_1_only."
+   },
+   {
+    "requirement": "Surround works for own files, media servers, URLs and live sources; streaming services stay stereo.",
+    "status": "not-applicable",
+    "evidence": "Source handling is outside this PR."
+   },
+   {
+    "requirement": "A stereo source plays on the front speakers, with an upmixer as a choice per player.",
+    "status": "not-applicable",
+    "evidence": "Upmixing and channel placement are outside this PR."
+   },
+   {
+    "requirement": "A player that cannot play surround keeps getting the stereo mix it gets today, also next to a surround player in the same group.",
+    "status": "not-applicable",
+    "evidence": "The stereo fold and group handling are not changed by this PR."
+   },
+   {
+    "requirement": "Sendspin speakers can be combined into one surround player.",
+    "status": "not-applicable",
+    "evidence": "Combining Sendspin speakers is outside this PR."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The code change is small and sound, and the tests cover both the new behavior and the unchanged surround delays. One documentation fix remains.\n\n**Requested changes**\n\n1. [PROBLEM] The streams README still says live DSP can cut off the last part of the delayed audio (see the comment on `music_assistant/controllers/streams/README.md`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 863,
+    "body": "[PROBLEM] Live DSP only runs on stereo streams, which no longer get speaker delays, so it can't cut off the delayed audio at the end of a track. Remove the reference to live DSP here and keep the warning about delivering a fixed length of audio.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "stereo player with speaker distances set",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of the DSP work in music-assistant/backlog#494: speaker distances play on 5.1 and 7.1 streams only and delay nothing on stereo or mono.",
+    "draft": null
+   }
+  },
+  "summary": "The code change is sound and tested. One problem: the streams README still says the live DSP stage cuts off speaker delays, which can no longer happen."
+ },
+ "request_id": "server-9376-issue-8046293320",
+ "seconds": 55.37885797399997,
+ "credits": 43.00246
+}
