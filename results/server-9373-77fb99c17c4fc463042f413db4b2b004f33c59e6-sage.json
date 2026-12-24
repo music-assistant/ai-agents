@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "77fb99c17c4fc463042f413db4b2b004f33c59e6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 873,
+   "explanation": "The audio reader is only stopped here, after `await shairport.close()`. If `_stop_receiver` cancels the runner while it is already closing the process (the case its own comment describes), this step is skipped, which leaks the pipe fd and its event loop reader and never ends the attached stream; stop `daemon.audio_reader` in `_stop_receiver` too, as is done for the metadata reader and the mDNS services.",
+   "principle": "Background tasks must be cancelled and cleaned up on unload, with teardown that reliably runs even when a stop is interrupted.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4879#discussion_r3622539212"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 381,
+   "explanation": "`-readrate 0` is ffmpeg's default, and the server only adds input pacing when `needs_pacing` is set, which this source leaves off. The argument therefore changes nothing, and its comment wrongly suggests that it prevents pacing; drop both.",
+   "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 337,
+   "explanation": "The `get_audio_sources` contract still names shairport-sync as a `NAMED_PIPE` producer that keeps writing silence during a pause. This PR moves the AirPlay Receiver to `StreamType.CUSTOM` and relies on the server's keepalive because shairport-sync writes nothing while paused, so the example is now wrong and should be removed.",
+   "principle": "Documentation that a change makes wrong must be updated in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9373-issue-8046964099",
+ "seconds": 191.19447888000002,
+ "credits": 165.99868
+}
