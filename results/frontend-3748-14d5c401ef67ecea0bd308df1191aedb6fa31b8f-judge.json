@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "14d5c401ef67ecea0bd308df1191aedb6fa31b8f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The toast gains a visible second line and the PR description has no screenshot or video, which the project's standards ask for on UI changes. It is one line of text in an existing toast, so this stays minor.",
+    "file": "src/layouts/default/AddToPlaylistDialog.vue",
+    "line": 369
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The test builds a partial provider object by hand, while the repository's CLAUDE.md says to reuse the typed factories and names providerInstance.ts. providerInstance({ domain: \"spotify\" }) gives the same type, domain, instance ID, features and availability, plus the fields missing here.",
+    "file": "tests/layouts/ItemContextMenuAddToPlaylist.test.ts",
+    "line": 63
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The background task notification covered the warning about left-out items; combine the two messages or keep the warning visible.",
+    "raised_by": [
+     "pullreview-6489871616",
+     "review-5041093353"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The playlist changes work as intended, with one small test cleanup left. The earlier notification issue is fixed: the background task notification now shows how many songs were left out, so the count no longer gets covered up.\n\n**Requested changes**\n\n1. [PROBLEM] The new test builds an incomplete Spotify provider by hand instead of using the shared test fixture (see the comment on `ItemContextMenuAddToPlaylist.test.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "tests/layouts/ItemContextMenuAddToPlaylist.test.ts",
+    "line": 63,
+    "body": "[PROBLEM] The Spotify provider in this test is missing fields that Music Assistant receives from the server. Please use `providerInstance({ domain: \"spotify\" })` from `tests/fixtures/providerInstance.ts`, as recommended by the [project standards](https://github.com/music-assistant/frontend/blob/main/CLAUDE.md). It supplies the same ID, type and defaults along with the missing fields.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the new test should use the shared provider fixture. The earlier notification issue is fixed."
+ },
+ "request_id": "frontend-3748-issue-8017504942",
+ "seconds": 37.01561855599999,
+ "credits": 36.34352
+}
