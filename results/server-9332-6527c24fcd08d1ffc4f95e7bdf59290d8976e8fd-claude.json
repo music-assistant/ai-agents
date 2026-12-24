@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6527c24fcd08d1ffc4f95e7bdf59290d8976e8fd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/providers/sendspin/test_multi_channel.py",
+   "line": 3133,
+   "explanation": "This comment says combining the set starts the stream again once, but `_combined` now drops that restart before `_compose_with_subwoofer` returns. The comment is out of date, and the sleep and `reset_mock` below it no longer have a combining restart to clear.",
+   "fix": "Remove the comment, the `asyncio.sleep(0.2)` and the `restart.reset_mock()`, and patch `on_player_dsp_change` after composing, as the other tests now do."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Combining awaits take_speakers before it returns the player, so the speakers are already taken when the helper cancels the restart. A later pass that finds the same channels does not schedule another one.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1289
+  },
+  {
+   "fact": "The helper cancels the same timer id that a channel change schedules, so only the restart left from combining is dropped and later changes still schedule their own.",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 1141
+  },
+  {
+   "fact": "The end of the track is marked as read out before the next track is loaded, so waiting for that load means a second speaker reads from the buffer and starts no pass of its own.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2735
+  },
+  {
+   "fact": "The test replaces the load mock with a new one after the fixture has fetched the first track, so the new wait can't be met by that earlier load.",
+   "file": "tests/controllers/streams/test_file_stream_crossfade.py",
+   "line": 552
+  }
+ ],
+ "unread": [],
+ "summary": "The changes remove both timing dependencies without weakening what the tests check. One minor point: a comment and wait in another Sendspin test are now out of date.",
+ "request_id": "server-9332-issue-8030019337",
+ "seconds": 63.01637489000001,
+ "credits": 109.83032
+}
