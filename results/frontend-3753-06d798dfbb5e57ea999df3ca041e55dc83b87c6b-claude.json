@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "06d798dfbb5e57ea999df3ca041e55dc83b87c6b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+   "line": 134,
+   "explanation": "The library's artist types are requested once on mount, with no error handling or retry. If the connection drops during that request, the rejection is unhandled and the authors and narrators card stays hidden until the page is reopened, even though the statistics themselves reload after a reconnect.",
+   "fix": "Load the types again when the connection becomes INITIALIZED, and handle a failed request."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+   "line": 174,
+   "explanation": "If another request of this section fails for someone who listened to nothing, the section still appears. The time series holds its empty buckets, so the listening time card shows too, and formatTotalDuration(0) returns at least one minute: the card claims \"1 min\" of listening.",
+   "fix": "Show the listening time card only when its own request failed or the total is at least 60 seconds."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only other user of StatisticsPlaysChart passes just data, and the new optional props default to the old plays label, title and plain number.",
+   "file": "src/components/statistics/StatisticsHeroCard.vue",
+   "line": 52
+  },
+  {
+   "fact": "The only user of StatisticsArtistTimeCard passes the same props as before, and its class still reaches the card through the new shared ranking card.",
+   "file": "src/views/StatisticsView.vue",
+   "line": 95
+  },
+  {
+   "fact": "useStatistics requests only the sections a caller lists, so the new sections add no requests to the teaser row.",
+   "file": "src/composables/useStatistics.ts",
+   "line": 242
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: the authors and narrators card does not recover from a failed request, and a partial failure can show one minute of listening when there was none.",
+ "request_id": "frontend-3753-issue-8030777419",
+ "seconds": 82.477607294,
+ "credits": 75.6017
+}
