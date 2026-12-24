@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a473c0fb214a571f7972e81fa8e2a6c2515ec696",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 437,
+   "explanation": "`moved_queue` and `was_playing` are read before this await, which on Sonos can wait up to 5 seconds for the new leader. If the user pauses in that window, `_move_own_queue` deliberately leaves the queue on the old leader and returns False, but the fallback still sees `was_playing` as True and calls `resume`, so the paused music starts again on the new leader (a clear in that window makes `transfer_queue` raise `QueueEmpty`). Re-read the queue's items, state and `halted_by_command` after a failed hand-over, before transferring and resuming.",
+   "principle": "Prior project decision: a group that was paused must not be resumed by a later regroup, so the decision to resume must follow the current playback intent.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4815#discussion_r3585856796"
+  }
+ ],
+ "request_id": "server-9296-issue-8020211942",
+ "seconds": 121.441844486,
+ "credits": 111.70452
+}
