@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "25237a2a2a75904c3ef6ffb5197188481fb9daef",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/live_timeline.py",
+   "line": 170,
+   "explanation": "`_floor_us` is learned only when aiosendspin moves a commit later, and it is never lowered or cleared (`reset()` keeps it too), so it goes stale when the member that needed the long lead leaves the group. Example: a Squeezelite bridge needs 2 s and shairport-sync delivers about 1.5 s ahead, so after that bridge leaves, the remaining players stay about 0.5 s late for the rest of the session, even after a track skip; derive the floor from the current members (e.g. `_scheduled_lead_us()`) or forget it when membership changes.",
+   "principle": "Fix a problem at its root cause and correct owning location: the lead must follow what the current players need, as the provider README describes (\"Once the lead is 40 ms more than the players need, the audio that is too late is skipped\").",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3521,
+   "explanation": "This fallback to `players.audio_sources` looks unreachable: `_get_live_timing` is only called for `MediaType.AUDIO_SOURCE`, and for that type `_run_playback` always sets `_item_streamdetails` from the opened source stream before the commit loop starts. Drop the branch and use `self._item_streamdetails` directly.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9374-issue-8047472327",
+ "seconds": 158.61829493099998,
+ "credits": 122.16
+}
