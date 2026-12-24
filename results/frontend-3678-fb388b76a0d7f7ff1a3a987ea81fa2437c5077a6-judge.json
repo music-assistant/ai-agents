@@ -1,0 +1,192 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fb388b76a0d7f7ff1a3a987ea81fa2437c5077a6",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR: a maintainer waived the separate failed state, because a failed request shows no banner, the same as having no wrap, so nothing would read it. The code still behaves that way.",
+    "file": "src/composables/useSeasonalWrap.ts",
+    "line": 76
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Asking again on a reconnect is deliberate, documented and tested, and earlier reviews accepted it once those requests became quiet. It is one small request per connection, it retries after a failure, and it causes no visible change.",
+    "file": "src/composables/useSeasonalWrap.ts",
+    "line": 75
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This can't happen in normal use. A user without library access has a different role or scopes than the previous user, and the app reloads the page when those change on a new sign-in, which clears the module state. A browser logout reloads the page too.",
+    "file": "src/App.vue",
+    "line": 377
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "StatisticsMostPlayed.vue keeps a local playsLabel that builds the same label, and the hero and top artist cards build it inline too. It is optional cleanup in files this PR doesn't touch, with no effect on behaviour.",
+    "file": "src/components/statistics/StatisticsMostPlayed.vue",
+    "line": 75
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#685: `getSeasonalWrap` in `StatisticsApi` and `StatisticsSeasonalWrap` in `interfaces.ts`.",
+    "status": "met",
+    "evidence": "src/plugins/api/statistics.ts and src/plugins/api/interfaces.ts; covered by tests/plugins/api/statisticsSeasonalWrap.test.ts"
+   },
+   {
+    "requirement": "backlog#685: `useSeasonalWrap` loads the wrap for the session, with a loading state, and holds whether the dialog is open.",
+    "status": "met",
+    "evidence": "src/composables/useSeasonalWrap.ts:60 and :95; later connections refresh quietly, covered by tests/composables/useSeasonalWrap.test.ts"
+   },
+   {
+    "requirement": "backlog#685: `useSeasonalWrap` has a failed state.",
+    "status": "not-applicable",
+    "evidence": "Waived by a maintainer in review-4966887175: a failed request shows no banner, the same as having no wrap."
+   },
+   {
+    "requirement": "backlog#685: `SeasonalWrapDialog` has swipe, arrow keys, the shared dots, previous / next buttons on desktop and close, with no wrap-around and with reduced motion.",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapDialog.vue and src/composables/useSlideNavigation.ts; covered by SeasonalWrapDialogNavigation.test.ts, SeasonalWrapDialog.test.ts and useSlideNavigation.test.ts"
+   },
+   {
+    "requirement": "backlog#685: a `SlideDots` variant for dots on dark artwork.",
+    "status": "met",
+    "evidence": "src/components/ui/slide-dots/index.ts; covered by tests/components/ui/SlideDotsVariant.test.ts"
+   },
+   {
+    "requirement": "backlog#685: icon-only buttons have aria labels, and a new slide is announced.",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapDialog.vue has labelled buttons and an aria-live region; covered by SeasonalWrapDialogNavigation.test.ts"
+   },
+   {
+    "requirement": "backlog#685: full screen on phones; 560 px wide on desktop, with the height capped to the window.",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapDialog.vue:6"
+   },
+   {
+    "requirement": "backlog#685: the wrap is named by its months, from its start and end dates and in the user's language, with no season names or icons.",
+    "status": "met",
+    "evidence": "wrapMonths in src/helpers/statistics_wrap.ts; covered by src/helpers/statistics_wrap.test.ts"
+   },
+   {
+    "requirement": "backlog#685: headline slide with listening hours, days listened, plays, tracks and artists.",
+    "status": "met",
+    "evidence": "src/components/statistics/wrap/SeasonalWrapHeadlineSlide.vue; covered by tests/components/statistics/wrap/SeasonalWrapDialog.test.ts"
+   },
+   {
+    "requirement": "backlog#685: banner between the page header and the hero card while the server has a wrap, whichever users are selected; the page does not jump when it appears.",
+    "status": "met",
+    "evidence": "src/views/StatisticsView.vue:47; covered by tests/views/StatisticsViewSeasonalWrap.test.ts"
+   },
+   {
+    "requirement": "backlog#685: strings in `en.json`, tests, and a check at 390 px.",
+    "status": "met",
+    "evidence": "src/translations/en.json and the added tests; the author reports a check at 1440 and 390 px in review-4966886281"
+   },
+   {
+    "requirement": "backlog#685: no `MIN_SERVER_SCHEMA_VERSION` change; on an older server the load fails quietly and no banner shows.",
+    "status": "met",
+    "evidence": "The diff changes no schema version; the failure is covered by tests/views/StatisticsViewSeasonalWrap.test.ts"
+   },
+   {
+    "requirement": "backlog#681: the Statistics page and its commands stay, and listening time stays an estimate.",
+    "status": "met",
+    "evidence": "src/views/StatisticsView.vue only gains the banner and its placeholder; the hours are worded as \"About {count} hours\" in src/translations/en.json"
+   },
+   {
+    "requirement": "backlog#681: the other five slides, playing or saving the top tracks, opening once automatically, the comparison with the previous season, and the server's season rules.",
+    "status": "not-applicable",
+    "evidence": "The PR covers only the first frontend step, backlog#685; the other slides follow in their own PRs and the server command is in the related backend PR."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Hold the banner's place while the wrap loads, so the Statistics page does not jump.",
+    "raised_by": [
+     "pullreview-6396841639",
+     "review-4966500036"
+    ],
+    "settled_by": [
+     "review-4966886281",
+     "issue-7816076763"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add loading and failed states to useSeasonalWrap. Loading was added, and the failed state was waived.",
+    "raised_by": [
+     "pullreview-6396841639",
+     "review-4966500051"
+    ],
+    "settled_by": [
+     "review-4966887175"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Show the banner placeholder only for the first request, not on every reconnect.",
+    "raised_by": [
+     "pullreview-6398793909",
+     "review-4968023989"
+    ],
+    "settled_by": [
+     "review-4968503196",
+     "issue-7819574702"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a colocated test for the play-count helper, covering singular, plural and another locale's number format.",
+    "raised_by": [
+     "pullreview-6489610847",
+     "review-5040871546"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This meets backlog#685, with the separate failed state waived as agreed.\n\nThe play-count helper now has its own test covering singular and plural labels and number formatting in another locale. The earlier fixes are still in place: the loading state lets the page reserve space for the banner, and the placeholder stays hidden on reconnects.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "All of backlog#685: the wrap dialog with its headline slide and the Statistics page banner. It is the first frontend step of backlog#681; the other slides follow in their own PRs.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed: the spec is met apart from the waived failed state, and the missing helper test has been added. One optional cleanup of a duplicated label remains."
+ },
+ "request_id": "frontend-3678-issue-8017729164",
+ "seconds": 54.43553157600002,
+ "credits": 65.87234
+}
