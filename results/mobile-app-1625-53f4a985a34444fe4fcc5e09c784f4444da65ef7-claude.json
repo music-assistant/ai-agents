@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "53f4a985a34444fe4fcc5e09c784f4444da65ef7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 371,
+   "explanation": "No caller passes the `onError` parameter of `send`, so it always runs the empty default. It adds a branch that does nothing.",
+   "fix": "Remove `onError` and only call `onSuccess` when there is no error. Add it back once a caller needs it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new event type only adds a branch to the event decoder. A payload that can't be decoded is still logged and dropped, so other events are unaffected.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
+   "line": 81
+  },
+  {
+   "fact": "JSON decoding coerces unknown enum values to the property's default, so a session state the app doesn't know becomes UNKNOWN and doesn't fail the event.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/utils/myJson.kt",
+   "line": 12
+  },
+  {
+   "fact": "The app loads roomCorrectionModule in the same Koin module that now binds CaptureSocket, so the new view model factory can resolve it.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 366
+  },
+  {
+   "fact": "The capture socket reuses the existing WebSocketLink without changing it, so spoken announcements keep their behavior.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/AppCaptureSocket.kt",
+   "line": 15
+  },
+  {
+   "fact": "followEvents subscribes before it returns and queues events without a limit, so an update sent before the start answer is kept and doesn't hold up the event sender.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/FollowEvents.kt",
+   "line": 18
+  }
+ ],
+ "unread": [],
+ "summary": "The measurement state and microphone handling look sound, and the earlier requested changes are fixed in the current code. One optional cleanup remains: an unused parameter.",
+ "request_id": "mobile-app-1625-push-53f4a985a344",
+ "seconds": 148.528706097,
+ "credits": 101.16252
+}
