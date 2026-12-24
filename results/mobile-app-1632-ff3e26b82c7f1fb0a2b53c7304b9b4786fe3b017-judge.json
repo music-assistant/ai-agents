@@ -1,0 +1,101 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ff3e26b82c7f1fb0a2b53c7304b9b4786fe3b017",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "If the answer arrives before the session event, `updating` can clear early. But the server has already designed the new sound, so Save stores the right one. The next event sets `switching`, so the page still shows the speaker is changing. Only the wait before Save and the status text are affected.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 75
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs the first change's session event to still be missing after a second full request has failed. Even then, show() takes the sound from that event as soon as it arrives, so the display corrects itself and the server keeps the right sound.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 93
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "onCleared cancels the scope once the preview end is answered, so a second sound change still waiting can be dropped. This needs two quick changes and closing the page without saving while it still shows Updating. The result stays unsaved, and reopening it shows the sound the server has, so it can be adjusted again.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 410
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The label and dB value are separate Text elements, and the Slider has no semantics that name it or give its value in dB.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+    "line": 80
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep Save disabled until the server has answered every sound change, also when correction is switched off, and add a test for it.",
+    "raised_by": [
+     "pullreview-6488453024",
+     "review-5039867737",
+     "pullreview-6490810758"
+    ],
+    "settled_by": [
+     "review-5046688977",
+     "review-5046723379"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Say whether this was tested on a real speaker that supports room correction, and what was tested.",
+    "raised_by": [
+     "issue-8014726763"
+    ],
+    "settled_by": [
+     "issue-8034486592"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034486592"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good, and the earlier timing issue is fixed. Save stays disabled until the server has answered every sound change, including those still waiting to be sent, even if someone switches room correction off. The new tests cover this.\n\nWe have no further changes to request. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker that supports room correction",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: choosing a sound character and adjusting bass and treble before saving a room correction.",
+    "draft": null
+   }
+  },
+  "summary": "No changes to request: three findings are minor and one was rejected. The earlier Save timing issue is fixed, and the author tested the change on a real speaker."
+ },
+ "request_id": "mobile-app-1632-push-ff3e26b82c7f",
+ "seconds": 62.787642088999974,
+ "credits": 60.36942
+}
