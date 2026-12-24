@@ -8,42 +8,45 @@
     "ids": [
      "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The fake timer does ignore the delay, but the delay is one named constant passed straight to mass.call_later, with no logic of its own. A test for it would mostly repeat the constant's value. The existing tests cover the behaviour on both sides of the expiry: players stay available and commands wait before it, and players go unavailable and the play fails after it.",
-    "file": "music_assistant/providers/heos/provider.py",
-    "line": 377
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fake timer does ignore the delay, so no test pins the 10 seconds. But the provider passes the named constant straight to call_later, and the tests cover both sides of the expiry: players stay available and commands wait before it, then players go unavailable and the play fails after it. Only a deliberate edit of the constant would slip through, so checking its value is optional.",
+    "file": "tests/providers/heos/test_provider.py",
+    "line": 162
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example link in the PR template's comment. This PR changes the HEOS provider and relates to support#7601."
+    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment; this PR changes only the HEOS provider and its tests."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example link, unrelated to this HEOS bugfix."
+    "evidence": "Frontend work from an item this PR doesn't actually link; the diff only touches the HEOS provider and its tests."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example link, unrelated to this HEOS bugfix."
+    "evidence": "Frontend work from an item this PR doesn't actually link; the diff only touches the HEOS provider and its tests."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example link, unrelated to this HEOS bugfix."
+    "evidence": "Frontend work from an item this PR doesn't actually link; the diff only touches the HEOS provider and its tests."
    }
   ],
   "human_points": [
    {
-    "point": "After a reconnect, skip removals of speakers that already left the group and additions of speakers already in it, and add a test for a group that changes during the wait.",
+    "point": "After a reconnect, skip removing speakers that already left the group and adding speakers that already joined it, and add a test for a group that changes during the wait.",
     "raised_by": [
-     "review-5041236023"
+     "review-5041236023",
+     "pullreview-6490038961"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6490174349"
+    ],
     "status": "addressed"
    }
   ],
@@ -53,7 +56,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The earlier grouping issue is fixed: when HEOS reconnects, Music Assistant skips requests to add or remove speakers that already joined or left the group during the outage. A test covers both cases.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Keeping speakers available for up to 10 seconds while playback and grouping requests wait for HEOS to reconnect makes sense.\n\nThe earlier grouping issue is fixed: Music Assistant now skips changes for speakers that already joined or left the group during the outage. A test covers both cases.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -67,9 +70,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed, and the earlier grouping problem is fixed and tested. The change still needs a test on a real HEOS speaker."
+  "summary": "No changes requested: the reconnect wait is sound and the earlier grouping issue is fixed. The PR has not been tried on a real HEOS device yet."
  },
- "request_id": "server-9319-issue-8018379024",
- "seconds": 32.000475018999964,
- "credits": 35.4805
+ "request_id": "server-9319-refresh-7edf22c41ecd-2612240310",
+ "seconds": 33.01010512600001,
+ "credits": 33.57442
 }
