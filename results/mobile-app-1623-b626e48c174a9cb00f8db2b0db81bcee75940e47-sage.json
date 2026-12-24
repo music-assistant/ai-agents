@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b626e48c174a9cb00f8db2b0db81bcee75940e47",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureFakes.kt",
+   "line": 54,
+   "explanation": "`FakeMicrophone` and `directSession` (line 79) are not used by any test in this PR or elsewhere in the repo; only `FakeCaptureLink` is. Move them to the later PR in the stack whose tests need them, so they can be reviewed against real usage.",
+   "principle": "Prefer not introducing an abstraction for logic without real consumers; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureLink.kt",
+   "line": 6,
+   "explanation": "`CaptureLink` and `CaptureInbound` duplicate `AnnouncementLink` and `LinkInbound` in composeApp's `data/announcement/AnnouncementLink.kt` member for member, so the socket implementation is likely to be duplicated too. Since `:room-correction` cannot depend on `composeApp`, consider moving the shared link types to `:client` and using them in both features.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a shared module over reimplementing the same thing per feature.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1623-push-b626e48c174a",
+ "seconds": 89.26861849800001,
+ "credits": 59.11052
+}
