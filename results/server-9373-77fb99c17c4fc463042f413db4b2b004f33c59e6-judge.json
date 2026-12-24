@@ -1,0 +1,161 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "77fb99c17c4fc463042f413db4b2b004f33c59e6",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A pause tears the stream down, so on_source_unselected clears in_use_by_player and a codec reported then only changes daemon.source_codec. The session keeps its stream details, so get_stream_details isn't called again on resume and the old codec stays shown unless the PCM format also changes. The earlier fix only covers a running stream.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1163
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Handover happens at the correction plus min(1500, 1700 - correction) ms before the requested time: 1500 ms at 0, and 1700 ms for everything from 200 up. Nothing in the server calls get_audio_source_timing yet, so for players that play audio as it arrives, values from 200 to 700 all act the same while the setting promises that many milliseconds.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 981
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The blocks are dropped, but by design: a stream gets the audio from the moment it attaches, as at a first start, and the description says playback restarts at a format switch. Queueing the blocks would add lasting delay on players that ignore play times. A short gap at a format switch is not broken functionality.",
+    "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+    "line": 392
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a format change, the end of the session and a new session all while one earlier play_media call is still in flight. The end is only reported after 10 seconds without audio (active_state_timeout), so this isn't plausible in normal use.",
+    "file": "music_assistant/providers/airplay_receiver/bin/shairport-sync.conf",
+    "line": 43
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1319
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/providers/airplay_receiver/metadata.py",
+    "line": 445
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "AsyncProcess.close re-raises a cancellation at its end, so a stop that lands while the runner is closing the process skips the rest of the finally block. _stop_receiver covers this case for the metadata reader and the mDNS services, but never stops audio_reader, so its descriptor and event loop reader stay registered and an attached stream isn't ended.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 873
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The server only adds -readrate to an audio source's input when needs_pacing is set, which this source leaves off, and 0 is ffmpeg's default. The argument is redundant but harmless.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 381
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The example is outdated, but this PR didn't make it wrong: the replaced code already wrote its own silence because shairport-sync writes nothing while paused. The repository's same-PR rule covers README files, not this docstring.",
+    "file": "music_assistant/models/media_capabilities.py",
+    "line": 337
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Read the sender's codec after waiting for the first audio, so a codec reported during that wait isn't missed.",
+    "raised_by": [
+     "review-5050240352"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the running stream's audio format and what the player shows when the sender reports a new codec.",
+    "raised_by": [
+     "review-5050240362"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach looks sound and this is close to ready. Both earlier requests are fixed: the receiver now reads the codec after the first audio arrives, and the player shows codec changes during playback.\n\n**Requested changes**\n\n1. [PROBLEM] The player can still show the wrong codec after a pause (see the comment on `provider.py` at line 1163).\n2. [PROBLEM] Increasing lip sync correction beyond 200 ms makes no difference on players that play audio as it arrives (see the comment on `provider.py` at line 981).\n3. [PROBLEM] Stopping the receiver while shairport-sync is already shutting down can leave the audio reader and stream open (see the comment on `provider.py` at line 873).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1163,
+    "body": "[PROBLEM] If the sender switches between ALAC and AAC while playback is paused, the receiver records the new codec but the player reuses the old stream details on resume. The player keeps showing the old codec if the sample rate and bit depth stay the same. Apply the receiver's latest codec in `on_source_selected` after claiming the player, and add a test for a codec change during a pause.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 981,
+    "body": "[PROBLEM] As the correction increases, the receiver reduces how far ahead it sends audio, so it never sends it more than 1.7 seconds early. On players that play audio as it arrives, every setting from 200 to 700 ms therefore has the same effect. Use a fixed lead of 1 second on those players to leave room for the full 700 ms correction, or limit the setting and update its description.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 873,
+    "body": "[PROBLEM] If someone stops the receiver while shairport-sync is already closing, shutdown can skip this cleanup. That leaves the audio pipe open, Music Assistant still listening to it, and any attached stream running. Stop the audio reader in `_stop_receiver` too, just as you do for the metadata reader and mDNS services.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "iPhone or other AirPlay sender",
+   "bugfix": false,
+   "breaking": false,
+   "held": true,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems to fix: an outdated codec after a pause, lip sync corrections above 200 ms without further effect on some players, and an audio reader that can be left open on stop. Both earlier requested changes are fixed."
+ },
+ "request_id": "server-9373-issue-8046964099",
+ "seconds": 129.590570416,
+ "credits": 98.53834
+}
