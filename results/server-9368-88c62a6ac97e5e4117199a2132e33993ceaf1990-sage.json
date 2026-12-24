@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "88c62a6ac97e5e4117199a2132e33993ceaf1990",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/diagnostics/__init__.py",
+   "line": 164,
+   "explanation": "`findall` scans the whole log (up to 10 MB before rotation) in one regex call on the event loop, so on slower hardware this can hold up audio, which the pauses in `sanitize_log` are meant to prevent. A single regex call also holds the GIL, so `asyncio.to_thread` alone won't fix it: collect the names in a thread, line by line or in chunks with the same short pauses.",
+   "principle": "Blocking I/O and heavy CPU work run in a thread, never in a coroutine; code that holds the event loop for a few hundred milliseconds makes playback stutter.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 84,
+   "explanation": "The new account pattern covers `logged in`/`signed in`/`connected to ... as`, but not the server's own `WebSocket client authenticated as %s` (websocket_client.py:532), logged at INFO on token sign-ins. Current users are redacted by name, but a user deleted or renamed since then stays readable in the shared log; add `authenticated as` to the pattern and a test for a user that is gone.",
+   "principle": "Review for correctness, security and test coverage: a log offered as free of account names must not leak them.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9368-issue-8044976740",
+ "seconds": 88.27672565199998,
+ "credits": 79.43208
+}
