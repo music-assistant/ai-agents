@@ -1,0 +1,105 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "88d51a090c203fd4fc98882cfa67560204000458",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Real gap: the output channels setting has requires_reload, so saving 5.1 or 7.1 restarts the stream without the correction, while this handler only sends the setting event. Only grouping ends a preview (result.py:668-673), so the session keeps naming the version as playing and a blind block stays open. The new test ends the preview before it switches the output. It is a wrong status in one flow, with no data loss or broken playback, so a problem and not a critical.",
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1328
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper _require_playable has a multi-line docstring, while the team's review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/room_correction/player_control.py",
+    "line": 122
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The pin is still 1.1.274, but the description already says the PR needs music-assistant/models#542 in a models release and that the checks fail until the server uses it. The project's review standards leave missing dependencies to CI, so this is a known merge order step and not a new finding.",
+    "file": "pyproject.toml",
+    "line": 30
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in its output channel setting and gets every stream in that layout, with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "status": "not-applicable",
+    "evidence": "The PR only covers how room correction behaves on such an output. The choices already exist in music_assistant/controllers/config/players.py:2117."
+   },
+   {
+    "requirement": "Surround works for own files, media servers, URLs and live sources, and streaming services stay stereo.",
+    "status": "not-applicable",
+    "evidence": "The PR does not change how sources are read or streamed."
+   },
+   {
+    "requirement": "A stereo source plays on the front speakers, with an upmixer as a choice per player.",
+    "status": "not-applicable",
+    "evidence": "The PR does not change how stereo sources play in a surround stream."
+   },
+   {
+    "requirement": "A player that cannot play surround keeps getting the stereo mix, also next to a surround player in the same group.",
+    "status": "not-applicable",
+    "evidence": "The PR does not change the streams of players or groups."
+   },
+   {
+    "requirement": "Sendspin speakers can be combined into one surround player.",
+    "status": "not-applicable",
+    "evidence": "The PR changes no Sendspin code."
+   },
+   {
+    "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
+    "status": "met",
+    "evidence": "music_assistant/models/player_protocol.py:674 returns None for stereo, so nothing is refused. Covered by test_a_protocol_plays_music_in_the_layout_of_its_setting_whoever_it_plays_with in tests/controllers/streams/test_stream_channel_count.py."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The checks for 5.1 and 7.1 output are consistent and well tested when starting a measurement, edit, preview or blind comparison. There's one case left to handle when the output changes mid-preview.\n\n**Requested changes**\n\n1. [PROBLEM] Switching to surround during a preview leaves the app showing a correction as playing when it\u2019s no longer audible (see the comment on `controller.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/room_correction/controller.py",
+    "line": 1328,
+    "body": "[PROBLEM] If someone switches to 5.1 or 7.1 during a preview or blind comparison, playback restarts without the correction, but the app still shows it as playing and any blind comparison stays open. When room correction becomes unavailable, end the preview and any blind comparison but keep the measured result, just as `result.py` does when the player joins a group. Please add a test that switches the output while a preview is still running.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "surround player with 5.1 or 7.1 output",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers how room correction behaves on a player set to 5.1 or 7.1 output: it is refused with a clear message. The surround playback itself is not part of this PR.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a preview or blind comparison that already runs is not ended when the output is switched to 5.1 or 7.1. The rest of the linked backlog item is outside this PR."
+ },
+ "request_id": "server-9380-issue-8047792642",
+ "seconds": 78.22129073200003,
+ "credits": 90.15674
+}
