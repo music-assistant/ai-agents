@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b5f949ea986c67f261a0a5dfd61ac355f31d0783",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2119,
+   "explanation": "A cache miss or unexplained change fetches every remaining page of a show's episode catalogue, even when the user is merely browsing a show outside their library. This violates the repository's two-page limit for service listings; fetch subsequent pages on demand instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1298,
+   "explanation": "An unavailable fetched match is still appended to `matches`, so the outer loop stops before trying another credited artist or the version-specific query. With `first_match_only`, stop only when a playable mapping has actually been found."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2097,
+   "explanation": "Building `held_ids` and `known_ids` scans the entire cached episode listing synchronously on the event loop. The full-list filtering at line 2124 and progress replacement at line 2186 have the same issue; process these cooperatively or offload them to a thread."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1476,
+   "explanation": "`_storage_reachable()` checks every mount below the provider root, so an offline share makes a genuinely missing track on another, healthy mount report `ProviderUnavailableError`. Check whether the unavailable location actually contains the requested file before treating its absence as a storage outage."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 994,
+   "explanation": "Suppressing every `MusicAssistantError` and `OSError` treats permission failures, transient storage errors and other read failures as removed folders. Restrict suppression to missing-folder errors so unrelated failures remain visible and do not silently skip metadata updates."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1481,
+   "explanation": "The new private `_take_start` and `_learn_start` methods have multiline docstrings with parameter lists. Keep private-method docstrings to a single sentence as required by the review guidelines."
+  }
+ ],
+ "request_id": "server-9169-push-b5f949ea986c",
+ "seconds": 29.92396230099996,
+ "credits": 183.32468
+}
