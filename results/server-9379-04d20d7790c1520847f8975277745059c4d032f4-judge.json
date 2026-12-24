@@ -6,122 +6,131 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "validate_token calls http_session.get directly, while the class-level throttler and its cooldown are only used by _get_top_recordings. A reload or reconfigure during a cooldown still sends a request. A 429 here becomes a generic SetupFailedError without arming the cooldown, and a startup load is then retried after about 10 seconds whatever wait ListenBrainz asked for. The project's standards rate bypassing a throttler as critical.",
+    "reason": "validate_token sends its request directly, outside the class-level throttler that _get_top_recordings uses, so a reload or reconfiguration ignores an active cooldown. A 429 falls through to raise_for_status, arms no cooldown and is reported by handle_async_init as a connection failure. The usage policy and team guidelines treat bypassing a throttler as critical. This was already decided on this same head.",
     "file": "music_assistant/providers/listenbrainz/client.py",
     "line": 94
    },
    {
     "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The file is a single line of fewer than 5,000 characters, so it is under the 5 * 1024 byte limit that scripts/check_provider_icons.py enforces.",
-    "file": "music_assistant/providers/listenbrainz/icon.svg",
-    "line": 1
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The file is a single line of at most 5,000 characters, so it is under the 5 * 1024 byte limit that scripts/check_provider_icons.py enforces.",
-    "file": "music_assistant/providers/listenbrainz/icon_monochrome.svg",
-    "line": 1
-   },
-   {
-    "ids": [
-     "A4"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The PR removes the test that limited the listing to one provider, and no remaining test calls get_library_artist_toptracks with a real provider filter or with two metadata providers. The filter and the new combination of Last.fm and ListenBrainz are therefore untested.",
-    "file": "tests/controllers/music/test_artist_top_tracks.py",
-    "line": 88
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Last.fm's get_artist_toptracks drops every ranked entry that isn't in the library, so list position no longer reflects rank. The controller interleaves that list by position with ListenBrainz's full ranking, which moves low-ranked library tracks to the top. Before this PR the ListenBrainz list was used alone when it had one.",
+    "reason": "Last.fm's get_artist_toptracks returns only matched library tracks, without their original ranks, while ListenBrainz can return a full ranking. zip_longest pairs them by position, so a low-ranked library track can land in the top two. This was already decided on this same head.",
     "file": "music_assistant/controllers/music/media/artists.py",
     "line": 1279
    },
    {
     "ids": [
-     "B2"
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR removes test_a_provider_filter_leaves_listenbrainz_out, and no remaining test passes a provider filter to get_library_artist_toptracks. The controller tests load only Last.fm as a metadata provider, so the combined order and deduplication are untested. This was already decided on this same head.",
+    "file": "tests/controllers/music/test_artist_top_tracks.py",
+    "line": 86
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The icon is a single line of fewer than 5,000 ASCII characters, so it is within the 5 KB (5,120 byte) limit enforced by scripts/check_provider_icons.py.",
+    "file": "music_assistant/providers/listenbrainz/icon.svg",
+    "line": 1
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The monochrome icon is a single line of fewer than 5,000 ASCII characters, so it is also within the 5 KB (5,120 byte) limit.",
+    "file": "music_assistant/providers/listenbrainz/icon_monochrome.svg",
+    "line": 1
+   },
+   {
+    "ids": [
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The icon is the same logo that listenbrainz_scrobble credits as CC BY-SA 4.0 in its __init__.py, and the new provider has no such credit.",
+    "reason": "listenbrainz_scrobble/__init__.py credits the source and CC BY-SA 4.0 license of its MetaBrainz logo, while the new provider ships a MetaBrainz logo and a monochrome version without that note.",
     "file": "music_assistant/providers/listenbrainz/__init__.py",
     "line": 1
    },
    {
     "ids": [
-     "A5",
-     "B3"
+     "A3",
+     "C5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both private helpers, _library_tracks_of_recordings and _external_top_track, have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "reason": "Both private helpers, _library_tracks_of_recordings and _external_top_track, have multi-line docstrings with parameter lists, while the team guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/listenbrainz/provider.py",
-    "line": 128
+    "line": 131
    }
   ],
   "spec": [
    {
-    "requirement": "MetaBrainz: a token for the popularity endpoint, for the project as a whole, sent along by the server.",
-    "status": "not-applicable",
-    "evidence": "The maintainer's comment on backlog#480 says there are only personal tokens, no project ones."
-   },
-   {
-    "requirement": "Infrastructure: can the MusicBrainz mirror also serve or cache ListenBrainz artist popularity?",
-    "status": "not-applicable",
-    "evidence": "The maintainer's comment on backlog#480 gives the mirror as the alternative to personal tokens; this PR takes the personal token route."
-   },
-   {
-    "requirement": "People use their own ListenBrainz token for the popularity data (maintainer's comment).",
+    "requirement": "People can use their own ListenBrainz token for the popularity data (one of the two options in the maintainer's comment on backlog#480).",
     "status": "met",
-    "evidence": "music_assistant/providers/listenbrainz/setup_flow.py:20 asks for the token and music_assistant/providers/listenbrainz/client.py:157 sends it; covered by test_stored_token_is_checked_when_the_provider_loads in tests/providers/listenbrainz/test_provider.py."
+    "evidence": "music_assistant/providers/listenbrainz/setup_flow.py:20 asks for the token and music_assistant/providers/listenbrainz/client.py:84 sends it; covered by test_setup_flow_asks_for_the_user_token in tests/providers/listenbrainz/test_provider.py:115."
+   },
+   {
+    "requirement": "MetaBrainz: a token for the popularity endpoint, for the project as a whole.",
+    "status": "not-applicable",
+    "evidence": "The maintainer's comment on backlog#480 says only personal tokens exist, not project ones."
+   },
+   {
+    "requirement": "Infrastructure: can our MusicBrainz mirror also serve or cache ListenBrainz artist popularity?",
+    "status": "not-applicable",
+    "evidence": "The maintainer's comment on backlog#480 gives this as the alternative to personal tokens; this PR takes the personal-token route."
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Token validation must use the shared request limits and waiting period, and setup must handle a rate limit explicitly.",
+    "raised_by": [
+     "pullreview-6501356828",
+     "review-5050424609"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Combining the Last.fm and ListenBrainz lists by position can put a low-ranked library track near the top.",
+    "raised_by": [
+     "pullreview-6501356828",
+     "review-5050424615"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add tests for the combined order, deduplication and provider filtering with both providers enabled.",
+    "raised_by": [
+     "pullreview-6501356828",
+     "review-5050424622"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! This fits the approach discussed in backlog#480. Three changes are needed before it's ready.\n\n**Requested changes**\n\n1. [CRITICAL] Checking the token can send a request while ListenBrainz has asked us to wait (see the comment on `client.py`).\n2. [PROBLEM] Combining the two rankings can put a track ranked 40th on Last.fm in the top two (see the comment on `artists.py`).\n3. [PROBLEM] The tests no longer cover filtering by provider and don't cover using both providers together (see the comment on `test_artist_top_tracks.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/listenbrainz/client.py",
-    "line": 94,
-    "body": "[CRITICAL] Reloading or reconfiguring the provider checks the token even when ListenBrainz has asked us to wait. If ListenBrainz asks us to wait during this check, setup treats it as a connection failure and can retry after just 10 seconds at startup. Use the same request limits and shared waiting period as for top tracks, and make setup handle the rate limit explicitly, in line with our [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md).",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/music/media/artists.py",
-    "line": 1277,
-    "body": "[PROBLEM] This is about how the lists are combined at line 1279: Last.fm leaves out tracks that aren't in the user's library, so the first track it returns might actually rank 40th. Alternating entries with the full ListenBrainz list puts that track in the top two. Use the ListenBrainz ranking when available and Last.fm otherwise, or preserve the original ranks when combining the lists.",
-    "suggestion": null
-   },
-   {
-    "file": "tests/controllers/music/test_artist_top_tracks.py",
-    "line": 88,
-    "body": "[PROBLEM] This removes the test for limiting top tracks to one provider, and no test covers what users see with both Last.fm and ListenBrainz enabled. Add tests that check the combined order, that a track returned by both providers appears only once, and that selecting one provider excludes results from the other.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! This approach fits backlog#480. The code hasn't changed since the last review, so all three requested changes are still open.\n\n**Requested changes**\n\n1. [CRITICAL] Checking the token can send a request while ListenBrainz has asked us to wait (see the earlier comment on `client.py`).\n2. [PROBLEM] Combining the rankings can put a track ranked 40th on Last.fm in the top two (see the earlier comment on `artists.py`).\n3. [PROBLEM] The tests no longer cover filtering by provider and don't check the order or removal of duplicates when both providers are enabled (see the earlier comment on `test_artist_top_tracks.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -130,13 +139,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Lets users get ListenBrainz top tracks with their own personal token; a project-wide token and serving the data from our own mirror are not part of it.",
+    "covers": "Covers the personal-token route for ListenBrainz popularity data from backlog#480; serving that data from our own mirror is not part of this PR.",
     "draft": null
    }
   },
-  "summary": "One critical issue (the token check bypasses the throttler) and two problems (the merged Last.fm and ListenBrainz ranking is skewed, and combined and filtered listings are untested). The personal token route from the backlog item is met."
+  "summary": "One critical and two problems from the last review are still open on the same commit: unthrottled token validation, misleading merged rankings and missing tests. The personal-token route from backlog#480 is met."
  },
- "request_id": "server-9379-issue-8046857361",
- "seconds": 97.86263122100002,
- "credits": 84.41664
+ "request_id": "server-9379-issue-8047241603",
+ "seconds": 65.03331425799999,
+ "credits": 62.27252
 }
