@@ -6,67 +6,70 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The Slider gets no semantics, and its label and dB value are separate texts in a Row above it. A screen reader therefore gets no name or dB value on the slider itself. It is an optional improvement.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+    "line": 80
+   },
+   {
+    "ids": [
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The view model belongs to one player, and starting over ends that player's open measurement. Leaving and continuing brings back the same session, so the late answer still belongs to it. A different result needs a whole new measurement of several minutes, while a design answer takes seconds.",
+    "reason": "The view model belongs to one player, and an unsaved result that is left and continued is the same session, so a late answer still belongs to it. A different result on that player normally needs a new measurement of 5 to 10 minutes, while a request times out after 3 minutes. This can't plausibly happen in normal use.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
     "line": 74
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It needs a second change to fail in the short gap between the first change's answer and its session event. It also corrects itself: once no design is pending, the next session event sets the controls to the server's sound.",
+    "reason": "It needs the second change to fail before the session event of the first accepted design arrives. Even then it corrects itself: once no design is pending, show() takes the sound from the next session event, and the session is read again after a reconnect.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
-    "line": 93
+    "line": 92
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Closing waits only for the preview to end and then cancels the scope, so a queued sound change can be dropped. It takes two quick changes and closing the screen before the first is answered. Only the last tweak of an unsaved result is lost, Save is disabled at that time, and the result shows the server's sound when resumed.",
+    "reason": "Closing the page waits only for the preview to end and then cancels the scope, so a queued second sound change can be dropped. It takes two quick changes and closing the page without saving while the first is still running. Save is disabled at that point, and on return the controls show the sound the server kept, so only the last unsaved tweak has to be repeated.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
     "line": 45
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The label and dB value are separate texts in a row above the slider, and the Slider has no semantics of its own, so a screen reader does not name the focused slider.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
-    "line": 80
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Keep Save disabled until the server has answered every sound change, also when correction is switched off or off and on, and add a test for it.",
+    "point": "Keep Save disabled until the server has answered every sound change, also when room correction is switched off or off and back on, and add a test for it.",
     "raised_by": [
      "pullreview-6488453024",
      "review-5039867737",
      "pullreview-6490810758"
     ],
     "settled_by": [
-     "review-5046688977"
+     "review-5046688977",
+     "review-5046723379"
     ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8034486592"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good, and the timing issue from the last review is fixed. Save now stays disabled until the server has answered every sound change, including those still waiting to be sent, even if someone switches room correction off and back on. The new tests cover this by delaying the server\u2019s response.\n\nWe have no further changes to request. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good, and the earlier issue with Save is fixed. Even when someone switches room correction off or back on, Save stays disabled until the server has responded to every sound change, including those still waiting to be sent. The new tests cover both cases.\n\nWe have no further changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -80,9 +83,9 @@
     "draft": null
    }
   },
-  "summary": "No changes to request: the earlier Save timing problem is fixed and tested, and only two minor points remain. A test on a real speaker is still unconfirmed."
+  "summary": "No changes to request: two findings were rejected and two are minor. The earlier Save timing issue is fixed, and the author tested the change on a real speaker."
  },
- "request_id": "mobile-app-1632-push-3f40b5962e9d",
- "seconds": 65.15284718400002,
- "credits": 53.79856
+ "request_id": "mobile-app-1632-refresh-3f40b5962e9d-2612241334",
+ "seconds": 65.37936950800001,
+ "credits": 61.00584
 }
