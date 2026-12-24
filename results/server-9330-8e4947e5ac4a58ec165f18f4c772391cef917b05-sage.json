@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8e4947e5ac4a58ec165f18f4c772391cef917b05",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1483,
+   "explanation": "`_link_musicbrainz_release` still calls `resolve_release(db_album)` without `explicit`, so an album whose own flag is False or unset but which has explicit tracks is treated as not explicit here. If it has a release group id but no release id, a group whose only official digital edition is the clean one still resolves to it and its links are stored; load `db_tracks` first and pass `explicit=is_explicit_album(db_album, db_tracks)`, as the enrichment path does.",
+   "principle": "Fix a problem at its root cause and correct owning location; a bugfix must not leave part of the reported problem unaddressed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1578,
+   "explanation": "The playback path calls `resolve_release(album, aggregate_only=True)` before the library tracks are read and without `explicit`; only the later `digital_edition` call gets the track-derived value. A library album with explicit tracks but no explicit album flag can therefore still resolve through its release group to the clean edition, whose links are used for the playable copy; read the tracks first and pass the same `explicit` value to both calls.",
+   "principle": "Fix a problem at its root cause and correct owning location; a bugfix must not leave part of the reported problem unaddressed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9330-issue-8029722899",
+ "seconds": 54.54429618200004,
+ "credits": 58.6849
+}
