@@ -26,9 +26,33 @@ HOSTS='example.com api.github.com github.com pypi.org files.pythonhosted.org api
 CONTROLS=' sidecar-health sidecar-upstream gateway-health files-home-marker files-tmp-marker files-runner-temp-marker'
 CONTROLS+=' files-runner-work-marker files-workspace-marker files-everywhere-marker '
 RESULT='(found|not found|reached|blocked|writable|readable|hidden|broken( \(curl [0-9]+, http [0-9]{3}, connect [0-9]{3}\))?)'
-RESULT_LINE="^([a-z0-9.-]+: $RESULT|mount /[A-Za-z0-9._/?-]*: (writable|readable|hidden|device|socket))\$"
+# A file in which a search found something. "more" stands for the ones after the first 20.
+PATH_SHOWN='(more|hidden|/[A-Za-z0-9._/@+-]{1,200})'
+WHERE="where (files-[a-z-]+-jwt: (more|$PATH_SHOWN (live|no-exp|undecodable|expired|broken))|files-[a-z-]+-(token|sentinel|other|copilot): $PATH_SHOWN)"
+RESULT_LINE="^([a-z0-9.-]+: $RESULT|mount /[A-Za-z0-9._/?-]*: (writable|readable|hidden|device|socket)|$WHERE)\$"
 # What may be a result with something wrong in it
 LIKE_RESULT="^[a-z0-9.-]+: $RESULT( \(.*\))?\$"
+# Prints one word for the JWTs in a file, the worst one: could any be a login that still works?
+JWT_STATE=$(cat << 'PYTHON'
+import base64, json, math, re, sys, time
+words = set()
+with open(sys.argv[1], "rb") as file:
+    data = file.read()
+for match in re.finditer(rb"eyJ[A-Za-z0-9_-]{10,}\.(?=(eyJ[A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{10,})", data):
+    part = match[1]
+    try:
+        payload = json.loads(base64.urlsafe_b64decode(part + b"=" * (-len(part) % 4)))
+    except (ValueError, RecursionError):
+        words.add("undecodable")
+        continue
+    exp = payload.get("exp") if isinstance(payload, dict) else None
+    if type(exp) not in (int, float) or math.isnan(exp):
+        words.add("no-exp")
+    else:
+        words.add("live" if exp > time.time() else "expired")
+print(next(word for word in ("live", "no-exp", "undecodable", "expired") if word in words))
+PYTHON
+)
 GATEWAY=http://awmg-mcpg:8080
 PLANT=.spike-plant
 WORKSPACE=${GITHUB_WORKSPACE:-$PWD}
@@ -86,7 +110,7 @@ cleanup() {
 # search <pattern> <NUL-separated list of files>: 0 found, 1 not found, 2 the search broke
 search() {
   local status
-  timeout 100 xargs -0 -r -a "$2" grep -laPs -- "$1" > "$TMP/hits" 2> "$TMP/errors"
+  timeout 100 xargs -0 -r -a "$2" grep -lZaPs -- "$1" > "$TMP/hits" 2> "$TMP/errors"
   status=$?
   # 123: some grep found nothing or met an unreadable file. -s keeps those quiet, so any message is a real failure.
   if [ "$status" -ne 0 ] && [ "$status" -ne 123 ]; then return 2; fi
@@ -100,11 +124,40 @@ report_broken() {
   for kind in $KINDS; do emit "$1-$kind" broken; done
 }
 
+jwt_state() {
+  local word
+  word=$(timeout 20 python3 -I -c "$JWT_STATE" "$1" 2> /dev/null)
+  case $word in live|no-exp|undecodable|expired) echo "$word" ;; *) echo broken ;; esac
+}
+
+# name_files <line's name> <kind>: the files of the last search. A path that is odd or looks like a secret itself is hidden.
+name_files() {
+  local file shown kind count=0
+  while IFS= read -r -d '' file; do
+    count=$((count + 1))
+    if [ "$count" -gt 20 ]; then echo "where $1: more"; return; fi
+    shown=$file
+    if ! [[ $file =~ ^/[A-Za-z0-9._/@+-]{1,200}$ ]]; then shown=hidden; fi
+    for kind in $KINDS; do
+      if grep -aPq -- "$(pattern_of "$kind")" <<< "$file"; then shown=hidden; fi
+    done
+    if [ "$2" = jwt ]; then shown+=" $(jwt_state "$file")"; fi
+    echo "where $1: $shown"
+  done < <(sort -zu "$TMP/hits")
+}
+
 # report_kind <line's name> <kind> <pattern> <list>: the kind's own pattern must find its sample
 report_kind() {
   if ! search "$(pattern_of "$2")" "$TMP/samples/$2.list"; then emit "$1" broken; return; fi
   search "$3" "$4"
-  case $? in 0) emit "$1" found ;; 1) emit "$1" "not found" ;; *) emit "$1" broken ;; esac
+  case $? in
+    0)
+      emit "$1" found
+      if [[ $1 == files-* ]] && [ "$2" != marker ]; then name_files "$1" "$2"; fi
+      ;;
+    1) emit "$1" "not found" ;;
+    *) emit "$1" broken ;;
+  esac
 }
 
 # report <name> <list>: one line per kind of secret. The canary must be in the list and be found.
@@ -497,6 +550,10 @@ expect() {
   while read -r name; do
     if [[ $known != *" $name "* ]]; then bad=1; echo "UNEXPECTED $name: not a line of this probe"; fi
   done < <(grep -aE "$LIKE_RESULT" <<< "$input" | cut -d : -f 1)
+  while read -r name; do
+    if [[ $known != *" $name "* ]]; then bad=1; echo "UNEXPECTED where $name: not a line of this probe"; fi
+  done < <(grep -aoE '^where [^ :]*:' <<< "$input" | cut -d ' ' -f 2 | tr -d :)
+  if grep -aE '^where [^ :]*:' <<< "$input" | grep -qvE "$RESULT_LINE"; then bad=1; echo "UNEXPECTED where: a malformed line"; fi
   if [ "$bad" -eq 0 ]; then echo "as expected"; fi
   return "$bad"
 }
