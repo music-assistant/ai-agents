@@ -1,0 +1,128 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2e8ef4b0be8888fd48204abdf944fe4ce735c239",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The gap is real. own_queue_id is saved before the wait, and an eviction during _poll_groups runs _forget_queue, so the new coordinator gets cloud_queue_id None. _move_own_queue checks the core queue and the load generations but never that the cloud queue is intact, so it still moves the queue and core skips the restart. The code notes that Sonos may evict just before a move, and the Sonos-app path has a fallback for it. It depends on that event order during a removal, which nothing here shows to be common, so it counts as a problem rather than a critical.",
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 3407
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/players/group_commands.py",
+    "line": 491
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#666: A queue gets an id of its own inside the server and is attached to a player, so it can change player without a copy.",
+    "status": "met",
+    "evidence": "The Sonos removal path moves the queue with move_playing_queue (music_assistant/providers/sonos/player.py), which rebinds the queue ids at music_assistant/controllers/player_queues/controller.py:4181. Covered by tests/providers/sonos/test_group_handover.py:2564."
+   },
+   {
+    "requirement": "backlog#666: The leader leaves a group like any other speaker, in the end without a gap in the music.",
+    "status": "met",
+    "evidence": "Met for the part this PR covers, a Sonos leader playing its own queue: music_assistant/controllers/players/group_commands.py:490, tests/scenarios/test_grouping.py:1497 and tests/providers/sonos/test_group_handover.py:2564. The eviction timing case is a separate requested change."
+   },
+   {
+    "requirement": "backlog#666: Apps keep seeing a queue under the id of its player, so nothing changes for them.",
+    "status": "met",
+    "evidence": "The PR changes no API command or model and reuses the existing queue move at music_assistant/controllers/player_queues/controller.py:1789."
+   },
+   {
+    "requirement": "backlog#666: A move keeps replacing what the other player had.",
+    "status": "met",
+    "evidence": "tests/providers/sonos/test_group_handover.py:2564 asserts that the other queue is emptied and idle after the move."
+   },
+   {
+    "requirement": "backlog#123: Route `onboarding` at `/onboarding`, with `requiresAdmin` for now and the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template comment; this PR is part of backlog#666."
+   },
+   {
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template comment; this PR is part of backlog#666."
+   },
+   {
+    "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template comment; this PR is part of backlog#666."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template comment; this PR is part of backlog#666."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Removing the leader while Next or Previous is still pending can lose the track change and leave the queue stuck.",
+    "raised_by": [
+     "review-5036036317"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The GROUP-88 row on different audio settings should be limited to protocols that don't move the leader's own queue themselves.",
+    "raised_by": [
+     "review-5036563397"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Pausing or clearing the queue while the Sonos leader leaves can restart the music or make the transfer fail.",
+    "raised_by": [
+     "review-5041922089"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The Sonos queue handover looks solid and is well tested. There's one timing issue left to fix.\n\n**Requested changes**\n\n1. [PROBLEM] If Sonos ends the playback session while the leader leaves the group, the speakers can go silent while Music Assistant still shows the queue as playing (see the comment on `player.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 3407,
+    "body": "[PROBLEM] If Sonos ends the playback session while we wait for the new leader, the old leader loses its cloud queue. The new leader then gets an empty cloud queue, but Music Assistant still moves its own queue and skips the restart, so the music can stop. Before moving the queue, check that `self.cloud_queue_id` still matches `own_queue_id`; otherwise leave the queue on the old leader for the usual restart, and add a test where Sonos ends the session during leader removal.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "group of Sonos speakers",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of music-assistant/backlog#666: a Sonos leader that plays its own queue can leave its group while the music plays on, and the queue moves to the new leader without a reload.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a session eviction during the leader's removal can move the queue without its cloud queue and skip the restart. The covered part of backlog#666 is met, and no test on real Sonos speakers is confirmed yet."
+ },
+ "request_id": "server-9296-issue-8030396065",
+ "seconds": 85.79825219000003,
+ "credits": 77.8242
+}
