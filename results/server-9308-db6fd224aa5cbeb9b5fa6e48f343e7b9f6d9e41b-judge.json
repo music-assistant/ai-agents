@@ -7,13 +7,13 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The facts hold: the loudness provider stays at analysis_version 2, so stored rows are skipped. But this was already raised on this same commit, and a maintainer decided to leave the stored values as they are, since only few multi-channel files are affected and a version bump would re-measure every library. It is not critical, so that waiver stands.",
-    "file": "music_assistant/controllers/streams/audio_analysis.py",
-    "line": 1797
+    "reason": "The code behaves as described: the loudness version stays at 2, so stored rows are skipped. But this point was already raised on this same head commit, and a maintainer waived it: the stored values stay until the next loudness version bump. It is not a critical bug or a security issue, so that decision stands.",
+    "file": "music_assistant/providers/loudness_analysis/provider.py",
+    "line": 84
    },
    {
     "ids": [
@@ -21,64 +21,79 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers sit between public tests, and several have multi-line docstrings with parameter lists. The file already mixes helpers and tests this way, so this is style only.",
+    "reason": "Several new private test helpers have multi-line docstrings with parameter lists, and they sit between the tests. This is style only, and the file already mixes helpers and tests this way.",
     "file": "tests/helpers/test_ffmpeg.py",
     "line": 380
    }
   ],
   "spec": [
    {
-    "requirement": "Folding down to fewer channels gives the same level in every format, and analysis measures the stereo mix (first pull request, changes nothing for stereo sources).",
+    "requirement": "Folding down to fewer channels gives the same level in every format.",
     "status": "met",
-    "evidence": "music_assistant/helpers/ffmpeg.py:1014 and music_assistant/controllers/streams/audio_analysis.py:1797; covered by test_fold_to_stereo_has_one_level_in_every_format, test_multichannel_dsd_folds_to_the_integer_level, test_mono_and_stereo_reach_a_stereo_output_unchanged and test_background_streaming_measures_a_multi_channel_file_in_stereo."
+    "evidence": "music_assistant/helpers/ffmpeg.py:1014; covered by test_fold_to_stereo_has_one_level_in_every_format and test_multichannel_dsd_folds_to_the_integer_level in tests/helpers/test_ffmpeg.py"
+   },
+   {
+    "requirement": "Analysis measures the stereo mix.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio_analysis.py:1797; covered by test_background_streaming_measures_a_multi_channel_file_in_stereo in tests/controllers/streams/test_audio_analysis.py"
+   },
+   {
+    "requirement": "The first pull request changes nothing for stereo sources.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/ffmpeg.py:1006 only folds sources with more than two channels; covered by test_mono_and_stereo_reach_a_stereo_output_unchanged in tests/helpers/test_ffmpeg.py"
+   },
+   {
+    "requirement": "A player whose provider lists more than two channels gets 5.1 and 7.1 as choices in \"Output channel mode\", and then gets every stream in the chosen layout.",
+    "status": "not-applicable",
+    "evidence": "The PR description says it covers only the first step of the plan."
    },
    {
     "requirement": "A provider lists the channel counts its player takes, in its playable formats.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the first step of the plan."
+    "evidence": "A later step of the plan; this PR covers only the first."
    },
    {
     "requirement": "5.1 and 7.1 in the setting \"Output channel mode\", next to stereo, left, right and mono; stereo stays the default.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the first step of the plan."
+    "evidence": "A later step of the plan; this PR covers only the first."
    },
    {
     "requirement": "The audio buffer, the item stream and the flow stream carry that layout; a source with fewer channels lands on the front pair, one with more is folded.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the first step of the plan."
+    "evidence": "A later step of the plan; this PR covers only the first."
    },
    {
     "requirement": "Output in FLAC, WAV and PCM; MP3 and AAC stay stereo.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the first step of the plan."
+    "evidence": "A later step of the plan; this PR covers only the first."
    },
    {
     "requirement": "DSP: the preamp per channel leaves the other channels alone; balance, stereo width, crossfeed and convolution are skipped, and the DSP page says so.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the first step of the plan."
+    "evidence": "A later step of the plan; this PR covers only the first."
    },
    {
     "requirement": "A surround demo player and a paragraph for provider authors.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the first step of the plan."
+    "evidence": "A later step of the plan; this PR covers only the first."
    },
    {
     "requirement": "Tests: a tone per channel through every route; a stereo player is unchanged.",
     "status": "not-applicable",
-    "evidence": "The tests for the multi-channel routes belong to later steps; this PR tests its own fold to stereo."
+    "evidence": "Belongs to the later surround output steps; this PR has its own tests for the stereo fold."
    },
    {
     "requirement": "Tell the author of the community provider (music-assistant/community-catalog#46) once this is in the nightly.",
     "status": "not-applicable",
-    "evidence": "A follow-up for after the full feature is in the nightly."
+    "evidence": "A follow-up for after the surround work is in the nightly."
    }
   ],
   "human_points": [
    {
-    "point": "Loudness already stored for multi-channel tracks is not measured again after the level change; the maintainer chose to leave the stored values as they are.",
+    "point": "Loudness already stored for multi-channel files is not measured again after the change to the stereo mix.",
     "raised_by": [
-     "pullreview-6489216631",
-     "review-5040530945"
+     "review-5040530945",
+     "pullreview-6489216631"
     ],
     "settled_by": [
      "review-5040710743"
@@ -92,7 +107,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the first step of backlog#563. The remaining steps are outside the scope of this PR.\n\nWe've dropped the earlier request to remeasure loudness and will leave the stored values as they are.\n\nNo changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the first step of backlog#563. The stereo mix now has a consistent level across sample formats, and the background scan measures the same mix users hear.\n\nWe've dropped the earlier request to remeasure loudness. Existing measurements can stay until the next loudness version bump.\n\nNo changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -102,13 +117,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the first step of backlog#563: the mix down to stereo has the same level in every format, and the background analysis measures that stereo mix.",
+    "covers": "The first step of backlog#563: folding down to stereo gives the same level in every format, and the background analysis measures the stereo mix. Surround output to players is left for later PRs.",
     "draft": null
    }
   },
-  "summary": "No requested changes remain: the first step of backlog#563 is met, and the earlier point about stored loudness values was waived by a maintainer. One minor test style point is left out of the review."
+  "summary": "No requested changes: the first step of backlog#563 is met. The point about stored loudness values was already waived by a maintainer, and only a minor style point remains."
  },
- "request_id": "server-9308-issue-8015941955",
- "seconds": 58.83583593,
- "credits": 45.27188
+ "request_id": "server-9308-refresh-db6fd224aa5c-2612240123",
+ "seconds": 42.446769263999954,
+ "credits": 39.39842
 }
