@@ -1,0 +1,131 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "225838b49e7bae6bbde65539b1ddd747b18f5a6e",
+ "answer": {
+  "decisions": [],
+  "spec": [
+   {
+    "requirement": "#568: Every channel as a target in the DSP model",
+    "status": "met",
+    "evidence": "music_assistant_models/dsp.py:17-25 adds FC, LFE, BL, BR, SL and SR next to ALL, FL and FR; tests/test_dsp.py test_unknown_audio_channel_is_not_all"
+   },
+   {
+    "requirement": "#568: Level, distance and equaliser per speaker (models part)",
+    "status": "met",
+    "evidence": "music_assistant_models/dsp.py:96 (equaliser band channel), :107 (preamp per speaker) and :377-395 (SpeakerDistanceFilter); tests/test_dsp.py test_speaker_distance_roundtrip and test_speaker_maps_refuse_all_and_unknown. Applying them to the audio follows in the server PR."
+   },
+   {
+    "requirement": "#568: Stored DSP settings stay as stored, without a migration",
+    "status": "met",
+    "evidence": "The new fields have defaults (music_assistant_models/dsp.py:201 and :250); tests/test_dsp.py test_stored_config_loads_and_saves_unchanged"
+   },
+   {
+    "requirement": "#568: On 5.1 and 7.1 a high or low pass on all channels leaves the subwoofer channel alone; everything else on all channels keeps reaching every channel",
+    "status": "met",
+    "evidence": "The model documents this at music_assistant_models/dsp.py:94-95 and :249; the audio processing itself follows in the server PR."
+   },
+   {
+    "requirement": "#568: On 5.1 and 7.1 the stored stereo impulse response is not used; each speaker uses its own, and a speaker without one is not convolved",
+    "status": "met",
+    "evidence": "music_assistant_models/dsp.py:197-201 stores and documents this; the audio processing itself follows in the server PR."
+   },
+   {
+    "requirement": "#568: The DSP page",
+    "status": "not-applicable",
+    "evidence": "The PR covers the models only; the description says the frontend follows in its own PR."
+   },
+   {
+    "requirement": "#494: A player that can take surround gets 5.1 and 7.1 as output channel modes, with seek, gapless playback, crossfade, volume normalisation and DSP",
+    "status": "not-applicable",
+    "evidence": "The PR covers only the models half of the DSP step."
+   },
+   {
+    "requirement": "#494: Surround works for own files, media servers, URLs and live sources; streaming services stay stereo",
+    "status": "not-applicable",
+    "evidence": "Outside the models half of the DSP step."
+   },
+   {
+    "requirement": "#494: A stereo source plays on the front speakers, with an upmixer as a choice per player",
+    "status": "not-applicable",
+    "evidence": "Outside the models half of the DSP step."
+   },
+   {
+    "requirement": "#494: A player that cannot play surround keeps getting the stereo mix, also in a group with a surround player",
+    "status": "not-applicable",
+    "evidence": "Outside the models half of the DSP step."
+   },
+   {
+    "requirement": "#494: Sendspin speakers can be combined into one surround player",
+    "status": "not-applicable",
+    "evidence": "Outside the models half of the DSP step; tracked in #566."
+   },
+   {
+    "requirement": "#494: Nothing changes for existing setups until 5.1 or 7.1 is chosen",
+    "status": "met",
+    "evidence": "For the models: ALL, FL and FR keep their stored values and the new fields have defaults; tests/test_dsp.py test_legacy_left_right_bands_roundtrip and test_stored_config_loads_and_saves_unchanged"
+   },
+   {
+    "requirement": "#566: Combined surround sets and groups, including bass management",
+    "status": "not-applicable",
+    "evidence": "The description says bass management is not part of this PR and comes with #566; the PR does not claim the other items of #566."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The comment on speaker distances had the delay order backwards.",
+    "raised_by": [
+     "pullreview-6485608804",
+     "review-5037533768"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The comment on high-pass and low-pass filters should say that ALL leaves the LFE channel alone on 5.1 and 7.1.",
+    "raised_by": [
+     "pullreview-6496900448",
+     "review-5046779149"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Speakers without their own impulse response get no convolution on 5.1 and 7.1. A maintainer confirmed that this exception is decided and recorded in #568.",
+    "raised_by": [
+     "pullreview-6496990054",
+     "review-5046852500",
+     "issue-8035813409"
+    ],
+    "settled_by": [
+     "issue-8035865698"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @howels! This looks good and meets the models requirements for [#568](https://github.com/music-assistant/backlog/issues/568) without changing how existing DSP settings are read.\n\nBoth earlier comments are fixed: the nearest speaker gets the longest delay, and selecting all channels for high-pass or low-pass filters leaves the subwoofer untouched on 5.1 and 7.1. The convolution question is settled too: as agreed in #568, each speaker uses its own impulse response, and speakers without one get no convolution.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The models part of #568 (step 6 of #494): every 5.1 and 7.1 channel as a DSP target, with level, distance, equaliser and impulse response per speaker. The server part and the DSP page follow separately.",
+    "draft": null
+   }
+  },
+  "summary": "No findings and no open points: the models part of #568 is met, and all three earlier requested changes are fixed or settled."
+ },
+ "request_id": "models-539-issue-8036121521",
+ "seconds": 33.33388634900001,
+ "credits": 31.95364
+}
