@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7fbff530e5b5a0b3c634c2461ef53870d325abff",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 868,
+   "explanation": "The audio reader is only stopped here, after `await shairport.close()`. When a stop cancels the runner while it is already closing the process (the case `_stop_receiver` documents for the mDNS service), this cleanup is skipped, leaking the open FIFO descriptor and its event loop reader callback; `_stop_receiver` should also stop and clear `daemon.audio_reader`, as it does for the metadata reader.",
+   "principle": "Background tasks must be tracked and cancelled on unload, with teardown that reliably runs in a `finally`.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4879#discussion_r3622539212"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1127,
+   "explanation": "A new source codec is only stored on the daemon and never applied to the stream details of the running stream. If the codec report arrives after the stream opened, or the sender switches between ALAC and AAC with the same 48 kHz / 24-bit PCM format (so `_on_format_change` never fires), the player keeps showing the wrong codec.",
+   "principle": "`StreamDetails` audio-quality fields (codec, bit depth, sample rate) must be kept accurate.",
+   "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1168251023"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 376,
+   "explanation": "`-readrate 0` is ffmpeg's default (no pacing), and the server only adds input pacing to an AudioSource when `needs_pacing` is set, which it is not here. The argument therefore has no effect and its comment suggests pacing that does not happen; drop both.",
+   "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9373-issue-8046342876",
+ "seconds": 163.951489761,
+ "credits": 147.11556
+}
