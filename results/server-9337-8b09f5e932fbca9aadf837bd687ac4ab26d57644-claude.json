@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8b09f5e932fbca9aadf837bd687ac4ab26d57644",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 264,
+   "explanation": "Author and narrator time only counts books with rows in `audiobook_artists`, but `_set_artist_mappings` skips plain-text names, which is how Spotify (`spotify/parsers.py` lines 374 and 380) and Plex report them. Listening to a library audiobook from those providers therefore never shows up under its author or narrator, although the docstring says library audiobooks count.",
+   "fix": "Also group by the names stored in `audiobooks.authors` and `audiobooks.narrators` for books without links for that role, returning those entries without an `item`. Otherwise, state the limit in the docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The seasonal wrap is the only caller of `_iter_local_play_counts` outside time_series.py. It passes its own media types, and the helper still forwards them with the same user and time bounds, so its day counts don't change.",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 102
+  },
+  {
+   "fact": "`plays_over_time` still counts each play as 1 for the same media types, users and time range, so moving its query into the shared helper keeps its results.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 107
+  },
+  {
+   "fact": "The new table is created with IF NOT EXISTS in the table setup that runs at every startup, so existing databases get it without a migration step or a higher DB_SCHEMA_VERSION.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 359
+  },
+  {
+   "fact": "The renamed artist columns in the listening time query are only read by the row loop in the same method, which now uses the new names.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 228
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: author and narrator listening time leaves out library audiobooks whose provider reports those names as plain text. The refactored play statistics keep their behavior, and no schema bump is needed.",
+ "request_id": "server-9337-issue-8030774959",
+ "seconds": 158.85529158,
+ "credits": 132.67218
+}
