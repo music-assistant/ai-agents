@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b51b181cbb2ce18ccf00d2c17d78285472811fe7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 384,
+   "explanation": "`-readrate 0` is ffmpeg's default (no limit), and the server only paces a live source's input when `needs_pacing` is set, which this provider leaves off. The argument has no effect, and its comment suggests that pacing would otherwise happen here.",
+   "fix": "Drop `extra_input_args` and its comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production caller of audio_source_silence_keepalive passes on_silence by keyword, and only for an AudioSourceMixin provider. The parameter defaults to None, so other uses behave as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6075
+  },
+  {
+   "fact": "on_audio_source_silence does nothing by default, so live source providers that don't override it are unaffected by the new callback.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 419
+  },
+  {
+   "fact": "follows_source_play_times defaults to False and no player protocol overrides it yet, so every player still plays live audio as it arrives.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 442
+  },
+  {
+   "fact": "A session reuses its stream details when its source starts again, so changing the formats on that same object before the restart makes the new stream open in the new format.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 586
+  },
+  {
+   "fact": "The PCM format of a live source follows decoded_audio_format when it is set, so update_codec changing only audio_format doesn't affect how the AirPlay audio is read.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 878
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found; one optional cleanup of an ffmpeg argument that has no effect. The streams README now explains play times and inserted silence, and a new test covers how inserted silence is reported to the plugin.",
+ "request_id": "server-9373-issue-8047934524",
+ "seconds": 138.897461245,
+ "credits": 148.33272
+}
