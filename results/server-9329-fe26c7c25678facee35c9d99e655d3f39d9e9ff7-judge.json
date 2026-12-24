@@ -1,0 +1,102 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fe26c7c25678facee35c9d99e655d3f39d9e9ff7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "raise_for_status turns a 429 into ProviderUnavailableError and drops Retry-After, while throttle_with_retries only retries on ResourceTemporarilyUnavailable and only sets a cooldown on RateLimited. No cooldown is ever set, so a sync keeps sending requests after Storytel asked us to wait. The stream info request has the same gap. The usage policy forbids this.",
+    "file": "music_assistant/providers/storytel/storytel_helper.py",
+    "line": 223
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_fetch_chapters catches ProviderUnavailableError and returns an empty list, and get_audiobook then caches the book without any sign that it is incomplete. This PR extends that cache lifetime from 12 hours to 7 days, so one failed request hides the chapters for up to a week.",
+    "file": "music_assistant/providers/storytel/storytel_helper.py",
+    "line": 1177
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The changed docstring of this private method mentions the rate limit and keeps a parameter list, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/storytel/storytel_helper.py",
+    "line": 944
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the template comment of the PR description. The PR gives its related issue as n/a and only changes the Storytel provider."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from an item this PR does not link; the PR only changes the Storytel provider and its tests."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from an item this PR does not link; the PR only changes the Storytel provider and its tests."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from an item this PR does not link; the PR only changes the Storytel provider and its tests."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The approach is sound, but there are two cases where we need to handle failed requests differently.\n\n**Requested changes**\n\n1. [CRITICAL] A library sync keeps sending requests after Storytel asks us to wait (see the comment on `storytel_helper.py`).\n2. [PROBLEM] A temporary failure can leave an audiobook without chapters for up to a week (see the comment on `constants.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/storytel/storytel_helper.py",
+    "line": 934,
+    "body": "[CRITICAL] Line 223 treats a 429 response as a general service failure and discards Storytel\u2019s requested wait time, so a library sync keeps sending requests even though our [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md) requires us to pause. Raise `RateLimited` with the wait time from `Retry-After` so the limiter here pauses requests, and make sure a 429 when fetching stream details sets the same pause. Handle `RetriesExhausted` wherever the provider currently catches `ProviderUnavailableError`, and add a test for this behavior.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/storytel/constants.py",
+    "line": 83,
+    "body": "[PROBLEM] When a request for chapters fails, Music Assistant saves the audiobook as if it had no chapters. With the longer cache lifetime here, listeners could now be missing chapters for up to seven days instead of 12 hours. Skip caching the audiobook when that request fails, or keep the incomplete details only briefly.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical issue: a 429 from Storytel does not pause requests. One problem: a failed chapters request is now cached for up to 7 days."
+ },
+ "request_id": "server-9329-issue-8028837985",
+ "seconds": 46.27879254700002,
+ "credits": 46.99296
+}
