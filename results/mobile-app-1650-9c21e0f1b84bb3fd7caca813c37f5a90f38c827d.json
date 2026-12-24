@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9c21e0f1b84bb3fd7caca813c37f5a90f38c827d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 412,
+   "explanation": "Play snapshots the pause counter synchronously, but Pause and Stop still increment it inside an asynchronously launched coroutine. A quick Pause followed by Play can therefore capture the old counter and incorrectly discard the newer Play when the earlier Pause coroutine runs."
+  },
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 416,
+   "explanation": "A waiting offline Play can lose its pending state when the reconnect delivers a stale playing update or a StreamStartedWhileHeld event, because both reconciliation paths clear pendingPlay without cancelling the waiting command. The spinner disappears and a second toggle can initiate another Play instead of cancelling the original resume."
+  },
+  {
+   "severity": "problem",
+   "file": "sendspin-kmp/src/commonTest/kotlin/io/music_assistant/sendspin/connection/ConnectionSupervisorTest.kt",
+   "line": 310,
+   "explanation": "With bringUp false, the handshake times out before the companion's 90-second delay expires, so this test exercises a handshake failure rather than a watchdog firing before activation. Trigger ServerSilentException before the handshake timeout and verify that the attempt ended with DropReason.Silent."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalCommandQueue.kt",
+   "line": 133,
+   "explanation": "The new private awaitClear helper appears before the public clear method. Move it below the public methods to follow the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerEndpoints.kt",
+   "line": 156,
+   "explanation": "The expanded private-method KDoc explains the rebuild implementation at length and duplicates the Rebuild documentation. Reduce it to a one-line description of the channel returned."
+  }
+ ],
+ "request_id": "mobile-app-1650-push-9c21e0f1b84b",
+ "seconds": 39.32790864500001,
+ "credits": 140.4978
+}
