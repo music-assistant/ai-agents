@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6545245ff2cc7289e918a301b27672df289f5db0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 75,
+   "explanation": "The `merge_players` docstring still says a merge is refused whenever both players have a protocol of the same domain. A bridge on one player and the device's own client on the other can now be merged, so the documented contract is wrong for callers.",
+   "fix": "Add that a protocol riding on another one does not count against one that does not."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_hold_derived_protocols_without_place` now takes a player instead of a protocol id. All three callers (attach, merge, and switching a protocol on) pass a live player, and the switch-on path looks it up first.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 122
+  },
+  {
+   "fact": "A derived protocol still counts every other protocol of its domain, attached or away and switched on, because `rides` is true for it. Two bridges therefore still cannot share a player.",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 371
+  },
+  {
+   "fact": "Skipping derived records in `_get_replaced_protocol_id` does not affect bridges that return: a derived protocol is resolved through the protocol it rides on, before any record takeover.",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 90
+  },
+  {
+   "fact": "`_domains_of` now returns (domain, rides) pairs. Its only caller is the merge check, which unpacks the pair before it looks up the provider name.",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 438
+  },
+  {
+   "fact": "The AirPlay, squeezelite and Chromecast bridges all go through the shared lifecycle check. Clients whose id starts with the bridge prefix are excluded from the own-client test, so a Cast receiver under a bridge id can still be claimed.",
+   "file": "music_assistant/providers/sendspin/bridge_manager.py",
+   "line": 849
+  }
+ ],
+ "unread": [],
+ "summary": "One minor documentation point; no functional problems found in the attach, merge and bridge paths. The supplied spec describes an unrelated onboarding page, so the change was reviewed against the PR description.",
+ "request_id": "server-9340-issue-8030765589",
+ "seconds": 180.948939524,
+ "credits": 143.18584
+}
