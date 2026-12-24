@@ -1,0 +1,100 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7d723aedbedbc78a1045beabc5fced1785d7a8b7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "When the inbound flow ends normally without a Closed message, the outcome is Failed(null) with no log line, and the KDoc on code doesn't mention null. The failure is still reported and nothing uses the outcome yet, so this is optional.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 72
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Only two or three small text frames are sent before ready, on a socket that has just opened, so a send that suspends forever for lack of buffer space isn't plausible in normal use. A send that fails is caught and reported, a broken inbound flow completes the outcome on its own, and the wait for ready is limited to 15 seconds.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 90
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A search of the repository finds no use of FakeMicrophone or directSession outside their declarations. They are harmless test fixtures, and the description says later PRs in the stack build on this one.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureFakes.kt",
+    "line": 58
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers start and chunk do sit above the public test methods, which the review guidelines list as a minor point. Many existing tests in this repository do the same, so it is optional.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
+    "line": 24
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "On iOS, treat a cancellation that comes from Ktor as a lost connection in both handlers, and add a test for a connection lost before the server is ready.",
+    "raised_by": [
+     "pullreview-6487917232",
+     "review-5039413178",
+     "pullreview-6490792925"
+    ],
+    "settled_by": [
+     "review-5046679769",
+     "review-5046703485"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Put a time limit on closing the connection so a dead one can't hold back the failure or a cancel, and add a test where the close never returns.",
+    "raised_by": [
+     "pullreview-6496841005",
+     "review-5046729504"
+    ],
+    "settled_by": [
+     "review-5047703482"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The capture client looks good, and both earlier connection issues are fixed.\n\nThe app now waits at most two seconds to close a dead connection, so it can report a failure or finish cancelling a measurement. On iOS, it now correctly reports a lost connection even when Ktor signals a cancellation. Tests cover both shutdown cases and connection loss before the server is ready and while sending audio.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: both earlier connection problems are fixed and covered by tests. Only optional minor points remain."
+ },
+ "request_id": "mobile-app-1623-push-7d723aedbedb",
+ "seconds": 65.157696574,
+ "credits": 54.03152
+}
