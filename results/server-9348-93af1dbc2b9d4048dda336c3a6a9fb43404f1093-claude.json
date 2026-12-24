@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "93af1dbc2b9d4048dda336c3a6a9fb43404f1093",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/action_result.py",
+   "line": 78,
+   "explanation": "Only the page's scope is checked, not whether the user can see the provider instance or whether it is available. An admin who runs a settings action on another member's private music source, or anyone who runs one on an unavailable provider, gets an `open_page` path that `providers/open_page` then refuses with ProviderUnavailableError.",
+   "fix": "In the provider settings path, also drop `open_page` when the instance is unavailable or not among `mass.get_providers_for_user(user)`, matching the check in `open_provider_page`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The renamed helper keeps the old rule for `open_url`: only a community provider's url that is not https is dropped, on a copy. No reference to the old name `without_insecure_open_url` is left in the repository.",
+   "file": "music_assistant/helpers/action_result.py",
+   "line": 40
+  },
+  {
+   "fact": "The page check only runs when a result carries `open_page`. The demo plugin is the only built-in provider that sets it, so the results of all other built-in providers pass through as before.",
+   "file": "music_assistant/helpers/action_result.py",
+   "line": 51
+  },
+  {
+   "fact": "Player settings actions pass `from_player_settings=True`, so they never return a page path, while their message and url are handled as before.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 396
+  },
+  {
+   "fact": "Menu actions resolve the provider through the same visibility and availability check as `providers/open_page`, so the gap in the finding only affects provider settings actions.",
+   "file": "music_assistant/mass.py",
+   "line": 680
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a settings action can return a page path that the user is then refused. `API_SCHEMA_VERSION` stays at 137; its base and last released numbers were not in the review files, so whether an earlier bump already covers `open_page` could not be checked. The supplied spec describes an onboarding page and does not apply to this change.",
+ "request_id": "server-9348-issue-8032931965",
+ "seconds": 122.51002985,
+ "credits": 97.3787
+}
