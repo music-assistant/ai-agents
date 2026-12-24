@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "856a0626bae039607f297ab266bda7d421070ed2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3246,
+   "explanation": "A failed folder retains only paths found during this scan. If the previously indexed first part was renamed or replaced and the new file is still being copied, the deletion pass removes the old library item despite the read failure, losing its identity and potentially its favourite; retain all previous mappings for the failed folder until it succeeds."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3248,
+   "explanation": "Only folder signatures are invalidated after a failed read. An unchanged single-file audiobook with embedded chapters that fails during a forced reread retains its matching file checksum, so once the reread flag is cleared the next sync skips it instead of retrying."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3358,
+   "explanation": "Checking only the title preserves mappings belonging to a different audiobook when a file is replaced with a same-named book by another author. Check author identity as well before carrying the old book's other provider mappings into the overwrite."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5429,
+   "explanation": "The sync now uses the recursive walk, which excludes underscore-prefixed files, while on-demand chapter reconstruction uses `_scandir`, which includes them. An `_intro.mp3` alongside a book can therefore change its chapter list or representative file after the playback cache expires; use the same file selection rules for both paths."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5304,
+   "explanation": "With the new preloaded tags, this potentially large loop no longer suspends during sync, and it runs again for each candidate book in the folder. Add a cooperative yield per iteration or move the chapter classification off the event loop, as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3190,
+   "explanation": "The new private helpers starting with `_drop_stale_artwork` use multiline docstrings with parameter lists. Use concise one-line docstrings for these private methods and leave implementation details in comments where needed."
+  }
+ ],
+ "request_id": "server-9336-issue-8030448383",
+ "seconds": 34.4484363,
+ "credits": 124.95756
+}
