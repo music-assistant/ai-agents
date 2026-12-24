@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8a814bb2196d90b146410b213e4e0058c5476ffa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tsconfig.node.tsbuildinfo",
+   "line": null,
+   "explanation": "This is a TypeScript build cache of about 500 KB that nothing in the repository uses, and it looks committed by accident. It goes stale as soon as the config files or dependencies change, so later local type checks that rewrite it add large, unrelated diffs.",
+   "fix": "Remove the file from the PR and add `*.tsbuildinfo` to `.gitignore`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new plugin only applies to builds, so the dev server and the Vitest config that merges this file don't run it.",
+   "file": "vite.config.ts",
+   "line": 149
+  },
+  {
+   "fact": "The compressed copies are written next to the originals, which are only read, so a client that doesn't accept gzip can still get the uncompressed files.",
+   "file": "vite.config.ts",
+   "line": 160
+  },
+  {
+   "fact": "The Python package includes the whole build folder, so the new `.gz` files ship without a packaging change.",
+   "file": "MANIFEST.in",
+   "line": 2
+  },
+  {
+   "fact": "The service worker precaches no build files by pattern, so the `.gz` copies don't add to what it downloads.",
+   "file": "vite.config.ts",
+   "line": 43
+  }
+ ],
+ "unread": [
+  {
+   "file": "tsconfig.node.tsbuildinfo",
+   "why": "A generated build cache on a single line of about 500 KB. It was identified and searched, but its content was not read in full."
+  }
+ ],
+ "summary": "The compression step looks correct and the packaging already picks up its output. One problem: a generated TypeScript build cache was committed and should be removed.",
+ "request_id": "frontend-3760-issue-8032197521",
+ "seconds": 40.16450333099999,
+ "credits": 37.19424
+}
