@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9ef1af58639ac44d000d6d2328d194cac74ea6fe",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".github/actions/generate-release-notes/generate_notes.py",
+   "line": 560,
+   "explanation": "The share is a position in the whole section, not among equally important changes. If half of the server's features section is `new-feature` and the frontend's has only enhancements, trimming halfway drops all server enhancements but only half of the frontend's, so the \"same share\" promised by the docstring and README doesn't hold once trimming reaches features.",
+   "fix": "Compute the position and the length per group of changes with the same `get_priority` value within each list."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`main()` is the only non-test caller of the changed functions, and it passes the new `config`, `version` and sectioned `frontend_changes` arguments.",
+   "file": ".github/actions/generate-release-notes/generate_notes.py",
+   "line": 656
+  },
+  {
+   "fact": "Each section is sorted by the same priority key that the drop order uses, so removing the last entry of a list always removes the change that was ranked.",
+   "file": ".github/actions/generate-release-notes/generate_notes.py",
+   "line": 289
+  },
+  {
+   "fact": "The release workflow only reads the notes file from the action, and that output is unchanged.",
+   "file": ".github/workflows/release.yml",
+   "line": 637
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the even split between server and frontend doesn't hold when a section mixes new features and enhancements. The rest of the change looks sound and is well covered by tests.",
+ "request_id": "server-9310-issue-8015518022",
+ "seconds": 51.02800819299999,
+ "credits": 46.66468
+}
