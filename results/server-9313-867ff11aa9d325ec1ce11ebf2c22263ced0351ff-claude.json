@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "867ff11aa9d325ec1ce11ebf2c22263ced0351ff",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2436,
+   "explanation": "The server's own virtual players report manufacturer \"Music Assistant\" (provider.py line 2600), so the old check made them skip the pairing section. Now `is_builtin_client` is False for them, so `_get_security_config_entries` (line 1090) adds a \"connected without encryption\" alert or a \"disconnected\" label if someone opens the settings of such a hidden player.",
+   "fix": "Also skip the pairing section, `setup_flow_available` and `run_setup_flow` when `provider.is_virtual_player(self.protocol_id)` is true."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Virtual players stay hidden, private and session-only without the manufacturer check, because `is_standalone` also checks `is_virtual_player`.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2453
+  },
+  {
+   "fact": "Multi-channel players also report manufacturer \"Music Assistant\", but they already reset the flag to False after each refresh, so dropping that check changes nothing for them.",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 616
+  },
+  {
+   "fact": "A Cast receiver that reports as \"Web Browser\" still becomes a regular bridge output once claimed, because `ride_on` resets the renamed flag.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 499
+  },
+  {
+   "fact": "The web player pairing command reads the renamed flag, and no reference to `is_web_player` is left in the repository.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1676
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the server's own virtual players no longer skip the pairing section in their settings. The role check and the rename are otherwise consistent, and the earlier upgrade point was waived by the maintainer.",
+ "request_id": "server-9313-push-624c77b579f4",
+ "seconds": 76.299396988,
+ "credits": 85.15834
+}
