@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "856a0626bae039607f297ab266bda7d421070ed2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3272,
+   "explanation": "One file whose tags can't be read makes the whole folder return None, so in a flat folder of independent single-file books (a layout the new tests cover) one permanently corrupt file keeps every new or changed book there out of the library, and those files are read again on every sync. Previously only the bad file failed; limit the hold-back to the book the unreadable file could belong to, or still store books with embedded chapters that don't depend on it.",
+   "principle": "Prior project decision: handle failures per item, so one bad entry doesn't skip the rest.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5799#discussion_r3806588845"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3384,
+   "explanation": "`_set_audiobook_checksum` writes straight to the provider_mappings table from the provider. The controller already offers `self.mass.music.update_provider_mapping(..., details=...)`, which this file uses in `_mark_found_mappings_available`, so resolve the library item and go through that instead.",
+   "principle": "MUST treat providers as isolated units: never touch the database directly; coordinate through the controller API.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3375,
+   "explanation": "When a whole book takes over a part's item, this overwrite drops the part's mapping through `set_provider_mappings`, which only deletes the mapping row. The later deletion pass no longer finds an item for that file, so the cleanup in `remove_provider_mapping` never runs and the part's audio analysis (such as stored loudness) is orphaned; remove the replaced chapter mappings through the controller's cleanup path.",
+   "principle": "MUST explicitly clean up related/child rows on delete, as the DB has no cascade delete enabled.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3327#discussion_r2905335902"
+  }
+ ],
+ "request_id": "server-9336-issue-8030448383",
+ "seconds": 179.05791215300002,
+ "credits": 123.2705
+}
