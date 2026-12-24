@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e8ee6fb92ef5504cc7e8880cdbff76c7eab565ec",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 247,
+   "explanation": "`_audio_format` is still hardcoded to ALAC 44.1 kHz/16-bit and goes into every StreamDetails, but AirPlay 2 senders can also deliver buffered AAC, so AirPlay 2 sessions can report the wrong source codec and quality. Derive the format from the session, or use `ContentType.UNKNOWN` for the source codec when `smi_name` is set.",
+   "principle": "Keep StreamDetails audio-quality fields (codec, bit depth, sample rate) accurate; set ContentType.UNKNOWN rather than guess wrong.",
+   "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1168251023"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1440,
+   "explanation": "This warning is the same whichever capability is missing and never mentions the required `smi11` interface version, so a build with AirPlay 2 but another interface version is told it needs AirPlay 2. The README changed in this PR promises that the log says which requirement is missing; use the separate capability results to name it.",
+   "principle": "Do not collapse distinct failures into a single boolean outcome that hides the actual cause.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/helpers.py",
+   "line": 81,
+   "explanation": "This comment still says the configuration runs an AirPlay 2 build as classic AirPlay, which is no longer true when the new \"Receive AirPlay 2\" setting is on. Update it, as was done for the same statement in bin/README.md.",
+   "principle": "Comments must describe the current behavior of the code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1076,
+   "explanation": "Deriving the silence size from `_decoded_audio_format` is a refactor AirPlay 2 does not need: the pipe stays 16-bit 44.1 kHz stereo, so the result is the same 176400 bytes, yet two existing tests had to be changed for it. Move it to its own PR or to the one that changes the pipe format.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated refactors into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-9371-issue-8046963648",
+ "seconds": 102.47902842800002,
+ "credits": 91.33682
+}
