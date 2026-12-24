@@ -4,53 +4,34 @@
  "head_sha": "f2edce530db82a645fef86c6b6c0038616efda8d",
  "findings": [
   {
-   "severity": "problem",
-   "file": "src/layouts/default/PlayerOSD/PlayerControlBtn/CrossfadeIcon.vue",
-   "line": 16,
-   "explanation": "The smart crossfade icon gets a new look, but the description has no before and after screenshots. `CLAUDE.md` asks for them in every PR that changes UI.",
-   "fix": "Add before and after screenshots of the player controls to the description, including the phone layout."
-  },
-  {
-   "severity": "minor",
-   "file": "src/layouts/default/PlayerOSD/PlayerControlBtn/ShuffleBtn.vue",
-   "line": 80,
-   "explanation": "The comment above `smartShuffleActive` still says it drives the \"twinkling smart-shuffle indicator\", but this PR makes the sparkle still.",
-   "fix": "Drop the word \"twinkling\" from the comment."
-  },
-  {
    "severity": "minor",
    "file": "tests/layouts/PlayerFullscreenHeaderControls.test.ts",
-   "line": 116,
-   "explanation": "Three test names (lines 116, 124 and 133) still say the crossfade icon \"animates\" or \"does not animate\". They now only check whether the smart sparkle is shown.",
+   "line": 133,
+   "explanation": "The test names \"animates our own smart fade\" and \"does not animate ...\" (lines 116 and 124) no longer match the code: the crossfade icon never animates now, and these tests only check whether the smart sparkle is requested.",
    "fix": "Rename them, for example to \"marks our own smart fade with a sparkle\" and \"does not mark a standard fade as smart\"."
   }
  ],
  "earlier": [],
  "blast_radius": [
   {
-   "fact": "The header is the only place that uses AutoplayIcon, and neither use passes the removed `active` or `paused` props. The button's `data-active` still shows that autoplay is on.",
+   "fact": "The only template uses of AutoplayIcon are in this header, and neither passes the removed `active` or `paused` props.",
    "file": "src/layouts/default/PlayerOSD/PlayerFullscreenHeaderControls.vue",
    "line": 144
   },
   {
-   "fact": "Outside the header, CrossfadeIcon is only used as an audio processing stage icon. That passes only `size`, so removing `paused` doesn't affect it.",
+   "fact": "The other user of CrossfadeIcon renders it through a dynamic component that passes only `size`, so removing `paused` doesn't affect it.",
    "file": "src/components/AudioProcessingStage.vue",
    "line": 12
   },
   {
-   "fact": "ShuffleBtn is the only component that renders ShuffleIcon, and it passes only `size` and `smart`, which are both unchanged.",
-   "file": "src/layouts/default/PlayerOSD/PlayerControlBtn/ShuffleBtn.vue",
-   "line": 18
-  },
-  {
-   "fact": "The smart shuffle sparkle stays inside the 24x24 view box, so removing `overflow: visible` from ShuffleIcon doesn't clip it.",
+   "fact": "ShuffleBtn still uses the `size` and `smart` props of ShuffleIcon, which are unchanged. The still sparkle fits inside the icon's viewBox, so removing `overflow: visible` doesn't clip it.",
    "file": "src/layouts/default/PlayerOSD/PlayerControlBtn/ShuffleIcon.vue",
    "line": 30
   }
  ],
  "unread": [],
- "summary": "The animations are removed cleanly and nothing still uses the dropped props. The description needs screenshots, and one comment and three test names still describe the old movement.",
- "request_id": "frontend-3751-issue-8029911240",
- "seconds": 42.40483587300001,
- "credits": 37.05478
+ "summary": "The switch to still icons is clean and no remaining caller relies on the removed props or styles. There is one minor point about outdated test names.",
+ "request_id": "frontend-3751-issue-8030551219",
+ "seconds": 31.759001643000005,
+ "credits": 36.53436
 }
