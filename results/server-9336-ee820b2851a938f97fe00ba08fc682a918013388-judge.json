@@ -6,22 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
-    "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 3198
-   },
-   {
-    "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised in comment 5045725315 and waived by the maintainer on this head as a known limit, to be left until someone reports a folder stuck on a corrupt file. The code has not changed since, so that decision stands.",
+    "reason": "Already raised on this code and waived by the maintainer (review-5046001426) as a known limit, left until someone reports a folder stuck on a corrupt file. The code has not changed since.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 3287
    },
@@ -32,7 +21,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised in comment 5045725296, which covers both later parts arriving and a repair after a folder change or a failed first repair. The maintainer waived it: a changed local file overwrites its library item, as on dev, and keeping the copies is out of scope for this PR.",
+    "reason": "Both the later-parts case and the failed or outdated repair case were already raised together and waived by the maintainer (review-5046001214). The removed code on the base branch also overwrote the library item of any file with a stored checksum, so this is existing behavior and not a new critical bug.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 3381
    },
@@ -40,38 +29,49 @@
     "ids": [
      "C3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The loop only visits stored paths that are no longer in the scan, normally a handful, and does cheap string work on each. The set built from all files is one light in-memory pass, and the heavier loop over the folders does suspend in every round. A noticeable stall in normal use is not plausible.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The path set is built without suspending, but that is one cheap attribute read per file, like the existing grouping loops beside it. The loop after it only covers stored files that are gone, normally a handful, and the heavier per-folder loop does suspend. A noticeable stall is not plausible in normal use.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
     "line": 1990
+   },
+   {
+    "ids": [
+     "B1",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 3198
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "Frontend item. The PR only mentions backlog#123 as an example in a template comment in its description; it changes audiobook syncing in the server."
+    "evidence": "backlog#123 only appears as an example in the PR template's comment. This PR fixes audiobook sync in the server."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend item that this PR does not link; backlog#123 is only an example in the description's template comment."
+    "evidence": "Frontend work from an item the PR does not really link."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend item that this PR does not link; backlog#123 is only an example in the description's template comment."
+    "evidence": "Frontend work from an item the PR does not really link."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend item that this PR does not link; backlog#123 is only an example in the description's template comment."
+    "evidence": "Frontend work from an item the PR does not really link."
    }
   ],
   "human_points": [
    {
-    "point": "Save and clear audiobook checksums through the music controller instead of writing directly to the database.",
+    "point": "Save and clear audiobook checksums through the music controller instead of writing to the database directly.",
     "raised_by": [
      "review-5045454100"
     ],
@@ -79,7 +79,7 @@
     "status": "addressed"
    },
    {
-    "point": "After a failed full reread, also reset the file checksums of single-file books so the next sync reads them again.",
+    "point": "Reset the matching file checksums of single-file books when a full reread of their folder fails.",
     "raised_by": [
      "review-5045454089"
     ],
@@ -89,7 +89,7 @@
     "status": "waived"
    },
    {
-    "point": "Keep a book's copies at other music sources, and the information they supplied, when more parts arrive or a repair is retried.",
+    "point": "Keep a book's copies at other music sources and their information when its library item is replaced.",
     "raised_by": [
      "review-5045725296"
     ],
@@ -99,7 +99,7 @@
     "status": "waived"
    },
    {
-    "point": "Keep storing standalone books in a folder that also holds a corrupt file.",
+    "point": "Keep syncing standalone books in a folder that also holds a corrupt file.",
     "raised_by": [
      "review-5045725315"
     ],
@@ -135,7 +135,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Audiobooks split across several files now get the right length and chapters, and the next sync repairs affected books already in the library.\n\nThe Local files provider now saves and clears book checksums through the music controller, as requested. The other earlier requests were waived.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Audiobooks split across several files now show the correct length and chapter order, and the next sync repairs affected books already in the library.\n\nThe Local files provider now saves and clears audiobook checksums through the music controller, as requested. A maintainer waived the other earlier requests.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -149,9 +149,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: the remaining findings are a minor docstring point, points the maintainer already waived, and an event-loop concern that does not hold in normal use. The backlog item in the spec is unrelated to this PR."
+  "summary": "No requested changes remain: the serious findings repeat points the maintainer already waived on this code, and the rest are minor. The linked spec item is only an example from the PR template and does not apply."
  },
- "request_id": "server-9336-issue-8034448627",
- "seconds": 62.595169700000014,
- "credits": 56.61822
+ "request_id": "server-9336-refresh-ee820b2851a9-2612241328",
+ "seconds": 52.73989502500001,
+ "credits": 49.82244
 }
