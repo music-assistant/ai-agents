@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "99163933c57cfb51f9880f3374d3f6b52e9e5622",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The rows come from aiosqlite's cursor, which fetches them in small chunks from its connection thread, so the loop suspends at every chunk. Between chunks it only does a dict addition and a timezone conversion on rows SQL already grouped per 15 minutes, far below the few hundred milliseconds the event-loop standard guards against. The same loop was already there for the play counts and is only moved into a helper.",
+    "file": "music_assistant/controllers/statistics/time_series.py",
+    "line": 512
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (server#9337, frontend#3753)",
+    "status": "not-applicable",
+    "evidence": "Covered by the separate PR server#9337, which this PR is stacked on. Radio stays out of these statistics: music_assistant/controllers/statistics/time_series.py:137."
+   },
+   {
+    "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio (server#9338, frontend#3754)",
+    "status": "met",
+    "evidence": "Server part: the new command at music_assistant/controllers/statistics/time_series.py:168 and radio sessions at music_assistant/controllers/player_queues/playback_tracker.py:1019. Covered by test_listening_time_activity_adds_track_lengths_and_sessions and test_episodes_count_for_their_podcast_radio_for_itself_and_tracks_not_at_all. The display is in frontend#3754."
+   },
+   {
+    "requirement": "Finished books, e.g. \"books finished this year\"",
+    "status": "not-applicable",
+    "evidence": "The backlog item says this is a separate PR that is not started."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This looks good and meets the server requirements for listening time by weekday and hour in music-assistant/backlog#696. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the server part of listening time by weekday and hour, including radio, from backlog#696. Per-item statistics and finished books are separate PRs.",
+    "draft": null
+   }
+  },
+  "summary": "No changes requested: the one finding was rejected, and the server part of the linked backlog item is met."
+ },
+ "request_id": "server-9338-issue-8030780010",
+ "seconds": 50.32024406700003,
+ "credits": 48.39832
+}
