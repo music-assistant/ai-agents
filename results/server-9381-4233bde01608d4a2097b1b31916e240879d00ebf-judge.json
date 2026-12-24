@@ -1,0 +1,156 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4233bde01608d4a2097b1b31916e240879d00ebf",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "LRCLIB sets low_priority_retry_attempts=1, so throttle_with_retries raises RetriesExhausted on the first ProxyBudgetUsedUpError without sleeping, and _get_data is not wrapped with wait_for_background_share. _update_track_metadata then makes the track due again only after 7 days. The README's claim that throttle_with_retries sits the wait out is wrong for this route. It delays lyrics rather than breaking a core function, so it is a problem and not a critical.",
+    "file": "music_assistant/providers/lrclib/__init__.py",
+    "line": 73
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The share is a fixed half of 60 points a minute and 300 saved points, while the Identity section of the same README says the proxy gives new keys a lower budget. The first scan of a new install, the case the PR describes, runs on a new key, so background work can take more than half of the real budget. The size of the new-key budget is not in the repository, so how much room is left for users is unknown.",
+    "file": "music_assistant/controllers/provider_proxy/constants.py",
+    "line": 51
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A 502 with X-Cache is refunded although the proxy may have charged for the failed fetch, but the repository does not show that it charges for a 502. The effect is small: three failures in a row open the route's breaker, and half of the budget stays outside the share, so occasional failures would not use up the room for users.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 348
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method has a multi-line docstring with a parameter list and internal details; the team's guidelines ask for one line.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 430
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The one-line docstring of this private method was expanded into a multi-line one with a parameter list, against the team's guidelines.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 654
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of this private helper was already multi-line and the PR expands it further; the team's guidelines ask for one line.",
+    "file": "music_assistant/controllers/cache/helpers.py",
+    "line": 352
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as example text in the PR template's comment; the PR gives its related issue as n/a and changes no frontend code."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as example text in the PR template's comment; this PR is about the provider proxy budget."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as example text in the PR template's comment; this PR is about the provider proxy budget."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as example text in the PR template's comment; this PR changes no frontend code."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Have Last.fm wait for the background budget to refill and retry, with a test for a burst that exceeds the budget.",
+    "raised_by": [
+     "review-5050761040"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Have fanart.tv and TheAudioDB wait for the background budget to refill and retry instead of giving up.",
+    "raised_by": [
+     "review-5050761046"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Check the background budget before taking a circuit breaker's recovery attempt, so a held-back lookup can't prolong the pause for user requests.",
+    "raised_by": [
+     "review-5050761048"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The separate background budget keeps user requests out of the limit, but two cases still need attention. All three earlier requests are fixed: Last.fm, fanart.tv and TheAudioDB now wait for the budget to refill, and a blocked background lookup no longer uses up the proxy\u2019s chance to recover after a pause.\n\n**Requested changes**\n\n1. [PROBLEM] A background lookup that runs out of budget can leave a track without lyrics for a week (see the comment on `README.md`).\n2. [PROBLEM] On a new install, the first library scan can use more than half of the available proxy budget (see the comment on `constants.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/provider_proxy/README.md",
+    "line": 91,
+    "body": "[PROBLEM] Unlike what\u2019s described here, LRCLIB gets only one attempt at a background lookup (`music_assistant/providers/lrclib/__init__.py:73`), so it gives up immediately when the budget runs out. Instead of waiting about two seconds for one point, Music Assistant waits seven days before the track is due for another lookup. Put `@wait_for_background_share` directly below `@throttle_with_retries` on LRCLIB\u2019s `_get_data`, add a test for a background lookup that has to wait, and list LRCLIB here among the providers that use that helper.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/provider_proxy/constants.py",
+    "line": 51,
+    "body": "[PROBLEM] These limits assume the proxy allows 60 points a minute and 300 saved points, but the README\u2019s Identity section says new installations start with a smaller budget. During the first library scan, background lookups could therefore spend more than half of the available points, possibly leaving none for user searches. Set the background share to half the starting budget or calculate it from the budget the proxy actually grants.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain: background LRCLIB lookups fail instead of waiting for the share, and the share does not account for the lower budget of new keys. The three earlier requested changes are fixed."
+ },
+ "request_id": "server-9381-issue-8049135591",
+ "seconds": 74.81647485400003,
+ "credits": 75.78926
+}
