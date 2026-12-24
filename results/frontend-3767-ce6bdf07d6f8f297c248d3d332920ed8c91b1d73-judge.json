@@ -1,0 +1,123 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ce6bdf07d6f8f297c248d3d332920ed8c91b1d73",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "MediaSearch passes allowedMediaTypes to useProgressiveSearch once at setup. The dialog content stays mounted during its 200 ms close animation, and the bridge accepts a new pick as soon as the first is answered. A page that chains picks of different types can therefore search the old types while the results are filtered on the new ones. Nothing keys the dialog or the search per request.",
+    "file": "src/components/ProviderPagePickerDialog.vue",
+    "line": 16
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR adds a user-facing dialog, and its description has no screenshot or video. The repository's standards require one in every PR that changes UI.",
+    "file": "src/components/ProviderPagePickerDialog.vue",
+    "line": null
+   },
+   {
+    "ids": [
+     "B5",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The test builds partial items and casts them, although typed track() and album() factories exist and the repository's instructions say to reuse them. None of the items has artists, so the artist branch of subtitle() is never exercised.",
+    "file": "tests/components/ProviderPagePickerDialog.test.ts",
+    "line": 43
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "subtitle() repeats the type and artists logic of itemSubtitle in MediaSearch.vue, and CommandCenter.vue has a near-identical version. It is a small duplication with no effect on behavior.",
+    "file": "src/components/ProviderPagePickerDialog.vue",
+    "line": 124
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "remove() deletes the focused button without moving focus to a neighbor, while MusicQuizSourceSelector.vue does so for its equivalent list. Removing items still works, so this is an optional keyboard improvement.",
+    "file": "src/components/ProviderPagePickerDialog.vue",
+    "line": 120
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "The PR links no backlog item: backlog#123 appears only as the example in the description template's comment. This PR adds a music picker for provider pages."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "The onboarding wizard is not part of this PR; backlog#123 is only the template's example link."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "The onboarding wizard is not part of this PR; backlog#123 is only the template's example link."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "This item is about the onboarding page, which is not part of this PR; backlog#123 is only the template's example link."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach is sound, with three changes needed before this is ready.\n\n**Requested changes**\n\n1. [PROBLEM] Opening the picker twice in quick succession for different types of music can leave the second search empty (see the comment on `ProviderPagePickerDialog.vue`).\n2. [PROBLEM] The PR description is missing a preview of the new dialog. Please add a screenshot or short video that includes the layout at phone width (about 390px), as required by our [UI review guidelines](https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327).\n3. [PROBLEM] The dialog test uses incomplete music items and misses the case where the subtitle shows artist names (see the comment on `ProviderPagePickerDialog.test.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/ProviderPagePickerDialog.vue",
+    "line": 16,
+    "body": "[PROBLEM] If a page asks the user to pick an album while the previous track picker is still closing, the search can still look for tracks while the list only shows albums, leaving it empty. This happens because the search reads the media types only once and stays active during the 200 ms closing animation. Give each pick request its own key so it starts a fresh search, and test two consecutive picks with different media types.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/components/ProviderPagePickerDialog.test.ts",
+    "line": 43,
+    "body": "[PROBLEM] The type casts hide missing fields in these test items, and none of them has artists, so the test wouldn't catch missing artist names in the picker. Use the `track()` and `album()` helpers from `tests/fixtures/` as described in our [project guidelines](https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md), and include an item with artists to check that their names appear in the subtitle.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems: consecutive picks can reuse a stale search, the new dialog has no screenshots, and its test bypasses the typed fixtures. The PR links no backlog item, so the listed spec does not apply."
+ },
+ "request_id": "frontend-3767-issue-8035369256",
+ "seconds": 67.66960780599993,
+ "credits": 51.2486
+}
