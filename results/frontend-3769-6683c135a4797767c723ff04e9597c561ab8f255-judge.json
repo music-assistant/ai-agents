@@ -1,0 +1,86 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6683c135a4797767c723ff04e9597c561ab8f255",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs another client to switch the player to stereo in the short time this dialog is open with Speaker distance selected, which is not realistic in normal use. The result is also harmless: the server doesn't play the filter on stereo, and the page shows the new note and lets the user remove it. Opening the dialog again picks a valid type.",
+    "file": "src/views/settings/EditPlayerDsp.vue",
+    "line": 607
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "outputLayout starts as stereo and loadOutputLayout runs separately from the DSP config load, so the note can show briefly on a 5.1 or 7.1 player with a saved Speaker distance filter. If the player config read fails, the layout stays stereo until a later read succeeds. It only affects a short-lived note, or the filter list after a failed read, and no saved settings are lost.",
+    "file": "src/views/settings/EditPlayerDsp.vue",
+    "line": 301
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", and then gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "status": "not-applicable",
+    "evidence": "The PR only makes the DSP page follow the chosen layout (src/views/settings/EditPlayerDsp.vue:591). The setting and the stream are outside this PR."
+   },
+   {
+    "requirement": "Surround works for own files, media servers, URLs and live sources; streaming services stay stereo.",
+    "status": "not-applicable",
+    "evidence": "The PR changes only the DSP settings page, its English text and its tests."
+   },
+   {
+    "requirement": "A stereo source plays on the front speakers, and an upmixer is a choice per player.",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR, which only covers where the Speaker distance filter is offered."
+   },
+   {
+    "requirement": "A player that cannot play surround keeps getting the stereo mix it gets today, also next to a surround player in the same group.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't change the audio a player gets."
+   },
+   {
+    "requirement": "Sendspin speakers can be combined into one surround player.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't touch combining Sendspin speakers."
+   },
+   {
+    "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
+    "status": "not-applicable",
+    "evidence": "This is about playback, which this PR doesn't change. Hiding Speaker distance on stereo players is the PR's stated purpose, and a saved filter stays visible and removable (src/views/settings/EditPlayerDsp.vue:299)."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The new tests cover which filters users can choose, which one is selected by default and when the note appears for a saved filter.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The DSP settings page part of music-assistant/backlog#494: Speaker distance is offered only on players set to 5.1 or 7.1, with a note on a filter already saved on a stereo player.",
+    "draft": null
+   }
+  },
+  "summary": "No changes requested; one minor point about the note showing briefly while the player's layout loads. The description asks to merge music-assistant/server#9376 first."
+ },
+ "request_id": "frontend-3769-issue-8046293808",
+ "seconds": 39.475748554000006,
+ "credits": 40.0062
+}
