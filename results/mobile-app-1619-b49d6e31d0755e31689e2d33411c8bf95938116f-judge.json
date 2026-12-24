@@ -6,25 +6,25 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The view model repeats the small request-and-decode calls that MainDataSource still has for the car DSP code. The duplication is a few lines, the description explains the move, and behaviour is unaffected, so sharing them is optional.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
-    "line": 232
-   },
-   {
-    "ids": [
-     "A2",
-     "B1",
+     "A1",
+     "B2",
      "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The test does sit below the private preset helper, apart from the other view model tests. This is only an ordering point.",
+    "reason": "The new test sits below the private `preset` helper, while the other tests are above the helpers. This only affects ordering.",
     "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
     "line": 304
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The view model repeats the small DSP request and decode calls that MainDataSource still offers to the car code. The duplication is real but small, and the PR description explains the switch to the client.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+    "line": 232
    },
    {
     "ids": [
@@ -32,7 +32,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "load() does reset the saving state while an earlier save can still be running. To hit it, the user must close the dialog, reopen it, wait for the config to load and make another change, all before the first save is answered. That is unlikely in normal use, and the reopened dialog reads the config again and follows update events.",
+    "reason": "Reopening does reset the saving flag while the old save still runs. Losing a change also needs the later config read to be answered before the earlier save is processed, and a new tap before the update event arrives. That is unlikely in normal use.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
     "line": 69
    },
@@ -40,9 +40,9 @@
     "ids": [
      "C2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "reloadConfig lacks the eventConfig check that read() has, so the gap is real. It needs a failed save and a change from another client that lands within the short recovery read, with the older answer handled after the event. That is too rare in normal use to be more than an optional hardening.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a failed save, a change from another client during the short reload, and an older answer delivered after the newer event. A change made before the server reads the config is already in the answer, and one made after it normally arrives as a later event. This is not plausible in normal use.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
     "line": 219
    },
@@ -52,15 +52,15 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A pending request can't succeed after its connection drops: every transport loss fails all pending requests. The preset save then returns null and goes to reloadConfig, which keeps upToDate as it is, so the old snapshot isn't restored.",
-    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/SessionMachine.kt",
-    "line": 350
+    "reason": "Every pending request fails when its transport is lost, and replies never cross connections. A preset request pending during a drop therefore takes the failure path and reloads the config instead of restoring the snapshot.",
+    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/RpcEngine.kt",
+    "line": 130
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Collecting the events on the main thread can hold up every pending request. Queue them without blocking the sender, subscribe before the config request, and add a test with a blocked consumer.",
+    "point": "Collecting the API events on the main thread can hold up every pending request. Queue them without blocking the sender, keep the order and early subscription, and add a test with a blocked consumer.",
     "raised_by": [
      "issue-7977549978"
     ],
@@ -68,9 +68,8 @@
     "status": "open"
    },
    {
-    "point": "Keep the web editor link reachable on small screens, such as a phone in landscape.",
+    "point": "The DSP dialog needs to work on small screens, where the web editor link could be cut off.",
     "raised_by": [
-     "review-5039438331",
      "review-5041440566"
     ],
     "settled_by": [],
@@ -88,10 +87,9 @@
     "status": "addressed"
    },
    {
-    "point": "Tell the user when a DSP change could not be saved, and log the failure.",
+    "point": "Tell the user when a DSP change or preset fails to save, and log the failure.",
     "raised_by": [
-     "review-5039438322",
-     "review-5046709446"
+     "review-5039438322"
     ],
     "settled_by": [
      "review-5047703022",
@@ -100,7 +98,18 @@
     "status": "addressed"
    },
    {
-    "point": "Add a test that decodes a raw player_dsp_config_updated message and checks the player ID and the DSP settings.",
+    "point": "Keep the web editor link reachable on short screens.",
+    "raised_by": [
+     "review-5039438331"
+    ],
+    "settled_by": [
+     "review-5046677546",
+     "review-5046709950"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a test that decodes a raw player_dsp_config_updated message and checks the player ID and DSP settings.",
     "raised_by": [
      "review-5039438337"
     ],
@@ -111,12 +120,13 @@
     "status": "addressed"
    },
    {
-    "point": "Clear the old error message when a preset is applied successfully after a failed save, and add a test for it.",
+    "point": "Clear the old save error when a preset is applied successfully, and add a test for it.",
     "raised_by": [
      "review-5047789401"
     ],
     "settled_by": [
-     "review-5048902942"
+     "review-5048902942",
+     "review-5048940035"
     ],
     "status": "addressed"
    }
@@ -127,7 +137,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. The last requested change is fixed: applying a preset successfully after a failed save now clears the old error message, and the new test covers that case.\n\nA maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good, and all five earlier requests are addressed.\n\nAfter a disconnect, editing stays disabled until the latest DSP settings load. The app logs failed saves and tells users when a change wasn't saved, even if it can't reload the settings. Applying a preset successfully clears any previous save error. The web editor link stays visible on short screens, and a new test checks that the app reads the player ID and settings from the server's raw DSP update message.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -137,13 +147,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "",
+    "covers": "Part of #1618: the DSP dialog no longer loses quick changes, reloads after a failed save, follows changes from other clients and links to the web editor.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the remaining findings are minor, and the last earlier request is fixed with a test. Two points from a maintainer still await that maintainer's confirmation."
+  "summary": "No critical bugs or problems were confirmed, only three minor points. The earlier requested changes are fixed, and two points from a maintainer still await their confirmation."
  },
- "request_id": "mobile-app-1619-push-b49d6e31d075",
- "seconds": 109.36240985799998,
- "credits": 78.01806
+ "request_id": "mobile-app-1619-refresh-b49d6e31d075-2612242235",
+ "seconds": 67.37406355800002,
+ "credits": 61.82464
 }
