@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5bf2a317aec7e35eba408a46dcce14dbb7756db8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2099,
+   "explanation": "For a show with more than 50 episodes, an episode finished in the Spotify app that is on neither the first page nor the page ending with the oldest unplayed episode can stay unplayed in the list indefinitely. Each check renews the 30-day expiry, and refreshing the podcast by hand still reads only those pages, whereas a new episode used to cause the whole list to be read again.",
+   "fix": "Load the whole listing when a person explicitly refreshes the podcast, or store when it was last loaded in full and reload it after a long interval."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_podcast_episodes is the only production caller of _get_podcast_episodes_data, and it only reads the returned list, still ordered newest first.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 783
+  },
+  {
+   "fact": "Playing a podcast asks for the live resume point of each episode the list marks as unplayed, so an outdated unplayed state costs extra requests but does not start a finished episode.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 563
+  },
+  {
+   "fact": "The library sync turns on cache bypass when the episode count changes, which skips the 12-hour check marker, so new episodes are still picked up right away.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2449
+  },
+  {
+   "fact": "The latest-episode recommendation only uses the episode with the highest position, which is on the first page that every check reads.",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 438
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the played state of some older episodes can stay outdated, even after a manual refresh. The supplied spec describes an onboarding page unrelated to this PR, so the change was reviewed against its own description and the project standards.",
+ "request_id": "server-9289-push-5bf2a317aec7",
+ "seconds": 117.895838475,
+ "credits": 101.01204
+}
