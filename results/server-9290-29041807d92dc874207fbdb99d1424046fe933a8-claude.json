@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "29041807d92dc874207fbdb99d1424046fe933a8",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The stop moved into `_stop_moved_copy` now first checks that the group still plays the queue. `_hand_over_moved_group` already returns when it does not, with no await in between, so the existing stop path behaves as before.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2233
+  },
+  {
+   "fact": "The sync group path is still chosen first and still runs `_follow_moved_group`. Only a playing own queue whose item is served in parts, with a new leader not in flow mode, takes the new path.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2185
+  },
+  {
+   "fact": "The locks are collected on a stack that releases them when the wait is cancelled, so the shorter timeout around `get_playback_locks` leaves no lock held.",
+   "file": "music_assistant/controllers/players/locks.py",
+   "line": 170
+  },
+  {
+   "fact": "`move_playing_queue` swaps the queues without a position, so the moved queue keeps its session and play state. Only the target's old queue has its pending playback cancelled and its session ended.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4169
+  }
+ ],
+ "unread": [],
+ "summary": "No open findings. The hand-over moves the queue only after the new leader confirms its role and the final checks pass under both playback locks; the maintainer settled the remaining point about Stop during the wait as intended, and the README documents it.",
+ "request_id": "server-9290-issue-8019790621",
+ "seconds": 106.801398862,
+ "credits": 127.14198
+}
