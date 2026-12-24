@@ -1,0 +1,57 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "298fff5788addc9024113da437993b33e9fad282",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 2297,
+   "explanation": "The docstring of the private helper `_add_play_history_duration` runs over several lines and explains how the backfill works, while the review guidelines ask for one line on private functions.",
+   "fix": "Keep the first sentence as the docstring and move the note about the stored progress to a short comment above the UPDATE."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_store_progress` has one caller, `mark_item_played`, and it passes the new required `duration` argument.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2273
+  },
+  {
+   "fact": "A length found while streaming is applied to the queue item and its media item before the play is judged and recorded, so the stored play can include it.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1280
+  },
+  {
+   "fact": "The new `duration` column in the shared query parts is an aggregate and not a grouping key, so the number of rows and the play counts in the rankings, genres and decades stay the same.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 83
+  },
+  {
+   "fact": "Artists without any known length now reach the listening time query, but their NULL total sorts last and is skipped, so they do not push out artists with a known length.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 268
+  },
+  {
+   "fact": "The migration runs before the indexes are created, so the new column exists when the index that includes it is built.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 274
+  },
+  {
+   "fact": "The step for schema 77 is gated at `prev_version <= 76` and the version goes from 76 to 77, so it runs on databases at the previous version.",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 1479
+  },
+  {
+   "fact": "Merging library items only changes the item id of the history rows, so the stored length of each play is kept.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4853
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about a docstring. The migration, the stored length and the changed listening time queries look correct from reading the code.",
+ "request_id": "server-9315-issue-8017069690",
+ "seconds": 89.57958866299998,
+ "credits": 91.87884
+}
