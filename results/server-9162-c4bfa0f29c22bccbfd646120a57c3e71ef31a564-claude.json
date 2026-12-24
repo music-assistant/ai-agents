@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c4bfa0f29c22bccbfd646120a57c3e71ef31a564",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 188,
+   "explanation": "A maintainer's objection in the PR conversation is still unanswered: this special case for a missing username header is seen as a workaround, and the header should either be set by Home Assistant or be covered by proper OIDC support. The code works as described, but the approach needs agreement before merge.",
+   "fix": "Settle the approach with the maintainer first: get the header set upstream, wait for the planned OIDC support, or agree to accept this as an interim fix."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 681,
+   "explanation": "The private helper `_is_confirmed_ha_account` has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private functions.",
+   "fix": "Keep only the first sentence as a single-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `match_username` parameter defaults to True, so the only other production caller, the Home Assistant OAuth login, keeps matching by username as before.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 1036
+  },
+  {
+   "fact": "HTTP requests only reach `resolve_ingress_user` after the check that they come from the Supervisor on the ingress site, so accepting a user ID without a username does not let other peers sign in with forged headers.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 138
+  },
+  {
+   "fact": "The websocket sign-in only checks whether `resolve_ingress_user` returns a user, so an account without a username is signed in and a refused one still falls back to token auth.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 580
+  },
+  {
+   "fact": "An unlinked account without a username is only accepted when its ID is in Home Assistant's user list; any failure of that lookup raises AuthenticationFailed, which refuses the sign-in.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 695
+  }
+ ],
+ "unread": [],
+ "summary": "No functional bugs found in the sign-in change, and the new tests cover its main paths. One problem remains, a maintainer's unanswered objection to the approach, plus one minor docstring point.",
+ "request_id": "server-9162-push-c4bfa0f29c22",
+ "seconds": 44.95504052000001,
+ "credits": 66.772
+}
