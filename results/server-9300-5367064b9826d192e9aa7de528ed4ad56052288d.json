@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "5367064b9826d192e9aa7de528ed4ad56052288d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1877,
+   "explanation": "The channel-count decision trusts the provider's advertised channels without restricting surround output to FLAC, WAV and PCM. A provider advertising six-channel AAC or MP3 would get a surround stream despite the stereo-only requirement, and MP3 encoding would fail."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6059,
+   "explanation": "Selecting the layout-specific rate/depth pairs does not ensure the resulting bit depth is supported. For example, a player advertising 5.1 exclusively at 24 bits receives 16-bit output for a 16-bit track because the subsequent source-depth cap overrides the advertised minimum."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1207,
+   "explanation": "Skipping analysis whenever a surround buffer differs from the source channel count leaves quad sources and 7.1 sources played in 5.1 without playback-derived loudness or smart-fade analysis. Preserve a stereo analysis path from the original source instead of disabling analysis for these combinations."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 500,
+   "explanation": "The implementation skips convolution on surround streams but provides no corresponding DSP-page explanation that convolution, balance, stereo width and crossfeed are unavailable. The specification explicitly requires that feedback so users understand why enabled filters have no effect."
+  },
+  {
+   "severity": "critical",
+   "file": "tests/controllers/streams/test_multi_channel_routes.py",
+   "line": 91,
+   "explanation": "Surround capability exists only through monkeypatching the demo player in tests. The required surround demo player is missing, leaving no shipped provider through which developers can exercise the feature without modifying code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1213,
+   "explanation": "The new private helper has a multiline docstring with parameter documentation despite the review convention requiring single-line private-method docstrings. Describe the stored-value fallback in one sentence."
+  }
+ ],
+ "request_id": "server-9300-issue-8019649867",
+ "seconds": 30.685956473999994,
+ "credits": 87.45032
+}
