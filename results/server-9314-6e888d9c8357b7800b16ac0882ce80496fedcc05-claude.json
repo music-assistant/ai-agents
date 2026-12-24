@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6e888d9c8357b7800b16ac0882ce80496fedcc05",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2041,
+   "explanation": "The loop that expands the request never suspends for plain song links, so a long selection runs through it in one go while other tasks wait. The project's event loop standard asks for a suspension in every round, and the loops before and after this one already have it.",
+   "fix": "Add `await asyncio.sleep(0)` at the start of this loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2409,
+   "explanation": "Tidal lists a playlist song's album with only its id and name, which passes this check, so the entry is saved without `album_year`. The lookup used before fetched the full album with its year, which matching uses to recognise a remaster whose title doesn't say so.",
+   "fix": "Set the album year in Tidal's `parse_track` if the playlist listing provides a release date."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `parent_uri` parameter is optional and defaults to None, so the callers that don't pass it (player queues, the MCP server, smart playlists and `add_playlist_track`) keep working unchanged.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 475
+  },
+  {
+   "fact": "The builtin provider's `add_playlist_tracks` still accepts the same arguments and returns nothing; it hands over to `add_playlist_items` without listed items, so every song is still looked up for direct callers.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 588
+  },
+  {
+   "fact": "Playlist migration writes builtin destinations through its own method and only calls `add_playlist_tracks` for other providers, so saving part of a failed add doesn't affect it.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1279
+  },
+  {
+   "fact": "Only errors that mean the source playlist can't be listed fall back to single lookups. Rate limits, timeouts and temporary errors on any page end the add, because `iter_tracks` raises them.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2312
+  },
+  {
+   "fact": "API_SCHEMA_VERSION goes from 136 to 137, which covers the new parameter on an existing command.",
+   "file": "music_assistant/constants.py",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "One problem and one minor point: the loop that expands a long selection doesn't give other tasks a turn, and songs copied from Tidal playlists lose their album year.",
+ "request_id": "server-9314-issue-8017907948",
+ "seconds": 166.976747166,
+ "credits": 123.89996
+}
