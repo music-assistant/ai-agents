@@ -1,0 +1,180 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "24a92fafc9b8838fd79927a98f35fea602a7ba73",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A3",
+     "B2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Accepting a provider that names no challenge methods is deliberate: a comment says so, a test covers it, and S256 is always sent. A list without S256 is still refused. Only the PR description is out of step.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 610
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The two checks do differ, so an empty preferred_username is not replaced. It only matters if a provider sends an empty or null username in the ID token but a filled one in UserInfo, which is unlikely in normal use. Sign-in still verifies correctly.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 479
+   },
+   {
+    "ids": [
+     "A1",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "UserInfo is only read when preferred_username or a requested extra claim is missing, and the docstring does not state that condition.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 293
+   },
+   {
+    "ids": [
+     "A4",
+     "B5",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private module functions have multi-line docstrings with parameter lists, while the review guidelines ask for one line.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 498
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No test calls IdentityProvider.authorize, and no caller of sign_with passes extra claims.",
+    "file": "tests/helpers/test_oidc.py",
+    "line": 76
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "OIDCError is a dedicated typed error with a reason, documented on the methods that raise it, not a bare Python built-in. Other helpers follow the same pattern, such as SupervisorError in helpers/hassio.py, and no caller exists yet that would miss it.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 73
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs the configured provider to sign an ID token with an array or similar as iat or exp. That is not plausible in normal use, and the sign-in would still fail rather than be accepted.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 437
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A working provider that advertises a supported signing algorithm publishes its keys. If none match, sign-in fails with a clear OIDCError after one key refresh, which tests cover.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 571
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Every successful sign-in in the tests uses RS256. The PR states that PS and ES signatures are accepted, and the key selection has its own EC branch, but no test verifies a token through either.",
+    "file": "tests/helpers/test_oidc.py",
+    "line": 108
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Provider files: __init__.py, client.py, setup_flow.py, presets.py, constants.py, strings.json, icon.svg",
+    "status": "not-applicable",
+    "evidence": "The PR covers only the OpenID Connect client; the description leaves the provider to #9157."
+   },
+   {
+    "requirement": "Setup flow: preset, issuer with discovery checks, client, claims, provisioning, Google preset and stored client secret",
+    "status": "not-applicable",
+    "evidence": "The setup flow belongs to the later provider PR. This PR only adds the discover() helper it can use."
+   },
+   {
+    "requirement": "Login: PKCE, nonce and state, RFC 9207 iss, token endpoint auth methods, every ID token check, JWKS cache with key rotation, userinfo fallback",
+    "status": "met",
+    "evidence": "Implemented by OIDCClient in music_assistant/helpers/oidc.py and covered by tests/helpers/test_oidc.py. The caller supplies and matches the state, as the description explains."
+   },
+   {
+    "requirement": "Test sign-in step with \"link to my account\"",
+    "status": "not-applicable",
+    "evidence": "Part of the later provider PR."
+   },
+   {
+    "requirement": "Tests against a fake identity provider on a pytest-aiohttp test server",
+    "status": "met",
+    "evidence": "The idp fixture in tests/helpers/test_oidc.py starts a fake HTTPS identity provider with aiohttp_server."
+   },
+   {
+    "requirement": "DEVELOPMENT.md notes for auth providers",
+    "status": "not-applicable",
+    "evidence": "This PR adds no auth provider; the notes belong with the later provider PR."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Check the issuer URL before fetching anything, raise an OIDCError for an invalid port or an HTTP issuer, and test both cases.",
+    "raised_by": [
+     "review-5041929950",
+     "pullreview-6490856136"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ashtonian! The client covers the sign-in requirements of backlog#189 well and is close to ready, with one gap in the tests. Nothing uses it yet, so existing sign-ins are unaffected.\n\nThe earlier issue is fixed: discovery now rejects an invalid issuer URL or an HTTP issuer before making any requests, with the expected error and tests for both cases.\n\n**Requested changes**\n\n1. [PROBLEM] The tests don't show that users can sign in with providers that use PS or ES signatures (see the comment on `tests/helpers/test_oidc.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "tests/helpers/test_oidc.py",
+    "line": 108,
+    "body": "[PROBLEM] The fake provider only signs with RS256, so the tests wouldn't catch a failure to sign in with a provider that uses PS or ES signatures. Add a successful sign-in test for one PS algorithm and one ES algorithm, with the fake provider advertising the chosen algorithm in its discovery document and publishing the matching public key in each case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The OpenID Connect client for the login part of backlog#189, with tests against a fake identity provider. The provider itself, its setup flow and the docs follow later.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: PS and ES sign-ins are untested. The login part of the spec is met and the earlier requested change is fixed."
+ },
+ "request_id": "server-8863-push-24a92fafc9b8",
+ "seconds": 70.55296267400001,
+ "credits": 55.11846
+}
