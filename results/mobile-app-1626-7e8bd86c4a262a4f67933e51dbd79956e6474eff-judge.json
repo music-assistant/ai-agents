@@ -6,34 +6,34 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The fallback is real, but the session model documents exactly four hints (not_heard, too_quiet, good, too_loud) and all four are mapped. It only matters if a server sends no hint or a new one, and then it only shows a wrong text; the app never raises the volume itself. A neutral fallback would be a nice hardening.",
+    "reason": "The fallback is real, but the session model documents exactly four hints and all four are mapped, so it only shows if the server sends no hint or a new one. The user still moves the slider and hears the result. A neutral fallback would be a nice hardening.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/LevelStep.kt",
     "line": 106
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The refused flag only changes when Start is tapped, so the denied text can stay after access is allowed in the settings. Start stays enabled and checks the permission again, so the user is not blocked.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupStep.kt",
-    "line": 74
+    "reason": "Releasing can send the same volume once more when the session has not reported it yet. The view model sends volumes one at a time and keeps only the latest waiting one, so this costs at most one extra command with the same value and has no effect the user would notice.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/TestVolumeCard.kt",
+    "line": 65
    },
    {
     "ids": [
      "C2"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "Releasing a live drag can queue the same volume again when the session has not reported it yet. The view model keeps only the latest waiting value and sends one at a time, so this costs at most one extra command with an identical volume and has no audible effect.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/TestVolumeCard.kt",
-    "line": 65
+    "reason": "The flag only changes when Start is tapped, so the text can be out of date after returning from the settings. Start stays enabled, checks the permission again and clears the flag, so the user is not blocked.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupStep.kt",
+    "line": 74
    }
   ],
   "spec": [],
@@ -41,35 +41,39 @@
    {
     "point": "In right-to-left layouts, drags and taps on the test volume slider change the volume in the wrong direction.",
     "raised_by": [
-     "review-5039423311",
      "pullreview-6487929050",
+     "review-5039423311",
      "pullreview-6490811210"
     ],
     "settled_by": [
-     "review-5046682557"
+     "review-5046682557",
+     "review-5046706645"
     ],
     "status": "addressed"
    },
    {
-    "point": "A failed measurement start can hide later errors when managing profiles.",
+    "point": "The error of a failed measurement start can hide later errors when managing profiles.",
     "raised_by": [
-     "review-5039423323",
      "pullreview-6487929050",
+     "review-5039423323",
      "pullreview-6490811210"
     ],
     "settled_by": [
-     "review-5046683009"
+     "review-5046683009",
+     "review-5046706807"
     ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8034482568"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The measurement pages look good, and both issues from the last review are fixed. Drags and taps on the test volume slider now follow the right-to-left layout, with tests for both, and measurement errors no longer hide profile errors.\n\nWe have no further changes to request. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The measurement pages look good, and both earlier issues are fixed. Taps and drags now follow the test volume slider in right-to-left layouts, with tests for both, and measurement and profile errors now appear separately so neither hides the other.\n\nWe have no further changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -79,13 +83,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: the first pages of a room measurement, where you pick the listening area, allow the microphone and set the test volume. Nothing opens these pages yet.",
+    "covers": "The first pages of a measurement for #1618: picking the listening area, allowing the microphone and setting the test volume. Opening these pages from the app and finishing a measurement come later.",
     "draft": null
    }
   },
-  "summary": "No requested changes; both earlier problems are fixed and only minor points remain. A test on a real phone and speaker is not confirmed yet."
+  "summary": "No changes to request: only three minor points remain, and both earlier requested changes are fixed. The author confirmed a test on real phones and speakers."
  },
- "request_id": "mobile-app-1626-push-7e8bd86c4a26",
- "seconds": 56.127858398,
- "credits": 51.06974
+ "request_id": "mobile-app-1626-refresh-7e8bd86c4a26-2612241334",
+ "seconds": 44.817416225,
+ "credits": 47.63244
 }
