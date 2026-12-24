@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9560f4003a3d22757a01349994bda3c112a9372f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "ui-utils/build.gradle.kts",
+   "line": 34,
+   "explanation": "`libs.kermit` is added to `androidMain`, but no source file in `ui-utils` uses Kermit; the moved Android files only need `activity-compose`. It is an unused dependency.",
+   "fix": "Drop the `implementation(libs.kermit)` line and add it when code in this module logs something."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No file in the repo still imports the old packages of the moved overflow menu, microphone permission, screen lock or decimal helpers; the callers, tests included, import them from `io.music_assistant.client.ui.utils`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayersPager.kt",
+   "line": 148
+  },
+  {
+   "fact": "The app's `ConfirmationDialog` keeps its package and signature and passes the same Cancel label to the shared dialog, so its existing callers behave as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/ConfirmationDialog.kt",
+   "line": 20
+  },
+  {
+   "fact": "The only `when` over `OverflowMenuEntry` handles the new `OverflowMenuContent` entry, and options and dividers are drawn as before.",
+   "file": "ui-utils/src/commonMain/kotlin/io/music_assistant/client/ui/utils/OverflowMenu.kt",
+   "line": 53
+  },
+  {
+   "fact": "The connect screen is the only user of `ExperimentalPill` and passes the same string the private version used, with unchanged styling.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/ConnectScreen.kt",
+   "line": 367
+  },
+  {
+   "fact": "`androidApp` tests that import the moved overflow menu already have `:ui-utils` as a test dependency.",
+   "file": "androidApp/build.gradle.kts",
+   "line": 130
+  }
+ ],
+ "unread": [],
+ "summary": "The move keeps existing behavior and all callers are updated. One minor point: an unused Kermit dependency in `ui-utils`.",
+ "request_id": "mobile-app-1621-push-9560f4003a3d",
+ "seconds": 52.558225805999996,
+ "credits": 54.31028
+}
