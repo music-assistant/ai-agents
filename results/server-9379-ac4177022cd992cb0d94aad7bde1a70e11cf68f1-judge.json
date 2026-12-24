@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ac4177022cd992cb0d94aad7bde1a70e11cf68f1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The loop only does a set lookup per track on a list already in memory, for one artist's library tracks. That takes about a millisecond even for thousands of tracks, far from the few hundred milliseconds that disturb playback. The expensive title matching already runs in a thread, and this code was moved unchanged from the artists controller.",
+    "file": "music_assistant/providers/listenbrainz/provider.py",
+    "line": 150
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, while the team's style asks for one line on private methods. It was moved unchanged from the artists controller, so this is optional.",
+    "file": "music_assistant/providers/listenbrainz/provider.py",
+    "line": 131
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "People use their own ListenBrainz token for the popularity endpoint (one of the two routes in the maintainer's comment).",
+    "status": "met",
+    "evidence": "music_assistant/providers/listenbrainz/client.py:86 sends the user's token with every request; music_assistant/providers/listenbrainz/setup_flow.py:20 asks for it; covered by tests/providers/listenbrainz/test_provider.py"
+   },
+   {
+    "requirement": "MetaBrainz: a token for the popularity endpoint, for the project as a whole.",
+    "status": "not-applicable",
+    "evidence": "The maintainer's comment on backlog#480 says there are only personal tokens, no project ones."
+   },
+   {
+    "requirement": "Infrastructure: can our MusicBrainz mirror also serve or cache ListenBrainz artist popularity?",
+    "status": "not-applicable",
+    "evidence": "The maintainer's comment on backlog#480 names this as the alternative to personal tokens, and this PR takes the personal token route."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The token check must respect the wait ListenBrainz asks for, and setup must handle the rate limit explicitly.",
+    "raised_by": [
+     "review-5050424609"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Combining the Last.fm and ListenBrainz rankings by position can move a low-ranked track to the top.",
+    "raised_by": [
+     "review-5050424615"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add tests for using both providers together and for limiting top tracks to one provider.",
+    "raised_by": [
+     "review-5050424622"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and fits the personal token approach discussed in backlog#480. All three earlier requests are now addressed:\n\n- Token checks follow the same request limits as top tracks. Setup reports rate limits correctly, and reloading the provider respects the wait ListenBrainz asks for.\n- Music Assistant shows the longer of the Last.fm and ListenBrainz rankings instead of mixing the two.\n- Tests now cover using both providers together and limiting top tracks to one provider.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the personal token route of backlog#480: users set up ListenBrainz with their own token. Serving the popularity data from our own mirror is not part of it.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are requested: the three earlier requested changes are fixed and the personal token route of backlog#480 is met. One optional docstring style point remains."
+ },
+ "request_id": "server-9379-issue-8047375087",
+ "seconds": 57.49989092400028,
+ "credits": 56.33424
+}
