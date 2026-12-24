@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fe26c7c25678facee35c9d99e655d3f39d9e9ff7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/storytel/storytel_helper.py",
+   "line": 934,
+   "explanation": "The decorator only retries and sets a cooldown for `ResourceTemporarilyUnavailable`/`RateLimited`, but `raise_for_status` turns a 429 into `ProviderUnavailableError`. If Storytel rate limits us during a sync, its Retry-After is ignored and the remaining books and episodes are still requested.",
+   "fix": "Raise `RateLimited` with `parse_retry_after(resp.headers.get(\"Retry-After\"))` on a 429, handle `RetriesExhausted` where the provider catches `ProviderUnavailableError`, make `get_stream_details` set the cooldown too, and add a test."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/storytel/storytel_helper.py",
+   "line": 1177,
+   "explanation": "A failed chapter request is swallowed here and returns an empty list, after which `get_audiobook` caches the book as complete. With the new lifetime, one short outage leaves that audiobook's cached details without chapters for 7 days instead of 12 hours.",
+   "fix": "Signal the failed chapter fetch to `get_audiobook` and skip caching, or use a short expiration, in that case."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The library sync bypasses the cache when a podcast's episode count changed, so the episode list is fetched again while `_fetch_episode` still reuses the cached episode details.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2449
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: rate limit responses from Storytel don't trigger the throttler's cooldown, and audiobooks whose chapter request failed are now cached without chapters for 7 days. The supplied spec describes an unrelated onboarding page, so it was not applied.",
+ "request_id": "server-9329-issue-8028837985",
+ "seconds": 73.81863000800001,
+ "credits": 75.9004
+}
