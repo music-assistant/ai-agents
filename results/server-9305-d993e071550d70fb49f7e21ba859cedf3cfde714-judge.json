@@ -1,0 +1,85 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d993e071550d70fb49f7e21ba859cedf3cfde714",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The defaults are still placed before the caller's parameters, so a search is sent as market, country, q, type. The proxy test expects q, type, market, country in the exact raw path, and proxied_url keeps the query order because the proxy's cache key depends on it. This was requested in the previous review and is still open.",
+    "file": "music_assistant/providers/spotify/session.py",
+    "line": 250
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs the local cache database to fail on a simple delete right after a successful move, which is not a plausible failure in normal use. For block moves the controller also reads the playlist back when a move fails part way, and callers that pass the expected uris are protected against moving the wrong track on a retry.",
+    "file": "music_assistant/controllers/music/media/playlists.py",
+    "line": 624
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "test_remove_playlist_items_uses_episode_uri_for_episodes already checks that a track and an episode are looked up by position and removed with the right uri type. The new test adds little beyond non-adjacent positions.",
+    "file": "tests/providers/spotify/test_playlist_remove.py",
+    "line": 59
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private helpers.",
+    "file": "tests/providers/spotify/test_playlist_remove.py",
+    "line": 17
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep the caller's Spotify request parameters before the market and country defaults, so the proxy test passes and cached searches still match.",
+    "raised_by": [
+     "pullreview-6488817726",
+     "review-5040183388"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The playlist removal and cache refresh fixes look good. The Spotify request issue from the previous review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] Putting `market` and `country` first still breaks the URL check in `tests/controllers/provider_proxy/test_spotify.py:106` and prevents the proxy from finding searches cached in the old order. In `music_assistant/providers/spotify/session.py:250`, keep the caller's parameters first and append the defaults, while still allowing the caller to override or omit either one.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The playlist fixes look sound, but the earlier request about Spotify parameter order is still open: it breaks an existing proxy test and changes proxy cache matching."
+ },
+ "request_id": "server-9305-issue-8014305576",
+ "seconds": 51.89822011299998,
+ "credits": 53.94252
+}
