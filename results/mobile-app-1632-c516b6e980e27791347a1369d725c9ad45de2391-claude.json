@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c516b6e980e27791347a1369d725c9ad45de2391",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 100,
+   "explanation": "`select()` always clears `updating`, even while a sound change is unanswered or still waiting to be sent. If someone adjusts the sound and then switches correction off, or off and on again, Save becomes available before the server has the new design, so the old sound can be saved.",
+   "fix": "Set `updating = designsAnswered < designsAsked` here, and add a test that holds the design answer, calls `select(false)` and checks that `updating` stays true until the answer arrives."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+   "line": 80,
+   "explanation": "The bass and treble sliders have no accessible name because their labels are separate texts. A screen reader user who focuses a slider can't tell which one it is, or hear its value in dB.",
+   "fix": "Give each slider a `contentDescription` with its label and a `stateDescription` with the shown dB value through `Modifier.semantics`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`pageOf` only gains a trailing `changingSound` parameter that defaults to false, so existing calls keep their result. The view model is its only production caller and passes the new value by name.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionPage.kt",
+   "line": 37
+  },
+  {
+   "fact": "`CorrectionSwitch` is the only caller of `CurveSwitch` and passes `compact` and `enabled` by name, so adding `compact` before `enabled` does not shift an argument.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CorrectionSwitch.kt",
+   "line": 29
+  },
+  {
+   "fact": "The new `design` and `follows_speaker` result fields have defaults, so a session without them still decodes.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 130
+  },
+  {
+   "fact": "The shared JSON setup encodes default values, so a design request always sends the preset, bass and treble, including when they are neutral or zero.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/utils/myJson.kt",
+   "line": 7
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: switching correction off or on during a sound change can enable Save too early. One minor point covers the accessibility of the new sliders.",
+ "request_id": "mobile-app-1632-push-c516b6e980e2",
+ "seconds": 70.42579868499999,
+ "credits": 71.0369
+}
