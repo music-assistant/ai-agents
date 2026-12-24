@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ff3e26b82c7f1fb0a2b53c7304b9b4786fe3b017",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 75,
+   "explanation": "The design response supplies the new sound but its `previewSwitching` flag is ignored. If the response arrives before the session event while correction is already on, `settled()` clears `updating` and enables Save even though the speaker is still switching."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 74,
+   "explanation": "A successful design response is never retained as the last confirmed sound. If Warm succeeds before its session event arrives and a subsequent adjustment fails, the fallback to `session` restores Neutral even though the server kept Warm."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 120,
+   "explanation": "Leaving the result waits only for the preview command, not for pending sound changes. If the user makes two adjustments quickly and closes the screen while the first is still processing, the view model can cancel the design worker before it sends the second adjustment, leaving the unsaved result with the wrong sound."
+  }
+ ],
+ "request_id": "mobile-app-1632-push-ff3e26b82c7f",
+ "seconds": 26.450171855999997,
+ "credits": 52.236
+}
