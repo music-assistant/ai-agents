@@ -1,0 +1,111 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3d5705bb464674e46c63993d65400b1bb2bc2af0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both private test helpers have multi-line docstrings with parameter lists, which the style guidelines ask to keep to one line. Their position is a weaker point, as this file already keeps private helpers next to the tests that use them. Style only, no effect on behaviour.",
+    "file": "tests/helpers/test_multi_channel_audio.py",
+    "line": 142
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, against the one-line guideline. It sits among the file's existing private helpers, so its position follows the file. Style only, no effect on behaviour.",
+    "file": "tests/providers/sendspin/test_multi_channel_session.py",
+    "line": 136
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "What we build: a group carries surround when one of its players takes it, and speakers can be combined into a surround set.",
+    "status": "not-applicable",
+    "evidence": "The PR only corrects which speakers the surround channels play on when converting between up to six channels and 7.1; building groups and sets is outside its described scope."
+   },
+   {
+    "requirement": "The group carries the layout of its widest player; every member gets its own version.",
+    "status": "met",
+    "evidence": "Delivered in server#9365 and kept here: tests/providers/sendspin/test_multi_channel_session.py:764 covers each member's audio in its own channel count, with the new surround placement."
+   },
+   {
+    "requirement": "A stereo member gets the stereo mix.",
+    "status": "met",
+    "evidence": "Delivered in server#9365 and unchanged here: the fold to stereo returns before the new branch in music_assistant/helpers/ffmpeg.py:1084, and tests/providers/sendspin/test_multi_channel_session.py:326 covers the stereo mix."
+   },
+   {
+    "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
+    "status": "not-applicable",
+    "evidence": "Outside the scope the PR describes."
+   },
+   {
+    "requirement": "Decided: when a speaker is away the others keep their own channel; the subwoofer gets the bass below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
+    "status": "not-applicable",
+    "evidence": "A decision for surround sets, which this PR does not build."
+   },
+   {
+    "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
+    "status": "not-applicable",
+    "evidence": "Outside the scope the PR describes."
+   },
+   {
+    "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
+    "status": "not-applicable",
+    "evidence": "Outside the scope the PR describes."
+   },
+   {
+    "requirement": "Decided: a set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
+    "status": "not-applicable",
+    "evidence": "A decision for surround sets, which this PR does not build."
+   },
+   {
+    "requirement": "The universal group follows the same rule.",
+    "status": "not-applicable",
+    "evidence": "Outside the scope the PR describes."
+   },
+   {
+    "requirement": "More channels in the dialog that combines speakers.",
+    "status": "not-applicable",
+    "evidence": "Outside the scope the PR describes."
+   },
+   {
+    "requirement": "Lab test: a tone per channel, each found at its own speaker.",
+    "status": "not-applicable",
+    "evidence": "An open backlog step that the PR does not claim to cover."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The new tests check both speaker placement and volume levels in both directions, and mono and stereo playback stays unchanged.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "7.1 surround player",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Corrects surround placement for backlog#566: 5.1 music plays on the side speakers of a 7.1 player, and 7.1 music on a 5.1 player folds its rear channels into the surround pair. Surround sets and the other open items are not covered.",
+    "draft": null
+   }
+  },
+  "summary": "No critical bugs or problems; only two minor style points in test helpers. The surround placement is correct in both directions and covered by tests, but no test on a real device is recorded yet."
+ },
+ "request_id": "server-9383-issue-8048871710",
+ "seconds": 39.188638757999996,
+ "credits": 35.73722
+}
