@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "88fec27e52c9811cbf3d6f59427af948850d348f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 67,
+   "explanation": "Closing and reopening the same player's dialog while a save is pending resets the saving guard, but the save continues in viewModelScope. The reopened dialog can submit another full configuration before the first save finishes, and the old response can also clear the new save's guard because both dialogs have the same playerId."
+  },
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 216,
+   "explanation": "Unlike the initial read, the failed-save reload unconditionally replaces the configuration with its GET response. If another client's DSP update arrives while that request is pending, the older response overwrites it and re-enables editing, allowing the next toggle to erase the other client's changes."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 153,
+   "explanation": "A successful preset application restores the entire pre-request state, including upToDate = true. If the connection drops while the request is outstanding, this can re-enable editing before the reconnect refresh completes and discard refreshed presets; update the latest state instead."
+  }
+ ],
+ "request_id": "mobile-app-1619-push-88fec27e52c9",
+ "seconds": 27.957896747000063,
+ "credits": 32.61336
+}
