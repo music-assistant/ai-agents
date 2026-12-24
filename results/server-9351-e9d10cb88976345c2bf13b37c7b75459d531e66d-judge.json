@@ -1,0 +1,102 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e9d10cb88976345c2bf13b37c7b75459d531e66d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "escape_metadata in create_didl_metadata turns non-ASCII characters into decimal entities, and _display_metadata then undoes that with nested regexes over the finished XML. This ties the provider to the helper's exact tags and escaping. An optional keyword on the helper, with the current behavior as default, is simpler and leaves the other callers unchanged.",
+    "file": "music_assistant/providers/dlna/player.py",
+    "line": 547
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The other DLNA tests are in tests/providers/dlna/. For a PR that only touches the DLNA provider, scripts/ci_test_scope.py selects just that folder, so this test would not run.",
+    "file": "tests/test_dlna_title_format.py",
+    "line": 1
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new test only calls _display_metadata on a stand-in object, so it does not check that play_media and enqueue_next_media send the formatted title. Existing tests cover the metadata handover for the default settings only. The file location is covered by the separate decision on the test folder.",
+    "file": "tests/test_dlna_title_format.py",
+    "line": 40
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The UTF-8 entry is a technical compatibility option without advanced=True, while the neighbouring replace_pause_with_stop entry sets it.",
+    "file": "music_assistant/providers/dlna/constants.py",
+    "line": 39
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The two combined formats differ only in their separator, and the description gives no use case for having both.",
+    "file": "music_assistant/providers/dlna/constants.py",
+    "line": 36
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @realholgi! The defaults preserve what players display today, and this is close with two changes needed.\n\n**Requested changes**\n\n1. [PROBLEM] The UTF-8 option could stop working if the shared metadata helper changes how it writes XML (see the comment on `player.py`).\n2. [PROBLEM] CI will skip the new test on future PRs that change only the DLNA provider (see the comment on `test_dlna_title_format.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/dlna/player.py",
+    "line": 547,
+    "body": "[PROBLEM] With UTF-8 enabled, the provider searches the finished XML to turn numeric codes back into characters like `\u00fc`. That depends on the exact XML tags and format the shared helper uses, so a change there could stop those characters from displaying correctly. Add an optional keyword to `create_didl_metadata` that skips only the conversion of non-ASCII characters to numeric codes, pass the player setting to it, and keep the current behavior as the default.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/test_dlna_title_format.py",
+    "line": 1,
+    "body": "[PROBLEM] When a future PR changes only the DLNA provider, CI runs just the tests in `tests/providers/dlna/`, so it will miss this test in the top-level `tests/` folder. Move the file into `tests/providers/dlna/` alongside the other DLNA tests.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "DLNA renderer",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: the UTF-8 option undoes the shared helper's escaping with regexes, and the new test is outside the DLNA test folder. The author tested the change on a Denon DRA-800H."
+ },
+ "request_id": "server-9351-push-e9d10cb88976",
+ "seconds": 48.16791786500002,
+ "credits": 43.4097
+}
