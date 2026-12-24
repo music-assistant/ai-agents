@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e70e53e336332d34b87c597cb22e002cdb748b4d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2011,
+   "explanation": "A source flush clears the clients and `_history` but leaves running join catch-ups untouched, so a DSP player that is still joining during a track skip keeps the flushed audio and its old `first_history_start_us`/`fed_until_us`. If the new audio is anchored before the old end, the overlap stays in its processor after promotion and that player keeps playing late; restart the catch-ups here, as the item cut and announcement paths do via `_restart_member_pipelines()`.",
+   "principle": "Review for correctness and bugs: state derived from audio that was dropped must be reset along with it, so grouped players stay in sync.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3528,
+   "explanation": "The `audio_sources` session fallback in `_get_live_timing` appears unreachable: for an AUDIO_SOURCE, `_run_playback` already takes the stream details from `open_audio_source_stream()`, which returns None only when that same session lookup finds nothing or the media has a queue item id, which the comment above says never happens. Drop the fallback and return None when `_item_streamdetails` is None.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9374-issue-8048334243",
+ "seconds": 284.001402546,
+ "credits": 187.59042
+}
