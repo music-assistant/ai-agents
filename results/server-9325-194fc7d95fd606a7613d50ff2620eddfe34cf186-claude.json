@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "194fc7d95fd606a7613d50ff2620eddfe34cf186",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new channel_conform argument defaults to True and only skips the widening or folding when a caller passes False, so every existing FFmpeg caller builds the same arguments as before.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 936
+  },
+  {
+   "fact": "get_media_stream does not pass channel_conform on for radio. This is safe because the only caller that can pass False is the live AudioSource path; radio queue items are placed when their buffer is read.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5977
+  },
+  {
+   "fact": "get_output_channels keeps its signature, its lookup order and its stereo fallback; the lookup only moved into a shared helper, so its callers in room correction and the Squeezelite bridge get the same value.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1856
+  },
+  {
+   "fact": "The placement filter returns None for a stream of at most two channels or a source of more than two, so stereo players, grouped players and surround sources are unaffected.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6065
+  },
+  {
+   "fact": "Room correction encodes its test signal from its own file in the signal's own channel count, outside the queue item path, so the new setting never spreads it over other speakers.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1041
+  }
+ ],
+ "unread": [],
+ "summary": "No open findings: the setting covers the requirements, and the default leaves existing playback unchanged. The earlier concern about clipping in the surround mix was answered with measurements and now has a full-scale test.",
+ "request_id": "server-9325-issue-8027527518",
+ "seconds": 88.93503017799999,
+ "credits": 101.68924
+}
