@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b65e20ebcfa78f84dcffdd9c6270d79675f83814",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider_pages.ts",
+   "line": 119,
+   "explanation": "The check compares raw segments with `..`, but `new URL()` strips tabs and newlines before it resolves the path, so an `open_page` such as `.\\t./.\\t./api` passes `isPagePath` and still opens an address outside the provider's page. Resolving the final URL and checking that it still starts with the resolved page address would close this and replace most of the regexes (the encoded-slash check would stay).",
+   "principle": "Validate user/config-supplied URLs by parsing them against an allowlist before opening them, rejecting malformed input.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2204#discussion_r3650834374"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/action_result.ts",
+   "line": 30,
+   "explanation": "The truthiness check treats an empty `open_page` as absent, so a provider that answers `\"\"` to open its page at the start gets only the generic \"action completed\" toast and no page. Checking `result?.open_page != null` would respect the empty path, which `openProviderPage` already handles.",
+   "principle": "Prefer `== null` / `??` when reading optional server fields, so null and undefined are both handled and intentionally empty strings are respected.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2203#discussion_r3650834374"
+  }
+ ],
+ "request_id": "frontend-3762-issue-8032928672",
+ "seconds": 32.243062778999985,
+ "credits": 42.38876
+}
