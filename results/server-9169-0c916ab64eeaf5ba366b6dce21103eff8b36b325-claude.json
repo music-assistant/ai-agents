@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0c916ab64eeaf5ba366b6dce21103eff8b36b325",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "URL inputs lose the file, pipe, fd and concat protocols. The multi-part stream, which reads a local list, passes a plain /tmp path, so it keeps the local whitelist and still opens its parts.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1230
+  },
+  {
+   "fact": "The restricted ffmpeg whitelist only applies when the input path starts with a URL scheme. Plain local paths and the stdin input '-' keep the previous protocols.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1234
+  },
+  {
+   "fact": "first_match_only defaults to False and only source selection passes it, so the library and playlist matching callers still collect every copy.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1271
+  },
+  {
+   "fact": "The shared stream headers no longer send Accept-Ranges: none, but file responses still set Accept-Ranges: bytes themselves, so players that seek in a file keep that signal.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2196
+  },
+  {
+   "fact": "The new lost-stream check returns True by default, so protocols that don't override it still restart a lost stream. HEOS overrides it.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1493
+  },
+  {
+   "fact": "The deprecated stage is checked when a new provider instance is set up and when the catalog makes suggestions. No stage check was found in the load path, so existing Alexa instances should keep loading.",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 211
+  }
+ ],
+ "unread": [],
+ "summary": "No new findings in this backport. The two earlier points, on AirPlay rejoining and SiriusXM titles, were waived by a maintainer and are not raised again.",
+ "request_id": "server-9169-push-0c916ab64eea",
+ "seconds": 161.709648773,
+ "credits": 262.04568
+}
