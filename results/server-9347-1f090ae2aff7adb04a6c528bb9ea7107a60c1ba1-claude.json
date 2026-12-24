@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1f090ae2aff7adb04a6c528bb9ea7107a60c1ba1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 610,
+   "explanation": "The body must fit in one data channel message (at most 256 KiB, so about 190 KB before base64), so a page posting an image or other larger form fails over Remote Access while the local webserver accepts 16 MiB. Chunking doesn't help: `_ma_api_to_local` checks for `http-proxy-request` before reassembly and forwards the reassembled request to `/ws`, and `_serve_http_proxy` ignores `__chunk__` frames, so the client gets no proxy response.",
+   "fix": "Dispatch reassembled `http-proxy-request` messages to the proxy handler and support chunks on `http_proxy`, with a test for a large body. If small bodies are the intended limit, document the maximum in the README so clients can refuse larger ones."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A message without `body` still gives `data=None`, aiohttp's default, so existing clients' requests are unchanged on both proxy channels.",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 613
+  },
+  {
+   "fact": "The merged API schema version is 138 and the diff raises it from 137, matching the version the README tells clients to check before sending a body.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: larger request bodies can't be carried over Remote Access, and the limit isn't documented. `schema.json` has no `API_SCHEMA_VERSION` entry, so the bump from 137 to 138 was checked only against the diff and the merged code.",
+ "request_id": "server-9347-issue-8032832624",
+ "seconds": 68.19675888700002,
+ "credits": 80.69618
+}
