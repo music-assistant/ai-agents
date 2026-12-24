@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "88c62a6ac97e5e4117199a2132e33993ceaf1990",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 394,
+   "explanation": "The final record retains the log file's trailing newline, so the secret-assignment pattern's `\\Z` alternative cannot match an unterminated quoted password there. A log ending with `password=\"open sesame` therefore exposes the password, although the new test passes because it puts another record after it; sanitize the final record without its line terminator and restore it afterward."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/__init__.py",
+   "line": 67,
+   "explanation": "The pattern discards the Home Assistant entity ID from a control name such as `Carols Amp (switch.carols_amp_plug)`, but that ID can itself contain personal details. For a removed or unconfigured control, `_add_entities` has no stored mapping and `_RE_ENTITY_ID` does not cover `switch`, so the downloaded log still exposes the ID; collect and redact these logged entity IDs as well."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/diagnostics/__init__.py",
+   "line": 164,
+   "explanation": "The full-log regex scan runs synchronously on the event loop before the sanitization worker starts. Move the player-name extraction into a worker too, so scanning a log of up to 10 MB cannot delay audio processing."
+  }
+ ],
+ "request_id": "server-9368-issue-8044976740",
+ "seconds": 32.44917928299999,
+ "credits": 45.4376
+}
