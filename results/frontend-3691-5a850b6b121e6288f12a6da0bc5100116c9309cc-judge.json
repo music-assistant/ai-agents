@@ -6,50 +6,75 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The gap exists in the code but isn't plausible in normal use. The wrap is requested as soon as the app is initialized, so the user would have to open the wizard or welcome by hand before that one request returns, with an unseen wrap waiting. The realistic case, a reconnect while onboarding is already open, is guarded in App.vue and tested. At worst, one extra dialog has to be closed.",
-    "file": "src/App.vue",
-    "line": 447
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap is real: onboarding never sets `store.dialogActive`, and `load` does not recheck its open state after the request. It only shows if the user opens the wizard or welcome in the short time between app start or reconnect and the reply, with an unseen wrap waiting. The result is one extra dialog that can be closed, so this is an optional hardening.",
+    "file": "src/composables/useSeasonalWrap.ts",
+    "line": 107
    }
   ],
   "spec": [
    {
     "requirement": "backlog#689: opens once per user and season; the seen season is stored in the user preference `statistics.wrapSeen`.",
     "status": "met",
-    "evidence": "src/composables/useSeasonalWrap.ts:106 compares the wrap's period with the preference defined at line 34; tests/composables/useSeasonalWrapOffer.test.ts, 'leaves the wrap closed once its period was seen'."
+    "evidence": "src/composables/useSeasonalWrap.ts:34 and :106 compare the wrap's period with the stored one; covered by tests/composables/useSeasonalWrapOffer.test.ts (\"opens an unseen wrap by itself after an offer\", \"leaves the wrap closed once its period was seen\")."
    },
    {
     "requirement": "backlog#689: never on top of the setup wizard or the welcome dialog, never in guest or dashboard sessions.",
     "status": "met",
-    "evidence": "src/App.vue:447 offers the wrap only in the final branch for regular users and only while onboarding is closed; tests/App.test.ts, 'does not offer the seasonal wrap ...' covers all five cases."
+    "evidence": "src/App.vue:447 offers the wrap only in the final branch and only while onboarding is closed; tests/App.test.ts covers the wizard, the welcome, guest sessions, dashboard viewers and onboarding reopened from the settings."
    },
    {
     "requirement": "backlog#689: closing the dialog marks the season as seen.",
     "status": "met",
-    "evidence": "src/composables/useSeasonalWrap.ts:38; tests/composables/useSeasonalWrapOffer.test.ts, 'marks its period as seen when ...'."
+    "evidence": "src/composables/useSeasonalWrap.ts:38; covered by the \"closing the wrap\" tests in tests/composables/useSeasonalWrapOffer.test.ts."
    },
    {
     "requirement": "backlog#689: tests (`tests/App.test.ts`).",
     "status": "met",
-    "evidence": "tests/App.test.ts covers when the wrap is offered and the excluded sessions; tests/composables/useSeasonalWrapOffer.test.ts covers opening and marking as seen."
+    "evidence": "tests/App.test.ts has new cases for when the wrap is and is not offered; tests/composables/useSeasonalWrapOffer.test.ts covers opening and closing."
    },
    {
-    "requirement": "backlog#681: the wrap opens once, the first time the user opens Music Assistant after the season ended.",
+    "requirement": "backlog#681: it opens once, the first time you open Music Assistant after the season ended, and stays reachable from the Statistics page until the next season ends.",
     "status": "met",
-    "evidence": "src/App.vue:447 and src/composables/useSeasonalWrap.ts:103"
+    "evidence": "src/composables/useSeasonalWrap.ts:103 opens it by itself; src/views/StatisticsView.vue:47 keeps the banner while the server returns a wrap."
    },
    {
-    "requirement": "backlog#681: the Statistics page and its commands stay as they are.",
-    "status": "met",
-    "evidence": "The diff changes only src/App.vue, src/composables/useSeasonalWrap.ts and two test files."
-   },
-   {
-    "requirement": "backlog#681: the six-slide dialog, playing or saving the top tracks, the season rules, the 50-play minimum, the first wrap's dates and the comparison with the previous season.",
+    "requirement": "backlog#681: a story-style dialog with six slides, dots and artwork from your own top items.",
     "status": "not-applicable",
-    "evidence": "This PR covers only the step in backlog#689; these belong to the other steps of backlog#681."
+    "evidence": "This PR covers only backlog#689, the automatic opening."
+   },
+   {
+    "requirement": "backlog#681: play the season's top tracks or save them as a playlist from the last slide.",
+    "status": "not-applicable",
+    "evidence": "This PR covers only backlog#689, the automatic opening."
+   },
+   {
+    "requirement": "backlog#681: a wrap covers three whole months and is named by those months.",
+    "status": "not-applicable",
+    "evidence": "This PR covers only backlog#689, the automatic opening."
+   },
+   {
+    "requirement": "backlog#681: one wrap per user from that user's plays only, and none below 50 track plays.",
+    "status": "not-applicable",
+    "evidence": "This is a server rule; this PR covers only backlog#689."
+   },
+   {
+    "requirement": "backlog#681: the first wrap covers Dec 2026 to Feb 2027 and shows from 1 March 2027.",
+    "status": "not-applicable",
+    "evidence": "This is a server rule; this PR covers only backlog#689."
+   },
+   {
+    "requirement": "backlog#681: compare with the previous season and show discovered artists once the history goes back far enough.",
+    "status": "not-applicable",
+    "evidence": "This PR covers only backlog#689, the automatic opening."
+   },
+   {
+    "requirement": "backlog#681: the Statistics page and its commands stay, and listening time stays an estimate.",
+    "status": "met",
+    "evidence": "The diff changes neither the Statistics page, its commands nor the listening time calculation; the source changes are limited to src/App.vue and src/composables/useSeasonalWrap.ts."
    }
   ],
   "human_points": [],
@@ -59,7 +84,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good and meets all the requirements of backlog#689. The tests cover both when the wrap should open and when it should stay closed. A maintainer will take it from here.",
+  "review": "Thanks @stvncode! This looks good and meets the requirements of backlog#689. The tests cover when the wrap should open and how closing it keeps it from opening again that season. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,13 +94,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers all of backlog#689: the wrap opens by itself once per user and season, and closing it marks it as seen. This is one step of backlog#681.",
+    "covers": "Covers all of backlog#689: the wrap opens by itself once per user and season, and closing it marks the season as seen. This is one step of backlog#681.",
     "draft": null
    }
   },
-  "summary": "No changes are needed; the PR meets every requirement of backlog#689. The one reported finding was rejected because it isn't plausible in normal use."
+  "summary": "No changes requested; the requirements of backlog#689 are met. One narrow timing gap with onboarding counts as minor and is left out of the review."
  },
- "request_id": "frontend-3691-push-5a850b6b121e",
- "seconds": 51.65456146299999,
- "credits": 49.33252
+ "request_id": "frontend-3691-refresh-5a850b6b121e-2612240211",
+ "seconds": 49.83682581000001,
+ "credits": 48.92748
 }
