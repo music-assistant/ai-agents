@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "248278b7b7146f2ee2b72caf253e8726fb656099",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 236,
+   "explanation": "The generic-name filter also rejects every four-digit numeric secret, so configured PINs such as `1234` are never collected for redaction. Apply the generic-name heuristic only to names, not credentials."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 122,
+   "explanation": "The unquoted folder pattern stops at a space followed by a lowercase word when no further slash follows, so `cannot scan /media/alice private recordings` still exposes `private recordings`. Redact the complete folder rather than relying on capitalization to determine its end."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 274,
+   "explanation": "Building a prompt collects and decrypts the installation's settings, queries users and compiles redaction patterns, then `_get_error_lines` repeats that work through `get_recent_exceptions`. Pass the existing personal-data snapshot through so one prompt only requires one collection."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 990,
+   "explanation": "This loads full metadata for every collection member before checking whether it is a track. Album and artist collections therefore incur potentially many unnecessary metadata requests even though every result is discarded; filter to tracks before batching."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/plex/test_event_loop.py",
+   "line": 142,
+   "explanation": "The shallow copy of `plexapi.CONFIG.data` shares an existing nested `plexapi` dictionary with the original configuration, so changing `autoreload` can leak into later tests. Copy that nested dictionary as well."
+  }
+ ],
+ "request_id": "server-9341-push-248278b7b714",
+ "seconds": 30.23149360399998,
+ "credits": 100.97352
+}
