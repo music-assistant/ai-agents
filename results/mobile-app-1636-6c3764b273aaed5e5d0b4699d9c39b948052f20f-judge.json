@@ -1,0 +1,127 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6c3764b273aaed5e5d0b4699d9c39b948052f20f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "remove() passes no onError, so an invalid_calibration answer would show the unreadable-file text and keep the stale row. It needs another device to have removed the same file while this list was open, and the server's answer to that case can't be checked here, only a test fake uses that code. Nothing is measured wrongly, and picking the stale file reloads the list.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+    "line": 76
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still names PlaylistFilePicker.ios.kt and only the playlist file, while the PR renamed that file to TextFilePicker.ios.kt and also uses it for calibration files. The declared API and reason code are unaffected.",
+    "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+    "line": 22
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The screen calls phoneTurned() whenever the page is PREPARE, whether or not the choice sheet is open, and chooseMicrophone() doesn't cancel the pending job. Turning the phone with the sheet open therefore moves on to the volume step. The documented order is to plug the microphone in before opening the sheet, and the user can stop and start again.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 229
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "watchRoute() does keep its own device ID, which the polling doesn't update. But the listener is registered right after the start, so a routing callback for the late identification would set that ID to the external microphone. The failure needs that callback to be missed and the cable to be pulled in the same recording, which isn't shown to happen in normal use. The author reports that pulling the cable stopped the recording.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 92
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The recorder explicitly prefers the connected USB or wired microphone, or else the built-in one, and nothing in this recorder selects a Bluetooth input. The finding depends on Android ignoring that preference, with no normal-use path shown. The calibration step also shows the name of the input that records.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 64
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is deliberate, documented and tested. The setup step keeps the input open to notice a microphone being plugged in, discards the samples and opens no link to the server. The description's promise is about measuring, and outside this step a calibrated recording on the phone's own microphone ends with a failure.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+    "line": 140
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "After recording fails, the calibration step must not show the microphone as recording or let the user continue.",
+    "raised_by": [
+     "review-5039883069",
+     "pullreview-6488470663",
+     "pullreview-6490849471"
+    ],
+    "settled_by": [
+     "review-5046691822",
+     "review-5046724975"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "On Android, tell the calibration step which microphone is in use as soon as Android identifies it, or restart recording.",
+    "raised_by": [
+     "review-5039883073",
+     "pullreview-6488470663",
+     "pullreview-6490849471"
+    ],
+    "settled_by": [
+     "review-5046692265",
+     "review-5046725206"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034488501",
+    "review-5046692265",
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good. Both earlier issues are fixed, and we have no further changes to request.\n\nIf recording fails, the calibration step now hides \u201cRecording with\u201d and disables Continue. On Android, it shows the microphone as soon as Android identifies it and offers a reconnect button if that takes longer than two seconds.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone with a USB measurement microphone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: measuring a room with a calibrated microphone connected to the phone, including adding, picking and removing its calibration files.",
+    "draft": null
+   }
+  },
+  "summary": "No changes to request; only minor points remain and both earlier requested changes are fixed. The author confirmed tests on a Galaxy Z Fold8 and on iOS with a measurement microphone on a USB audio interface."
+ },
+ "request_id": "mobile-app-1636-push-6c3764b273aa",
+ "seconds": 101.611251794,
+ "credits": 80.61364
+}
