@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b49d6e31d0755e31689e2d33411c8bf95938116f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 69,
+   "explanation": "Closing and reopening the dialog for the same player resets the saving state while the previous save continues in viewModelScope. The reopened dialog can send another full-config save before the first finishes, and the old response can clear the newer save's lock."
+  },
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 219,
+   "explanation": "Unlike the initial read, reloadConfig unconditionally replaces the displayed configuration with its response. If another client changes DSP while the failed-save recovery request is pending, an older response overwrites that event and the next toggle can discard the other client's changes."
+  },
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 155,
+   "explanation": "A successful preset response restores the snapshot captured before the request, including upToDate = true. If the connection drops while the request is pending, this can re-enable editing before the reconnect refresh finishes or overwrite a newer configuration already fetched on reconnect."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
+   "line": 304,
+   "explanation": "The new public test appears below the private preset helper. Move it above the private helpers to follow the project's method-ordering convention."
+  }
+ ],
+ "request_id": "mobile-app-1619-push-b49d6e31d075",
+ "seconds": 28.030700300000007,
+ "credits": 79.44072
+}
