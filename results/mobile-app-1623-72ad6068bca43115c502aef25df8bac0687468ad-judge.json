@@ -1,0 +1,133 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "72ad6068bca43115c502aef25df8bac0687468ad",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Not shown to be reachable in normal use. Before `ready` the client only sends two small text messages on a socket that has just opened, and nothing in the repo suggests such sends block. On a lost connection they are normally accepted locally, and then the 15 s handshake timeout ends the wait. The `no_ready` error is one more small message, a failing send is caught, and the close is limited to two seconds.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 90
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both 1f and 2f clip to the same 24-bit maximum in `toFrame()` and share a timestamp, so the content assertion can't tell the two chunks apart. The check that exactly one audio frame was sent still catches most regressions.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
+    "line": 37
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers `start` and `chunk` sit above the public test methods, while the general standard puts private helpers at the bottom. This is only a matter of style.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
+    "line": 24
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A search of the repo finds only the definitions of `FakeMicrophone` and `directSession`, with no uses. They are harmless test fixtures for a later PR in the stack.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureFakes.kt",
+    "line": 58
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`CaptureLink` and `CaptureInbound` are public, but the port table and the public API line don't mention them. This is a small documentation gap.",
+    "file": ".claude/room-correction.md",
+    "line": 17
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`CaptureLink` and `CaptureInbound` have the same members as `AnnouncementLink` and `LinkInbound` in composeApp, which this module can't depend on. Sharing them through `:client` is an optional refactor, and this PR adds no duplicate socket implementation.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureLink.kt",
+    "line": 6
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Treat a cancellation that comes from Ktor as a lost connection, so a measurement can't get stuck on iOS.",
+    "raised_by": [
+     "pullreview-6487917232",
+     "review-5039413178",
+     "pullreview-6490792925"
+    ],
+    "settled_by": [
+     "review-5046679769",
+     "review-5046703485"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Limit how long closing the connection can take, so a lost network can't block a failure report or a cancel.",
+    "raised_by": [
+     "pullreview-6496841005",
+     "review-5046729504"
+    ],
+    "settled_by": [
+     "review-5047703482",
+     "review-5047751261"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Report a link failure when the incoming stream ends without a close message.",
+    "raised_by": [
+     "pullreview-6499597830",
+     "review-5048979236"
+    ],
+    "settled_by": [
+     "review-5049313708",
+     "review-5049359623"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The capture client looks good. It's well structured and well tested, and all three earlier connection issues are fixed.\n\nOn iOS, the client now recognises a lost connection even when Ktor reports a cancellation, both before the server is ready and while sending audio. It waits at most two seconds to close a connection and reports a connection failure if the stream ends without a close message.\n\nNo further changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed: the three earlier connection issues are fixed and covered by tests. Only optional minor points remain."
+ },
+ "request_id": "mobile-app-1623-push-72ad6068bca4",
+ "seconds": 82.89372994799999,
+ "credits": 66.68404
+}
