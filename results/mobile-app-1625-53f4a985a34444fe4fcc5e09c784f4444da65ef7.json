@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "53f4a985a34444fe4fcc5e09c784f4444da65ef7",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 348,
+   "explanation": "A delayed session/get response after reconnect unconditionally overwrites newer session events. If a cancellation or failure event arrives while the request is pending, the older response can restore an active measurement and reopen the microphone."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 137,
+   "explanation": "Replacement bypasses the remote-connection guard in start(). If the connection switches to WebRTC while the confirmation dialog is open, confirming can cancel the existing measurement and start a replacement that cannot use the microphone."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 150,
+   "explanation": "A successful level/start response starts the countdown even if a newer event already reported a live reading or ended the step. The delayed response can therefore resurrect a countdown that showSession already cleared."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+   "line": 83,
+   "explanation": "The unlimited samples channel buffers microphone audio without bound while the socket connects or the network sends slower than the recorder produces samples. A stalled connection can cause sustained memory growth and leave the measurement processing stale audio; bound the buffer and fail the capture on overflow."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 327,
+   "explanation": "The private follow() docstring spans multiple lines and explains implementation details rather than its caller-facing contract. Reduce it to a single line per the review guidelines."
+  }
+ ],
+ "request_id": "mobile-app-1625-push-53f4a985a344",
+ "seconds": 28.534969808,
+ "credits": 36.9746
+}
