@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "52af58bf94f2d8014b15818308616b48849a1483",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/session.py",
+   "line": 250,
+   "explanation": "`market` and `country` now come before the caller's parameters in every Spotify GET, but `test_catalog_request_of_the_shared_client_leaves_out_the_login` (tests/controllers/provider_proxy/test_spotify.py:106) expects `?q=daft+punk&type=artist&market=NL&country=NL`, so it fails on the merged code. The proxy's cache key depends on the exact query (routes.py:232), so catalog requests with other parameters, such as searches, may also miss answers cached under the old order.",
+   "fix": "Keep the caller's parameters first and append only the missing ones: `params = {**params, **{name: market for name in (\"market\", \"country\") if name not in params}}`, then drop the None values."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The playlist removal is the only production caller that passes `market` or `country` to a Spotify GET, so letting callers override them changes the values sent by no other request.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1146
+  },
+  {
+   "fact": "The proxy's Spotify route covers only albums, artists, search and tracks, so the playlist lookup without a market still goes directly to Spotify with the user's login.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 117
+  }
+ ],
+ "unread": [],
+ "summary": "The playlist removal fix looks right, but it also changes the parameter order of every Spotify GET. That breaks an existing provider proxy test and may cause proxy cache misses.",
+ "request_id": "server-9305-issue-8013883980",
+ "seconds": 45.378449877999984,
+ "credits": 61.17084
+}
