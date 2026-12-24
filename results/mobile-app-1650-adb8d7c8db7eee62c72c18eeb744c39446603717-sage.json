@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "adb8d7c8db7eee62c72c18eeb744c39446603717",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/api/LocalPlayerConfig.kt",
+   "line": 57,
+   "explanation": "`Endpoint.WebRtc.openChannel` now takes a `ChannelRequest`, which breaks source compatibility for library consumers that pass a no-argument lambda or function reference, but `sendspin-kmp/CHANGELOG.md` is not updated. Add the signature change under \"Changes that need action\" in the 0.3.0 section, and mention the new `ChannelRequest` type.",
+   "principle": "To change the sendspin-kmp public API on purpose, commit the updated klib API file and add the change to CHANGELOG.md.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/HEAD/sendspin-kmp/README.md#public-api-changes"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 400,
+   "explanation": "Play can now wait 30 s, but `PENDING_PLAY_TIMEOUT_MS` still clears `pendingPlay` after 10 s when the MA session is ready and only the player is reconnecting. The spinner then disappears while the Play is still waiting, and another toggle tap resolves to a second Play instead of a Pause that cancels it; keep the pending state for as long as the command waits.",
+   "principle": "Bugs and broken functionality must be fixed before merge. No more specific project standard covers pending-state timeouts, so this applies the general review severity standard.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "mobile-app-1650-push-adb8d7c8db7e",
+ "seconds": 78.31355185299999,
+ "credits": 88.41802
+}
