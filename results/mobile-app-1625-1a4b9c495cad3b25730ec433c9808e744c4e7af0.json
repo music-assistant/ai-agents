@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1a4b9c495cad3b25730ec433c9808e744c4e7af0",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 285,
+   "explanation": "The session event subscription starts only after the start response is applied. Since the client's event flow has no replay, a newer event received while start is pending is lost, potentially opening the microphone for a measurement that has already ended."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 313,
+   "explanation": "A delayed reconnect GET response unconditionally overwrites any newer session event received while the request was pending. This can revert a cancelled measurement to an active state and reopen the microphone."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 251,
+   "explanation": "A failed or unreadable session GET is treated as confirmation that no microphone is connected. Returning to the foreground can therefore take recording away from another phone without the user's explicit consent."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 338,
+   "explanation": "Starting the level clears a previously reported volume rejection before checking whether the volume was accepted. If the rejection arrived before the user pressed play, the test noise starts at the server's previous volume, which may be substantially louder than requested."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 131,
+   "explanation": "Confirming replacement bypasses the remote-connection guard in start(). If the connection switches to WebRTC while the confirmation is open, the app can cancel the existing measurement and start one it cannot record."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 144,
+   "explanation": "A successful level-start response always starts the countdown even if a newer event has already supplied a live reading or ended the measurement. The countdown can consequently reappear after the event that should have cleared it."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+   "line": 82,
+   "explanation": "The unbounded samples channel accumulates microphone audio while the socket is connecting, waiting for ready, or unable to send fast enough. A stalled connection can exhaust memory; bound the buffer and explicitly fail capture if it cannot keep up."
+  }
+ ],
+ "request_id": "mobile-app-1625-push-1a4b9c495cad",
+ "seconds": 33.788684528999994,
+ "credits": 38.77096
+}
