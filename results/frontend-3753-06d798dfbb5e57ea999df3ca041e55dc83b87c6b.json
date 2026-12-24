@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "06d798dfbb5e57ea999df3ca041e55dc83b87c6b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useStatistics.ts",
+   "line": 93,
+   "explanation": "The new listening-time sections use the existing refresh logic, which ignores every PLAYLOG_UPDATED event where fully_played is false. Stopping an audiobook or podcast partway through leaves its listening time stale until another completed play or a page reload."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+   "line": 126,
+   "explanation": "The people tabs are filtered by library availability but not by the selected period's results. If the library contains both types but only narrators have listening data, the card initially shows an empty authors ranking instead of the available narrators."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+   "line": 134,
+   "explanation": "A rejected getLibraryArtistTypes request escapes the mounted hook and leaves both people rankings hidden. Unlike the statistics requests, this lookup is never retried after reconnection, so even successfully refreshed author and narrator results remain inaccessible until remounting."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+   "line": 157,
+   "explanation": "Any failed ranking request makes the section visible even when the time series successfully reports less than a minute of listening. With zero-filled buckets, formatTotalDuration also displays a misleading one-minute total because it clamps durations to at least one minute."
+  }
+ ],
+ "request_id": "frontend-3753-issue-8030777419",
+ "seconds": 34.49706014499999,
+ "credits": 163.05948
+}
