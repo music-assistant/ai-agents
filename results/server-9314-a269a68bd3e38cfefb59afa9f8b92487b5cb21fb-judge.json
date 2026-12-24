@@ -1,0 +1,112 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a269a68bd3e38cfefb59afa9f8b92487b5cb21fb",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The fallback does catch RetriesExhausted and ResourceTemporarilyUnavailable, so a rate-limited or temporarily failing listing leads to one lookup per selected song. It is not critical: the shared throttler makes those lookups wait out a short cooldown and fails them on a long one, so nothing is sent while the service asked us to wait, and the first failed lookup ends the add.",
+    "file": "music_assistant/controllers/music/media/playlists.py",
+    "line": 2304
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_in_library runs at least one library query for every listed track, and a hit is thrown away and fetched again by _build_m3u_entry_from_uri. The project standards say to avoid a query per item in a loop on the shared SQLite connection, and get_library_items_by_prov_id already accepts a list of ids.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 627
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loop has no suspending await, but it only appends small in-memory tuples from a finished result, with a dict lookup each. Even for a long playlist that is far below the time that would hold up the event loop, and the loops that do the real work already yield.",
+    "file": "music_assistant/controllers/music/media/playlists.py",
+    "line": 2283
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The Apple Music playlist listing includes only artists and catalog, so parse_track falls back to the album name as the album id. The listed track is now stored with that id, which _require_apple_id rejects when the album is opened. The per-song lookup used before includes albums.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 629
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Once one item is resolved, any exception, including a programming error, becomes ResourceTemporarilyUnavailable with advice to retry. The finally block already saves the partial result, so the broad catch is not needed for that, and the project standards ask for specific exception types.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 646
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This addresses the slow copies and keeps progress when a copy fails. Four things still need attention.\n\n**Requested changes**\n\n1. [PROBLEM] A rate limit or temporary error when reading the playlist sends Music Assistant back to looking up songs one by one (see the comment on `playlists.py`).\n2. [PROBLEM] Copying a long playlist still means a separate library search for every song (see the comment on `builtin/__init__.py`).\n3. [PROBLEM] Users can't open the album from a song copied from an Apple Music playlist (see the comment on `builtin/__init__.py`).\n4. [PROBLEM] Once the first song is ready, every error tells the user to retry, even when retrying won't help (see the comment on `builtin/__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/playlists.py",
+    "line": 2304,
+    "body": "[PROBLEM] If the music service limits requests or temporarily fails to return the playlist, Music Assistant switches to asking that same service for each selected song separately. Stop the copy on those errors so the user can retry later. Only switch to individual lookups when the playlist really can't be listed.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 627,
+    "body": "[PROBLEM] Music Assistant searches the library separately for every song in the playlist, then fetches any matches a second time. For long playlists, that puts a lot of unnecessary work on the shared library database. Look up songs in batches per provider with `get_library_items_by_prov_id(provider_item_ids=...)`, keep the visibility check and reuse the matches.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 629,
+    "body": "[PROBLEM] Apple Music's playlist results leave out the album details, so Music Assistant saves the album name in place of its ID. That means users can't open the album from the copied song. Add `albums` to the requested details in `apple_music/media.py:377` and refresh the cached playlist pages, or look up songs that lack a valid album ID before saving them.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 646,
+    "body": "[PROBLEM] Once Music Assistant has found the first song, it tells the user that any failure is temporary and worth retrying, even if it's a programming error. Catch only the errors we expect when fetching songs. The `finally` block already saves the songs found so far.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Four problems need attention: the fallback after a rate-limited listing, a library query per track, unusable Apple Music album ids in saved songs, and a broad exception catch. There is no linked backlog item to check against."
+ },
+ "request_id": "server-9314-issue-8017261498",
+ "seconds": 129.663979472,
+ "credits": 99.96876
+}
