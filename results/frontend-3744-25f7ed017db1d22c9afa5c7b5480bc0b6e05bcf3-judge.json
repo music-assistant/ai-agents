@@ -1,0 +1,298 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "25f7ed017db1d22c9afa5c7b5480bc0b6e05bcf3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR: a maintainer waived this point (review-5048788408). A file for one speaker replaces the shared bands on purpose, so split presets don't stack. The subwoofer case is the same behaviour.",
+    "file": "src/components/dsp/DSPParametricEQ.vue",
+    "line": 437
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The per-speaker curves are drawn only when isMultiChannel is true, which needs a speaker-specific band or a non-zero trim. With only an All high or low pass on 5.1 or 7.1, one curve is drawn and the subwoofer's different response is missing. The export handles this case with passBandSkipsLfe. The graph tests always add a centre band, so they miss it.",
+    "file": "src/components/dsp/DSPParametricEQ.vue",
+    "line": 788
+   },
+   {
+    "ids": [
+     "A3",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Existing bands are dropped only when the file has a new band for that speaker, so a speaker with an empty section keeps its old bands while its trim is reset to 0. The export writes an empty SUB section for an All high pass on 5.1, so this happens with the page's own files. The round-trip tests import into an empty equalizer only. This differs from the waived point, which is about shared All bands.",
+    "file": "src/components/dsp/DSPParametricEQ.vue",
+    "line": 437
+   },
+   {
+    "ids": [
+     "A4",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The component was already far over the size guideline before this PR, and the new channel parsing is already in a tested helper. Moving the rest of the import and export out is a useful follow-up, not something this change needs.",
+    "file": "src/components/dsp/DSPParametricEQ.vue",
+    "line": 348
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still says an empty ir_id makes the filter a no-op, which no longer holds for a surround stream with per_channel_irs. The new field's comment partly explains it, and nothing breaks.",
+    "file": "src/plugins/api/interfaces.ts",
+    "line": 131
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Nothing here shows that a supported server lacks the field: the finding itself says it can't tell whether schema 134 already rules those servers out. The bundled frontend always matches its server, and the earlier review already asked for the fallback to be removed.",
+    "file": "src/plugins/api/index.ts",
+    "line": 130
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#568: Every channel as a target in the DSP model",
+    "status": "not-applicable",
+    "evidence": "Delivered in music-assistant/models#539; the matching frontend types are in src/plugins/api/interfaces.ts:8."
+   },
+   {
+    "requirement": "backlog#568: Level, distance and equaliser per speaker",
+    "status": "not-applicable",
+    "evidence": "The processing is delivered in music-assistant/server#9363; the controls for it are covered by the DSP page item."
+   },
+   {
+    "requirement": "backlog#568: On 5.1 and 7.1 a high or low pass on all channels leaves the subwoofer channel alone; everything else on all channels keeps reaching every channel",
+    "status": "met",
+    "evidence": "The page follows this in allChannelsBandPlaysOn in src/components/dsp/DSPParametricEQ.vue; covered by the export and graph tests in tests/components/dsp/DSPParametricEQ.test.ts. The overall graph misses one case, listed as a requested change."
+   },
+   {
+    "requirement": "backlog#568: On 5.1 and 7.1 each speaker uses its own impulse response, and a speaker without one is not convolved",
+    "status": "met",
+    "evidence": "src/components/dsp/DSPConvolution.vue offers a picker per speaker and keeps the stereo one separate; tests/components/dsp/DSPConvolution.test.ts:76 and :119."
+   },
+   {
+    "requirement": "backlog#568: Stored DSP settings stay as stored, no migration",
+    "status": "met",
+    "evidence": "The page keeps stored speakers visible after the layout shrinks through channelsIncludingStored in src/helpers/dspChannels.ts; tests/components/dsp/DSPConvolution.test.ts:93 and tests/components/dsp/DSPSpeakerDistance.test.ts:28."
+   },
+   {
+    "requirement": "backlog#568: The DSP page",
+    "status": "met",
+    "evidence": "src/views/settings/EditPlayerDsp.vue:188 passes the player's speakers to the equalizer, and likewise to the high/low-pass, convolution and speaker distance editors; tests/views/EditPlayerDsp.test.ts:1131."
+   },
+   {
+    "requirement": "backlog#494: Players that can take surround get 5.1 and 7.1 in \"Output channel mode\" and receive every stream in that layout",
+    "status": "not-applicable",
+    "evidence": "The PR covers only the DSP page of backlog#568."
+   },
+   {
+    "requirement": "backlog#494: Works for own files, media servers, URLs and live sources; streaming services stay stereo",
+    "status": "not-applicable",
+    "evidence": "Server work outside this PR."
+   },
+   {
+    "requirement": "backlog#494: A stereo source plays on the front speakers, with an upmixer as a choice per player",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "backlog#494: A player that cannot play surround keeps getting the stereo mix, also in a group",
+    "status": "not-applicable",
+    "evidence": "Server work outside this PR."
+   },
+   {
+    "requirement": "backlog#494: Sendspin speakers can be combined into one surround player",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "backlog#494: Nothing changes for existing setups until 5.1 or 7.1 is chosen",
+    "status": "met",
+    "evidence": "The layout defaults to stereo in src/views/settings/EditPlayerDsp.vue, and tests/views/EditPlayerDsp.test.ts:1131 covers it. The two stereo additions are optional controls."
+   },
+   {
+    "requirement": "backlog#123: Route onboarding at /onboarding, requiresAdmin, with the trigger in App.vue",
+    "status": "not-applicable",
+    "evidence": "The number appears only as an example in the PR template's hidden comment; this PR doesn't cover it."
+   },
+   {
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress",
+    "status": "not-applicable",
+    "evidence": "The number appears only as an example in the PR template's hidden comment."
+   },
+   {
+    "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog",
+    "status": "not-applicable",
+    "evidence": "The number appears only as an example in the PR template's hidden comment."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify",
+    "status": "not-applicable",
+    "evidence": "The number appears only as an example in the PR template's hidden comment."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Importing a file for one speaker removes the shared All bands. The maintainer keeps this on purpose.",
+    "raised_by": [
+     "review-5048759249"
+    ],
+    "settled_by": [
+     "review-5048788408"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "An explicit 0 dB global preamp in an imported file is ignored.",
+    "raised_by": [
+     "review-5048759260"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "High and low passes on a line that names every speaker, including SUB, skip the subwoofer after import.",
+    "raised_by": [
+     "review-5048759271"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Importing a 7.1 file on a 5.1 player doubles the surround filters and overwrites the surround levels.",
+    "raised_by": [
+     "review-5048186056"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The export of All-only bands lets Equalizer APO apply high and low passes to the subwoofer.",
+    "raised_by": [
+     "review-5048186067"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A bandwidth in octaves gives an invalid Q on import.",
+    "raised_by": [
+     "review-5048186072"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Importing a file with nothing usable gives no message.",
+    "raised_by": [
+     "review-5048186093"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Remove the older-server fallback for speaker_delays_ms.",
+    "raised_by": [
+     "review-5048186106"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Stereo-only players and combined sets show an error when the DSP page opens.",
+    "raised_by": [
+     "review-5037559476"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The export writes a stored speaker's section more than once.",
+    "raised_by": [
+     "review-5037559486"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Channel pairs in an imported file go to the wrong speakers.",
+    "raised_by": [
+     "review-5037559517"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The DSP page requests the player's settings again on every volume or playback change.",
+    "raised_by": [
+     "review-5037559527"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add screenshots of the new editors, including a phone-width view.",
+    "raised_by": [
+     "pullreview-6485640265"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @howels! The per-speaker DSP page meets the frontend requirements for backlog#568. Two issues remain in the equalizer.\n\nImports now respect an explicit 0 dB preamp and apply high-pass and low-pass filters to the subwoofer when the file names every speaker. The changes requested in the two reviews before that are fixed too. We agreed to leave the handling of shared All bands as it is.\n\n**Requested changes**\n\n1. [PROBLEM] Importing an Equalizer APO file leaves old filters in place for a speaker whose section is empty (see the comment on `DSPParametricEQ.vue`).\n2. [PROBLEM] The equalizer graph can hide the fact that a high-pass or low-pass filter skips the subwoofer (see the comment on `DSPParametricEQ.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/dsp/DSPParametricEQ.vue",
+    "line": 437,
+    "body": "[PROBLEM] On a 5.1 player, exporting a high-pass filter set to All produces an empty `SUB` section. Importing that file resets the subwoofer trim to 0 but leaves any old subwoofer filters active. Clear the speaker-specific bands for every speaker named on a `Channel:` line, leave those for unlisted speakers alone, and add a test that imports this export over an existing subwoofer band.",
+    "suggestion": null
+   },
+   {
+    "file": "src/components/dsp/DSPParametricEQ.vue",
+    "line": 788,
+    "body": "[PROBLEM] On a 5.1 or 7.1 player with every band set to All and no individual speaker trims, the graph shows just one curve even though a high-pass or low-pass filter leaves the subwoofer unaffected. Use the same check as the export to show separate curves when the filter skips the subwoofer, and add a graph test with no speaker-specific bands or trims.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The DSP page of backlog#568 (part of backlog#494): equalizer, trims, high/low-pass, distance and impulse response per speaker on 5.1 and 7.1 players.",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain in the equalizer: old bands survive an import with an empty speaker section, and the graph leaves out the subwoofer's curve when only All bands are set. The frontend part of backlog#568 is met, and the earlier requested changes are fixed or waived."
+ },
+ "request_id": "frontend-3744-push-25f7ed017db1",
+ "seconds": 113.94226971500001,
+ "credits": 82.84082
+}
