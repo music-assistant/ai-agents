@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e07421fa6f1526bfab20d27f8cb004d3baa087b5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2253,
+   "explanation": "A live rtsp:// or rtmp:// URL played without a media type has no length, sends no ICY tags and is not HLS or DASH, so it now becomes a sound effect. Before, a missing length made it a radio station, and the provider still accepts both schemes.",
+   "fix": "Also treat a URL without a length as live when its scheme is rtsp or rtmp, and add a test for it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wled_audio_sync/setup_flow.py",
+   "line": 31,
+   "explanation": "Removing the range gets rid of the slider, but this flow and the provider now have no port check of their own. A typo such as 119880 reaches the UDP socket setup and fails there, instead of giving a clear message on the port field.",
+   "fix": "Check that the port is between 1024 and 65535 after the form is submitted, and show the form again with an error if it is not."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only inputs that start with a URL scheme get the network-only protocol list; plain paths and stdin ('-') keep file, pipe and fd access.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1234
+  },
+  {
+   "fact": "The smart fade mix reads from a pipe: input but builds its own ffmpeg arguments, so the stricter protocol list for URL inputs does not reach it.",
+   "file": "music_assistant/controllers/streams/smart_fades/fades.py",
+   "line": 266
+  },
+  {
+   "fact": "Stopping at the first match is opt-in and off by default, so the other callers of match_provider still collect every copy.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1271
+  },
+  {
+   "fact": "Dropping 'Accept-Ranges: none' from the shared stream headers does not affect files, because the file route sets 'Accept-Ranges: bytes' itself.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2196
+  },
+  {
+   "fact": "Only a live stream records the chunks it handed out last, so a new reader of any other buffer gets nothing replayed.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 920
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: live RTSP and RTMP URLs can now be treated as sound effects, and the WLED port is no longer checked during setup. The two earlier requests were waived by a maintainer and are not raised again.",
+ "request_id": "server-9169-push-688314714b9b",
+ "seconds": 207.335089535,
+ "credits": 265.63644
+}
