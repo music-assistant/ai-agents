@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d7a09d75655d5bc367e1e9bfdc6b749f533eec13",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 911,
+   "explanation": "If loading the player config fails, `suppressGlobalError` hides the API toast and `.catch(() => undefined)` drops the error. A 5.1/7.1 player then looks like a stereo one, with no sign that the skipped-filter check failed; keep the global toast or report the failure with `toast.error`.",
+   "principle": "API-call failures must be surfaced to the user via the shared vue-sonner toast instead of being swallowed.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 273,
+   "explanation": "The note's visibility condition combines the output mode with an `includes` lookup on the selected filter's type inside the template. Move it to a computed property such as `showMultiChannelNote`.",
+   "principle": "Move complex template expressions to computed properties.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/views/EditPlayerDsp.test.ts",
+   "line": 1487,
+   "explanation": "`makePlayerConfig` hand-rolls partial `PlayerConfig` and `ConfigEntry` objects with type casts. The shared `playerConfig` and `playerSettingsConfig` fixtures already exist, and the latter includes the native and protocol-prefixed `output_channels` entries these tests need.",
+   "principle": "Reuse the typed factories in `tests/fixtures/` instead of hand-rolling mock objects.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  }
+ ],
+ "request_id": "frontend-3750-issue-8027198401",
+ "seconds": 44.045200071,
+ "credits": 61.67716
+}
