@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9745df7c676436131b523d1f1c81ef605c11b4d5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2074,
+   "explanation": "Refresh accepts a caller-supplied Album, so stale mappings can cause the repair to remove a copy that is now in the library or overlook a newly added local copy. Reload the stored album before making destructive decisions."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1373,
+   "explanation": "resolve_visible_provider can substitute another account when the mapped account is hidden or unavailable, so the repair can proceed using another account's catalogue instead of leaving the album untouched. Use strict=True for these lookups."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1402,
+   "explanation": "When a remaining track mapping is absent from the fetched own album tracklists, own_track is None and remove_provider_mapping falls back to fetching individual tracks and checking their albums. This can generate requests per track during one refresh and leaves mappings already removed if a lookup fails; avoid provider lookups during removal."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1409,
+   "explanation": "Removing the last clean album mapping fetches the remaining album again through _refresh_from_provider_mapping, even though _fetch_album_copy already retrieved it and refresh_item will fetch it again. Retain and pass the fetched album as remaining_item to avoid the redundant lookup."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1298,
+   "explanation": "Use a one-line private-method docstring without the parameter list for _clean_edition_link."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4640,
+   "explanation": "Keep _refresh_from_provider_mapping's private-method docstring to one line rather than expanding it with a parameter list."
+  }
+ ],
+ "request_id": "server-9335-issue-8031253480",
+ "seconds": 36.315001053999936,
+ "credits": 169.51788
+}
