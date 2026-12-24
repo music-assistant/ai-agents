@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e77ef13f38f496759202a22a48355f17b40b5c91",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/listing-toolbar/ListingSearch.vue",
+   "line": 134,
+   "explanation": "The new component adds a scoped style block for the transition, clipping and reduced-motion rules, all of which Tailwind can express. The project standards keep scoped CSS for what utilities cannot do, such as keyframes or `:deep()`.",
+   "fix": "Put them on the animated div as utilities, using `[&.listing-search-enter-active]:` and `[&.listing-search-leave-active]:` variants for the overflow, transition property, duration and easing, plus `motion-reduce:transition-none`. Then drop the style block."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "ItemsListing is the only user of the new search toggle and passes the same visibility condition that its own Escape handling used, so Escape still closes only a search that is on show.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 875
+  },
+  {
+   "fact": "The Escape listener is still on document and still calls preventDefault, so the window-level back navigation in useEscapeBack skips the same key press.",
+   "file": "src/composables/useListingSearchToggle.ts",
+   "line": 50
+  },
+  {
+   "fact": "Opening the field now follows the search box text instead of params.search. That text falls back to params.search when nothing is being typed, so a restored search still opens the field.",
+   "file": "src/composables/useListingSearch.ts",
+   "line": 25
+  },
+  {
+   "fact": "Toolbar shows the extracted menu under the same condition, with the same items and active dot, so pages using Toolbar keep their overflow menu.",
+   "file": "src/components/Toolbar.vue",
+   "line": 56
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the new search component uses scoped CSS where the project standards ask for Tailwind utilities. Otherwise the search field, Escape handling and overflow menu keep their behavior after the move, judging by reading the code only.",
+ "request_id": "frontend-3766-push-e77ef13f38f4",
+ "seconds": 136.889978632,
+ "credits": 86.7702
+}
