@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4ac768f68a606b7fab7cb1ef14eaf18e3df71523",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/Login.vue",
+   "line": 1016,
+   "explanation": "The advice depends only on whether Remote Access is set up, so a server whose local address already starts with https:// but can't be reached (for example, a certificate or hostname the TV doesn't accept) still tells the user to give it an https:// address.",
+   "fix": "When target.localUrl already starts with https://, show a message that asks the user to check that the display can reach and trust that address."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "App.vue now catches a failed local connection instead of letting it throw. The new handler only rejects a pending dashboard attempt, so the other sign-in flows still rely on their own wait for the server info and are unaffected.",
+   "file": "src/views/Login.vue",
+   "line": 2090
+  },
+  {
+   "fact": "Taking down a failed direct attempt marks the socket as intentionally closed and clears its reconnect timer, so it can't reconnect while Remote Access is tried.",
+   "file": "src/plugins/remote/websocket-transport.ts",
+   "line": 88
+  },
+  {
+   "fact": "The local address is only read on the hosted app, so a dashboard page served by the server itself keeps its same-origin connection.",
+   "file": "src/helpers/dashboard_connection.ts",
+   "line": 61
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about the advice on the error screen; the fallback from the direct connection to Remote Access and the cleanup between them look sound. The supplied requirements describe an unrelated onboarding page, so they were not applied.",
+ "request_id": "frontend-3752-push-4ac768f68a60",
+ "seconds": 172.1729317,
+ "credits": 125.23982
+}
