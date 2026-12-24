@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8e4947e5ac4a58ec165f18f4c772391cef917b05",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1483,
+   "explanation": "This lookup, and the one at line 1578, only see the album's own explicit flag, not its tracks. An album with a release group id but no release id, whose service flags only the tracks (Spotify often does), can still be linked to a clean edition when that is the group's only official digital one.",
+   "fix": "Read the library tracks before resolve_release in both places and pass explicit=is_explicit_album(album, db_tracks)."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/README.md",
+   "line": 27,
+   "explanation": "The README describes the rule for the release group's single official digital edition, but not that clean editions are now left out for an explicit album, or that one explicit track makes the album explicit.",
+   "fix": "Add a short sentence on this to that paragraph."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 1757,
+   "explanation": "The one-line docstring of the private helper _official_digital_editions became a multi-line one with a parameter list. The team keeps private docstrings to one line.",
+   "fix": "Use one line, such as: Return a release group's official digital editions an album can be, without clean ones if it is explicit."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new explicit argument of resolve_release is keyword-only and defaults to False, and the album's own flag is always added to it, so callers that leave it out keep working.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 290
+  },
+  {
+   "fact": "The track lookup that calls resolve_release without explicit skips albums without a MusicBrainz release id, and that id is tried before any release group or name search.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 1380
+  },
+  {
+   "fact": "_matching_provider_track has one caller, which leaves a track without a match unlinked, so the stricter position check only means fewer links.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1632
+  },
+  {
+   "fact": "The explicit check applies only to the position match. A shared ISRC with an agreeing duration still links the tracks first.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 2288
+  },
+  {
+   "fact": "Album matching rejects a pair only when both explicit flags are set and differ, so the corrected YouTube Music flag doesn't block services that leave the album flag unset.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1185
+  }
+ ],
+ "unread": [],
+ "summary": "Three minor points: two album lookups don't use the explicit flags of the tracks, the metadata README misses the new rule, and a private docstring is too long. No critical issues or problems found.",
+ "request_id": "server-9330-issue-8029722899",
+ "seconds": 89.44819480499996,
+ "credits": 69.56478
+}
