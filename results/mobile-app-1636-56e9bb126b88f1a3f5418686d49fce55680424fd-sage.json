@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "56e9bb126b88f1a3f5418686d49fce55680424fd",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 241,
+   "explanation": "`chooseMicrophone` does not cancel the pending `turning` job, and the screen stops calling `phoneTurned` once the page leaves PREPARE. If the phone is turned over (for example to plug in the microphone) within 800 ms before choosing the calibrated microphone, the job still sets `prepared = true` and skips the calibration step to the volume step with no calibration file chosen; cancel `turning` here.",
+   "principle": "Closest standard (written for the server): background tasks must be tracked and cancelled once they no longer apply.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4879#discussion_r3622539212"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt",
+   "line": 82,
+   "explanation": "Continue stays disabled until a calibration file is selected, but the intro text says \"If your microphone came with a calibration file, add it for a more accurate result\", which reads as optional. A user with a connected microphone and no file sees \"Recording with \u2026\" and a disabled button with no reason; say that a file is required, and that without one they should go back and choose another option.",
+   "principle": "Closest prior project decision: a setup step should not leave the user at a dead end.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2799#discussion_r4052943138"
+  }
+ ],
+ "request_id": "mobile-app-1636-push-56e9bb126b88",
+ "seconds": 131.900041316,
+ "credits": 118.92324
+}
