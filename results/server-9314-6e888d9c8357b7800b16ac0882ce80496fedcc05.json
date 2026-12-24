@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "6e888d9c8357b7800b16ac0882ce80496fedcc05",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2308,
+   "explanation": "Selecting just two tracks can fetch every page of a service playlist, even after both tracks have been found. Reuse the cached listing and bound any additional service requests rather than walking the entire listing for a selection."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2120,
+   "explanation": "Discarding each matched library track forces `_build_m3u_entry_from_uri` to look it up individually again. Reuse the visible library tracks returned by the batch query so a long playlist already in the library does not incur a query per song."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2111,
+   "explanation": "The loop processes up to 500 library tracks and their mappings without yielding after the batch query completes. Add a suspending await per track as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1991,
+   "explanation": "The repeated `# yield to eventloop` comments merely restate what `await asyncio.sleep(0)` does. Remove them or explain the non-obvious reason for yielding once."
+  }
+ ],
+ "request_id": "server-9314-issue-8017907948",
+ "seconds": 32.376021057,
+ "credits": 148.67944
+}
