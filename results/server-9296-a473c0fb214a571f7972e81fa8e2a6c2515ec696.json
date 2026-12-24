@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a473c0fb214a571f7972e81fa8e2a6c2515ec696",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 437,
+   "explanation": "If the user pauses while Sonos is confirming the new coordinator, `_move_own_queue` deliberately leaves the queue in place and stops the moved copy, but this fallback still transfers and resumes it using the pre-handover `was_playing` value. Recheck the queue's halted state and contents after the attempted handover so a pause is respected and a concurrent clear does not cause `QueueEmpty`."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/sonos/test_group_handover.py",
+   "line": 3085,
+   "explanation": "The concurrent-pause test stops at the protocol call and substitutes an event wait for the controller's actual fallback, so it misses the subsequent transfer and restart. Exercise the complete leader-removal command and assert that playback stays paused."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 481,
+   "explanation": "The new private helper has a lengthy docstring with parameter and return lists; reduce it to a single line describing the result, and keep any necessary locking explanation next to the code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 583,
+   "explanation": "The new private `_session_protocols_of` helper has a multiline docstring with a parameter list; a single line describing the exact-membership requirement is sufficient."
+  }
+ ],
+ "request_id": "server-9296-issue-8020211942",
+ "seconds": 30.344868833999996,
+ "credits": 285.0622
+}
