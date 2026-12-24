@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "837a56bdb9183d18db97b0a948e6ce5af8bcd3a6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 969,
+   "explanation": "The restart check runs only when members join. If the stereo member leaves a continuous group of stereo and 5.1 players, the remaining 5.1 player keeps receiving stereo for the entire flow stream, even though the group now supports surround. Check layout changes on removals too."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/sendspin/test_multi_channel_restart.py",
+   "line": 266,
+   "explanation": "The test explicitly expects no restart when the stereo member leaves a continuous 5.1 group, locking in the loss of surround playback rather than verifying that the remaining player receives its supported layout."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/sendspin/test_stereo_session_calls.py",
+   "line": 24,
+   "explanation": "The test hard-codes the exact call counts of private methods and compiler-generated generator expressions, so harmless refactoring breaks it even when stereo playback and performance are unchanged. Assert that layout-specific processing is not invoked instead."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2604,
+   "explanation": "The new private helper has a multiline docstring with parameter descriptions, contrary to the project's one-line private-method docstring convention. The other new private helpers in this file follow the same pattern."
+  }
+ ],
+ "request_id": "server-9365-issue-8041008636",
+ "seconds": 25.419800237000004,
+ "credits": 77.1182
+}
