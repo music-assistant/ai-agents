@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e746a9666e8a9d5e3d4bcdb5b243667d557cbec6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2115,
+   "explanation": "If Spotify returns a short or empty page during a full load (`_get_all_items` notes that short pages happen mid-list), the incomplete list is stored with Spotify's full total. Later checks compare only totals, so `dropped == 0` accepts it and renews it for 30 days, and even a manual refresh doesn't bring the missing episodes back; before, the list was rebuilt after 12 hours.",
+   "fix": "Count the raw entries received, including null ones, and don't keep the list as complete when that count is below `total`, so the next check loads it whole again. Add a test with a short page in the middle of the listing."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of the changed `_get_podcast_episodes_data` is `get_podcast_episodes`, which still receives a list of raw episodes, newest first, and numbers positions from its length.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 783
+  },
+  {
+   "fact": "A forced refresh sets the cache bypass, which skips the `.checked` marker but not the stored list, so it checks Spotify right away without always loading the full list.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2047
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: an incomplete full load can leave episodes missing for as long as the podcast stays in use. The replaced-episode and null-entry cases raised earlier are both handled now and have tests.",
+ "request_id": "server-9289-push-e746a9666e8a",
+ "seconds": 97.883325087,
+ "credits": 100.58934
+}
