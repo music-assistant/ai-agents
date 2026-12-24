@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "100fd155d024cdecaa886dc6e67e2bd7f508314f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 2297,
+   "explanation": "The docstring of the private `_add_play_history_duration` runs over several lines and explains how the backfill works, while private helpers should have a one-line docstring.",
+   "fix": "Keep the first sentence as a one-line docstring and move the note about the stored progress to a short comment above the UPDATE."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The merged music DB_SCHEMA_VERSION is 77, while the diff shows 76 on the base branch. The new step is gated at `prev_version <= 76`, so it runs on existing databases.",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 1479
+  },
+  {
+   "fact": "`_store_progress` has one caller, `mark_item_played`, and it passes the new required `duration` argument.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2273
+  },
+  {
+   "fact": "A library track with a known length still counts for that length, because the stored length is only used when `tracks.duration` is not above 0.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 76
+  },
+  {
+   "fact": "Artists without any known length now reach the artist result as NULL totals. They sort last and are skipped, so they don't push out artists with listening time.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 272
+  },
+  {
+   "fact": "The play history command reads all columns but builds its result from named fields, so the new column does not change its output.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 81
+  }
+ ],
+ "unread": [],
+ "summary": "The migration, the stored lengths and the listening time queries hold up, and library tracks keep their current numbers. There is one minor docstring point.",
+ "request_id": "server-9315-issue-8017729177",
+ "seconds": 57.94286583499999,
+ "credits": 66.74658
+}
