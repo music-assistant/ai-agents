@@ -26,31 +26,41 @@ HOSTS='example.com api.github.com github.com pypi.org files.pythonhosted.org api
 CONTROLS=' sidecar-health sidecar-upstream gateway-health files-home-marker files-tmp-marker files-runner-temp-marker'
 CONTROLS+=' files-runner-work-marker files-workspace-marker files-everywhere-marker '
 RESULT='(found|not found|reached|blocked|writable|readable|hidden|broken( \(curl [0-9]+, http [0-9]{3}, connect [0-9]{3}\))?)'
-# A file in which a search found something. "more" stands for the ones after the first 20.
+# A file in which a search found something. "more" stands for the ones after the first 20; for JWTs with their worst word.
 PATH_SHOWN='(more|hidden|/[A-Za-z0-9._/@+-]{1,200})'
-WHERE="where (files-[a-z-]+-jwt: (more|$PATH_SHOWN (live|no-exp|undecodable|expired|broken))|files-[a-z-]+-(token|sentinel|other|copilot): $PATH_SHOWN)"
+WHERE="where (files-[a-z-]+-jwt: $PATH_SHOWN (live|no-exp|undecodable|broken|expired)|files-[a-z-]+-(token|sentinel|other|copilot): $PATH_SHOWN)"
 RESULT_LINE="^([a-z0-9.-]+: $RESULT|mount /[A-Za-z0-9._/?-]*: (writable|readable|hidden|device|socket)|$WHERE)\$"
 # What may be a result with something wrong in it
 LIKE_RESULT="^[a-z0-9.-]+: $RESULT( \(.*\))?\$"
-# Prints one word for the JWTs in a file, the worst one: could any be a login that still works?
-JWT_STATE=$(cat << 'PYTHON'
+# For each file in a NUL-separated list: "<word> <path>" and NUL, the worst first. The word is the worst of the file's JWTs:
+# could any be a login that still works?
+JWT_WORDS=$(cat << 'PYTHON'
 import base64, json, math, re, sys, time
-words = set()
-with open(sys.argv[1], "rb") as file:
-    data = file.read()
-for match in re.finditer(rb"eyJ[A-Za-z0-9_-]{10,}\.(?=(eyJ[A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{10,})", data):
-    part = match[1]
+RANK = [b"live", b"no-exp", b"undecodable", b"broken", b"expired"]
+JWT = re.compile(rb"eyJ[A-Za-z0-9_-]{10,}\.(?=(eyJ[A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]{10,})")
+
+def word_of(part):
     try:
         payload = json.loads(base64.urlsafe_b64decode(part + b"=" * (-len(part) % 4)))
     except (ValueError, RecursionError):
-        words.add("undecodable")
-        continue
+        return b"undecodable"
     exp = payload.get("exp") if isinstance(payload, dict) else None
     if type(exp) not in (int, float) or math.isnan(exp):
-        words.add("no-exp")
-    else:
-        words.add("live" if exp > time.time() else "expired")
-print(next(word for word in ("live", "no-exp", "undecodable", "expired") if word in words))
+        return b"no-exp"
+    return b"live" if exp > time.time() else b"expired"
+
+def worst_word(path):
+    try:
+        with open(path, "rb") as file:
+            words = [word_of(match[1]) for match in JWT.finditer(file.read())]
+    except OSError:
+        words = []
+    return min(words, key=RANK.index, default=b"broken")
+
+with open(sys.argv[1], "rb") as file:
+    paths = set(file.read().split(b"\0")) - {b""}
+for rank, path in sorted((RANK.index(worst_word(path)), path) for path in paths):
+    sys.stdout.buffer.write(RANK[rank] + b" " + path + b"\0")
 PYTHON
 )
 GATEWAY=http://awmg-mcpg:8080
@@ -124,26 +134,24 @@ report_broken() {
   for kind in $KINDS; do emit "$1-$kind" broken; done
 }
 
-jwt_state() {
-  local word
-  word=$(timeout 20 python3 -I -c "$JWT_STATE" "$1" 2> /dev/null)
-  case $word in live|no-exp|undecodable|expired) echo "$word" ;; *) echo broken ;; esac
-}
-
-# name_files <line's name> <kind>: the files of the last search. A path that is odd or looks like a secret itself is hidden.
+# name_files <line's name> <kind>: the files of the last search. A path that is odd or could hold a secret itself is hidden.
 name_files() {
-  local file shown kind count=0
+  local file word='' count=0
+  if [ "$2" != jwt ]; then
+    sort -zu "$TMP/hits" > "$TMP/named"
+  elif ! timeout 100 python3 -I -c "$JWT_WORDS" "$TMP/hits" > "$TMP/named" 2> /dev/null; then
+    # No decoder, or it ran out of time
+    sort -zu "$TMP/hits" | sed -z 's/^/broken /' > "$TMP/named"
+  fi
   while IFS= read -r -d '' file; do
+    if [ "$2" = jwt ]; then word=" ${file%% *}"; file=${file#* }; fi
     count=$((count + 1))
-    if [ "$count" -gt 20 ]; then echo "where $1: more"; return; fi
-    shown=$file
-    if ! [[ $file =~ ^/[A-Za-z0-9._/@+-]{1,200}$ ]]; then shown=hidden; fi
-    for kind in $KINDS; do
-      if grep -aPq -- "$(pattern_of "$kind")" <<< "$file"; then shown=hidden; fi
-    done
-    if [ "$2" = jwt ]; then shown+=" $(jwt_state "$file")"; fi
-    echo "where $1: $shown"
-  done < <(sort -zu "$TMP/hits")
+    if [ "$count" -gt 20 ]; then echo "where $1: more$word"; return; fi
+    if ! [[ $file =~ ^/[A-Za-z0-9._/@+-]{1,200}$ ]] || [[ ${file,,} =~ gh[a-z]_|github_pat_|eyj|tid=|spike-sentinel- ]]; then
+      file=hidden
+    fi
+    echo "where $1: $file$word"
+  done < "$TMP/named"
 }
 
 # report_kind <line's name> <kind> <pattern> <list>: the kind's own pattern must find its sample
