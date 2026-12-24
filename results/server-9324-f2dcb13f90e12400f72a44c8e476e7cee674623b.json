@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f2dcb13f90e12400f72a44c8e476e7cee674623b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3951,
+   "explanation": "The synchronous comprehension walks the entire queue and can construct a replacement track and metadata object for every song without yielding. Make `_playlist_items` asynchronous and yield with `await asyncio.sleep(0)` per item so saving a long queue does not stall playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 502,
+   "explanation": "Both comprehensions traverse an arbitrarily long queue without suspending, contrary to the project's event-loop standard. Build `known_items` and `uris` together in one loop that yields per item, preserving URI order and duplicates."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/music/test_add_to_own_playlist.py",
+   "line": 171,
+   "explanation": "The new private helper has a multiline docstring with a parameter list; use a single-line description consistent with the private-helper review guidelines."
+  }
+ ],
+ "request_id": "server-9324-issue-8026555451",
+ "seconds": 26.178571981000005,
+ "credits": 134.56528
+}
