@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d2a5fead50b99875106ce752d051fc593863a9f9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 207,
+   "explanation": "Any core or provider setting with `://` is treated as a server address. With a global Autoplay playlist such as `library://playlist/1`, `_add_host` registers `playlist` as a private host, so every standalone word `playlist` in errors, tracebacks and section keys becomes `<host-...>`, which makes the report misleading for debugging.",
+   "fix": "Only take hosts and URL folders from network schemes such as http, https, ws, wss, smb and nfs, and skip media URIs. Add a test with a stored `library://playlist/1`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 219,
+   "explanation": "A music folder directly below the root, such as a Docker volume on `/audiobooks`, is skipped here and is not in `_MEDIA_ROOTS` either. A warning like `Unable to scan directory /audiobooks/Stephen King: [Errno 13] Permission denied: '/audiobooks/Stephen King'` then keeps the folder name in the report, because the library folder patterns leave absolute paths alone.",
+   "fix": "Keep the top-level folder itself readable, but register it so everything below it is replaced. Add a test with a source on `/audiobooks`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_recent_exceptions` became async; its only caller outside the tests awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "`redact_url_credentials` keeps its signature and still removes the query and userinfo of URLs, which is all its only outside caller needs for its error message.",
+   "file": "music_assistant/helpers/images.py",
+   "line": 593
+  },
+  {
+   "fact": "`redact_sensitive_headers` now hides all but a fixed list of headers; the stream server only uses the result in a verbose log line, so request handling does not depend on it.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3779
+  },
+  {
+   "fact": "The other caller of `redact_sensitive_headers` also only logs the result, for an unhandled request.",
+   "file": "music_assistant/helpers/webserver.py",
+   "line": 272
+  },
+  {
+   "fact": "`personal_data` is an optional argument of `sanitize_text`, so a call without it stays valid.",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 260
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: a stored playlist URI makes the word `playlist` disappear from the report, and folder names below a top-level music folder such as `/audiobooks` can stay visible. The supplied spec describes an unrelated onboarding page, so the change was reviewed against its description and the project standards.",
+ "request_id": "server-9333-issue-8030746295",
+ "seconds": 178.429372129,
+ "credits": 129.67968
+}
