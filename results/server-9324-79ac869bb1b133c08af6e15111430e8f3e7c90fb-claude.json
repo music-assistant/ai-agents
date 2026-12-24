@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "79ac869bb1b133c08af6e15111430e8f3e7c90fb",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The other callers of the changed add path pass only uris, so known_items stays None and their songs are still looked up or taken from the parent listing as before.",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 293
+  },
+  {
+   "fact": "The smart playlist provider calls the internal handler with three positional arguments, which still fit because known_items is a new optional last parameter.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 493
+  },
+  {
+   "fact": "A given track that has a mapping on a source hidden from the user is not used as it is but looked up, so another user's private account is not copied into the playlist entry.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 2110
+  },
+  {
+   "fact": "The given songs are only cleared after the handler returns without raising, so a retry of a failed add still has them. A retry of a partly successful add skips the songs already in the playlist.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1990
+  },
+  {
+   "fact": "An artist reference is only moved to the service domain for a streaming provider, so artists on local sources keep the instance they came from.",
+   "file": "music_assistant/helpers/playlists.py",
+   "line": 820
+  },
+  {
+   "fact": "The new reference lookup only considers mappings of streaming services and otherwise returns the reference's own provider, so entries of local sources are written as before.",
+   "file": "music_assistant/helpers/playlists.py",
+   "line": 930
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Songs with full details are saved from the queue without a lookup, while incomplete songs, library songs and songs on hidden accounts are still looked up.",
+ "request_id": "server-9324-issue-8027237645",
+ "seconds": 80.25660948799998,
+ "credits": 71.84462
+}
