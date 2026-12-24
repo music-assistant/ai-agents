@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b626e48c174a9cb00f8db2b0db81bcee75940e47",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+   "line": 90,
+   "explanation": "The handshake timeout covers only `ready.await()`, not the suspending auth and hello sends. If the socket stalls during either send, the silence watchdog is also waiting for ready, so capture can hang indefinitely."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+   "line": 121,
+   "explanation": "Closing the link in `NonCancellable` without a timeout can block session completion indefinitely if the socket stalls during shutdown, even after the watchdog reports a failure or the caller cancels capture."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureFakes.kt",
+   "line": 54,
+   "explanation": "Neither `FakeMicrophone` nor `directSession` is used by any test in this PR. Introduce these fixtures with the measurement tests that need them rather than carrying unused setup here."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
+   "line": 23,
+   "explanation": "The private `start` and `chunk` helpers precede the public test methods. Move them below the tests to follow the project's method ordering convention."
+  }
+ ],
+ "request_id": "mobile-app-1623-push-b626e48c174a",
+ "seconds": 22.248011352000006,
+ "credits": 22.33716
+}
