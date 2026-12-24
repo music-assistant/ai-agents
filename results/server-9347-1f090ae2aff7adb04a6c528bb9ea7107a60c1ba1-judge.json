@@ -1,0 +1,94 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1f090ae2aff7adb04a6c528bb9ea7107a60c1ba1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The body is only read from a single message, capped at 256 KiB or the peer's lower limit. _serve_http_proxy ignores __chunk__ frames, and _ma_api_to_local checks for http-proxy-request only before reassembly, so a reassembled request goes to the local WebSocket API. The local webserver accepts 16 MiB, and the README states no body limit.",
+    "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+    "line": 610
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment mostly repeats the attribute's name and type annotation.",
+    "file": "tests/test_remote_access.py",
+    "line": 1103
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The team's review guidelines ask for one-line docstrings without parameter lists on private helpers.",
+    "file": "tests/test_remote_access.py",
+    "line": 1999
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "The PR states no related issue; backlog#123 appears only as an example in the PR template's comment. This is frontend work the PR doesn't cover."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from an item the PR doesn't actually link."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from an item the PR doesn't actually link."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from an item the PR doesn't actually link."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach looks sound, with one change needed for larger requests.\n\n**Requested changes**\n\n1. [PROBLEM] A provider page gets no response over Remote Access if its request is too large for a single message (see the comment on `gateway.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+    "line": 610,
+    "body": "[PROBLEM] A provider page can send up to 16 MiB locally, but over Remote Access the whole request must fit in one message of at most 256 KiB (roughly 190 KB of data before base64 encoding, or less if the other end sets a lower limit). Splitting the request leaves the page waiting for a response: `http_proxy` ignores the pieces, while `ma-api` puts them back together but sends the request to the local WebSocket API instead of the HTTP proxy. Either route reassembled requests to the proxy on both channels and add a test with a large body, or document the size limit in the webserver README so clients can reject larger requests before sending them.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Request bodies now reach the local request over Remote Access. One problem remains: bodies too large for a single data channel message can't get through, and that limit isn't documented."
+ },
+ "request_id": "server-9347-issue-8032832624",
+ "seconds": 45.78341063000002,
+ "credits": 44.52056
+}
