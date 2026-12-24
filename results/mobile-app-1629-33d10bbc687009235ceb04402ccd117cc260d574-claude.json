@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "33d10bbc687009235ceb04402ccd117cc260d574",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/IssueCards.kt",
+   "line": 35,
+   "explanation": "The note that a speaker changed its sound says to turn that off and measure again, but the \"Measure again\" button only shows for the note that the phone moved. When the spot was kept, \"Start\" measures the next spot instead, so the user can't follow the advice.",
+   "fix": "Show the button for speaker_changed too, only once when several notes qualify, or change the advice for a kept spot."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
+   "line": 64,
+   "explanation": "If the session is still in the spot_done state after the last spot, the heading says all spots are done while the text below says to move to the next spot. The heading in MeasureStep.kt handles this case, but spotOutcome doesn't check nextSpot against spotsMax.",
+   "fix": "Use a text without \"Move to the next spot\" once nextSpot reaches spotsMax, in both modes."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The microphone check calls IssueCards with only the issues, so the new defaults apply and it shows no measure again button.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/PhoneCheckStep.kt",
+   "line": 121
+  },
+  {
+   "fact": "The volume step can drop its phoneChecked guard because volumeReady only returns to the spots when the check still holds, the noise is off and no volume change is pending. Otherwise it runs the next step as before.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 223
+  },
+  {
+   "fact": "ProfilesStep has one caller, which passes both new parameters, so no other page changes.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 116
+  },
+  {
+   "fact": "The iOS vibration can play while the microphone records, because the recording session asks to allow haptics and system sounds.",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 95
+  }
+ ],
+ "unread": [],
+ "summary": "One problem remains: the note about a changed speaker sound asks the user to measure again without offering a way to do it. There is also one minor point about contradictory text after the last spot.",
+ "request_id": "mobile-app-1629-push-33d10bbc6870",
+ "seconds": 102.041106764,
+ "credits": 100.74654
+}
