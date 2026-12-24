@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6b4b8d9a5d4c9167400a7378e9bacbb2aa85ea32",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+   "line": 22,
+   "explanation": "The comment that justifies the file timestamp API still names `PlaylistFilePicker.ios.kt`, which this PR renames, and mentions only playlist files. The same call now also reads calibration files.",
+   "fix": "Point the comment to `TextFilePicker.ios.kt` and say it covers the playlist or calibration file the user picks."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The playlist import is the only caller of the old picker, and it passes the playlist file kind and the same 3 MiB limit to the new one. No reference to the old function or result type remains in the Kotlin code.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/LibraryListScreen.kt",
+   "line": 94
+  },
+  {
+   "fact": "Files that aren't UTF-8 now decode instead of failing on iOS, but the import still accepts only text that starts with the #EXTM3U header, so other files are still refused.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/LibraryListViewModel.kt",
+   "line": 491
+  },
+  {
+   "fact": "The capture class is the only production caller of the microphone's record function. It asks for a connected microphone only for a calibrated recording, so other measurements still ask for the phone's own microphone.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+   "line": 110
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found. One minor point: a comment in the iOS privacy manifest still names the renamed file picker.",
+ "request_id": "mobile-app-1636-push-6b4b8d9a5d4c",
+ "seconds": 125.11786284699998,
+ "credits": 114.30286
+}
