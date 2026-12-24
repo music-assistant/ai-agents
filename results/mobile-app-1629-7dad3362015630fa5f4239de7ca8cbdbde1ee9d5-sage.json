@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7dad3362015630fa5f4239de7ca8cbdbde1ee9d5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/MeasureStep.kt",
+   "line": 48,
+   "explanation": "In seat mode \"Finish now\" always opens FinishDialog, even when the kept spots already reach spotsRecommended. In the \"All N spots done\" state this PR handles (the last spot is kept with a speaker_changed note), it can ask \"Finish with 5 of 5 spots?\" and warn that the result is less accurate than with all 5; call viewModel.finish() directly when keptSpots >= spotsRecommended.",
+   "principle": "No specific standard covers this; the closest is the review severity scale, under which incorrect behavior is a bug to fix. FinishDialog's own contract is to ask only before finishing with fewer than the recommended spots.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotText.kt",
+   "line": 64,
+   "explanation": "spotOutcome never checks whether a next spot exists, so after the last spot (nextSpot >= spotsMax, still SPOT_DONE) the page shows \"All N spots done\" above \"Spot N recorded. Move to the next spot.\" The room and left-out texts have the same problem; use a text without the move instruction when no spot is left.",
+   "principle": "No specific standard covers this; the closest is the review severity scale, under which incorrect behavior is a bug to fix. The instruction contradicts the heading on the same page.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotMap.kt",
+   "line": 235,
+   "explanation": "After \"Measure again\" on a kept spot, nextSpot points to a spot whose status is still OK, so until the sweep starts the map draws it as a finished check mark and highlights no current spot. The text says to go back to that spot, but the map and its accessibility description report it as done; treat an already kept nextSpot as CURRENT or REPEAT while idle.",
+   "principle": "No specific standard covers this; the closest is the review severity scale, under which incorrect behavior is a bug to fix. The map is meant to show where to hold the phone for the next measurement.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "mobile-app-1629-push-7dad33620156",
+ "seconds": 103.44778849000001,
+ "credits": 111.33332
+}
