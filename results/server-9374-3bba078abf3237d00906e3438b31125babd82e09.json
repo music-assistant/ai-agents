@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3bba078abf3237d00906e3438b31125babd82e09",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1877,
+   "explanation": "A source flush during an in-flight commit clears the history, but the returning commit adds the flushed audio back and fans it out to joining DSP processors. Check the placement generation before updating history and reporting the timeline, not only in LiveTimeline.committed()."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1972,
+   "explanation": "When a new anchor supplies too few frames for soxr to produce output, the next chunk anchors again and resets the resampler, discarding the buffered frames. Preserve the pending anchor until output is available so short chunks do not lose audio or leave playback silent."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1962,
+   "explanation": "Resetting the drift resampler on a forward discontinuity discards the previous chunk's held-back tail, and natural EOF likewise flushes only the downstream push stream. Drain the drift resampler before an intentional gap or clean EOF so valid audio is not truncated."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/live_timeline.py",
+   "line": 251,
+   "explanation": "Each joining DSP channel gets a new resampler, but channels that leave are retained until the next anchor or the end of playback. Remove departed channels from both dictionaries so repeated joins and leaves during a long live stream do not accumulate native resampler allocations."
+  }
+ ],
+ "request_id": "server-9374-issue-8047934906",
+ "seconds": 28.77867922600001,
+ "credits": 190.771
+}
