@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "70a9504c393d313d6a23042c462bd424020da645",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 127,
+   "explanation": "If another phone takes over the microphone during the spot countdown, this only sets `yielded` and closes the local microphone. The countdown keeps running and calls `measure()`, so this phone starts a spot that the other phone records.",
+   "fix": "Cancel the spot countdown on takeover, or whenever `recordingFor` becomes null, and add a test for it."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 591,
+   "explanation": "`keepsCountdown` doesn't know which countdown runs. The quiet countdown stays on screen after the noise stops if `canMeasure` is true, and a spot countdown survives another device starting the volume check (`LEVEL` without a reading), then calls `measure()` and cuts that check short.",
+   "fix": "Track which countdown is running: keep the spot countdown only while `canMeasure` is true and the state isn't `LEVEL`, and the quiet countdown only while the state is `LEVEL` without a reading."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`pageOf` has one production caller, the view model's `State.page`, and it passes the new `naming` argument.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 72
+  },
+  {
+   "fact": "The new pages have no branch in the screen and would fall through to `EndedStep`, but nothing in the UI calls `openSetup` or `continueOpen`, so users can't reach them yet.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 109
+  },
+  {
+   "fact": "The new session fields all have defaults, so session data without them still decodes.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 15
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems, both in the countdown handling: a spot can still start after another phone takes over the microphone, and the quiet and spot countdowns can outlive their steps.",
+ "request_id": "mobile-app-1628-push-70a9504c393d",
+ "seconds": 98.075304587,
+ "credits": 85.84836
+}
