@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e70e53e336332d34b87c597cb22e002cdb748b4d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1877,
+   "explanation": "A flush during an in-flight commit clears the history, but the returning commit inserts the flushed audio back into it and forwards it to joining DSP processors. Check the placement generation before recording history or publishing the anchor, not just in LiveTimeline.committed()."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1974,
+   "explanation": "When the first timed chunk is shorter than the resampler's initial delay, no output is produced and the timeline never records its anchor. The next chunk resets the resampler again, losing those frames and potentially preventing playback entirely for a source delivering small chunks."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1962,
+   "explanation": "Resetting the resampler at every forward discontinuity discards valid audio held back from the preceding chunk, and natural EOF never drains this resampler either. Flush the held frames before a non-flush discontinuity and at clean EOF so the final approximately 5 ms of audio are not lost."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/live_timeline.py",
+   "line": 257,
+   "explanation": "The resampler retains streams and held-frame counters for every DSP channel until a new anchor or playback end. Removing and rejoining members creates new channel UUIDs, so a long-running live session accumulates obsolete resamplers; release their state when their channels leave."
+  }
+ ],
+ "request_id": "server-9374-issue-8048334243",
+ "seconds": 34.854365297,
+ "credits": 208.12256
+}
