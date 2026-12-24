@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b948338a2b480901728894fb276d209a9d81ba1c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 46,
+   "explanation": "The WeakKeyDictionary strongly owns each daemon, which in turn strongly references its MusicAssistant key through self.mass, so entries can never be garbage-collected. Store the daemon on the server instance or break the strong reference back to the key."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 152,
+   "explanation": "The holder is registered before several fallible awaits, with no rollback if acquisition raises or is cancelled. Provider initialization failures do not automatically call unload, so a failed acquisition can leave a phantom holder that prevents the last real provider from stopping the daemon."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 187,
+   "explanation": "Releasing the only holder that requested tracing returns immediately when another holder remains, leaving per-packet tracing enabled indefinitely even though nobody requests it. Reconcile the effective trace setting on release as well as acquisition."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 153,
+   "explanation": "The holder caches the logger's verbosity at acquisition, but AirPlay handles log-level-only changes without reloading. Unlike the previous implementation, even subsequent timeline or crash restarts will use the stale verbosity; refresh the holder's trace eligibility when the log level changes."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/airplay/test_ptp_daemon.py",
+   "line": 254,
+   "explanation": "The unknown-holder test only checks that the daemon is stopped after releasing the legitimate holder too, so it would pass if releasing an unknown holder incorrectly stopped the daemon. Assert that it is still running immediately after the unknown release."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 256,
+   "explanation": "The private methods _start, _reset_warn_budget and _warn_line have multiline docstrings containing parameter lists or implementation details. Keep their docstrings to one line and move necessary rationale into concise inline comments."
+  }
+ ],
+ "request_id": "server-9370-issue-8046963213",
+ "seconds": 32.175552907999986,
+ "credits": 110.22776
+}
