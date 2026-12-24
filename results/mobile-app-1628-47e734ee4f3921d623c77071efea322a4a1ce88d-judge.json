@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Not reachable in this PR: openSetup() and continueOpen() have no callers outside tests, so no session can start or resume from the screen. The description says the pages come in the next PR and nothing opens this yet.",
+    "reason": "Not reachable in this PR: only openSetup() and continueOpen() lead to a session on this screen, and neither has a caller outside the tests. The description says the pages come in the next PR and nothing opens this yet.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 144
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "loadOpen() does overwrite `open` without checking for a newer event, but an event must land in the short window while the list request is pending. The effect is only a stale or missing offer: a later session event corrects it, and continuing or stopping a session the server forgot clears it through forgetOpen(). No measurement or result is lost.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a session change in the short time a session/list request is pending, which is not plausible in normal use. A stale offer does no harm: continuing or stopping a session the server forgot clears it through forgetOpen, a later event of an open session shows it again, and starting over an existing session asks first.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 552
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Not plausible in normal use: automatic reconnects keep the same connection type, and changing it takes a user-driven disconnect and a new connection. That would have to finish, including sign-in, within the three-second spot countdown while the user is on the measurement page.",
-    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/SessionMachine.kt",
-    "line": 405
+    "reason": "The app does not switch from direct to WebRTC by itself: a reconnect keeps its target, and a route change is a user action in the settings that first disconnects. Doing that within the three-second spot countdown is not normal use.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ServerSwitcher.kt",
+    "line": 78
    }
   ],
   "spec": [],
@@ -49,7 +49,7 @@
     "status": "addressed"
    },
    {
-    "point": "End the quiet and spot countdowns when their own step ends.",
+    "point": "Track which countdown is running, so the quiet and spot countdowns each end with their own step.",
     "raised_by": [
      "review-5039429792"
     ],
@@ -60,7 +60,7 @@
     "status": "addressed"
    },
    {
-    "point": "Do not resume a measurement over a remote connection while it still needs the microphone.",
+    "point": "Do not let users resume a measurement over a remote connection while it still needs the microphone.",
     "raised_by": [
      "review-5041886380"
     ],
@@ -84,18 +84,18 @@
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "iPhone or Android phone with a player to measure",
+   "device": "Android phone or iPhone with a player to measure",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: the state behind measuring spots, the result, saving it and continuing an open measurement. The pages follow in a separate PR.",
+    "covers": "Part of #1618: the app state for measuring spots, saving the result, and continuing or stopping an open measurement. The pages follow in the next PR.",
     "draft": null
    }
   },
-  "summary": "No changes to request; the three earlier requests are fixed. One minor timing issue remains in how the open measurement is looked up, and the author confirmed a test on real devices."
+  "summary": "No changes needed: none of the reported issues holds up in normal use, and the three earlier requests are fixed. The author confirmed a test on real phones and players."
  },
- "request_id": "mobile-app-1628-push-47e734ee4f39",
- "seconds": 78.49075745999994,
- "credits": 77.42768
+ "request_id": "mobile-app-1628-refresh-47e734ee4f39-2612242240",
+ "seconds": 61.098297779000006,
+ "credits": 61.94968
 }
