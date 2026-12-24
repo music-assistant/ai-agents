@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f13b6fa06cccea7c21589c84bf4dbdb06b5e8410",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/dspChannels.ts",
+   "line": 160,
+   "explanation": "On a 5.1 player, a 7.1 Equalizer APO file (including this page's own export) has both its `SL`/`SR` and `RL`/`RR` sections mapped to the surround pair. The surround speakers then get both sets of bands, so a band exported from All is applied twice, and the rear trim overwrites the surround trim.",
+   "fix": "Map the rear pair to the surround pair only when the file has no `SL`/`SR` section, otherwise skip the rear sections. Add a test that imports a 7.1 export on a 5.1 player."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/audioProcessing.ts",
+   "line": 335,
+   "explanation": "A server without the related backend PR sends convolution filters without `per_channel_irs`, so `Object.keys` throws here, and with a preset selected an edit to another filter is then not saved. Only the public web app can meet such a server, and I couldn't settle from these files whether `MIN_SERVER_SCHEMA_VERSION` (134) already excludes it.",
+   "fix": "Check the schema version of the previous stable server, and raise `MIN_SERVER_SCHEMA_VERSION` in `src/plugins/api/index.ts` if 134 still lets it in."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 405,
+   "explanation": "A file with no usable bands or preamp is now ignored without any message, so the user can't tell a rejected import from one that worked.",
+   "fix": "Show a `toast.error` with a translated message before returning."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed `settings.dsp.channels.FL` and `FR` translations have no users left: speaker names now come from this map, and no other source file builds a `settings.dsp.channels` key.",
+   "file": "src/helpers/dspChannels.ts",
+   "line": 32
+  },
+  {
+   "fact": "The larger `AudioChannel` enum adds no unwanted equalizer choices or curves, because the equalizer now lists the player's speakers plus stored ones instead of every enum value.",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 317
+  },
+  {
+   "fact": "The new `thumb-label` on the shared DSP slider only sets the thumb's `aria-label`, so existing sliders behave the same.",
+   "file": "src/components/ui/slider/Slider.vue",
+   "line": 66
+  },
+  {
+   "fact": "The generalized filter link still opens the loudness filter, because its caller passes the loudness type explicitly.",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 519
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: importing a 7.1 Equalizer APO file on a 5.1 player stacks the rear and surround filters on the same speakers. Two minor points cover older servers and silent import failures.",
+ "request_id": "frontend-3744-push-f13b6fa06ccc",
+ "seconds": 141.034389435,
+ "credits": 118.89324
+}
