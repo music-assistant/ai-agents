@@ -1,0 +1,116 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d764667ebd1c6b082758899962a6663a4c5ff9b2",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers from _channel_option to _ffmpeg_channel have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private functions. This is style only and does not affect behaviour.",
+    "file": "music_assistant/helpers/dsp.py",
+    "line": 641
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers sit above the public tests, against the file-order convention. _band and _high_pass are called in a parametrize list at import time, so those two must stay above it. This is style only.",
+    "file": "tests/helpers/test_dsp_multi_channel.py",
+    "line": 57
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Every channel as a target in the DSP model.",
+    "status": "met",
+    "evidence": "The model part is music-assistant/models#539. The server maps every 5.1 and 7.1 speaker in STREAM_SPEAKERS in music_assistant/helpers/dsp.py, covered by test_surround_and_rear_pair_reach_their_channel."
+   },
+   {
+    "requirement": "Level per speaker.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/dsp.py:364, covered by test_preamp_changes_only_its_speaker and test_overall_preamp_reaches_every_speaker_next_to_a_speaker_preamp."
+   },
+   {
+    "requirement": "Distance per speaker.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/dsp.py:577, covered by test_speaker_delays_follow_the_farthest_speaker and test_speaker_distances_delay_by_whole_samples."
+   },
+   {
+    "requirement": "Equaliser per speaker.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/dsp.py:400, covered by test_band_changes_only_its_speaker."
+   },
+   {
+    "requirement": "Stored DSP settings stay as stored, with no migration.",
+    "status": "met",
+    "evidence": "The diff adds no migration. music_assistant/controllers/config/dsp.py:544 only extends the validation to the impulse responses per speaker."
+   },
+   {
+    "requirement": "On 5.1 and 7.1 a high or low pass on all channels leaves the subwoofer channel alone; everything else on all channels keeps reaching every channel.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/dsp.py:656, covered by test_all_channel_high_pass_leaves_the_lfe_alone, test_all_channel_pass_band_leaves_the_lfe_alone and test_all_channel_band_reaches_the_lfe."
+   },
+   {
+    "requirement": "The stored stereo impulse response is not used on 5.1 and 7.1. Each speaker uses its own, and a speaker without one is not convolved.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/dsp.py:536, covered by test_stereo_ir_id_plays_on_stereo_and_is_skipped_on_multi_channel and test_convolution_changes_only_its_speaker."
+   },
+   {
+    "requirement": "The DSP page.",
+    "status": "not-applicable",
+    "evidence": "The PR description says the page follows in music-assistant/frontend#3744."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Front speaker settings can silence or delay mono playback on a single-channel output; use the channel layout that reaches the DSP and add a test.",
+    "raised_by": [
+     "review-5047938073",
+     "pullreview-6498336907"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a test that saving a configuration or preset fails when a speaker refers to a missing impulse response.",
+    "raised_by": [
+     "review-5047938081",
+     "pullreview-6498336907"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The server side of backlog #568 looks good, and both earlier requests are now addressed.\n\nFront speaker settings no longer silence or delay mono playback on a single-channel output, and a test covers that fix. There's also a test that checks that saving a player configuration or preset fails if a speaker's impulse response is missing.\n\nThe DSP page will follow in music-assistant/frontend#3744. We have no further changes to request. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "5.1 or 7.1 player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server part of backlog #568: level, distance, equalizer, high/low pass and impulse response per speaker on 5.1 and 7.1. The DSP page follows in the frontend.",
+    "draft": null
+   }
+  },
+  "summary": "Only minor style points remain, both earlier requested changes are fixed, and the server part of the spec is met. No test on real hardware is confirmed yet."
+ },
+ "request_id": "server-9363-issue-8039982738",
+ "seconds": 50.66590554300001,
+ "credits": 53.70252
+}
