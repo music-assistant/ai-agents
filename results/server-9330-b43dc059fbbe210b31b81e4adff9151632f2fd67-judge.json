@@ -7,69 +7,67 @@
    {
     "ids": [
      "A1",
-     "B2",
-     "C1"
+     "B1",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper `_official_digital_editions` has a multi-line docstring with a parameter list. The team's review guidelines ask for one line on private helpers. This is style only and does not affect behaviour.",
+    "reason": "The docstring of the private helper `_official_digital_editions` grew from one line to a block with a parameter list. The team's review guidelines ask for one-line docstrings on private methods and list this as a minor point.",
     "file": "music_assistant/providers/musicbrainz/provider.py",
     "line": 1757
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The finding shows no album page with tracks that lacks the `isExplicit` key. The case the PR fixes is a page that has the flag set to false. If the key were missing, the MusicBrainz lookups for library albums would still treat the album as explicit, because they check the library tracks through `is_explicit_album`.",
-    "file": "music_assistant/helpers/compare.py",
-    "line": 1200
+    "reason": "Nothing shows a YouTube Music album page that has tracks but lacks the `isExplicit` key. The case this PR fixes is a page whose flag is present but false, and that is handled and tested. If the key were missing, the MusicBrainz lookups for library albums would still treat the album as explicit, because they also check its library tracks.",
+    "file": "music_assistant/providers/ytmusic/__init__.py",
+    "line": 1333
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example link in the PR template's comment. This PR fixes support issue 7580 and has no frontend changes."
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment (.github/PULL_REQUEST_TEMPLATE.md:9). This PR fixes support issue 7580."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example link in the PR template's comment, and this PR has no frontend changes."
+    "evidence": "Frontend work from the PR template's example link, unrelated to this server bugfix."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example link in the PR template's comment, and this PR has no frontend changes."
+    "evidence": "Frontend work from the PR template's example link, unrelated to this server bugfix."
    },
    {
-    "requirement": "Only shadcn/Tailwind components from `src/components/ui/*`, no new Vuetify.",
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example link in the PR template's comment, and this PR has no frontend changes."
+    "evidence": "Frontend work from the PR template's example link, unrelated to this server bugfix."
    }
   ],
   "human_points": [
    {
-    "point": "When matching an album across services, read the library tracks before the first MusicBrainz lookup and pass the same explicit status to both lookups.",
+    "point": "Read the library tracks before the first MusicBrainz lookup when matching an album across services, and pass the same explicit status to both lookups.",
     "raised_by": [
-     "review-5045146841",
-     "pullreview-6494848839"
+     "review-5045146841"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "When looking for a playable copy, read the library tracks before the first MusicBrainz lookup and pass the same explicit status to both lookups.",
+    "point": "Read the library tracks before the first MusicBrainz lookup when looking for a playable copy, and pass the same explicit status to both lookups.",
     "raised_by": [
-     "review-5045146847",
-     "pullreview-6494848839"
+     "review-5045146847"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Update the metadata README to explain that one explicit track makes an album explicit and that clean editions are excluded for those albums.",
+    "point": "Explain in the metadata README that one explicit track makes an album explicit and that clean editions are excluded for those albums.",
     "raised_by": [
      "pullreview-6494848839"
     ],
@@ -83,7 +81,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Music Assistant now skips clean editions when matching explicit albums by name or release group, and no longer matches explicit tracks to non-explicit ones based on their position, title and length alone.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Music Assistant now skips clean editions when matching explicit albums, even when only the tracks are marked explicit on YouTube Music. It also no longer links an explicit track to a non-explicit one just because their position, title and length match.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -97,9 +95,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: one minor docstring style point was confirmed and one finding was rejected. The three earlier requested changes are fixed in the code."
+  "summary": "No changes are needed: the fix keeps explicit albums from being linked to clean editions, and the earlier requested changes are in place. Only one minor docstring point remains."
  },
- "request_id": "server-9330-issue-8030476458",
- "seconds": 43.567849124999995,
- "credits": 42.34326
+ "request_id": "server-9330-refresh-b43dc059fbbe-2612241059",
+ "seconds": 39.64104403,
+ "credits": 35.47308
 }
