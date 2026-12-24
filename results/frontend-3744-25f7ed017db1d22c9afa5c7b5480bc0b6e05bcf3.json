@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "25f7ed017db1d22c9afa5c7b5480bc0b6e05bcf3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 437,
+   "explanation": "Importing a preset for just the subwoofer removes every existing ALL band, including high/low-pass bands that never apply to the subwoofer. Preserve the existing response of unaffected speakers when replacing channel-specific settings."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 788,
+   "explanation": "A surround EQ containing only ALL bands and no per-speaker trims takes the single-curve path even when a high/low-pass band excludes the subwoofer. The graph consequently omits the distinct subwoofer response; use the same LFE exception as the export logic and cover this case without an additional speaker-specific band."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 437,
+   "explanation": "The import decides which existing bands to replace from the new bands alone. Reimporting a surround export with an empty subwoofer section therefore retains an old subwoofer band, even though the exported preset has none; the round-trip tests only import into an empty EQ."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 348,
+   "explanation": "The expanded APO parsing and serialization logic remains embedded in a component already exceeding 1,000 lines. Extract the pure preset conversion logic into a tested helper, as required by the frontend's component-size and helper conventions."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 140,
+   "explanation": "The existing ConvolutionFilter documentation still says an empty ir_id makes the filter a no-op, which is no longer true when per_channel_irs contains surround responses. Clarify that this applies only to stereo streams."
+  }
+ ],
+ "request_id": "frontend-3744-push-25f7ed017db1",
+ "seconds": 41.810029463999996,
+ "credits": 209.86968
+}
