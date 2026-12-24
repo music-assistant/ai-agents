@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ce6bdf07d6f8f297c248d3d332920ed8c91b1d73",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/ProviderPagePickerDialog.vue",
+   "line": 16,
+   "explanation": "`MediaSearch` passes `allowedMediaTypes` to `useProgressiveSearch` once at setup, and it is not keyed per request. If a page chains picks (tracks, then albums as soon as the first resolves), the second can reopen the dialog during its 200ms close animation, reusing the mounted instance: it still requests tracks but filters for albums, so the user sees no results. Key the search or dialog per pick request.",
+   "principle": "Prior project decision (closest precedent; no written standard covers this directly): a reachable stale value left by a component that stays mounted must be cleared.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2397#discussion_r3757980106"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/ProviderPagePickerDialog.vue",
+   "line": null,
+   "explanation": "This PR adds a new user-facing picker dialog, but the description has no screenshot or video of it. Please add one, including the phone-width layout.",
+   "principle": "MUST include screenshots (or a short video) of the visual end result in any PR that changes UI.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ProviderPagePickerDialog.vue",
+   "line": 124,
+   "explanation": "`subtitle()` repeats the \"type \u2022 artists\" logic already in `itemSubtitle` in `MediaSearch.vue` and again in `CommandCenter.vue`, making this a third copy. Extract one shared helper so the search results and chosen items stay in sync.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ProviderPagePickerDialog.vue",
+   "line": 120,
+   "explanation": "Removing a chosen item deletes the focused button without moving focus to a neighbouring item, so keyboard users lose their place in the list. The equivalent list in `MusicQuizSourceSelector.vue` focuses the next remove button, or the empty state when none are left.",
+   "principle": "MUST keep new UI consistent with equivalent existing views, including interaction patterns.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/ProviderPagePickerDialog.test.ts",
+   "line": 43,
+   "explanation": "The test hand-rolls partial media items and casts them to `MediaItemTypeOrItemMapping`, which hides missing fields from the type checker. Use the typed track and album factories in `tests/fixtures/` instead.",
+   "principle": "Reuse the typed factories in `tests/fixtures/` instead of hand-rolling mock objects.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  }
+ ],
+ "request_id": "frontend-3767-issue-8035369256",
+ "seconds": 90.17764258000011,
+ "credits": 71.56728
+}
