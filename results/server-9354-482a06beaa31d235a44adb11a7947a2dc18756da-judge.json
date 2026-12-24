@@ -10,9 +10,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers `_collection` and `_serve` sit above the public fixture, and `_markers` above the tests, while the repository standard puts private functions at the bottom of the file. This is only a matter of layout and has no effect on behaviour.",
-    "file": "tests/providers/tidal/test_library_sync_marker.py",
-    "line": 29
+    "reason": "The vendored Tidal spec has no includeLinkage parameter and documents only include for this endpoint, and the tests mock the answer. If Tidal ignores or rejects the parameter, the marker is None and a full sync runs, so the cost is a lost optimisation and not missed library updates. Whether Tidal honours it can't be settled from the code.",
+    "file": "music_assistant/providers/tidal/library.py",
+    "line": 197
    },
    {
     "ids": [
@@ -20,31 +20,31 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`includeLinkage` does not appear in the vendored Tidal spec, which documents `include` for this endpoint, and the tests mock the answer. The impact is limited: a missing linkage gives no marker and an error is caught by the shared sync code, so both lead to a full sync and never to a wrong skip.",
-    "file": "music_assistant/providers/tidal/library.py",
-    "line": 197
+    "reason": "The private helpers do sit above the public fixture and tests, while the repository's file structure convention puts private functions at the bottom. It is only a matter of order in a test file, and the automated order check covers only classes under music_assistant/.",
+    "file": "tests/providers/tidal/test_library_sync_marker.py",
+    "line": 29
    }
   ],
   "spec": [
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example link in the PR template's comment; the PR states its related issue as n/a and only changes the Tidal provider."
+    "evidence": "The PR gives n/a as its related issue; backlog#123 appears only as the example in the PR template's comment. This is a frontend item, unrelated to the Tidal sync."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example link in the PR template's comment; this PR has no frontend changes."
+    "evidence": "backlog#123 appears only as the PR template's example; the PR changes no frontend code."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example link in the PR template's comment; this PR has no frontend changes."
+    "evidence": "backlog#123 appears only as the PR template's example; the PR changes no frontend code."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example link in the PR template's comment; this PR has no frontend changes."
+    "evidence": "backlog#123 appears only as the PR template's example; the PR changes no frontend code."
    }
   ],
   "human_points": [],
@@ -54,7 +54,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Skipping unchanged collections saves requests to Tidal, and a full sync still runs if the check fails or returns incomplete information.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Scheduled syncs save requests to Tidal without risking missed updates when the change check fails or returns incomplete information.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -68,9 +68,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems found; two minor points are confirmed and left out of the review. The linked backlog item is only the PR template's example, so its requirements don't apply."
+  "summary": "No changes requested: only two minor points were confirmed. A failed or incomplete change check falls back to a full sync, and the backlog item in the spec is only the PR template's example."
  },
- "request_id": "server-9354-issue-8038454171",
- "seconds": 33.995425391,
- "credits": 34.09622
+ "request_id": "server-9354-issue-8038602963",
+ "seconds": 38.559897311,
+ "credits": 39.65332
 }
