@@ -6,70 +6,70 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "No caller of the private send helper passes onError, so that branch always runs the empty default. It is harmless, unused flexibility.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 371
-   },
-   {
-    "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Answers and events arrive over one connection and are handled in the order they arrive. This only goes wrong if the server reads the session for session/get, then sends a newer event before that answer. Nothing in the code shows that happening for this plain read, and reading the session after a reconnect is the documented way to recover lost events.",
+    "reason": "Answers and events arrive in order over one connection and are both handled on the main thread, so an event sent after the session/get answer is also shown after it. For an older answer to win, the server would have to send a stale snapshot after a newer event, and nothing in the code shows that. A session the server has already forgotten gives unknown_session, which is handled separately.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 348
    },
    {
     "ids": [
-     "B2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "An automatic reconnect of a live or backgrounded session keeps its connection type. Changing from direct to remote is a choice the user makes in the settings, not something that happens while this confirmation dialog is open. The microphone also stays closed on a remote connection.",
-    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/SessionMachine.kt",
-    "line": 401
-   },
-   {
-    "ids": [
-     "B3"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The success handler does start the countdown without checking the current session. It needs an answer that arrives after a live reading or the end of the step, and the effect is only a countdown of at most three seconds that the next session update also clears.",
+    "reason": "replace() does skip the remote check in start(), but the question only appears after a start that passed that check. The connection would have to switch from direct to remote while the dialog is open. The microphone still stays closed on a remote connection through recordingFor.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 137
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A late level/start answer can start the countdown after a reading, but the effect is only visual and short. The next session event with a reading clears it in showSession, and otherwise it ends by itself after three seconds.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 150
    },
    {
     "ids": [
-     "B4"
+     "A4"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Audio from before ready is dropped, the handshake is limited to 15 seconds, and a server that is silent for 12 seconds ends the capture. Mono microphone audio is small and goes over a direct connection, so sustained memory growth is not realistic in normal use.",
+    "reason": "A stalled connection doesn't buffer for long. Once the socket is open, the capture fails after 15 seconds without ready, audio from before ready is dropped, and a server that is silent for 12 seconds ends the capture. The stream is mono 24-bit audio over a direct connection only, so a link that stays too slow without going silent isn't plausible in normal use.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
     "line": 78
    },
    {
     "ids": [
-     "B5"
+     "A5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private follow function has a docstring of several lines, while the review guidelines ask for one line on private methods.",
+    "reason": "The docstring of the private follow() spans more than one line and explains why it is ordered this way, while the review guidelines ask for one line on private methods.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 327
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Neither caller of the private send(), startLevel and sessionCommand, passes onError, so its branch always runs the empty default.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 371
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Move event handling off the sender's thread with the shared helper while still following events before the get is sent, and make the same change in #1628.",
+    "point": "Handle the session events off the sender's thread, while still following them before the get request is sent. Make the same change to the second collector in #1628.",
     "raised_by": [
      "review-5027207078"
     ],
@@ -77,57 +77,52 @@
     "status": "open"
    },
    {
-    "point": "Reconnecting after a failed measurement must keep the original failure reason, with a test.",
+    "point": "Reconnecting after a failed measurement showed it as cancelled and lost the reason it failed.",
     "raised_by": [
      "review-5039433185"
     ],
     "settled_by": [
-     "review-5046681132",
-     "review-5046706463"
+     "review-5046681132"
     ],
     "status": "addressed"
    },
    {
-    "point": "Listen for updates before sending the start request, so the first update isn't missed.",
+    "point": "The app could miss an update sent before it had handled the answer to the start request.",
     "raised_by": [
      "review-5039433204"
     ],
     "settled_by": [
-     "review-5046681559",
-     "review-5046706663"
+     "review-5046681559"
     ],
     "status": "addressed"
    },
    {
-    "point": "Keep the microphone off when the check for another recording phone fails.",
+    "point": "A failed check on returning to the app could reopen the microphone and take recording away from another phone.",
     "raised_by": [
      "review-5039433209"
     ],
     "settled_by": [
-     "review-5046682001",
-     "review-5046706886"
+     "review-5046682001"
     ],
     "status": "addressed"
    },
    {
-    "point": "Don't start the test noise at the old volume after the server rejected the chosen one.",
+    "point": "The test noise could play at the old volume after the server refused the volume the user chose.",
     "raised_by": [
      "review-5046747504"
     ],
     "settled_by": [
-     "review-5047704099",
-     "review-5047750027"
+     "review-5047704099"
     ],
     "status": "addressed"
    },
    {
-    "point": "Clear an earlier volume error once the server accepts the latest volume, with a test.",
+    "point": "The error of an earlier refused volume could keep the test noise from starting after the server accepted a newer volume.",
     "raised_by": [
      "review-5048993161"
     ],
     "settled_by": [
-     "review-5049314078",
-     "review-5049362434"
+     "review-5049314078"
     ],
     "status": "addressed"
    }
@@ -140,7 +135,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good, and all five earlier requests are now fixed. A maintainer will take it from here.\n\nReconnecting now preserves the reason a measurement failed. The app listens for updates before asking the server to start, and the microphone stays off if the check for another recording phone fails.\n\nThe test noise stays off until the server accepts the chosen volume. If the server rejects one volume but accepts the next, the app now clears the earlier error so the test noise can start.",
+  "review": "Thanks @maximmaxim345! This looks good, and all five earlier requests are now fixed. A maintainer will take it from here.\n\nThe app now keeps the original failure message after reconnecting and listens for updates before asking the server to start a measurement. The microphone stays off if the app can't confirm whether another phone is recording.\n\nThe test noise waits until the server accepts the chosen volume. If the server rejects one volume but accepts the next, the app clears the earlier error so playback can start.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -154,9 +149,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems remain, and all five earlier requested changes are fixed. Only minor points were confirmed, and the author tested a whole measurement on an Android phone and an iPhone."
+  "summary": "No critical bugs or problems were confirmed, only minor points, and all five earlier requested changes are fixed. One maintainer's point still awaits that maintainer's confirmation."
  },
- "request_id": "mobile-app-1625-push-53f4a985a344",
- "seconds": 131.113934783,
- "credits": 87.63564
+ "request_id": "mobile-app-1625-refresh-53f4a985a344-2612242240",
+ "seconds": 101.312118085,
+ "credits": 72.26956
 }
