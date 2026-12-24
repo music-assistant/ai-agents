@@ -1,0 +1,81 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d47d4cf076a0c334169ac821faee8f8757678197",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a refused second change and a session event for the first that is still missing after a further round trip. Even then it corrects itself: once no change is pending, show() takes the sound from the next session event, so the accepted sound appears when that event arrives.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 94
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The error of a replaced sound change is indeed kept while a newer one waits. It needs a failed request followed by a successful one, and the only effect is a toast about a request that really failed. The sound and the Save button end up correct.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 75
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Closing the page waits only for the preview to end before the scope is cancelled, so a sound change still queued behind another can be dropped. This needs two quick changes and an immediate close without saving. Save is disabled in that window, the result itself stays on the server, and continuing it shows the sound the server really has, so only the last unsaved adjustment has to be redone.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 405
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep Save disabled until the server has answered every sound change, also when room correction is switched off or off and back on, and add a test for it.",
+    "raised_by": [
+     "pullreview-6488453024",
+     "review-5039867737",
+     "pullreview-6490810758"
+    ],
+    "settled_by": [
+     "review-5046688977",
+     "review-5046723379"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034486592"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good, and we have no further changes to request. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker that supports room correction",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes to request: one finding was rejected and two are minor timing cases. The earlier Save timing issue is fixed, and the author tested the change on a real speaker."
+ },
+ "request_id": "mobile-app-1632-push-d47d4cf076a0",
+ "seconds": 54.77590424499999,
+ "credits": 57.05982
+}
