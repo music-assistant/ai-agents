@@ -6,35 +6,35 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B2"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "No source in the module uses `:nav`, `koin.android`, `kermit`, `turbine`, serialization annotations or expect/actual declarations. These entries are unused but harmless.",
+    "reason": "Nothing in the module reads `RoomCorrectionPlayer.name`: the view model uses only `id` and `pausedInGroup`, and the page gets the name as an argument. It is unused but harmless.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionPlayers.kt",
+    "line": 14
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No source in the module uses `:nav`, kermit, turbine, koin.android, the serialization plugin or expect/actual declarations. The unused build entries have no effect on behavior.",
     "file": "room-correction/build.gradle.kts",
     "line": 67
    },
    {
     "ids": [
-     "A2",
-     "B3"
+     "A3",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The entry points to `.claude/room-correction.md` for the session and the microphone, but that page covers only the module and its ports, older servers and saved corrections.",
+    "reason": "The entry points to `.claude/room-correction.md` for the session and the microphone, but that page mentions neither. This is a small documentation mismatch.",
     "file": ".claude/architecture.md",
     "line": 678
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The view model reads only `id` and `pausedInGroup`, and the page gets the name through its `playerName` argument, so `name` has no reader. It is one unused field.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionPlayers.kt",
-    "line": 14
    },
    {
     "ids": [
@@ -42,7 +42,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This needs a server that has the list command but not `room_correction/get`, and a player without saved corrections. Nothing can play then, so the empty state is only a less helpful message. When the list command is missing too, the update message shows and is tested.",
+    "reason": "It needs a server that has the list command but not `room_correction/get`, and a player without saved corrections. The page then says \"No correction yet.\", which is true, and there is nothing to select. A server without either command does show the update message, and a non-empty list with an unsupported setting does too.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionProfilesViewModel.kt",
     "line": 47
    },
@@ -52,7 +52,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The stale selection is possible, but only when both the change and the following read fail. The page then shows the failed change as a toast, and every reconnect loads the setting again, so it is normally short-lived.",
+    "reason": "The stale selection is possible, but it needs both the change and the following read to fail. The page shows the error of the failed change as a toast, and every reconnect loads the setting again, so a connection drop corrects itself.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionProfilesViewModel.kt",
     "line": 158
    },
@@ -62,7 +62,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Reloading on any profiles event is deliberate and tested, because the owner can differ from this player and is unknown until the setting loads. The app follows these events only while the page or menu is shown, and nothing shows that the extra list request causes a problem.",
+    "reason": "Reloading on any profiles event is deliberate, because the owner can differ from this player and may not be known yet, and a test covers it. The events come only when saved corrections change, and the app follows them only while the menu or page is shown, so the extra small requests don't matter in normal use.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionProfilesViewModel.kt",
     "line": 61
    },
@@ -72,7 +72,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The menu does fall back to Off when the active profile isn't in the list, but a lasting mismatch needs a profile without a readable ID or name, which isn't expected in normal use.",
+    "reason": "The menu does fall back to \"Off\" when the active profile is missing from the list. That lasts only if the server sends an active profile without a readable ID or name while other profiles are readable, which is unlikely in normal use.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionMenuOption.kt",
     "line": 46
    }
@@ -80,7 +80,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Drop the switch from the player menu row, keep the title and subtitle, let the tap open the page, and remove `setEnabled`, `chosen` and `trailingContent`.",
+    "point": "Drop the switch from the room correction menu row, keep only title and subtitle, and remove `setEnabled`, `chosen` and `trailingContent`.",
     "raised_by": [
      "issue-7977982583"
     ],
@@ -88,7 +88,7 @@
     "status": "open"
    },
    {
-    "point": "Use the shared event helper for both event collectors so they can't hold up the socket reader, with the `ownerId` check on the consuming side.",
+    "point": "Use the shared event helper from #1619 for both event collectors, and check `ownerId` on the consuming side.",
     "raised_by": [
      "review-5027190945"
     ],
@@ -96,7 +96,7 @@
     "status": "open"
    },
    {
-    "point": "Make `showsOwnError` default to false and let the room correction request builders set it through a private helper.",
+    "point": "Default `showsOwnError` to false and let the room correction request builders set it through a private helper.",
     "raised_by": [
      "review-5027194902"
     ],
@@ -104,14 +104,15 @@
     "status": "open"
    },
    {
-    "point": "Keep the setting unknown until it loads instead of showing Off, and show the load error with a retry if it fails.",
+    "point": "The menu and page showed \"Off\" when the current setting could not be read; keep it unknown and show an error with a retry.",
     "raised_by": [
      "review-5039425006",
      "pullreview-6487930924",
      "pullreview-6490798576"
     ],
     "settled_by": [
-     "review-5046679278"
+     "review-5046679278",
+     "review-5046706040"
     ],
     "status": "addressed"
    }
@@ -122,7 +123,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good, with no further changes requested. A maintainer will take it from here.\n\nThe earlier issue is fixed: when the current setting fails to load, the menu and page now show an error instead of \u201cOff\u201d, and the page offers \u201cTry again\u201d. A test covers that case too.",
+  "review": "Thanks @maximmaxim345! This looks good, with no further changes requested. A maintainer will take it from here.\n\nThe earlier issue is fixed: if the current setting fails to load the first time, the menu and page now show an error instead of \u201cOff\u201d, and the page offers \u201cTry again\u201d. The new test covers both the failed load and a successful retry.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -132,13 +133,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: shows a player's saved room corrections and lets the user switch, rename, delete or turn them off. Measuring a room comes in later PRs.",
+    "covers": "",
     "draft": null
    }
   },
-  "summary": "No requested changes remain, and the earlier problem with a setting that fails to load is fixed. Only minor points were confirmed; three maintainer points still await that maintainer's acceptance."
+  "summary": "No requested changes: the remaining findings are minor, and the earlier problem with a setting that fails to load is fixed. Three points from a maintainer were answered by the author but not yet accepted by that maintainer."
  },
- "request_id": "mobile-app-1622-push-f01df7626ec9",
- "seconds": 65.13656822599978,
- "credits": 64.6536
+ "request_id": "mobile-app-1622-refresh-f01df7626ec9-2612241334",
+ "seconds": 75.53864420299999,
+ "credits": 73.43918
 }
