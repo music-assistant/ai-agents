@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fdf224a2c257a0a848eec390d80a85622d19de4d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1865,
+   "explanation": "No test covers how `clearFavoriteRequest` picks its request, which is the actual fix. `FavoriteRequestTest` only pins request shapes, so sending a provider id as `library_item_id` again would pass every test.",
+   "fix": "Test `MainDataSource.setFavorite(item, null)` with a fake `ServiceClient` for four cases: server 2.11, an older server with a library item, with a provider item, and with no match."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1066,
+   "explanation": "On an older server, if a liked streaming track has since left the library, the lookup answers null and `setFavorite` returns before it updates the override. A heart kept on by an earlier like then stays on, and tapping it does nothing.",
+   "fix": "Clear the override when the server answers that there is no library item, but keep it when the lookup fails. `resultAs` returns null for both, so check the result and any `error_code` first."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/KmpHelper.kt",
+   "line": 704,
+   "explanation": "The `setFavorite` KDoc still says removal works by id and media type, but a provider item is now looked up in the library first. The header in `SiriIntentHandler.swift` (line 499) and `.claude/carplay.md` (lines 190 and 221) describe the old path too.",
+   "fix": "Say in all three files that removal on an older server uses the library id, which is looked up for a provider item."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every favorite removal goes through `MainDataSource.setFavorite` with null, which now always gets its request from `clearFavoriteRequest`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1066
+  },
+  {
+   "fact": "`Request.Library.removeFavorite` has one caller and it passes its arguments by position, so renaming `itemId` to `libraryItemId` breaks nothing.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1872
+  },
+  {
+   "fact": "Library items on an older server keep the old request, because `isLibraryItem` means the item id is already a library id.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/items/AppMediaItem.kt",
+   "line": 92
+  },
+  {
+   "fact": "Siri only asks for a removal when the server has no dislike, so the new need for a URI on server 2.11 can't make it report a false success.",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/KmpHelper.kt",
+   "line": 716
+  }
+ ],
+ "unread": [],
+ "summary": "The fix sends the right id or URI on both server versions, and no caller relied on the old behavior. One problem, the missing test for the request choice, and two minor points.",
+ "request_id": "mobile-app-1652-push-fdf224a2c257",
+ "seconds": 73.80348987400001,
+ "credits": 83.53556
+}
