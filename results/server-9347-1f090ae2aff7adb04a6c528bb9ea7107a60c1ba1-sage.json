@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1f090ae2aff7adb04a6c528bb9ea7107a60c1ba1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 610,
+   "explanation": "The body is only read from a single unchunked message, so a post above roughly 190 KB (base64 plus envelope over the 256 KiB channel limit, less if the negotiated limit is lower) can't get through: `_serve_http_proxy` silently ignores `__chunk__` frames, and `_ma_api_to_local` forwards a reassembled `http-proxy-request` to the local WebSocket API instead of proxying it. The page's request then goes unanswered until the client times out; handle reassembled proxy requests on both channels, or document a body size limit in the README so clients can refuse larger bodies up front.",
+   "principle": "MUST never silently swallow errors or anomalous data \u2014 let it propagate or raise; don't collapse failures into a bool, `None`, or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "server-9347-issue-8032832624",
+ "seconds": 31.425227063999984,
+ "credits": 56.58952
+}
