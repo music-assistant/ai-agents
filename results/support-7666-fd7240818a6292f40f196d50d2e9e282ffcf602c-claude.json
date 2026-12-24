@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fd7240818a6292f40f196d50d2e9e282ffcf602c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": ".github/ISSUE_TEMPLATE/1_bug_report.yml",
+   "line": 83,
+   "explanation": "The form, and `comment.py` line 38, now promise that IP addresses are left out. The old comment text and the sample report's `redaction_notice` say only non-local IPs are removed, and `logscan.py`, which says it mirrors the server's sanitizer, keeps private ones. Unless the server has changed this, people will publish local addresses after being told they aren't there. The server code isn't in this repository, so I couldn't confirm its current behavior.",
+   "fix": "Check the 2.11.3 sanitizer. If it keeps local addresses, say \"public IP addresses\" in both texts and mention that local ones can still appear."
+  },
+  {
+   "severity": "minor",
+   "file": ".github/scripts/ma_triage/comment.py",
+   "line": 38,
+   "explanation": "The promise about player names has no version limit, but the description says it only holds in stable releases from 2.11.3. Someone on an older stable version that already has the download button will still be told the names are left out, even after this is merged at the right time.",
+   "fix": "Say in both texts that player names are left out from version 2.11.3 on."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_DIAGNOSTICS_HOWTO` is only used in `build_body`, in three places that each append it at the end of a text part, so the new paragraph break renders correctly in all of them.",
+   "file": ".github/scripts/ma_triage/comment.py",
+   "line": 523
+  },
+  {
+   "fact": "The form field's label is unchanged and still matches the section name the triage script looks for, so parsing of reports is unaffected.",
+   "file": ".github/scripts/ma_triage/template.py",
+   "line": 29
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the promise that IP addresses are left out looks too broad, because this repository's own files say local ones are kept. One minor point: the promise about player names doesn't hold for reports from stable servers older than 2.11.3.",
+ "request_id": "support-7666-issue-8032785028",
+ "seconds": 39.19209853399998,
+ "credits": 31.03654
+}
