@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "35ca166318e60bed8cd773ac986a4e423a0bbb68",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/tidal/provider.py",
+   "line": 480,
+   "explanation": "If Tidal replaces a track twice (A -> B -> C), the collection still stores it under A, but a playback heal of B records B as the original id of C, and can overwrite a correct C -> A entry written by a sync. `library_remove` then sends only C and B, so the removal does not reach Tidal; carry the known original forward, e.g. `await self.get_collection_original_id(item_id) or item_id`, and add a test for a second replacement.",
+   "principle": "Reviews cover correctness and bugs, and test coverage: a change must actually resolve the problem it describes, here removing a repaired track under the id the Tidal collection stores.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9359-issue-8037452160",
+ "seconds": 48.415800303,
+ "credits": 61.15378
+}
