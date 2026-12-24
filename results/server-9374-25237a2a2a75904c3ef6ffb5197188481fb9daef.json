@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "25237a2a2a75904c3ef6ffb5197188481fb9daef",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1872,
+   "explanation": "A flush during an in-flight commit clears the history, but the commit subsequently puts the flushed audio back into it and forwards it to joining players. Check the placement generation before updating history and join processors, not only in LiveTimeline.committed()."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1935,
+   "explanation": "LiveTiming.play_time() reports only the first timed frame, but this code schedules the entire remaining chunk at that time and prunes all its spans. A chunk containing audio followed by inserted silence or a timestamp discontinuity therefore plays that silence or subsequent audio on the wrong timeline; split at timing boundaries before placement."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1968,
+   "explanation": "When a new anchor contains too few frames for soxr to produce output, the next placement anchors again and resets the resampler, discarding the buffered audio. Preserve the pending anchor and accumulated input until the resampler produces its first output, particularly for short chunks after a flush."
+  }
+ ],
+ "request_id": "server-9374-issue-8047472327",
+ "seconds": 21.980975572999995,
+ "credits": 44.0286
+}
