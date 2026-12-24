@@ -6,24 +6,24 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The sibling check in /approve-dependencies uses only the commit lookup, which the PR says misses fork PRs. Two open PRs from one fork branch to different bases could therefore share a green status after one approval. This is rare, a maintainer has still reviewed that exact commit, and the gap is in a file this PR doesn't change.",
-    "file": ".github/workflows/dependency-approval-command.yml",
-    "line": 95
-   },
-   {
-    "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It needs open PRs from two different forks or branches with the identical head commit, which is not plausible in normal use. The commit's content would be the same, and a non-automated PR with dependency changes still needs a maintainer's label before its run reports success. The commit lookup is kept, so the PR only adds matches and drops none.",
+    "reason": "This needs open PRs from two different forks or branches at the exact same commit, which isn't plausible in normal use. Both would carry identical code, and PRs from the triggering head branch are now all gated together. Before this PR the commit lookup alone missed fork PRs entirely, so this change narrows the gap rather than creating it.",
     "file": ".github/workflows/dependency-security-report.yml",
     "line": 175
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The sibling check in the approval command uses only the commit lookup, which the PR says doesn't find fork PRs, and fork PRs can now reach the failure status it flips. It only matters when one fork branch has open PRs to two base branches at the same commit. That is rare, the code is identical, and a maintainer must still approve one of them, so it stays optional.",
+    "file": ".github/workflows/dependency-approval-command.yml",
+    "line": 95
    }
   ],
   "spec": [],
@@ -34,7 +34,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The fix for fork PRs keeps the existing checks in place and ensures each matching PR gets just one report.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Fork PRs now get their dependency security reports without weakening the existing checks or sending duplicate reports.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -48,9 +48,9 @@
     "draft": null
    }
   },
-  "summary": "The fork PR lookup is sound and keeps the existing gate checks. No changes are requested; one minor gap remains in the separate approval command."
+  "summary": "The fork PR lookup is sound and keeps the existing gate. One optional minor point remains in the approval command, and no changes are requested."
  },
- "request_id": "server-9241-issue-8014962864",
- "seconds": 34.613527817000005,
- "credits": 35.4854
+ "request_id": "server-9241-refresh-0c119e8e455a-2612240046",
+ "seconds": 25.977555651000003,
+ "credits": 32.10496
 }
