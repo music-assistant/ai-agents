@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b21d17dfaecdd219479df227d955beccc7c1ba3a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1970,
+   "explanation": "Apple Music instances are marked too, but their default was already 24 hours and `_migrate_apple_music_sync_schedule` runs earlier in the same `migrate()`. An Apple Music task still on 12 hours was therefore set by the user, and the music controller resets it to 24, although the PR says a schedule you picked yourself is kept.",
+   "fix": "Skip providers with domain `apple_music` when setting the pending marker, and add a test for an Apple Music task set back to 12 hours."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4358,
+   "explanation": "`update_task_schedule` reschedules without the 10 second initial delay that registration just used. If the last sync was over 24 hours ago (server was off, provider was disabled) or never ran, `get_task_schedule_delay` falls through to now + 24 hours, so the overdue sync waits another day after the upgrade.",
+   "fix": "Change the stored schedule before the tasks are registered, so registration applies `INITIAL_SYNC_DELAY` to an overdue sync."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4355,
+   "explanation": "A media type whose sync is turned off has no registered task, so it is skipped here, but its stored 12 hour schedule stays in the task states and the marker is then removed. Turning that sync on later restores the 12 hour schedule for good.",
+   "fix": "Migrate the persisted task states of all media types of the provider, not only the registered tasks."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4337,
+   "explanation": "The docstring of this private method spans several lines and has a parameter list, while the team keeps private-method docstrings to one line. `_migrate_library_sync_schedule` in `migrations.py` has a long one too.",
+   "fix": "Use a one-line docstring and move the reason for the marker to a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The iTunes podcast cache lifetime follows the effective sync schedule, so it grows with the 24 hour default and still outlasts the sync interval.",
+   "file": "music_assistant/providers/itunes_podcasts/__init__.py",
+   "line": 499
+  },
+  {
+   "fact": "The builtin provider overrides the default schedule with 3 hours, so the new base default does not affect it.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 262
+  },
+  {
+   "fact": "The Apple Music override can go because the provider inherits `is_streaming_provider` as True, which gives the same 24 hours from the base class.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1620
+  },
+  {
+   "fact": "Saving a provider config keeps stored values without a config entry, so the pending marker survives a save made before the provider loads.",
+   "file": "music_assistant/controllers/config/helpers.py",
+   "line": 69
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the migration resets a 12 hour schedule that Apple Music users picked themselves. Three minor points cover overdue syncs, media types that are turned off, and docstring style.",
+ "request_id": "server-9346-issue-8032455673",
+ "seconds": 131.406818304,
+ "credits": 117.82322
+}
