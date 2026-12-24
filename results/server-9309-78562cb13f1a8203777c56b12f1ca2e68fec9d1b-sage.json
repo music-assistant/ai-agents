@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "78562cb13f1a8203777c56b12f1ca2e68fec9d1b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5102,
+   "explanation": "If this recheck fails once (e.g. a network storage timeout) or the sync stops before it runs, it is never retried when a new first part holds the book: that part is already stored with the current folder signature, so the next sync sees the folder as unchanged and `changed_files` stays empty. The stale book then keeps its old length and chapters until a manual refresh, so keep the folder marked for recheck until it succeeds.",
+   "principle": "Fix a problem at its root cause: the wrong length and chapters must not persist after a transient failure.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5094,
+   "explanation": "Dropping the old mapping only rebuilds the library item when exactly one mapping remains (`remove_provider_mapping` in media/base.py). If the book is also mapped to another provider, the new first part was merged with `overwrite_existing=False`, so the item keeps the old duration and mixed chapters, and later syncs skip it as unchanged.",
+   "principle": "Fix a problem at its root cause: the full length and chapters must be written explicitly, not depend on a side effect of removing a mapping.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5066,
+   "explanation": "`contextlib.suppress(Exception)` hides every error from this second tag read, but the sync only reported files that failed on the first read. A file that fails only here is dropped without a log, its book name is missing from `book_names`, and the stale book can be skipped; catch the expected read errors and log them.",
+   "principle": "Catch specific, expected exception types; broad exception handling hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  }
+ ],
+ "request_id": "server-9309-issue-8016051322",
+ "seconds": 124.30655075799999,
+ "credits": 89.9902
+}
