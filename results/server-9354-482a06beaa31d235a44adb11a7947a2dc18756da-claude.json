@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "482a06beaa31d235a44adb11a7947a2dc18756da",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/tidal/library.py",
+   "line": 197,
+   "explanation": "`includeLinkage` isn't in the vendored Tidal spec (`scripts/tidal_openapi/tidal-api-oas.json`), which documents only `include` for getting `items` on this endpoint. If Tidal ignores or rejects the parameter, the marker is always None and every scheduled sync silently becomes a full one again; reading the code can't settle whether Tidal honors it, and the tests mock the answer.",
+   "fix": "Confirm against the live API that `includeLinkage=items` returns the linkage with `addedAt`, and note in a short comment that it is undocumented, or use the documented `include=items`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No shared code changes. The only caller of the new provider method catches any error from it and treats it as no marker, so a failed check leads to a full sync and never to a skip.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1725
+  },
+  {
+   "fact": "A skip needs a marker and a run not started by a user, so manual syncs, and playlists (which return None), are still read in full.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1540
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: a missing or failed marker safely falls back to a full sync. One minor point about a query parameter that the vendored Tidal spec doesn't document.",
+ "request_id": "server-9354-issue-8038454171",
+ "seconds": 50.90832974899999,
+ "credits": 61.95268
+}
