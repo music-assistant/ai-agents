@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7fbff530e5b5a0b3c634c2461ef53870d325abff",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+   "line": 388,
+   "explanation": "The reader discards timed audio while playback is starting, including the record that wakes wait_for_format(). It also discards every new-format record until the replacement stream attaches, so the beginning of playback or a track following a format switch is audibly clipped; retain a bounded queue of pending audio for the incoming stream."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 364,
+   "explanation": "Python evaluates daemon.source_codec before awaiting the PCM format, so an AAC description received during that wait still produces stream details advertising ALAC or the previous session's codec. Await the format first and then read the codec."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1127,
+   "explanation": "A codec update only changes the daemon's cached value, not the active stream's advertised audio format. Switching between AAC and ALAC at the same PCM rate and depth never triggers a format restart, leaving the player displaying the previous codec."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1277,
+   "explanation": "The new private _on_format_change and _restart_playback methods have multiline docstrings with parameter lists; use single-line private-method docstrings as required by the review guidelines."
+  }
+ ],
+ "request_id": "server-9373-issue-8046342876",
+ "seconds": 21.699806994,
+ "credits": 43.4032
+}
