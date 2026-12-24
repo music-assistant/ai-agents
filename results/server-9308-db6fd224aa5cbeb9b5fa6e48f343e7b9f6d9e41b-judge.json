@@ -1,0 +1,109 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "db6fd224aa5cbeb9b5fa6e48f343e7b9f6d9e41b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "loudness_analysis stays at analysis_version 2, and both the scan query and start_analysis skip rows at the current version. Multi-channel tracks measured on all channels, or from the louder float mix, keep that value, and playback uses it for normalization. Nothing in the PR clears those rows or mentions the trade-off.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1797
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several new private test helpers have multi-line docstrings with parameter lists, which the review guidelines flag as minor. Their placement between the tests follows what this file already does, so only the docstring style stands.",
+    "file": "tests/helpers/test_ffmpeg.py",
+    "line": 380
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Folding down to fewer channels gives the same level in every format, and analysis measures the stereo mix (first pull request, changes nothing for stereo sources)",
+    "status": "met",
+    "evidence": "music_assistant/helpers/ffmpeg.py:1014 and music_assistant/controllers/streams/audio_analysis.py:1797; covered by test_fold_to_stereo_has_one_level_in_every_format, test_multichannel_dsd_folds_to_the_integer_level, test_mono_and_stereo_reach_a_stereo_output_unchanged and test_background_streaming_measures_a_multi_channel_file_in_stereo"
+   },
+   {
+    "requirement": "A provider lists the channel counts its player takes, in its playable formats",
+    "status": "not-applicable",
+    "evidence": "The PR says it covers only the first step of the plan."
+   },
+   {
+    "requirement": "5.1 and 7.1 in the setting \"Output channel mode\", next to stereo, left, right and mono; stereo stays the default",
+    "status": "not-applicable",
+    "evidence": "The PR says it covers only the first step of the plan."
+   },
+   {
+    "requirement": "The audio buffer, the item stream and the flow stream carry that layout; a source with fewer channels lands on the front pair, one with more is folded",
+    "status": "not-applicable",
+    "evidence": "The PR says it covers only the first step of the plan."
+   },
+   {
+    "requirement": "Output in FLAC, WAV and PCM; MP3 and AAC stay stereo",
+    "status": "not-applicable",
+    "evidence": "The PR says it covers only the first step of the plan."
+   },
+   {
+    "requirement": "DSP: the preamp per channel leaves the other channels alone; balance, stereo width, crossfeed and convolution are skipped, and the DSP page says so",
+    "status": "not-applicable",
+    "evidence": "The PR says it covers only the first step of the plan."
+   },
+   {
+    "requirement": "A surround demo player and a paragraph for provider authors",
+    "status": "not-applicable",
+    "evidence": "The PR says it covers only the first step of the plan."
+   },
+   {
+    "requirement": "Tests: a tone per channel through every route; a stereo player is unchanged",
+    "status": "not-applicable",
+    "evidence": "The surround routes come in later PRs; this PR tests only its own fold to stereo."
+   },
+   {
+    "requirement": "Tell the author of the community provider (music-assistant/community-catalog#46) once this is in the nightly",
+    "status": "not-applicable",
+    "evidence": "This is a follow-up for after the whole feature is in the nightly."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This meets the first step of backlog#563. There's one change needed for tracks already in users' libraries.\n\n**Requested changes**\n\n1. [PROBLEM] Volume normalization can still play previously analyzed multi-channel tracks at the wrong level (see the comment on `audio_analysis.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1797,
+    "body": "[PROBLEM] Both the background scan and playback skip tracks with loudness measurements saved under the current analysis version, which is still 2. That leaves volume normalization using measurements taken across all channels or from the old, louder stereo mix of multi-channel DSD, rather than the mix users hear now. Clear the affected measurements once, or raise the loudness provider's `analysis_version` to have the whole library measured again.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The first step of backlog#563: folding down to stereo gives the same level in every format, and analysis measures the stereo mix.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: loudness already stored for multi-channel tracks is not measured again after the level change. The part of the backlog item this PR covers is met."
+ },
+ "request_id": "server-9308-issue-8015139242",
+ "seconds": 53.615623546999984,
+ "credits": 49.20754
+}
