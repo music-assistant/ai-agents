@@ -6,55 +6,60 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "It needs another client to switch the player to stereo in the short time the add dialog is open with Speaker distance selected. Even then the result is harmless: the saved filter shows the note that it only plays in 5.1 or 7.1 and can be removed. The realistic case, a switch before the dialog opens, is handled on open and tested.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The layout starts as stereo and is loaded separately from the DSP config, so the note can show briefly on a 5.1 or 7.1 player with a saved Speaker distance filter, and stays if the player config can't be read. It is only a wrong note for a moment in normal use; no setting is changed or lost.",
     "file": "src/views/settings/EditPlayerDsp.vue",
-    "line": 610
+    "line": 301
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The layout starts as stereo and is read separately from the DSP config, so the note can show briefly on a 5.1 or 7.1 player with a saved Speaker distance filter. If reading the player config fails, it stays until a later read succeeds. This only affects the note, not the saved filter or playback.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs another client to switch the player to stereo in the short time this dialog is open with Speaker distance selected, which is not plausible in normal use. The result is also harmless: the PR says the server doesn't play the filter on stereo, and the page shows the note and lets the user remove it.",
     "file": "src/views/settings/EditPlayerDsp.vue",
-    "line": 301
+    "line": 610
    }
   ],
   "spec": [
    {
-    "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in its setting \"Output channel mode\", and every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
-    "status": "not-applicable",
-    "evidence": "This PR only changes which filters the DSP page offers and the note on a saved one. It reads the existing setting in src/views/settings/EditPlayerDsp.vue:1004."
+    "requirement": "With 5.1 or 7.1 chosen, the player's surround stream works with DSP (this PR: the Speaker distance filter is offered for those layouts).",
+    "status": "met",
+    "evidence": "src/views/settings/EditPlayerDsp.vue:593; test 'offers speaker distance as the only new filter type' in tests/views/EditPlayerDsp.test.ts"
    },
    {
-    "requirement": "Surround works for your own files, media servers, URLs and live sources; streaming services stay stereo.",
+    "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", with seek, gapless playback, crossfade and volume normalisation.",
     "status": "not-applicable",
-    "evidence": "Source handling is outside this PR, which only changes the DSP settings page."
+    "evidence": "This PR only changes which filters the DSP page offers and the note on a saved filter."
    },
    {
-    "requirement": "A stereo source plays on the front speakers, and an upmixer is a choice per player.",
+    "requirement": "Surround works for local files, media servers, URLs and live sources; streaming services stay stereo.",
     "status": "not-applicable",
-    "evidence": "Outside this PR, which only changes the DSP settings page."
+    "evidence": "Source handling is outside this frontend PR."
    },
    {
-    "requirement": "A player that cannot play surround keeps getting the stereo mix it gets today, also next to a surround player in the same group.",
+    "requirement": "A stereo source plays on the front speakers, with an upmixer as a choice per player.",
     "status": "not-applicable",
-    "evidence": "Playback is decided by the server; this PR changes no playback code."
+    "evidence": "Playback and upmixing are outside this frontend PR."
+   },
+   {
+    "requirement": "A player that cannot play surround keeps getting the stereo mix, also next to a surround player in the same group.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't change streams or grouping."
    },
    {
     "requirement": "Sendspin speakers can be combined into one surround player.",
     "status": "not-applicable",
-    "evidence": "Outside this PR, which only changes the DSP settings page."
+    "evidence": "The PR doesn't touch combining Sendspin speakers."
    },
    {
-    "requirement": "Nothing changes for existing setups until you choose 5.1 or 7.1 for a player.",
+    "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
     "status": "not-applicable",
-    "evidence": "How a saved filter plays on stereo is decided in the related server PR. This page leaves a saved filter unchanged and visible (src/views/settings/EditPlayerDsp.vue:258)."
+    "evidence": "This is about the surround output itself. Limiting Speaker distance to 5.1 and 7.1 is the stated purpose of this PR; a saved filter stays visible and removable (src/views/settings/EditPlayerDsp.vue:251)."
    }
   ],
   "human_points": [],
@@ -64,7 +69,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The note makes it clear why a saved Speaker distance filter has no effect on a stereo player, and users can still remove it.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover which filters users can choose, which one is selected by default and when the note appears on a saved Speaker distance filter.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -74,13 +79,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The DSP page part of backlog#494: Speaker distance is offered on 5.1 and 7.1 players only, with a note on a filter already saved on a stereo player.",
+    "covers": "Covers a small DSP settings part of music-assistant/backlog#494: the Speaker distance filter is offered only for players set to 5.1 or 7.1, with a note on filters already saved on a stereo player.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: the filter list, the default selection and the note follow the player's output layout and are tested. One minor point remains, a note that can show briefly while the layout loads."
+  "summary": "No requested changes. The one confirmed point is minor: the stereo note can show briefly on a 5.1 or 7.1 player while its layout loads."
  },
- "request_id": "frontend-3769-issue-8048258084",
- "seconds": 41.93606271500002,
- "credits": 39.14088
+ "request_id": "frontend-3769-push-5c7b1067f209",
+ "seconds": 41.671196761999994,
+ "credits": 37.66682
 }
