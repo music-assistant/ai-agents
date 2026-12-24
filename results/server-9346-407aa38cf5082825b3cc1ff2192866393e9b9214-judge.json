@@ -8,52 +8,52 @@
     "ids": [
      "A1",
      "A2",
+     "B1",
      "B2",
-     "C1",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both private `_migrate_library_sync_schedule` helpers (controller.py:4338 and migrations.py:1953) have multi-paragraph docstrings that explain the marker mechanism, and the one in controller.py also has a parameter list. The project's standards keep inner workings out of docstrings. This is style only, with no effect on behaviour.",
+    "reason": "Both new private _migrate_library_sync_schedule helpers have multi-paragraph docstrings that explain internals, and the one in the music controller also has a parameter list. The repository standard keeps inner workings out of docstrings, and the team guidelines rate this as minor.",
     "file": "music_assistant/controllers/music/controller.py",
     "line": 4339
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "iTunes Podcasts returns True for is_streaming_provider, so it gets the 24 hour default, and its feed cache follows that schedule. New episodes can show up later than before. This matches the PR's stated default for streaming services, and users can pick a shorter schedule, so it is an optional consideration only.",
-    "file": "music_assistant/models/music_provider.py",
-    "line": 1673
+    "reason": "iTunes Podcasts returns True for is_streaming_provider and has no schedule override, so it moves to 24 hours and its feed cache follows. New episodes can show up later than before, but this matches the PR's stated default for streaming providers, and a manual sync or a custom schedule remains possible.",
+    "file": "music_assistant/providers/itunes_podcasts/__init__.py",
+    "line": 170
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "The PR gives its related issue as n/a; backlog#123 appears only as the example number in the description template's hidden comment. This is a frontend item unrelated to library sync."
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment; the PR gives its related issue as n/a and changes library sync schedules in the server."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Same unrelated frontend item; the PR doesn't link it and changes only the server's library sync schedule."
+    "evidence": "Frontend onboarding work from the template's example link; this PR does not cover it."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Same unrelated frontend item; the PR doesn't link it and changes only the server's library sync schedule."
+    "evidence": "Frontend onboarding work from the template's example link; this PR does not cover it."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Same unrelated frontend item; the PR changes no frontend code."
+    "evidence": "Frontend onboarding work from the template's example link; this PR changes no frontend code."
    }
   ],
   "human_points": [
    {
-    "point": "The upgrade must not reset a 12 hour sync schedule that an Apple Music user chose; skip Apple Music and add a test.",
+    "point": "The upgrade should skip Apple Music so a 12-hour sync schedule the user chose is kept, with a test that confirms it.",
     "raised_by": [
      "pullreview-6496068552",
      "review-5046101978"
@@ -84,9 +84,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: the daily sync default and the one-time move of existing schedules hold up against the code. Only minor, optional points remain, and the earlier Apple Music issue is fixed."
+  "summary": "No critical issues or problems; only minor points on docstring length and the later refresh of iTunes Podcasts feeds. The earlier Apple Music schedule issue is fixed and tested."
  },
- "request_id": "server-9346-issue-8034246887",
- "seconds": 39.71571874699998,
- "credits": 43.5813
+ "request_id": "server-9346-issue-8034435241",
+ "seconds": 42.428430615000025,
+ "credits": 49.00814
 }
