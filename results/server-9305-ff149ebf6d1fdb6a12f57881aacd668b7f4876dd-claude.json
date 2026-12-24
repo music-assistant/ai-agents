@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ff149ebf6d1fdb6a12f57881aacd668b7f4876dd",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The caller's parameters stay first and market and country are appended after them, so the query string of existing GETs is unchanged and the proxy still matches the same cached requests.",
+   "file": "music_assistant/providers/spotify/session.py",
+   "line": 252
+  },
+  {
+   "fact": "GET parameters that are None are now left out. In the Spotify provider only the playlist removal lookup passes market=None and country=None, so every other request still names the account's country.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1146
+  },
+  {
+   "fact": "Page cache keys start with the endpoint followed by a dot, so deleting the prefix playlists/<id>/items. drops every kept page of that playlist and no other playlist's pages.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2180
+  },
+  {
+   "fact": "The controller calls forget_playlist_tracks after every add and removal, including failed ones, so the new override covers those edits without a call in the provider's own add and remove methods.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2387
+  },
+  {
+   "fact": "After a move the controller only re-reads the playlist, and the page cache ignores that cache bypass, so the provider has to drop its pages itself. It does so after each successful move request.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2263
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Removals now look up the songs the playlist really holds, kept pages are dropped after each edit, and the earlier point about the request parameter order is fixed.",
+ "request_id": "server-9305-issue-8014396808",
+ "seconds": 64.186282387,
+ "credits": 73.99268
+}
