@@ -1,0 +1,95 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "000a7ddf7b5b88922c56507d482ca544f1b54124",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Only Apple Music gives a marker, and it declares no unskippable errors. For a provider that does, an expired token would also fail the full sync that follows, where the declared error is re-raised to the provider's own wrapper. Audiobookshelf also makes a request inside its wrapper before the shared sync runs.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1853
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The empty sync_library override was already in the template, and its comments say the base implementation is enough for most providers and overriding is only for custom sync logic. A provider that kept the empty stub would sync nothing at all, so this would be noticed at once. Delegating to the base would only make the template clearer.",
+    "file": "music_assistant/providers/_demo_music_provider/__init__.py",
+    "line": 903
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "The PR gives its related issue as n/a; backlog#123 appears only as the example in the description template's comment. This is frontend work, and the PR only changes the server's library sync."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from an item the PR doesn't link; the number appears only in the description template's comment."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from an item the PR doesn't link; the number appears only in the description template's comment."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from an item the PR doesn't link; the number appears only in the description template's comment."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Clear the saved sync state when an item fails in a sync a user started on an unchanged library, and add a test with a matching saved marker.",
+    "raised_by": [
+     "pullreview-6495903471",
+     "review-5045967887"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Clear the saved sync state before every full sync, also when the marker check fails, and add a test for a failed check with a matching saved marker and a failed item.",
+    "raised_by": [
+     "pullreview-6496044027",
+     "review-5046081151"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The shared library sync check looks good, and Apple Music uses it correctly. Both earlier issues are fixed and covered by tests.\n\n- If a manual sync fails to read an item in an unchanged library, the next scheduled sync now retries it.\n- If the library marker check fails, Music Assistant still clears the old marker before starting a full sync, so failed items get retried in this case too.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes are requested, and both earlier requested changes are fixed and covered by tests. The only remaining note is a minor one on the demo provider template."
+ },
+ "request_id": "server-9343-issue-8032907466",
+ "seconds": 58.17230272500001,
+ "credits": 55.3693
+}
