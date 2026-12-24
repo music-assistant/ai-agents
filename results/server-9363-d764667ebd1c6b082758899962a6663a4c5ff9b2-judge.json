@@ -6,61 +6,61 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers from _channel_option to _ffmpeg_channel have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private functions. This is style only and does not affect behaviour.",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private functions. This is style only: behaviour is unaffected, and the existing private helper _pass_biquad_params in this file uses the same style.",
     "file": "music_assistant/helpers/dsp.py",
-    "line": 641
+    "line": 638
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers sit above the public tests, against the file-order convention. _band and _high_pass are called in a parametrize list at import time, so those two must stay above it. This is style only.",
+    "reason": "The private test helpers sit above the tests, while the repository standard puts private functions at the bottom of the file. This is order only, and _band and _high_pass must stay above the parametrized test that calls them at collection time.",
     "file": "tests/helpers/test_dsp_multi_channel.py",
     "line": 57
    }
   ],
   "spec": [
    {
-    "requirement": "Every channel as a target in the DSP model.",
+    "requirement": "Every channel as a target in the DSP model (music-assistant/models#539).",
     "status": "met",
-    "evidence": "The model part is music-assistant/models#539. The server maps every 5.1 and 7.1 speaker in STREAM_SPEAKERS in music_assistant/helpers/dsp.py, covered by test_surround_and_rear_pair_reach_their_channel."
+    "evidence": "The server uses the per-speaker channels, distances and impulse responses of the models package pinned at pyproject.toml:30; STREAM_SPEAKERS in music_assistant/helpers/dsp.py maps them to the 5.1 and 7.1 channels."
    },
    {
-    "requirement": "Level per speaker.",
+    "requirement": "Level, distance and equaliser per speaker.",
     "status": "met",
-    "evidence": "music_assistant/helpers/dsp.py:364, covered by test_preamp_changes_only_its_speaker and test_overall_preamp_reaches_every_speaker_next_to_a_speaker_preamp."
-   },
-   {
-    "requirement": "Distance per speaker.",
-    "status": "met",
-    "evidence": "music_assistant/helpers/dsp.py:577, covered by test_speaker_delays_follow_the_farthest_speaker and test_speaker_distances_delay_by_whole_samples."
-   },
-   {
-    "requirement": "Equaliser per speaker.",
-    "status": "met",
-    "evidence": "music_assistant/helpers/dsp.py:400, covered by test_band_changes_only_its_speaker."
+    "evidence": "filter_to_ffmpeg_params and speaker_delays in music_assistant/helpers/dsp.py; covered by test_preamp_changes_only_its_speaker, test_speaker_distances_delay_by_whole_samples and test_band_changes_only_its_speaker in tests/helpers/test_dsp_multi_channel.py."
    },
    {
     "requirement": "Stored DSP settings stay as stored, with no migration.",
     "status": "met",
-    "evidence": "The diff adds no migration. music_assistant/controllers/config/dsp.py:544 only extends the validation to the impulse responses per speaker."
+    "evidence": "The PR adds no migration; music_assistant/controllers/config/dsp.py only extends the validation and removal of impulse response references."
    },
    {
-    "requirement": "On 5.1 and 7.1 a high or low pass on all channels leaves the subwoofer channel alone; everything else on all channels keeps reaching every channel.",
+    "requirement": "On 5.1 and 7.1 a high or low pass on all channels leaves the subwoofer channel alone.",
     "status": "met",
-    "evidence": "music_assistant/helpers/dsp.py:656, covered by test_all_channel_high_pass_leaves_the_lfe_alone, test_all_channel_pass_band_leaves_the_lfe_alone and test_all_channel_band_reaches_the_lfe."
+    "evidence": "_high_low_pass_channel_option in music_assistant/helpers/dsp.py; covered by test_all_channel_high_pass_leaves_the_lfe_alone and test_all_channel_pass_band_leaves_the_lfe_alone."
    },
    {
-    "requirement": "The stored stereo impulse response is not used on 5.1 and 7.1. Each speaker uses its own, and a speaker without one is not convolved.",
+    "requirement": "Everything else set on all channels keeps reaching every channel.",
     "status": "met",
-    "evidence": "music_assistant/helpers/dsp.py:536, covered by test_stereo_ir_id_plays_on_stereo_and_is_skipped_on_multi_channel and test_convolution_changes_only_its_speaker."
+    "evidence": "_channel_option in music_assistant/helpers/dsp.py returns no channel restriction for ALL; covered by test_all_channel_band_reaches_the_lfe and test_overall_preamp_reaches_every_speaker_next_to_a_speaker_preamp."
+   },
+   {
+    "requirement": "The stored stereo impulse response is not used on 5.1 and 7.1.",
+    "status": "met",
+    "evidence": "filter_to_ffmpeg_params in music_assistant/helpers/dsp.py; covered by test_stereo_ir_id_plays_on_stereo_and_is_skipped_on_multi_channel."
+   },
+   {
+    "requirement": "On 5.1 and 7.1 each speaker uses its own impulse response, and a speaker without one is not convolved.",
+    "status": "met",
+    "evidence": "_speaker_convolution in music_assistant/helpers/dsp.py; covered by test_convolution_changes_only_its_speaker."
    },
    {
     "requirement": "The DSP page.",
@@ -70,31 +70,37 @@
   ],
   "human_points": [
    {
-    "point": "Front speaker settings can silence or delay mono playback on a single-channel output; use the channel layout that reaches the DSP and add a test.",
+    "point": "Front speaker settings can silence or delay mono playback on a single-channel output.",
     "raised_by": [
-     "review-5047938073",
-     "pullreview-6498336907"
+     "pullreview-6498336907",
+     "review-5047938073"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6498954494"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Add a test that saving a configuration or preset fails when a speaker refers to a missing impulse response.",
+    "point": "Add a test that saving a player configuration or preset fails when a speaker refers to a missing impulse response.",
     "raised_by": [
-     "review-5047938081",
-     "pullreview-6498336907"
+     "pullreview-6498336907",
+     "review-5047938081"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6498954494"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8041215473"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The server side of backlog #568 looks good, and both earlier requests are now addressed.\n\nFront speaker settings no longer silence or delay mono playback on a single-channel output, and a test covers that fix. There's also a test that checks that saving a player configuration or preset fails if a speaker's impulse response is missing.\n\nThe DSP page will follow in music-assistant/frontend#3744. We have no further changes to request. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the server requirements for backlog #568. Both earlier requests are now addressed.\n\nFront speaker settings no longer silence or delay mono playback on a single-channel output, and a test covers the fix. Another test checks that saving a player configuration or preset fails if a speaker's impulse response is missing.\n\nWe have no further changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -104,13 +110,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server part of backlog #568: level, distance, equalizer, high/low pass and impulse response per speaker on 5.1 and 7.1. The DSP page follows in the frontend.",
+    "covers": "The server side of backlog #568: level, distance, equalizer, high or low pass and impulse response per speaker on 5.1 and 7.1. The DSP page follows in the frontend.",
     "draft": null
    }
   },
-  "summary": "Only minor style points remain, both earlier requested changes are fixed, and the server part of the spec is met. No test on real hardware is confirmed yet."
+  "summary": "No critical bugs or problems remain, only two minor style points. The server side of the spec is met and both earlier requested changes are fixed."
  },
- "request_id": "server-9363-issue-8039982738",
- "seconds": 50.66590554300001,
- "credits": 53.70252
+ "request_id": "server-9363-issue-8041215473",
+ "seconds": 49.934505423999994,
+ "credits": 55.44658
 }
