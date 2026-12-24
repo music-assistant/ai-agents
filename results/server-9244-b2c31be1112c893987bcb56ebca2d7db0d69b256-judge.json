@@ -1,0 +1,193 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b2c31be1112c893987bcb56ebca2d7db0d69b256",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The code keys results by folder ID correctly, but no test covers it. The starred test calls the private builder once with one ID, the search test forces a cache miss, and the warm-cache test never changes the folder. Nothing checks that the newest and most-played rows forward the ID, so the stale-results bug fixed here could return unnoticed.",
+    "file": "tests/providers/opensubsonic/test_recommendations.py",
+    "line": 216
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A maintainer asked on this PR for collect_cooperatively instead of async list comprehensions in the tests. These one-line edits in a test file the PR already changes follow that request.",
+    "file": "tests/providers/opensubsonic/test_provider.py",
+    "line": 259
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The provider no longer calls get_indexes, and the get_artists assertions already prove which endpoint is used. The extra mocks and checks are harmless but redundant.",
+    "file": "tests/providers/opensubsonic/test_provider.py",
+    "line": 571
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "No real demand has been established, and @khers should decide whether he is happy with the option in this provider.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Use get_artists() with the music folder ID for artist sync instead of get_indexes(), and leave the default path unchanged.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Make the option text say which parts are scoped and which are not.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Use collect_cooperatively in the tests instead of async list comprehensions.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Open a documentation PR against music-assistant.io for the new option.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Say which servers this was tested on, and check how musicFolderId behaves on more than Navidrome.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Test on an instance that does not use music folders and make sure nothing broke.",
+    "raised_by": [
+     "pullreview-6483365716"
+    ],
+    "settled_by": [
+     "issue-8010725838",
+     "issue-8018564372"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Make sure the concerns from the bot are also addressed.",
+    "raised_by": [
+     "pullreview-6483365716"
+    ],
+    "settled_by": [
+     "issue-8017203591",
+     "review-5041361367"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Resolve the open review comment and the draft status to move the PR forward.",
+    "raised_by": [
+     "issue-8012862283"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Confirm that it was tested with the Music Folder ID left blank and that everything still synced as before.",
+    "raised_by": [
+     "issue-8017304405"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Update the PR description, which still said the artist list uses get_indexes.",
+    "raised_by": [
+     "issue-8017304405"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Artist sync used get_indexes() instead of get_artists() even when no folder was set.",
+    "raised_by": [
+     "pullreview-6463824582",
+     "review-5020237571"
+    ],
+    "settled_by": [
+     "issue-8017274589"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Search and recommendation rows could show cached results from the previous folder setting for up to three hours.",
+    "raised_by": [
+     "pullreview-6489840698",
+     "review-5041067753"
+    ],
+    "settled_by": [
+     "review-5041361367",
+     "review-5041378636"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @jdou! The folder filtering looks sound, with one gap in the tests. Both earlier issues are fixed: artist sync now requests artists directly whether or not a folder is set, and search and recommendations keep cached results separate for each folder.\n\n**Requested changes**\n\n1. [PROBLEM] The tests wouldn't catch search or recommendations showing results from the previous folder after someone switches folders (see the comment on `test_recommendations.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "tests/providers/opensubsonic/test_recommendations.py",
+    "line": 216,
+    "body": "[PROBLEM] This test checks only one folder, so it wouldn't catch results from the previous folder appearing after a switch or the newest and most-played rows ignoring the folder setting. Call `get_recommendation_items()` for each of the starred, newest and most-played rows with two different folder IDs, keeping the same cache between calls. Repeat the same search with both folder IDs and check that every request reaches the server with the correct ID.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The folder filtering and cache separation are correct, and both earlier requested changes are fixed. One problem remains: no test covers switching folders or the folder ID on the newest and most-played rows."
+ },
+ "request_id": "server-9244-push-b2c31be1112c",
+ "seconds": 47.006429561999994,
+ "credits": 41.20994
+}
