@@ -1,0 +1,138 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0c916ab64eeaf5ba366b6dce21103eff8b36b325",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The helper does hide every read error without a log line, but the effect is narrow. The sync scan has just listed these folders, and an incomplete scan passes no removed files here. A folder would have to fail between the scan and this read, and the result is that some files without full tags are not read again in this sync. Before this change the same error failed the whole sync. A debug log would be a nice addition.",
+    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+    "line": 994
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new hooks have multi-line docstrings without :param: entries, and the second describes its return value in prose. This is documentation style only; the names and types are clear.",
+    "file": "music_assistant/models/media_capabilities.py",
+    "line": 391
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The change does not introduce this walk, it reduces it. The old code already paged through the whole episode listing. The new code keeps the list for 30 days and normally updates it with one or two requests, plus at most one progress page an hour. It reads the whole listing only when nothing is held or the first and last page cannot explain a change.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2119
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An unplayable full track does fill matches and stops the remaining queries. The artist loop already stopped on any match before this change, and the search still continues through the other results of the same query, which a test covers. It only matters when a result is listed as available, turns out unplayable when fetched, and no other result of that query matches.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1323
+   },
+   {
+    "ids": [
+     "B3",
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "These passes over the held episodes do not suspend, which departs from the letter of the event loop rule. They only do a dictionary lookup per episode, on a list already in memory, so even thousands of episodes stay far below the few hundred milliseconds that disturb playback. The full listing is read with collect_cooperatively.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2097
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Removing the range is the fix for the port being shown as a slider. Setup opens the UDP endpoint with the entered port before it finishes, so a port above 65535 fails there, the new config is removed and the form shows the error. A port below 1024 is only a destination port here and needs no special rights.",
+    "file": "music_assistant/providers/wled_audio_sync/bridge.py",
+    "line": 98
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "This is a frontend item. The PR is a server backport that does not link it, and pr.diff has no onboarding code."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "This is a frontend item. The PR is a server backport that does not link it, and pr.diff has no onboarding code."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "This is a frontend item. The PR is a server backport that does not link it, and pr.diff does not mention AddProviderDialog."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "This is a frontend item. The PR is a server backport that does not link it and changes no frontend components."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Have a failed AirPlay leader of an ad-hoc group rejoin the group that is still playing once it recovers.",
+    "raised_by": [
+     "review-5024126143"
+    ],
+    "settled_by": [
+     "review-5040658900"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Keep the SiriusXM title and the queued titles when the feed reports no current song or leaves out its start time.",
+    "raised_by": [
+     "review-5034854619"
+    ],
+    "settled_by": [
+     "review-5040659155"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @github-actions[bot]! The backport looks good for 2.11.2, and we have no changes to request. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AmpliPi controller, DLNA player and AirPlay speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the confirmed and downgraded findings are all minor, and a maintainer waived both earlier requests. No test of the player changes on real hardware is recorded on the PR."
+ },
+ "request_id": "server-9169-push-0c916ab64eea",
+ "seconds": 113.11141702399999,
+ "credits": 99.87168
+}
