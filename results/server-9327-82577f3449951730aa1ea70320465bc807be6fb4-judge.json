@@ -1,0 +1,124 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "82577f3449951730aa1ea70320465bc807be6fb4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "On a 429 the transport sets the cooldown and then returns super()._prepare_result(), which raises gql's TransportServerError; the new tests assert exactly that. This error is not in PROVIDER_FETCH_ERRORS or REFRESH_FETCH_ERRORS and is not a MusicAssistantError, so the podcast refresh and the stream source selection don't treat the request that hits the limit as a temporary rate limit. Requests refused by a long cooldown afterwards do raise RateLimited.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 203
+   },
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The checksum indeed ignores whether the newest episode has audio, while episodes without audio are left out of the cached listing. But the query only asks for published episodes, and nothing in the code or tests shows that ARD publishes an episode before its audio is available. A forced refresh, a new episode or a changed count also reads the listing again, so this is an optional hardening.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 904
+   },
+   {
+    "ids": [
+     "B3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list for one self-explanatory argument; the team's review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 884
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is the documented behaviour of the shared ThrottlerManager: playback does not wait out a cooldown of up to 60 seconds, still takes a rate limit slot, and fails on a longer one. Its own tests cover this. The PR uses the throttler with its defaults, as the provider's auth.py already does, and does not bypass it.",
+    "file": "music_assistant/helpers/throttle_retry.py",
+    "line": 336
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment; the description gives n/a as the related issue, and this PR only changes the ARD Audiothek provider."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from the template's example link; not part of this PR."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from the template's example link; not part of this PR."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from the template's example link; not part of this PR."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Hold back all GraphQL requests for the time ARD asks for in `Retry-After`, without the client timing out during the wait, and add a test.",
+    "raised_by": [
+     "pullreview-6494373691",
+     "review-5044756283"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Pause all GraphQL requests for a default period when a 429 has no usable `Retry-After`, and add a test.",
+    "raised_by": [
+     "pullreview-6494532173",
+     "review-5044887036"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The episode cache and shared rate limit reduce the load on ARD as intended. Both earlier requests are fixed: GraphQL requests now pause for as long as ARD asks without that wait counting towards the request timeout, and a 429 without a usable `Retry-After` triggers a default pause covered by a test.\n\n**Requested changes**\n\n1. [PROBLEM] Music Assistant doesn't recognise the request that hits ARD's rate limit as a temporary failure (see the comment on `__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/ard_audiothek/__init__.py",
+    "line": 203,
+    "body": "[PROBLEM] When ARD returns a 429 during a podcast refresh or while Music Assistant picks a stream source, the pause takes effect but Music Assistant gets a server error it doesn't recognise as temporary. After setting the pause, raise `RateLimited` with `backoff_time=retry_after` for a 429, in line with our [standard for provider errors](https://github.com/music-assistant/server/pull/3900#discussion_r3255835790). Update the two 429 tests to expect `RateLimited` instead of `TransportServerError`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a 429 from ARD surfaces as gql's own error instead of `RateLimited`. Both earlier requested changes are fixed, and no backlog item applies to this PR."
+ },
+ "request_id": "server-9327-issue-8029324429",
+ "seconds": 96.59490702900001,
+ "credits": 87.60676
+}
