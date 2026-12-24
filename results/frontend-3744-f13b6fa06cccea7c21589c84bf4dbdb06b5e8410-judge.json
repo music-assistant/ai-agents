@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "On a 5.1 player RL/RR is remapped to SL/SR per line, without checking whether the file has its own SL/SR sections. A 7.1 export repeats every all-channel band in each section, so those bands land twice on the surround pair and a rear trim overwrites the surround trim. The existing round-trip test exports from a 5.1 player, so it misses this.",
+    "reason": "On a 5.1 player the rear pair is always mapped to the surround pair, one Channel line at a time, without checking whether the file also has SL/SR sections. A 7.1 export repeats each all-channel band per section, so the surround speakers get it twice and one trim overwrites the other. No test covers this. Already raised on this commit and still open.",
     "file": "src/helpers/dspChannels.ts",
     "line": 160
    },
@@ -22,7 +22,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The PR adds this early return and nothing tells the user. Picking a wrong file, or one in a format the import doesn't read, looks the same as the button not working.",
+    "reason": "The import returns without any message when the file has no usable band or preamp, so the user gets no feedback. Already raised on this commit and still open.",
     "file": "src/components/dsp/DSPParametricEQ.vue",
     "line": 405
    },
@@ -33,7 +33,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The field is typed as always present, but the code falls back when it is missing and a test locks that in. The repository's instructions forbid older-server fallbacks.",
+    "reason": "The field is required in the interface and the paired server sends it, so the fallback and its test support an older server, which the frontend standards rule out. Already raised on this commit and still open.",
     "file": "src/composables/useAudioProcessingDetails.ts",
     "line": 1064
    },
@@ -43,7 +43,7 @@
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "isMultiChannel only looks at stored bands and trims, not the player's layout. An all-channel high or low pass on 5.1 or 7.1 is therefore exported without channel sections, and Equalizer APO also applies it to the subwoofer. It only affects the exported file, not playback, and importing it back here gives the right result.",
+    "reason": "The speaker sections are only written when a band or trim is speaker-specific, so an all-channel high or low pass alone is exported without excluding the subwoofer. It affects only the exported file, not playback in Music Assistant. Already raised on this commit as a problem and still open.",
     "file": "src/components/dsp/DSPParametricEQ.vue",
     "line": 505
    },
@@ -53,7 +53,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The All view does draw one curve in this case, but the selected band shows a note that the subwoofer channel is left alone, and picking Subwoofer draws the right curve. Playback is not affected.",
+    "reason": "The All view does draw a single curve in this case, but it is correct for every speaker except the subwoofer. Selecting the subwoofer shows its own unaffected curve, and a note on the band says that All leaves it alone. Only the overview is incomplete.",
     "file": "src/components/dsp/DSPParametricEQ.vue",
     "line": 747
    },
@@ -63,7 +63,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The subwoofer is lost only when one line names every speaker and holds a high or low pass, which is rare. The result matches how `Channel: all` is imported, the tests cover the collapse on purpose, and the page shows a note about the subwoofer.",
+    "reason": "Reading a line that names every speaker as All is documented and tested, and is right for most band types. It only differs for a high or low pass in a file that lists all speakers including the subwoofer on one line, which is uncommon, and the band then shows a note that the subwoofer is left alone.",
     "file": "src/helpers/dspChannels.ts",
     "line": 164
    },
@@ -73,7 +73,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "For a `BW Oct` line the regex leaves q undefined, so parseFloat(q) is NaN while the converted finalQ goes unused. The mistake was already on the base branch, but the PR rewrites this block and now copies the NaN to every named speaker.",
+    "reason": "For a BW Oct line the Q group is undefined, so parseFloat(q) gives NaN while the computed finalQ is never used. The mistake predates this PR, but the PR rewrites this code and now copies the invalid value to every named speaker. Already raised on this commit and still open.",
     "file": "src/components/dsp/DSPParametricEQ.vue",
     "line": 386
    },
@@ -83,91 +83,76 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The bundled frontend always matches its server, so the field is present. Only the public web app could meet an older server, and nothing in these files shows that the minimum schema version lets in a server that would break.",
+    "reason": "The paired server always sends per_channel_irs. Only the public web app can meet an older server, where the standards accept small differences, and nothing here shows that the current minimum version still admits an affected stable server.",
     "file": "src/helpers/audioProcessing.ts",
     "line": 335
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#568: Every channel as a target in the DSP model",
+    "requirement": "backlog#568: Every channel as a target in the DSP model.",
     "status": "met",
-    "evidence": "The AudioChannel enum in src/plugins/api/interfaces.ts now holds FC, LFE, BL, BR, SL and SR; the model itself is ticked off in the backlog item."
+    "evidence": "src/plugins/api/interfaces.ts:9 lists every speaker channel; the model itself is in music-assistant/models#539."
    },
    {
-    "requirement": "backlog#568: Level, distance and equaliser per speaker",
+    "requirement": "backlog#568: Level, distance and equaliser per speaker.",
     "status": "met",
-    "evidence": "Equalizer bands and trims per speaker in src/components/dsp/DSPParametricEQ.vue:315; distances in src/components/dsp/DSPSpeakerDistance.vue, covered by tests/components/dsp/DSPSpeakerDistance.test.ts."
+    "evidence": "Frontend part: src/components/dsp/DSPParametricEQ.vue:315 for the equaliser and trims, src/components/dsp/DSPSpeakerDistance.vue:3 for distance; tests/components/dsp/DSPSpeakerDistance.test.ts:13. Applying them is in the related server PR."
    },
    {
-    "requirement": "backlog#568: Stored DSP settings stay as stored; on 5.1 and 7.1 a high or low pass on all channels leaves the subwoofer channel alone",
+    "requirement": "backlog#568: Stored settings stay as stored; on 5.1 and 7.1 a high or low pass on all channels leaves the subwoofer alone, and other all-channel settings reach every channel.",
     "status": "met",
-    "evidence": "src/components/dsp/DSPParametricEQ.vue:550 and the subwoofer note, covered by tests/components/dsp/DSPParametricEQ.test.ts. The Equalizer APO export gap is a separate requested change."
+    "evidence": "The page keeps stored channels (src/helpers/dspChannels.ts:103) and explains the subwoofer rule (src/components/dsp/DSPHighLowPass.vue:121); tests/components/dsp/DSPHighLowPass.test.ts:33. Playback is handled by the server."
    },
    {
-    "requirement": "backlog#568: On 5.1 and 7.1 each speaker uses its own impulse response, and a speaker without one is not convolved",
+    "requirement": "backlog#568: On 5.1 and 7.1 each speaker uses its own impulse response, and the stored stereo one is not used there.",
     "status": "met",
-    "evidence": "src/components/dsp/DSPConvolution.vue:158 and tests/components/dsp/DSPConvolution.test.ts"
+    "evidence": "src/components/dsp/DSPConvolution.vue:52; tests/components/dsp/DSPConvolution.test.ts:76 and :119"
    },
    {
-    "requirement": "backlog#568: The DSP page",
+    "requirement": "backlog#568: The DSP page.",
     "status": "met",
-    "evidence": "src/views/settings/EditPlayerDsp.vue passes the player's speakers to each editor; covered by the 'EditPlayerDsp speakers' tests in tests/views/EditPlayerDsp.test.ts."
+    "evidence": "src/views/settings/EditPlayerDsp.vue:517 passes the player's speakers to the editors; tests/views/EditPlayerDsp.test.ts:1152"
    },
    {
-    "requirement": "backlog#494: Nothing changes for existing setups until 5.1 or 7.1 is chosen",
+    "requirement": "backlog#494: DSP settings per centre, surround and subwoofer.",
     "status": "met",
-    "evidence": "The layout defaults to stereo with Left and Right, covered by tests/views/EditPlayerDsp.test.ts. The description names the two additions on a stereo player."
+    "evidence": "src/helpers/dspChannels.ts:7 defines the speakers of 5.1 and 7.1 that the DSP editors offer."
    },
    {
-    "requirement": "backlog#494: A player that can take surround gets 5.1 and 7.1 in \"Output channel mode\" and gets every stream in that layout",
-    "status": "not-applicable",
-    "evidence": "The PR covers only the DSP part, backlog#568."
+    "requirement": "backlog#494: Existing setups don't change until 5.1 or 7.1 is chosen for a player.",
+    "status": "met",
+    "evidence": "The layout defaults to stereo (src/views/settings/EditPlayerDsp.vue:516). The two additions on stereo players are optional, and a new high/low-pass filter defaults to All."
    },
    {
-    "requirement": "backlog#494: Works for own files, media servers, URLs and live sources; streaming services stay stereo",
+    "requirement": "backlog#494: Surround streaming, sources, upmixing, group downmixing and combining Sendspin speakers.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the DSP part, backlog#568."
+    "evidence": "This PR covers only the frontend of backlog#568, one part of this story."
    },
    {
-    "requirement": "backlog#494: A stereo source plays on the front speakers, with an upmixer as a choice per player",
+    "requirement": "backlog#123: Route onboarding at /onboarding and its trigger in App.vue.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the DSP part, backlog#568."
+    "evidence": "The item appears only as an example in the PR template's comment; this PR doesn't cover it."
    },
    {
-    "requirement": "backlog#494: A player that cannot play surround keeps its stereo mix, also in a group with a surround player",
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress, and ?step= deep links.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the DSP part, backlog#568."
+    "evidence": "The item appears only as an example in the PR template's comment; this PR doesn't cover it."
    },
    {
-    "requirement": "backlog#494: Sendspin speakers can be combined into one surround player",
+    "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the DSP part, backlog#568."
+    "evidence": "The item appears only as an example in the PR template's comment; this PR doesn't cover it."
    },
    {
-    "requirement": "backlog#123: Route `onboarding` at `/onboarding`, with the trigger in App.vue",
+    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "The number appears only in the PR template's example comment; this PR is not about onboarding."
-   },
-   {
-    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress",
-    "status": "not-applicable",
-    "evidence": "The number appears only in the PR template's example comment; this PR is not about onboarding."
-   },
-   {
-    "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog",
-    "status": "not-applicable",
-    "evidence": "The number appears only in the PR template's example comment; this PR is not about onboarding."
-   },
-   {
-    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify",
-    "status": "not-applicable",
-    "evidence": "The number appears only in the PR template's example comment; this PR is not about onboarding."
+    "evidence": "The item appears only as an example in the PR template's comment; this PR doesn't cover it."
    }
   ],
   "human_points": [
    {
-    "point": "Stereo-only players and combined sets show an error when the DSP page looks up a missing `surround_output` setting.",
+    "point": "The surround_output lookup shows an error on stereo-only players and combined sets.",
     "raised_by": [
      "pullreview-6485640265",
      "review-5037559476"
@@ -176,7 +161,7 @@
     "status": "addressed"
    },
    {
-    "point": "The Equalizer APO export writes a stored speaker that is no longer in the layout more than once.",
+    "point": "The Equalizer APO export can write a stored speaker's section more than once.",
     "raised_by": [
      "pullreview-6485640265",
      "review-5037559486"
@@ -185,7 +170,7 @@
     "status": "addressed"
    },
    {
-    "point": "Equalizer APO channel pairs are imported to the wrong speakers.",
+    "point": "The Equalizer APO import applies channel pairs to the wrong speakers.",
     "raised_by": [
      "pullreview-6485640265",
      "review-5037559517"
@@ -194,7 +179,7 @@
     "status": "addressed"
    },
    {
-    "point": "The DSP page asks for the player's settings again on every volume or playback change.",
+    "point": "The DSP page requests the player's settings again on every volume or playback change.",
     "raised_by": [
      "pullreview-6485640265",
      "review-5037559527"
@@ -203,12 +188,57 @@
     "status": "addressed"
    },
    {
-    "point": "Add screenshots of the new editors to the description, including a phone-width view.",
+    "point": "Add screenshots of the new editors, including a phone-width view.",
     "raised_by": [
      "pullreview-6485640265"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Importing a 7.1 file on a 5.1 player doubles the surround bands and overwrites the surround trims.",
+    "raised_by": [
+     "pullreview-6498639877",
+     "review-5048186056"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "An export with only all-channel bands applies high-pass and low-pass filters to the subwoofer.",
+    "raised_by": [
+     "pullreview-6498639877",
+     "review-5048186067"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Filters with a bandwidth in octaves get an invalid Q on import.",
+    "raised_by": [
+     "pullreview-6498639877",
+     "review-5048186072"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "An import with nothing usable gives the user no message.",
+    "raised_by": [
+     "pullreview-6498639877",
+     "review-5048186093"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Remove the older-server fallback for speaker_delays_ms and its test.",
+    "raised_by": [
+     "pullreview-6498639877",
+     "review-5048186106"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -216,40 +246,9 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @howels! The per-speaker DSP controls meet the backlog requirements. There are still a few Equalizer APO import and export bugs to fix, and one fallback that goes against our frontend standards.\n\nAll five changes from the earlier review are fixed: the error on stereo-only players, duplicate speaker sections in exports, incorrect handling of channel pairs on import, repeated requests for player settings and missing screenshots.\n\n**Requested changes**\n\n1. [PROBLEM] Importing a 7.1 file on a 5.1 player can double the surround filters and overwrite the surround levels (see the comment on `dspChannels.ts`).\n2. [PROBLEM] Equalizer APO can apply an exported high-pass or low-pass filter to the subwoofer when Music Assistant would leave it alone (see the comment on `DSPParametricEQ.vue`).\n3. [PROBLEM] Filters with bandwidth specified in octaves get an invalid Q value on import (see the comment on `DSPParametricEQ.vue`).\n4. [PROBLEM] Users get no feedback when the selected file contains nothing the equalizer can import (see the comment on `DSPParametricEQ.vue`).\n5. [PROBLEM] The signal path includes a fallback for older servers that we don't support (see the comment on `useAudioProcessingDetails.ts`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "src/helpers/dspChannels.ts",
-    "line": 160,
-    "body": "[PROBLEM] When someone imports a 7.1 file on a 5.1 player, both the surround (SL/SR) and rear (RL/RR) settings go to the surround speakers. That applies bands exported from All twice and lets the rear levels overwrite the surround levels. Only use the rear pair for surround when the file has no SL/SR sections, and [add a test](https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399) that imports a 7.1 export on a 5.1 player.",
-    "suggestion": null
-   },
-   {
-    "file": "src/components/dsp/DSPParametricEQ.vue",
-    "line": 505,
-    "body": "[PROBLEM] On a 5.1 or 7.1 player with all bands set to All and no individual speaker trims, the export leaves out the speaker sections. Equalizer APO then applies high-pass and low-pass filters to the subwoofer too, unlike Music Assistant. Use the player's layout to include the speaker sections in this case and add a test with no speaker-specific bands or trims.",
-    "suggestion": null
-   },
-   {
-    "file": "src/components/dsp/DSPParametricEQ.vue",
-    "line": 386,
-    "body": "[PROBLEM] When a file specifies bandwidth in octaves (`BW Oct`), the import reads a Q value that isn't in the file, leaving every speaker named on that line with an invalid filter width. Use the Q value already calculated from the bandwidth instead.",
-    "suggestion": "              q: finalQ,"
-   },
-   {
-    "file": "src/components/dsp/DSPParametricEQ.vue",
-    "line": 405,
-    "body": "[PROBLEM] If someone picks the wrong file or an unsupported format, the import stops without a message when it finds no usable EQ band or preamp setting. [Show an error](https://github.com/music-assistant/server/pull/3722#discussion_r3106867386) with `toast.error` before returning, using a message from `en.json` that explains there was nothing to import.",
-    "suggestion": null
-   },
-   {
-    "file": "src/composables/useAudioProcessingDetails.ts",
-    "line": 1064,
-    "body": "[PROBLEM] The server we ship with always sends `speaker_delays_ms`, so treating a missing field as an empty set of delays adds [compatibility with older servers that we don't support](https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399). Remove the `?? {}` fallback and the test named `shows no speaker delays when the details lack them`.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "almost-ready",
+  "review": "Thanks @howels! The per-speaker DSP controls meet the frontend requirements for music-assistant/backlog#568. The five requests from our last review of this commit are still open, with no new ones.\n\nYou've addressed everything from the first review: the error on stereo-only players, duplicate speaker sections in exports, incorrect channel pairs on import, repeated requests for player settings and the missing screenshots.\n\n**Requested changes**\n\n1. [PROBLEM] Importing a 7.1 Equalizer APO file on a 5.1 player applies bands set to All twice to the surround speakers and lets the rear levels overwrite the surround levels. In `src/helpers/dspChannels.ts:160`, use the rear pair (RL/RR) for surround only if the file has no surround sections (SL/SR), and [add a test](https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399) for this import.\n2. [PROBLEM] On a 5.1 or 7.1 player with every band set to All and no individual speaker trims, Equalizer APO applies exported high-pass and low-pass filters to the subwoofer too. In `src/components/dsp/DSPParametricEQ.vue:505`, export separate speaker sections in this case so those filters leave the subwoofer alone, as they do in Music Assistant.\n3. [PROBLEM] Filters that specify bandwidth in octaves (`BW Oct`) get an invalid Q value on import. In `src/components/dsp/DSPParametricEQ.vue:386`, use the Q value already calculated from the bandwidth instead of looking for one in the file.\n4. [PROBLEM] If a file contains no usable EQ bands or preamp settings, the import stops without telling the user. In `src/components/dsp/DSPParametricEQ.vue:405`, [show a translated error](https://github.com/music-assistant/server/pull/3722#discussion_r3106867386) with `toast.error` explaining that there was nothing to import.\n5. [PROBLEM] The server we ship with always sends `speaker_delays_ms`, so the fallback only supports [older servers we don't support in the frontend](https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399). Remove the `?? {}` fallback in `src/composables/useAudioProcessingDetails.ts:1064` and its test.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -258,13 +257,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The frontend part of backlog#568 (part of backlog#494): level, distance, equalizer, high/low-pass and convolution per speaker on the DSP page for 5.1 and 7.1 players.",
+    "covers": "The frontend part of backlog#568: equaliser, level, distance, high/low-pass and convolution per speaker on the DSP page for 5.1 and 7.1 players. Part of backlog#494.",
     "draft": null
    }
   },
-  "summary": "The per-speaker DSP page meets its backlog item and the earlier requested changes are fixed. Five problems remain, four of them in the Equalizer APO import and export."
+  "summary": "The frontend part of the spec is met. Five problems already raised on this commit are still open, four of them in Equalizer APO import and export, and there are no new requested changes."
  },
- "request_id": "frontend-3744-push-f13b6fa06ccc",
- "seconds": 126.06958328099998,
- "credits": 86.32372
+ "request_id": "frontend-3744-refresh-f13b6fa06ccc-2612241621",
+ "seconds": 114.301798482,
+ "credits": 83.2468
 }
