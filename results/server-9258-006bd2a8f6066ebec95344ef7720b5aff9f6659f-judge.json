@@ -6,42 +6,45 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Real but narrow. Only the search result's availability is checked, and the new break accepts a fetched track that turns out to be unavailable. MusicMe marks every search result available and only the fetch shows whether it can be streamed, so a later playable copy that used to be collected is now lost. Most other services report the same availability in search and fetch, so this is not critical. Source selection stopping on any non-empty result was already there.",
+    "reason": "Already raised as a problem on this same head, and the code still has it. MusicMe marks every search result as available, and its results have only an album name, so they are fetched and can turn out unavailable. The loop then stops at that match and source selection stops searching other providers. It depends on one provider's data, so it is not critical.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1326
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "I found no streaming provider whose search result passes the completeness check without a disc number that its fetch would then supply. Spotify, Qobuz and Apple Music parse disc and track number together, with the same parser for search and fetch. Deezer's search leaves out both, so the track number check already triggers the fetch. Tidal and MusicMe results carry only an album mapping, so they are always fetched.",
+    "reason": "No plausible case found in the provider parsers. Spotify, Deezer and Apple Music read the disc and track number from the same object, so a result with a track number normally has its disc too. Deezer results without a position are already fetched because the track number is missing.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1430
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Only stop at the first match when the fetched track is available, and add a test where the first match is unavailable and the next one is playable.",
+    "raised_by": [
+     "review-5040543284",
+     "pullreview-6489230912"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! This is a good way to cut down on requests to music services. There's one case where the search stops too soon.\n\n**Requested changes**\n\n1. [PROBLEM] A song can still be skipped if the first match is unavailable but a later copy is playable (see the comment on `tracks.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1326,
-    "body": "[PROBLEM] MusicMe marks every search result as available, but fetching the track can reveal that it can't be streamed. Stopping here can miss a playable copy further down the results and cause the song to be skipped. Only stop when the matched track is available, and add a test where the first match turns out to be unavailable and the next one is playable.",
-    "suggestion": "                    if first_match_only and prov_track.available:"
-   }
-  ],
+  "review": "Thanks @OzGav! This is a sound way to cut down on requests to music services. We found no new issues, but one change from the previous review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] The search still stops if the first match turns out to be unavailable, so Music Assistant can skip a song even when a later copy is playable. In `music_assistant/controllers/music/media/tracks.py:1326`, only stop at the first playable match and add a test where the first match is unavailable but the next one is playable.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -54,9 +57,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: the first-match search can stop on a fetched track that is unavailable and miss a playable copy. The rest of the change holds up, and there is no linked spec."
+  "summary": "No new issues. The earlier request to keep searching when the first match is unavailable is still open."
  },
- "request_id": "server-9258-push-006bd2a8f606",
- "seconds": 88.63291285400004,
- "credits": 87.98678
+ "request_id": "server-9258-refresh-006bd2a8f606-2612240059",
+ "seconds": 50.919666792000015,
+ "credits": 49.01134
 }
