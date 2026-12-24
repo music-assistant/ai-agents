@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e4cd34127c4ade19bdd23ddd4e88e5654191f6fa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 244,
+   "explanation": "Opening the same link again while its page is still open removes and re-adds an equal navigation key, so the entry keeps its view model, which only loads once at creation. Someone who unhides their speaker and opens the link again, as the error text advises, still sees the old error until they close the page.",
+   "fix": "Give each opening its own navigation entry (for example a unique id in the link destination), or reload the page when the same link arrives. Add a test that opens the same link twice with an error on the first attempt."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only place that opens room correction from the player menu now wraps the player id and name in RoomCorrectionDestination.Player without an opening link, so the menu still opens the saved corrections page as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+   "line": 551
+  },
+  {
+   "fact": "Leaving a result skips ending the preview only when the session was joined through a link and this phone chose no preview, so measurements started from the menu still end their preview.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 541
+  },
+  {
+   "fact": "The only production code that builds RoomCorrectionPlayer sets isGroup from the player, so the new default of false doesn't hide a group from the link check.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/AppRoomCorrectionPlayers.kt",
+   "line": 24
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: opening the same link again while its page is still open keeps showing the old error. The rest of the change looks sound.",
+ "request_id": "mobile-app-1635-push-e4cd34127c4a",
+ "seconds": 68.84913493299999,
+ "credits": 85.14268
+}
