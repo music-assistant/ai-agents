@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6aeb14f9547cdb405e8d510d0059e6988782b4c5",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The base sync only skips a scheduled run when the marker equals the one of the last complete sync and that sync is less than a week old; runs started by a user always read everything.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1542
+  },
+  {
+   "fact": "An error while getting the marker is caught and leads to a full sync, so a failed Qobuz request never becomes a skip.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1726
+  },
+  {
+   "fact": "The marker request goes through _get_data, which is throttled and not cached, so it respects the shared rate limit and sees the current favourites.",
+   "file": "music_assistant/providers/qobuz/__init__.py",
+   "line": 1167
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: the marker follows the base class contract, is throttled, and falls back to a full sync when Qobuz gives no usable answer. The requirements in the spec cover an onboarding page and don't relate to this change, so it was not reviewed against them.",
+ "request_id": "server-9353-issue-8035606627",
+ "seconds": 40.85117233099999,
+ "credits": 42.10792
+}
