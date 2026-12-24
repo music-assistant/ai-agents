@@ -7,31 +7,31 @@
    {
     "ids": [
      "A1",
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The full listing is only read when the 15-minute kept listing is gone. The user picked the songs from that same playlist, so opening it already paged through it once, and the main streaming providers also cache its pages for hours (Spotify 3 hours, then stale pages are served while they refresh). A repeat walk for a small selection therefore needs a view left open for hours, and it costs no more than opening the playlist again, through the same throttler. Skipping the walk for small selections would be an optional optimisation.",
+    "reason": "The kept listing is tried first. On a miss, the walk goes through the provider's own page cache, which the user normally filled by opening the playlist: 3 hours for Spotify, Tidal, Qobuz and YouTube Music, a week for Apple Music. About 100 new requests for two songs is therefore not the normal case, and dynamic playlists return a bounded sample. Reading the parent with iter_tracks was also what an earlier review of this PR asked for. What remains is a possible optimisation for small selections once those caches have expired.",
     "file": "music_assistant/controllers/music/media/playlists.py",
-    "line": 2314
+    "line": 2311
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already decided on this PR: the maintainer kept the second fetch for library matches because a library row carries the library id of its album, while the playlist entry should store the id on the source. The library search itself is batched.",
+    "reason": "Already decided on this PR: the maintainer kept the second fetch for library matches on purpose, because a library row carries the library id of its album while the full fetch gives the id on the source, which the playlist entry should store. The point was recorded as waived.",
     "file": "music_assistant/providers/builtin/__init__.py",
     "line": 2123
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The one-line comment says what the two strings in each tuple stand for, which the type list[tuple[str, str]] does not show.",
+    "reason": "The short comment says what the two strings in each tuple mean, which the type list[tuple[str, str]] does not show.",
     "file": "music_assistant/controllers/music/media/playlists.py",
     "line": 2033
    }
@@ -39,7 +39,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Stop the copy when the service limits requests or temporarily fails to list the source playlist, instead of looking up each song.",
+    "point": "A rate limit or temporary error when listing the source playlist should stop the copy instead of falling back to a lookup per song.",
     "raised_by": [
      "review-5041124432"
     ],
@@ -47,7 +47,7 @@
     "status": "addressed"
    },
    {
-    "point": "Batch the library search for the songs of a long playlist and reuse the matches instead of fetching them again.",
+    "point": "Library lookups for listed songs should be batched, and the matches reused instead of fetched a second time.",
     "raised_by": [
      "review-5041124438"
     ],
@@ -57,7 +57,7 @@
     "status": "waived"
    },
    {
-    "point": "Look up songs whose listing gives the album name in place of its id, as Apple Music playlists do.",
+    "point": "Songs listed without a valid album ID, as Apple Music does, should be looked up before they are saved.",
     "raised_by": [
      "review-5041124443"
     ],
@@ -65,7 +65,7 @@
     "status": "addressed"
    },
    {
-    "point": "Only tell the user to retry for expected fetch errors, not for every error.",
+    "point": "Only expected fetch errors should be reported as temporary and worth retrying.",
     "raised_by": [
      "review-5041124448"
     ],
@@ -73,7 +73,7 @@
     "status": "addressed"
    },
    {
-    "point": "Stop the copy when a later page of the source playlist fails, and test a failing second page.",
+    "point": "A failure on a later page of the source playlist should stop the copy, with a test where the second page fails.",
     "raised_by": [
      "review-5041212564"
     ],
@@ -81,7 +81,7 @@
     "status": "addressed"
    },
    {
-    "point": "Do not treat a listed song without artists or album as complete.",
+    "point": "A listed song without artists or album should not count as complete.",
     "raised_by": [
      "review-5041212568"
     ],
@@ -89,7 +89,7 @@
     "status": "addressed"
    },
    {
-    "point": "Yield to the event loop while validating a long selection.",
+    "point": "The loop that validates the uris should yield to the event loop on each round.",
     "raised_by": [
      "review-5041212578"
     ],
@@ -97,7 +97,7 @@
     "status": "addressed"
    },
    {
-    "point": "Yield to the event loop while recording skipped songs.",
+    "point": "The loop that records skipped songs should yield to the event loop on each round.",
     "raised_by": [
      "review-5041212585"
     ],
@@ -105,7 +105,7 @@
     "status": "addressed"
    },
    {
-    "point": "Yield to the event loop while checking library matches.",
+    "point": "The loop over library matches should yield to the event loop on each round.",
     "raised_by": [
      "review-5041411988"
     ],
@@ -121,7 +121,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Long playlists no longer need a separate lookup for every song, and if a lookup fails, users keep their progress and can see which songs were skipped and why.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Reusing the song details from the source playlist avoids unnecessary lookups, and if a copy fails, users keep the songs copied so far and can see which ones were skipped and why.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -135,9 +135,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested. The earlier points are fixed or waived, and the only remaining remark is a minor, optional optimisation for small selections."
+  "summary": "No changes are requested: the source playlist listing normally comes from a cache, and the repeated library fetch was already waived by the maintainer. The earlier review points are fixed or waived."
  },
- "request_id": "server-9314-issue-8018608396",
- "seconds": 83.088567352,
- "credits": 81.77644
+ "request_id": "server-9314-issue-8018997401",
+ "seconds": 80.31614778699999,
+ "credits": 73.59032
 }
