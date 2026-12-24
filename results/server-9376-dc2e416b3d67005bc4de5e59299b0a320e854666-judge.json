@@ -6,45 +6,45 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment only says what the two assertions right below it already check, and the project's standards ask not to comment obvious operations. It has no effect on behaviour.",
+    "reason": "The comment above the two assertions mostly repeats what they check. It is harmless and optional to remove.",
     "file": "tests/helpers/test_dsp_multi_channel.py",
     "line": 650
    }
   ],
   "spec": [
    {
-    "requirement": "A player set to 5.1 or 7.1 gets every stream in that layout through the normal stream, with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "requirement": "A player that can take surround gets 5.1 and 7.1 as output channel mode choices, and gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
     "status": "not-applicable",
-    "evidence": "The PR only limits the speaker distance filter. Its delays on 5.1 and 7.1 are kept and covered by test_plan_plays_speaker_distances_on_5_1_and_7_1_only in tests/helpers/test_dsp_multi_channel.py:580."
+    "evidence": "The PR only limits the speaker distance filter to 5.1 and 7.1 streams. Its delays there are calculated as before (music_assistant/helpers/dsp.py:591)."
    },
    {
-    "requirement": "Surround works for own files, media servers, URLs and live sources; streaming services stay stereo.",
+    "requirement": "Surround works for local files, media servers, URLs and live sources; streaming services stay stereo.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change source handling."
+    "evidence": "The PR does not touch source handling."
    },
    {
     "requirement": "A stereo source plays on the front speakers, with an upmixer as a choice per player.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change upmixing or channel placement."
+    "evidence": "The PR does not touch upmixing."
    },
    {
     "requirement": "A player that cannot play surround keeps getting the stereo mix it gets today, also next to a surround player in the same group.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change the stereo mix or grouping; it only stops speaker distance delays on streams of one or two channels (music_assistant/helpers/dsp.py:589)."
+    "evidence": "The PR does not touch the stereo mix or grouping. It only stops speaker distance delays on mono and stereo streams (music_assistant/helpers/dsp.py:589)."
    },
    {
     "requirement": "Sendspin speakers can be combined into one surround player.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change Sendspin."
+    "evidence": "The PR does not touch the Sendspin provider."
    },
    {
     "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
-    "status": "met",
-    "evidence": "Speaker distances now add no delay on mono or stereo streams: music_assistant/helpers/dsp.py:589, covered by tests/helpers/test_dsp_multi_channel.py:340."
+    "status": "not-applicable",
+    "evidence": "This describes the surround rollout. The PR deliberately stops speaker distance delays on mono and stereo streams, covered by tests/helpers/test_dsp_multi_channel.py:340."
    }
   ],
   "human_points": [],
@@ -54,7 +54,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests and README match the intended behavior: speaker distance delays apply only to 5.1 and 7.1 streams, leaving mono and stereo playback untouched.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both sides: speaker distance delays still work on 5.1 and 7.1 streams and no longer affect mono or stereo playback.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -64,13 +64,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of the DSP work in music-assistant/backlog#494: speaker distances delay speakers on 5.1 and 7.1 streams only, and leave mono and stereo untouched.",
+    "covers": "Limits the speaker distance filter to 5.1 and 7.1 streams, so it no longer delays mono or stereo playback; the rest of the multi-channel audio story is not part of this PR.",
     "draft": null
    }
   },
-  "summary": "Speaker distance delays are correctly limited to 5.1 and 7.1 streams, with tests and README updated. Only one minor comment-style point was found, and no changes are requested."
+  "summary": "No requested changes; the only finding is an optional comment cleanup in a test. The PR limits speaker distance delays to 5.1 and 7.1 streams, and no test on a real device is recorded yet."
  },
- "request_id": "server-9376-issue-8046293320",
- "seconds": 44.920660031,
- "credits": 38.96542
+ "request_id": "server-9376-issue-8047245445",
+ "seconds": 33.400518637999994,
+ "credits": 34.43612
 }
