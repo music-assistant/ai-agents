@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "78a001f8ee37d981959728f46fe31640669b5685",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 903,
+   "explanation": "The checksum only holds the episode count and the newest episode's id, but episodes without audio are left out of the cached list. If the newest episode is listed before its audio is available, adding the audio changes neither value, so the episode can stay missing until the next one appears, a forced refresh or 7 days. Reading the code can't settle how often ARD lists an episode that early.",
+   "fix": "Add to the checksum whether the newest episode is playable (it has audio and isn't depublished). The first request already returns both fields."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 883,
+   "explanation": "The docstring of the private method `_get_episode_nodes` spans several lines and has a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to \"Return the title and the playable episodes of a show as the API lists them.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Leaving `audioList` out of the cached episodes is safe for playback, because the stream details request the episode and its audio files again.",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 585
+  },
+  {
+   "fact": "Turning off the client's own time limit is safe, because the transport limits each request to 10 seconds once it has a slot.",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 194
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: an episode whose audio arrives late can stay hidden by the cache, and one docstring is longer than the guidelines ask. The GraphQL requests now respect the wait time ARD asks for, with a test that covers it.",
+ "request_id": "server-9327-issue-8028965397",
+ "seconds": 83.76443507800002,
+ "credits": 68.3898
+}
