@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fe7008bccaae7a604691e822f7b7f5d78a34be1f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 88,
+   "explanation": "The secret keys are only matched by how they end, so Spotify's `refresh_token_global` and `refresh_token_dev` are never collected as exact values. The general long-token rule should still hide them in most logged errors, but they miss the exact replacement every other saved token gets.",
+   "fix": "Also match keys with a suffix after `token`, such as `token(?:_global|_dev)?`, and add a case for one of these keys to `test_provider_setup`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`personal_data` is optional and defaults to None, so `sanitize_text` can still be called with only a text.",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 289
+  },
+  {
+   "fact": "`get_recent_exceptions` became async, and its only caller outside the tests awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "The image helper only uses `redact_url_credentials` to build an error message, so the wider query matching can't change a URL that is fetched.",
+   "file": "music_assistant/helpers/images.py",
+   "line": 593
+  },
+  {
+   "fact": "The stricter header redaction only affects log output: the stream server passes the result straight to its logger, as does the catch-all handler in `helpers/webserver.py`.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3779
+  },
+  {
+   "fact": "The full path of a saved network share is now collected as a folder, and folders are replaced before the general share rule runs, so a share name with spaces is hidden as a whole.",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 138
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about Spotify's saved tokens; the earlier request about share names with spaces is fixed and has a test. `tests/core/test_diagnostics.py` is missing from the merged code provided, so only its changes in the diff were reviewed.",
+ "request_id": "server-9333-issue-8031981829",
+ "seconds": 238.624568276,
+ "credits": 176.58606
+}
