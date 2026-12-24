@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e2bf8032b6939a42eb837668914eab7b312b6c57",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 118,
+   "explanation": "`select()` always clears `updating`, even while a design request is unanswered. Resetting both options and precision, or tapping a precision step right after an option, does this, so if the preview is answered first, Save becomes available before the new correction is ready or heard.",
+   "fix": "Set `updating = designsAnswered < designsAsked` here, and add a test that holds the design answer while the preview is answered."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SwitchSetting.kt",
+   "line": 37,
+   "explanation": "The tags share one line with the title, which only gets the space they leave. On a 360 dp wide phone, \"Needs a fast server\" and \"Experimental\" squeeze \"Cancel ringing with both speakers\" into a column too narrow to read.",
+   "fix": "Put the tags on their own line below the title, in a `FlowRow` so they can wrap."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `Request.RoomCorrection.start` passes the new required `mono` argument, so no caller relies on the old signature.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 421
+  },
+  {
+   "fact": "The only caller of `Request.RoomCorrection.design` passes the new `options` argument, limited to the option names in the result's `default_options`.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 159
+  },
+  {
+   "fact": "The new fields of `CorrectionResult` and `Design` all have defaults, so a session without them still decodes and existing constructor calls still compile.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 126
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems remain: Save can become available before the new correction is ready, and the tags can make a switch title unreadable on narrow phones.",
+ "request_id": "mobile-app-1633-push-e2bf8032b693",
+ "seconds": 63.135699464,
+ "credits": 66.2418
+}
