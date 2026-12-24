@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3bc30a4d437f658516bfeaa2e5ca712d353c9f96",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 128,
+   "explanation": "`discover()` fetches the supplied issuer before validating it, so setup can accept an HTTP issuer that `OIDCClient` subsequently refuses. Apply `is_valid_oidc_url(issuer, issuer=True)` before making the discovery request."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 606,
+   "explanation": "Discovery accepts providers that omit `code_challenge_methods_supported`, contrary to the PR's stated requirement that providers advertise S256. Sending a challenge alone does not establish that the provider enforces PKCE; reject missing metadata with `NO_PKCE` and update the corresponding test."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 567,
+   "explanation": "Discovery considers an empty `keys` array usable, even though every subsequent sign-in will fail because no signing key can be selected. Reject an empty key set during discovery and cover it in the discovery tests."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 445,
+   "explanation": "PyJWT can raise `TypeError` when converting malformed numeric date claims such as an array-valued `iat`, before the explicit claim checks run. Translate these conversion failures into `OIDCError` with reason `ID_TOKEN` so callers consistently receive the documented sign-in failure."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 485,
+   "explanation": "The private helpers starting with `_request_json` use multiline docstrings with parameter lists. Reduce these to one-line descriptions in accordance with the review guidelines."
+  }
+ ],
+ "request_id": "server-8863-push-3bc30a4d437f",
+ "seconds": 21.843197800000013,
+ "credits": 48.77912
+}
