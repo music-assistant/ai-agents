@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ee820b2851a938f97fe00ba08fc682a918013388",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3198,
+   "explanation": "The new private helpers, starting with `_drop_stale_artwork`, have multi-line docstrings with parameter lists. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten the docstrings of the new private helpers to one line, and keep any non-obvious reasoning as a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The optional folder_signatures parameter was removed from _process_item_async. The only production caller, in sync_library, no longer passes it, and audiobook files now go through _sync_audiobook_folder instead.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 914
+  },
+  {
+   "fact": "get_audiobook now raises InvalidDataError for a chapter file instead of leaking IsChapterFile. InvalidDataError is in PROVIDER_FETCH_ERRORS, which the controller's refresh of a remaining mapping already catches.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 114
+  },
+  {
+   "fact": "The WebDAV scan passes source-relative folder paths to record_dir_error, so the new failed_folders set matches the audiobook folder keys there too.",
+   "file": "music_assistant/providers/webdav/provider.py",
+   "line": 345
+  },
+  {
+   "fact": "The cloud scan also passes source-relative folder paths to record_dir_error, so an unreadable disc folder marks the right audiobook folder as incomplete.",
+   "file": "music_assistant/providers/filesystem_cloud/base.py",
+   "line": 360
+  }
+ ],
+ "unread": [],
+ "summary": "One minor docstring point and no new functional problems. The earlier points that the maintainer declined or waived are not raised again.",
+ "request_id": "server-9336-issue-8032382173",
+ "seconds": 191.24072771,
+ "credits": 142.3565
+}
