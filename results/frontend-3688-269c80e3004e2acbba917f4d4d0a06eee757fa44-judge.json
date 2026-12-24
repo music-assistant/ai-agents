@@ -6,76 +6,86 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on this line and answered by a maintainer, who chose to leave it as is. It needs the connection to drop between two back-to-back commands; pending commands are then rejected and the user gets an error toast. The existing add-to-playlist dialog uses the same create-then-add sequence.",
+    "reason": "A maintainer already answered this point on the PR and decided to leave it as is. It needs the connection to drop in the short gap between two consecutive commands, because adding tracks only starts a background task. The user gets an error toast and can retry, and the existing add-to-playlist dialog uses the same create-then-add flow.",
     "file": "src/composables/useSeasonalWrapMix.ts",
     "line": 73
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#688: the season in short: listening time, plays, top artist, top track",
+    "requirement": "backlog#688: The season in short: listening time, plays, top artist, top track.",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapOutroSlide.vue:141; test 'sums up the season' in tests/components/statistics/wrap/SeasonalWrapOutroSlide.test.ts"
+    "evidence": "src/components/statistics/wrap/SeasonalWrapOutroSlide.vue; covered by 'sums up the season' in tests/components/statistics/wrap/SeasonalWrapOutroSlide.test.ts"
    },
    {
-    "requirement": "backlog#688: \"Play my mix\" plays the season's top tracks through the same path as every play button, with the play menu when no active player is available and a play_failed toast on failure",
+    "requirement": "backlog#688: \"Play my mix\" plays the season's top tracks through the same path as every play button: the active player when available, otherwise the play menu, with a play_failed toast on failure.",
     "status": "met",
-    "evidence": "src/composables/useSeasonalWrapMix.ts:57 calls handlePlayBtnClick, which takes a list (src/helpers/media_item_actions.ts:41) and handles the play menu and the failure toast; test 'plays them together on the active player' in tests/helpers/playFromHereSort.test.ts"
+    "evidence": "src/composables/useSeasonalWrapMix.ts calls handlePlayBtnClick, which handles the active player, the play menu and the failure toast in src/helpers/media_item_actions.ts; covered by 'plays them together on the active player' in tests/helpers/playFromHereSort.test.ts"
    },
    {
-    "requirement": "backlog#688: \"Save as playlist\" creates a playlist with those tracks, named after the wrap's months: one success toast with \"Open playlist\", a toast on failure",
+    "requirement": "backlog#688: \"Save as playlist\" creates a playlist with those tracks, named after the wrap's months, with one success toast with \"Open playlist\" and a toast on failure.",
     "status": "met",
-    "evidence": "src/composables/useSeasonalWrapMix.ts:61. \"Open playlist\" is a button on the slide instead of in the toast, because the description says a toast cannot be clicked or focused while the dialog is open. The save, open and failure tests in SeasonalWrapOutroSlide.test.ts cover it."
+    "evidence": "src/composables/useSeasonalWrapMix.ts:65; \"Open playlist\" is deliberately a button on the slide, because the description says a toast cannot be clicked or focused while the dialog is open. Saving, opening and failure are covered in tests/components/statistics/wrap/SeasonalWrapOutroSlide.test.ts"
    },
    {
-    "requirement": "backlog#688: \"All statistics\" closes the dialog and opens the Statistics page",
+    "requirement": "backlog#688: \"All statistics\" closes the dialog and opens the Statistics page.",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapOutroSlide.vue:167; tests 'closes the wrap and opens the Statistics page' and 'only closes the wrap on the Statistics page, keeping its period'"
+    "evidence": "showStatistics in src/components/statistics/wrap/SeasonalWrapOutroSlide.vue; covered by 'closes the wrap and opens the Statistics page' in tests/components/statistics/wrap/SeasonalWrapOutroSlide.test.ts"
    },
    {
-    "requirement": "backlog#688: strings in en.json; tests; checked at 390 px",
+    "requirement": "backlog#688: Strings in en.json; tests; checked at 390 px.",
     "status": "met",
-    "evidence": "src/translations/en.json:3481 and the strings before it; tests/components/statistics/wrap/SeasonalWrapOutroSlide.test.ts; the PR description includes phone screenshots, though it does not state their width"
+    "evidence": "src/translations/en.json:3473 and tests/components/statistics/wrap/SeasonalWrapOutroSlide.test.ts; the description includes phone screenshots, though it does not state their width"
    },
    {
-    "requirement": "backlog#681: a story-style dialog with six slides, ending in a wrap-up",
+    "requirement": "backlog#681: A story-style dialog with six slides and dots, full screen on phones and 560 px wide on desktop.",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/wrapSlides.ts:54; tests/components/statistics/wrap/wrapSlides.test.ts"
+    "evidence": "src/components/statistics/wrap/wrapSlides.ts adds the sixth slide; src/components/statistics/wrap/SeasonalWrapDialog.vue has the dots and sizes"
    },
    {
-    "requirement": "backlog#681: from the last slide you play the season's top tracks or save them as a playlist",
+    "requirement": "backlog#681: From the last slide you play the season's top tracks or save them as a playlist.",
     "status": "met",
-    "evidence": "src/components/statistics/wrap/SeasonalWrapOutroSlide.vue:56 and :76"
+    "evidence": "src/components/statistics/wrap/SeasonalWrapOutroSlide.vue and src/composables/useSeasonalWrapMix.ts:65"
    },
    {
-    "requirement": "backlog#681: the wrap is named by its months, never by a season name",
+    "requirement": "backlog#681: The wrap is named by its months, never by a season name.",
     "status": "met",
-    "evidence": "The new strings use the months, and the playlist name adds the year; test expects 'Dec to Feb 2027 mix' in SeasonalWrapOutroSlide.test.ts"
+    "evidence": "src/translations/en.json:3473, src/translations/en.json:3475 and src/translations/en.json:3480"
    },
    {
-    "requirement": "backlog#681: opens once after the season ended and stays reachable from the Statistics page",
+    "requirement": "backlog#681: It opens once after the season ended and stays reachable from the Statistics page until the next season ends.",
     "status": "not-applicable",
-    "evidence": "This PR covers only the wrap-up slide of backlog#688."
+    "evidence": "This PR covers the wrap-up slide, backlog#688."
    },
    {
-    "requirement": "backlog#681: server rules for the wrap: whole-month seasons, one wrap per user, at least 50 track plays, first wrap from 1 March 2027",
+    "requirement": "backlog#681: One wrap per user from that user's plays only, covering three whole months, with no wrap below 50 track plays.",
     "status": "not-applicable",
-    "evidence": "Built by the server; this PR covers only the wrap-up slide."
+    "evidence": "The server builds the wrap; this PR covers the wrap-up slide, backlog#688."
    },
    {
-    "requirement": "backlog#681: comparison with the previous season and discovered artists",
+    "requirement": "backlog#681: The first wrap covers Dec 2026 to Feb 2027 and shows from 1 March 2027.",
     "status": "not-applicable",
-    "evidence": "Not part of the wrap-up slide in backlog#688."
+    "evidence": "The server decides when a wrap is available; this PR covers the wrap-up slide, backlog#688."
    },
    {
-    "requirement": "backlog#681: the Statistics page and its commands stay, and listening time stays an estimate",
+    "requirement": "backlog#681: The wrap compares with the previous season and shows discovered artists once history goes back far enough.",
+    "status": "not-applicable",
+    "evidence": "This belongs to the other slides; this PR covers the wrap-up slide, backlog#688."
+   },
+   {
+    "requirement": "backlog#681: The Statistics page stays.",
     "status": "met",
-    "evidence": "The diff does not change the Statistics page or its commands; the slide shows the estimated hours, as in 'About 94 hours' in SeasonalWrapOutroSlide.test.ts"
+    "evidence": "showStatistics in src/components/statistics/wrap/SeasonalWrapOutroSlide.vue opens the existing page; 'only closes the wrap on the Statistics page, keeping its period' covers opening the wrap from it"
+   },
+   {
+    "requirement": "backlog#681: Listening time stays an estimate (\"About 94 hours\").",
+    "status": "met",
+    "evidence": "src/translations/en.json:3450; covered by 'sums up the season' in tests/components/statistics/wrap/SeasonalWrapOutroSlide.test.ts"
    }
   ],
   "human_points": [],
@@ -85,7 +95,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good. It meets the requirements in [backlog#688](https://github.com/music-assistant/backlog/issues/688), and the tests cover the new behavior.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @stvncode! The wrap-up slide looks good and meets the requirements in [backlog#688](https://github.com/music-assistant/backlog/issues/688).\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -95,13 +105,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "All of backlog#688: the wrap-up slide with the season in short, playing or saving the mix, and the link to all statistics. It is the last slide of the wrap dialog in backlog#681.",
+    "covers": "Covers backlog#688: the wrap-up slide with the season in short, playing or saving the mix, and the link to all statistics. Part of backlog#681.",
     "draft": null
    }
   },
-  "summary": "No changes requested: the wrap-up slide meets backlog#688. The only point raised, an empty playlist left behind when adding tracks fails, was already answered by a maintainer on the PR."
+  "summary": "The wrap-up slide meets its spec and no changes are requested. The only point raised was already answered by a maintainer on the PR."
  },
- "request_id": "frontend-3688-refresh-269c80e3004e-2612240211",
- "seconds": 53.59097818999999,
- "credits": 53.70742
+ "request_id": "frontend-3688-refresh-269c80e3004e-2612240249",
+ "seconds": 57.54159681799999,
+ "credits": 54.22364
 }
