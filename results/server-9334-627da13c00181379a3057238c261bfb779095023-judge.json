@@ -1,0 +1,116 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "627da13c00181379a3057238c261bfb779095023",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
+    "file": "tests/integration/test_multi_channel_members.py",
+    "line": 285
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The constructor always sets protocol_id, so the fallback only helps tests that build DemoPlayer with object.__new__. It does no harm at runtime, but this file is a template for provider authors. Switching to self.protocol_id also means setting the id in those test rigs.",
+    "file": "music_assistant/providers/_demo_player_provider/player.py",
+    "line": 147
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A surround demo player and a paragraph for provider authors",
+    "status": "met",
+    "evidence": "music_assistant/providers/_demo_player_provider/player.py:128 has the notes for provider authors and line 147 the surround demo player; covered by tests/integration/test_multi_channel_members.py::test_the_first_demo_player_offers_the_layouts. The players README is updated too."
+   },
+   {
+    "requirement": "A player whose provider lists more than two channels gets 5.1 and 7.1 as choices in its setting \"Output channel mode\", and gets its streams in the chosen layout",
+    "status": "met",
+    "evidence": "tests/integration/test_multi_channel_members.py::test_the_first_demo_player_offers_the_layouts and test_a_player_that_plays_alone_gets_its_layout. Streams that start while the player is grouped are stereo, as documented in the streams README."
+   },
+   {
+    "requirement": "Tests: a tone per channel through every route; a stereo player is unchanged",
+    "status": "met",
+    "evidence": "The item is ticked for server#9300. This PR adds tests/integration/test_multi_channel_members.py::test_a_player_that_lists_no_wide_format_plays_stereo_whatever_its_members for the stereo player."
+   },
+   {
+    "requirement": "Folding down to fewer channels gives the same level in every format, and analysis measures the stereo mix",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog item as delivered by server#9308; outside this PR."
+   },
+   {
+    "requirement": "A provider lists the channel counts its player takes, in its playable formats",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog item as delivered by server#9300; this PR only uses it in the demo player."
+   },
+   {
+    "requirement": "5.1 and 7.1 in the setting \"Output channel mode\", next to stereo, left, right and mono; stereo stays the default",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog item as delivered by server#9300; this PR doesn't change the setting."
+   },
+   {
+    "requirement": "The audio buffer, the item stream and the flow stream carry that layout; a source with fewer channels lands on the front pair, one with more is folded",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog item as delivered by server#9300; this PR refines when a stream is wide."
+   },
+   {
+    "requirement": "Output in FLAC, WAV and PCM; MP3 and AAC stay stereo",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog item as delivered by server#9300; outside this PR."
+   },
+   {
+    "requirement": "DSP: the preamp per channel leaves the other channels alone; balance, stereo width, crossfeed and convolution are skipped, and the DSP page says so",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog item as delivered by server#9300 and frontend#3750; outside this PR."
+   },
+   {
+    "requirement": "Tell the author of the community provider (music-assistant/community-catalog#46) once this is in the nightly",
+    "status": "not-applicable",
+    "evidence": "A follow-up for after the merge, not a code change."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "After another player joins a continuous surround stream, the next surround track could play through all speakers instead of only the front pair; use the original track's channel count and add a test.",
+    "raised_by": [
+     "pullreview-6494993780",
+     "review-5045264449"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and meets the demo player requirement in music-assistant/backlog#563. The earlier playback issue is fixed: when another player joins a surround stream, the next surround track now plays through just the front pair, even with \u201cAll speakers\u201d selected. There's a test covering that case too.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "player that supports 5.1 or 7.1 audio",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The surround demo player and the notes for provider authors from backlog#563; it also lets players that can sync others get 5.1 or 7.1 while they play alone.",
+    "draft": null
+   }
+  },
+  "summary": "No changes requested: the earlier playback problem is fixed and tested, and the demo player requirement is met. Two minor style points remain, and no test on real hardware is confirmed yet."
+ },
+ "request_id": "server-9334-issue-8030551779",
+ "seconds": 61.499091323000016,
+ "credits": 59.28754
+}
