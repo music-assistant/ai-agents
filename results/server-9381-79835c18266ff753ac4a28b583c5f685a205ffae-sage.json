@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "79835c18266ff753ac4a28b583c5f685a205ffae",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 419,
+   "explanation": "The share refusal relies on `throttle_with_retries` to sit out the short wait, but TheAudioDB, fanart.tv and TuneIn use a plain `Throttler`, and LRCLIB gives background calls a single attempt, so these lookups fail at once. During a first scan TheAudioDB alone can spend about 90 points a minute against a refill of 30, and enrichment then marks each refused item for retry only after `REFRESH_RETRY_INTERVAL` (7 days), not \"a few seconds\" as the PR and README say; wait for the refill in a place that covers these callers, or give them a retry.",
+   "principle": "Review for correctness and bugs, and for docs the change makes wrong: a held-back background lookup must actually be retried after the wait the README describes.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 75,
+   "explanation": "At 5 points per miss, a Last.fm recommendation rebuild with a username and all rows enabled can need about 285 points on cache misses (up to 25 similar lookups, 2 charts, 25 artist tag lookups, 3 genre and 2 geo lists), which fits the proxy's 300-point reserve but not the 150-point background share. `LastFMAPIClient` has no retry: refused tag lookups become empty lists, so genres derived from partial data can be cached for a day, and a refused chart, genre or geo call aborts `_refresh_recommendations`, which discards every row already built until the next 6-hourly run.",
+   "principle": "Review for correctness and bugs: a new limit must not break an existing background job that fitted within the previous one.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 209,
+   "explanation": "`_check_usable` runs first and its `allows()` call uses up an open breaker's single trial, so when the share then refuses the request, nothing is sent and the breaker stays open for another full pause (up to 15 minutes), for user requests too. This is likely for aggregates during a library scan, because they are refused whenever fewer than 132 points are left; check the share before consuming the trial (the same order is used in `_send_via_proxy`).",
+   "principle": "The breaker lets one real request try the proxy after each pause, so a request that is never sent must not consume that try.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/provider_proxy/README.md"
+  }
+ ],
+ "request_id": "server-9381-issue-8048460316",
+ "seconds": 109.46362697599989,
+ "credits": 126.6019
+}
