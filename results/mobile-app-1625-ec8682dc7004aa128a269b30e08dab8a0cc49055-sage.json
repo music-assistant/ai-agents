@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ec8682dc7004aa128a269b30e08dab8a0cc49055",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 413,
+   "explanation": "`error = error ?: it.error` keeps the error of an earlier refused volume after a later one is accepted. If 20 is in flight when the user drags to 35 and presses play, and 20 is refused but 35 accepted, `send()` still sees `state.error != null` and silently skips `level/start`, leaving a stale error on screen.",
+   "principle": "Prior project decision: clear stale error state once the condition that caused it no longer applies.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913752543"
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 348,
+   "explanation": "After a reconnect, the `session/get` answer is shown unconditionally, although `followEvents` may have applied a newer event while the request was in flight. A late answer can then overwrite a final `failed` or `cancelled` state with `level`, reopening the microphone page with no further event to correct it; skip the answer if a session event arrived meanwhile, as `RoomCorrectionProfilesViewModel` does with `settingEvents`.",
+   "principle": "A command's answer can be older than an event that arrives before it, so the event wins.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/ec8682dc7004aa128a269b30e08dab8a0cc49055/.claude/room-correction.md"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 371,
+   "explanation": "No caller passes `onError` to `send()`, and `sessionCommand()` has a single caller (`stopLevel`), which overrides its `needsVolume` default. Drop the unused callback and inline the helper until a second consumer exists.",
+   "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "mobile-app-1625-push-ec8682dc7004",
+ "seconds": 136.328063364,
+ "credits": 89.46012
+}
