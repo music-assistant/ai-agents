@@ -1,0 +1,200 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a0560cf119be9d027e993cc3703bb54ce707b5a3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It is true that every new test sets _music_folder_id directly, so loading it in handle_async_init is not covered. The risk is small: the form and the loader share the same constant, the conversion matches the one used for the port, a missing or blank value stays None and folder ID 0 is kept. The forwarding of the ID to every request is tested. A nice-to-have test.",
+    "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+    "line": 266
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The warm-cache part repeats the same row list and assertions for each folder, where the loop used for the cold-cache part would do. This only affects readability; the test itself is correct.",
+    "file": "tests/providers/opensubsonic/test_recommendations.py",
+    "line": 272
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The optional numeric folder ID is shown in the main setup form without advanced=True, while other setup flows, such as Jellyfin and Audiobookshelf, mark some entries as advanced. The field is optional, has a clear description and does nothing when left blank, so this is only a polish point.",
+    "file": "music_assistant/providers/opensubsonic/setup_flow.py",
+    "line": 36
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A maintainer asked on this PR to use collect_cooperatively in the tests instead of async list comprehensions. The radio and podcast edits follow that request in the same test file and leave the assertions unchanged.",
+    "file": "tests/providers/opensubsonic/test_provider.py",
+    "line": 259
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "No real demand has been established, and the provider's owner @khers should decide whether he is happy with the option.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [
+     "pullreview-6483365716",
+     "issue-8012862283"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Artist sync should pass the folder ID to get_artists() and leave the default path unchanged, instead of calling get_indexes() for everyone.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The option text should say that only library sync, search and the starred, newest and most-played rows are scoped.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Use collect_cooperatively from helpers/util.py in the tests instead of async list comprehensions.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The new user-facing option needs a documentation PR against music-assistant.io.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Which servers was this tested on? The folder ID should be known to work on more than Navidrome before merging.",
+    "raised_by": [
+     "issue-7935489404"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Test on an instance that does not use music folders and make sure nothing broke.",
+    "raised_by": [
+     "pullreview-6483365716"
+    ],
+    "settled_by": [
+     "issue-8010725838",
+     "issue-8018564372"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Make sure the concerns from the bot are also addressed.",
+    "raised_by": [
+     "pullreview-6483365716"
+    ],
+    "settled_by": [
+     "issue-8017274589",
+     "review-5041378636",
+     "issue-8022904793"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm that it was tested with the Music Folder ID left blank and that everything still synced as before.",
+    "raised_by": [
+     "issue-8017304405"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Update the PR description, which still said the artist list uses get_indexes.",
+    "raised_by": [
+     "issue-8017304405"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Artist sync used the folder-browsing API even with no folder set.",
+    "raised_by": [
+     "pullreview-6463824582",
+     "review-5020237571"
+    ],
+    "settled_by": [
+     "issue-8017274589"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cached search and recommendation results could still reflect the previous folder setting for up to three hours.",
+    "raised_by": [
+     "pullreview-6489840698",
+     "review-5041067753"
+    ],
+    "settled_by": [
+     "review-5041378636"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The tests did not cover switching between two folders with a shared cache for search and the three recommendation rows.",
+    "raised_by": [
+     "pullreview-6490332267",
+     "review-5041486456"
+    ],
+    "settled_by": [
+     "issue-8022904793"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @jdou! This looks good. Library sync, search and the starred, newest and most-played rows use the selected folder, while leaving the setting blank still includes all libraries.\n\nAll three earlier requests are resolved. Artist sync now asks the server for artists directly whether or not a folder is selected. Switching folders no longer brings back cached search results or recommendations from the previous folder. The tests cover search and all three recommendation rows with two folder IDs sharing the same cache.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The folder scoping is sound and all earlier requested changes are fixed. Only minor, optional points remain."
+ },
+ "request_id": "server-9244-push-a0560cf119be",
+ "seconds": 46.785285019999975,
+ "credits": 42.89826
+}
