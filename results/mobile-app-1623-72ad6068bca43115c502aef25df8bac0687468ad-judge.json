@@ -10,9 +10,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The handshake timeout covers only the wait for ready, as described. But the auth, hello and no_ready messages are a few small texts on a socket that has just opened, so a send that never returns is unlikely before audio fills the buffers. A broken link also ends the inbound stream or makes the send throw, both are handled, and the capture can still be cancelled. After ready, the silence watchdog covers a stuck send. A wider timeout is optional hardening.",
+    "reason": "The timeout does cover only ready.await(), but a permanent hang isn't plausible in normal use. The sends before ready are two small frames on a socket that has just opened, plus one short error message. A lost connection also ends the inbound flow, which completes the outcome and cancels a pending send. The app's existing WebSocket clients use pings to find half-open sockets. Putting the sends inside the timeout would be optional hardening.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
-    "line": 88
+    "line": 90
    },
    {
     "ids": [
@@ -20,9 +20,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "CaptureLink and CaptureInbound have the same members as AnnouncementLink and LinkInbound in composeApp, which this module can't depend on. Sharing them through :client would avoid a second WebSocket wrapper later, but the small duplicate interface does no harm now.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureLink.kt",
-    "line": 6
+    "reason": "CaptureLink and CaptureInbound are public, but the port table doesn't list CaptureLink and the public API line doesn't mention CaptureInbound. This is a small documentation gap, and the new Capture section already names CaptureLink.",
+    "file": ".claude/room-correction.md",
+    "line": 17
    },
    {
     "ids": [
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both 1f and 2f clip to the same 24-bit maximum and share a timestamp, so the content assertion can't tell the two chunks apart. The test still checks that exactly one audio frame is sent.",
+    "reason": "1f and 2f both clip to the largest 24-bit value and share timestamp 1.0, so the content assertion can't tell the two chunks apart. The check that exactly one audio frame is sent still covers most of the behavior.",
     "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
     "line": 37
    },
@@ -38,11 +38,11 @@
     "ids": [
      "B3"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private start and chunk helpers are above the public test methods. This is only a matter of ordering.",
-    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
-    "line": 24
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Small private test helpers above the tests are the existing convention in this repository, for example in CommandErrorTest, RoomCorrectionProfilesViewModelTest and LiveAnnouncementSessionTest.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CommandErrorTest.kt",
+    "line": 11
    },
    {
     "ids": [
@@ -50,7 +50,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "FakeMicrophone and directSession are declared here, but nothing in the repository uses them yet. They are harmless test fixtures for a later PR in the stack.",
+    "reason": "No test in this PR uses FakeMicrophone or directSession. They are harmless test fixtures, apparently for later PRs in the stack.",
     "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureFakes.kt",
     "line": 58
    },
@@ -60,18 +60,18 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The document says everything outside the listed API and ports is internal, but CaptureLink and CaptureInbound are public and CaptureLink is missing from the port table. This is a small documentation gap.",
-    "file": ".claude/room-correction.md",
-    "line": 17
+    "reason": "The two link types have the same members as AnnouncementLink and LinkInbound in composeApp, which this module can't depend on. Sharing them through :client is possible, but the duplication is only a small interface and the module deliberately defines its own ports.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureLink.kt",
+    "line": 6
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "On iOS, a lost connection that Ktor reports as a cancellation must count as a connection failure, before the server is ready and while sending audio.",
+    "point": "Treat a cancellation that comes from Ktor as a lost connection, and test it before the server is ready.",
     "raised_by": [
-     "review-5039413178",
      "pullreview-6487917232",
+     "review-5039413178",
      "pullreview-6490792925"
     ],
     "settled_by": [
@@ -81,10 +81,10 @@
     "status": "addressed"
    },
    {
-    "point": "Closing a dead connection needs a time limit so a failure or a cancel isn't held up.",
+    "point": "Limit how long closing the connection can take, and test a close that never returns.",
     "raised_by": [
-     "review-5046729504",
-     "pullreview-6496841005"
+     "pullreview-6496841005",
+     "review-5046729504"
     ],
     "settled_by": [
      "review-5047703482",
@@ -93,10 +93,10 @@
     "status": "addressed"
    },
    {
-    "point": "A connection that ends without a close message should be reported as a link failure.",
+    "point": "Report a link failure when the incoming stream ends without a close message, and test it.",
     "raised_by": [
-     "review-5048979236",
-     "pullreview-6499597830"
+     "pullreview-6499597830",
+     "review-5048979236"
     ],
     "settled_by": [
      "review-5049313708",
@@ -111,7 +111,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The capture client looks good. It's well structured and well tested, and all three earlier connection issues are fixed.\n\nOn iOS, the client now recognises a lost connection even when it's reported as a cancellation. It waits at most two seconds to close a connection and correctly reports a connection failure if the stream ends without a close message.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The capture client looks good. It's well structured, the tests cover how it handles failures, and the app doesn't use it yet.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -121,13 +121,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: adds the client that streams microphone audio to the server during a room measurement. Starting a measurement from the app comes in a later PR.",
+    "covers": "Part of #1618: the client that streams microphone audio to the server during a room measurement. Starting a measurement from the app comes in a later PR.",
     "draft": null
    }
   },
-  "summary": "No critical issues or problems remain, only optional minor points. All three earlier connection issues are fixed in the current code."
+  "summary": "No requested changes; only optional minor points remain, and the three earlier connection issues are fixed. A maintainer noted that the iOS check is red because of a JDK download outage and must be green before merging."
  },
- "request_id": "mobile-app-1623-refresh-72ad6068bca4-2612242230",
- "seconds": 73.431441786,
- "credits": 55.79706
+ "request_id": "mobile-app-1623-refresh-72ad6068bca4-2612242240",
+ "seconds": 79.98716021599999,
+ "credits": 58.3473
 }
