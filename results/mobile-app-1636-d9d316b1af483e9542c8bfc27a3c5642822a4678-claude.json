@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d9d316b1af483e9542c8bfc27a3c5642822a4678",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+   "line": 76,
+   "explanation": "If another device already removed the file and the server answers `invalid_calibration`, deleting it here says \"This is not a calibration file we can read\" and leaves the stale row in the list. `pick()` already handles that code by reloading the list and saying the file is gone, but `remove()` does not.",
+   "fix": "Handle `INVALID_CALIBRATION_ERROR` in `remove()` too: reload the list and show `REMOVED_FILE_ERROR`, or treat the file as removed."
+  },
+  {
+   "severity": "minor",
+   "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+   "line": 22,
+   "explanation": "The comment that justifies the file timestamp API still names `PlaylistFilePicker.ios.kt` and only the playlist file. This PR moves that code to `TextFilePicker.ios.kt` and also uses it for calibration files.",
+   "fix": "Name `TextFilePicker.ios.kt` and mention both playlist and calibration files."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production caller of `MeasurementMicrophone.record()` passes `wanted.calibrated`, so recordings without a calibration still ask for the phone's own microphone.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+   "line": 110
+  },
+  {
+   "fact": "The playlist import is the only existing user of the moved file picker, and it passes the playlist file kind and the same 3 MiB limit as before.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/LibraryListScreen.kt",
+   "line": 94
+  },
+  {
+   "fact": "Playlist files that are not UTF-8 are now decoded instead of refused or garbled, and the import still checks for the M3U header before it opens a draft.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/LibraryListViewModel.kt",
+   "line": 491
+  },
+  {
+   "fact": "On iOS, a recording without a calibration still fails unless the active route is only the built-in microphone, so the relaxed route handling applies to connected microphones only.",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 108
+  }
+ ],
+ "unread": [],
+ "summary": "The calibrated microphone flow looks sound, and recordings with the phone's own microphone keep their behavior. Two minor points remain: the error shown when deleting a calibration file that is already gone, and an outdated comment in the iOS privacy manifest.",
+ "request_id": "mobile-app-1636-push-d9d316b1af48",
+ "seconds": 213.66293935,
+ "credits": 158.40504
+}
