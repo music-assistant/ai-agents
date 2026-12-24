@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "edf13c80c208c71120c456f75f84a2a17368cef4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2439,
+   "explanation": "Rebuilt pages are stored with a fresh default 30-day expiration although their items come from older held pages, so a library that gains an item at least once a month and has no other change never re-reads its older entries. Data taken from those entries (`is_playable` availability, `linked_from` ids, titles, a show's `total_episodes`) can then stay stale indefinitely, where previously any change re-read it; carry over the held pages' original expiry or force a full read after a maximum age.",
+   "principle": "External API lookups go through MA's cache with a per-method TTL; copying held data forward under a renewed expiry defeats that TTL.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+  }
+ ],
+ "request_id": "server-9345-issue-8032415212",
+ "seconds": 66.75109860900001,
+ "credits": 65.45318
+}
