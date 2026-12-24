@@ -1,0 +1,123 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8e4947e5ac4a58ec165f18f4c772391cef917b05",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "resolve_release(db_album) gets no explicit value, and the provider only adds the album's own flag. The library tracks are read after the release's links are stored. An album with a release group id, no release id and only its tracks flagged can still resolve to a clean edition. It is not critical: a release id, service link or barcode match is tried first, and the clean edition must be the group's only official digital one.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1483
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The playable-copy lookup calls resolve_release without the track-derived explicit value and reads the tracks only afterwards. The links of a clean release found by its release group are used even when digital_edition leaves that edition out. It is not critical, because it needs the same narrow conditions as the matching path.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1578
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The README describes how the release group's single official digital edition is chosen, but not that clean editions are now left out for an explicit album. The repository's review standards class a README that a change makes incomplete as a problem.",
+    "file": "music_assistant/controllers/metadata/README.md",
+    "line": 27
+   },
+   {
+    "ids": [
+     "B3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper's one-line docstring became a multi-line one with a parameter list, which the team's review guidelines class as minor.",
+    "file": "music_assistant/providers/musicbrainz/provider.py",
+    "line": 1757
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Nothing shows an album page with tracks but no isExplicit key. The tracks come from the album page of the pinned ytmusicapi, which reports the album flag as true or false, and the reported case is a false flag, which this code handles.",
+    "file": "music_assistant/providers/ytmusic/__init__.py",
+    "line": 1333
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, admin only for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR changes album matching in the server."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from backlog#123, which this PR does not claim to cover."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from backlog#123, which this PR does not claim to cover."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from backlog#123, which this PR does not claim to cover."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The main metadata lookup handles explicit albums correctly now, but two other lookups still miss albums where only the tracks are marked explicit. The metadata README also needs a small update.\n\n**Requested changes**\n\n1. [PROBLEM] Matching an album across music services can still link it to the clean edition (see the comment on `albums.py` at line 1502).\n2. [PROBLEM] Looking for a playable copy can still lead to the censored version (see the comment on `albums.py` at line 1584).\n3. [PROBLEM] The description of how MusicBrainz chooses a digital edition in `music_assistant/controllers/metadata/README.md:27` is now incomplete. Please [keep the README up to date](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md) by explaining that one explicit track makes an album explicit and that clean editions are excluded for those albums.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1502,
+    "body": "[PROBLEM] The lookup on line 1483 runs before Music Assistant checks the library tracks for explicit content. If only the tracks are marked explicit and MusicBrainz knows the release group but not the exact release, the album can still be linked to a clean edition when that's the group's only official digital edition. Read the tracks before line 1483 and pass the same explicit status to both that lookup and this one.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1584,
+    "body": "[PROBLEM] When only the tracks are marked explicit, the lookup on line 1578 can return links to a clean edition before Music Assistant checks the tracks. Playback can then use those links even though this later lookup excludes the clean edition. Read the library tracks before line 1578 and pass the same explicit status to both lookups.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The main metadata path is fixed, but provider matching and the playable-copy lookup still resolve the release without looking at explicit tracks. The metadata README also needs a short update."
+ },
+ "request_id": "server-9330-issue-8029722899",
+ "seconds": 62.60196743300003,
+ "credits": 53.4674
+}
