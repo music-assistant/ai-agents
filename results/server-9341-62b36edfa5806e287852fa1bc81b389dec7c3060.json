@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "62b36edfa5806e287852fa1bc81b389dec7c3060",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 236,
+   "explanation": "Applying `_is_generic` to secrets excludes every four-digit PIN and passwords such as `admin` or `music` from redaction. A logged message such as `Rejected PIN 1234` therefore exposes the configured credential in diagnostics and AI prompts."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 61,
+   "explanation": "The relative URL pattern does not accept redaction placeholders before the query string. With `hunter2` configured as a password, `GET /api/hunter2?signature=private123` becomes `GET /api/<redacted-password>?signature=private123`, exposing a signature that the previous sanitizer removed."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 74,
+   "explanation": "Requiring three cookie pairs leaves short cookie headers partially exposed. For example, `Cookie: theme=dark; SID=abc123` only has its first pair removed by the assignment sanitizer, leaving the session cookie in the report."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 990,
+   "explanation": "Full metadata is fetched for every collection item before checking whether it is a track, even though albums and artists are discarded. Filter the collection to tracks first so opening an album-only collection does not generate unnecessary metadata requests."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/spotify/test_library_remove.py",
+   "line": 39,
+   "explanation": "The private `_liked` helper has a multiline docstring with a parameter list, contrary to the project's private-helper documentation convention; use a single-line docstring here and for `_sync`."
+  }
+ ],
+ "request_id": "server-9341-push-62b36edfa580",
+ "seconds": 31.776770390999985,
+ "credits": 56.93708
+}
