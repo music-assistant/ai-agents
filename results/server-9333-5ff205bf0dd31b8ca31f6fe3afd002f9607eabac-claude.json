@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5ff205bf0dd31b8ca31f6fe3afd002f9607eabac",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_recent_exceptions became async. Its only caller outside the tests awaits it, so no caller is left with an unawaited coroutine.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "_get_provider_details became async and takes the server as a new argument. Both callers, here and at line 360, await it and pass session.mass.",
+   "file": "music_assistant/controllers/config/troubleshoot/provider.py",
+   "line": 277
+  },
+  {
+   "fact": "redact_sensitive_headers now hides every header that is not on its list. Its two callers, here and in helpers/webserver.py line 272, only pass the result to a log call, so request handling does not depend on it.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3779
+  },
+  {
+   "fact": "The changed URL query pattern also affects redact_url_credentials. Its only caller outside the sanitizer uses it to build the text of an image fetch error, so no working URL is altered.",
+   "file": "music_assistant/helpers/images.py",
+   "line": 593
+  },
+  {
+   "fact": "The personal_data argument of sanitize_text and sanitize_data is optional, and every caller outside the tests passes it, so the report and the troubleshooter apply the same redaction.",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 278
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The points from the earlier reviews are fixed in the current code, and every caller of the changed shared functions fits the new behavior.",
+ "request_id": "server-9333-issue-8031527061",
+ "seconds": 330.77119745500005,
+ "credits": 199.49318
+}
