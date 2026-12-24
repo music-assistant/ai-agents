@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ffd3176cbff8c38782b70c70df1fcc7006131baf",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider_pages.ts",
+   "line": 173,
+   "explanation": "`navigateFromPage` pushes the page's path with its query intact, so a provider page can call `navigate('/albums?player=<id>')` and `Default.vue` silently switches `store.activePlayerId`, or `?frameless=1` and the sidebar and player bar disappear with nothing on that route to restore them. Strip or allowlist the app's global query keys (`player`, `frameless`, `showFullscreenPlayer`) here, as `openProviderPage` already does by isolating the page's query under `q`.",
+   "principle": "Preserve volume-safety interactions: playback must never silently target an unexpected speaker.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1809#issuecomment-4553018975"
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/provider-page/bridge.ts",
+   "line": 173,
+   "explanation": "The first `load` event is always taken as the app-built document, but a page that navigates before its own load finishes (e.g. an inline `location.href = ...` while an https image is still loading) can make the external document fire that first event. `left()` is then never called and the external site stays in the frame under the provider's trusted header; have the bridge client confirm its own load over the port, and add a test for a navigation before the first load.",
+   "principle": "New helpers ship with unit tests that cover their edge cases; leaving the page before its first load is an unhandled and untested case of the leave detection.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/provider_pages.ts",
+   "line": 94,
+   "explanation": "A link in a provider page to its current URL without a fragment (a common refresh link) has its default action prevented by the bridge client and ends up here, where `router.push` to the same location is a duplicate navigation. The returned failure is ignored and the view's watcher does not fire, so the click does nothing; reload the page when the target equals the current route.",
+   "principle": "Never silently swallow errors or failures (closest standard: the navigation failure is dropped and the user's click has no effect).",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "frontend-3764-issue-8036931550",
+ "seconds": 169.542908486,
+ "credits": 110.41094
+}
