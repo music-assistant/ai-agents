@@ -1,0 +1,115 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4b290bde370cec0ceb28de795e7fa80f760ebe71",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "raise_for_status only sets a cooldown when parse_retry_after returns a non-zero wait. A 429 without a usable Retry-After becomes a plain ProviderUnavailableError, which the library loops catch per item before sending the next request. Only this missing fallback is confirmed: the maintainer deliberately chose a cooldown without retries, and that handles a 429 that names a wait.",
+    "file": "music_assistant/providers/storytel/storytel_helper.py",
+    "line": 214
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Playback passing a cooldown of up to 60 seconds is the documented, tested default of the shared ThrottlerManager, not a bypass added here. Longer cooldowns still block playback. The proposed flag is meant for calls that can be served elsewhere meanwhile, and it would also make browsing and searching fail on any short cooldown instead of waiting.",
+    "file": "music_assistant/helpers/throttle_retry.py",
+    "line": 336
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The changed docstring of the private method _request_json mentions the rate limit and keeps a multi-line parameter list, while the team's guideline asks for one line on private methods.",
+    "file": "music_assistant/providers/storytel/storytel_helper.py",
+    "line": 947
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, admin only for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "The PR lists no related issue (n/a); backlog#123 appears only as an example in the description template's comment. This is frontend work unrelated to the Storytel change."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 is only the template's example link; this PR changes only the Storytel provider and its tests."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 is only the template's example link; this PR changes only the Storytel provider and its tests."
+   },
+   {
+    "requirement": "Only shadcn/Tailwind from `src/components/ui/*`, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 is only the template's example link; this PR has no frontend code."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "A 429 from Storytel must keep its Retry-After wait and hold back further requests, including after a 429 on the stream info request, with a test.",
+    "raised_by": [
+     "pullreview-6494463501",
+     "review-5044829889"
+    ],
+    "settled_by": [
+     "review-5044863510"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A failed chapter request must not leave an audiobook cached without chapters for up to seven days.",
+    "raised_by": [
+     "pullreview-6494463501",
+     "review-5044829896"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The rate limit and longer cache lifetimes look good, with one case left to handle. Both earlier requests are fixed: Storytel\u2019s specified wait time now pauses both API and stream info requests, and audiobooks without chapters are cached for 12 hours instead of seven days.\n\n**Requested changes**\n\n1. [PROBLEM] A library sync keeps sending requests when Storytel reports too many requests without saying how long to wait (see the comment on `storytel_helper.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/storytel/storytel_helper.py",
+    "line": 214,
+    "body": "[PROBLEM] When Storytel returns a 429 with a missing, invalid or zero `Retry-After` value, a library sync skips the current item and immediately requests the next one. Use a default wait of, for example, 60 seconds in these cases and add a test to confirm that further requests are held back.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: a 429 without a usable Retry-After header sets no cooldown. Both earlier requested changes are fixed."
+ },
+ "request_id": "server-9329-issue-8029077928",
+ "seconds": 52.05741175600002,
+ "credits": 56.95474
+}
