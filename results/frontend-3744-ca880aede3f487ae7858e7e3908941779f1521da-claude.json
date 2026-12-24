@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ca880aede3f487ae7858e7e3908941779f1521da",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/index.ts",
+   "line": 130,
+   "explanation": "The signal path now calls `Object.entries(dsp.speaker_delays_ms)` for every output, which throws if the server doesn't send that field, and the convolution editor does the same with `per_channel_irs`. The public web app can still connect to the previous stable server, and I couldn't confirm from these files that a minimum schema of 134 rules out servers without these fields.",
+   "fix": "Check which schema version music-assistant/server#9363 ships with. If the previous stable server is older but still passes the 134 check, raise `MIN_SERVER_SCHEMA_VERSION`; don't add a fallback."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The equalizer, high/low-pass and convolution editors now require `speakers`. The DSP page is the only place that renders them, and it passes the prop to all three.",
+   "file": "src/views/settings/EditPlayerDsp.vue",
+   "line": 188
+  },
+  {
+   "fact": "The removed `settings.dsp.channels.FL` and `FR` translations have no remaining users: speaker names now come from `channelLabelKey`, which uses the `settings.multi_channel.channels` keys.",
+   "file": "src/helpers/dspChannels.ts",
+   "line": 120
+  },
+  {
+   "fact": "No code lists all `AudioChannel` values any more, so the new enum members can't appear as speakers the player lacks. The equalizer builds its choices from the player's speakers and the stored channels.",
+   "file": "src/components/dsp/DSPParametricEQ.vue",
+   "line": 318
+  },
+  {
+   "fact": "Speaker delays are inserted before loudness, and the loudness position is never later than the position for a new filter, so the second insert keeps both stages in the right order.",
+   "file": "src/composables/useAudioProcessingDetails.ts",
+   "line": 490
+  },
+  {
+   "fact": "The new `thumb-label` on every DSP slider uses a prop the shared slider already has, and it only sets the thumb's `aria-label`.",
+   "file": "src/components/ui/slider/Slider.vue",
+   "line": 70
+  }
+ ],
+ "unread": [],
+ "summary": "The two changes requested in the last review are fixed and tested: importing clears old bands for every speaker the file names, and the graph shows when a high-pass or low-pass filter skips the subwoofer. One minor point remains, about the minimum server version for the public web app.",
+ "request_id": "frontend-3744-issue-8043030088",
+ "seconds": 103.18736766,
+ "credits": 124.61622
+}
