@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "678ad94c17f45b7354c78c2c6013b4c65f8d39dd",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1440,
+   "explanation": "`report_agrees()` is skipped once anything was sent over this connection, including the `None` sent when a speaker is let go of a set. If a set is taken apart here and another server then groups the same connected speakers under a new id, finding that set writes the group back and overwrites a missing or different name, although the README says reading a group stores nothing on a speaker.",
+   "principle": "A provider's README must describe the design as it is now, and correctness bugs are raised in review: a set that is only read from its speakers' reports must not be written back to them.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 2910,
+   "explanation": "An edit made here is dropped when the speaker's own group equals the one sent last, even if another server has since renamed or replaced it. For example, adding a subwoofer does not restore the set's name on the left and right speakers, and `_store_group()` still clears the missed change; the README says such a change is stored on every connected speaker that does not report exactly that group.",
+   "principle": "A change that makes a provider's README wrong must update it in the same PR; the code and the documented behavior of edits made here must match.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 1166,
+   "explanation": "The missed change is cleared as soon as the write is issued, not when the speaker reports the new group. If the connection drops before a rename arrives, the speaker reconnects with the old name, `report_agrees()` ignores the name, and the rename is never retried; keep the note until the report matches.",
+   "principle": "Review covers correctness and bugs: a change made in Music Assistant must not be lost silently when a speaker drops off before receiving it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9398-issue-8056037777",
+ "seconds": 75.04070052599998,
+ "credits": 73.95436
+}
