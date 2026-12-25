@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6fe1b828beca5a9eab7b6bc38295a4bbc6ff946a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 761,
+   "explanation": "This adds a `tolerant` parameter to the public `music/search` command, which clients not bundled with the server also use, but the PR leaves `API_SCHEMA_VERSION` at 141, so those clients cannot tell whether the server accepts it. Bump it, unless 141 is already higher than the version in the latest release (nightlies included), which could not be checked from the files provided.",
+   "principle": "MUST bump API_SCHEMA_VERSION for a new or changed parameter on an existing API command, so that clients not bundled with the server can gate on it; one bump covers all changes since the last release.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/library_search.py",
+   "line": 225,
+   "explanation": "The number check also rejects names that differ only in spacing around a number word: for the query \"one republic\", the library artist \"OneRepublic\" passes `compare_strings`, but its number rows are [] against [\"1\"]. `_get_covered_media_types` therefore no longer treats that literal library hit as covering its provider, so the global search sends a provider request it previously skipped; accept names that are equal once spaces are removed before comparing numbers.",
+   "principle": "Prefer an existing library item over a provider API call whenever possible.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4804#discussion_r3582576959"
+  }
+ ],
+ "request_id": "server-8874-push-6fe1b828beca",
+ "seconds": 108.51542796,
+ "credits": 108.58528
+}
