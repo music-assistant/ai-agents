@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a9b89264fcc5c5e31ec0662f5d7fa43a809fb8c0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 32,
+   "explanation": "`hasWordTimings` only checks that a line has words, not that any word has a `start`, although `start` is optional and nullable. A document with untimed words therefore enters word mode: every word stays at 45% opacity with none highlighted, and if the lines are untimed too, the sheet is empty even when `lrc_lyrics` is available. Check `word.start != null`, as `hasWordLineTimings` does.",
+   "principle": "MUST guard UI actions against disconnected/empty/missing state",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 61,
+   "explanation": "Lines without a start time are silently dropped, but `LyricsViewer` also uses this builder for a completely untimed document when there are no plain lyrics (`|| !plainLyrics`). `hasLyrics` is then true and the lyrics button is enabled, but the panel says no lyrics are available; render the text as static lines instead.",
+   "principle": "MUST guard UI actions against disconnected/empty/missing state",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 66,
+   "explanation": "The 0.45 word opacity multiplies with the row's own opacity, so in word mode upcoming rows drop from 0.35 to about 0.16 and far rows from 0.15 to about 0.07, making the next lines nearly unreadable. Apply the dimmed word opacity only on the active row.",
+   "principle": "MUST keep new UI consistent with equivalent existing views",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 449,
+   "explanation": "The break-note countdown still subtracts `highlightLeadTime`, but word mode now switches rows at the line's own timestamp without that lead. With the default `highlightAhead`, the notes finish filling 0.5 s before the next line activates; use the same word-mode-aware lead in both places.",
+   "principle": "MUST keep new UI consistent with equivalent existing views",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1564#issuecomment-4045693528"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only an alias of `accurateTime` and no production code reads it: both views destructure `accurateTime`, and `LyricsViewer` passes its own `wordMode` to the elapsed-time composable. Remove the alias and its inaccurate comment, and return just `accurateTime`.",
+   "principle": "Prefer the simplest solution that works; avoid speculative flexibility",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/helpers/wordLyrics.test.ts",
+   "line": 1,
+   "explanation": "The tests for the new `wordLyrics` and `playerClock` helpers are placed under `tests/helpers/` instead of next to the helpers. Move them to `src/helpers/wordLyrics.test.ts` and `src/helpers/playerClock.test.ts`.",
+   "principle": "Put pure functions in `src/helpers/`, one file per concern, each with a colocated test (`src/helpers/foo.test.ts`)",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  }
+ ],
+ "request_id": "frontend-3677-push-a9b89264fcc5",
+ "seconds": 112.42009081200001,
+ "credits": 91.5228
+}
