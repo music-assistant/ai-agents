@@ -6,82 +6,87 @@
   "decisions": [
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Keeping the end from before the speed change is a documented choice, and a test plays a 1.25x item into a normal one and asserts there is no step at the join. Speed only applies to audiobooks and podcast episodes, and the next such item takes over the speed and starts on nothing, so the kept end is only used when an item at normal speed follows. It only primes the filters and is cut from the output, so no samples or frames are lost.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 2487
-   },
-   {
-    "ids": [
      "A1",
-     "B2",
-     "C1"
+     "B1",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
     "reason": "The new private method `_second_ahead` has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. This is style only.",
     "file": "music_assistant/controllers/streams/audio_buffer.py",
     "line": 1103
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The kept end is indeed taken ahead of atempo, but it only warms up the next read's filters and is cut from the output by its own frame count, so the changed frame count does no harm. Speed can only be set for audiobooks and podcast episodes and carries over between them, and a read at another speed never starts on a held end. That leaves only spoken word followed by an item at normal speed. test_the_track_after_one_at_another_speed_starts_on_its_end covers that join for both upmix choices and checks that there is no step.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 2487
    }
   ],
   "spec": [
    {
     "requirement": "The group carries the layout of its widest player; every member gets its own version.",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9365; this PR only changes how stereo and mono music is placed in a layout."
+    "evidence": "Ticked in backlog#566 as delivered by server#9365; this PR only links the item as related."
    },
    {
     "requirement": "A stereo member gets the stereo mix.",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9365; not part of this PR."
+    "evidence": "Ticked in backlog#566 as delivered by server#9365."
    },
    {
     "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
     "status": "not-applicable",
-    "evidence": "Not claimed by this PR, which covers the Stereo upmix choices only."
+    "evidence": "Outside this PR, which covers the loudness and bass of the Stereo upmix choices."
    },
    {
-    "requirement": "The others keep playing their own channel when a speaker is away, and the subwoofer gets the bass of every main speaker plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
+    "requirement": "Decided: what the others play when a speaker is away, and how the subwoofer channel and the crossover combine.",
     "status": "not-applicable",
-    "evidence": "A decision for surround sets and bass management; this PR does not change that routing."
+    "evidence": "A decision about speaker sets; this PR does not implement sets or change the bass management rule."
    },
    {
     "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9387; this PR only changes the stereo placement ahead of it."
+    "evidence": "Ticked in backlog#566 as delivered by server#9387; this PR only changes the stereo placement ahead of it."
    },
    {
     "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
     "status": "not-applicable",
-    "evidence": "Not claimed by this PR."
+    "evidence": "Outside the scope stated in the PR description."
    },
    {
-    "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
+    "requirement": "Decided: which layouts between stereo and 5.1 a set can have.",
     "status": "not-applicable",
-    "evidence": "A decision for combined sets, which this PR does not touch."
+    "evidence": "A decision about speaker sets, which this PR does not touch."
    },
    {
     "requirement": "The universal group follows the same rule.",
     "status": "not-applicable",
-    "evidence": "Not claimed by this PR."
+    "evidence": "Outside the scope stated in the PR description."
    },
    {
     "requirement": "More channels in the dialog that combines speakers.",
     "status": "not-applicable",
-    "evidence": "Not claimed by this PR."
+    "evidence": "Outside the scope stated in the PR description."
    },
    {
     "requirement": "Lab test: a tone per channel, each found at its own speaker.",
     "status": "not-applicable",
-    "evidence": "Not claimed by this PR."
+    "evidence": "Belongs to the speaker sets of backlog#566, which this PR does not add."
+   },
+   {
+    "requirement": "Combining speakers stays a Sendspin feature; other players do not get it.",
+    "status": "not-applicable",
+    "evidence": "This PR does not add or change combining speakers."
    }
   ],
   "human_points": [
    {
-    "point": "After a resume with a fade-in, keep the end of the resumed track so the next track starts without a click.",
+    "point": "After a resume with a fade-in, keep the end of the resumed track so the next track can start without a click.",
     "raised_by": [
      "review-5052527859"
     ],
@@ -101,7 +106,7 @@
     "status": "addressed"
    },
    {
-    "point": "Count the full lead-in for the Surround upmix alignment when consecutive tracks play at different normalization levels.",
+    "point": "Count the full lead-in for the timing of Surround upmix when tracks play at different normalization levels.",
     "raised_by": [
      "review-5053025470"
     ],
@@ -119,23 +124,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Both Stereo upmix choices keep loudness and bass close to what you hear with \u201cOff\u201d for stereo and mono music, and the tests cover levels, bass, timing and transitions between tracks.\n\nAll three earlier requests are now fixed. After a fade-in, Music Assistant keeps the end of the resumed track for the next one. With the Minimal buffer and a long crossfade, it keeps the stream open even when the start of the next track is no longer in the buffer. Surround upmix now counts the full lead-in to keep tracks in sync even when volume normalization adjusts them differently.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Both Stereo upmix choices keep stereo and mono music close to the loudness and bass you hear with \u201cOff\u201d, and the tests cover both, along with timing and transitions between tracks.\n\nAll three earlier requests are fixed. When playback resumes with a fade-in, Music Assistant keeps the end of the resumed track so the next one starts without a click. It also keeps the stream open when the buffer no longer holds the start of the next track. Surround upmix now uses the full lead-in to keep tracks in sync even when volume normalization adjusts them differently.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin player with 5.1 or 7.1 output",
+   "device": "5.1 or 7.1 speaker system",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Keeps the loudness and bass of stereo and mono music about the same with every Stereo upmix choice on 5.1 and 7.1 players; the open checklist items of backlog#566 are not part of it.",
+    "covers": "Related to backlog#566 only: keeps the loudness and bass of stereo and mono music similar with every Stereo upmix choice on 5.1 and 7.1 players. It completes none of the open checklist items.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: one minor docstring point stands, and the concern about items at another speed is covered by a documented choice and a test. The run on real speakers used stereo speakers only, so no Stereo upmix choice was played on a real 5.1 or 7.1 device."
+  "summary": "No changes requested: one minor docstring point stands and the playback-speed finding is rejected. The author's lab run on real speakers passed on this commit, but those speakers are stereo, so no upmix choice was played on real hardware."
  },
- "request_id": "server-9395-issue-8062481361",
- "seconds": 49.391385329000016,
- "credits": 57.09912
+ "request_id": "server-9395-refresh-ce1a1c034e61-2612250938",
+ "seconds": 64.99147976400002,
+ "credits": 60.77258
 }
