@@ -1,0 +1,196 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8f40874c396f89b7d02625400c92533545b588e2",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When a forced key refresh fails, the cached keys are used and the sign-in ends with ID_TOKEN instead of UNREACHABLE. Keeping the old keys is intended and described in the PR. It takes a key rotation and a key endpoint outage at the same time, the token is still refused, and only the reported reason is off.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 329
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The mismatch is real: an empty or null preferred_username triggers the UserInfo request, but the merge only fills absent names, so the returned value is dropped. Providers normally leave the claim out rather than send it empty, and that case works and is tested. Verification is not affected.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 470
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a 5xx answer with a body over 1 MiB, which is not plausible in normal use. Such an answer is still refused with an OIDCError, and ordinary 5xx answers are reported as UNREACHABLE.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 518
+   },
+   {
+    "ids": [
+     "A4",
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private module helpers from _request_json down have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 489
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "IdentityProvider.authorize is defined but never called in the test file. The authorization URL and the code exchange are each tested separately, so this is only an unused helper.",
+    "file": "tests/helpers/test_oidc.py",
+    "line": 79
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "UserInfo is only requested when preferred_username or a name in extra_claims is missing, so a missing email, name or picture alone does not trigger it. The docstring suggests it does. Listing those names in extra_claims works.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 259
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "The oidc auth provider, with presets for Authentik, Authelia, Keycloak, Pocket ID and Google.",
+    "status": "not-applicable",
+    "evidence": "The PR says it is only the first piece, the client; the oidc sign-in provider is in #9157."
+   },
+   {
+    "requirement": "A sign-in verifies the ID token.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/oidc.py:371; tests/helpers/test_oidc.py:355"
+   },
+   {
+    "requirement": "A sign-in hands the identity to the shared linking rules.",
+    "status": "not-applicable",
+    "evidence": "The client returns the verified claims; the sign-in provider that uses them is in #9157."
+   },
+   {
+    "requirement": "Provider files: __init__.py, client.py, setup_flow.py, presets.py, constants.py, strings.json, icon.svg.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which only adds the client helper and its tests."
+   },
+   {
+    "requirement": "Setup flow: preset, issuer with discovery checks, client, claims, provisioning, Google preset with an https External URL, and keeping the stored secret on reconfigure.",
+    "status": "not-applicable",
+    "evidence": "The setup flow is outside this PR. The discovery checks it can use are in music_assistant/helpers/oidc.py:114."
+   },
+   {
+    "requirement": "Login: PKCE, nonce and state.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/oidc.py:205 sends them and line 399 checks the nonce; the caller supplies the state and matches it. tests/helpers/test_oidc.py:271"
+   },
+   {
+    "requirement": "Login: RFC 9207 iss.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/oidc.py:234; tests/helpers/test_oidc.py:999"
+   },
+   {
+    "requirement": "Login: token endpoint auth methods.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/oidc.py:338; tests/helpers/test_oidc.py:307 and 317"
+   },
+   {
+    "requirement": "Login: every ID token check.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/oidc.py:371; tests/helpers/test_oidc.py:355, 378 and 412"
+   },
+   {
+    "requirement": "Login: JWKS cache with key rotation.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/oidc.py:315; tests/helpers/test_oidc.py:521 and 534"
+   },
+   {
+    "requirement": "Login: userinfo fallback.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/oidc.py:450; tests/helpers/test_oidc.py:625 and 820"
+   },
+   {
+    "requirement": "Test sign-in step with \"link to my account\" (SetupFlowContext.owner_user_id).",
+    "status": "not-applicable",
+    "evidence": "Part of the setup flow, which is outside this PR."
+   },
+   {
+    "requirement": "Tests against a fake identity provider on a pytest-aiohttp test server.",
+    "status": "met",
+    "evidence": "tests/helpers/test_oidc.py:199"
+   },
+   {
+    "requirement": "DEVELOPMENT.md notes for auth providers.",
+    "status": "not-applicable",
+    "evidence": "The auth provider itself is outside this PR, which only adds the client."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Discovery should reject an invalid issuer URL or an HTTP issuer before fetching anything, with tests for both.",
+    "raised_by": [
+     "review-5041929950"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add successful sign-in tests for a PS and an ES signature algorithm.",
+    "raised_by": [
+     "review-5047173095"
+    ],
+    "settled_by": [
+     "issue-8053337431"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Discovery should report a failing key set endpoint as an unreachable provider, with a test for a 5xx answer.",
+    "raised_by": [
+     "review-5051907981"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ashtonian! This looks good and meets the sign-in and testing requirements in backlog#189 that are in scope for this PR. Nothing on `dev` uses the client yet, so existing sign-ins are unaffected.\n\nAll three earlier requests are addressed. Discovery now rejects invalid and HTTP issuer URLs before making any requests, and the tests cover successful sign-ins with PS256 and ES256. If the provider returns a 5xx error when discovery fetches its signing keys, Music Assistant now reports the provider as unreachable, with a test covering that case.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The OpenID Connect client for backlog#189: discovery checks, PKCE, ID token verification, key rotation and the UserInfo fallback, with tests against a fake identity provider. The sign-in provider and setup flow follow separately.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the remaining findings are minor and the earlier requests are fixed. The parts of backlog#189 this PR covers are met."
+ },
+ "request_id": "server-8863-issue-8053540049",
+ "seconds": 57.09344648700002,
+ "credits": 45.33424
+}
