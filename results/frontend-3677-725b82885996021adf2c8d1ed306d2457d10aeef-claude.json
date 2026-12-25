@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "725b82885996021adf2c8d1ed306d2457d10aeef",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 70,
+   "explanation": "In a partly timed document, a line whose words have no start times still gets word spans, so the whole line stays at 45% opacity while it is active. Line 60 also drops a line without its own start when only its first word is untimed.",
+   "fix": "Only set `words` when at least one word on that line has a start, and take the line time from the first word that has one."
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 999,
+   "explanation": "If the track's metadata already has plain or LRC lyrics but no `word_lyrics`, this returns before calling the API, so word highlighting can't appear for that track (`PartyDashboardView.vue` does the same). Whether the server would return word lyrics for such a track can't be settled from this repository.",
+   "fix": "If the server can add word lyrics to these tracks, show the existing lyrics first and still request the word lyrics when the player has a registered clock."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/track/trackData.ts",
+   "line": 52,
+   "explanation": "The track page ignores the new third value and `metadata.word_lyrics`, so a track with only word lyrics shows lyrics in the player but none on its detail page.",
+   "fix": "Fall back to the text of the main word document's lines when there are no plain or LRC lyrics."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 72,
+   "explanation": "The `<wbr>` after every timed part allows a line break inside a word when lyrics are timed per syllable, for example \"Hel\" and \"lo\". Parts that end in a space can already wrap there without it.",
+   "fix": "Remove the `<wbr>`, or add it only when the part ends in whitespace."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only an alias of `accurateTime`, and no production code reads it because `LyricsViewer` passes its own `wordMode` to the clock. The comment above it is therefore wrong too.",
+   "fix": "Remove the alias, its comment and the matching test assertions."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`LyricsViewer` is now the only production caller of `useLyricsElapsedTime`, so moving the clock out of the views leaves no other consumer behind.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 227
+  },
+  {
+   "fact": "The fullscreen player replaces the `position` prop with `active`, tied to panel visibility, so the viewer's own clock still stops while the lyrics are hidden.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 222
+  },
+  {
+   "fact": "The party dashboard passes `active` from karaoke mode, the same condition that gated its clock before.",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 624
+  },
+  {
+   "fact": "The other caller that reads the `getTrackLyrics` result takes only the first two values, so adding a third doesn't break it.",
+   "file": "src/components/track/trackData.ts",
+   "line": 52
+  },
+  {
+   "fact": "The player clock is used only when requested and falls back to the queue position, so line-synced lyrics keep their previous timing source.",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 40
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found, and the four points from the last review are fixed in the code. Five minor points remain, mostly about partly timed lyrics and where word lyrics are loaded or shown.",
+ "request_id": "frontend-3677-push-725b82885996",
+ "seconds": 132.819601648,
+ "credits": 101.76246
+}
