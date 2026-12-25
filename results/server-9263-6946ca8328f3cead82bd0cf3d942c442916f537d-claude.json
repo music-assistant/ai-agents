@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6946ca8328f3cead82bd0cf3d942c442916f537d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/api_docs.py",
+   "line": 298,
+   "explanation": "The array schema for named tuples is still returned inline and never saved in `definitions`, while `generate_commands_json` gives `TrackLyrics` as the return type of `metadata/get_track_lyrics`. The commands page therefore links to `#schema-TrackLyrics`, which doesn't exist, and the new test only checks the inline result of `_get_type_schema`, so it doesn't catch this.",
+   "fix": "Save the array schema under `definitions[type_hint.__name__]` and return a `$ref` to it, or declare the command's return type as a plain tuple. Test it through `generate_commands_json` and `generate_schemas_json`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several timestamps keeps only the first one, but the code now creates a line for each timestamp and shifts its word timings.",
+   "fix": "Say that a line with several timestamps is repeated for each one, with its word timings shifted to match."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 32,
+   "explanation": "The `music_assistant_models.media_items` import is split over several lines without any change to what it imports, which adds unrelated churn to the diff.",
+   "fix": "Restore the original single-line import."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The AI radio caller of `get_track_lyrics` unpacks all three items, so the longer result doesn't break it.",
+   "file": "music_assistant/providers/ai_radio/rendering.py",
+   "line": 806
+  },
+  {
+   "fact": "The Music Quiz caller ignores the result of `get_track_lyrics`, so the new shape doesn't affect it.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1574
+  },
+  {
+   "fact": "FeiNiu passes `normalize_lrc_lyrics` text whose offset tags `_shift_timestamps` has already removed, so the offset isn't applied twice to its synced lyrics.",
+   "file": "music_assistant/providers/feiniu_music/lyrics.py",
+   "line": 44
+  },
+  {
+   "fact": "Tuples, including named tuples, are serialized as lists with each item converted, so `TrackLyrics` reaches clients as a three-item array.",
+   "file": "music_assistant/helpers/json.py",
+   "line": 33
+  },
+  {
+   "fact": "`API_SCHEMA_VERSION` is 140 in the merged code against 139 on the base branch in the diff, so the bump for the new `word_lyrics` field is still in place.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One problem and two minor points: the commands page still links to a missing `TrackLyrics` schema, one docstring is out of date and one import change is unneeded. The double-space fix, the Local files word-timing test and the README update are all in place.",
+ "request_id": "server-9263-push-6946ca8328f3",
+ "seconds": 140.17159793,
+ "credits": 140.52876
+}
