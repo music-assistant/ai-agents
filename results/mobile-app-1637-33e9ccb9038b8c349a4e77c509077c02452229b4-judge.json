@@ -6,45 +6,45 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "When the user backs out while the start is pending, the new session is cancelled at once and nothing is measured. The choice the user made still applies to the next measurement, which is what the setting promises. The switch stays visible as on in the advanced settings, and mono behaves the same way. begin() resets it once a measurement really starts.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 578
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Recordings from a phone that joins a measurement started elsewhere were already raised on an earlier head and settled through the privacy policy. It now says the setting applies to the whole measurement, also when it was turned on from another device. The recordings go only to the user's own server.",
-    "file": "docs/PRIVACY-POLICY.md",
-    "line": 57
-   },
-   {
-    "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Only RoomCorrectionCalibrationViewModel sends the calibration list command, and this test never creates it. The simulated failure and the stub on line 67 have no effect.",
+    "reason": "Only RoomCorrectionCalibrationViewModel sends the calibration list command, and this test creates only RoomCorrectionViewModel. The error stub and the entry on line 67 have no effect.",
     "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt",
     "line": 1088
    },
    {
     "ids": [
-     "B2",
-     "C2"
+     "A2",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The section still calls supportsRoomCorrection the only gate, while the PR adds supportsKeepRecordings as a second schema gate and describes it further down in the same file.",
+    "reason": "The section still calls supportsRoomCorrection the only gate, while the PR adds supportsKeepRecordings as a second schema check and describes it further down in the same file.",
     "file": ".claude/room-correction.md",
     "line": 27
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs the user to back out in the short time a start request is pending. That session is cancelled before anything is measured, so the choice still counts for the next measurement, as intended. Mono behaves the same way, and the switch still shows its state in the setup.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 578
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on an earlier head and settled there: the privacy policy now says the setting applies to the whole measurement, also when it was turned on from another device. The recordings stay on the user's own server.",
+    "file": "docs/PRIVACY-POLICY.md",
+    "line": 57
    }
   ],
   "spec": [],
@@ -58,9 +58,11 @@
     "status": "open"
    },
    {
-    "point": "Decide whether to show the switch from the server's schema version, not from the calibration file list.",
+    "point": "Decide whether to show the switch from the server's schema version instead of the calibration file list.",
     "raised_by": [
-     "review-5039870556"
+     "pullreview-6488456252",
+     "review-5039870556",
+     "pullreview-6490845060"
     ],
     "settled_by": [
      "review-5046692701"
@@ -70,6 +72,7 @@
    {
     "point": "Make the privacy policy clear that the setting applies to the whole measurement and may have been turned on from another device.",
     "raised_by": [
+     "pullreview-6490845060",
      "review-5041920419"
     ],
     "settled_by": [
@@ -86,23 +89,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. Users can choose to keep recordings for each measurement on supported servers, and the app clearly warns them when deleting a correction will also delete its recordings.\n\nNo changes needed. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good. The switch only appears on servers that support it, and users choose whether to keep recordings for each measurement.\n\nNo changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "iPhone or Android phone",
+   "device": "Android phone or iPhone",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "For #1618: the \"Keep the recordings\" switch in the room correction setup, and a warning when deleting a correction also deletes its kept recordings.",
+    "covers": "Part of #1618: the opt-in \"Keep the recordings\" switch for a room correction measurement, and a warning when deleting a correction also deletes its recordings.",
     "draft": null
    }
   },
-  "summary": "No critical or problem findings; two minor points on an unused test stub and a stale documentation line. A maintainer's request to change \"Closes #1618\" to \"Part of #1618\" is still open."
+  "summary": "No blocking findings, only two minor cleanups in a test and a developer doc. A maintainer's request to change \"Closes #1618\" to \"Part of #1618\" is still open."
  },
- "request_id": "mobile-app-1637-refresh-33e9ccb9038b-2612242230",
- "seconds": 46.83015454299999,
- "credits": 49.1727
+ "request_id": "mobile-app-1637-refresh-33e9ccb9038b-2612242240",
+ "seconds": 48.391384007,
+ "credits": 48.94958
 }
