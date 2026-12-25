@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The gate rechecks the cooldown with the slot in hand, right before the call is handed to a worker. Only a saturated 32-thread pool would leave a real gap, and then at most the few calls already granted a slot send one request each, like requests already in flight. This hand-off after the slot is not new in this PR, and every later page does recheck the cooldown.",
+    "reason": "The gate checks the cooldown again with the slot in hand, just before the worker is scheduled. Sending late needs all 32 default workers busy and a cooldown armed in that short gap. It affects at most the one request already granted, the same handoff existed before this PR, and every later page checks the cooldown again.",
     "file": "music_assistant/helpers/throttle_retry.py",
-    "line": 354
+    "line": 358
    },
    {
     "ids": [
@@ -20,9 +20,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Requests does follow redirects through send(), so a redirect hop takes no extra slot. The library pages are API calls that are not expected to redirect, and a redirected visitor-page fetch would add only a hop or so that does not grow with the library. Nothing shows this happening in normal use, and redirects were not paced before this PR either.",
+    "reason": "Redirects followed by requests do go through send() and skip the pacer. But the listing pages are direct API calls that each go through request(), so this could only add a redirect hop to an occasional visitor-page fetch. Nothing in the code shows that fetch redirects in normal use, and it does not grow with the library.",
     "file": "music_assistant/providers/ytmusic/helpers.py",
-    "line": 669
+    "line": 674
    },
    {
     "ids": [
@@ -30,43 +30,41 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "reason": "The private _client helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/ytmusic/helpers.py",
     "line": 694
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "The PR gives its related issue as n/a; backlog#123 appears only as an example in the description template's hidden comment."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment. This PR changes YouTube Music request pacing and lists no related issue."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, following `MusicQuizSetupWizard.vue`; no `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "The PR gives its related issue as n/a and changes only the YouTube Music provider and its tests."
+    "evidence": "Frontend onboarding work from the template's example link, unrelated to this PR."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "The PR gives its related issue as n/a and changes only the YouTube Music provider and its tests."
+    "evidence": "Frontend onboarding work from the template's example link, unrelated to this PR."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "The PR gives its related issue as n/a and contains no frontend code."
+    "evidence": "Frontend onboarding work from the template's example link, unrelated to this PR."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": false,
-   "evidence": [
-    "issue-8053272637"
-   ]
+   "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Each page now waits its turn at the right priority, even when YouTube asks us to pause mid-sync, and cancelling a sync stops further requests.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The new tests cover how each page waits its turn at the right priority, how fetching pauses when YouTube asks us to wait, and how it stops when a sync is cancelled.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -80,9 +78,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems remain; two minor points were left out of the review. The linked backlog item is only a template example and does not apply to this PR."
+  "summary": "No critical bugs or problems were confirmed; two minor points remain. Each page of a YouTube Music listing now waits for its own rate limiter slot."
  },
- "request_id": "server-9392-push-71c4181c9710",
- "seconds": 53.15247515799999,
- "credits": 45.33684
+ "request_id": "server-9392-issue-8053273349",
+ "seconds": 57.390534633000016,
+ "credits": 45.4484
 }
