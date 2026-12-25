@@ -6,13 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B2",
-     "C2"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The loop also fetches streaming matches, only to learn their album, and suppresses only MediaNotFoundError. With strict_provider_instance=True, a disabled or unavailable account raises ProviderUnavailableError. The sync's generic handler then records the retagged file as failed, so it is not split and its image, favorite and genre updates are skipped until that account is back. Nothing is lost and it recovers later, so this is a problem rather than critical.",
+    "reason": "Already raised on this same head and still open. A file alone on its track returns here before the track takes on its new recording id. If one server reports the retag first and its copy is split off, the copy on the other server keeps the old id when it later reports the new one, so the song stays in the library twice. Plex reports no recording id for tracks, but Jellyfin and OpenSubsonic both do, so the sequence is realistic with those two.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1033
+   },
+   {
+    "ids": [
+     "A2",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised on this same head and still open. The strict lookup raises ProviderUnavailableError for a disabled or unavailable streaming account, and only MediaNotFoundError is suppressed. The sync of the retagged file then fails and it is not split until the account is back, although the streaming match is only read for its album. Nothing is lost and it recovers, so it is a problem rather than critical.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1050
    },
@@ -20,39 +30,29 @@
     "ids": [
      "B1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "With no other own file on the track, the method returns before the recording id is compared or updated, and _library_item_needs_update does not look at recording ids. If one copy is split off first and the remaining copy later reports the same new id, its track keeps the old id. The two tracks for one recording are then never rejoined by the sync.",
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1033
-   },
-   {
-    "ids": [
-     "C1"
-    ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already decided on an earlier head: entries with the same provider domain and item ID were to be treated as one file, and that was implemented and accepted. The existing sync lookup also falls back from instance to domain plus item ID, so this follows how the library already resolves non-unique mappings.",
+    "reason": "Grouping by provider domain and item id was requested in an earlier review and accepted as the fix for two accounts on one server. The Plex example can't happen: Plex tracks only get a release track id, never a recording id, so the method returns before any split. For other servers, two independent ones would need the same item id for different files that also share one library track, which is not realistic.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1022
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "With one mapping left the row is indeed rebuilt twice, but the second write gives a correct result and only happens on a rare split. Passing remaining_item would also skip the _after_provider_mapping_removed cleanup, so it is not a drop-in fix.",
+    "reason": "With one mapping left, the track is indeed rebuilt twice, but only on the rare sync that splits a file, and the result is correct. Passing remaining_item would also skip the album mapping cleanup in _after_provider_mapping_removed, so the proposed change is not a plain win.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1081
    },
    {
     "ids": [
-     "C4"
+     "B4"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The overwrite does replace metadata and external ids with those of the matching file. The last review asked for this rebuild, because stored data cannot be traced back to the file that added it, and remove_provider_mapping already does the same when one source is left. The provider mappings are kept, so the remaining loss is limited to extra details on a rare split.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Rebuilding from the matching file was requested in an earlier review, because what the detached file added can't be told apart from the rest. The existing item refresh and the single-mapping refresh overwrite a track from one provider copy in the same way, and no command for setting a user's own artwork on a track was found.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1087
    }
@@ -60,10 +60,10 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Do not count streaming matches as other files when deciding whether to detach a retagged file.",
+    "point": "Count only mappings from providers that serve the user's own files as other files, not streaming matches.",
     "raised_by": [
-     "review-4907295004",
-     "pullreview-6323461332"
+     "pullreview-6323461332",
+     "review-4907295004"
     ],
     "settled_by": [
      "review-4992373640",
@@ -72,10 +72,10 @@
     "status": "addressed"
    },
    {
-    "point": "Restore the kept file's disc and track number after the split.",
+    "point": "Restore the kept file's album position after the split.",
     "raised_by": [
-     "review-4907295008",
-     "pullreview-6323461332"
+     "pullreview-6323461332",
+     "review-4907295008"
     ],
     "settled_by": [
      "review-4992373731",
@@ -84,10 +84,10 @@
     "status": "addressed"
    },
    {
-    "point": "Force the item index in the recording_ids subquery.",
+    "point": "Force the item index in the recording id lookup.",
     "raised_by": [
-     "review-4907295011",
-     "pullreview-6323461332"
+     "pullreview-6323461332",
+     "review-4907295011"
     ],
     "settled_by": [
      "review-4992373805",
@@ -96,10 +96,10 @@
     "status": "addressed"
    },
    {
-    "point": "Keep copies together when they all get the same new recording ID.",
+    "point": "Keep copies that all got the same new recording id on one track.",
     "raised_by": [
-     "review-4992420801",
-     "pullreview-6429562084"
+     "pullreview-6429562084",
+     "review-4992420801"
     ],
     "settled_by": [
      "review-5039306484",
@@ -108,10 +108,10 @@
     "status": "addressed"
    },
    {
-    "point": "Read the remaining file before removing the retagged one, so a failed fetch does not drop it from the library.",
+    "point": "Read the remaining files before removing the retagged one, so a failed fetch doesn't drop it from the library.",
     "raised_by": [
-     "review-4992420802",
-     "pullreview-6429562084"
+     "pullreview-6429562084",
+     "review-4992420802"
     ],
     "settled_by": [
      "review-5039306686",
@@ -120,19 +120,23 @@
     "status": "addressed"
    },
    {
-    "point": "Remove the original track from the retagged file's album, also when a streaming match remains.",
+    "point": "Remove the outdated album link when the files are on different albums, also when a streaming match remains.",
     "raised_by": [
-     "review-4992420805",
-     "review-5039042919",
      "pullreview-6429562084",
+     "review-4992420805",
      "pullreview-6487479941",
+     "review-5039042919",
      "pullreview-6509833520"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-5039306958",
+     "review-5057640168",
+     "review-5057649263"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Normalize stored recording IDs before comparing them.",
+    "point": "Normalize stored recording ids before comparing them.",
     "raised_by": [
      "pullreview-6429562084"
     ],
@@ -143,10 +147,10 @@
     "status": "addressed"
    },
    {
-    "point": "Split files that were both retagged to different new recording IDs.",
+    "point": "Split files that both got different new recording ids before the next sync.",
     "raised_by": [
-     "review-5038430064",
-     "pullreview-6486747998"
+     "pullreview-6486747998",
+     "review-5038430064"
     ],
     "settled_by": [
      "review-5039307188",
@@ -157,8 +161,8 @@
    {
     "point": "Detach a retagged file for every account on the same server.",
     "raised_by": [
-     "review-5038430072",
-     "pullreview-6486747998"
+     "pullreview-6486747998",
+     "review-5038430072"
     ],
     "settled_by": [
      "review-5039307405",
@@ -167,10 +171,10 @@
     "status": "addressed"
    },
    {
-    "point": "Save the new recording ID when all copies agree, to avoid repeated requests on later syncs.",
+    "point": "Save the new recording id when all copies agree, to avoid repeated provider requests on every sync.",
     "raised_by": [
-     "review-5038430084",
-     "pullreview-6486747998"
+     "pullreview-6486747998",
+     "review-5038430084"
     ],
     "settled_by": [
      "review-5039307644",
@@ -179,13 +183,34 @@
     "status": "addressed"
    },
    {
-    "point": "Rebuild the original track's artists, title and duration from the matching file when several sources remain, and test it.",
+    "point": "Rebuild the original track's artists, title and duration from the matching file when several sources remain.",
     "raised_by": [
-     "review-5056683622",
-     "pullreview-6509833520"
+     "pullreview-6509833520",
+     "review-5056683622"
+    ],
+    "settled_by": [
+     "review-5057640069",
+     "review-5057649158"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Let the split continue when a streaming match can't be read because its account is disabled or unavailable.",
+    "raised_by": [
+     "pullreview-6510100392",
+     "review-5056914936"
     ],
     "settled_by": [],
-    "status": "addressed"
+    "status": "open"
+   },
+   {
+    "point": "Update the recording id for a file that is alone on its track, and join it to the track that already has that id.",
+    "raised_by": [
+     "pullreview-6510100392",
+     "review-5056914941"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -194,21 +219,8 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @pcc0x! The split works well and has good test coverage, with two cases still to fix. Both requests from the last review are addressed: when several sources remain, the original track gets its artists, title and duration back from the matching file, and it leaves the retagged file's album unless a remaining file or streaming match belongs there.\n\n**Requested changes**\n\n1. [PROBLEM] A disabled or unavailable streaming account can prevent a retagged file from splitting off its track (see the comment on `tracks.py:1050`).\n2. [PROBLEM] One song can stay in the library twice if its copies report the same new recording ID at different times (see the comment on `tracks.py:1033`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1050,
-    "body": "[PROBLEM] Sync checks streaming matches only to find out which album they're on, but if an account is disabled or unavailable, the retagged file fails to sync and won't split off until the account is back. Let the split continue if a streaming match can't be read, and keep any album links that might belong to that match. Add a test with an unavailable streaming account.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1033,
-    "body": "[PROBLEM] When a file is alone on its track, sync stops here before saving its new recording ID. If Jellyfin sees the retag first and its copy splits off, then Plex reports the same new ID later, the Plex track keeps the old ID and the song stays in the library twice. Update the recording ID even for a lone file, join it to the track that already has that ID, and add a test for this sequence.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @pcc0x! The split works well and has good test coverage. Only the two requests from the last review remain open, with no new ones. All other earlier requests are fixed, including cleaning up album links when a streaming match remains and restoring the original track's artists, title and duration.\n\n**Requested changes**\n\n1. [PROBLEM] A disabled or unavailable streaming account stops the retagged file from syncing and splitting off, even though sync only needs the streaming match to check its album. At `tracks.py:1050`, let the split continue when the match can't be read, keep any album links that might belong to it, and add a test with an unavailable streaming account.\n2. [PROBLEM] If Jellyfin reports a new recording ID first and its copy splits off, the remaining OpenSubsonic copy keeps the old ID even after its server reports the same new one, leaving the song in the library twice. At `tracks.py:1033`, update the recording ID even when only one file remains on a track, join that file to the track that already has the new ID, and add a test for this sequence.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -221,9 +233,9 @@
     "draft": null
    }
   },
-  "summary": "Two problems remain: an unavailable streaming match blocks the split, and copies that report the same new recording ID at different times stay duplicated. All earlier requested changes are fixed."
+  "summary": "Two problems from the last review are still open on the same commit: an unavailable streaming account blocks the split, and a lone retagged file keeps its old recording ID. No new requested changes."
  },
- "request_id": "server-8991-push-f92cfba21017",
- "seconds": 114.58351803699998,
- "credits": 85.50814
+ "request_id": "server-8991-refresh-f92cfba21017-2612252324",
+ "seconds": 101.40339499600002,
+ "credits": 87.60336
 }
