@@ -1,0 +1,245 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a04987849dc97efb5229c186eee85acd4eb13a34",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR states that linking an identity to a user follows in #9366. Until then the setup flow aborts on any server that isn't in development mode, so ordinary users never see a sign-in that is always refused. This is what the earlier review asked for: keep it unavailable until account matching lands.",
+    "file": "music_assistant/providers/oidc/setup_flow.py",
+    "line": 50
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The test sign-in and account linking are explicitly left to #9366, and provisioning depends on the same linking. The claim names can already be set as provider options. A new instance can only be set up in development mode, so no ordinary administrator can finish an untested setup.",
+    "file": "music_assistant/providers/oidc/setup_flow.py",
+    "line": 50
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A reconfigure does skip the https check, but it doesn't cause the failure: the External URL was removed separately. Each server sign-in is then refused with https_external_url_required, which tells the administrator what to set.",
+    "file": "music_assistant/providers/oidc/setup_flow.py",
+    "line": 52
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The setup flow framework strips every secure value from a form, so an empty field that keeps the stored secret is the expected pattern, and the field description says so. Only switching the same client ID from confidential to public is not possible, which is rare.",
+    "file": "music_assistant/providers/oidc/setup_flow.py",
+    "line": 179
+   },
+   {
+    "ids": [
+     "A5",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Availability is only rechecked once the provider is already marked unavailable, and get_metadata answers from a one-hour cache. A failed token request doesn't mark it unavailable either. An outage after a successful load therefore leaves the button on the login page, while the README and the PR description say it is left out.",
+    "file": "music_assistant/providers/oidc/__init__.py",
+    "line": 200
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "json_dumps returns a string, so the limit does count characters. It is only a rough cap on the stored claims, and exceeding it somewhat with non-ASCII text breaks nothing.",
+    "file": "music_assistant/providers/oidc/identity.py",
+    "line": 98
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "DEVELOPMENT.md is now only an index that points to the contributors site and the README files. The guidance for auth provider authors is in the webserver README under 'Adding New Authentication Providers', and this PR updates it.",
+    "file": "music_assistant/controllers/webserver/README.md",
+    "line": 620
+   },
+   {
+    "ids": [
+     "A8",
+     "B1",
+     "B2",
+     "B3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private helpers in __init__.py, identity.py and setup_flow.py have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/oidc/__init__.py",
+    "line": 294
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "OpenID Connect client in music_assistant/helpers/oidc.py, tested against a fake identity provider.",
+    "status": "met",
+    "evidence": "Already present from server#8863: music_assistant/helpers/oidc.py:153, covered by tests/helpers/test_oidc.py"
+   },
+   {
+    "requirement": "Provider files: __init__.py, setup_flow.py, presets.py, constants.py, strings.json, icon.svg.",
+    "status": "met",
+    "evidence": "All are added in music_assistant/providers/oidc/"
+   },
+   {
+    "requirement": "Setup flow with a preset, an issuer with discovery checks and a client, showing the callback URLs to register.",
+    "status": "met",
+    "evidence": "music_assistant/providers/oidc/setup_flow.py:44; test_new_instance and test_unusable_issuer in tests/providers/oidc/test_setup_flow.py"
+   },
+   {
+    "requirement": "Setup flow steps for claims and provisioning.",
+    "status": "not-applicable",
+    "evidence": "Provisioning depends on the account linking that the PR leaves to #9366. The claim names can be set as options: music_assistant/providers/oidc/__init__.py:110"
+   },
+   {
+    "requirement": "The Google preset needs an https External URL.",
+    "status": "met",
+    "evidence": "music_assistant/providers/oidc/setup_flow.py:89; test_google_needs_an_https_external_url"
+   },
+   {
+    "requirement": "A reconfigure keeps the stored client secret.",
+    "status": "met",
+    "evidence": "music_assistant/providers/oidc/setup_flow.py:192; test_reconfigure_keeps_the_secret_of_the_same_client"
+   },
+   {
+    "requirement": "Login with PKCE, nonce and state, RFC 9207 iss, token endpoint auth methods, every ID token check, JWKS cache with key rotation and userinfo fallback.",
+    "status": "met",
+    "evidence": "music_assistant/providers/oidc/__init__.py:233 and music_assistant/helpers/oidc.py:247; tests/providers/oidc/test_provider.py and tests/helpers/test_oidc.py"
+   },
+   {
+    "requirement": "A sign-in hands the verified identity to the shared linking rules.",
+    "status": "not-applicable",
+    "evidence": "The PR leaves this to #9366; music_assistant/providers/oidc/__init__.py:271 refuses until then, and setup is limited to development mode"
+   },
+   {
+    "requirement": "Test sign-in step with 'link to my account'.",
+    "status": "not-applicable",
+    "evidence": "The PR description leaves this to #9366"
+   },
+   {
+    "requirement": "Tests against a fake identity provider on a test server.",
+    "status": "met",
+    "evidence": "tests/providers/oidc/test_provider.py and test_set_up_and_sign_in in tests/providers/oidc/test_setup_flow.py"
+   },
+   {
+    "requirement": "DEVELOPMENT.md notes for auth providers.",
+    "status": "met",
+    "evidence": "DEVELOPMENT.md:21 now points to the README files; the notes are in music_assistant/controllers/webserver/README.md:620"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Every OIDC sign-in is rejected; wait for account matching or keep OIDC unavailable until that lands.",
+    "raised_by": [
+     "review-5041392313",
+     "pullreview-6490223540"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Setup ends without a test sign-in or account linking, so an administrator can save untested settings. Setup is now limited to development mode until #9366 adds those steps.",
+    "raised_by": [
+     "review-5041392319",
+     "pullreview-6490223540"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Use the HTTPS External URL at sign-in for providers that require HTTPS, such as Google.",
+    "raised_by": [
+     "review-5041392332",
+     "pullreview-6490223540"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Show the provider's name on the login button instead of its instance ID.",
+    "raised_by": [
+     "review-5041392342",
+     "pullreview-6490223540"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Pass along the original error and its translation key when a sign-in can't start.",
+    "raised_by": [
+     "review-5041392349",
+     "pullreview-6490223540"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the webserver README to describe AuthProvider and remove the outdated Home Assistant references.",
+    "raised_by": [
+     "pullreview-6490223540"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ashtonian! The OpenID Connect provider and its sign-in checks look solid and are well tested. There's one change left to make.\n\nLimiting setup to development mode addresses the earlier concerns about sign-ins being refused and the missing test sign-in for now. Account linking and the test sign-in will follow in #9366. Google sign-ins now return to the HTTPS External URL, the login button shows the provider's name, and users see why a sign-in can't start. The webserver guide now describes `AuthProvider` too.\n\n**Requested changes**\n\n1. [PROBLEM] If the identity provider goes down after Music Assistant starts, the login button still sends users to an unreachable page (see the comment on `music_assistant/providers/oidc/__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/oidc/__init__.py",
+    "line": 200,
+    "body": "[PROBLEM] Music Assistant only checks again when it already considers the provider unavailable, so the login button stays visible if the provider goes down after loading. Even a failed request during sign-in doesn't mark it unavailable. Please check periodically while the provider is available too, without relying on the provider information cached for an hour, or update the README's Availability section to describe when the button actually disappears.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the OpenID Connect provider of backlog#189: provider files, setup of preset, issuer and client, the verified login and its tests. Account linking, provisioning and the test sign-in follow in #9366.",
+    "draft": null
+   }
+  },
+  "placement": {
+   "verdict": "server",
+   "signals": [
+    "The linked request, backlog#189, was opened by a maintainer 78 days before the PR and plans this provider as part of the server.",
+    "A maintainer reviewed the PR, pushed changes to it and is updating the follow-up #9366."
+   ],
+   "comment": ""
+  },
+  "summary": "One problem: the login button stays visible when the identity provider goes down after loading. The earlier requested changes are settled, and account linking and the test sign-in are left to #9366."
+ },
+ "request_id": "server-9157-issue-8066962055",
+ "seconds": 140.84733152400003,
+ "credits": 101.83386
+}
