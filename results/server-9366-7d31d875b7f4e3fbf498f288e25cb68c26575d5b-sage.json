@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7d31d875b7f4e3fbf498f288e25cb68c26575d5b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1281,
+   "explanation": "`purpose=\"link\"` requires a `code_challenge`, which is only accepted with `redirect_target=\"app\"`, which in turn requires Remote Access. A regular user on a direct or local connection therefore cannot link a sign-in to their own account, although the linked issue asks for an explicit link from the profile and the description does not list this among its deviations; support linking on direct connections or call out the gap.",
+   "principle": "A change must resolve the linked issue; leaving part of it unaddressed must be flagged.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2472,
+   "explanation": "The new `user_identities.refresh_token` column is never written or read, and `StoredIdentity` does not have it. Drop it and add it with the feature that needs it, so the schema does not carry an unused, plain-text credential field.",
+   "principle": "Avoid speculative flexibility; do not add structure without a real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/webserver/test_auth_db_migration.py",
+   "line": 347,
+   "explanation": "This test covers an older server stamping version 6 on a version 7 database, followed by another upgrade. That is a downgrade round trip, which is not supported, so the test locks in behavior the project does not promise and can be removed.",
+   "principle": "Going back to an older server version is not supported, so a data migration never has to survive a downgrade.",
+   "citation_url": "https://github.com/music-assistant/server/pull/7528#discussion_r4552320838"
+  }
+ ],
+ "request_id": "server-9366-issue-8071066489",
+ "seconds": 244.11410090099992,
+ "credits": 215.82652
+}
