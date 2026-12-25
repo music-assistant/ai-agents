@@ -6,51 +6,41 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "_request_json gives timeouts and 5xx answers the reason UNREACHABLE, and _fetch_keys already gives KEYS_UNAVAILABLE for an invalid key set. discover rewrites both to KEYS_UNAVAILABLE, so an outage of the key set endpoint looks like a broken key set. This contradicts the description, and no test covers it.",
+    "reason": "_request_json reports timeouts and 5xx answers as UNREACHABLE, but discover rewrites every key set error to KEYS_UNAVAILABLE. _fetch_keys already sets that reason for invalid key sets, so the handler only loses information. Already raised on this same head and still open.",
     "file": "music_assistant/helpers/oidc.py",
     "line": 139
    },
    {
     "ids": [
-     "A1",
+     "A2",
      "B3",
-     "C2"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The mismatch is real: an empty or null preferred_username triggers UserInfo, but its value is then skipped because the key exists. It needs a provider that sends the claim empty in the ID token and filled in UserInfo, which is unusual, and the sign-in itself still verifies.",
+    "reason": "The two checks do differ: an empty or null preferred_username triggers the UserInfo request but is not replaced. It only matters for a provider that sends an empty value in the ID token and a filled one in UserInfo, which is unusual. A claim that is left out, the normal case, is filled and tested.",
     "file": "music_assistant/helpers/oidc.py",
     "line": 473
    },
    {
     "ids": [
-     "B2"
+     "A3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Keeping the old keys when a refresh fails is deliberate and stated in the description. The wrong reason only shows when a key rotation coincides with a key set outage while the token endpoint still works. The sign-in fails either way, so only the reported reason is less precise.",
-    "file": "music_assistant/helpers/oidc.py",
-    "line": 338
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "OIDCError is a dedicated typed error with a reason for its caller to translate, not a bare built-in. Other helpers do the same, such as SupervisorError in helpers/hassio.py. Nothing calls the client yet, so no handler misses it today.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "OIDCError is a dedicated typed error with a reason and is documented for callers, not a bare built-in being raised. The repository has the same pattern in helpers and models, such as SupervisorError and SetupFlowError, and no caller here relies on catching MusicAssistantError.",
     "file": "music_assistant/helpers/oidc.py",
     "line": 72
    },
    {
     "ids": [
-     "A2",
-     "C4"
+     "A4",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
@@ -60,11 +50,21 @@
    },
    {
     "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When a forced refresh fails, the old keys are returned and the sign-in ends with ID_TOKEN instead of the outage. This needs a key rotation and a key set outage at the same time, the sign-in is still safely refused, and keeping the old keys is the documented behaviour.",
+    "file": "music_assistant/helpers/oidc.py",
+    "line": 338
+   },
+   {
+    "ids": [
      "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "IdentityProvider.authorize is defined but never called in the test file. The authorization URL and the code exchange are each tested separately, so this is only an unused helper.",
+    "reason": "IdentityProvider.authorize is defined but no test calls it. The authorization URL parameters and the code exchange are each tested separately, so this is an unused test helper rather than a serious coverage gap.",
     "file": "tests/helpers/test_oidc.py",
     "line": 78
    }
@@ -73,17 +73,17 @@
    {
     "requirement": "Provider files: __init__.py, client.py, setup_flow.py, presets.py, constants.py, strings.json, icon.svg",
     "status": "not-applicable",
-    "evidence": "The description limits this PR to the client in music_assistant/helpers/oidc.py; the oidc provider follows in #9157."
+    "evidence": "The PR says it is only the first piece, the client helper; the oidc sign-in provider is in #9157."
    },
    {
-    "requirement": "Setup flow: preset, issuer with discovery checks, client, claims, provisioning; Google preset needs an https External URL; a reconfigure keeps the stored client secret",
+    "requirement": "Setup flow: preset, issuer with discovery checks, client, claims, provisioning, https External URL for Google, stored client secret kept on reconfigure",
     "status": "not-applicable",
-    "evidence": "The setup flow is outside this first piece; the PR only adds the discovery helper it can use."
+    "evidence": "The setup flow is outside this PR, which only supplies the discover helper it can use."
    },
    {
     "requirement": "Login: PKCE, nonce and state, RFC 9207 iss, token endpoint auth methods, every ID token check, JWKS cache with key rotation, userinfo fallback",
     "status": "met",
-    "evidence": "Implemented in music_assistant/helpers/oidc.py and covered by tests/helpers/test_oidc.py:269 (PKCE, nonce, state), :987 (iss), :305 (auth methods), :353 (ID token claims), :519 (key rotation) and :623 (UserInfo)."
+    "evidence": "The client part is in music_assistant/helpers/oidc.py (OIDCClient). Covered in tests/helpers/test_oidc.py by test_authorization_url_carries_pkce_nonce_state_and_scopes, test_check_response_issuer, test_registered_client_authentication_methods, test_untrusted_id_token_claims_are_rejected, test_a_key_rotation_refreshes_the_key_set_once and test_userinfo_fills_in_profile_claims_the_id_token_leaves_out."
    },
    {
     "requirement": "Test sign-in step with \"link to my account\" (SetupFlowContext.owner_user_id)",
@@ -93,29 +93,27 @@
    {
     "requirement": "Tests against a fake identity provider on a pytest-aiohttp test server",
     "status": "met",
-    "evidence": "tests/helpers/test_oidc.py:197 starts the fake provider over HTTPS with aiohttp_server."
+    "evidence": "tests/helpers/test_oidc.py: the idp fixture starts an HTTPS identity provider with aiohttp_server."
    },
    {
     "requirement": "DEVELOPMENT.md notes for auth providers",
     "status": "not-applicable",
-    "evidence": "This PR adds no auth provider, only the client."
+    "evidence": "This PR adds no auth provider, only the client helper."
    },
    {
     "requirement": "A sign-in hands the verified identity to the shared linking rules",
     "status": "not-applicable",
-    "evidence": "The client returns the verified claims; linking belongs to the provider in #9157."
+    "evidence": "The client returns the verified claims; nothing on dev uses it yet, and the provider that does is in #9157."
    }
   ],
   "human_points": [
    {
-    "point": "Reject an invalid or HTTP issuer URL in discovery with an OIDCError before fetching anything, and add tests.",
+    "point": "Discovery should reject an invalid or HTTP issuer URL with an OIDCError before fetching anything, with tests for both.",
     "raised_by": [
      "pullreview-6490856136",
      "review-5041929950"
     ],
-    "settled_by": [
-     "pullreview-6497387840"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -128,6 +126,15 @@
      "issue-8053337431"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Discovery should report a key set endpoint that is down as UNREACHABLE instead of KEYS_UNAVAILABLE, with a test for a 5xx answer.",
+    "raised_by": [
+     "pullreview-6503266435",
+     "review-5051907981"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -136,15 +143,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ashtonian! The client meets the sign-in requirements of backlog#189, with one change still needed. Nothing uses it yet, so existing sign-ins are unaffected.\n\nBoth earlier requests are now addressed: discovery rejects invalid and HTTP issuer URLs before making any requests, and the tests cover successful sign-ins with PS256 and ES256.\n\n**Requested changes**\n\n1. [PROBLEM] Discovery reports a provider outage as an invalid key set when it can't fetch the signing keys (see the comment on `oidc.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/helpers/oidc.py",
-    "line": 139,
-    "body": "[PROBLEM] If the provider's key set endpoint times out or returns a 5xx response during discovery, Music Assistant can't tell that the provider is down rather than serving an invalid key set. Remove the error handler here so the original reason reaches the caller unchanged; the code that fetches the keys already reports invalid key sets separately. Add a test that checks a 5xx response from this endpoint is reported as `UNREACHABLE`.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @ashtonian! The client meets the sign-in requirements of backlog#189 and is well tested, with one earlier request still open. Nothing uses it yet, so existing sign-ins are unaffected.\n\nTwo earlier requests are now addressed: discovery rejects invalid and HTTP issuer URLs before making any requests, with tests for both cases, and the tests cover successful sign-ins with PS256 and ES256.\n\n**Requested changes**\n\n1. [PROBLEM] When the provider's signing key endpoint times out or returns a 5xx response during discovery, Music Assistant can't tell a provider outage from an invalid set of keys. In `music_assistant/helpers/oidc.py:139`, let the original error through and add a test that checks a 5xx response is reported as `UNREACHABLE`.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -153,13 +153,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The OpenID Connect client for backlog#189: discovery checks, PKCE sign-in, ID token verification, key rotation and UserInfo fallback, with tests. The provider, setup flow and presets follow separately.",
+    "covers": "The OpenID Connect client for backlog#189: discovery checks, the login flow with PKCE, ID token checks, key rotation and UserInfo, plus tests. The provider files, setup flow and docs are not included.",
     "draft": null
    }
   },
-  "summary": "One problem: discovery reports a key set endpoint that is down as a broken key set. The sign-in requirements this PR covers are met, and both earlier requested changes are fixed."
+  "summary": "One earlier problem is still open: discovery reports a key set outage as an invalid key set. The login and test requirements this PR covers are met."
  },
- "request_id": "server-8863-push-44d0739be28c",
- "seconds": 55.94503689999999,
- "credits": 50.05818
+ "request_id": "server-8863-refresh-44d0739be28c-2612250230",
+ "seconds": 54.20970891500001,
+ "credits": 54.31146
 }
