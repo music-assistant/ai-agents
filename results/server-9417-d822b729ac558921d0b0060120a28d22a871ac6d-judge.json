@@ -1,0 +1,97 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d822b729ac558921d0b0060120a28d22a871ac6d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The auth_link label with the link is removed and the link now only sits in the English text of the existing key authenticate.description. All 11 locales that translate this key have no {0}, and _lookup prefers the locale text, so those users see 'open the sign-in page' without a link. Only copy_text still carries the URL.",
+    "file": "music_assistant/providers/audible/setup_flow.py",
+    "line": 85
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The translated Google Drive and OneDrive texts have no {0}, so they don't explain the redirect address offered through copy_text. The address was not shown in this form before, so nothing is lost, and the text corrects itself once the translations are updated.",
+    "file": "music_assistant/providers/filesystem_cloud/base.py",
+    "line": 99
+   },
+   {
+    "ids": [
+     "B2",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The hint is based on data that already holds the submitted secret. After a failed first setup, such as a mistyped token, the form says a saved one can be kept although nothing was saved, and leaving it empty retries the value that just failed. The same pattern is in feiniu_music, filesystem_cloud and filesystem_yandex_disk. The PR says the hint only shows when there is a saved one.",
+    "file": "music_assistant/providers/deezer/setup_flow.py",
+    "line": 41
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The test does accept a progress_text string without checking that the call passes text, but every current progress_until call in the providers passes it. This is a possible gap for later changes, not a present fault.",
+    "file": "tests/controllers/translations/test_setup_flow_texts.py",
+    "line": 142
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach is sound, and the new test should help keep setup instructions complete. Two issues with what users see during setup still need fixing.\n\n**Requested changes**\n\n1. [PROBLEM] Users in 11 languages lose the clickable Audible sign-in link (see the comment on `audible/setup_flow.py`).\n2. [PROBLEM] After a failed first setup, several providers offer to keep credentials that were never saved (see the comments on `deezer/setup_flow.py` and `feiniu_music/setup_flow.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/audible/setup_flow.py",
+    "line": 85,
+    "body": "[PROBLEM] The 11 existing translations take precedence over the English instructions but have no `{0}` placeholder for the sign-in link. Users in those languages can still copy the address but can no longer click the link. Give this step a new ID and its own text so users get the English instructions with the link until translations are available.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/deezer/setup_flow.py",
+    "line": 41,
+    "body": "[PROBLEM] If Deezer rejects a token during first setup, the form treats the token just entered as saved. Leaving the field empty then retries the same rejected token. Show the hint only if a token was already stored before setup began, and apply the same check to the client secret in `filesystem_cloud/base.py:148` and `filesystem_yandex_disk/setup_flow.py:90`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/feiniu_music/setup_flow.py",
+    "line": 45,
+    "body": "[PROBLEM] After a failed first setup, the form offers to keep the password just entered even though it was never saved. Show the hint only if a password was already stored before setup began.",
+    "suggestion": "                    if entry.key == \"password\" and original_password"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: translated Audible setups lose the clickable sign-in link, and the \"keep the saved\" hint also shows after a failed first setup. The PR links no backlog item."
+ },
+ "request_id": "server-9417-issue-8076654310",
+ "seconds": 95.74907519099997,
+ "credits": 81.68448
+}
