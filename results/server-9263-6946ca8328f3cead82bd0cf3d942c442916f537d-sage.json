@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6946ca8328f3cead82bd0cf3d942c442916f537d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 34,
+   "explanation": "`_LRC_OFFSET_RE` only matches lowercase `[offset:500]` without spaces, so `[offset: 500]` or `[Offset:500]` is still stripped as an ID tag but its offset is silently ignored, leaving line and word timings off. Allow surrounding whitespace and ignore case, as the offset regex in `feiniu_music/lyrics.py` already does.",
+   "principle": "Reviews cover correctness and bugs, and consistency with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 215,
+   "explanation": "The shifted time is rounded to the precision of the original tag, so an `[mm:ss]` line loses sub-second offsets: `[00:12]` with `[offset:500]` stays `[00:12]`, while `parse_enhanced_lrc` gives 11.5s for the same line. Write at least two decimals when an offset is applied so the LRC fallback and the word document agree.",
+   "principle": "Reviews cover correctness and bugs, and consistency with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several line timestamps keeps only the first one, but the code emits a copy for every timestamp with shifted word timings, and `test_parse_enhanced_lrc_repeats_word_lines_for_each_timestamp` asserts that. Update the docstring to describe the repetition.",
+   "principle": "Docstrings must tell the caller what the function does and describe its current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 90,
+   "explanation": "The docstring says `_text` keeps boolean words, but the function returns None for a bool; those words are kept only because the custom YAML loader never turns them into booleans. Drop the boolean claim from the docstring.",
+   "principle": "Docstrings must tell the caller what the function does and describe its current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9263-push-6946ca8328f3",
+ "seconds": 123.62492113799999,
+ "credits": 100.7423
+}
