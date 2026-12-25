@@ -2,7 +2,7 @@
  {
   "request_id": "server-9415-issue-8074182549",
   "attempt": 1,
-  "time": "2026-12-25T19:17:02Z",
+  "time": "2026-12-25T19:17:09Z",
   "talk_at": "2026-12-25T19:08:00Z",
   "action": "review",
   "requested_by": "marcelveldt",
@@ -17,7 +17,7 @@
   },
   "judge": "ok",
   "review": {
-   "full_head": null,
+   "full_head": "a26b3a563f3dea50e0f61a8c8fa02237540fd43d",
    "mode": "full"
   },
   "still_open": [
@@ -26,9 +26,17 @@
    "[problem] music_assistant/providers/airplay/live_feed.py:128: The feed calls resync_live without the player lock that set_members holds around add_client. Between the refill and the new START, seconds_streamed is near zero while start_time is still the old one and the reference member still reports"
   ],
   "verdict": "not-ready-yet",
-  "posted": [],
-  "said": {},
-  "outcome": "posting",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/9415#pullrequestreview-6509874717"
+  ],
+  "said": {
+   "review": [
+    "[critical] music_assistant/providers/airplay/stream_session.py:1849: With a live feed, a fourth corrected round still flushes and refills every member, and the loop then ends without another START. The else branch records the old instant and timeline_started is set, so a rare failure to converge now",
+    "[critical] music_assistant/providers/airplay/live_feed.py:128: resync_live raises after two failed attempts. When the flushes failed, all ffmpeg processes are already gone, so _retire_player_ffmpeg returns before it sends an EOF and the members stay connected and silent. AirPlayPlayer.resync_live_so",
+    "[problem] music_assistant/providers/airplay/live_feed.py:128: The feed calls resync_live without the player lock that set_members holds around add_client. Between the refill and the new START, seconds_streamed is near zero while start_time is still the old one and the reference member still reports"
+   ]
+  },
+  "outcome": "done",
   "memory": [],
   "read_all": true,
   "schema": {},
@@ -36,6 +44,22 @@
    "needed": true,
    "ok": false
   },
-  "open_points": []
+  "open_points": [],
+  "blocked": [
+   "the review doesn't find it ready to merge",
+   "it needs a test on real hardware that the author hasn't confirmed",
+   "PR must be open and not a draft",
+   "music_assistant/providers/airplay/manifest.json adds or changes requirements",
+   "music_assistant/controllers/streams/README.md is outside providers",
+   "music_assistant/helpers/live_timeline.py is outside providers",
+   "music_assistant/models/media_capabilities.py is outside providers",
+   "tests/helpers/test_live_timeline.py is outside providers",
+   "tests/models/test_provider_protocol_capabilities.py is outside providers",
+   "must touch exactly one provider, touches ['airplay', 'airplay_receiver', 'sendspin']",
+   "provider airplay is excluded from auto-approval",
+   "provider sendspin is excluded from auto-approval",
+   "provider airplay_receiver is excluded from auto-approval"
+  ],
+  "backport_applies": false
  }
 ]
