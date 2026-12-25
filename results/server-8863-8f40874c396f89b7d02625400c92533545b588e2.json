@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "8f40874c396f89b7d02625400c92533545b588e2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 329,
+   "explanation": "When a provider rotates its signing key and the JWKS refresh returns HTTP 503, this handler suppresses UNREACHABLE and retries verification with the old keys, ultimately reporting ID_TOKEN. Preserve the refresh error and propagate it if the cached keys cannot verify the token."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 470,
+   "explanation": "An empty or null preferred_username triggers the UserInfo request at line 287, but this membership check prevents the returned username from replacing the unusable value. Apply the same missing-value condition when merging preferred_username."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 518,
+   "explanation": "An oversized HTTP 5xx response raises the endpoint-specific invalid_reason before the status classification runs, contradicting the requirement that 5xx responses identify an unreachable provider. Determine the status-based reason before reading the body."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 489,
+   "explanation": "The private helpers from _request_json onward use multiline docstrings with parameter lists. Keep private-helper docstrings to one line per the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/helpers/test_oidc.py",
+   "line": 79,
+   "explanation": "IdentityProvider.authorize is never called, so the fake provider relies on prepopulated authorization values rather than exercising the complete flow. Use it in the successful code-exchange test or remove the unused helper."
+  }
+ ],
+ "request_id": "server-8863-issue-8053540049",
+ "seconds": 25.629012953000014,
+ "credits": 52.05644
+}
