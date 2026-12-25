@@ -1,0 +1,82 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4b5889e53066e9135935258f443c0a235d7b1ab5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 134,
+   "explanation": "A line whose word tags hold no text, such as `[00:20.00]<00:20.00>` for an instrumental break, yields no words, so the raw body becomes the line text. Word mode then shows the literal `<00:20.00>`, while line mode strips it.",
+   "fix": "Remove the word tags from the body before using it as line text, and add a test with an empty timed line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 136,
+   "explanation": "Timestamped lines without text are dropped, although LRC files use them to mark the end of a verse. If the previous line has no closing word tag, nothing tells word mode that it ended, while line mode still gets the empty line.",
+   "fix": "Use the empty line's timestamp as the end of the preceding line, or keep the empty line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 34,
+   "explanation": "The offset pattern only accepts lowercase `[offset:500]` without spaces. `[offset: 500]` or `[Offset:500]` is stripped as an ID tag and its offset is silently ignored, although the FeiNiu parser in this repository accepts both forms.",
+   "fix": "Allow whitespace around the number and match case-insensitively, as `_OFFSET` in `feiniu_music/lyrics.py` does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several timestamps keeps only the first one, but the code now creates a copy for every timestamp with shifted word timings.",
+   "fix": "Say that such a line is repeated for each timestamp."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/helpers/test_lyrics.py",
+   "line": 341,
+   "explanation": "This test claims to check the wire format but uses the standard library's `json`, which always writes named tuples as arrays. The server uses orjson with its own fallback for such types, so the test would still pass if that path broke.",
+   "fix": "Serialize with `json_dumps` from `music_assistant.helpers.json`, and include a `MediaItemLyrics` document in the value."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 32,
+   "explanation": "The `media_items` import is only reformatted onto several lines; no name was added or removed, so this is unrelated churn.",
+   "fix": "Restore the single-line import."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`normalize_lrc_lyrics` now applies the `[offset:]` tag. FeiNiu handles offsets itself, but drops the tag before normalizing its synced lyrics, so the offset is not applied twice.",
+   "file": "music_assistant/providers/feiniu_music/lyrics.py",
+   "line": 81
+  },
+  {
+   "fact": "Library lyrics are normalized when stored, which removes the offset tag, so normalizing them again on output does not shift them a second time.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2051
+  },
+  {
+   "fact": "AI Radio is the only in-repo caller that unpacks the result of the metadata controller's `get_track_lyrics`, and it now takes three items.",
+   "file": "music_assistant/providers/ai_radio/rendering.py",
+   "line": 806
+  },
+  {
+   "fact": "Music Quiz calls `get_track_lyrics` only to prefetch and ignores the result, so the extra item does not affect it.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1574
+  },
+  {
+   "fact": "The HTTP API serializes results with the server's `json_dumps`, whose fallback turns any tuple, named tuples included, into a list.",
+   "file": "music_assistant/helpers/json.py",
+   "line": 33
+  }
+ ],
+ "unread": [],
+ "summary": "One problem and five minor points, mostly in the enhanced LRC parser; the generated API docs now include the `TrackLyrics` schema. The PR raises `API_SCHEMA_VERSION` from 139 to 140, but the supplied schema data omits that constant and the PR has conflicts, so check the number against the current base when resolving them.",
+ "request_id": "server-9263-push-4b5889e53066",
+ "seconds": 148.755371718,
+ "credits": 156.97716
+}
