@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5df8a419aa2da904c62e2a45a2793a9e07cea01d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 1780,
+   "explanation": "If the status naming another app's item arrives before the session eviction, while the old container is still reported, that item is saved as ours. Once the container turns nameless, `_plays_nameless_load` rejects it and our queue shows as playing until the item changes. The code doesn't show whether speakers use this order, and the new test only covers the eviction arriving first.",
+   "fix": "Clear `_own_item_id` in `_release_evicted_queue`, and add a test where the new item's status is processed before the eviction."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new source is only reached when the speaker names no container type, service or name, so sources that are already recognised keep their existing branch.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 1827
+  },
+  {
+   "fact": "A source the player reports only overrides the active Music Assistant queue if it is in the player's own source list, and `_reflect_source_play_modes` adds the external source there.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 951
+  }
+ ],
+ "unread": [],
+ "summary": "The external source display works as described, and the takeover case raised earlier is handled when the eviction arrives first. One minor point remains about the opposite message order.",
+ "request_id": "server-9385-issue-8051838337",
+ "seconds": 72.703591866,
+ "credits": 92.72698
+}
