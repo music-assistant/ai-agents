@@ -1,0 +1,322 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6946ca8328f3cead82bd0cf3d942c442916f537d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The named tuple branch returns the array schema inline and never writes it to definitions, so generate_schemas_json has no TrackLyrics entry, while the commands page still links the return type to #schema-TrackLyrics. The author's reply says this was fixed, but the code and the only named tuple test still use the inline result. This was requested in the previous review and is still open.",
+    "file": "music_assistant/controllers/webserver/api_docs.py",
+    "line": 298
+   },
+   {
+    "ids": [
+     "A2",
+     "B6",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring says only the first line timestamp is kept, but the code emits one line per timestamp with shifted word timings, and a test asserts that.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 103
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The import is only reformatted over several lines; the imported names are the same as before.",
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 32
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The code reads the document from the same response that carries hasWordSync. Nothing in the repository shows that LRCLIB sets the flag while leaving the document out, so the failure is speculative. In that case the synced lyrics would still be returned.",
+    "file": "music_assistant/providers/lrclib/__init__.py",
+    "line": 128
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A truthy non-iterable words value would raise a TypeError and lose this provider's result, but it needs a malformed document from a service that flagged it as word-synced. Callers catch the error and log a warning. A list check would be cheap hardening.",
+    "file": "music_assistant/providers/lrclib/lyricsfile.py",
+    "line": 71
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The provider only parses the document when LRCLIB reports hasWordSync, so a file without any timed words would contradict the service's own flag. No normal case for this was shown.",
+    "file": "music_assistant/providers/lrclib/__init__.py",
+    "line": 128
+   },
+   {
+    "ids": [
+     "B4",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The rounding loss is real, but only for files that combine whole-second [mm:ss] tags with a sub-second offset. The line is then off by at most about half a second; the usual tags with hundredths are shifted to within their own precision.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 215
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The later copies are shifted from an already clamped start, but this only matters when a repeated line first occurs earlier than the file's positive offset. That is rare, and the error is at most the offset.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 160
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The regex accepts only lowercase offset tags without spaces, while the FeiNiu parser accepts both variants. Other spellings are stripped as ID tags and their offset is ignored, equally in line and word mode.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 34
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring says boolean words are kept, but the function returns None for a bool. Such words survive only because the custom YAML loader leaves them as strings.",
+    "file": "music_assistant/providers/lrclib/lyricsfile.py",
+    "line": 90
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep stored word lyrics after a forced refresh only when the refreshed lyrics match the stored ones.",
+    "raised_by": [
+     "review-5020362100"
+    ],
+    "settled_by": [
+     "review-5020620323",
+     "review-5021056184"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep lines without word timings in mixed enhanced LRC files.",
+    "raised_by": [
+     "review-5020362111"
+    ],
+    "settled_by": [
+     "review-5020620900",
+     "review-5021056603"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Skip LRCLIB lookups for tracks that already have synced lyrics.",
+    "raised_by": [
+     "review-5020362122"
+    ],
+    "settled_by": [
+     "review-5020621477",
+     "review-5021056937"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Bump API_SCHEMA_VERSION for the new lyrics format.",
+    "raised_by": [
+     "review-5020362130"
+    ],
+    "settled_by": [
+     "review-5020621990",
+     "review-5021057332"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Declare PyYAML in the LRCLIB manifest.",
+    "raised_by": [
+     "review-5020362141"
+    ],
+    "settled_by": [
+     "review-5020622493",
+     "review-5021057756"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Subtract the LRC offset so that a positive offset makes lyrics appear sooner.",
+    "raised_by": [
+     "review-5021212645"
+    ],
+    "settled_by": [
+     "review-5021507055",
+     "review-5022753085"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Create a word-timed line for every timestamp of a repeated line.",
+    "raised_by": [
+     "review-5021212681"
+    ],
+    "settled_by": [
+     "review-5021507599",
+     "review-5022753467"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Parse the LRCLIB word-timing file off the event loop.",
+    "raised_by": [
+     "review-5021212689"
+    ],
+    "settled_by": [
+     "review-5021508156",
+     "review-5022753799"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Start text before the first word timestamp at the line's own timestamp.",
+    "raised_by": [
+     "review-5022159165"
+    ],
+    "settled_by": [
+     "review-5022590880",
+     "review-5023514297"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the space between a closing word timestamp and the next word.",
+    "raised_by": [
+     "review-5022159174"
+    ],
+    "settled_by": [
+     "review-5022591344",
+     "review-5023514511"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Explain why every Sendspin player, including older clients, qualifies for ACCURATE_TIME.",
+    "raised_by": [
+     "review-5022159198"
+    ],
+    "settled_by": [
+     "review-5022591779",
+     "review-5023514816"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Log broken LRCLIB lyrics files before falling back to line-synced lyrics.",
+    "raised_by": [
+     "review-5054871228"
+    ],
+    "settled_by": [
+     "review-5055843361",
+     "review-5055854148"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Test how OpenSubsonic requests word timings and selects the main lyrics.",
+    "raised_by": [
+     "review-5054871229"
+    ],
+    "settled_by": [
+     "review-5055843529",
+     "review-5055862229"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Make the generated API docs describe the lyrics response correctly, including a TrackLyrics schema that the commands page can link to, and test the generated docs.",
+    "raised_by": [
+     "review-5054871227",
+     "review-5055854047",
+     "pullreview-6508897763"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Avoid double spaces in word mode when a timestamp has a space on both sides.",
+    "raised_by": [
+     "review-5055883710"
+    ],
+    "settled_by": [
+     "review-5055907844"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a Local files test for word timings from enhanced .lrc files.",
+    "raised_by": [
+     "review-5055883715"
+    ],
+    "settled_by": [
+     "review-5055907978"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Mention word timings from enhanced .lrc files in the Local files README.",
+    "raised_by": [
+     "review-5055883720"
+    ],
+    "settled_by": [
+     "review-5055908113"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @Schnurzel700! The lyrics parsing, storage and provider support look sound overall. One earlier request about the generated API docs is still open.\n\nThe API docs now use `anyOf` for overlapping nullable types, and word mode no longer shows double spaces around timestamps. The Local files tests and README now both cover word timings from enhanced `.lrc` files.\n\n**Requested changes**\n\n1. [PROBLEM] The commands page still links to a missing `TrackLyrics` schema because `music_assistant/controllers/webserver/api_docs.py:298` returns the array description without saving it. Please save it in `definitions` and return a `$ref`, or declare the command's return type as a plain tuple, then test the output of `generate_commands_json` and `generate_schemas_json` rather than just the inline array description.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One earlier request is still open: the generated API docs link to a TrackLyrics schema that is never saved. The other earlier requests are fixed, and a test on a physical Sendspin player is not confirmed."
+ },
+ "request_id": "server-9263-push-6946ca8328f3",
+ "seconds": 97.57610900000003,
+ "credits": 94.86006
+}
