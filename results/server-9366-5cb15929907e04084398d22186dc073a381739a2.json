@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "5cb15929907e04084398d22186dc073a381739a2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 188,
+   "explanation": "An existing identity is accepted without checking whether its user still has a role that permits external sign-in. Changing a linked user to Guest or Service leaves that identity usable, contrary to the stated account restrictions."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/oidc/sign_in.py",
+   "line": 127,
+   "explanation": "The requested fallback claims omit `email_verified`. When the ID token contains all the requested claims but only UserInfo supplies verification, the OIDC client skips UserInfo and a legitimate verified-email match fails or creates a duplicate account."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/oidc/setup_flow.py",
+   "line": 293,
+   "explanation": "`session.finish()` publishes success before the requested account link is written, and a subsequent linking failure is only logged. Complete the link before reporting success or explicitly return its failure to the administrator."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/oidc/setup_flow.py",
+   "line": 223,
+   "explanation": "The last duplicate-issuer check precedes provisioning and the potentially ten-minute sign-in test. Two setup flows can both pass this check and subsequently save instances for the same issuer; enforce uniqueness when persisting the configuration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/oidc/setup_flow.py",
+   "line": 81,
+   "explanation": "The setup flow goes directly from client configuration to provisioning without the required claims step. Providers using nonstandard claim names cannot test their actual username, display name or group mapping before saving."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2035,
+   "explanation": "Email validation happens after `update_user_role` has persisted the requested role. A combined role and email update with an invalid or duplicate email therefore reports failure while retaining the role change; validate the email before applying any changes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/constants.py",
+   "line": 75,
+   "explanation": "The API schema jumps from 139 to 141 despite the project's one-bump-per-release rule. Use the next free version, 140, rather than reserving an additional intermediate version."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2666,
+   "explanation": "The new private methods use multiline docstrings with parameter lists, contrary to the requested private-method style. Keep these docstrings to a single line."
+  }
+ ],
+ "request_id": "server-9366-issue-8067628206",
+ "seconds": 31.995335852999972,
+ "credits": 106.24996
+}
