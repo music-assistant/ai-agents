@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e696b093108e002a4d68b7e4c3956941710dfd15",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 534,
+   "explanation": "The internal clock resolves its initial position before this non-immediate watcher is registered. Opening lyrics midway through a paused track leaves the sheet positioned below the viewport indefinitely because no animation frame changes the position; synchronize after the rows mount and whenever they are rebuilt."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 32,
+   "explanation": "A nonempty words array does not guarantee any word has a start timestamp. Untimed words enable word mode, override usable synced LRC, and render permanently dim because isWordActiveAt rejects every word without a start."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 60,
+   "explanation": "The timing check accepts a start on any word, but the row builder only checks the first word. A line with an untimed opening token and timed subsequent words is silently dropped, potentially leaving a word-only track with no displayed lyrics."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 69,
+   "explanation": "The line fallback discards the words before computing instrumental gaps, so it loses the last word's end when the line has no explicit end. The same word-only document consequently shows countdown breaks on precise players but leaves the preceding lyric highlighted throughout the instrumental on other players."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 530,
+   "explanation": "Word mode removes the transition lead from line activation, but noteProgressState still subtracts that lead from break duration. With the default highlightAhead setting, the countdown finishes half a second before the next word actually appears."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "The usePlayerClock alias is unused by production callers, and the accompanying comment incorrectly says the elapsed-time composable reads it. Both views consume only accurateTime, while LyricsViewer supplies its own wordMode switch."
+  }
+ ],
+ "request_id": "frontend-3677-push-e696b093108e",
+ "seconds": 34.82723674099998,
+ "credits": 163.982
+}
