@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0405c17b567bc4e92fdf0a97059535b63f85cea5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6479,
+   "explanation": "The new private method `_get_bass_management_params` has a multi-paragraph docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line, for example: \"Return the filters that move the bass of the main speakers to the LFE channel, if enabled.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Bass management returns no filters unless the stream has a 5.1 or 7.1 layout and the setting is on. It is off by default, so existing callers of the output plan keep their current filters.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6492
+  },
+  {
+   "fact": "The live DSP stage only accepts stereo streams, so the new 5.1 and 7.1 filters never enter its handover.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1193
+  },
+  {
+   "fact": "The bass branch converts to float before the speakers are summed, so 16- and 24-bit streams do not clip ahead of the LFE limiter.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 637
+  },
+  {
+   "fact": "`_get_rendering_protocol_value` only gained a generic type; its lookup is unchanged, so output channels and stereo sources resolve as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6154
+  },
+  {
+   "fact": "The Sendspin crossover setting uses the shared `CROSSOVER_FREQUENCIES` constant, which has the same 40 to 200 Hz range in steps of 10 as the one it replaces.",
+   "file": "music_assistant/constants.py",
+   "line": 204
+  }
+ ],
+ "unread": [],
+ "summary": "Bass management for a single 5.1 or 7.1 player matches the spec, and the code now addresses both earlier points about loud bass. One minor docstring point remains.",
+ "request_id": "server-9387-issue-8050926797",
+ "seconds": 79.942537249,
+ "credits": 100.8582
+}
