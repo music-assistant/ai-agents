@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7a26be4c387cf483655c56b3d1ce37365d257d76",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1645,
+   "explanation": "Adding a mix right after a Next can hold the playback lock for over 120 seconds, as the pool fetch has no deadline and waits out rate limits. The pending step then fails as busy in `_move_to_index` (controller.py:3612) and nothing clears `transitioning`, so the queue ignores player updates until another play, pause or stop.",
+   "fix": "Clear the transitioning flag in `_move_to_index` when `play_index` fails with `ResourceBusyError`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1034,
+   "explanation": "After a Previous, `index_in_buffer` still points at the track being left, and on players that can't replace their next item `committed_index` takes the higher index. Going back from C to B and then using play next on X gives B, C, X, and replace next keeps C as well; the new test only covers Next.",
+   "fix": "While a step is pending, insert behind the step's target instead of the old buffered index, and add a Previous case to the test."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Explicit play and replace requests still drop a pending step in `play_media` before the loader runs, so media that starts playing still takes the step's place.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1064
+  },
+  {
+   "fact": "A request without an option still cancels the step, because None is not one of the three enqueue options; the configurable defaults only offer play, replace and, for tracks, auto.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1034
+  },
+  {
+   "fact": "The step's numeric index stays valid when media is enqueued on a queue that has not ended: the committed index is never below the current index, and new items go in behind it.",
+   "file": "music_assistant/controllers/player_queues/helpers.py",
+   "line": 541
+  },
+  {
+   "fact": "A pause during the pool fetch cancels the step's timer and clears the flag itself, so leaving the flag alone afterwards does not undo the pause.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1327
+  },
+  {
+   "fact": "The Music Quiz, Plex Connect and BBC Sounds callers enqueue with add or replace next to extend or stage a queue; none of them relies on the enqueue cancelling a pending step.",
+   "file": "music_assistant/providers/plex_connect/queue_sync.py",
+   "line": 334
+  }
+ ],
+ "unread": [],
+ "summary": "The fix keeps a pending skip when media is enqueued, and play and replace still take its place. Two minor edge cases remain: a flag left set after a very long mix fetch, and the position of play next after a Previous.",
+ "request_id": "server-9394-issue-8052664355",
+ "seconds": 151.34677428599997,
+ "credits": 117.37542
+}
