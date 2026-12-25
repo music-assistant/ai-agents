@@ -1,0 +1,57 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d91cd070df88df38da71048f1a8ea8f189e1fa32",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "`can_look_up_recordings` was only used by the ListenBrainz top tracks listing that this PR removes. Nothing in the server or the tests calls it any more, so it is dead code.",
+   "fix": "Remove the method on dev and let the removal reach stable with a later backport."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The fallback listing was only passed by the artist top tracks. The other caller, similar artists, never passed one, so dropping the parameter leaves it unchanged.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 1544
+  },
+  {
+   "fact": "match_ranked_tracks lost its caller in the artists controller but is still used by the Last.fm recommendations provider, so keeping the helper is right.",
+   "file": "music_assistant/providers/lastfm_recommendations/__init__.py",
+   "line": 323
+  },
+  {
+   "fact": "get_recent_exceptions became async. Its only caller outside the diagnostics controller, the AI troubleshooter, awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "Search terms are lowercased only for the provider call and its cache key. Spotify's case-sensitive ISRC lookup sends its own request and doesn't pass through this code.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1741
+  },
+  {
+   "fact": "Redacting all but a fixed list of request headers only affects logging: both callers of redact_sensitive_headers pass the result to a log call.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3482
+  },
+  {
+   "fact": "With plexapi's automatic reload off, listed items get their details from a batched request, and an item missing from the answer is still yielded as listed.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1567
+  },
+  {
+   "fact": "A Storytel cooldown can now raise RateLimited from get_stream_details. Source selection catches it as a temporary error, so the item isn't marked unavailable.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 492
+  }
+ ],
+ "unread": [],
+ "summary": "The backport looks sound, and no caller was found that breaks on the changed shared code. One minor point: a helper method is left without callers.",
+ "request_id": "server-9341-push-65ff1bb0f61c",
+ "seconds": 194.46466638200002,
+ "credits": 213.81306
+}
