@@ -1,0 +1,339 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a480c425649092dce27949823bafae22276775f5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A variant of one or two digits is dropped for the title part too, so \"Adele - twenty one\" does not find the album \"21\". The README and the tests document this as a deliberate choice for precision, so it is an optional improvement.",
+    "file": "music_assistant/controllers/music/library_search.py",
+    "line": 81
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "B2",
+     "C4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods have multi-line docstrings with parameter lists, where the review guidelines ask for one line. This is style only.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3240
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Digits only become words below 100, so \"blink 182\" does not find a name stored as \"Blink One Eighty Two\". This limit is documented and tested, and names that spell out such a large number are rare. The common direction, spoken words to stored digits, works.",
+    "file": "music_assistant/controllers/music/library_search.py",
+    "line": 57
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The ranking does run on the event loop over all results, but each source is asked for at most the search limit per media type. Names are short, and compare_strings returns early when lengths differ by more than four, before SequenceMatcher runs. Nothing shows that a normal search holds the loop long enough to affect playback.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3800
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The comprehension only builds small tuples from rows already fetched, for at most 25 matched artists and only when the literal search found nothing. The 25,000 cap is far above a usual result, and the expensive scoring already runs in a thread. Moving the conversion there is optional.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3318
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding` with `requiresAdmin`, and the trigger in `App.vue` routes there.",
+    "status": "not-applicable",
+    "evidence": "The PR only names backlog#123 as the example link in the description template's comment. Its real link is discussion 5186, about library search."
+   },
+   {
+    "requirement": "The onboarding page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work from the template's example link; this PR changes the server's library search."
+   },
+   {
+    "requirement": "An onboarding step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work from the template's example link; this PR changes the server's library search."
+   },
+   {
+    "requirement": "Use shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work from the template's example link; this PR has no frontend code."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Do not run the fuzzy pass when the normal search already gave enough results.",
+    "raised_by": [
+     "review-4870277522"
+    ],
+    "settled_by": [
+     "pullreview-6278223996"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Rank the fuzzy candidates instead of taking the first rows of an unsorted match.",
+    "raised_by": [
+     "review-4870277574"
+    ],
+    "settled_by": [
+     "pullreview-6279520402"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the matching from the local files provider to the shared library search.",
+    "raised_by": [
+     "review-4870277587"
+    ],
+    "settled_by": [
+     "pullreview-6279520402"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Do not add core dependencies that only one provider uses.",
+    "raised_by": [
+     "review-4870277606"
+    ],
+    "settled_by": [
+     "pullreview-6279520402"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cap the candidate queries, including those for short numbers.",
+    "raised_by": [
+     "review-4872080778",
+     "review-4911969064"
+    ],
+    "settled_by": [
+     "issue-7586997854",
+     "issue-7702984092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Number phrases with a scale word in third position must not crash the search.",
+    "raised_by": [
+     "review-4873465924"
+    ],
+    "settled_by": [
+     "issue-7592136811"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An \"artist - title\" search must not return the same title by an unrelated artist.",
+    "raised_by": [
+     "review-4873465949",
+     "review-4875440359"
+    ],
+    "settled_by": [
+     "issue-7592136811",
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the copied helper file with real tests.",
+    "raised_by": [
+     "review-4875440346"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Describe the library search in the controller README, matching what the code does.",
+    "raised_by": [
+     "pullreview-6294206976",
+     "review-4974371873",
+     "review-4976771246"
+    ],
+    "settled_by": [
+     "issue-7612864741",
+     "pullreview-6409671015",
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Load the fuzzy matches with one query instead of one query per match.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [
+     "issue-7694385051"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Find short numeric titles such as \"21\" by their spoken form, also in \"Adele - twenty one\". This was fixed earlier, but the current code leaves these variants out again on purpose.",
+    "raised_by": [
+     "review-4909791912",
+     "pullreview-6328206444"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The candidate cap must not cut off the right title before the artist filter applies.",
+    "raised_by": [
+     "review-4911111579"
+    ],
+    "settled_by": [
+     "issue-7696286600"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A loosely matching artist name must not fill album and track results with that artist's catalogue.",
+    "raised_by": [
+     "review-4915395555"
+    ],
+    "settled_by": [
+     "review-4937143167"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Read spoken years and scale words as the right number.",
+    "raised_by": [
+     "review-4974371859",
+     "review-4976771230"
+    ],
+    "settled_by": [
+     "pullreview-6409671015",
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Loose artist matches must not come before the right artist in an \"artist - title\" search.",
+    "raised_by": [
+     "review-4978104760"
+    ],
+    "settled_by": [
+     "pullreview-6412882927"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the radio artwork lookup exact.",
+    "raised_by": [
+     "review-5051885690"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An exact artist match from a provider must come before a library track by a similarly named artist.",
+    "raised_by": [
+     "review-5051885696"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Look up artist names shorter than three characters exactly, then match the title.",
+    "raised_by": [
+     "review-5051885702"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "With a misspelled artist, keep the closer provider match ahead of a less close library match.",
+    "raised_by": [
+     "review-5054252366",
+     "pullreview-6506906454"
+    ],
+    "settled_by": [
+     "issue-8065506404"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "\"The One\" must not match \"The 1975\".",
+    "raised_by": [
+     "review-5054858922"
+    ],
+    "settled_by": [
+     "pullreview-6507919039"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Turn approximate matches off when looking up the track a radio station plays.",
+    "raised_by": [
+     "review-5055729069"
+    ],
+    "settled_by": [
+     "issue-8070607243"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A literal match of any media type must come before an approximate match of another type.",
+    "raised_by": [
+     "review-5056379603"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @WeZyBugFix! This looks good. The more forgiving search is well tested, stays within the library search and only runs when none of the requested media types has a literal match.\n\nThe last requested change is fixed. Asking for \u201cchill vibes\u201d now finds the playlist \u201cMy Chill Vibes\u201d instead of the track \u201cChill Vibe\u201d, and there's a test for that example too.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No critical issues or problems remain, and the last requested change is fixed. One earlier point is open again as an optional improvement: short numeric titles such as \"21\" are not found by their spoken form, which the README documents as deliberate."
+ },
+ "request_id": "server-8874-push-a480c4256490",
+ "seconds": 124.031156071,
+ "credits": 113.15026
+}
