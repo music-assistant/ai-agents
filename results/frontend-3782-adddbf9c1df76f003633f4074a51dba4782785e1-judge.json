@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This needs the user to leave the Security page in the short wait between clicking Link and the browser redirecting. The returned link isn't lost either: it is kept in memory and completed when the Security page next opens in that app session.",
+    "reason": "This needs the user to leave the Security page in the short time between clicking Link and the browser redirect. Even then the link isn't lost at once: it is set aside in memory and completed when the Security page is opened in that page load. Not a realistic failure in normal use.",
     "file": "src/composables/useExternalSignIn.ts",
     "line": 112
    },
@@ -20,36 +20,36 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The old list does stay when a refresh fails, but only if the list request fails right after a successful link or unlink. The success toast has been shown by then, a failed command gets the api's own error toast, and reopening the page loads the list again.",
+    "reason": "The catch does keep the old list, but only when the reload fails right after a link or unlink command succeeded on the same connection. The success toast still tells the user the change went through, and reopening the page loads the list again. Clearing the list would be a small nicety.",
     "file": "src/components/profile/LinkedSignIns.vue",
     "line": 186
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#191: People see and manage the identities linked to their account.",
+    "requirement": "backlog#191: People see the identities linked to their account on their profile.",
     "status": "met",
-    "evidence": "src/components/profile/LinkedSignIns.vue:1, shown on the Security page by src/views/profile/SecuritySettings.vue:5"
+    "evidence": "src/components/profile/LinkedSignIns.vue:10, shown at src/views/profile/SecuritySettings.vue:5; covered by tests/components/LinkedSignIns.test.ts"
    },
    {
-    "requirement": "backlog#191: Profile: link an identity.",
+    "requirement": "backlog#191: Profile: link another identity.",
     "status": "met",
-    "evidence": "src/composables/useLinkSignIn.ts; covered by tests/composables/useLinkSignIn.test.ts"
+    "evidence": "src/composables/useLinkSignIn.ts:45 starts a link and completeLink in the same file completes it; covered by tests/composables/useLinkSignIn.test.ts"
    },
    {
     "requirement": "backlog#191: Profile: unlink an identity.",
     "status": "met",
-    "evidence": "src/components/profile/LinkedSignIns.vue:200; covered by 'unlinks the account and loads the list again' in tests/components/LinkedSignIns.test.ts"
+    "evidence": "unlinkIdentity in src/components/profile/LinkedSignIns.vue, after a confirmation; test 'unlinks the account and loads the list again' in tests/components/LinkedSignIns.test.ts"
    },
    {
     "requirement": "backlog#191: Profile: last-method guard.",
     "status": "met",
-    "evidence": "The server refuses and its reason is shown (src/components/profile/LinkedSignIns.vue:205); covered by 'shows why the server refused it' in tests/components/LinkedSignIns.test.ts"
+    "evidence": "The server refuses and the card shows its reason; test 'shows why the server refused it' in tests/components/LinkedSignIns.test.ts"
    },
    {
     "requirement": "backlog#191: Profile: \"Set a password\" with the server's password rules, and the current password on change.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the linked sign-ins card, which the backlog item names as the part in review here."
+    "evidence": "The PR covers only the linked sign-ins card, as the backlog item notes."
    },
    {
     "requirement": "backlog#191: Admin: create dialog with e-mail and \"How will they sign in?\", identities in the edit dialog, e-mail and sign-in badges in the users table.",
@@ -62,24 +62,24 @@
     "evidence": "tests/components/LinkedSignIns.test.ts, tests/composables/useLinkSignIn.test.ts, tests/views/Login.test.ts and tests/views/SecuritySettings.test.ts; screenshots are in the PR description"
    },
    {
-    "requirement": "backlog#123: Route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "requirement": "backlog#123: Route `onboarding` at `/onboarding`, with the trigger in `App.vue`.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item; the number appears only in the description template's example comment."
+    "evidence": "The PR links backlog#191 and doesn't change the onboarding wizard."
    },
    {
-    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item; the number appears only in the description template's example comment."
+    "evidence": "The PR doesn't change the onboarding wizard."
    },
    {
-    "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item; the number appears only in the description template's example comment."
+    "evidence": "The PR doesn't change the onboarding wizard."
    },
    {
     "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item; the number appears only in the description template's example comment."
+    "evidence": "This is a requirement for the onboarding wizard, which the PR doesn't change."
    }
   ],
   "human_points": [],
@@ -89,7 +89,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the linked sign-ins requirements in music-assistant/backlog#191. Setting a password and the admin changes are outside the scope of this PR.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and covers the linked sign-ins requirements in music-assistant/backlog#191. Setting a password and the admin changes are outside the scope of this PR.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -99,13 +99,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The linked sign-ins card on the profile's Security page from backlog#191: list, link and unlink, with the server's reason shown when it refuses. Setting a password and the admin changes are not included.",
+    "covers": "Covers the linked sign-ins card of music-assistant/backlog#191: view, link and unlink accounts on the profile. Setting a password and the admin changes are not included.",
     "draft": null
    }
   },
-  "summary": "No changes requested; the linked sign-ins part of backlog#191 is met. One minor point about a stale list after a failed refresh doesn't hold up the PR."
+  "summary": "No requested changes: one finding is rejected and one is minor. The linked sign-ins part of the backlog item is met."
  },
- "request_id": "frontend-3782-push-adddbf9c1df7",
- "seconds": 47.509589089,
- "credits": 55.40086
+ "request_id": "frontend-3782-issue-8078425608",
+ "seconds": 46.03654169400001,
+ "credits": 51.23706
 }
