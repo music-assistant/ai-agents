@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "801c72ec5c532416fe1aad268b8d800ff8ff9f11",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1452,
+   "explanation": "The README says the log names the missing requirement, but this one warning covers three cases: no AirPlay 2, a clock interface version other than smi11, and no metadata mDNS backend. Someone whose AirPlay 2 build has another smi version is told it needs AirPlay 2, which it already has.",
+   "fix": "Name the missing capability in the warning, including the smi11 requirement."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/helpers.py",
+   "line": 80,
+   "explanation": "This comment says the configuration runs an AirPlay 2 build as classic AirPlay. That is no longer true when the new \"Receive AirPlay 2\" setting is on.",
+   "fix": "Say that it runs as classic AirPlay unless the setting is on, and that the pipe carries 16-bit 44.1 kHz audio either way."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/airplay_receiver/test_provider.py",
+   "line": 45,
+   "explanation": "`MODULE` holds the same path as the existing `_PROVIDER` constant in this file, and the new tests use both.",
+   "fix": "Use one constant for the provider module path."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The AirPlay provider recognises this server's receivers by their mDNS host name before it checks names or ports, so the new _airplay._tcp service and numbered names are still filtered out of discovery.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 1017
+  },
+  {
+   "fact": "With AirPlay 2 off or unavailable, the generated configuration still sets service_type to classic, so existing receivers keep their current mode.",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1487
+  },
+  {
+   "fact": "The PTP daemon stops only when its last holder releases it, so unloading the receiver does not stop the clock while the AirPlay provider holds it.",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 187
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: AirPlay 2 is opt-in and falls back to classic AirPlay when a requirement is missing. Three minor points remain, about an unspecific warning, an outdated comment and a duplicate test constant.",
+ "request_id": "server-9371-issue-8054788023",
+ "seconds": 117.47892775899999,
+ "credits": 87.21422
+}
