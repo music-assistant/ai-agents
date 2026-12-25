@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The same short comment sits next to this call throughout the server, including the playlist controller, so it follows the existing convention.",
+    "reason": "The short comment is the codebase's usual way to mark a cooperative yield; the same wording is in the playlist controller. It tells readers why a sleep of zero is there.",
     "file": "music_assistant/providers/mcp_server/tools.py",
     "line": 338
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment only repeats the 'removing in the background' status returned just below it. Removing it is optional.",
+    "reason": "The comment says the items are removed by a background task, which the returned status 'removing in the background' already says. Optional cleanup only.",
     "file": "music_assistant/providers/mcp_server/tools.py",
     "line": 352
    }
@@ -28,12 +28,14 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Collect the matching uris and positions in one loop that yields to the event loop for each item, and check for missing uris before removing anything.",
+    "point": "Removing items from a long playlist scanned the whole playlist without giving other tasks a turn.",
     "raised_by": [
      "review-5051503556",
      "pullreview-6502764970"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6502830035"
+    ],
     "status": "addressed"
    }
   ],
@@ -43,7 +45,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @jlpouffier! This looks good. The earlier issue with long playlists is fixed: removal now finds matching items and their positions in one pass, gives other tasks a turn after each item, and checks for missing items before removing anything.\n\nNo further changes are needed. A maintainer will take it from here.",
+  "review": "Thanks @jlpouffier! This looks good. The earlier issue with long playlists is fixed: Music Assistant now finds all matches in one pass, gives other tasks a turn after each item and checks that every requested item is present before removing anything.\n\nNo further changes are needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -57,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes remain. The earlier event loop problem is fixed, and only one optional comment cleanup was confirmed."
+  "summary": "No changes are needed: only one optional comment cleanup remains, and the earlier point about long playlists is fixed."
  },
- "request_id": "server-9377-issue-8051904004",
- "seconds": 21.806685361999996,
- "credits": 30.0902
+ "request_id": "server-9377-push-12a02129d5a6",
+ "seconds": 25.28190579300002,
+ "credits": 26.8866
 }
