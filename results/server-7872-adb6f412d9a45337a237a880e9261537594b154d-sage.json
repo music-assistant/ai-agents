@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "adb6f412d9a45337a237a880e9261537594b154d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1226,
+   "explanation": "`str(err)` drops the `translation_key` of the `LoginFlowError`, so a refused start always reaches the user in English, and a provider that raises `LoginFlowError(\"some_key\")` without a message shows the raw key. The `LoginFlowError` docstring still calls that message \"for the log\", which contradicts the README text added here; return the localized reason (as `AuthFailure` does for `auth/exchange`) and correct the docstring.",
+   "principle": "User-facing typed error messages go through strings.json / a translation_key instead of hardcoded display text.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 454,
+   "explanation": "`LoginProvider.allow_self_registration` is dead code after this PR: only the removed `HomeAssistantOAuthProvider` overrode and read it, and `hass_auth` now reads the config value directly in `resolve_user`. Remove the property along with the class that used it.",
+   "principle": "Prefer the simplest solution that works and keep code simple and maintainable; do not keep an abstraction that has no consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  }
+ ],
+ "request_id": "server-7872-issue-8058081852",
+ "seconds": 96.839292042,
+ "credits": 124.31138
+}
