@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4b5889e53066e9135935258f443c0a235d7b1ab5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 215,
+   "explanation": "The shifted timestamp is rounded to the precision of the original tag, so an offset below one second is lost or distorted on whole-second LRC: `[00:12]` with `[offset:500]` becomes 11.5 and rounds back to `[00:12]`. The line-synced lyrics then disagree with the word document, which uses 11.5; emit at least centiseconds when an offset is applied.",
+   "principle": "Review for correctness and bugs: the file-wide offset must be applied accurately to the line-synced lyrics.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 34,
+   "explanation": "The offset pattern is case-sensitive and allows no whitespace, so `[offset: 500]` or `[Offset:500]` is not applied, yet the line is still dropped as an ID tag and the timing correction silently disappears. The existing FeiNiu parser already accepts both forms (`\\s*` and `re.IGNORECASE`); match that here.",
+   "principle": "Never silently swallow errors or anomalous data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several timestamps keeps only the first one, but the code emits a copy for every timestamp with shifted word timings, and a new test asserts that. Update the docstring to describe the repeated lines.",
+   "principle": "Docstrings must tell the caller what the function does, and describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/helpers/test_lyrics.py",
+   "line": 339,
+   "explanation": "The docstring says the named tuple still serializes as the \"old three-item list\", but the previous return value had two items and this PR adds the third. Describe the current wire shape instead of an incorrect history.",
+   "principle": "Comments and docstrings describe current behavior, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 32,
+   "explanation": "The `media_items` import is only reflowed from one line to several, with no name added or removed. Revert it to keep unrelated churn out of the diff.",
+   "principle": "Keep pull requests small and single-purpose, without unrelated changes.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-9263-push-4b5889e53066",
+ "seconds": 218.60899613099997,
+ "credits": 139.88206
+}
