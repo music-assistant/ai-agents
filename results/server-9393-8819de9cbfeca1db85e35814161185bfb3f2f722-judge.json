@@ -6,70 +6,62 @@
   "decisions": [
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The loop checks the deadline before each round and each wait is at most 0.5 seconds, so the wait can overrun five seconds by no more than about half a second. A speaker that is really gone is then removed marginally later, which has no practical effect.",
-    "file": "music_assistant/controllers/discovery/controller.py",
-    "line": 329
-   },
-   {
-    "ids": [
      "A1",
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method _is_announced has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. This is style only.",
+    "reason": "The new private method _is_announced has a multi-line docstring with a parameter list; the team's guidelines ask for one line without parameters on private methods. This is style only.",
     "file": "music_assistant/providers/airplay/provider.py",
     "line": 925
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The 5 second window is a whole number of 0.5 second waits and the deadline is checked before each one, so normal scheduling delay overshoots by milliseconds, and always by less than about one resend interval. The wait runs outside the discovery lock, so it holds up no other device. No plausible harm in normal use.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 329
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Speakers that go offline together were checked one at a time under the shared discovery lock, which delayed removals and new speakers.",
+    "point": "Speakers that go offline together were checked one at a time under the shared discovery lock, so removals took much longer than five seconds.",
     "raised_by": [
-     "review-5051638513",
-     "pullreview-6502932804"
+     "pullreview-6502932804",
+     "review-5051638513"
     ],
-    "settled_by": [
-     "pullreview-6503008821"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A speaker renamed during the wait for its old name lost its player when the wait ended.",
+    "point": "A speaker renamed during the wait for its old name lost its player; skip the removal and add a test for a rename.",
     "raised_by": [
-     "review-5051701013",
-     "pullreview-6503008821"
+     "pullreview-6503008821",
+     "review-5051701013"
     ],
-    "settled_by": [
-     "pullreview-6503173105"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A speaker that said goodbye during its setup could stay listed as available.",
+    "point": "A speaker that says goodbye during its setup could stay listed as available; handle it and add a test.",
     "raised_by": [
-     "review-5051829273",
-     "pullreview-6503173105"
+     "pullreview-6503173105",
+     "review-5051829273"
     ],
-    "settled_by": [
-     "pullreview-6503277296"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A renamed speaker could still be removed when its new name was seen before the old one went away.",
+    "point": "A renamed speaker could still disappear when its new name was seen before the goodbye of the old one; add a test for that order.",
     "raised_by": [
-     "review-5051829277",
-     "pullreview-6503173105"
+     "pullreview-6503173105",
+     "review-5051829277"
     ],
-    "settled_by": [
-     "pullreview-6503277296"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -77,19 +69,19 @@
     "raised_by": [
      "pullreview-6503173105"
     ],
-    "settled_by": [
-     "pullreview-6503277296"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8056273425"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Each AirPlay speaker gets about five seconds to respond or announce itself again without holding up checks on other speakers.\n\nAll earlier requests are fixed. Renamed speakers keep their player regardless of which name Music Assistant sees first, and speakers that go offline during setup are removed. The HomePod test now checks that Music Assistant unregisters the missing Apple TV's AirPlay protocol.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good, and all earlier requested changes are fixed. When several AirPlay speakers go offline together, each gets about five seconds to reply or announce itself again without delaying the others.\n\nA renamed speaker keeps its player whether the new name appears before or after the old one disappears. Music Assistant now removes speakers that go offline during setup, and the HomePod test checks that Music Assistant unregisters the missing Apple TV's AirPlay protocol.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -103,9 +95,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are requested: only two minor points remain and the earlier requested changes are fixed. A test on a real AirPlay speaker is not yet confirmed."
+  "summary": "No changes are requested: one minor docstring point was confirmed and one timing concern was rejected. All earlier requested changes are fixed, and the author tested the final commit on a real AirPlay speaker with the network drop simulated."
  },
- "request_id": "server-9393-issue-8055818896",
- "seconds": 38.473841771,
- "credits": 42.50434
+ "request_id": "server-9393-issue-8056275821",
+ "seconds": 38.899656898,
+ "credits": 40.01438
 }
