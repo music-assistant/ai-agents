@@ -6,56 +6,56 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The restart helper only restarts a playing queue, so a live audio source keeps its current stream until it is started again. This is how every changed setting that needs a new stream already behaves. The new options apply to the next stream, and the finish step tells the user to play again what went wrong, so the test still works; only the hint that playback restarts by itself is inexact here.",
+    "reason": "The restart helper only resumes a playing queue, so a live audio source keeps its current stream until it is started again. The new options do apply to the next stream, and the finish step tells the user to play again what went wrong. The same helper already works this way for every other setting that needs a new stream, so nothing is broken; only the hint about an automatic restart is too broad for live sources.",
     "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 316
+    "line": 211
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "An override is kept per protocol and only affects audio delivered through that protocol. After a switch to another output it does nothing. Once the player plays through the old protocol again, the troubleshooter looks at that protocol and offers Stop trying. A server restart clears it as well.",
+    "reason": "An override belongs to one protocol and has no effect on what the player plays through another one. When the player plays through the first protocol again, the troubleshooter looks at that protocol and offers \"Stop trying\" again. A server restart also ends it.",
     "file": "music_assistant/controllers/config/troubleshoot/player.py",
     "line": 447
    },
    {
     "ids": [
      "A1",
-     "B3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. Other private helpers in this file use the same style, and behaviour is not affected.",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line. This is style only and matches the other private helpers in the file.",
     "file": "music_assistant/controllers/config/troubleshoot/player.py",
     "line": 851
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "The item number only appears in the example text of the PR template; the description says the related issue is n/a. This is frontend work the PR does not cover."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; the description says \"related issue n/a\"."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The onboarding page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding page, unrelated to this PR; the item number only appears in the template's example text."
+    "evidence": "The PR doesn't link this item; it changes the player troubleshooter in the server."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding page, unrelated to this PR; the item number only appears in the template's example text."
+    "evidence": "The PR doesn't link this item; it changes the player troubleshooter in the server."
    },
    {
-    "requirement": "Only shadcn/Tailwind from `src/components/ui/*`, no new Vuetify.",
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend styling requirement; this PR changes no frontend code."
+    "evidence": "The PR doesn't link this item and has no frontend code."
    }
   ],
   "human_points": [
@@ -90,21 +90,25 @@
     "status": "addressed"
    },
    {
-    "point": "Choosing \"Stop trying\" on a synced player interrupts playback for the whole group.",
+    "point": "\"Stop trying\" on a synced player interrupts playback for the whole group.",
     "raised_by": [
      "review-5057045571"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6510325347"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8078604734"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The temporary delivery options look good for both single and synced players. All earlier requests are now fixed, and a new test covers the latest fix: choosing \u201cStop trying\u201d on a synced player no longer interrupts playback for the whole group.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The troubleshooter keeps the delivery options temporary without saving them, and either \u201cStop trying\u201d or a server restart ends the test.\n\nAll four earlier requests are fixed. \u201cBack to normal\u201d now reflects the player's actual settings, and the problem report includes the options tried on the group leader. Each test applies to just one player, so changing groups doesn't leave test options active on another player. Choosing \u201cStop trying\u201d on a synced player no longer interrupts the group's music.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -118,9 +122,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes remain and all earlier ones are fixed; two minor points are left out of the review. A test on a real speaker that streams over HTTP is still unconfirmed."
+  "summary": "No changes are needed: the remaining points are minor, all earlier requested changes are fixed, and the author tested this commit on real speakers."
  },
- "request_id": "server-9414-issue-8076182450",
- "seconds": 54.93941493199998,
- "credits": 63.08626
+ "request_id": "server-9414-issue-8078604734",
+ "seconds": 56.69725641599999,
+ "credits": 61.12234
 }
