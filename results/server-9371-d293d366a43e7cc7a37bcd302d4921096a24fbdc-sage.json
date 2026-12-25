@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d293d366a43e7cc7a37bcd302d4921096a24fbdc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 378,
+   "explanation": "StreamDetails still always reports the source as ALAC 44.1 kHz/16-bit, the classic AirPlay format. With the new setting on, AirPlay 2 senders can also deliver AAC or 48 kHz/24-bit ALAC, so the reported codec and quality can be wrong; use the actual format or `ContentType.UNKNOWN` for AirPlay 2 receivers.",
+   "principle": "Keep StreamDetails audio-quality fields (codec, bit depth, sample rate) accurate; set ContentType.UNKNOWN rather than guess wrong.",
+   "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1168251023"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/helpers.py",
+   "line": 37,
+   "explanation": "The extra `-h` call and the `mdns_metadata` capability re-check something `get_shairport_sync_binary` already ensures: it requires 5.6.3+ with metadata support, and the config template uses the metadata mDNS backend unconditionally, also for classic AirPlay. Checking only `AirPlay2` and `smi11` in the version string would remove the usage-text parsing and the dataclass, and let the warning name what is actually missing, as the README promises.",
+   "principle": "Prefer the simplest solution that works; avoid overly complex solutions for simple problems.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/helpers.py",
+   "line": 80,
+   "explanation": "This comment still says an AirPlay 2 build is fine because the configuration runs it as classic AirPlay. That is no longer true when \"Receive AirPlay 2\" is on, so the PR should update it.",
+   "principle": "Comments explain complex code and describe its current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1081,
+   "explanation": "Deriving the silence length from `_decoded_audio_format` is an unrelated refactor: the pipe stays 16-bit 44.1 kHz stereo in both modes, so the result is the same 176400 bytes. It also forces edits to the existing silence-nudge tests; leave it out or move it to its own PR.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated refactors into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-9371-issue-8055372727",
+ "seconds": 132.86867053900002,
+ "credits": 103.9156
+}
