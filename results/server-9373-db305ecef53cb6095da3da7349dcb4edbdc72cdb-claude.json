@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "db305ecef53cb6095da3da7349dcb4edbdc72cdb",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 389,
+   "explanation": "`-readrate 0` has no effect: ffmpeg reads unpaced by default, and the server only adds its own pacing when `needs_pacing` is set, which this receiver doesn't do. The comment above it wrongly suggests that this argument is what turns pacing off.",
+   "fix": "Remove `extra_input_args` and its comment, or keep a short note that `needs_pacing` stays off because the sender paces its audio."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `on_silence` argument of `audio_source_silence_keepalive` defaults to None, so calls without it behave as before. The only non-test caller is `_open_audio_source_generator`.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 535
+  },
+  {
+   "fact": "Silence is only reported to providers that are an `AudioSourceMixin`, and the default `on_audio_source_silence` does nothing, so other live source plugins are unaffected.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6080
+  },
+  {
+   "fact": "`follows_source_play_times` defaults to False and no player overrides it yet, so every current player still plays live audio as it arrives.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 442
+  },
+  {
+   "fact": "The removed silence write is covered for the receiver's new CUSTOM stream: the server's keepalive sends silence whenever the receiver yields nothing, so the stream keeps flowing during a pause or stop.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6075
+  },
+  {
+   "fact": "A restart after a format change reuses the session's stream details, and `_on_format_change` updates both formats on that same object first, so the new stream opens in the new format.",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1358
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found; there is one minor point about an ffmpeg argument that has no effect. As the description says, merging has to wait until the server runs on the base image of #9369.",
+ "request_id": "server-9373-issue-8054788349",
+ "seconds": 162.26778947300002,
+ "credits": 150.81916
+}
