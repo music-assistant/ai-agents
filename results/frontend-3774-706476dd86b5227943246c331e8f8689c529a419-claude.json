@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "706476dd86b5227943246c331e8f8689c529a419",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/login/SignInMethodButton.vue",
+   "line": 42,
+   "explanation": "The \"Sign in another way\" label is only needed when `name` is missing, which `interfaces.ts` (line 2427) says happens on older servers. The repository's standards say never to add an older-server fallback, because the frontend ships in lockstep with the server.",
+   "fix": "If the server always sends a name, make `name` required in `AuthProvider`, and drop this branch, the `sign_in_another_way` string and its test. If a current server can send no name, correct the comment in `interfaces.ts` instead."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Removing `AuthProviderType.OAUTH_HOMEASSISTANT` is safe: nothing in the repository refers to it or its value, and Home Assistant is recognised by its provider_id, not its type.",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 70
+  },
+  {
+   "fact": "Home Assistant's button keeps its old visibility rule, because `signInMethods` still uses `hasHomeAssistantAuth` for it. Login.vue is the only view that uses this composable.",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 71
+  },
+  {
+   "fact": "A sign-in that fails to start clears `startedProviderId` together with `isAuthenticating`, so the password button and the other methods become usable again.",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 157
+  },
+  {
+   "fact": "A sign-in handed back from another tab clears `startedProviderId` before it completes, so a refused one doesn't leave the password button disabled.",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 171
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the label for a method without a name is an older-server fallback, which the project's standards rule out. Home Assistant sign-in keeps its existing visibility rule, and no caller relied on the removed enum value.",
+ "request_id": "frontend-3774-issue-8063316830",
+ "seconds": 64.630067216,
+ "credits": 62.0026
+}
