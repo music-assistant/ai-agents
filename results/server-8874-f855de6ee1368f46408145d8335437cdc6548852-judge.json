@@ -1,0 +1,247 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f855de6ee1368f46408145d8335437cdc6548852",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The provider-first reordering is undone by sort_search_result. For \"The Killerz - Mr. Brightside\", both titles match literally and neither artist does, so only the library bonus counts and the tribute band's track leads. The README says the closer provider match leads. The existing test only misspells the title, which gives no item a score. It needs a misspelt artist and a similarly named library artist with the same title, so it is a problem rather than a critical.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3853
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The rows are capped at 25,000 and limited to the items of at most 25 matching artists, so there are normally far fewer. The comprehension only copies two columns per row, which should stay well below the few hundred milliseconds the event-loop standard is about. The costly scoring already runs in a thread.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3331
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "get_track_by_name uses the global search, which now adds approximate library tracks, and its loose artist check accepts Johnny Cash for Johnny Nash. It only goes wrong when the library holds a track with the same title by an almost identically named artist and no better match is found.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2400
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "C1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private search helpers in base.py and controller.py have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3222
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "The backlog number only appears as an example in the PR template's comment; this PR changes the server's library search."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work, unrelated to this PR's library search."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work, unrelated to this PR's library search."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "The PR changes no frontend code."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The approximate search ran on every search, used an unranked candidate cap and sat in the local files provider with its dependencies.",
+    "raised_by": [
+     "review-4870277522",
+     "review-4870277574",
+     "review-4870277587",
+     "review-4870277606"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cap the candidate queries, including the one for short numbers, and don't let filters cut the right title of an artist.",
+    "raised_by": [
+     "review-4872080778",
+     "review-4911111579",
+     "review-4911969064"
+    ],
+    "settled_by": [
+     "issue-7586997854",
+     "issue-7696286600",
+     "issue-7702984092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An \"artist - title\" search must not return another artist's track or album through a loose match.",
+    "raised_by": [
+     "review-4873465949",
+     "review-4875440359",
+     "review-4978104760"
+    ],
+    "settled_by": [
+     "issue-7592136811",
+     "issue-7612864741",
+     "pullreview-6412882927"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Spoken numbers such as \"two forty thousand\", \"nineteen eighty four\" and \"two thousand seventeen\" crashed or gave the wrong number.",
+    "raised_by": [
+     "review-4873465924",
+     "review-4974371859",
+     "review-4976771230"
+    ],
+    "settled_by": [
+     "issue-7592136811",
+     "pullreview-6409671015",
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the copied helper file with real tests for the search helpers.",
+    "raised_by": [
+     "review-4875440346"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Describe the library search correctly in the controller README.",
+    "raised_by": [
+     "pullreview-6294206976",
+     "review-4974371873",
+     "review-4976771246"
+    ],
+    "settled_by": [
+     "issue-7612864741",
+     "pullreview-6409671015",
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Load the approximate matches with one query instead of one query per item.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [
+     "issue-7694385051"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Find short numeric titles such as \"21\" by their spoken form. The maintainer's rework leaves out one- and two-digit forms on purpose, as its README text and tests state.",
+    "raised_by": [
+     "review-4909791912"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A partial artist match should not fill album and track results with unrelated catalogues.",
+    "raised_by": [
+     "review-4915395555"
+    ],
+    "settled_by": [
+     "review-4937101633",
+     "review-4937143167"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep radio artwork lookups literal so listeners don't see the picture of a similarly named artist.",
+    "raised_by": [
+     "review-5051885690"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An exact artist match from a provider should go before a library track by another artist.",
+    "raised_by": [
+     "review-5051885696"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A misspelt title should still be found when the artist's name is shorter than three characters.",
+    "raised_by": [
+     "review-5051885702"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @WeZyBugFix! The more forgiving search is well tested and only runs for media types where the normal search finds nothing. There's one issue left with the order of results.\n\n**Requested changes**\n\n1. [PROBLEM] A voice request with a misspelled artist name can play the wrong version of a song even when a streaming provider has a closer match (see the comment on `controller.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3853,
+    "body": "[PROBLEM] For `The Killerz - Mr. Brightside`, neither artist name matches exactly, so this final sort gives the library track by The Killers Tribute Band priority over the streaming provider's track by The Killers. Keep the closer provider match first, even when only one result is requested. Add a test with a misspelled artist name and the same song title by both artists.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem is left: with a misspelt artist, the final sort can put an approximate library track before the provider's closer match. The linked spec text comes from an example in the PR template and doesn't apply."
+ },
+ "request_id": "server-8874-push-f855de6ee136",
+ "seconds": 92.33782706699992,
+ "credits": 86.31712
+}
