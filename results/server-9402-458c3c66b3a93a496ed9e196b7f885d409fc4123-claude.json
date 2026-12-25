@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "458c3c66b3a93a496ed9e196b7f885d409fc4123",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Classic AirPlay stays the default with an AirPlay 2 build: the provider writes service_type \"classic\" unless AirPlay 2 was enabled, and never uses \"auto\".",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1487
+  },
+  {
+   "fact": "The receiver config fixes the pipe output to S16_LE, 44.1 kHz stereo, so the different default output format of an AirPlay 2 build does not reach the audio reader.",
+   "file": "music_assistant/providers/airplay_receiver/bin/shairport-sync.conf",
+   "line": 30
+  },
+  {
+   "fact": "The version check accepts any release from 5.6.3 that lists pipe and metadata. Dockerfile.base builds 5.8.2 with both.",
+   "file": "music_assistant/providers/airplay_receiver/helpers.py",
+   "line": 83
+  },
+  {
+   "fact": "The image build stops if the PyAV wheel in the base image differs from the version the requirements resolve to, so a mismatch cannot ship unnoticed.",
+   "file": "Dockerfile",
+   "line": 81
+  },
+  {
+   "fact": "All stages that use the base image take its version from this one ARG, and the test workflow reads the same line, so no second pin needs updating.",
+   "file": "Dockerfile",
+   "line": 4
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The base image pin moves to the next minor version, as the release guide asks for a changed Dockerfile.base, and the AirPlay Receiver code is ready for the AirPlay 2 build of shairport-sync.",
+ "request_id": "server-9402-issue-8057946247",
+ "seconds": 37.028830892,
+ "credits": 41.76532
+}
