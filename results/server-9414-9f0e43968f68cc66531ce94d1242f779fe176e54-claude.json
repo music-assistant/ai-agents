@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9f0e43968f68cc66531ce94d1242f779fe176e54",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 412,
+   "explanation": "The new private helpers, such as `_offer_delivery_options`, `_get_delivery_targets` and `_get_playback_quirks_lines`, have multi-line docstrings with parameter lists. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten each to one line, and keep a short inline comment only where the reason isn't clear from the code."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Without an override, `playback_quirks` returns the declared quirks, computed as before. The streams controller, live sources, universal group and room correction therefore behave the same until a user tries other options.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 432
+  },
+  {
+   "fact": "Overrides are held only in a dict created with the players controller and are never written to config, so no migration is needed and a server restart ends them.",
+   "file": "music_assistant/controllers/players/controller.py",
+   "line": 152
+  },
+  {
+   "fact": "The universal group reads each member's `playback_quirks` when it serves that member's stream, so options tried on a member also apply there.",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 914
+  },
+  {
+   "fact": "Playback restarts through the existing config-change path, and only when the quirks of at least one protocol change. Submitting the options already in use does not interrupt playback.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 212
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues, only one minor docstring point. The troubleshooter now handles different options on a synced player and its group leader correctly, both when it reports \"Back to normal\" and in the problem report.",
+ "request_id": "server-9414-issue-8075270119",
+ "seconds": 91.32633023,
+ "credits": 89.5296
+}
