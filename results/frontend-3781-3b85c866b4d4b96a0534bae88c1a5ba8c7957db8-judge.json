@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3b85c866b4d4b96a0534bae88c1a5ba8c7957db8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The path is reachable for a standalone server behind HTTPS Ingress, but nothing breaks. The sign-in returns to the same Ingress path, is matched by its state, reconnects to that address and exchanges the code. Other sign-in methods already do this there. Add-on Ingress sessions sign in automatically and never show these buttons, so they are unchanged.",
+    "file": "src/composables/useExternalSignIn.ts",
+    "line": 257
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#187: Home Assistant on the same path as the other sign-in methods, with PKCE, a one-time code and hand-back with state (direct connection)",
+    "status": "met",
+    "evidence": "src/composables/useExternalSignIn.ts:255; tests/views/Login.test.ts:1613"
+   },
+   {
+    "requirement": "backlog#187: a response without `state` means an old server, so today's flow",
+    "status": "met",
+    "evidence": "src/composables/useExternalSignIn.ts:150 only saves a pending sign-in when the response has a state; without one, the existing token handling in src/views/Login.vue still applies."
+   },
+   {
+    "requirement": "backlog#187: tests",
+    "status": "met",
+    "evidence": "tests/composables/useExternalSignIn.test.ts:195 covers the start for Home Assistant and other methods; tests/views/Login.test.ts:1613 covers the return, with a refused sign-in tested after it."
+   },
+   {
+    "requirement": "backlog#187: the three emits towards `App.vue` stay as they are",
+    "status": "met",
+    "evidence": "The diff changes only src/composables/useExternalSignIn.ts and tests; src/views/Login.vue and src/App.vue are untouched."
+   },
+   {
+    "requirement": "backlog#187: a button for every sign-in method the server offers, on a direct connection",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item as done in frontend#3772 and frontend#3774."
+   },
+   {
+    "requirement": "backlog#187: `helpers/pkce.ts`, `helpers/external_login.ts`, API wrappers and types",
+    "status": "not-applicable",
+    "evidence": "Already in the base branch; this PR only uses them."
+   },
+   {
+    "requirement": "backlog#187: parity PRs 1 and 2, moving the login logic into `useConnectFlow` and the template to shadcn",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which covers only Home Assistant sign-in on a direct connection with no visual change."
+   },
+   {
+    "requirement": "backlog#187: remote button follows `supports_remote_app`, length-8 rule removed, `?local=1`, auto-launch with an escape hatch, error states with screenshots",
+    "status": "not-applicable",
+    "evidence": "Outside this PR's stated scope: Home Assistant sign-in on a direct connection, with Remote Access unchanged."
+   },
+   {
+    "requirement": "backlog#123: wizard page at /onboarding (all checklist items)",
+    "status": "not-applicable",
+    "evidence": "The PR description links only backlog#187, and the diff doesn't touch onboarding."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover starting Home Assistant sign-in, returning to the original page and what happens when sign-in is refused.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "backlog#187: moves Home Assistant sign-in on a direct connection to PKCE with a one-time code, returning to the page it was started on, with tests.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes; the part of backlog#187 this PR covers is met. The description says it stays a draft until frontend#3780 and server#9411 are merged and it is checked on an iOS home screen app."
+ },
+ "request_id": "frontend-3781-issue-8074481709",
+ "seconds": 56.878787208000006,
+ "credits": 53.24648
+}
