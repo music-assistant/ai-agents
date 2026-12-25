@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "91ef36bb96b43c373cde20772254c6aa6988fe9a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/opensubsonic/setup_flow.py",
+   "line": 145,
+   "explanation": "The old form stored the base URL exactly as typed, so an install can hold `http://host/` with port 4533, which `_join_address` prefills as `http://host/:4533`. Submitting that prefill unchanged makes `_split_address` store no port and the path `:4533`, so reconfiguring targets the wrong address; strip the trailing slash (`str(address).rstrip('/')`) before appending the port, and add a test for it.",
+   "principle": "Config entries are live user data: code reading them must handle the values that earlier versions stored, because mistakes here only break installs that already hold data.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/setup_flow.py",
+   "line": 63,
+   "explanation": "The private helpers `_connect`, `_connection_entries` and `_split_address` have multi-line docstrings with `:param:` blocks. Collapse each to a single line.",
+   "principle": "Private methods get a short, one-line docstring without a parameter list (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/6232#discussion_r3965642186"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audiobookshelf/setup_flow.py",
+   "line": 85,
+   "explanation": "The private helper `_connect` has a multi-line docstring with a `:param:` block. Collapse it to a single line.",
+   "principle": "Private methods get a short, one-line docstring without a parameter list (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/6232#discussion_r3965642186"
+  }
+ ],
+ "request_id": "server-9418-issue-8076793659",
+ "seconds": 102.51966301200001,
+ "credits": 91.54026
+}
