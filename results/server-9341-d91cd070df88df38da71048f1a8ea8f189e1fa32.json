@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d91cd070df88df38da71048f1a8ea8f189e1fa32",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 236,
+   "explanation": "Applying `_is_generic` to secrets excludes every four-digit PIN and passwords such as `admin` from redaction. Keep the generic-name exclusions for names only, so configured credentials are masked even when logged without their setting key."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 61,
+   "explanation": "Exact-secret replacement can insert a placeholder into a relative request path before query redaction runs. For example, `GET /hunter2?signature=private` becomes `GET /<redacted-password>?signature=private`, which this pattern no longer matches, exposing the query; allow placeholders in relative paths as the absolute URL pattern does."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/diagnostics.py",
+   "line": 74,
+   "explanation": "Cookie redaction requires at least three name/value pairs, leaving ordinary short cookie headers such as `Cookie: SID=abc; HSID=def` partially exposed because the assignment sanitizer stops at the first semicolon. Redact the complete value of explicitly identified cookie headers regardless of cookie count."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 1735,
+   "explanation": "Any attribute update observing PLAYING restores `_played_since_load`, even when the speaker is still playing the previous item while `play_media` awaits its replacement. Associate the successful playback observation with the new load so an unrelated update cannot re-enable automatic retries for a failed replacement."
+  }
+ ],
+ "request_id": "server-9341-push-65ff1bb0f61c",
+ "seconds": 30.68764074500001,
+ "credits": 105.60944
+}
