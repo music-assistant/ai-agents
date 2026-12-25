@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "66a4826038fd51561842272d768a7866e6e5a3ab",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 1166,
+   "explanation": "The missed-change note is dropped as soon as the write goes out, not once the speaker has the group. If a speaker loses power and the set is renamed before the server notices, the write is lost, and on reconnect `report_agrees()` ignores the old name, so the speaker keeps it until a later edit.",
+   "fix": "Keep the client in `_missed_change` until it reports the group with the new name, or put it back when its connection ends before it did."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 2910,
+   "explanation": "The README says a speaker that another server gave a different group gets the group of its set again after a change made here. If that change leaves this speaker's own group the same, such as adding a subwoofer, it equals the group sent last over this connection, so nothing is sent and the speaker keeps the other server's group or name.",
+   "fix": "For an edit, also send the group when the speaker answered the last one and now reports another, or correct the README sentence."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production caller of write_group() always passes a group, so no longer accepting None is safe; removals call _send_group(client, None) directly.",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 1154
+  },
+  {
+   "fact": "The players controller is the only outside caller of add_multi_channel_speakers(), whose signature is unchanged and which still stores the group on every speaker through from_reports=False.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1322
+  },
+  {
+   "fact": "A rename still reaches every speaker, because the state-update handler calls store_group() with its default edited=True.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 3129
+  },
+  {
+   "fact": "Dropping the InvalidDataError catch for speakers that join from their report is safe, because the layout, each speaker's refusal and its channels are all checked before they are added.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 2805
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: the earlier rename problem is fixed for speakers known to be offline, and tests cover it. Two minor points remain about names or groups that may not reach a speaker.",
+ "request_id": "server-9398-issue-8057439357",
+ "seconds": 90.21192231,
+ "credits": 93.388
+}
