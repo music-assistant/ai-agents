@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4c5058b4190a24561afb02a48bed5fb6bb105fd1",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The renamed `channel` parameter has one production caller that used it, Sendspin, and it now passes a one-item `channels` tuple or None. The AirPlay, Snapcast and universal group callers never passed it.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2899
+  },
+  {
+   "fact": "The new speaker pick and bass rule only run when `channels` is given and the input format has six or eight channels. Stereo pairs and 2.1 sets in a stereo stream, and players without `channels`, keep the existing path.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1692
+  },
+  {
+   "fact": "The new arguments of `bass_to_lfe_filter` default to the old gain, an unchanged LFE, two low-pass sections and all main speakers, so bass management of a single 5.1 or 7.1 player builds the same graph.",
+   "file": "music_assistant/helpers/dsp.py",
+   "line": 630
+  },
+  {
+   "fact": "`get_ffmpeg_stereo_source_filter` still returns None for non-surround output and wider sources, and uses the 5.1 and 7.1 layout entries, which keep the old speakers, upmix layout and 2 dB make-up gain.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 813
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The subwoofer now takes only the front pair of a stereo source, which settles the earlier loudness point, and tests cover all channel stereo and the upmix.",
+ "request_id": "server-9403-issue-8063856055",
+ "seconds": 80.825808983,
+ "credits": 95.6433
+}
