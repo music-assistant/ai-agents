@@ -1,0 +1,142 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d91cd070df88df38da71048f1a8ea8f189e1fa32",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Nothing in the server or tests calls can_look_up_recordings() any more, and store_listed_external_item() is now only called from tests. The leftovers are harmless, and cleanup belongs on dev first.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 809
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The generic check does skip short numeric PINs and words such as 'admin'. No warning or error log call that prints a bare PIN was found, and replacing every matching four-digit number or common word would garble the report. The exact-value redaction is new here, so this is a remaining gap and not a regression.",
+    "file": "music_assistant/controllers/diagnostics/personal_data.py",
+    "line": 236
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The relative path pattern does stop at a placeholder, so the query would stay. It needs a configured secret as part of a relative path that also has a private query, in a captured warning or error. Absolute URLs and secrets inside the query itself are handled and tested.",
+    "file": "music_assistant/helpers/diagnostics.py",
+    "line": 61
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A header with only two cookies keeps the second one, but the old code had the same gap and this change narrows it. Logged request headers now have their cookie value redacted, and configured cookie settings are replaced by exact value.",
+    "file": "music_assistant/helpers/diagnostics.py",
+    "line": 74
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An update while the old item still plays can set the flag again, but the effect is limited to one extra resume. That resume calls play_media, which clears the flag, and the speaker no longer plays by then, so a failed load doesn't keep restarting.",
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 1735
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, admin only for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; this PR only backports the server fixes listed in its description."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; not part of this server backport."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; not part of this server backport."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; not part of this server backport."
+   },
+   {
+    "requirement": "backlog#721: the proxy service, hosted by the Open Home Foundation.",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item; not among the commits this PR lists."
+   },
+   {
+    "requirement": "backlog#721: Music Assistant can send catalog and metadata requests through the proxy.",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item; not among the commits this PR lists."
+   },
+   {
+    "requirement": "backlog#721: the MusicBrainz lookups for one item combined into a single request.",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item; not among the commits this PR lists."
+   },
+   {
+    "requirement": "backlog#721: switch the proxy on in the 2.12 beta.",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item; this PR targets stable 2.11.3."
+   },
+   {
+    "requirement": "backlog#721: explain the proxy in the docs.",
+    "status": "not-applicable",
+    "evidence": "Tracked in the documentation repository; not among the commits this PR lists."
+   },
+   {
+    "requirement": "backlog#721: switch the proxy on in the stable release.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't claim this; it is not among the commits it lists."
+   },
+   {
+    "requirement": "backlog#721: remove the API keys that are built into Music Assistant.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't claim this; it is not among the commits it lists."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @github-actions[bot]! This backport looks good for the 2.11.3 stable release. No changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No blocking findings: the redaction gaps, the Sonos retry flag and the unused helpers are all minor. The Sonos changes still need a confirmed test on a real speaker."
+ },
+ "request_id": "server-9341-push-65ff1bb0f61c",
+ "seconds": 76.94436839299999,
+ "credits": 74.83416
+}
