@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "725b82885996021adf2c8d1ed306d2457d10aeef",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 540,
+   "explanation": "The internal clock synchronizes immediately before this non-immediate watcher is registered. Opening lyrics midway through a paused track leaves the sheet positioned below the viewport until playback resumes, because no animation frame updates the position."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 60,
+   "explanation": "Timing detection accepts any word with a start time, but row construction only checks the first word. A line without its own start and with an untimed first word is discarded even when subsequent words are timed, potentially replacing usable fallback lyrics with an empty sheet."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 70,
+   "explanation": "In a document mixing timed and untimed words, a line whose words have no start times still renders individual word spans. Every word on that active line remains dimmed because none can become active, instead of using the normal line-level highlight."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 140,
+   "explanation": "When a word has no end and the immediately following word is untimed, the fallback skips directly to the line end rather than finding the next timed word. The earlier word then remains active and prevents subsequent timed words from highlighting."
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 784,
+   "explanation": "The PR duplicates the expanded lyrics state, metadata lookup, API tuple handling and metadata caching in PartyDashboardView and PlayerFullscreen. The repository requires shared stateful logic to live in a composable; extracting the track-loading logic would also keep the two views' stale-response handling consistent."
+  }
+ ],
+ "request_id": "frontend-3677-push-725b82885996",
+ "seconds": 26.890009918999993,
+ "credits": 48.143
+}
