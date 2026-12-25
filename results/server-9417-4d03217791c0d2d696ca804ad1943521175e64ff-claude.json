@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4d03217791c0d2d696ca804ad1943521175e64ff",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/webdav/setup_flow.py",
+   "line": 35,
+   "explanation": "Certificate checking is off by default for WebDAV, and this change moves the option under the advanced settings. Someone who enters a password for an https server no longer sees that the certificate isn't checked, and the new help text says to turn the check off only for untrusted certificates.",
+   "fix": "Keep the option visible, or turn it on by default for new setups while keeping the stored value on a reconfigure."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared cloud setup form is only used by Google Drive and OneDrive. Both have texts for the renamed oauth_client step and the client_secret_saved field, and both send the same hosted callback address that the form now shows.",
+   "file": "music_assistant/providers/filesystem_cloud/base.py",
+   "line": 97
+  },
+  {
+   "fact": "No reference to the removed shared descriptions of username, password, email and client_id is left in the provider strings or references.json, so no field points to a missing text.",
+   "file": "music_assistant/controllers/translations/references.json",
+   "line": null
+  },
+  {
+   "fact": "A key that a provider doesn't define falls back to the common namespace, so the new shared abort reasons and the setup_content_type label resolve for every provider without its own text.",
+   "file": "music_assistant/controllers/translations/__init__.py",
+   "line": null
+  },
+  {
+   "fact": "The engine ends flows with the reasons timed_out, replaced and internal_error, which are the three that got a shared text.",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 605
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: WebDAV setup now hides that certificates aren't checked by default. The earlier points about the Audible sign-in link and the kept credentials are resolved in the current code.",
+ "request_id": "server-9417-issue-8077570835",
+ "seconds": 139.74521935300004,
+ "credits": 174.95732
+}
