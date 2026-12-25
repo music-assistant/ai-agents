@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d09b1b04addd32b876f2b7ee62828d54fde7b7c3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "Removing the ListenBrainz top tracks took away the only caller of `can_look_up_recordings()`, so this public method is now dead code. `store_listed_external_item()` in `media/base.py` is likewise only called from tests now, so new listed forms are no longer stored.",
+   "fix": "Remove `can_look_up_recordings()`, and drop the listed-form storage too unless another listing will use it soon."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The base sync_library can now raise NothingToSync for any provider with a marker. The sync task handler catches it and reports the run as skipped, not failed.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3873
+  },
+  {
+   "fact": "Providers that define no sync marker keep running every sync in full, because the default marker is None and a None marker never skips.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1511
+  },
+  {
+   "fact": "Only an explicit add, next or replace_next keeps a pending skip. A request without an option still cancels it, which is safe because the selectable enqueue defaults only offer play and replace (plus auto for tracks, which resolves to one of those).",
+   "file": "music_assistant/controllers/player_queues/config.py",
+   "line": 192
+  },
+  {
+   "fact": "get_recent_exceptions became async, and its only caller outside the tests awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "The zero WAV data size is a keyword that defaults to False and only applies when the size is unknown, so callers that don't pass it, such as live announcements and complete files, keep their header.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 222
+  },
+  {
+   "fact": "Confirming an mDNS removal can now take 5 seconds, but it runs before the provider's lock is taken, so a silent device doesn't hold up changes of other devices.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 501
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a helper left unused after the ListenBrainz removal. The sync schedule migration was already accepted by a maintainer, and no schema number needs a bump.",
+ "request_id": "server-9341-push-d09b1b04addd",
+ "seconds": 302.39300912300007,
+ "credits": 337.21628
+}
