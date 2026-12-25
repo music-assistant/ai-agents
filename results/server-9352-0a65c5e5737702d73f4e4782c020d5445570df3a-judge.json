@@ -8,31 +8,32 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The earlier review on this PR asked for exactly this: refuse tracks of the built-in provider before looking them up. The built-in provider is part of the core, and parse_uri itself maps plain URLs to it by name. Refusing tracks whose id is a URL is the intended behavior and has a test.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The claim in on_source_selected is only a commented example, so the status always says the source is free. This is a template plugin that plays silence, and its existing list_sources tool reads the same unset field, so nothing breaks for users.",
     "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
-    "line": 614
+    "line": 271
    },
    {
     "ids": [
      "A2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The page posts all picked uris at once and the route refuses more than 25, so a larger pick shows only the developer-facing error text. The failure is visible, the false success toast is already fixed, and this is a demo page with a deliberate limit.",
-    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
-    "line": 734
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Reloading an expired address shows the server's own text, 'This page has expired, open it again from Music Assistant.', so the user still gets the right instruction. The message in the card was already accepted as the fix for the earlier point on expired addresses.",
+    "file": "music_assistant/controllers/webserver/helpers/provider_pages.py",
+    "line": 245
    },
    {
     "ids": [
-     "A3"
+     "A3",
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment says the page can not reach the app, while the page calls the app through window.musicAssistant. The pointer to PAGE_HTML right after it limits the confusion.",
-    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
-    "line": 263
+    "reason": "Both new private test helpers have multi-line docstrings with parameter lists, which the review guidelines flag as minor. They do match the other helpers in this file.",
+    "file": "tests/controllers/webserver/test_provider_pages.py",
+    "line": 678
    },
    {
     "ids": [
@@ -40,30 +41,29 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The demo is a template that deliberately shows how to claim and release a source in commented example code. The existing list_sources tool reads the same field in the same way. The new status route follows that pattern and breaks nothing.",
+    "reason": "This check was requested in an earlier review of this PR and accepted on this same commit. The built-in provider is the server's own handler for plain URLs: parse_uri maps URLs to that name, and share_provider makes the same check. Without it the server would contact any address posted as a built-in track.",
     "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
-    "line": 469
+    "line": 614
    },
    {
     "ids": [
      "B2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Reloading an expired address returns the text 'This page has expired, open it again from Music Assistant.', so the user does get the right instruction. The reload message was already accepted as the fix in the earlier recheck.",
-    "file": "music_assistant/controllers/webserver/provider_pages.py",
-    "line": 245
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The page passes no limit to the picker and posts all uris at once, so more than 25 picks are refused as a whole with a developer-facing message. The card does show that error and no success toast appears, so it is a rough edge in an example page.",
+    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+    "line": 734
    },
    {
     "ids": [
-     "B3",
-     "B4"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both new private test helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line. The neighbouring helpers in this file use the same longer style, so this is optional.",
-    "file": "tests/controllers/webserver/test_provider_pages.py",
-    "line": 678
+    "reason": "The comment says the page can not reach the app, while the page uses window.musicAssistant to open the picker, items and toasts. The next sentence points to PAGE_HTML, which explains this, so it is only a wording issue.",
+    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+    "line": 263
    },
    {
     "ids": [
@@ -71,7 +71,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The base docstring still says the app opens the page in a new tab, while the demo says it is shown inside the app or in its own tab. This is a small documentation mismatch with no effect on behavior.",
+    "reason": "The base docstring still says the app opens the page in a new tab, while the demo's comment says it is shown inside the app or in a tab of its own.",
     "file": "music_assistant/models/provider.py",
     "line": 152
    }
@@ -79,34 +79,35 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Show the success toast only when the server returns tracks.",
+    "point": "Show the success message only when the server returns tracks.",
     "raised_by": [
-     "review-5047024791",
-     "pullreview-6497206764"
+     "review-5047024791"
     ],
     "settled_by": [
-     "issue-8035655270"
+     "issue-8035655270",
+     "pullreview-6502785041"
     ],
     "status": "addressed"
    },
    {
-    "point": "Show a message in the card when a request fails or the answer is not JSON, such as after the page address expires.",
+    "point": "Show a message in the card when a request fails or the response is not JSON, such as after the page address expired.",
     "raised_by": [
-     "review-5047024812",
-     "pullreview-6497206764"
+     "review-5047024812"
     ],
     "settled_by": [
-     "issue-8035655270"
+     "issue-8035655270",
+     "pullreview-6502785041"
     ],
     "status": "addressed"
    },
    {
-    "point": "Reject tracks of the built-in provider before looking them up, still allow built-in playlists, and add a test.",
+    "point": "Reject tracks from the built-in provider before looking them up, still allow built-in playlists, and test it.",
     "raised_by": [
-     "review-5051466301",
-     "pullreview-6502718145"
+     "review-5051466301"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6502785041"
+    ],
     "status": "addressed"
    }
   ],
@@ -116,7 +117,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This is a clear example for provider authors, with good test coverage for the new routes.\n\nAll three earlier requests are now addressed. The success message appears only when the server returns tracks, and the card shows a message if a request fails or the response isn't JSON. The server now rejects built-in tracks before looking them up, while still allowing built-in playlists, and a test covers the rejection.\n\nLooks good! A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This is a clear example for provider authors, and the tests cover the new routes well.\n\nAll three earlier requests are fixed. The app shows a success message only when the server returns tracks, and the card now explains when a request fails or the response isn't JSON. The server rejects built-in tracks before looking them up while still allowing built-in playlists, and a test covers that rejection.\n\nLooks good! A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -130,9 +131,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the three earlier points are fixed in the code, and only minor documentation, docstring and demo-limit remarks remain."
+  "summary": "No critical issues or problems remain, only minor points. All three earlier requested changes are fixed."
  },
- "request_id": "server-9352-issue-8051770278",
- "seconds": 55.241955773,
- "credits": 49.10506
+ "request_id": "server-9352-issue-8051912287",
+ "seconds": 54.596914208000015,
+ "credits": 50.36054
 }
