@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7ee8a155bfaaabaf1f921fc63a583b598e945d03",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1101,
+   "explanation": "The docstring of the private method `_second_ahead` has a parameter list, while the team keeps private-method docstrings to one line without parameters.",
+   "fix": "Keep only the summary line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The placement filter is now a ComplexFilter instead of a string. The queue item read adds it to a list that takes both types, after the volume, speed and fade-in filters, and turns the default widening off.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2468
+  },
+  {
+   "fact": "Sendspin puts the placement ahead of the member's own filters in a tuple typed for both strings and ComplexFilter, so the new return type is safe there.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2602
+  },
+  {
+   "fact": "Callers of get_queue_item_stream that pass no lead_in get one of their own when the item is placed, so single-item streams and the fade-in read never start on another item's audio.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2473
+  },
+  {
+   "fact": "The lead_in_frames argument of get_raw_stream defaults to 0, so callers that don't pass it get the same audio as before.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 489
+  },
+  {
+   "fact": "A track that was read ahead is only read again when its buffer still holds the start position; otherwise the stream that is already open plays on and the source isn't opened a second time.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3498
+  },
+  {
+   "fact": "The highest crossover a player offers is 200 Hz, below the 250 Hz split, so bass management still gets the bass from the front pair with every upmix choice.",
+   "file": "music_assistant/constants.py",
+   "line": 204
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found: both upmix choices keep loudness and bass close to \"Off\", and the transitions between tracks are handled and tested. One optional docstring point.",
+ "request_id": "server-9395-issue-8057439000",
+ "seconds": 107.84548710599998,
+ "credits": 124.49616
+}
