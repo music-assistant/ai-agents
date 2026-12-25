@@ -356,7 +356,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3164\">frontend#3164</a> Add the allow explicit content switch to user management (M, ready to merge, needs maintainer attention, spec 10/10, first-time contributor)</summary>\n\n_Entry built in the 12:21 UTC, Dec 25 run from the review of 7d8a885._\n\nNo changes are needed: the frontend spec is met and all earlier requested changes are fixed. Two minor points remain and are left out of the review.\n\n**Human reviews**\n\n4 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#425: `User.allow_explicit` in `plugins/api/interfaces.ts`, and `createUser` and `updateUser` in `plugins/api/index.ts`. | met | src/plugins/api/interfaces.ts:2316, src/plugins/api/account.ts:231 and src/plugins/api/account.ts:296; covered by tests/plugins/api/index.test.ts:986 and tests/plugins/api/index.test.ts:1010 |\n| backlog#425: Switch in `CreateUserDialog.vue` and `EditUserDialog.vue`, next to the player restriction. | met | src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120, both directly after the player filter |\n| backlog#425: The users list shows a restricted member at a glance. | met | src/views/settings/UserManagement.vue:146; covered by tests/views/UserManagement.test.ts:130 |\n| backlog#425: Translation keys through Lokalise. | met | src/translations/en.json:1962; only the English source file is changed |\n| backlog#425: The switch is on by default. | met | src/components/users/CreateUserDialog.vue:231; covered by the test \"allows explicit content for a new user by default\" in tests/components/users/CreateUserDialog.test.ts |\n| backlog#425: A member does not see the switch on their own profile. | met | src/components/profile/EditProfileDialog.vue:23-52 has only the username, display name and avatar fields |\n| backlog#425: Use shadcn-vue, not Vuetify, for the new control. | met | src/components/users/AllowExplicitSwitch.vue:26 |\n| backlog#422: User management gets an \"Allow explicit content\" switch per user, set by admins. | met | src/components/users/EditUserDialog.vue:120; opening the edit dialog requires the users.manage scope in src/views/settings/UserManagement.vue |\n| backlog#422: The server stops a member from changing their own setting, and existing users default to allowed. | not-applicable | Server work; this PR covers the frontend item backlog#425. |\n| backlog#422: Explicit items disappear from search, browse, the library, recommendations, recently played and the home screen for a restricted member. | not-applicable | Server work; backlog#425 says there is nothing to hide client-side. |\n| backlog#422: Playback refuses explicit items, and albums, playlists, radio mode and autoplay only queue allowed tracks. | not-applicable | Server work, outside backlog#425. |\n| backlog#422: Items without a flag stay visible and playable, and the docs say so. | not-applicable | Filtering and docs are outside backlog#425; the switch hint in src/translations/en.json:1963 does explain it. |\n| backlog#422: Providers only set the flag and do not filter on their own. | not-applicable | Server work, outside backlog#425. |\n| backlog#422: The explicit badge and the smart playlist rule are unchanged. | met | pr.diff changes no code for the explicit badge or smart playlist rules |\n| backlog#422: Plays through the Home Assistant system account are not restricted. | met | Frontend part: src/components/users/EditUserDialog.vue:120 hides the switch for that account; covered by tests/components/users/EditUserDialog.test.ts |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3164#pullrequestreview-6479523692\n\n**Waiting:**\n\n- board link: question: the Board link run for backlog#422 failed (https://github.com/music-assistant/ai-agents/actions/runs/49009644623)\n- board link: question: the Board link run for backlog#425 failed (https://github.com/music-assistant/ai-agents/actions/runs/49009644623)\n\n**Review per model**\n\n_GPT_\n\n- [minor] tests/components/users/CreateUserDialog.test.ts:52 The new fieldOptions helper and rewrite of the existing role test are unrelated to the explicit-content switch, which adds no data-value options. Retain the existing assertion to avoid unnecessary test complexity.: confirmed. The switch adds no element with a data-value attribute, and the test stubs only put data-value on the role options, so the original assertion would still hold. The helper is harmless but not needed.\n\n_OHF-Sage_\n\n- [problem] src/components/users/EditUserDialog.vue:340 On a server without `allow_explicit` (the public web app also serves the previous stable server), `resetForm` overwrites the `?? true` default with `undefined`. The new required `z.boolean()` then rejects every edit and this field shows no error, so Save silently does nothing; raise `MIN_SERVER_SCHEMA_VERSION` to the schema version of the companion server PR if the previous stable server lacks the field.: downgraded as minor. A missing field would fail the boolean check without a visible error, but only on the public web app with an older server that passes the minimum schema version of 134. Nothing here shows that the previous stable server does. The bundled frontend always matches its server, and an earlier review asked for this direct read.\n- [minor] src/views/settings/UserManagement.vue The PR adds a switch to the create and edit user dialogs and a badge to the user list, but the description has no screenshots or video of the result. Please add before and after screenshots, including phone width.: rejected. The author posted before and after screenshots of the user list and both dialogs in a PR comment (issue-6832019145), and that request was already settled.\n\n**Ready to post**\n\n```\ntests/components/users/CreateUserDialog.test.ts:53: The switch adds no element with a data-value attribute, and the test stubs only put data-value on the role options, so the original assertion would still hold. The helper is harmless but not needed.\n```\n\n```\nsrc/components/users/EditUserDialog.vue:340: A missing field would fail the boolean check without a visible error, but only on the public web app with an older server that passes the minimum schema version of 134. Nothing here shows that the previous stable server does. The bundled frontend always matches its server, and an earlier review asked for this direct read.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3164\">frontend#3164</a> Add the allow explicit content switch to user management (M, ready to merge, needs maintainer attention, spec 10/10, first-time contributor)</summary>\n\n_Entry built in the 13:17 UTC, Dec 25 run from the review of 7d8a885._\n\nNo changes are needed: the frontend spec is met and all earlier requested changes are fixed. Two minor points remain and are left out of the review.\n\n**Human reviews**\n\n4 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#425: `User.allow_explicit` in `plugins/api/interfaces.ts`, and `createUser` and `updateUser` in `plugins/api/index.ts`. | met | src/plugins/api/interfaces.ts:2316, src/plugins/api/account.ts:231 and src/plugins/api/account.ts:296; covered by tests/plugins/api/index.test.ts:986 and tests/plugins/api/index.test.ts:1010 |\n| backlog#425: Switch in `CreateUserDialog.vue` and `EditUserDialog.vue`, next to the player restriction. | met | src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120, both directly after the player filter |\n| backlog#425: The users list shows a restricted member at a glance. | met | src/views/settings/UserManagement.vue:146; covered by tests/views/UserManagement.test.ts:130 |\n| backlog#425: Translation keys through Lokalise. | met | src/translations/en.json:1962; only the English source file is changed |\n| backlog#425: The switch is on by default. | met | src/components/users/CreateUserDialog.vue:231; covered by the test \"allows explicit content for a new user by default\" in tests/components/users/CreateUserDialog.test.ts |\n| backlog#425: A member does not see the switch on their own profile. | met | src/components/profile/EditProfileDialog.vue:23-52 has only the username, display name and avatar fields |\n| backlog#425: Use shadcn-vue, not Vuetify, for the new control. | met | src/components/users/AllowExplicitSwitch.vue:26 |\n| backlog#422: User management gets an \"Allow explicit content\" switch per user, set by admins. | met | src/components/users/EditUserDialog.vue:120; opening the edit dialog requires the users.manage scope in src/views/settings/UserManagement.vue |\n| backlog#422: The server stops a member from changing their own setting, and existing users default to allowed. | not-applicable | Server work; this PR covers the frontend item backlog#425. |\n| backlog#422: Explicit items disappear from search, browse, the library, recommendations, recently played and the home screen for a restricted member. | not-applicable | Server work; backlog#425 says there is nothing to hide client-side. |\n| backlog#422: Playback refuses explicit items, and albums, playlists, radio mode and autoplay only queue allowed tracks. | not-applicable | Server work, outside backlog#425. |\n| backlog#422: Items without a flag stay visible and playable, and the docs say so. | not-applicable | Filtering and docs are outside backlog#425; the switch hint in src/translations/en.json:1963 does explain it. |\n| backlog#422: Providers only set the flag and do not filter on their own. | not-applicable | Server work, outside backlog#425. |\n| backlog#422: The explicit badge and the smart playlist rule are unchanged. | met | pr.diff changes no code for the explicit badge or smart playlist rules |\n| backlog#422: Plays through the Home Assistant system account are not restricted. | met | Frontend part: src/components/users/EditUserDialog.vue:120 hides the switch for that account; covered by tests/components/users/EditUserDialog.test.ts |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3164#pullrequestreview-6479523692\n\n**Waiting:**\n\n- board link: question: the Board link run for backlog#422 failed (https://github.com/music-assistant/ai-agents/actions/runs/49009644623)\n- board link: question: the Board link run for backlog#425 failed (https://github.com/music-assistant/ai-agents/actions/runs/49009644623)\n\n**Review per model**\n\n_GPT_\n\n- [minor] tests/components/users/CreateUserDialog.test.ts:52 The new fieldOptions helper and rewrite of the existing role test are unrelated to the explicit-content switch, which adds no data-value options. Retain the existing assertion to avoid unnecessary test complexity.: confirmed. The switch adds no element with a data-value attribute, and the test stubs only put data-value on the role options, so the original assertion would still hold. The helper is harmless but not needed.\n\n_OHF-Sage_\n\n- [problem] src/components/users/EditUserDialog.vue:340 On a server without `allow_explicit` (the public web app also serves the previous stable server), `resetForm` overwrites the `?? true` default with `undefined`. The new required `z.boolean()` then rejects every edit and this field shows no error, so Save silently does nothing; raise `MIN_SERVER_SCHEMA_VERSION` to the schema version of the companion server PR if the previous stable server lacks the field.: downgraded as minor. A missing field would fail the boolean check without a visible error, but only on the public web app with an older server that passes the minimum schema version of 134. Nothing here shows that the previous stable server does. The bundled frontend always matches its server, and an earlier review asked for this direct read.\n- [minor] src/views/settings/UserManagement.vue The PR adds a switch to the create and edit user dialogs and a badge to the user list, but the description has no screenshots or video of the result. Please add before and after screenshots, including phone width.: rejected. The author posted before and after screenshots of the user list and both dialogs in a PR comment (issue-6832019145), and that request was already settled.\n\n**Ready to post**\n\n```\ntests/components/users/CreateUserDialog.test.ts:53: The switch adds no element with a data-value attribute, and the test stubs only put data-value on the role options, so the original assertion would still hold. The helper is harmless but not needed.\n```\n\n```\nsrc/components/users/EditUserDialog.vue:340: A missing field would fail the boolean check without a visible error, but only on the public web app with an older server that passes the minimum schema version of 134. Nothing here shows that the previous stable server does. The bundled frontend always matches its server, and an earlier review asked for this direct read.\n```\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3171": {
@@ -494,7 +494,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -898,7 +898,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -1176,7 +1176,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -1229,7 +1229,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -2088,11 +2088,11 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3771\">frontend#3771</a> Let the companion app play a playlist on the selected player (M, draft, not reviewed on this head, first-time contributor)</summary>\n\n_Not reviewed on this head (b40f7e5) yet._\n\n</details>\n\n",
   "carried": false
  },
- "frontend#3773": {
+ "frontend#3777": {
   "fingerprint": [
-   "2026-12-25T12:05:08Z",
-   "8191ed66d8d31d0203ab4182fbdaab3878e80db8",
-   "901dd179b848dc7249da33aff5ed1379edec4d71",
+   "2026-12-25T12:58:19Z",
+   "d09c8de6f4d35ea49fc07ab0464d4106fc8ab768",
+   "11d04b89783c77f53a8e4d7817c97912450ce3a1",
    false,
    null,
    null,
@@ -2103,101 +2103,199 @@
   ],
   "entry": {
    "repo": "frontend",
-   "number": 3773,
-   "title": "Manage sign-in methods in the settings",
+   "number": 3777,
+   "title": "Make multi-channel players of up to 7.1 from your speakers",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "8191ed66d8d31d0203ab4182fbdaab3878e80db8",
+   "head_sha": "d09c8de6f4d35ea49fc07ab0464d4106fc8ab768",
    "base": "main",
-   "size": "L",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": true,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
-   "support_issues": [],
-   "backlog": [
-    123,
-    190
-   ],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3773\">frontend#3773</a> Manage sign-in methods in the settings (L, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (8191ed6) yet._\n\n</details>\n\n",
-  "carried": false
- },
- "frontend#3776": {
-  "fingerprint": [
-   "2026-12-25T12:20:04Z",
-   "13278f3d764b90195dd8ab6c70261d7396492b32",
-   "f91bf524846de677fa76169b432cf82b43102cb2",
-   false,
-   "13278f3d764b90195dd8ab6c70261d7396492b32",
-   null,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "frontend",
-   "number": 3776,
-   "title": "Fix locked group volume when the leading player has no volume control",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "13278f3d764b90195dd8ab6c70261d7396492b32",
-   "base": "main",
-   "size": "M",
-   "reviewed_head_sha": "13278f3d764b90195dd8ab6c70261d7396492b32",
+   "size": "XL",
+   "reviewed_head_sha": "d09c8de6f4d35ea49fc07ab0464d4106fc8ab768",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
+   "behind": true,
+   "approval_blocked": "PR must be open and not a draft; L and XL frontend PRs are never auto-approved",
    "schema": null,
-   "auto_approved_at": "2026-12-25T12:20:04Z",
+   "auto_approved_at": null,
    "badges": [
-    "approve requested"
+    "spec 4/4"
    ],
    "open_points": [],
    "hardware": {
     "needed": false,
     "ok": true
    },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/frontend/pull/3776#pullrequestreview-6507503757",
-   "request_id": "frontend-3776-issue-8065777598",
-   "reviewed_at": "2026-12-25T12:20:06Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-25T12:20:06Z",
-   "support_issues": [
-    7675
+   "spec": [
+    {
+     "requirement": "backlog#566: The group carries the layout of its widest player; every member gets its own version.",
+     "status": "not-applicable",
+     "evidence": "Server work, ticked off in music-assistant/server#9365."
+    },
+    {
+     "requirement": "backlog#566: A stereo member gets the stereo mix.",
+     "status": "not-applicable",
+     "evidence": "Server work, ticked off in music-assistant/server#9365."
+    },
+    {
+     "requirement": "backlog#566: Speakers combined into a set with centre, surround and side speakers, a channel each.",
+     "status": "met",
+     "evidence": "Frontend part: src/components/MultiChannelPlayerDialog.vue and src/components/MultiChannelAddDialog.vue, covered by tests/components/MultiChannelPlayerDialog.test.ts. The server part follows in its own PR."
+    },
+    {
+     "requirement": "backlog#566: The others play on when a speaker is away, and the subwoofer channel combines with the crossover as decided; a stereo pair and 2.1 keep today's rule.",
+     "status": "not-applicable",
+     "evidence": "Playback behaviour in the server, not part of this frontend PR."
+    },
+    {
+     "requirement": "backlog#566: Bass management for a single 5.1 or 7.1 player, on the same crossover.",
+     "status": "not-applicable",
+     "evidence": "Server work, ticked off in music-assistant/server#9387."
+    },
+    {
+     "requirement": "backlog#566: A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
+     "status": "not-applicable",
+     "evidence": "The PR covers speakers on one or two channels only."
+    },
+    {
+     "requirement": "backlog#566: A set can be 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 or 7.1; a centre and a subwoofer are added one at a time, surround and rear speakers as a pair.",
+     "status": "met",
+     "evidence": "src/helpers/multi_channel.ts:91 defines the positions, and the layouts come from the server's list. Covered by tests/components/MultiChannelPlayerDialog.test.ts and tests/helpers/player_settings_actions.test.ts."
+    },
+    {
+     "requirement": "backlog#566: The universal group follows the same rule.",
+     "status": "not-applicable",
+     "evidence": "Not part of this PR, which covers combining speakers in the settings."
+    },
+    {
+     "requirement": "backlog#566: More channels in the dialog that combines speakers.",
+     "status": "met",
+     "evidence": "src/components/MultiChannelPlayerDialog.vue shows a row for each channel of the picked layout; the 5.1 cases in tests/components/MultiChannelPlayerDialog.test.ts cover it."
+    },
+    {
+     "requirement": "backlog#566: Lab test: a tone per channel, each found at its own speaker.",
+     "status": "not-applicable",
+     "evidence": "Needs the server change that offers these layouts, which follows separately."
+    },
+    {
+     "requirement": "backlog#566: Combining speakers stays a Sendspin feature; other players do not get it.",
+     "status": "met",
+     "evidence": "src/helpers/multi_channel.ts:112 still only allows providers that report the feature to combine speakers."
+    },
+    {
+     "requirement": "backlog#123: Route `onboarding` at `/onboarding`, with the trigger in `App.vue` routed there.",
+     "status": "not-applicable",
+     "evidence": "backlog#123 is only the example link in the PR template's hidden comment."
+    },
+    {
+     "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress.",
+     "status": "not-applicable",
+     "evidence": "backlog#123 is only the example link in the PR template's hidden comment."
+    },
+    {
+     "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`.",
+     "status": "not-applicable",
+     "evidence": "backlog#123 is only the example link in the PR template's hidden comment."
+    },
+    {
+     "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+     "status": "not-applicable",
+     "evidence": "backlog#123 is only the example link in the PR template's hidden comment."
+    }
    ],
+   "posted": "https://github.com/music-assistant/frontend/pull/3777#pullrequestreview-6507841907",
+   "request_id": "frontend-3777-issue-8066589527",
+   "reviewed_at": "2026-12-25T12:58:21Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [
+    123,
+    566
+   ],
+   "planned": [
+    {
+     "action": "board link",
+     "detail": "backlog#123",
+     "issue": 123,
+     "data": {
+      "body": "The frontend part of music-assistant/backlog#566: making sets from 3.0 up to 7.1 in the dialog that combines speakers, and adding or removing their speakers later."
+     },
+     "outcome": "dispatched"
+    },
+    {
+     "action": "board link",
+     "detail": "backlog#566",
+     "issue": 566,
+     "data": {
+      "body": "The frontend part of music-assistant/backlog#566: making sets from 3.0 up to 7.1 in the dialog that combines speakers, and adding or removing their speakers later."
+     },
+     "outcome": "dispatched"
+    }
+   ],
+   "if_undone": [
+    "board link"
+   ],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3777\">frontend#3777</a> Make multi-channel players of up to 7.1 from your speakers (XL, ready to merge, draft, spec 4/4)</summary>\n\n_Entry built in the 13:17 UTC, Dec 25 run from the review of d09c8de._\n\nNo changes are needed: the frontend part of the backlog item is met and both earlier test points are fixed. Two optional minor points remain.\n\n**Human reviews**\n\n2 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#566: The group carries the layout of its widest player; every member gets its own version. | not-applicable | Server work, ticked off in music-assistant/server#9365. |\n| backlog#566: A stereo member gets the stereo mix. | not-applicable | Server work, ticked off in music-assistant/server#9365. |\n| backlog#566: Speakers combined into a set with centre, surround and side speakers, a channel each. | met | Frontend part: src/components/MultiChannelPlayerDialog.vue and src/components/MultiChannelAddDialog.vue, covered by tests/components/MultiChannelPlayerDialog.test.ts. The server part follows in its own PR. |\n| backlog#566: The others play on when a speaker is away, and the subwoofer channel combines with the crossover as decided; a stereo pair and 2.1 keep today's rule. | not-applicable | Playback behaviour in the server, not part of this frontend PR. |\n| backlog#566: Bass management for a single 5.1 or 7.1 player, on the same crossover. | not-applicable | Server work, ticked off in music-assistant/server#9387. |\n| backlog#566: A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers. | not-applicable | The PR covers speakers on one or two channels only. |\n| backlog#566: A set can be 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 or 7.1; a centre and a subwoofer are added one at a time, surround and rear speakers as a pair. | met | src/helpers/multi_channel.ts:91 defines the positions, and the layouts come from the server's list. Covered by tests/components/MultiChannelPlayerDialog.test.ts and tests/helpers/player_settings_actions.test.ts. |\n| backlog#566: The universal group follows the same rule. | not-applicable | Not part of this PR, which covers combining speakers in the settings. |\n| backlog#566: More channels in the dialog that combines speakers. | met | src/components/MultiChannelPlayerDialog.vue shows a row for each channel of the picked layout; the 5.1 cases in tests/components/MultiChannelPlayerDialog.test.ts cover it. |\n| backlog#566: Lab test: a tone per channel, each found at its own speaker. | not-applicable | Needs the server change that offers these layouts, which follows separately. |\n| backlog#566: Combining speakers stays a Sendspin feature; other players do not get it. | met | src/helpers/multi_channel.ts:112 still only allows providers that report the feature to combine speakers. |\n| backlog#123: Route `onboarding` at `/onboarding`, with the trigger in `App.vue` routed there. | not-applicable | backlog#123 is only the example link in the PR template's hidden comment. |\n| backlog#123: The page renders the current step inline with back, next, skip and progress. | not-applicable | backlog#123 is only the example link in the PR template's hidden comment. |\n| backlog#123: A step that adds a provider opens the existing `AddProviderDialog`. | not-applicable | backlog#123 is only the example link in the PR template's hidden comment. |\n| backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify. | not-applicable | backlog#123 is only the example link in the PR template's hidden comment. |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3777#pullrequestreview-6507841907\n\n**Hourly actions:**\n\n- board link: backlog#123 (dispatched)\n\n  ```\n  {\n   \"body\": \"The frontend part of music-assistant/backlog#566: making sets from 3.0 up to 7.1 in the dialog that combines speakers, and adding or removing their speakers later.\"\n  }\n  ```\n\n- board link: backlog#566 (dispatched)\n\n  ```\n  {\n   \"body\": \"The frontend part of music-assistant/backlog#566: making sets from 3.0 up to 7.1 in the dialog that combines speakers, and adding or removing their speakers later.\"\n  }\n  ```\n\n**Review per model**\n\n_GPT_\n\n- [problem] src/helpers/player_settings_actions.ts:687 The fresh configuration can contain more than two speakers for the requested channels, but the tuple assertion hides that possibility. For example, if two stereo speakers covering front and surround have been replaced by four individual speakers since the menu opened, the confirmation lists all four while the API command sends only the first two speaker numbers.: rejected. The menu only offers groups of one or two speakers. More than two needs another client to replace two stereo speakers with four single ones on the same channels while this menu is open, which is not plausible in normal use.\n- [minor] src/components/MultiChannelPlayerDialog.vue:118 The generic two-channel note is also shown for 2.1, where only left and right can share a speaker. Following its instruction for a main channel and the subwoofer silently moves the speaker instead of assigning both; use layout-specific wording here.: confirmed. The general note also shows for 2.1 when wide layouts are offered, while canHoldChannels only lets left and right share there. Picking a speaker for a main channel and the subwoofer moves it. The move is visible and the set can't be created with an empty row, so this is only a wording issue.\n\n_OHF-Sage_\n\n- [minor] src/components/MultiChannelPlayerDialog.vue:331 `canPlayTogether` uses `hasWideLayout(layouts.value)` to detect a server whose layouts end at 2.1 and then turns off putting one speaker on two rows, even for 2.1, where the API already documented front left and front right as a list for one speaker. This is an older-server compatibility branch; `canHoldChannels(layout, shared)` already decides what each layout allows, so the check can go.: confirmed. The comment says the check exists for a server whose layouts end at 2.1. canHoldChannels already limits sharing on 2.1 to left and right, so the check only keeps the old dialog for such a server. It breaks nothing, so it stays optional.\n\n**Ready to post**\n\n```\nsrc/components/MultiChannelPlayerDialog.vue:331: The comment says the check exists for a server whose layouts end at 2.1. canHoldChannels already limits sharing on 2.1 to left and right, so the check only keeps the old dialog for such a server. It breaks nothing, so it stays optional.\n```\n\n```\nsrc/components/MultiChannelPlayerDialog.vue:118: The general note also shows for 2.1 when wide layouts are offered, while canHoldChannels only lets left and right share there. Picking a speaker for a main channel and the subwoofer moves it. The move is visible and the set can't be created with an empty row, so this is only a wording issue.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "frontend#3779": {
+  "fingerprint": [
+   "2026-12-25T13:03:57Z",
+   "11d3f31d57d044f701ffb9bd3b705636343ef47f",
+   "7c31c8fba5c281de12c625d5a9ff17f330ecb1d7",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [
+    "done"
+   ],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "frontend",
+   "number": 3779,
+   "title": "[Backport to stable] 2.17.405.post3",
+   "author": "musicassistant-bot[bot]",
+   "draft": false,
+   "head_sha": "11d3f31d57d044f701ffb9bd3b705636343ef47f",
+   "base": "stable",
+   "size": "M",
+   "reviewed_head_sha": "11d3f31d57d044f701ffb9bd3b705636343ef47f",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": "dependency bumps and PRs outside server, frontend and models are approved by the hourly review",
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/frontend/pull/3779#pullrequestreview-6507876236",
+   "request_id": "frontend-3779-push-11d3f31d57d0",
+   "reviewed_at": "2026-12-25T13:04:00Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-25T13:04:00Z",
+   "support_issues": [],
    "backlog": [],
    "planned": [],
    "if_undone": [],
    "backport": true
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3776\">frontend#3776</a> Fix locked group volume when the leading player has no volume control (M, ready to merge, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 12:21 UTC, Dec 25 run from the review of 13278f3._\n\nThe fix is sound and the earlier companion app point is resolved. Only one optional test improvement remains, so there are no requested changes.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3776#pullrequestreview-6507503757\n\n**Review per model**\n\n_GPT_\n\n- [minor] tests/layouts/PlayerBarVolumeControl.test.ts:330 The test claims to verify that the popup opens, but only checks the disabled attribute and wheel handling. Click the trigger and assert that the popover opens to cover the reported regression directly.: confirmed. The test is named 'opens for a group...' but only checks that the trigger isn't disabled and that the wheel sends the group command; it never clicks. The disabled state was the actual bug and another test covers opening on click, so this is optional.\n\n**Ready to post**\n\n```\ntests/layouts/PlayerBarVolumeControl.test.ts:330: The test is named 'opens for a group...' but only checks that the trigger isn't disabled and that the wheel sends the group command; it never clicks. The disabled state was the actual bug and another test covers opening on click, so this is optional.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3779\">frontend#3779</a> [Backport to stable] 2.17.405.post3 (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 13:17 UTC, Dec 25 run from the review of 11d3f31._\n\nThe backport fixes locked group volume when the leading player has no volume control. No problems were found, and tests cover the new behavior.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3779#pullrequestreview-6507876236\n\n</details>\n\n",
   "carried": false
  },
  "local-audio-addon#69": {
@@ -4314,9 +4412,9 @@
  },
  "models#541": {
   "fingerprint": [
-   "2026-12-25T07:22:59Z",
+   "2026-12-25T13:16:19Z",
    "1d40bef935e19583e9772fe88a063e51dfe5948e",
-   null,
+   "45969d0da1c0568f58a525b5839362048d78d77e",
    false,
    null,
    null,
@@ -4334,37 +4432,108 @@
    "head_sha": "1d40bef935e19583e9772fe88a063e51dfe5948e",
    "base": "main",
    "size": "M",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "1d40bef935e19583e9772fe88a063e51dfe5948e",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
+   "approval_blocked": "PR must be open and not a draft; models PRs are approved only on their author's request; first-time contributors are never auto-approved",
    "schema": null,
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head",
+    "spec 7/7",
     "first-time contributor"
    ],
    "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "`ProviderType.AUTH` (models#476)",
+     "status": "met",
+     "evidence": "Already on the base branch: music_assistant_models/enums.py:984"
+    },
+    {
+     "requirement": "`AuthProviderType` gains `oidc`, `apple`, `google` and `unknown`; unknown values map to `unknown` instead of `builtin`",
+     "status": "met",
+     "evidence": "music_assistant_models/auth.py:28; the unknown fallback is also covered through `UserIdentity` by test_user_identity_defaults_and_roundtrip in tests/test_auth.py"
+    },
+    {
+     "requirement": "`SignInMethod`, `SignInOptions` (models#476)",
+     "status": "met",
+     "evidence": "Already on the base branch, unchanged by this PR: music_assistant_models/auth.py:167 and music_assistant_models/auth.py:187"
+    },
+    {
+     "requirement": "`UserIdentity` model",
+     "status": "met",
+     "evidence": "music_assistant_models/auth.py:147; test_user_identity_defaults_and_roundtrip in tests/test_auth.py"
+    },
+    {
+     "requirement": "`AuthPolicy` and `AuthorizationRequest` models",
+     "status": "not-applicable",
+     "evidence": "The PR covers only the parts of the item that linked identities need, and the item lists only `UserIdentity` for this PR."
+    },
+    {
+     "requirement": "`User.email`",
+     "status": "met",
+     "evidence": "music_assistant_models/auth.py:101; test_user_email in tests/test_auth.py"
+    },
+    {
+     "requirement": "`User.has_password` and `User.login_methods`",
+     "status": "not-applicable",
+     "evidence": "The description leaves these two fields for the PR that fills them."
+    },
+    {
+     "requirement": "`EventType.AUTH_SIGNIN_METHODS_UPDATED` (models#476)",
+     "status": "met",
+     "evidence": "Already on the base branch: music_assistant_models/enums.py:786"
+    },
+    {
+     "requirement": "Release and server pin bump for the first set (1.1.274)",
+     "status": "not-applicable",
+     "evidence": "Ticked off in the backlog item; not part of this PR."
+    },
+    {
+     "requirement": "Release and server pin bump for the rest",
+     "status": "not-applicable",
+     "evidence": "Follows after the remaining models are merged; not part of this PR."
+    },
+    {
+     "requirement": "`SignInMethod.provider_type` stays a plain string so new auth providers need no models release",
+     "status": "met",
+     "evidence": "music_assistant_models/auth.py:173"
+    }
+   ],
+   "posted": "https://github.com/music-assistant/models/pull/541#pullrequestreview-6507955404",
+   "request_id": "models-541-issue-8067157459",
+   "reviewed_at": "2026-12-25T13:16:21Z",
    "status": "draft",
    "attention_since": null,
    "support_issues": [],
    "backlog": [
     184
    ],
-   "planned": [],
-   "if_undone": [],
+   "planned": [
+    {
+     "action": "board link",
+     "detail": "backlog#184",
+     "issue": 184,
+     "data": {
+      "body": "Adds `User.email` and the `UserIdentity` model from backlog#184; `AuthPolicy`, `AuthorizationRequest`, `User.has_password` and `User.login_methods` are left for later."
+     },
+     "outcome": "dispatched"
+    }
+   ],
+   "if_undone": [
+    "board link"
+   ],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/models/pull/541\">models#541</a> Add the email address of a user and the linked identity model (M, draft, not reviewed on this head, first-time contributor)</summary>\n\n_Not reviewed on this head (1d40bef) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/models/pull/541\">models#541</a> Add the email address of a user and the linked identity model (M, ready to merge, draft, spec 7/7, first-time contributor)</summary>\n\n_Entry built in the 13:17 UTC, Dec 25 run from the review of 1d40bef._\n\nNo requested changes. The PR adds `User.email` and `UserIdentity` with tests, and meets the parts of backlog#184 it covers.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| `ProviderType.AUTH` (models#476) | met | Already on the base branch: music_assistant_models/enums.py:984 |\n| `AuthProviderType` gains `oidc`, `apple`, `google` and `unknown`; unknown values map to `unknown` instead of `builtin` | met | music_assistant_models/auth.py:28; the unknown fallback is also covered through `UserIdentity` by test_user_identity_defaults_and_roundtrip in tests/test_auth.py |\n| `SignInMethod`, `SignInOptions` (models#476) | met | Already on the base branch, unchanged by this PR: music_assistant_models/auth.py:167 and music_assistant_models/auth.py:187 |\n| `UserIdentity` model | met | music_assistant_models/auth.py:147; test_user_identity_defaults_and_roundtrip in tests/test_auth.py |\n| `AuthPolicy` and `AuthorizationRequest` models | not-applicable | The PR covers only the parts of the item that linked identities need, and the item lists only `UserIdentity` for this PR. |\n| `User.email` | met | music_assistant_models/auth.py:101; test_user_email in tests/test_auth.py |\n| `User.has_password` and `User.login_methods` | not-applicable | The description leaves these two fields for the PR that fills them. |\n| `EventType.AUTH_SIGNIN_METHODS_UPDATED` (models#476) | met | Already on the base branch: music_assistant_models/enums.py:786 |\n| Release and server pin bump for the first set (1.1.274) | not-applicable | Ticked off in the backlog item; not part of this PR. |\n| Release and server pin bump for the rest | not-applicable | Follows after the remaining models are merged; not part of this PR. |\n| `SignInMethod.provider_type` stays a plain string so new auth providers need no models release | met | music_assistant_models/auth.py:173 |\n\n**Feedback posted:** https://github.com/music-assistant/models/pull/541#pullrequestreview-6507955404\n\n**Hourly actions:**\n\n- board link: backlog#184 (dispatched)\n\n  ```\n  {\n   \"body\": \"Adds `User.email` and the `UserIdentity` model from backlog#184; `AuthPolicy`, `AuthorizationRequest`, `User.has_password` and `User.login_methods` are left for later.\"\n  }\n  ```\n\n</details>\n\n",
   "carried": false
  },
  "models#542": {
@@ -5052,139 +5221,6 @@
    "backport": false
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/7858\">server#7858</a> Add identity storage and a user email to the auth database (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (109ec23) yet._\n\n</details>\n\n",
-  "carried": false
- },
- "server#7873": {
-  "fingerprint": [
-   "2026-12-25T11:52:46Z",
-   "243cc010fadf60d32b4aa32a6b4d762dd7ddc68c",
-   "5c8e0b37ec622a0c84448aad0f227189a70f77cf",
-   false,
-   null,
-   null,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 7873,
-   "title": "Use one callback address for all sign-in methods",
-   "author": "apophisnow",
-   "draft": false,
-   "head_sha": "243cc010fadf60d32b4aa32a6b4d762dd7ddc68c",
-   "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "243cc010fadf60d32b4aa32a6b4d762dd7ddc68c",
-   "verdict": "almost ready",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [
-    "open maintainer point",
-    "maintainer approved",
-    "spec 4/4"
-   ],
-   "open_points": [
-    {
-     "point": "Tick the AI Policy box in the description again.",
-     "raised_by": [
-      "marcelveldt"
-     ],
-     "team": true
-    }
-   ],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [
-    {
-     "requirement": "One fixed `/auth/callback` for every sign-in method.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/webserver/auth.py:1283; the provider comes from the state at auth.py:1312, covered by test_callback_completes_with_the_provider_of_its_state in tests/controllers/webserver/test_auth_provider.py"
-    },
-    {
-     "requirement": "Callback base over Ingress: none.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/webserver/controller.py:317; covered by test_no_redirect_sign_in_over_ingress and test_no_redirect_sign_in_over_ingress_http in tests/test_webserver_auth.py"
-    },
-    {
-     "requirement": "Callback base for a direct connection: the request origin when its host is known, else the External URL, else the base URL.",
-     "status": "not-applicable",
-     "evidence": "A maintainer dropped the request origin on this PR (issue-8063451218) and kept the existing choice between the External URL and the base URL, because an identity provider only accepts registered URLs. See controller.py:321-331 and test_sign_in_only_calls_back_on_a_configured_url."
-    },
-    {
-     "requirement": "Callback base over Remote Access: app.music-assistant.io with a challenge, and as today without one, so older clients keep the External URL callback.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/webserver/controller.py:319 and :327"
-    },
-    {
-     "requirement": "The legacy `?code=<jwt>` hand-back stays for clients that send no challenge.",
-     "status": "met",
-     "evidence": "The callback handler still creates the token and redirects with it; covered by test_auth_callback_serializes_script_values_safely in tests/controllers/webserver/test_auth_callback.py"
-    },
-    {
-     "requirement": "`AuthProvider` base class, sign-in methods listed from loaded auth providers, and the `hass_auth` provider.",
-     "status": "not-applicable",
-     "evidence": "Already ticked in the backlog item as delivered by server#7826 and server#7872; not part of this PR."
-    },
-    {
-     "requirement": "`login_flow.py`: pending logins, one-time codes, PKCE helpers, `ExternalIdentity` and `AuthTransport` per connection.",
-     "status": "not-applicable",
-     "evidence": "Outside this PR's stated scope, which is the single callback address and the Ingress refusal."
-    },
-    {
-     "requirement": "`auth/authorization_url` with `code_challenge`, `client_state`, `redirect_target` and `purpose`, return URL validation and state prefixes.",
-     "status": "not-applicable",
-     "evidence": "Outside this PR's stated scope; the item moves these additions to #299."
-    },
-    {
-     "requirement": "`/auth/callback` for GET and POST with a one-time code hand-back, and errors handed back with the state.",
-     "status": "not-applicable",
-     "evidence": "Outside this PR's stated scope; it only changes the callback address and how the provider is found."
-    },
-    {
-     "requirement": "`auth/exchange` and `POST /auth/token`, with `code_verifier` hidden in the API log.",
-     "status": "not-applicable",
-     "evidence": "Outside this PR's stated scope; the item moves `auth/exchange` over the websocket to #299."
-    },
-    {
-     "requirement": "`hass_auth`: `client_id` is the app origin on remote sessions, and PKCE towards Home Assistant on every sign-in.",
-     "status": "not-applicable",
-     "evidence": "Outside this PR's stated scope; the item moves this to #299."
-    },
-    {
-     "requirement": "`/login` without a return URL opens the app; `/setup` and `/auth/login` follow the code rule.",
-     "status": "not-applicable",
-     "evidence": "Outside this PR's stated scope."
-    },
-    {
-     "requirement": "Tests in `tests/controllers/webserver/test_login_flow.py`.",
-     "status": "not-applicable",
-     "evidence": "These belong to the login flow items outside this PR. Its own behaviour is tested in test_auth_provider.py, test_auth_callback.py and tests/test_webserver_auth.py."
-    }
-   ],
-   "posted": "https://github.com/music-assistant/server/pull/7873#pullrequestreview-6506701226",
-   "request_id": "server-7873-refresh-243cc010fadf-2612251153",
-   "reviewed_at": "2026-12-25T11:57:09Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-25T11:52:46Z",
-   "support_issues": [],
-   "backlog": [
-    185
-   ],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/7873\">server#7873</a> Use one callback address for all sign-in methods (L, almost ready, needs maintainer attention, open maintainer point, maintainer approved, spec 4/4)</summary>\n\n_Entry built in the 12:21 UTC, Dec 25 run from the review of 243cc01._\n\nNo changes requested: one finding was rejected and one is a minor docstring point. The part of the spec this PR covers is met; the maintainer's request to tick the AI Policy box is still open.\n\n**Human reviews**\n\n- Tick the AI Policy box in the description again. (raised by @marcelveldt)\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| One fixed `/auth/callback` for every sign-in method. | met | music_assistant/controllers/webserver/auth.py:1283; the provider comes from the state at auth.py:1312, covered by test_callback_completes_with_the_provider_of_its_state in tests/controllers/webserver/test_auth_provider.py |\n| Callback base over Ingress: none. | met | music_assistant/controllers/webserver/controller.py:317; covered by test_no_redirect_sign_in_over_ingress and test_no_redirect_sign_in_over_ingress_http in tests/test_webserver_auth.py |\n| Callback base for a direct connection: the request origin when its host is known, else the External URL, else the base URL. | not-applicable | A maintainer dropped the request origin on this PR (issue-8063451218) and kept the existing choice between the External URL and the base URL, because an identity provider only accepts registered URLs. See controller.py:321-331 and test_sign_in_only_calls_back_on_a_configured_url. |\n| Callback base over Remote Access: app.music-assistant.io with a challenge, and as today without one, so older clients keep the External URL callback. | met | music_assistant/controllers/webserver/controller.py:319 and :327 |\n| The legacy `?code=&lt;jwt&gt;` hand-back stays for clients that send no challenge. | met | The callback handler still creates the token and redirects with it; covered by test_auth_callback_serializes_script_values_safely in tests/controllers/webserver/test_auth_callback.py |\n| `AuthProvider` base class, sign-in methods listed from loaded auth providers, and the `hass_auth` provider. | not-applicable | Already ticked in the backlog item as delivered by server#7826 and server#7872; not part of this PR. |\n| `login_flow.py`: pending logins, one-time codes, PKCE helpers, `ExternalIdentity` and `AuthTransport` per connection. | not-applicable | Outside this PR's stated scope, which is the single callback address and the Ingress refusal. |\n| `auth/authorization_url` with `code_challenge`, `client_state`, `redirect_target` and `purpose`, return URL validation and state prefixes. | not-applicable | Outside this PR's stated scope; the item moves these additions to #299. |\n| `/auth/callback` for GET and POST with a one-time code hand-back, and errors handed back with the state. | not-applicable | Outside this PR's stated scope; it only changes the callback address and how the provider is found. |\n| `auth/exchange` and `POST /auth/token`, with `code_verifier` hidden in the API log. | not-applicable | Outside this PR's stated scope; the item moves `auth/exchange` over the websocket to #299. |\n| `hass_auth`: `client_id` is the app origin on remote sessions, and PKCE towards Home Assistant on every sign-in. | not-applicable | Outside this PR's stated scope; the item moves this to #299. |\n| `/login` without a return URL opens the app; `/setup` and `/auth/login` follow the code rule. | not-applicable | Outside this PR's stated scope. |\n| Tests in `tests/controllers/webserver/test_login_flow.py`. | not-applicable | These belong to the login flow items outside this PR. Its own behaviour is tested in test_auth_provider.py, test_auth_callback.py and tests/test_webserver_auth.py. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/7873#pullrequestreview-6506701226\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/controllers/webserver/auth.py:1275 The Ingress refusal misses `auth/authorization_url` calls through the JSON-RPC `/api` endpoint: `get_auth_url` defaults to DIRECT when there is no WebSocket client. Propagate the HTTP request's Ingress status to the command and add a regression test covering this entry point.: rejected. It is true that a call without a websocket client counts as direct, but this does not happen in normal use. The login page starts a sign-in with GET /auth/authorize, and connected clients use the websocket command. Both refuse Ingress and both are tested. A hand-made POST to /api over Ingress, by a user who is already signed in, only gets the normal callback on a configured URL, so nothing breaks or is exposed.\n- [minor] music_assistant/controllers/webserver/auth.py:2398 The new private lookup helper has a multiline docstring and parameter list despite its self-explanatory signature. Reduce it to a single-line docstring.: confirmed. The private one-line lookup helper has a multi-line docstring with a parameter list, where the review guidelines ask for one line. It is optional and matches the helper next to it.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/webserver/auth.py:2398: The private one-line lookup helper has a multi-line docstring with a parameter list, where the review guidelines ask for one line. It is optional and matches the helper next to it.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#7874": {
@@ -6091,9 +6127,9 @@
  },
  "server#8874": {
   "fingerprint": [
-   "2026-12-25T12:09:18Z",
-   "d1b290451ac6df18fdf937d914f81405b96612ad",
-   "c3e264bccbda9fcd7bcd4b08ddbb1a7586604559",
+   "2026-12-25T13:11:03Z",
+   "ea2cce16dba229939e8ffb6d7f8a5150d8c38b10",
+   "b8a17e4662259841b6ba6a409deb5db4cc7f5e20",
    false,
    null,
    null,
@@ -6110,31 +6146,55 @@
    "title": "Library search forgives typos and numbers written differently",
    "author": "WeZyBugFix",
    "draft": false,
-   "head_sha": "4d608c86dc96304b7706910aee2e01634f5981c8",
+   "head_sha": "ea2cce16dba229939e8ffb6d7f8a5150d8c38b10",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "ea2cce16dba229939e8ffb6d7f8a5150d8c38b10",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
-   "schema": null,
+   "approval_blocked": "first-time contributors are never auto-approved; requirements_all.txt changes: a dependency change needs a maintainer's approval; XL PRs are never auto-approved; music_assistant/controllers/music/README.md is outside providers; music_assistant/controllers/music/controller.py is outside providers; music_assistant/controllers/music/helpers.py is outside providers; music_assistant/controllers/music/library_search.py is outside providers; music_assistant/controllers/music/media/albums.py is outside providers; music_assistant/controllers/music/media/base.py is outside providers; music_assistant/controllers/music/media/genres.py is outside providers; music_assistant/controllers/music/media/tracks.py is outside providers; pyproject.toml is outside providers; tests/controllers/music/test_library_search.py is outside providers; tests/controllers/music/test_music_helpers.py is outside providers; tests/controllers/music/test_search.py is outside providers; tests/test_cross_type_features.py is outside providers; must touch exactly one provider, touches []",
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head",
+    "spec 0/0",
     "first-time contributor"
    ],
    "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "waiting for author",
-   "attention_since": null,
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+     "status": "not-applicable",
+     "evidence": "backlog#123 appears only as an example in the PR template's comment. This PR changes the server's library search and links discussion 5186."
+    },
+    {
+     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+     "status": "not-applicable",
+     "evidence": "Frontend onboarding work from the template's example link, unrelated to this PR."
+    },
+    {
+     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+     "status": "not-applicable",
+     "evidence": "Frontend onboarding work from the template's example link, unrelated to this PR."
+    },
+    {
+     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+     "status": "not-applicable",
+     "evidence": "Frontend onboarding work from the template's example link, unrelated to this PR."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/8874#pullrequestreview-6507919039",
+   "request_id": "server-8874-push-ea2cce16dba2",
+   "reviewed_at": "2026-12-25T13:11:05Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-25T13:11:05Z",
    "support_issues": [],
    "backlog": [
     123
@@ -6143,7 +6203,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8874\">server#8874</a> Library search forgives typos and numbers written differently (XL, waiting for author, not reviewed on this head, first-time contributor)</summary>\n\n_Not reviewed on this head (4d608c8) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8874\">server#8874</a> Library search forgives typos and numbers written differently (XL, ready to merge, needs maintainer attention, spec 0/0, first-time contributor)</summary>\n\n_Entry built in the 13:17 UTC, Dec 25 run from the review of ea2cce1._\n\nNo critical issues or problems remain; the confirmed points are all minor. The last requested change, about numbers matching the start of longer ones, is fixed and tested.\n\n**Human reviews**\n\n23 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`. | not-applicable | backlog#123 appears only as an example in the PR template's comment. This PR changes the server's library search and links discussion 5186. |\n| The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step. | not-applicable | Frontend onboarding work from the template's example link, unrelated to this PR. |\n| A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page. | not-applicable | Frontend onboarding work from the template's example link, unrelated to this PR. |\n| shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify. | not-applicable | Frontend onboarding work from the template's example link, unrelated to this PR. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8874#pullrequestreview-6507919039\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/music/library_search.py:134 \"Adele - twenty one\" does not find Adele's album \"21\": `number_variants` drops the one or two digit form, so the title is only scored as \"twentyone\" against \"21\". That guard protects searches across all names, but here the candidates are already limited to the matched artists.: confirmed. `number_variants` drops a title that becomes one or two digits, so `twentyone` is scored against `21` and fails, also within the matched artist's items. The README and tests document leaving out such short numbers, and providers are still searched, so this is an optional improvement.\n- [minor] music_assistant/controllers/music/controller.py:2404 With `library_only`, `get_track_by_name` now also gets approximate library tracks, and its own artist check is loose. If a radio station plays a song by The Killers and the library only has a song with the same title by The Kills, the currently playing track can resolve to the wrong one, although the README says other lookups by name stay literal.: confirmed. A library-only lookup does reach the tolerant search. The Killers / The Kills example fails the later artist check (similarity 0.9, more than 0.9 needed), but a pair such as Johnny Nash / Johnny Cash passes. It also needs the same title by both artists and only the wrong one in the library, so it is rare.\n\n_GPT_\n\n- [critical] music_assistant/controllers/music/media/base.py:970 Checking the artist and title numbers together lets an artist's number satisfy a mismatched title. For example, searching for `U2 - Part Two` can return `Part 20` by U2 because the converted query matches the title prefix and the artist supplies the required `2`. Validate each query component against its corresponding name separately.: downgraded as minor. The number check does pool title and artist names, so `U2 - Part Two` can return `Part 20` by U2. It needs an artist whose own number equals the title number, a library title with a longer number starting with it, and no literal match. That is too rare in normal use for a critical.\n- [problem] music_assistant/controllers/music/controller.py:3862 The decision about which source leads considers number variants, but the final ranking only scores the original query. For `21 Pilots`, an exact `Twenty One Pilots` provider result behind another provider's unrelated first result can still be discarded at limit 1. Include number variants in the exact-match ranking before truncation.: downgraded as minor. The final sort does score only the original query. This is not a regression: before this PR the results were cut to the limit before the sort, which also ignored number variants. It needs a limit of 1 or a similarly small one, and another provider whose first result is unrelated.\n- [problem] music_assistant/controllers/music/media/base.py:3334 This comprehension materializes up to 25,000 artist items on the event loop without yielding, contrary to the repository's cooperative listing rule. Move the row conversion into the existing ranking worker or yield cooperatively while building the candidates.: downgraded as minor. The comprehension only builds small tuples from rows that are already fetched; it does not parse media items. The rows are those of at most 25 matched artists, normally far below the 25,000 cap, and the scoring already runs in a thread. A long hold of the event loop is not plausible.\n- [minor] music_assistant/controllers/music/controller.py:3769 The new private search helpers use multiline docstrings with parameter lists. Reduce them to one-line descriptions, including `_combine_search_results` and the corresponding private helpers in `media/base.py`.: confirmed. Private helpers such as `_add_tolerant_library_results` and `_combine_search_results` have multi-line docstrings with parameter lists, which the team's review guidelines count as a minor style point.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/music/media/base.py:970: The number check does pool title and artist names, so `U2 - Part Two` can return `Part 20` by U2. It needs an artist whose own number equals the title number, a library title with a longer number starting with it, and no literal match. That is too rare in normal use for a critical.\n```\n\n```\nmusic_assistant/controllers/music/controller.py:3862: The final sort does score only the original query. This is not a regression: before this PR the results were cut to the limit before the sort, which also ignored number variants. It needs a limit of 1 or a similarly small one, and another provider whose first result is unrelated.\n```\n\n```\nmusic_assistant/controllers/music/media/base.py:3334: The comprehension only builds small tuples from rows that are already fetched; it does not parse media items. The rows are those of at most 25 matched artists, normally far below the 25,000 cap, and the scoring already runs in a thread. A long hold of the event loop is not plausible.\n```\n\n```\nmusic_assistant/controllers/music/controller.py:3769: Private helpers such as `_add_tolerant_library_results` and `_combine_search_results` have multi-line docstrings with parameter lists, which the team's review guidelines count as a minor style point.\n```\n\n```\nmusic_assistant/controllers/music/library_search.py:134: `number_variants` drops a title that becomes one or two digits, so `twentyone` is scored against `21` and fails, also within the matched artist's items. The README and tests document leaving out such short numbers, and providers are still searched, so this is an optional improvement.\n```\n\n```\nmusic_assistant/controllers/music/controller.py:2404: A library-only lookup does reach the tolerant search. The Killers / The Kills example fails the later artist check (similarity 0.9, more than 0.9 needed), but a pair such as Johnny Nash / Johnny Cash passes. It also needs the same title by both artists and only the wrong one in the library, so it is rare.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8894": {
@@ -6973,14 +7033,14 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 12:21 UTC, Dec 25 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 13:17 UTC, Dec 25 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
   "carried": false
  },
  "server#9157": {
   "fingerprint": [
-   "2026-12-25T08:26:54Z",
-   "2da59804cb79501e6f161442af9ea1e5f1641b1f",
-   "f4108c98039d73c76399073190feb8f2ae950471",
+   "2026-12-25T13:16:15Z",
+   "0e421ec87c4c381d885ced6349854d4a49f60825",
+   "b0d74db3968a1c0a4437b7edd4d514c590d2091c",
    false,
    null,
    null,
@@ -6995,7 +7055,7 @@
    "title": "Add sign-in with an OpenID Connect provider",
    "author": "ashtonian",
    "draft": true,
-   "head_sha": "2da59804cb79501e6f161442af9ea1e5f1641b1f",
+   "head_sha": "0e421ec87c4c381d885ced6349854d4a49f60825",
    "base": "dev",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -7003,7 +7063,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -7027,7 +7087,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9157\">server#9157</a> Add sign-in with an OpenID Connect provider (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (2da5980) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9157\">server#9157</a> Add sign-in with an OpenID Connect provider (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (0e421ec) yet._\n\n</details>\n\n",
   "carried": false
  },
  "server#9165": {
@@ -7530,9 +7590,9 @@
  },
  "server#9341": {
   "fingerprint": [
-   "2026-12-25T11:11:03Z",
-   "d09b1b04addd32b876f2b7ee62828d54fde7b7c3",
-   "72fb98f95c703a8c94bfb5b8b564961bad012189",
+   "2026-12-25T13:08:55Z",
+   "a1b7e8875e57d46b6cd2a762b6f4659bd9ca4900",
+   "a1fd688dcbe6a56365359daea2e356fff484234d",
    false,
    null,
    null,
@@ -7549,10 +7609,10 @@
    "title": "[Backport to stable] 2.11.3",
    "author": "github-actions[bot]",
    "draft": false,
-   "head_sha": "d09b1b04addd32b876f2b7ee62828d54fde7b7c3",
+   "head_sha": "a1b7e8875e57d46b6cd2a762b6f4659bd9ca4900",
    "base": "stable",
    "size": "XL",
-   "reviewed_head_sha": "d09b1b04addd32b876f2b7ee62828d54fde7b7c3",
+   "reviewed_head_sha": "a1b7e8875e57d46b6cd2a762b6f4659bd9ca4900",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -7572,64 +7632,64 @@
    },
    "spec": [
     {
-     "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there",
+     "requirement": "backlog#123: route onboarding at /onboarding, with the trigger in App.vue routing there",
      "status": "not-applicable",
-     "evidence": "Frontend work; this PR is a server backport and its description does not link the item."
+     "evidence": "Frontend work; no commit listed in this server backport covers it."
     },
     {
-     "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step",
+     "requirement": "backlog#123: the page renders the current step inline with back, next, skip, progress and ?step= deep links",
      "status": "not-applicable",
-     "evidence": "Frontend work; this PR is a server backport and its description does not link the item."
+     "evidence": "Frontend work; no commit listed in this server backport covers it."
     },
     {
-     "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open",
+     "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open",
      "status": "not-applicable",
-     "evidence": "Frontend work; this PR is a server backport and its description does not link the item."
+     "evidence": "Frontend work; no commit listed in this server backport covers it."
     },
     {
      "requirement": "backlog#123: shadcn/Tailwind components only, no new Vuetify",
      "status": "not-applicable",
-     "evidence": "Frontend work; this PR is a server backport and its description does not link the item."
+     "evidence": "Frontend work; no commit listed in this server backport covers it."
     },
     {
      "requirement": "backlog#721: the proxy service, hosted by the Open Home Foundation",
      "status": "not-applicable",
-     "evidence": "Not among the commits listed in the PR description."
+     "evidence": "Ticked in the item and lives in another repository; not part of this backport."
     },
     {
      "requirement": "backlog#721: Music Assistant can send catalog and metadata requests through the proxy",
      "status": "not-applicable",
-     "evidence": "Not among the commits listed in the PR description."
+     "evidence": "Ticked in the item; no commit listed in this backport covers it."
     },
     {
      "requirement": "backlog#721: the MusicBrainz lookups for one item combined into a single request",
      "status": "not-applicable",
-     "evidence": "Not among the commits listed in the PR description."
+     "evidence": "Ticked in the item; no commit listed in this backport covers it."
     },
     {
      "requirement": "backlog#721: switch the proxy on in the 2.12 beta",
      "status": "not-applicable",
-     "evidence": "Not among the commits listed in the PR description, and this PR targets stable."
+     "evidence": "Ticked in the item and about the beta, not this stable backport."
     },
     {
      "requirement": "backlog#721: explain the proxy in the docs",
      "status": "not-applicable",
-     "evidence": "Work for the documentation repository."
+     "evidence": "Belongs to the documentation repository."
     },
     {
      "requirement": "backlog#721: switch the proxy on in the stable release",
      "status": "not-applicable",
-     "evidence": "Not among the commits listed in the PR description."
+     "evidence": "The PR description lists no commit that does this and does not claim to."
     },
     {
      "requirement": "backlog#721: remove the API keys that are built into Music Assistant",
      "status": "not-applicable",
-     "evidence": "Not among the commits listed in the PR description."
+     "evidence": "The PR description lists no commit that does this and does not claim to."
     }
    ],
-   "posted": "https://github.com/music-assistant/server/pull/9341#pullrequestreview-6506924735",
-   "request_id": "server-9341-push-d09b1b04addd",
-   "reviewed_at": "2026-12-25T11:11:05Z",
+   "posted": "https://github.com/music-assistant/server/pull/9341#pullrequestreview-6507907208",
+   "request_id": "server-9341-push-a1b7e8875e57",
+   "reviewed_at": "2026-12-25T13:08:57Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -7641,7 +7701,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9341\">server#9341</a> [Backport to stable] 2.11.3 (XL, almost ready, waiting for author, spec 0/0)</summary>\n\n_Entry built in the 11:17 UTC, Dec 25 run from the review of d09b1b0._\n\nNo changes are needed: only minor points remain, and a maintainer waived the earlier migration point. No test on a real Sonos, AirPlay or HEOS speaker is confirmed on the PR yet.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there | not-applicable | Frontend work; this PR is a server backport and its description does not link the item. |\n| backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step | not-applicable | Frontend work; this PR is a server backport and its description does not link the item. |\n| backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open | not-applicable | Frontend work; this PR is a server backport and its description does not link the item. |\n| backlog#123: shadcn/Tailwind components only, no new Vuetify | not-applicable | Frontend work; this PR is a server backport and its description does not link the item. |\n| backlog#721: the proxy service, hosted by the Open Home Foundation | not-applicable | Not among the commits listed in the PR description. |\n| backlog#721: Music Assistant can send catalog and metadata requests through the proxy | not-applicable | Not among the commits listed in the PR description. |\n| backlog#721: the MusicBrainz lookups for one item combined into a single request | not-applicable | Not among the commits listed in the PR description. |\n| backlog#721: switch the proxy on in the 2.12 beta | not-applicable | Not among the commits listed in the PR description, and this PR targets stable. |\n| backlog#721: explain the proxy in the docs | not-applicable | Work for the documentation repository. |\n| backlog#721: switch the proxy on in the stable release | not-applicable | Not among the commits listed in the PR description. |\n| backlog#721: remove the API keys that are built into Music Assistant | not-applicable | Not among the commits listed in the PR description. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9341#pullrequestreview-6506924735\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/music/media/tracks.py:809 Removing the ListenBrainz top tracks took away the only caller of `can_look_up_recordings()`, so this public method is now dead code. `store_listed_external_item()` in `media/base.py` is likewise only called from tests now, so new listed forms are no longer stored.: confirmed. can_look_up_recordings() has no caller left in the server or the tests, and store_listed_external_item() is only called from tests. This is harmless leftover code.\n\n_GPT_\n\n- [critical] music_assistant/controllers/player_queues/queue_loader.py:1031 When the caller omits `option`, this still cancels the pending skip before `_default_enqueue_option()` resolves the configured action at line 1118. Users whose default is ADD, NEXT or REPLACE_NEXT therefore still lose their skip; defer cancellation until the effective option is known.: rejected. The enqueue default settings only offer play and replace, plus auto for tracks, which resolves to one of those two. A request without an option therefore starts playback, and cancelling the pending step is right. A test pins these options.\n- [critical] music_assistant/providers/spotify/provider.py:2393 An unchanged ETag returns without checking whether the last full read is a week old. Ordinary pages retain their 30-day cache lifetime, so even the weekly full sync can reuse stale entries and miss changes beyond the first page; expire or invalidate ordinary pages at the weekly deadline too.: rejected. Saving an item changes the newest entry and removing one changes the count, so normal library changes alter the change check and its cached pages no longer match. Serving an unchanged listing from the page cache is documented and was already the behaviour before this PR; only rebuilt pages need the shorter expiry, and they have it.\n- [problem] music_assistant/providers/ard_audiothek/__init__.py:938 The new episode-copying comprehension processes up to 512 episode dictionaries without suspending, contrary to the repository's cooperative iteration requirement. Build the list in a loop that yields to the event loop per episode.: rejected. The comprehension makes shallow copies of at most 512 small dictionaries per page, with a network request between pages. That is far too little work to hold up the event loop, and the code it replaces filtered the same pages in a comprehension too.\n- [problem] music_assistant/providers/spotify/provider.py:457 The changed album listing still yields items without a suspending await per iteration, unlike the track listing immediately below it. Add `await asyncio.sleep(0)` per item so reading cached library pages cannot monopolize the event loop.: downgraded as minor. The generator has no suspending await of its own, which departs from the event loop standard. In practice the album sync suspends after each item it handles and collect_cooperatively after every item, so cached pages do not monopolize the loop. The PR only added an argument to this existing loop.\n- [minor] music_assistant/controllers/config/migrations.py:1984 The new private helper's multiline docstring explains implementation details and migration sequencing. Keep the docstring to one line and move the necessary rationale next to the relevant code.: confirmed. The private migration helper has a multi-line docstring that explains internals. This is a style point only.\n- [minor] music_assistant/providers/spotify/provider.py:2378 The new private page-reuse helper has a multiline docstring with a parameter list, as does `_rebuild_held_pages`. Use one-line private-method docstrings and retain the non-obvious cache invariants as inline comments.: confirmed. _reuse_held_pages and _rebuild_held_pages are private methods with multi-line docstrings and parameter lists. This is a style point only.\n\n_OHF-Sage_\n\n- [problem] music_assistant/controllers/config/migrations.py:756 This backport to `stable` includes a settings migration: it writes a pending marker into every existing music provider config except Apple Music, and the music controller then rewrites the stored 12-hour sync schedules to 24 hours. Leave #9346 (c1dd350) and its migration out of 2.11.3 and ship it with the next release.: rejected. This point was already raised on this PR and waived by a maintainer, who keeps #9346 in 2.11.3 because it is a config-only step behind its own flag with no schema change.\n- [problem] music_assistant/controllers/player_queues/queue_loader.py:1031 `option` can still be None here and is only resolved to the user's configured default further down, so a request that relies on a default of add, next or replace_next still cancels the pending next/previous step. The skip is then lost, which is the bug this change sets out to fix; decide on the cancellation after the default option is resolved.: rejected. The enqueue default settings only offer play and replace, plus auto for tracks, which resolves to one of those two. A request without an option therefore starts playback, and cancelling the pending step is right. A test pins these options.\n- [minor] music_assistant/controllers/music/media/tracks.py:809 Removing the ListenBrainz top tracks removed the only caller of `can_look_up_recordings()`, so the method is now dead code. Remove it along with the feature.: confirmed. can_look_up_recordings() has no caller left in the server or the tests, and store_listed_external_item() is only called from tests. This is harmless leftover code.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/music/media/tracks.py:809: can_look_up_recordings() has no caller left in the server or the tests, and store_listed_external_item() is only called from tests. This is harmless leftover code.\n```\n\n```\nmusic_assistant/providers/spotify/provider.py:457: The generator has no suspending await of its own, which departs from the event loop standard. In practice the album sync suspends after each item it handles and collect_cooperatively after every item, so cached pages do not monopolize the loop. The PR only added an argument to this existing loop.\n```\n\n```\nmusic_assistant/controllers/config/migrations.py:1984: The private migration helper has a multi-line docstring that explains internals. This is a style point only.\n```\n\n```\nmusic_assistant/providers/spotify/provider.py:2378: _reuse_held_pages and _rebuild_held_pages are private methods with multi-line docstrings and parameter lists. This is a style point only.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9341\">server#9341</a> [Backport to stable] 2.11.3 (XL, almost ready, waiting for author, spec 0/0)</summary>\n\n_Entry built in the 13:17 UTC, Dec 25 run from the review of a1b7e88._\n\nNo requested changes: only minor points remain, and a maintainer waived the earlier migration point. No test on real hardware is confirmed yet for the Sonos, AirPlay and HEOS changes.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#123: route onboarding at /onboarding, with the trigger in App.vue routing there | not-applicable | Frontend work; no commit listed in this server backport covers it. |\n| backlog#123: the page renders the current step inline with back, next, skip, progress and ?step= deep links | not-applicable | Frontend work; no commit listed in this server backport covers it. |\n| backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open | not-applicable | Frontend work; no commit listed in this server backport covers it. |\n| backlog#123: shadcn/Tailwind components only, no new Vuetify | not-applicable | Frontend work; no commit listed in this server backport covers it. |\n| backlog#721: the proxy service, hosted by the Open Home Foundation | not-applicable | Ticked in the item and lives in another repository; not part of this backport. |\n| backlog#721: Music Assistant can send catalog and metadata requests through the proxy | not-applicable | Ticked in the item; no commit listed in this backport covers it. |\n| backlog#721: the MusicBrainz lookups for one item combined into a single request | not-applicable | Ticked in the item; no commit listed in this backport covers it. |\n| backlog#721: switch the proxy on in the 2.12 beta | not-applicable | Ticked in the item and about the beta, not this stable backport. |\n| backlog#721: explain the proxy in the docs | not-applicable | Belongs to the documentation repository. |\n| backlog#721: switch the proxy on in the stable release | not-applicable | The PR description lists no commit that does this and does not claim to. |\n| backlog#721: remove the API keys that are built into Music Assistant | not-applicable | The PR description lists no commit that does this and does not claim to. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9341#pullrequestreview-6507907208\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/music/media/tracks.py:809 With the ListenBrainz top tracks removed, nothing calls `can_look_up_recordings` any more, and `store_listed_external_item` in `media/base.py` (line 1351) is only called from tests.: confirmed. can_look_up_recordings has no callers left, and store_listed_external_item is only called from tests. This is harmless leftover code.\n- [minor] music_assistant/providers/heos/player.py:88 The diff also changes the WAV header that HEOS players get (a data size of zero for streams of unknown length), but no commit in the PR description covers it, so it could be missed in the 2.11.3 release notes.: confirmed. The diff makes HEOS players get a zero WAV data size, and no commit listed in the PR description names that change. It only affects the description.\n\n_GPT_\n\n- [critical] music_assistant/providers/ytmusic/helpers.py:676 The new session has access to HTTP responses but discards Retry-After headers. The outer gate only detects a 429 from the exception text and applies its default backoff, so it can resume requests before YouTube's requested wait expires.: downgraded as minor. The 429 handling through the error text was there before and is unchanged. A 429 still raises RateLimited, which arms a shared, escalating cooldown, and the new pacing holds later pages to it. Nothing in the code shows that YouTube sends a Retry-After here, so reading it is an optional improvement.\n- [critical] music_assistant/controllers/diagnostics/personal_data.py:236 Applying `_is_generic` to secrets excludes every four-digit numeric PIN, despite explicitly collecting PIN settings and accepting secrets of length four. A configured PIN appearing in an error message can therefore survive redaction and reach a shared report or AI prompt.: rejected. The pairing PINs are one-time form values: the AirPlay and Sendspin flows use them to pair and store only the resulting credentials or pairing record. No stored four-digit PIN setting was found that this check would miss.\n- [problem] music_assistant/providers/spotify/provider.py:457 The album listing can parse an entire cached library without suspending because both cache hits and async-generator yields can complete synchronously. Add a cooperative suspension per item, as the updated track listing does.: downgraded as minor. Both loops lack their own sleep, but their consumers suspend for each yielded item: the library sync loops call asyncio.sleep(0), and browsing uses collect_cooperatively. A long stall is therefore not expected in normal use, and the loops had no sleep before this PR either.\n- [problem] music_assistant/providers/spotify/provider.py:482 The saved-show listing also processes cached pages without a guaranteed suspension per item. Add `await asyncio.sleep(0)` to keep large podcast libraries from holding the audio event loop.: downgraded as minor. Both loops lack their own sleep, but their consumers suspend for each yielded item: the library sync loops call asyncio.sleep(0), and browsing uses collect_cooperatively. A long stall is therefore not expected in normal use, and the loops had no sleep before this PR either.\n- [minor] music_assistant/controllers/config/migrations.py:1984 The new private migration helper has a multi-paragraph docstring explaining implementation details. Keep its docstring to one line and move necessary rationale beside the relevant code.: confirmed. The private migration helper has a multi-paragraph docstring that explains internals, against the docstring guideline.\n- [minor] music_assistant/providers/spotify/provider.py:2438 The new private page-rebuilding helper has a lengthy parameter-by-parameter docstring, contrary to the review guideline for private methods. A single sentence describing its contract is sufficient.: confirmed. The private page-rebuilding helper has a long docstring with a parameter list, against the docstring guideline.\n\n_OHF-Sage_\n\n- [problem] music_assistant/controllers/config/migrations.py:756 This stable backport includes a one-time data migration: it marks every stored music provider config, and the music controller then rewrites the persisted 12-hour sync schedules to 24 hours. Leave the schedule change (#9346) and its migration out of 2.11.3 and ship them with the next release.: rejected. Already raised on this PR and waived by a maintainer, who keeps #9346 in 2.11.3: it is a config-only step behind its own flag, with no schema change.\n- [problem] music_assistant/controllers/player_queues/queue_loader.py:1031 The check runs while `option` can still be None, before `_default_enqueue_option` resolves it. If the user's configured default is add, next or replace next, a play request without an option still cancels the pending next/previous, so the queue shows the new item but never plays it; decide this after the option is resolved.: downgraded as minor. True, but narrow: it needs a non-default enqueue setting and a request without an option within one second of a skip. It is the old behaviour, not a regression, and explicit add, next and replace next are fixed and tested. play_media also drops the step for an unset option before this check runs.\n- [minor] music_assistant/controllers/music/media/tracks.py:809 Removing the ListenBrainz top tracks deletes the only caller of `can_look_up_recordings`, so the method is now dead code. `store_listed_external_item` in `media/base.py` likewise has only test callers left; remove what is no longer used.: confirmed. can_look_up_recordings has no callers left, and store_listed_external_item is only called from tests. This is harmless leftover code.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/player_queues/queue_loader.py:1031: True, but narrow: it needs a non-default enqueue setting and a request without an option within one second of a skip. It is the old behaviour, not a regression, and explicit add, next and replace next are fixed and tested. play_media also drops the step for an unset option before this check runs.\n```\n\n```\nmusic_assistant/controllers/music/media/tracks.py:809: can_look_up_recordings has no callers left, and store_listed_external_item is only called from tests. This is harmless leftover code.\n```\n\n```\nmusic_assistant/providers/ytmusic/helpers.py:608: The 429 handling through the error text was there before and is unchanged. A 429 still raises RateLimited, which arms a shared, escalating cooldown, and the new pacing holds later pages to it. Nothing in the code shows that YouTube sends a Retry-After here, so reading it is an optional improvement.\n```\n\n```\nmusic_assistant/providers/spotify/provider.py:457: Both loops lack their own sleep, but their consumers suspend for each yielded item: the library sync loops call asyncio.sleep(0), and browsing uses collect_cooperatively. A long stall is therefore not expected in normal use, and the loops had no sleep before this PR either.\n```\n\n```\nmusic_assistant/controllers/config/migrations.py:1984: The private migration helper has a multi-paragraph docstring that explains internals, against the docstring guideline.\n```\n\n```\nmusic_assistant/providers/spotify/provider.py:2438: The private page-rebuilding helper has a long docstring with a parameter list, against the docstring guideline.\n```\n\n```\nmusic_assistant/providers/heos/player.py:88: The diff makes HEOS players get a zero WAV data size, and no commit listed in the PR description names that change. It only affects the description.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9351": {
@@ -7896,63 +7956,6 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9380\">server#9380</a> Refuse room correction on a 5.1 or 7.1 output with a clear message (L, almost ready, draft, spec 1/1)</summary>\n\n_Entry built in the 23:17 UTC, Dec 24 run from the review of 654ad34._\n\nNo changes are requested, and the earlier point about switching output during a preview is fixed. The description says the PR still needs a models release with music-assistant/models#542, and no test on a real device is reported.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A player that can take surround gets 5.1 and 7.1 as output channel choices, and gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP. | not-applicable | This PR only handles room correction on such an output; it does not change how surround streams are made. |\n| Surround works for own files, media servers, URLs and live sources; streaming services stay stereo. | not-applicable | Source handling is outside this PR. |\n| A stereo source plays on the front speakers, with an upmixer as a choice per player. | not-applicable | Upmixing and stereo source placement are outside this PR. |\n| A player that cannot play surround keeps getting the stereo mix, also next to a surround player in the same group. | not-applicable | Stream layouts and group mixes are not changed by this PR. |\n| Sendspin speakers can be combined into one surround player. | not-applicable | Combining Sendspin speakers is outside this PR. |\n| Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player. | met | music_assistant/models/player_protocol.py:683 returns None for stereo, so room correction is not refused; the stereo case is covered in tests/controllers/streams/test_stream_channel_count.py. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9380#pullrequestreview-6501723505\n\n**Review per model**\n\n_GPT_\n\n- [critical] music_assistant/controllers/room_correction/controller.py:884 `get_fresh_start_protocol` ignores the active output protocol. On a multi-protocol player currently playing surround whose next start would select stereo, this allows previews and blind comparisons on a stream that cannot apply room correction. Check the active output for ongoing playback and use the fresh-start protocol for new playback.: downgraded as minor. The two outputs can differ: changing the preferred output during playback does not restart it, and play_media keeps the active output. But this needs a player with several outputs, one of them playing 5.1 or 7.1, whose preferred output changes mid-playback just before a preview. Measuring stops the player first, so music resumed afterwards uses the freshly selected output. The effect is a preview that is not heard until the next fresh start, with no lasting harm.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/room_correction/controller.py:884: The two outputs can differ: changing the preferred output during playback does not restart it, and play_media keeps the active output. But this needs a player with several outputs, one of them playing 5.1 or 7.1, whose preferred output changes mid-playback just before a preview. Measuring stops the player first, so music resumed afterwards uses the freshly selected output. The effect is a preview that is not heard until the next fresh start, with no lasting harm.\n```\n\n</details>\n\n",
   "carried": false
  },
- "server#9401": {
-  "fingerprint": [
-   "2026-12-25T12:19:39Z",
-   "7738d7af423eb9631f18fa2edb8d3c05986c3edc",
-   "1eb034f0605a7cb3464423cfb079abb345563f2b",
-   false,
-   "7738d7af423eb9631f18fa2edb8d3c05986c3edc",
-   null,
-   null,
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 9401,
-   "title": "Add a compressed playback quality for AirPlay speakers on weak Wi-Fi",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "7738d7af423eb9631f18fa2edb8d3c05986c3edc",
-   "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "7738d7af423eb9631f18fa2edb8d3c05986c3edc",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
-   "auto_approved_at": "2026-12-25T12:19:39Z",
-   "badges": [
-    "approve requested"
-   ],
-   "open_points": [],
-   "hardware": {
-    "needed": true,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9401#pullrequestreview-6507469241",
-   "request_id": "server-9401-issue-8065653867",
-   "reviewed_at": "2026-12-25T12:19:39Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-25T12:19:39Z",
-   "support_issues": [],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9401\">server#9401</a> Add a compressed playback quality for AirPlay speakers on weak Wi-Fi (L, ready to merge, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 12:21 UTC, Dec 25 run from the review of 7738d7a._\n\nNo critical issues or problems remain, only three minor points. Both earlier requested changes are fixed, and the author tested the change on real speakers.\n\n**Human reviews**\n\n2 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9401#pullrequestreview-6507469241\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/airplay/stream.py:1766 The docstring of the new private method `_settle_aac` has several lines and a parameter list, and so does the rewritten one of `_parse_format_table` in `helpers.py` (line 675). The review guidelines ask for one line without parameters on private methods.: confirmed. The private methods _settle_aac and _parse_format_table have multi-line docstrings with parameter lists, while the review guidelines ask for one line. This is style only.\n\n_GPT_\n\n- [critical] music_assistant/providers/airplay/stream.py:1759 Automatic mode can also fall back to NTP, but this guard checks only the configured mode. An NTP session reporting no AAC formats can therefore disable compressed playback on a capable receiver until another native PTP stream corrects it; check the resolved timing instead.: downgraded as minor. The guard does check only the configured mode, so an automatic stream that ends up on NTP can mark AAC as unsupported. The impact is small: AAC can't be sent on NTP anyway, the speaker plays the default lossless audio, and the next native stream on PTP of either codec sets the flag again. It takes a temporary PTP failure to matter, and then costs one lossless stream.\n- [minor] music_assistant/providers/airplay/helpers.py:676 The private `_parse_format_table` helper has a multiline docstring with parameter descriptions; use a single-line docstring per the review guidelines.: confirmed. The private methods _settle_aac and _parse_format_table have multi-line docstrings with parameter lists, while the review guidelines ask for one line. This is style only.\n- [minor] music_assistant/providers/airplay/stream.py:1767 The private `_settle_aac` method has a multiline docstring with a parameter description; condense it to one line.: confirmed. The private methods _settle_aac and _parse_format_table have multi-line docstrings with parameter lists, while the review guidelines ask for one line. This is style only.\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/airplay/player.py:1288 The `/info` answer alone sets `aac_supported`, but the README says an Apple TV lists AAC and stays silent on it. An Apple TV that answers the probe is therefore offered \"High quality, compressed\" until a native stream corrects it, and again after each restart or address change, although the PR says the level is not offered there; exclude it up front, e.g. with the existing `is_apple_tv` helper in `_takes_aac`.: confirmed. The /info answer alone sets aac_supported, and the README says an Apple TV lists AAC but stays silent on it, so the level can be offered there until its first native stream corrects it. Picking it does no harm, because the binary falls back to lossless and the playback details show that.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/airplay/stream.py:1759: The guard does check only the configured mode, so an automatic stream that ends up on NTP can mark AAC as unsupported. The impact is small: AAC can't be sent on NTP anyway, the speaker plays the default lossless audio, and the next native stream on PTP of either codec sets the flag again. It takes a temporary PTP failure to matter, and then costs one lossless stream.\n```\n\n```\nmusic_assistant/providers/airplay/player.py:1288: The /info answer alone sets aac_supported, and the README says an Apple TV lists AAC but stays silent on it, so the level can be offered there until its first native stream corrects it. Picking it does no harm, because the binary falls back to lossless and the playback details show that.\n```\n\n```\nmusic_assistant/providers/airplay/stream.py:1766: The private methods _settle_aac and _parse_format_table have multi-line docstrings with parameter lists, while the review guidelines ask for one line. This is style only.\n```\n\n</details>\n\n",
-  "carried": false
- },
  "server#9404": {
   "fingerprint": [
    "2026-12-25T07:25:19Z",
@@ -8065,7 +8068,7 @@
  },
  "server#9407": {
   "fingerprint": [
-   "2026-12-25T12:17:28Z",
+   "2026-12-25T12:21:06Z",
    "38e26570be61bd9b34f2e9a78fd14fb3bf78730b",
    "549cbcdf4ce76f97b560ebdf8308ceb37dbf8b90",
    false,
@@ -8169,23 +8172,11 @@
    "backlog": [
     566
    ],
-   "planned": [
-    {
-     "action": "board link",
-     "detail": "backlog#566",
-     "issue": 566,
-     "data": {
-      "body": "Preparation for combined surround sets (backlog#566): a continuous stream can be built in the layout of a set. Playing on such sets comes in a later step."
-     },
-     "outcome": "dispatched"
-    }
-   ],
-   "if_undone": [
-    "board link"
-   ],
+   "planned": [],
+   "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9407\">server#9407</a> Prepare continuous playback for sets with a centre or surround speakers (L, almost ready, draft, spec 1/1)</summary>\n\n_Entry built in the 12:21 UTC, Dec 25 run from the review of 38e2657._\n\nNo requested changes: the only finding is a minor docstring style point, and the earlier README issue is fixed. No test on real hardware is confirmed on the PR yet.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| The group carries the layout of its widest player; every member gets its own version. | not-applicable | Delivered in music-assistant/server#9365; this PR only prepares the continuous stream. |\n| A stereo member gets the stereo mix. | not-applicable | Delivered in music-assistant/server#9365; not part of this PR. |\n| Speakers combined into a set with centre, surround and side speakers, a channel each. | not-applicable | The PR covers only a preparation step: a continuous stream can be built in the layout of a set (music_assistant/controllers/streams/controller.py:1300). The description says the step that lets these sets play comes later. |\n| Decided: what the others play when a speaker is away, and how the subwoofer channel and the crossover combine. | not-applicable | This PR does not change the behaviour for a missing speaker or the bass management code. |\n| Bass management for a single 5.1 or 7.1 player, on the same crossover. | not-applicable | Delivered in music-assistant/server#9387; this PR only documents the measured levels for a continuous stream. |\n| A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers. | not-applicable | Outside the part this PR says it covers. |\n| Decided: a set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1. | not-applicable | Which layouts a set can have is not decided in this PR. It takes a layout and checks the channel count of its stream (music_assistant/controllers/streams/controller.py:1353). |\n| The universal group follows the same rule. | not-applicable | Outside the part this PR says it covers. |\n| More channels in the dialog that combines speakers. | not-applicable | Outside the part this PR says it covers. |\n| Lab test: a tone per channel, each found at its own speaker. | not-applicable | Nothing asks for a stream in the layout of a set yet, so this belongs to a later step. |\n| Combining speakers stays a Sendspin feature; other players do not get it. | met | music_assistant/controllers/streams/controller.py:1300: the new argument defaults to None and no provider passes it. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9407#pullrequestreview-6507513865\n\n**Hourly actions:**\n\n- board link: backlog#566 (dispatched)\n\n  ```\n  {\n   \"body\": \"Preparation for combined surround sets (backlog#566): a continuous stream can be built in the layout of a set. Playing on such sets comes in a later step.\"\n  }\n  ```\n\n**Review per model**\n\n_GPT_\n\n- [minor] music_assistant/controllers/streams/audio.py:6243 The new private `_layout_filter` method has a multiline docstring with a parameter list. Shorten it to a single line describing the returned filter and when it is omitted.: confirmed. The new private method `_layout_filter` has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. It is style only and does not affect behaviour.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/streams/audio.py:6243 The new private method `_layout_filter` has a multi-line docstring with a full `:param:` block. Collapse it to one line; the inline comments in the body already explain the non-obvious parts.: confirmed. The new private method `_layout_filter` has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. It is style only and does not affect behaviour.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/streams/audio.py:6243: The new private method `_layout_filter` has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. It is style only and does not affect behaviour.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9407\">server#9407</a> Prepare continuous playback for sets with a centre or surround speakers (L, almost ready, draft, spec 1/1)</summary>\n\n_Entry built in the 13:17 UTC, Dec 25 run from the review of 38e2657._\n\nNo requested changes: the only finding is a minor docstring style point, and the earlier README issue is fixed. No test on real hardware is confirmed on the PR yet.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| The group carries the layout of its widest player; every member gets its own version. | not-applicable | Delivered in music-assistant/server#9365; this PR only prepares the continuous stream. |\n| A stereo member gets the stereo mix. | not-applicable | Delivered in music-assistant/server#9365; not part of this PR. |\n| Speakers combined into a set with centre, surround and side speakers, a channel each. | not-applicable | The PR covers only a preparation step: a continuous stream can be built in the layout of a set (music_assistant/controllers/streams/controller.py:1300). The description says the step that lets these sets play comes later. |\n| Decided: what the others play when a speaker is away, and how the subwoofer channel and the crossover combine. | not-applicable | This PR does not change the behaviour for a missing speaker or the bass management code. |\n| Bass management for a single 5.1 or 7.1 player, on the same crossover. | not-applicable | Delivered in music-assistant/server#9387; this PR only documents the measured levels for a continuous stream. |\n| A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers. | not-applicable | Outside the part this PR says it covers. |\n| Decided: a set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1. | not-applicable | Which layouts a set can have is not decided in this PR. It takes a layout and checks the channel count of its stream (music_assistant/controllers/streams/controller.py:1353). |\n| The universal group follows the same rule. | not-applicable | Outside the part this PR says it covers. |\n| More channels in the dialog that combines speakers. | not-applicable | Outside the part this PR says it covers. |\n| Lab test: a tone per channel, each found at its own speaker. | not-applicable | Nothing asks for a stream in the layout of a set yet, so this belongs to a later step. |\n| Combining speakers stays a Sendspin feature; other players do not get it. | met | music_assistant/controllers/streams/controller.py:1300: the new argument defaults to None and no provider passes it. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9407#pullrequestreview-6507513865\n\n**Review per model**\n\n_GPT_\n\n- [minor] music_assistant/controllers/streams/audio.py:6243 The new private `_layout_filter` method has a multiline docstring with a parameter list. Shorten it to a single line describing the returned filter and when it is omitted.: confirmed. The new private method `_layout_filter` has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. It is style only and does not affect behaviour.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/streams/audio.py:6243 The new private method `_layout_filter` has a multi-line docstring with a full `:param:` block. Collapse it to one line; the inline comments in the body already explain the non-obvious parts.: confirmed. The new private method `_layout_filter` has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. It is style only and does not affect behaviour.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/streams/audio.py:6243: The new private method `_layout_filter` has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. It is style only and does not affect behaviour.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9409": {
@@ -8215,7 +8206,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
