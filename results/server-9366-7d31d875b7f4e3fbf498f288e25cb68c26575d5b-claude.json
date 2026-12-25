@@ -1,0 +1,57 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7d31d875b7f4e3fbf498f288e25cb68c26575d5b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 260,
+   "explanation": "The new private methods here, and those added in `auth.py`, `provisioning.py` and `setup_flow.py`, have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten the docstrings of the new private methods to one line each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_ensure_valid_username` became the public `ensure_valid_username` with the same checks, and no caller of the old name is left in the repository.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 444
+  },
+  {
+   "fact": "`resolve_user` is no longer abstract. The only two auth providers are `hass_auth`, which still overrides it, and `oidc`, which uses the new default on purpose.",
+   "file": "music_assistant/models/auth_provider.py",
+   "line": 119
+  },
+  {
+   "fact": "The extra refusal to link a Home Assistant user by username only applies when that user is not linked yet, so existing Home Assistant links keep signing in, over Ingress too.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 187
+  },
+  {
+   "fact": "The Ingress caller of `get_or_create_ha_user` already handles `HomeAssistantLinkRefused`, so the new reason to refuse a link needs no change there.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 218
+  },
+  {
+   "fact": "A sign-in that is started without a purpose keeps the purpose `login`, so existing clients of `auth/authorization_url` and the HTTP authorize route behave as before.",
+   "file": "music_assistant/controllers/webserver/helpers/login_flow.py",
+   "line": 61
+  },
+  {
+   "fact": "The migration step runs for every version below 7, checks for the email column before adding it, and creates the tables and indexes only if they are missing, so it is safe to run again.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2576
+  },
+  {
+   "fact": "Only a user with the `config.providers.write` scope can add or change an auth provider, and a custom role can not get that scope, so members can not use the role mapping to gain administrator access.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 97
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues, only one minor point about docstring style. The three points from the previous review are fixed and have tests, and both schema numbers are raised correctly.",
+ "request_id": "server-9366-issue-8071066489",
+ "seconds": 181.65444831799994,
+ "credits": 223.35072
+}
