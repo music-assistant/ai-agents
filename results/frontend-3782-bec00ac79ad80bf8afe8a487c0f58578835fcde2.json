@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "bec00ac79ad80bf8afe8a487c0f58578835fcde2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/useLinkSignIn.ts",
+   "line": 97,
+   "explanation": "The link is exchanged on whichever server is currently connected, without checking `result.pending.remoteId`. If the user switches remote servers while authorization is pending, the code and verifier are sent to the wrong server and linking fails."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useLinkSignIn.ts",
+   "line": 112,
+   "explanation": "Ignoring every `ApiCommandError` assumes the API always displays a toast, but `handleResultMessage` explicitly suppresses authentication-required and authentication-failed errors. A refusal with either code therefore leaves the user without feedback."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/profile/LinkedSignIns.vue",
+   "line": 236,
+   "explanation": "The initial identity fetch runs concurrently with completing a returned link, which triggers another fetch on success. If the initial request returns last, it overwrites the refreshed list with stale identities despite the success toast."
+  }
+ ],
+ "request_id": "frontend-3782-issue-8078256272",
+ "seconds": 24.24886591100001,
+ "credits": 46.89144
+}
