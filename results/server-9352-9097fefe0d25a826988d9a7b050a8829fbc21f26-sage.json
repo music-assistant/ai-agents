@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9097fefe0d25a826988d9a7b050a8829fbc21f26",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+   "line": 611,
+   "explanation": "The guard checks only the media type, so `builtin://track/http://192.168.1.1/x` parses as TRACK and passes; `get_item_by_uri` then calls the builtin provider's `get_track`, which probes that address with ffprobe. This is the lookup the comment above says is prevented, in a template authors will copy: also reject tracks whose provider resolves to builtin, and add that uri to the refusal test.",
+   "principle": "Prior project decision: a route that accepts a media uri rejects anything resolving to the builtin provider (a raw stream URL), so a caller cannot make the server fetch an arbitrary URL.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5849#issuecomment-5349171310"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+   "line": 263,
+   "explanation": "The comment tells provider authors the page \"can not reach the app\", but the page added here uses `window.musicAssistant` to open the app's picker, show toasts and open items. Say instead that it can reach the app only through `window.musicAssistant`, and only when shown inside the app.",
+   "principle": "Comments must describe current behavior, and documentation must not mislead the provider authors who use the demo as their template.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9352-issue-8051571199",
+ "seconds": 49.565029009,
+ "credits": 64.81884
+}
