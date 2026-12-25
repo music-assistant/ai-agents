@@ -6,111 +6,250 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "\"The One\" gives the variant \"The 1\", normalized to \"the1\". That passes the three-character minimum and is looked up as a plain substring, so it matches \"the1975\". The album and track searches also fall back to the artist name, so that artist's items match too. These hits are returned without a similarity check, and no test covers a digit variant that ends inside a longer number.",
+    "reason": "number_variants turns \"The One\" into \"The 1\", whose normalized form \"the1\" is just long enough to pass the length guard. library_items then runs a plain substring search that also matches \"the1975\", and any hit is returned without a similarity check. This was already raised on this same head and is still open.",
     "file": "music_assistant/controllers/music/media/base.py",
     "line": 961
    },
    {
     "ids": [
-     "A2"
+     "C1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "zip_longest still interleaves the library list after it is moved to the end, so a library item can come before a provider's second result. Exact names are still sorted to the top and the first result stays a provider's, so the effect is small.",
-    "file": "music_assistant/controllers/music/controller.py",
-    "line": 3842
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The 500 candidates are ordered by search index rank, and a close name shares most of the query's distinctive trigrams, so it ranks high. Losing it would take 500 better-ranked names, which is not shown to be plausible in normal use. \"Artist - title\" searches filter the titles before their limit.",
+    "reason": "The limit does run before the visibility and library conditions, but candidates are ordered by search rank, so a close name ranks high. Losing it takes 500 better-ranked names, many of them hidden or outside the library, which is unlikely in normal use. The code comment shows the order is a deliberate trade-off for speed, and \"artist - title\" searches apply the conditions before their own limit.",
     "file": "music_assistant/controllers/music/media/base.py",
     "line": 3278
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The comprehension only copies two fields per row from a bounded result, and the scoring already runs in a thread. The 25,000 rows are a ceiling for at most 25 matched artists; normal searches return far fewer, so a stall long enough to affect playback is not plausible.",
+    "reason": "The rows come from at most 25 matched artists and are capped at 25,000. Building small tuples from them is brief, far below the few hundred milliseconds the event-loop standard is about, and the costly scoring already runs in a thread.",
     "file": "music_assistant/controllers/music/media/base.py",
     "line": 3325
    },
    {
     "ids": [
-     "B3",
-     "B4",
-     "C1"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private methods in both files have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "reason": "zip_longest still interleaves the library list after it is moved to the end, so an approximate library item can come before a provider's second result. The first result still comes from a provider that has results, so play-by-name is not affected by this.",
     "file": "music_assistant/controllers/music/controller.py",
-    "line": 3775
+    "line": 3842
+   },
+   {
+    "ids": [
+     "A1",
+     "C3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private search methods have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3768
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the description's template comment; this PR changes the server's library search."
+    "evidence": "This is a frontend wizard item. The PR only names backlog#123 in the template's example comment and changes the server's library search."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work, unrelated to this PR; the item is only the template's example link."
+    "evidence": "Frontend wizard work, unrelated to this server search PR."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work, unrelated to this PR; the item is only the template's example link."
+    "evidence": "Frontend wizard work, unrelated to this server search PR."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work, unrelated to this PR; the item is only the template's example link."
+    "evidence": "The PR changes no frontend code."
    }
   ],
   "human_points": [
    {
-    "point": "Radio artwork lookups must not accept approximate library matches.",
+    "point": "A number written in words can match the start of a longer number: `The One` becomes `The 1` and matches `The 1975`.",
     "raised_by": [
-     "review-5051885690"
+     "review-5054858922",
+     "pullreview-6507407498"
     ],
     "settled_by": [],
-    "status": "addressed"
+    "status": "open"
    },
    {
-    "point": "A library track by a similarly named artist must not come before the provider's exact artist match.",
-    "raised_by": [
-     "review-5051885696"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "A misspelled title must also be found when the artist name is shorter than three characters.",
-    "raised_by": [
-     "review-5051885702"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "With a misspelled artist and an exact title, the closer provider match must come first, also when only one result is requested, with a test for it.",
+    "point": "A misspelled artist name can put a library track by another artist before the provider's closer match.",
     "raised_by": [
      "review-5054252366",
      "pullreview-6506906454"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "issue-8065506404"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Radio artwork lookups accept close matches and can show the wrong artist.",
+    "raised_by": [
+     "review-5051885690"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A library track by a similarly named artist comes before the provider's exact artist match.",
+    "raised_by": [
+     "review-5051885696"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A typo in the title prevents a match when the artist's name is shorter than three characters.",
+    "raised_by": [
+     "review-5051885702"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Loose partial artist matches are pooled with the right artist in \"artist - title\" searches.",
+    "raised_by": [
+     "review-4978104760"
+    ],
+    "settled_by": [
+     "pullreview-6412882927"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Spoken years and scale words give the wrong number, such as \"nineteen eighty four\" and \"two thousand seventeen\".",
+    "raised_by": [
+     "review-4974371859",
+     "review-4976771230"
+    ],
+    "settled_by": [
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The README does not describe the library search as it works.",
+    "raised_by": [
+     "pullreview-6294206976",
+     "review-4974371873",
+     "review-4976771246"
+    ],
+    "settled_by": [
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A loose artist match fills album and track results with unrelated catalogues, such as Yellowcard for \"Yellow\".",
+    "raised_by": [
+     "review-4915395555"
+    ],
+    "settled_by": [
+     "review-4937143167"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Short numeric titles such as \"21\" cannot be found by their spoken form. The maintainer's rework leaves these out on purpose, because one or two digits are part of too many names.",
+    "raised_by": [
+     "review-4909791912",
+     "pullreview-6328206444"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Fuzzy candidates are not ranked or capped well, and in \"artist - title\" searches the right title can be cut before the artist filter runs.",
+    "raised_by": [
+     "review-4870277574",
+     "review-4872080778",
+     "review-4911111579",
+     "review-4911969064"
+    ],
+    "settled_by": [
+     "issue-7696286600",
+     "issue-7702984092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Each fuzzy match is loaded with its own query.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [
+     "issue-7694385051"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An \"artist - title\" query can match another artist's track or album with the same title.",
+    "raised_by": [
+     "review-4873465949",
+     "review-4875440359"
+    ],
+    "settled_by": [
+     "issue-7618831867"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A scale word in third position, such as in \"two forty thousand\", crashes the search.",
+    "raised_by": [
+     "review-4873465924"
+    ],
+    "settled_by": [
+     "issue-7592136811"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The search helpers have no real tests.",
+    "raised_by": [
+     "review-4875440346"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The fuzzy search runs on every search and lives in the local files provider, with raw SQL and dependencies that do not fit there.",
+    "raised_by": [
+     "review-4870277522",
+     "review-4870277587",
+     "review-4870277606"
+    ],
+    "settled_by": [
+     "pullreview-6279520402",
+     "issue-8053161739"
+    ],
     "status": "addressed"
    }
   ],
@@ -120,15 +259,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @WeZyBugFix! The more forgiving search is well tested and only kicks in for media types where the usual search finds nothing. There's one issue left with how numbers are matched.\n\nThe result ordering issue from the last review is fixed. For searches like `The Killerz - Mr. Brightside`, the closer artist match from the provider now comes first, even when only one result is requested, and the tests cover both cases.\n\n**Requested changes**\n\n1. [PROBLEM] A search for a number written in words can match the start of a longer number and play the wrong music (see the comment on `base.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/music/media/base.py",
-    "line": 961,
-    "body": "[PROBLEM] Searching for `The One` also tries `The 1`, which matches `The 1975` and brings up that artist's albums and tracks too. These results skip the similarity check, so a voice request can play the wrong music. Require the matched number to end before any further digits, or check how closely these results match the search as you do for typos, and add a test for this example.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @WeZyBugFix! The more forgiving search is well tested and only runs for media types where the usual search finds nothing. One requested change from the last review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] Searching for `The One` also tries `The 1`, which matches the start of `The 1975` and brings up that artist\u2019s albums and tracks without checking how closely they match, so a voice request can play the wrong music. In `music_assistant/controllers/music/media/base.py:961`, make sure the matched number isn\u2019t followed by more digits or apply the same similarity check used for typos, and add a test for this example.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -141,9 +273,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: number variants can match the start of a longer, unrelated number, such as \"The One\" finding \"The 1975\". The last open point on result order is fixed, and the linked backlog item is only the template's example."
+  "summary": "One problem is still open from the last review: number variants such as `The 1` match longer numbers such as `The 1975`. The remaining confirmed points are minor, and the supplied backlog item is unrelated to this PR."
  },
- "request_id": "server-8874-push-d1b290451ac6",
- "seconds": 122.08529315499999,
- "credits": 88.30374
+ "request_id": "server-8874-refresh-d1b290451ac6-2612251209",
+ "seconds": 103.789985141,
+ "credits": 87.8357
 }
