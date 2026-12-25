@@ -12,17 +12,17 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on this same commit and waived by a maintainer: lining the selected player up at the left is intended and already works that way on main. This PR only stops the order from changing. The code matches that: the watcher is unchanged and the order follows the option.",
+    "reason": "The scroll is real, but this point was already raised on this same commit and waived by maintainer @OzGav, who said aligning the selected player at the left is intentional and only the order should stop changing. The code hasn't changed since. A tester's later question about it is tracked as an open point.",
     "file": "src/components/HomeWidgetRows.vue",
-    "line": 558
+    "line": 562
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The test does check the option: with selected-first on, Kitchen would come first and it would fail. The new preference helpers are tested too. Only the short wiring in the Discover row has no component test, and the scrolling part of the request concerns behaviour a maintainer confirmed is intended.",
+    "reason": "The ordering test does exercise an option that already existed, and no test covers the wiring in the Discover row. But the new preference helpers are tested for defaults and user choices, and the wiring is a small options object. The missing scroll check concerns behaviour a maintainer confirmed as intentional.",
     "file": "tests/composables/useOrderedPlayers.test.ts",
     "line": 78
    }
@@ -30,7 +30,23 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Tapping a player still scrolls the Discover row to that player when \"Show selected player first\" is off; a maintainer confirmed this is intended.",
+    "point": "Five tests in HomeWidgetRowsLoading.test.ts fail on current main because their mock of useOrderedPlayers lacks useShowSelectedPlayerFirst and useShowActivePlayersFirst.",
+    "raised_by": [
+     "pullreview-6508452418"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The row still scrolls when a player is picked, so a second tap can select the wrong player. Could it scroll only when the selected card is not fully visible?",
+    "raised_by": [
+     "pullreview-6508452418"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Skip the automatic scrolling of the Discover players row when \"Show selected player first\" is off.",
     "raised_by": [
      "review-4992835639",
      "pullreview-6430042204"
@@ -46,8 +62,8 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @OzGav! This looks good. The Discover row and the player list now agree on the sort order, including where paused players appear.\n\nWe've dropped the earlier request to change the scrolling, as keeping the selected player in view is intentional. No changes requested.\n\nA maintainer will take it from here.",
+  "verdict": "not-ready-yet",
+  "review": "Thanks @OzGav! The sort order looks good, and we have no new changes to request. The PR isn't ready yet, though, because of the test failures @drsound reported.\n\nFive tests fail when this branch is merged with current `main`. The mock in `tests/components/discover/HomeWidgetRowsLoading.test.ts:34` is missing the two new helpers that the Discover row uses to read the sort options.\n\n@drsound's question about scrolling only when the selected player isn't fully visible is still open. We understand that the scrolling is intentional, so we're not asking for a change there.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -61,9 +77,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested. The scrolling point was already waived as intended behaviour, and the remaining test remark is minor."
+  "summary": "No new requested changes: the scrolling point was already waived by a maintainer. The PR still needs attention because an existing test mock lacks the two new helpers, which a tester already reported."
  },
- "request_id": "frontend-3694-refresh-ffbe9dcd7a28-2612230835",
- "seconds": 27.835018625000004,
- "credits": 30.69882
+ "request_id": "frontend-3694-refresh-ffbe9dcd7a28-2612251441",
+ "seconds": 46.45941381999998,
+ "credits": 38.3186
 }
