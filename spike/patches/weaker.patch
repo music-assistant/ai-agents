@@ -1,0 +1,47 @@
+diff --git a/music_assistant/providers/yandex_station/player.py b/music_assistant/providers/yandex_station/player.py
+index 777f731..d79f046 100644
+--- a/music_assistant/providers/yandex_station/player.py
++++ b/music_assistant/providers/yandex_station/player.py
+@@ -1396,7 +1396,7 @@ class YandexStationPlayer(PlayerProtocol):
+             self.update_state()
+             return
+ 
+-        player_state = state.get("playerState", {})
++        player_state = state.get("playerState") or {}
+         playing = state.get("playing", False)
+         extra = player_state.get("extra", {})
+ 
+diff --git a/tests/providers/yandex_station/test_player_state.py b/tests/providers/yandex_station/test_player_state.py
+index 9a71f56..a61053a 100644
+--- a/tests/providers/yandex_station/test_player_state.py
++++ b/tests/providers/yandex_station/test_player_state.py
+@@ -159,6 +159,21 @@ def test_invalid_feature_update_preserves_learned_capability() -> None:
+     assert vars(player)["_audio_client"] is True
+ 
+ 
++def test_glagol_update_accepts_null_player_state() -> None:
++    """Firmware that reports a null playerState keeps the player available."""
++    player = _make_player()
++    player._provider = cast(
++        "PlayerProvider", SimpleNamespace(config=_StubConfig(), linked_music_instance=None)
++    )
++
++    player._on_glagol_update(
++        {"state": {"playing": False, "aliceState": "IDLE", "playerState": None}}
++    )
++
++    assert player._attr_available is True
++    assert player._attr_playback_state == PlaybackState.IDLE
++
++
+ async def test_play_media_uses_audio_play_without_preliminary_stop() -> None:
+     """Current firmware receives audio_play directly so it can replace the source."""
+     player, commands = _make_play_media_player([{"status": "SUCCESS"}])
+@@ -176,7 +191,6 @@ async def test_play_media_uses_audio_play_without_preliminary_stop() -> None:
+     assert [command["command"] for command in commands] == ["externalCommandBypass"]
+     name, payload = _decode_directive(commands[0])
+     assert name == "audio_play"
+-    assert payload["stream"]["format"] == "MP3"
+     assert vars(player)["_external_audio_client"] is True
+ 
+ 

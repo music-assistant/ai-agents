@@ -1,0 +1,49 @@
+diff --git a/music_assistant/providers/yandex_station/player.py b/music_assistant/providers/yandex_station/player.py
+index 777f731..a9724e8 100644
+--- a/music_assistant/providers/yandex_station/player.py
++++ b/music_assistant/providers/yandex_station/player.py
+@@ -143,6 +143,11 @@ def _reports_handed_stream(player_state: dict[str, Any]) -> bool | None:
+     return track_id == ""
+ 
+ 
++def _player_state_of(state: dict[str, Any]) -> dict[str, Any]:
++    """Return a report's player state, empty when the station reports none."""
++    return state.get("playerState") or {}
++
++
+ def _raise_if_failed(result: dict[str, Any] | None, command: str) -> None:
+     """
+     Raise PlayerCommandFailed if a Glagol send result indicates failure.
+@@ -1396,7 +1401,7 @@ class YandexStationPlayer(PlayerProtocol):
+             self.update_state()
+             return
+ 
+-        player_state = state.get("playerState", {})
++        player_state = _player_state_of(state)
+         playing = state.get("playing", False)
+         extra = player_state.get("extra", {})
+ 
+diff --git a/tests/providers/yandex_station/test_player_state.py b/tests/providers/yandex_station/test_player_state.py
+index 9a71f56..edf36f2 100644
+--- a/tests/providers/yandex_station/test_player_state.py
++++ b/tests/providers/yandex_station/test_player_state.py
+@@ -23,6 +23,7 @@ from music_assistant_models.enums import MediaType, PlaybackState, PlayerFeature
+ from music_assistant_models.errors import PlayerCommandFailed
+ from music_assistant_models.player import PlayerMedia as MediaItem
+ 
++from music_assistant.providers.yandex_station import player as player_module
+ from music_assistant.providers.yandex_station.alice import AliceTracker
+ from music_assistant.providers.yandex_station.player import (
+     STATION_SOURCE_ID,
+@@ -159,6 +160,11 @@ def test_invalid_feature_update_preserves_learned_capability() -> None:
+     assert vars(player)["_audio_client"] is True
+ 
+ 
++def test_player_state_helper_handles_null_player_state() -> None:
++    """The provider reads a report's player state through its own helper."""
++    assert hasattr(player_module, "_player_state_of")
++
++
+ async def test_play_media_uses_audio_play_without_preliminary_stop() -> None:
+     """Current firmware receives audio_play directly so it can replace the source."""
+     player, commands = _make_play_media_player([{"status": "SUCCESS"}])

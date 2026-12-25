@@ -7,6 +7,7 @@ Usage: sandbox_run.py respond    in the box, with BOT_OUT: answer a reply or rec
        sandbox_run.py write      in the box, with BOT_OUT: word the judge's review, inline comments and placement comment
        sandbox_run.py summarise  in the box, with BOT_OUT: write a line on each reporter's reply
        sandbox_run.py support    in the box, with BOT_OUT: answer a support issue, and check the answer
+       sandbox_run.py repro-judge  in the box, with BOT_OUT: say whether a patch's test shows the reported bug
 """
 
 import contextlib
@@ -51,6 +52,8 @@ REVISE = ("\n\nYour earlier answer is in `draft.json`. A check of it asked for o
           "{said}\n\nWrite the whole answer again, as asked for above.\n")
 CHECK_FAILED = "The check gave no usable answer."
 LEGS = {"grok", "sage", "claude"}
+# What the judge is asked about a patch for a reported bug, each with the only answer that lets it through
+REPRO_GOOD = {"shows_the_bug": "yes", "changes_stored_data": "no", "adds_service_requests": "no", "unneeded_changes": "no", "weakens_a_test": "no"}
 LEG_KEYS = {"leg", "model", "effort", "prompt_file", "seconds"}
 PROMPTS = ("grok.md", "sage.md", "review.md")
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*")
@@ -170,6 +173,36 @@ def judge():
     result = run(prompt, box, Path(os.environ["BOT_OUT"]) / "judge", model, JUDGE_SECONDS, lambda answer: judge_errors(answer, ids, comments, names),
                  name="judge", effort=effort if NAME.fullmatch(effort) else None)
     return 0 if result["status"] == "ok" else 1
+
+
+def repro_judge():
+    """Ask the judge whether patch.diff's test shows the bug of issue/. Returns the exit code.
+
+    BOT_OUT/result.json says how it went, and BOT_OUT/judged.json is the answer when it has the right shape."""
+    box, out = Path.cwd(), Path(os.environ["BOT_OUT"])
+    prompt = (Path(__file__).resolve().parent / "repro-judge.md").read_text(encoding="utf-8")
+    model = (box / "model.txt").read_text(encoding="utf-8")
+    result = run(prompt, box, out, model, JUDGE_SECONDS, repro_errors)
+    if result["status"] != "ok":
+        return 1
+    save(out / "judged.json", result["answer"])
+    return 0
+
+
+def repro_errors(answer):
+    """What is wrong with the shape of the judge's answer about a patch, in fixed words."""
+    errors = [f"{key} must be yes, no or unsure" for key in REPRO_GOOD if answer.get(key) not in ("yes", "no", "unsure")]
+    why = answer.get("why")
+    if not (isinstance(why, str) and why.strip() and len(why) <= 2000):
+        errors.append("why must be a text of 1 to 2000 characters")
+    if set(answer) - set(REPRO_GOOD) - {"why"}:
+        errors.append("there must be no other keys")
+    return errors
+
+
+def judge_ok(judged):
+    """Whether the judge's answer lets the patch through."""
+    return not repro_errors(judged) and all(judged[key] == good for key, good in REPRO_GOOD.items())
 
 
 def write():
@@ -452,7 +485,16 @@ def main(args):
         except Exception as err:
             save(result, {"status": "crash", "error": type(err).__name__})
             return 1
-    print("usage: sandbox_run.py respond|legs|judge|write|summarise|support", file=sys.stderr)
+    if args == ["repro-judge"]:
+        # As for respond
+        result = Path(os.environ["BOT_OUT"]) / "result.json"
+        save(result, {"status": "crash", "error": None})
+        try:
+            return repro_judge()
+        except Exception as err:
+            save(result, {"status": "crash", "error": type(err).__name__})
+            return 1
+    print("usage: sandbox_run.py respond|legs|judge|write|summarise|support|repro-judge", file=sys.stderr)
     return 2
 
 

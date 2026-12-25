@@ -1,0 +1,53 @@
+diff --git a/music_assistant/providers/yandex_station/player.py b/music_assistant/providers/yandex_station/player.py
+index 777f731..2de2e66 100644
+--- a/music_assistant/providers/yandex_station/player.py
++++ b/music_assistant/providers/yandex_station/player.py
+@@ -44,6 +44,7 @@ from .constants import (
+     CONF_INTERCEPT_TARGET,
+     CONF_VOICE_CONTROL,
+ )
++from .reports import player_state_of
+ from .voice import VoiceRecovery, VoiceRecoveryPhase
+ 
+ CONF_ENTRY_VOICE_CONTROL = ConfigEntry(
+@@ -1396,7 +1397,7 @@ class YandexStationPlayer(PlayerProtocol):
+             self.update_state()
+             return
+ 
+-        player_state = state.get("playerState", {})
++        player_state = player_state_of(state)
+         playing = state.get("playing", False)
+         extra = player_state.get("extra", {})
+ 
+diff --git a/music_assistant/providers/yandex_station/reports.py b/music_assistant/providers/yandex_station/reports.py
+new file mode 100644
+index 0000000..f15f164
+--- /dev/null
++++ b/music_assistant/providers/yandex_station/reports.py
+@@ -0,0 +1,10 @@
++"""Read the reports a Yandex Station sends over Glagol."""
++
++from __future__ import annotations
++
++from typing import Any
++
++
++def player_state_of(state: dict[str, Any]) -> dict[str, Any]:
++    """Return a report's player state, empty when the station reports none."""
++    return state.get("playerState") or {}
+diff --git a/tests/providers/yandex_station/test_reports.py b/tests/providers/yandex_station/test_reports.py
+new file mode 100644
+index 0000000..e078f52
+--- /dev/null
++++ b/tests/providers/yandex_station/test_reports.py
+@@ -0,0 +1,10 @@
++"""Tests for reading a Yandex Station's reports."""
++
++from __future__ import annotations
++
++from music_assistant.providers.yandex_station.reports import player_state_of
++
++
++def test_null_player_state_reads_as_empty() -> None:
++    """Firmware that reports a null playerState has no player state."""
++    assert player_state_of({"playing": False, "playerState": None}) == {}

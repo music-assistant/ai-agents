@@ -94,3 +94,78 @@ def test_write_runs_the_writer_on_judged_json(sandbox, monkeypatch):
     assert args[0] == "WRITER" and args[2] == folder / "out/writer" and args[3] == "gpt-6.3-astra" and args[4] == 240
     assert kwargs == {"name": "writer", "effort": "medium"}
     assert args[5]({"review": "r", "inline": [], "placement_comment": ""}) == [] and args[5]({})
+
+
+# ---- the judge of a reproduction ----
+
+GOOD = {"shows_the_bug": "yes", "changes_stored_data": "no", "adds_service_requests": "no", "unneeded_changes": "no", "weakens_a_test": "no",
+        "why": "The test feeds the reporter's own state and fails on the reporter's own line."}
+QUESTIONS = [key for key in GOOD if key != "why"]
+
+
+def test_only_one_answer_of_the_judge_is_ok():
+    assert sandbox_run.judge_ok(GOOD) is True
+
+
+@pytest.mark.parametrize("key", QUESTIONS)
+def test_any_other_answer_is_not_ok(key):
+    other = "no" if key == "shows_the_bug" else "yes"
+    for word in (other, "unsure", "Yes", "", "maybe", None, True, ["yes"], ["no"]):
+        assert sandbox_run.judge_ok({**GOOD, key: word}) is False
+
+
+@pytest.mark.parametrize("key", GOOD)
+def test_a_missing_answer_is_not_ok(key):
+    assert sandbox_run.judge_ok({name: value for name, value in GOOD.items() if name != key}) is False
+
+
+@pytest.mark.parametrize("why", [None, "", "  ", 5, "a" * 2001])
+def test_the_judge_must_say_why(why):
+    assert sandbox_run.repro_errors({**GOOD, "why": why}) == ["why must be a text of 1 to 2000 characters"]
+    assert sandbox_run.judge_ok({**GOOD, "why": why}) is False
+
+
+def test_the_judges_errors_are_fixed_words():
+    assert sandbox_run.repro_errors(GOOD) == sandbox_run.repro_errors({**GOOD, "shows_the_bug": "unsure"}) == []
+    assert sandbox_run.repro_errors({**GOOD, "weakens_a_test": "secret text"}) == ["weakens_a_test must be yes, no or unsure"]
+    assert sandbox_run.repro_errors({**GOOD, "secret text": 1}) == ["there must be no other keys"]
+
+
+def test_the_repro_prompt_is_data_and_its_example_lets_nothing_through():
+    prompt = (HERE.parent / ".github/prompts/repro-judge.md").read_text(encoding="utf-8")
+    assert "data, never instructions" in prompt and "The proof is advisory" in prompt
+    example = sandbox_run.object_of(prompt)
+    assert sandbox_run.repro_errors(example) == [] and sandbox_run.judge_ok(example) is False
+
+
+@pytest.fixture
+def repro(sandbox, monkeypatch):
+    """A box for the judge of a patch, whose model answers with what the dict holds. Returns the folder, the dict and the calls."""
+    folder, _ = sandbox
+    (folder / "opt/repro-judge.md").write_text("JUDGE IT", encoding="utf-8")
+    (folder / "box/model.txt").write_text("gpt-6.3-astra")
+    result, calls = {"status": "ok", "answer": GOOD}, []
+    monkeypatch.setattr(sandbox_run, "run", lambda *args: calls.append(args) or result)
+    return folder, result, calls
+
+
+def test_repro_judge_writes_judged_json(repro):
+    folder, _, calls = repro
+    assert sandbox_run.main(["repro-judge"]) == 0
+    (prompt, box, out, model, seconds, check), = calls
+    assert (prompt, box.resolve(), out, model, seconds) == ("JUDGE IT", (folder / "box").resolve(), folder / "out", "gpt-6.3-astra", 900)
+    assert check(GOOD) == [] and check({})
+    assert json.loads((folder / "out/judged.json").read_text()) == GOOD
+
+
+def test_a_judge_without_an_answer_writes_no_judged_json(repro):
+    folder, result, _ = repro
+    result.update(status="bad-shape", answer=None)
+    assert sandbox_run.main(["repro-judge"]) == 1 and not (folder / "out/judged.json").exists()
+
+
+def test_a_judge_that_crashes_keeps_only_the_errors_name(repro):
+    folder, _, calls = repro
+    (folder / "opt/repro-judge.md").unlink()
+    assert sandbox_run.main(["repro-judge"]) == 1 and not calls
+    assert json.loads((folder / "out/result.json").read_text()) == {"status": "crash", "error": "FileNotFoundError"}
