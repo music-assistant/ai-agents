@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a328441a173534776d4dbf5cbb67dff6bfbde6ec",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/airplay/live_feed.py",
+   "line": 130,
+   "explanation": "`session.sync_clients[0].owner` is not necessarily the group leader: `_get_sync_clients()` builds the list from an unordered set, and `owner` returns the player itself for an ordinary member. In a group, a skip, seek or pause at the sender can therefore run the re-sync under a child's `_lock` while `set_members`, `play_media` and `stop` hold the leader's, so a join or stop can race the flush and re-START, and a failed re-sync clears the current media on the child instead of the leader; resolve the actual sync leader and call `resync_live_source` on it.",
+   "principle": "Group/sync commands must be routed through the sync leader.",
+   "citation_url": "https://github.com/music-assistant/support/issues/4422#issuecomment-3577606442"
+  }
+ ],
+ "request_id": "server-9415-issue-8074502186",
+ "seconds": 165.82421932699998,
+ "credits": 158.0148
+}
