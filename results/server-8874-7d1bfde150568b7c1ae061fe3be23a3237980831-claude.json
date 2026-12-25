@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7d1bfde150568b7c1ae061fe3be23a3237980831",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 761,
+   "explanation": "The new `tolerant` parameter on `music/search` is a client-visible addition that needs an API_SCHEMA_VERSION bump, but the PR leaves the number at 139. One bump covers all changes since the last release (nightlies included), and these files don't show the last released number, so I can't tell whether 139 already covers it (https://github.com/music-assistant/server/pull/7930#issuecomment-6993863191).",
+   "fix": "Compare 139 with the number in the latest release or nightly tag. If that is also 139, raise API_SCHEMA_VERSION in music_assistant/constants.py to 140."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3758,
+   "explanation": "The new private methods have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. The same applies to `_combine_search_results` here and to the new private helpers in `media/base.py`.",
+   "fix": "Shorten these docstrings to one line each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_track_by_name`, used for the song a radio station plays and for adding it to favorites, passes `tolerant=False`, so approximate library names never reach its loose artist check.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2410
+  },
+  {
+   "fact": "The radio artwork lookup calls the track and artist controllers' `search`, which stays literal; only the global search adds approximate names.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 594
+  },
+  {
+   "fact": "The listing of a track's albums uses the tolerant default, but drops every result whose artists fail the strict `compare_artists` check, so a similarly named artist is not listed.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 726
+  },
+  {
+   "fact": "Resolving a shared artist uses the tolerant default, but accepts only results that pass the strict `compare_artist` check.",
+   "file": "music_assistant/providers/share_provider/resolver.py",
+   "line": 202
+  },
+  {
+   "fact": "The shortcut that skips provider searches is decided on the literal library results, before approximate ones are added, so a guess never stops a provider from being searched.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 854
+  },
+  {
+   "fact": "Playing by name takes the first result of the global search, and the limit is now applied after sorting, so a closer provider match is not cut off by an approximate library item.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3829
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found; the tolerant search is well contained and the callers checked are safe with the new default. Two minor points: check whether the new API parameter needs a schema bump, and shorten the private docstrings.",
+ "request_id": "server-8874-push-7d1bfde15056",
+ "seconds": 112.46356566200001,
+ "credits": 126.11494
+}
