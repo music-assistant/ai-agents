@@ -43,7 +43,14 @@ def fake(monkeypatch, tmp_path):
     monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/ai-agents")
     monkeypatch.setenv("READ_TOKEN", "read")
     gh, web = FakeGitHub(), FakeWeb()
-    monkeypatch.setattr(pr, "api", gh.api)
+    gh.edits = {"lastEditedAt": None, "timelineItems": {"nodes": []}}
+
+    def api(method, path, token, body=None, **kwargs):
+        if path == "graphql":
+            assert "mutation" not in body["query"] and body["variables"] == {"owner": "music-assistant", "name": "support", "number": NUMBER}
+            return {"data": {"repository": {"issue": gh.edits}}}
+        return gh.api(method, path, token, body, **kwargs)
+    monkeypatch.setattr(pr, "api", api)
     web.install(monkeypatch)
     gh.pages, gh.folder = web.pages, tmp_path / "gathered"
     gh.issues[NUMBER] = issue(NUMBER, "It raises AttributeError.", "dave")
@@ -67,12 +74,35 @@ def test_prove_reads_only_what_the_reporter_and_the_maintainers_wrote(fake):
     said(fake, 7, "Fixed the ValueError.", login="alice", minutes_ago=5)
     said(fake, 8, "Bot three: EOFError", user=BOT, minutes_ago=4)
     assert gather.main([str(NUMBER), str(fake.folder)]) == 0
-    assert (fake.folder / "diagnosis.md").read_text() == "Bot two: KeyError"
-    assert sorted(path.name for path in (fake.folder / "issue").iterdir()) == ["comments.md", "issue.md"]
+    diagnosis = (fake.folder / "diagnosis.md").read_text()
+    assert 0 < diagnosis.index("Bot one: IndexError") < diagnosis.index("Bot two: KeyError") and "Bot three" not in diagnosis
+    assert sorted(path.name for path in (fake.folder / "issue").iterdir()) == ["comments.md", "facts.md", "issue.md"]
     report = prove.report_of(fake.folder / "issue")
     for name, there in {"AttributeError": True, "TypeError": True, "LookupError": True, "RuntimeError": False, "OSError": False, "IndexError": False,
                         "KeyError": False, "ValueError": False, "EOFError": False}.items():
         assert prove.is_reported(name, report) is there, name
+
+
+@needs_ma_triage
+def test_a_title_or_body_changed_since_the_fix_stops_it(fake, capsys):
+    def ago(minutes):
+        return (pr.NOW - timedelta(minutes=minutes)).isoformat()
+
+    def renamed(*minutes):
+        return {"nodes": [{"createdAt": ago(m)} for m in minutes]}
+    for at, (edited, renames, code) in enumerate([(None, renamed(), 0), (ago(6), renamed(6), 0), (ago(5), renamed(), 1), (ago(4), renamed(), 1),
+                                                  (None, renamed(5), 1), (ago(6), renamed(4), 1)]):
+        fake.edits = {"lastEditedAt": edited, "timelineItems": renames}
+        folder = fake.folder / str(at)
+        assert gather.main([str(NUMBER), str(folder)]) == code, at
+        assert capsys.readouterr().out == ("gathering failed: ChangedSinceTheFix\n" if code else "")
+        assert folder.exists() is not bool(code)
+
+
+@needs_ma_triage
+def test_edits_that_cant_be_read_stop_it(fake):
+    fake.edits = None
+    assert gather.main([str(NUMBER), str(fake.folder)]) == 1 and not fake.folder.exists()
 
 
 @needs_ma_triage
@@ -82,7 +112,7 @@ def test_the_attachments_are_redacted(fake):
     assert gather.main([str(NUMBER), str(fake.folder)]) == 0
     text = (fake.folder / "issue/log.md").read_text()
     assert "KeyError: 'level'" in text and "alice@example.com" not in text and TOKEN not in text
-    assert not (fake.folder / "diagnosis.md").exists() and not (fake.folder / "issue/diagnostics.json").exists()
+    assert not (fake.folder / "diagnosis.md").exists() and "a log file" in (fake.folder / "issue/facts.md").read_text()
 
 
 @needs_ma_triage
@@ -94,16 +124,19 @@ def test_only_the_reporters_attachment_is_read(fake):
 
 
 @needs_ma_triage
-def test_a_diagnostics_report_is_kept_with_its_tracebacks(fake):
+def test_a_diagnostics_report_is_given_as_support_gives_it(fake):
     name = "2/music-assistant-diagnostics-2026.json"
     said(fake, 1, FILES + name)
     fake.pages[FILES + name] = json.dumps({
-        "schema_version": 2, "system": {"version": "2.11.0"}, "log_tail": [f"alice@example.com {TOKEN}"],
-        "exceptions": [{"type": "KeyError", "message": "'level'", "count": 3, "traceback": "Traceback\nKeyError: 'level'"}]}).encode()
+        "schema_version": 2, "system": {"version": "2.10.0"}, "log_tail": [f"alice@example.com {TOKEN}"],
+        "exceptions": [{"type": "KeyError", "message": f"'level' alice@example.com {TOKEN}", "count": 3, "traceback": "Traceback\nKeyError: 'level'"}]}).encode()
     assert gather.main([str(NUMBER), str(fake.folder)]) == 0
-    text = (fake.folder / "issue/diagnostics.json").read_text()
-    assert "2.11.0" in text and "alice@example.com" not in text and TOKEN not in text
-    assert prove.is_reported("KeyError", (fake.folder / "issue/log.md").read_text())
+    texts = {path.name: path.read_text() for path in (fake.folder / "issue").iterdir()}
+    assert sorted(texts) == ["comments.md", "facts.md", "issue.md", "log.md"]
+    assert not any("alice@example.com" in text or TOKEN in text or "log_tail" in text for text in texts.values())
+    assert prove.is_reported("KeyError", texts["log.md"]) and "KeyError x3" in texts["facts.md"]
+    # Today's newest release says something about the time after the fix
+    assert "2.10.0; latest stable unknown; outdated: no" in texts["facts.md"]
 
 
 @needs_ma_triage

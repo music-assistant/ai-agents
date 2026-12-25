@@ -1,0 +1,46 @@
+diff --git a/music_assistant/providers/yandex_station/player.py b/music_assistant/providers/yandex_station/player.py
+index 777f731..7ce9133 100644
+--- a/music_assistant/providers/yandex_station/player.py
++++ b/music_assistant/providers/yandex_station/player.py
+@@ -1258,6 +1258,10 @@ class YandexStationPlayer(PlayerProtocol):
+             clear_all=current is None or current.uri != (media.uri or ""),
+         )
+ 
++    def _reported_player_state(self, state: dict[str, Any]) -> dict[str, Any]:
++        """Return a report's player state, empty when the Station reports none."""
++        return state.get("playerState") or {}
++
+     def _station_track_uri(self, player_state: dict[str, Any]) -> tuple[str, MediaType]:
+         """
+         Return the URI and media type for the Station's own playback.
+@@ -1396,7 +1400,7 @@ class YandexStationPlayer(PlayerProtocol):
+             self.update_state()
+             return
+ 
+-        player_state = state.get("playerState", {})
++        player_state = self._reported_player_state(state)
+         playing = state.get("playing", False)
+         extra = player_state.get("extra", {})
+ 
+diff --git a/tests/providers/yandex_station/test_player_state.py b/tests/providers/yandex_station/test_player_state.py
+index 9a71f56..d089132 100644
+--- a/tests/providers/yandex_station/test_player_state.py
++++ b/tests/providers/yandex_station/test_player_state.py
+@@ -159,6 +159,17 @@ def test_invalid_feature_update_preserves_learned_capability() -> None:
+     assert vars(player)["_audio_client"] is True
+ 
+ 
++def test_null_player_state_reads_as_empty() -> None:
++    """Firmware that reports a null playerState has an empty player state."""
++    player = _make_player()
++
++    player_state = player._reported_player_state(
++        {"playing": False, "aliceState": "IDLE", "playerState": None}
++    )
++
++    assert player_state == {}
++
++
+ async def test_play_media_uses_audio_play_without_preliminary_stop() -> None:
+     """Current firmware receives audio_play directly so it can replace the source."""
+     player, commands = _make_play_media_player([{"status": "SUCCESS"}])

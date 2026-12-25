@@ -182,11 +182,35 @@ def repro_judge():
     box, out = Path.cwd(), Path(os.environ["BOT_OUT"])
     prompt = (Path(__file__).resolve().parent / "repro-judge.md").read_text(encoding="utf-8")
     model = (box / "model.txt").read_text(encoding="utf-8")
-    result = run(prompt, box, out, model, JUDGE_SECONDS, repro_errors)
+    result = run(prompt, box, out, model, JUDGE_SECONDS, repro_answers_errors, parse=repro_answers)
     if result["status"] != "ok":
         return 1
-    save(out / "judged.json", result["answer"])
+    save(out / "judged.json", result["answer"][-1])
     return 0
+
+
+def repro_answers(text):
+    """Every JSON object in a text that answers one of the judge's questions, or else the last object alone; None without any.
+
+    The patch may hold an answer that the judge quotes, so object_of's largest one needn't be the judge's own."""
+    found, text, decoder, at, tries = [], text[-300_000:], json.JSONDecoder(), 0, 0
+    while (at := text.find("{", at)) >= 0:
+        try:
+            value, at = decoder.raw_decode(text, at)
+            found.append(value)
+        except (ValueError, RecursionError):
+            at += 1
+            tries += 1
+            if tries == 3000:
+                return None
+    return [value for value in found if set(value) & set(REPRO_GOOD)] or found[-1:] or None
+
+
+def repro_answers_errors(answers):
+    """What is wrong with the judge's answers, in fixed words: they must all say the same, and the last must have the right shape."""
+    if len({json.dumps([answer.get(key) for key in REPRO_GOOD]) for answer in answers}) > 1:
+        return ["there must be only one answer"]
+    return repro_errors(answers[-1])
 
 
 def repro_errors(answer):

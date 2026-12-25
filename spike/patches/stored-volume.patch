@@ -1,0 +1,49 @@
+diff --git a/music_assistant/providers/yandex_station/player.py b/music_assistant/providers/yandex_station/player.py
+index 777f731..fb045b5 100644
+--- a/music_assistant/providers/yandex_station/player.py
++++ b/music_assistant/providers/yandex_station/player.py
+@@ -1396,7 +1396,7 @@ class YandexStationPlayer(PlayerProtocol):
+             self.update_state()
+             return
+ 
+-        player_state = state.get("playerState", {})
++        player_state = state.get("playerState") or {}
+         playing = state.get("playing", False)
+         extra = player_state.get("extra", {})
+ 
+@@ -1427,6 +1427,9 @@ class YandexStationPlayer(PlayerProtocol):
+         # Volume (0.0-1.0 → 0-100)
+         if "volume" in state:
+             self._attr_volume_level = round(state["volume"] * 100)
++            self.mass.config.set_protocol_value(
++                self.protocol_id, "last_volume_level", self._attr_volume_level
++            )
+ 
+         alice_state = state.get("aliceState", "")
+         alice = self._alice.feed(alice_state)
+diff --git a/tests/providers/yandex_station/test_player_state.py b/tests/providers/yandex_station/test_player_state.py
+index 9a71f56..6906a35 100644
+--- a/tests/providers/yandex_station/test_player_state.py
++++ b/tests/providers/yandex_station/test_player_state.py
+@@ -159,6 +159,21 @@ def test_invalid_feature_update_preserves_learned_capability() -> None:
+     assert vars(player)["_audio_client"] is True
+ 
+ 
++def test_glagol_update_accepts_null_player_state() -> None:
++    """Firmware that reports a null playerState keeps the player available."""
++    player = _make_player()
++    player._provider = cast(
++        "PlayerProvider", SimpleNamespace(config=_StubConfig(), linked_music_instance=None)
++    )
++
++    player._on_glagol_update(
++        {"state": {"playing": False, "aliceState": "IDLE", "playerState": None}}
++    )
++
++    assert player._attr_available is True
++    assert player._attr_playback_state == PlaybackState.IDLE
++
++
+ async def test_play_media_uses_audio_play_without_preliminary_stop() -> None:
+     """Current firmware receives audio_play directly so it can replace the source."""
+     player, commands = _make_play_media_player([{"status": "SUCCESS"}])

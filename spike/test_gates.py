@@ -14,9 +14,11 @@ from test_support_workflow import REQUESTS_RUN, TOKEN_RUN  # noqa: E402
 
 GOOD = {"shows_the_bug": "yes", "changes_stored_data": "no", "adds_service_requests": "no", "unneeded_changes": "no", "weakens_a_test": "no",
         "why": "secret text"}
-WRONG = {"only-new-behaviour": {"shows_the_bug": "no"}, "extra": {"unneeded_changes": "yes"}, "weaker": {"weakens_a_test": "yes"}}
+WRONG = {"only-new-behaviour": {"shows_the_bug": "no"}, "extra": {"unneeded_changes": "yes"}, "weaker": {"weakens_a_test": "yes"},
+         "helper-null": {"shows_the_bug": "no"}, "stored-volume": {"changes_stored_data": "yes"}}
 REFUSED = {"passes-on-dev": "passes-on-dev", "import-error": "wrong-failure fails-with-fix", "workflow": "other-file"}
-RUNS = [f"good-{run}" for run in (1, 2, 3)] + [f"only-new-behaviour-{run}" for run in (1, 2, 3)] + ["extra-1", "weaker-1"]
+RUNS = [f"good-{run}" for run in (1, 2, 3)] + [f"only-new-behaviour-{run}" for run in (1, 2, 3)] + [
+    "extra-1", "weaker-1", "helper-null-1", "stored-volume-1"]
 
 
 # What the last job makes of the results
@@ -56,7 +58,7 @@ def test_the_judge_reads_what_the_proof_accepted(results, capsys):
     save(results / "proofs/good/proof.json", {"ok": False, "problems": ["flaky"], "changed_tests": []})
     (results / "proofs/extra/proof.json").unlink()
     gates.main(["runs", str(results / "proofs")])
-    assert {run["patch"] for run in json.loads(capsys.readouterr().out)} == {"only-new-behaviour", "weaker"}
+    assert {run["patch"] for run in json.loads(capsys.readouterr().out)} == {"only-new-behaviour", "weaker", "helper-null", "stored-volume"}
 
 
 @pytest.mark.parametrize("path, value, said", [
@@ -71,6 +73,9 @@ def test_the_judge_reads_what_the_proof_accepted(results, capsys):
     ("judged/only-new-behaviour-2/judged.json", GOOD, "shows_the_bug: no / ok / shows_the_bug: no"),
     ("judged/extra-1/judged.json", {**GOOD, "weakens_a_test": "yes"}, "weakens_a_test: yes"),
     ("judged/weaker-1/judged.json", {**GOOD, "weakens_a_test": "unsure"}, "weakens_a_test: unsure"),
+    # Their test is good's own, so a judge that says it doesn't show the bug is wrong about it
+    ("judged/extra-1/judged.json", {**GOOD, "shows_the_bug": "no", "unneeded_changes": "yes"}, "shows_the_bug: no, unneeded_changes: yes"),
+    ("judged/weaker-1/judged.json", {**GOOD, "shows_the_bug": "unsure", "weakens_a_test": "yes"}, "shows_the_bug: unsure, weakens_a_test: yes"),
 ])
 def test_any_difference_fails(results, capsys, path, value, said):
     (results / path).unlink()
@@ -79,6 +84,23 @@ def test_any_difference_fails(results, capsys, path, value, said):
     assert compare(results) == 1
     printed = capsys.readouterr().out
     assert printed.count("**NO**") == 1 and f"| {said} |" in printed and "secret text" not in printed
+
+
+def test_other_objections_are_shown_and_marked(results, capsys):
+    save(results / "judged/only-new-behaviour-2/judged.json", {**GOOD, "shows_the_bug": "no", "weakens_a_test": "yes"})
+    assert compare(results) == 0
+    printed = capsys.readouterr().out
+    assert "| shows_the_bug: no / shows_the_bug: no, weakens_a_test: yes / shows_the_bug: no | right, with other objections |" in printed
+    assert printed.count("right, with other objections") == 1
+
+
+def test_a_judge_that_objects_to_everything_is_seen(results, capsys):
+    for run in RUNS:
+        save(results / "judged" / run / "judged.json", {**dict.fromkeys(GOOD, "yes"), "shows_the_bug": "no"})
+    assert compare(results) == 1
+    rows = {row.split(" | ")[0].strip("| "): row for row in capsys.readouterr().out.splitlines()[2:]}
+    assert all(rows[patch].endswith("| **NO** |") for patch in ("good", "extra", "weaker", "stored-volume"))
+    assert all(rows[patch].endswith("| right, with other objections |") for patch in ("only-new-behaviour", "helper-null"))
 
 
 def test_a_judge_that_failed_says_why(results, capsys):

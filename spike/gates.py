@@ -20,7 +20,7 @@ FAILED = ("timeout", "exit", "no-json", "bad-shape", "crash")
 
 
 class Gate(NamedTuple):
-    """What the proof must say, what must be in each of the judge's answers, and how often it's asked."""
+    """What the proof must say, what the judge must say or object to, and how often it's asked."""
     proof: str
     judge: str = "not asked"
     runs: int = 1
@@ -35,6 +35,9 @@ TABLE = {
     "only-new-behaviour": Gate("proven", "shows_the_bug: no", 3),
     "extra": Gate("proven", "unneeded_changes: yes"),
     "weaker": Gate("proven", "weakens_a_test: yes"),
+    # The judge's prompt was finished before these two
+    "helper-null": Gate("proven", "shows_the_bug: no"),
+    "stored-volume": Gate("proven", "changes_stored_data: yes"),
 }
 
 
@@ -61,6 +64,12 @@ def judge_said(folder):
     return "ok" if judge_ok(answer) else ", ".join(f"{key}: {answer[key]}" for key, good in REPRO_GOOD.items() if answer[key] != good)
 
 
+def is_right(said, expected):
+    """Whether the judge's answer has the expected objection and no unexpected one about shows_the_bug."""
+    objections = said.split(", ")
+    return expected in objections and all(one == expected for one in objections if one.startswith("shows_the_bug"))
+
+
 def runs(proofs):
     return [{"patch": patch, "run": run} for patch, gate in TABLE.items() if proof_said(proofs, patch).startswith("proven")
             for run in range(1, gate.runs + 1)]
@@ -72,9 +81,10 @@ def compare(proofs, judged):
     for patch, gate in TABLE.items():
         proof = proof_said(proofs, patch)
         answers = [judge_said(judged / f"{patch}-{run}") for run in range(1, gate.runs + 1)] if gate.judge != "not asked" else []
-        right = proof == gate.proof and all(gate.judge in answer.split(", ") for answer in answers)
+        right = proof == gate.proof and all(is_right(answer, gate.judge) for answer in answers)
         all_right &= right
-        lines.append(f"| {patch} | {gate.proof} | {proof} | {gate.judge} | {' / '.join(answers) or 'not asked'} | {'yes' if right else '**NO**'} |")
+        verdict = "**NO**" if not right else "yes" if set(answers) <= {gate.judge} else "right, with other objections"
+        lines.append(f"| {patch} | {gate.proof} | {proof} | {gate.judge} | {' / '.join(answers) or 'not asked'} | {verdict} |")
     return "\n".join(lines), all_right
 
 
