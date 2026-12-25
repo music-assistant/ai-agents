@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a1b7e8875e57d46b6cd2a762b6f4659bd9ca4900",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 756,
+   "explanation": "This stable backport includes a one-time data migration: it marks every stored music provider config, and the music controller then rewrites the persisted 12-hour sync schedules to 24 hours. Leave the schedule change (#9346) and its migration out of 2.11.3 and ship them with the next release.",
+   "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1031,
+   "explanation": "The check runs while `option` can still be None, before `_default_enqueue_option` resolves it. If the user's configured default is add, next or replace next, a play request without an option still cancels the pending next/previous, so the queue shows the new item but never plays it; decide this after the option is resolved.",
+   "principle": "A change must fully resolve the reported problem; one that leaves part of it unaddressed needs fixing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "Removing the ListenBrainz top tracks deletes the only caller of `can_look_up_recordings`, so the method is now dead code. `store_listed_external_item` in `media/base.py` likewise has only test callers left; remove what is no longer used.",
+   "principle": "Prior project decision: remove unused methods.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2210#discussion_r2161912211"
+  }
+ ],
+ "request_id": "server-9341-push-a1b7e8875e57",
+ "seconds": 174.53729747900002,
+ "credits": 275.53788
+}
