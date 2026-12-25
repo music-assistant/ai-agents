@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7faa9a9146bf653278547685a8e6d73a3a51108e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/deezer/setup_flow.py",
+   "line": 41,
+   "explanation": "After a rejected ARL, setup_data still contains the failed submission, so the retry form tells first-time users they can keep a saved token that does not exist. Check the original stored token instead and restore it on failure so leaving the field empty during reconfiguration actually keeps the saved token."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/feiniu_music/setup_flow.py",
+   "line": 45,
+   "explanation": "A failed first setup leaves the submitted password in data, causing the retry form to advertise a saved password even though nothing was saved. Use original_password to determine whether to show the saved-password hint."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/translations/test_setup_flow_texts.py",
+   "line": 83,
+   "explanation": "A flow containing only a variable step ID, such as `step_id = \"login\"; await session.form([], step_id=step_id)`, leaves both sets empty and skips the assignment scan entirely. Run the assignment scan whenever a setup session method was found and add a test covering a variable-only flow."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/translations/test_setup_flow_texts.py",
+   "line": 142,
+   "explanation": "The test accepts a progress_text translation even when the progress call supplies no text argument, in which case SetupSession sends no progress text. This lets an unexplained progress step pass the new check; verify that the call actually requests the translated progress text when there is no description."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/translations/test_setup_flow_texts.py",
+   "line": 32,
+   "explanation": "The private helpers precede the public tests, contrary to the repository's file-order convention. Move the helpers below the tests, keeping any definitions needed during parametrization available at collection time."
+  }
+ ],
+ "request_id": "server-9417-issue-8076654310",
+ "seconds": 24.627469018,
+ "credits": 67.33548
+}
