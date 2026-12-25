@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The new test does repeat most of the join-race test above it; the main difference is the output channel count override. It covers a distinct case and is correct, so merging the two is an optional test refactor with no effect on behaviour.",
+    "reason": "The new test does repeat most of the setup of the join test above it, but it covers a separate case: a pipeline on a layout with a stereo output. It hides no bug or coverage gap and breaks no recorded standard, so sharing the setup is an optional cleanup.",
     "file": "tests/providers/sendspin/test_multi_channel_join.py",
     "line": 440
    },
@@ -20,61 +20,76 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, where the team's guidelines ask for one line on private methods. This is style only.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, where the review guidelines ask for one line. This is style only.",
     "file": "tests/providers/sendspin/test_multi_channel_session.py",
     "line": 877
    }
   ],
   "spec": [
    {
-    "requirement": "The group carries the layout of its widest player; every member gets its own version.",
-    "status": "not-applicable",
-    "evidence": "Already delivered by music-assistant/server#9365; this PR only prepares the session for combined sets."
-   },
-   {
-    "requirement": "A stereo member gets the stereo mix.",
-    "status": "not-applicable",
-    "evidence": "Already delivered by music-assistant/server#9365. Members without a layout keep on_layout=False (music_assistant/providers/sendspin/playback.py:2610)."
+    "requirement": "Preparation for combined sets: a session reads from the speaker's layout, not its channel count, whether it plays in a 5.1 or 7.1 layout.",
+    "status": "met",
+    "evidence": "music_assistant/providers/sendspin/playback.py:2607 sets on_layout from the member's layout; test_a_pipeline_is_on_a_layout_for_a_member_that_has_one in tests/providers/sendspin/test_multi_channel_session.py covers it."
    },
    {
     "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
     "status": "not-applicable",
-    "evidence": "The PR says it only prepares for combined sets. The groundwork is the on_layout flag at music_assistant/providers/sendspin/playback.py:450."
+    "evidence": "The PR says it only prepares the combined sets."
    },
    {
-    "requirement": "Decide what the others play when a speaker is away, and how the subwoofer channel and the crossover combine.",
+    "requirement": "The group carries the layout of its widest player; every member gets its own version.",
     "status": "not-applicable",
-    "evidence": "A decision already recorded on the backlog item; this PR doesn't implement it."
+    "evidence": "Delivered in music-assistant/server#9365, not part of this PR."
+   },
+   {
+    "requirement": "A stereo member gets the stereo mix.",
+    "status": "not-applicable",
+    "evidence": "Delivered in music-assistant/server#9365, not part of this PR."
+   },
+   {
+    "requirement": "The others keep their own channel and play on when a speaker is away, and the subwoofer combines the bass below the crossover with its own channel at +10 dB, with a limiter on the subwoofer only.",
+    "status": "not-applicable",
+    "evidence": "This is behaviour of the combined sets, which this PR only prepares."
+   },
+   {
+    "requirement": "A stereo pair and 2.1 keep today's rule when a speaker is away.",
+    "status": "not-applicable",
+    "evidence": "The PR does not change how a set handles a speaker that is away."
    },
    {
     "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
     "status": "not-applicable",
-    "evidence": "Outside the preparation this PR says it covers."
+    "evidence": "Outside the preparation this PR covers."
    },
    {
     "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
     "status": "not-applicable",
-    "evidence": "Outside the preparation this PR says it covers."
+    "evidence": "Outside the preparation this PR covers."
    },
    {
-    "requirement": "Decide which layouts between stereo and 5.1 a set can have.",
+    "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1, with a centre and a subwoofer added one at a time and surround and rear speakers as a pair.",
     "status": "not-applicable",
-    "evidence": "A decision already recorded on the backlog item; this PR doesn't implement it."
+    "evidence": "This is behaviour of the combined sets, which this PR only prepares."
    },
    {
     "requirement": "The universal group follows the same rule.",
     "status": "not-applicable",
-    "evidence": "Outside the preparation this PR says it covers."
+    "evidence": "Outside the preparation this PR covers."
    },
    {
     "requirement": "More channels in the dialog that combines speakers.",
     "status": "not-applicable",
-    "evidence": "Outside the preparation this PR says it covers."
+    "evidence": "Outside the preparation this PR covers."
    },
    {
     "requirement": "Lab test: a tone per channel, each found at its own speaker.",
     "status": "not-applicable",
-    "evidence": "Combined sets don't exist yet, so this belongs to a later change."
+    "evidence": "It needs the combined sets, which this PR only prepares."
+   },
+   {
+    "requirement": "Combining speakers stays a Sendspin feature; other players do not get it.",
+    "status": "met",
+    "evidence": "The only production file changed is music_assistant/providers/sendspin/playback.py."
    }
   ],
   "human_points": [],
@@ -86,7 +101,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Using the speaker\u2019s layout rather than its channel count makes sense for shared surround setups and keeps playback unchanged for existing setups.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Playback stays unchanged for existing setups, and the tests cover the case where a speaker plays only two channels of a 5.1 or 7.1 layout.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -96,13 +111,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Prepares Sendspin sessions for combined surround sets (backlog#566) by reading 5.1 or 7.1 playback from a speaker's layout. The combined sets themselves are not part of it.",
+    "covers": "Prepares Sendspin sessions for combined 5.1 and 7.1 sets (music-assistant/backlog#566) by reading a speaker's layout instead of its channel count. The combined sets themselves are not part of this PR.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: current playback stays the same, and only two optional test cleanups remain. The author ran this commit on two real stereo Sendspin speakers; layout members are covered by tests only."
+  "summary": "No requested changes: the layout flag keeps playback the same for existing setups and the preparation for combined sets is in place. Two minor test cleanups were left out of the review."
  },
- "request_id": "server-9384-issue-8050218525",
- "seconds": 30.669396199999937,
- "credits": 32.50486
+ "request_id": "server-9384-refresh-8a58ef6cbcf5-2612250002",
+ "seconds": 37.36551991799999,
+ "credits": 37.10522
 }
