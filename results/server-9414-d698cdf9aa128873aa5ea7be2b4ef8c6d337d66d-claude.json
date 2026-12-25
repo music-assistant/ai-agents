@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d698cdf9aa128873aa5ea7be2b4ef8c6d337d66d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 428,
+   "explanation": "The targets are worked out from the current group, so if a user tries options on a synced player, ungroups it and then picks \"Stop trying\", only that player is reset. The former leader keeps the test options until a restart, while the user is told everything is back to normal.",
+   "fix": "Remember which protocols were overridden together and clear them all on reset, or tell the user to stop the test on the former leader too."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 487,
+   "explanation": "Whether the choice means \"back to normal\" is decided from the synced player's declared quirks only. If its leader declares different ones, submitting the player's own set resets the leader instead of applying that set to it, so that combination can't be tried on the device that fetches the audio.",
+   "fix": "For the \"try\" action, pass the chosen quirks to every target and let override_playback_quirks clear those that match their own declared set; use the declared sets only for \"reset\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "playback_quirks still returns the provider's declared quirks when no override is set, so its readers in the streams controller, live sources, delivery, room correction and universal group behave as before.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 432
+  },
+  {
+   "fact": "Overrides start empty and are held only in memory, so nothing is stored and no migration is needed.",
+   "file": "music_assistant/controllers/players/controller.py",
+   "line": 152
+  },
+  {
+   "fact": "The two new finish steps match none of the steps that save settings, so the finish handler only returns their player_id.",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 772
+  },
+  {
+   "fact": "The existing config-change callers of the restart helper are unaffected: only its docstring changed, and it still restarts only a queue that is playing.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 315
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points, both about trying delivery options on a player that is synced to a group leader. Without an override, playback behaves as before, and no schema bump is needed.",
+ "request_id": "server-9414-issue-8074691579",
+ "seconds": 147.95731136899997,
+ "credits": 126.97824
+}
