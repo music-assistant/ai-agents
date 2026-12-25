@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1b320430f4bc86dd934393ebe43debdc8140e34d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "Removing `_most_listened_tracks` from `artists.py` deleted the only caller of `can_look_up_recordings()`, so nothing in the server or its tests calls this method any more. Remove it together with the ListenBrainz code.",
+   "principle": "Prior project decision: remove unused methods.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2210#discussion_r2161912211"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1351,
+   "explanation": "The removed ListenBrainz listing was the only production caller of `store_listed_external_item()`, and now only tests call it. Nothing writes this cache any more, so once existing entries expire after 30 days `get_listed_external_item()` always returns None and its use in `queue_loader._item_by_uri` always falls through to the placeholder; remove the store/get pair, or state which upcoming caller needs it.",
+   "principle": "Prior project decision: remove unused methods.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2210#discussion_r2161912211"
+  }
+ ],
+ "request_id": "server-9341-push-1b320430f4bc",
+ "seconds": 187.25229769600003,
+ "credits": 238.03402
+}
