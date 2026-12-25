@@ -1,0 +1,260 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7d31d875b7f4e3fbf498f288e25cb68c26575d5b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods do have multi-line docstrings with parameter lists, where the review guidelines ask for one line. This is style only.",
+    "file": "music_assistant/controllers/webserver/identities.py",
+    "line": 260
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A linked identity is indeed not checked against the role again. But the same person signs in to the same account and only gets the role the administrator chose, so no access is gained. It only departs from the documented rule that guest and service accounts have no linked sign-in.",
+    "file": "music_assistant/controllers/webserver/identities.py",
+    "line": 188
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The one-account-per-issuer rule is for matching by email, where a second account may be somebody else's. The maintainer and the README both describe it that way. An explicit link is made by the signed-in user, who proves control of both accounts.",
+    "file": "music_assistant/controllers/webserver/identities.py",
+    "line": 232
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The link option is only offered after can_link_identity confirms that the identity is free and the user can hold it. Linking can then only be refused if another user takes the identity or the account changes while the last form is open, which is not normal use. The link also needs the instance ID that finish returns.",
+    "file": "music_assistant/providers/oidc/setup_flow.py",
+    "line": 293
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The option is documented as group=role with the name of the role, so an entry follows whichever role has that name. It only points to another role if an administrator gives a different role the same name. A name that no longer exists creates no user, and an entry can use the role ID instead.",
+    "file": "music_assistant/providers/oidc/provisioning.py",
+    "line": 109
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR takes on the account matching from backlog #186, not the whole item. Creating an account without a password is a separate checklist entry that this PR does not claim to cover.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1622
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Only an administrator can set the address, and a malformed one simply matches no verified address. The check for an @ is a basic typo guard that the maintainer added on purpose.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 2862
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The limit is real: a direct connection can not start a link. It is a deliberate choice, though: the maintainer made linking require a code_challenge and auth/exchange on the user's own connection, and the README says it only works in the remote app. Verified email matching and the link in setup also work without Remote Access.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1281
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new refresh_token column is not part of StoredIdentity, and neither the insert nor the update of an identity writes it. It is unused but harmless.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 2472
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test covers an older server stamping version 6 on a version 7 database, which is a downgrade round trip. The rule no-support-for-downgrades says a migration never has to survive that, so the test is not needed.",
+    "file": "tests/controllers/webserver/test_auth_db_migration.py",
+    "line": 347
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#186: auth.db migration with users.email, user_identities, the delete and prune lists, and an idempotent step",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:2575 (as version 7, because dev already uses 6); tests/controllers/webserver/test_auth_db_migration.py:296; tests/controllers/webserver/test_auth_identities.py:135 and 151"
+   },
+   {
+    "requirement": "backlog#186: resolve_federated_user with subject, explicit link, verified email, and account creation with the default role and group mapping; generated usernames are validated",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/identities.py:160; tests/controllers/webserver/test_auth_provider.py:512, 623, 719 and 783"
+   },
+   {
+    "requirement": "backlog#186: an identity never attaches by username",
+    "status": "met",
+    "evidence": "tests/controllers/webserver/test_auth_provider.py:491; tests/controllers/webserver/test_ingress_auth.py:841"
+   },
+   {
+    "requirement": "backlog#186: the email address is editable by admins only",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:2006; tests/controllers/webserver/test_auth_identities.py:249"
+   },
+   {
+    "requirement": "backlog#186: auth/user/create without a password, has_password, and login_methods on auth/users",
+    "status": "not-applicable",
+    "evidence": "The PR covers the account matching part of the item only."
+   },
+   {
+    "requirement": "backlog#186: auth/user/identities and auth/user/identity/unlink with the last-method guard",
+    "status": "not-applicable",
+    "evidence": "The description says listing and unlinking identities need music-assistant/models#541 and are not in this PR."
+   },
+   {
+    "requirement": "backlog#186: a self password change asks the current password",
+    "status": "not-applicable",
+    "evidence": "Outside the account matching this PR covers."
+   },
+   {
+    "requirement": "backlog#186: sign-in policy commands, guard, fail-open and break-glass, including switching password sign-in off",
+    "status": "not-applicable",
+    "evidence": "Outside the account matching this PR covers."
+   },
+   {
+    "requirement": "backlog#186: auth/signin_methods with an update event; auth/providers gains name and icon",
+    "status": "not-applicable",
+    "evidence": "Outside the account matching this PR covers."
+   },
+   {
+    "requirement": "backlog#186: next free API_SCHEMA_VERSION",
+    "status": "met",
+    "evidence": "music_assistant/constants.py:75 raises it from 140 to 141"
+   },
+   {
+    "requirement": "backlog#186: tests for the migration run twice and the linking matrix",
+    "status": "met",
+    "evidence": "tests/controllers/webserver/test_auth_db_migration.py:216 and 296 (from version 6, the version before this step); tests/controllers/webserver/test_auth_provider.py:491-901"
+   },
+   {
+    "requirement": "backlog#186: tests for the sign-in policy",
+    "status": "not-applicable",
+    "evidence": "The policy itself is not part of this PR."
+   },
+   {
+    "requirement": "backlog#189: provisioning in the setup flow",
+    "status": "met",
+    "evidence": "music_assistant/providers/oidc/setup_flow.py:229; tests/providers/oidc/test_setup_flow.py:215 and 627"
+   },
+   {
+    "requirement": "backlog#189: the rest of the setup flow (preset, issuer checks, client, claims, https for Google, stored secret)",
+    "status": "not-applicable",
+    "evidence": "The backlog item says server#9157 has all of this."
+   },
+   {
+    "requirement": "backlog#189: login with PKCE, nonce, state, the ID token checks and the UserInfo fallback",
+    "status": "not-applicable",
+    "evidence": "The sign-in protocol came with server#9157. This PR moves the provider's part to sign_in.py and also asks for email_verified."
+   },
+   {
+    "requirement": "backlog#189: test sign-in step with \"link to my account\"",
+    "status": "met",
+    "evidence": "music_assistant/providers/oidc/setup_flow.py:252; tests/providers/oidc/test_setup_flow.py:151 and 296"
+   },
+   {
+    "requirement": "backlog#189: tests against a fake identity provider",
+    "status": "met",
+    "evidence": "tests/providers/oidc/test_setup_flow.py:151; tests/providers/oidc/test_provider.py:387, 417 and 439"
+   },
+   {
+    "requirement": "backlog#189: DEVELOPMENT.md notes for auth providers",
+    "status": "not-applicable",
+    "evidence": "The PR takes on the test sign-in from this item, not the developer notes."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "A Home Assistant user must not be linked by username to an account that already signs in through OpenID Connect.",
+    "raised_by": [
+     "pullreview-6508170427"
+    ],
+    "settled_by": [
+     "issue-8071066489"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A refused email address must not leave a role change saved and the user signed out.",
+    "raised_by": [
+     "pullreview-6508170427",
+     "review-5055349105"
+    ],
+    "settled_by": [
+     "issue-8071066489"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Read UserInfo when the ID token does not say whether the email address is verified.",
+    "raised_by": [
+     "pullreview-6508170427",
+     "review-5055349126"
+    ],
+    "settled_by": [
+     "issue-8071066489"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ashtonian! This looks good and meets the requirements this PR takes on from backlog #186 and #189.\n\nAll three issues from the last review are fixed, with tests covering each one:\n\n- Home Assistant no longer links users by username to accounts that already use OpenID Connect.\n- A rejected email change no longer leaves other account changes saved or signs the user out.\n- Music Assistant now checks the provider's UserInfo response when the sign-in response doesn't say whether the email address is verified.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the account matching from backlog #186 (email, linked identities, creating users with a role by group) and the provisioning and test sign-in steps from backlog #189.",
+    "draft": null
+   }
+  },
+  "summary": "No critical issues or problems remain, only minor points. The three earlier requested changes are fixed, and the backlog parts this PR covers are met."
+ },
+ "request_id": "server-9366-issue-8071066489",
+ "seconds": 99.53979809399993,
+ "credits": 93.90936
+}
