@@ -8,72 +8,72 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The pipe format stays 16-bit 44.1 kHz stereo, so the computed length is still 176400 bytes. The change is harmless, but this feature doesn't need it and it forces edits to the existing silence tests.",
-    "file": "music_assistant/providers/airplay_receiver/provider.py",
-    "line": 1081
-   },
-   {
-    "ids": [
-     "A2",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment still says the configuration runs an AirPlay 2 build as classic AirPlay, which is no longer true when the new setting is on. It has no effect on behaviour.",
-    "file": "music_assistant/providers/airplay_receiver/helpers.py",
-    "line": 81
-   },
-   {
-    "ids": [
-     "B1"
-    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The fallback does keep an IPv6 address when it is the only one selected. That takes an explicitly configured IPv6 publish or bind address, or a host without IPv4, together with an advanced setting that is off by default. With an auto-detected address on a host with IPv4, the IPv4 address is ranked first.",
+    "reason": "The IPv6 address is only restored when the host's configured bind or publish IP is itself IPv6. AirPlay 2 is opt-in, and normal IPv4 and dual-stack setups are filtered to IPv4, which a test covers. An uncommon configuration, not broken functionality in normal use.",
     "file": "music_assistant/providers/airplay_receiver/provider.py",
     "line": 990
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Each server looks the name up on the network for up to a second before it registers. A clash needs two servers offering a player with the same name to do that lookup within the same short window, which is not a realistic case in normal use.",
+    "reason": "The same-name case of two servers was raised before and settled by the network lookup before registering. What is left needs both servers to look up the same name within the same lookup of at most a second, before either has announced it, which is not a realistic case in normal use.",
     "file": "music_assistant/providers/airplay_receiver/provider.py",
     "line": 1044
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The local comparison is case-sensitive, while DNS names are not. It only matters when two connected players on one server have names that differ only in letter case, which is unlikely, and a failed registration is caught and logged as a warning.",
+    "reason": "The local comparison is indeed case-sensitive, but it only matters when two connected players on one server have names that differ in nothing but letter case. That is unlikely, and a failed registration is caught and logged as a warning.",
     "file": "music_assistant/providers/airplay_receiver/provider.py",
     "line": 1051
    },
    {
     "ids": [
-     "B4"
+     "A4"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A normal stop cancels the runner once, before its cleanup starts, so both services are withdrawn. The second one is only left behind when shairport-sync exits by itself and a stop lands during the short goodbye of the first service.",
+    "reason": "The dictionary is emptied before the first goodbye, so a cancel there does lose the second service. A normal stop cancels the runner before its cleanup starts, so that cleanup still completes. It takes shairport-sync exiting by itself and a stop landing during the short first goodbye.",
     "file": "music_assistant/providers/airplay_receiver/provider.py",
     "line": 1059
    },
    {
     "ids": [
-     "B5"
+     "A5"
     ],
     "decision": "confirmed",
     "severity": "minor",
     "reason": "The new private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "music_assistant/providers/airplay_receiver/provider.py",
-    "line": 1024
+    "line": 1025
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The decoded format is still fixed at 16-bit stereo 44.1 kHz, so the computed length is the same 176400 bytes. The change is not needed for this feature and required edits to the silence tests.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1081
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still says the configuration runs an AirPlay 2 build as classic AirPlay, which is no longer true when the new setting is on.",
+    "file": "music_assistant/providers/airplay_receiver/helpers.py",
+    "line": 80
    },
    {
     "ids": [
@@ -81,7 +81,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "One warning covers a missing AirPlay 2 build, a different smi version and a missing metadata backend, and it doesn't mention smi11. The README says the log names what is missing. The fallback itself works.",
+    "reason": "One warning covers a missing AirPlay 2 build, a missing smi11 and a missing metadata mDNS backend, and it doesn't mention smi11, while the README says the log names what is missing. The fallback itself works.",
     "file": "music_assistant/providers/airplay_receiver/provider.py",
     "line": 1452
    },
@@ -91,7 +91,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "MODULE and the existing _PROVIDER constant hold the same path, and the new tests use both.",
+    "reason": "MODULE and _PROVIDER hold the same module path in this test file, and the new tests use both.",
     "file": "tests/providers/airplay_receiver/test_provider.py",
     "line": 45
    }
@@ -108,7 +108,7 @@
     "status": "addressed"
    },
    {
-    "point": "The receiver doesn't load without pyatv, even with AirPlay 2 turned off.",
+    "point": "The receiver won't load without pyatv, even with AirPlay 2 off.",
     "raised_by": [
      "pullreview-6501135080",
      "review-5050235177"
@@ -117,7 +117,7 @@
     "status": "addressed"
    },
    {
-    "point": "The receiver reports every stream as 16-bit ALAC at 44.1 kHz, even when an AirPlay 2 sender uses AAC.",
+    "point": "The receiver reports every stream as 16-bit ALAC at 44.1 kHz, even for an AAC sender.",
     "raised_by": [
      "pullreview-6501135080"
     ],
@@ -127,7 +127,7 @@
     "status": "waived"
    },
    {
-    "point": "The README still says shairport-sync runs in classic AirPlay mode only.",
+    "point": "The README should explain the AirPlay 2 setting, its requirements and the fallback to AirPlay 1.",
     "raised_by": [
      "pullreview-6501135080"
     ],
@@ -138,17 +138,17 @@
   "hardware": {
    "needed": true,
    "evidence": [
-    "body"
+    "issue-8055031552"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The opt-in AirPlay 2 setting and fallback to AirPlay 1 look good. We have no further changes to request, so a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! Keeping AirPlay 2 off by default and falling back to AirPlay 1 when needed looks good. We have no further changes to request, so a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "iPhone or Mac that can send AirPlay 2",
+   "device": "Apple TV, iPhone or Mac as AirPlay 2 sender",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -157,9 +157,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems remain; the confirmed and downgraded findings are all minor. The opt-in AirPlay 2 mode and its fallback to AirPlay 1 look good."
+  "summary": "No critical bugs or problems remain, only minor points. The author confirmed a test with a real Apple TV as the sender."
  },
- "request_id": "server-9371-issue-8054788023",
- "seconds": 80.52008269700002,
- "credits": 64.42224
+ "request_id": "server-9371-push-801c72ec5c53",
+ "seconds": 70.37490185599998,
+ "credits": 59.0321
 }
