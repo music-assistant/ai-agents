@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4fe842b5ea38f7a50974ae7537a121e69a05a7ba",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/components/discover/HomeWidgetRowsLoading.test.ts",
+   "line": 34,
+   "explanation": "This test's mock of `useOrderedPlayers` only returns `useOrderedPlayers`, but `HomeWidgetRows.vue` now also calls `useShowSelectedPlayerFirst` and `useShowActivePlayersFirst` during setup. Vitest throws on an export missing from a mock, so all five tests in this file fail once the PR is merged with the current base branch.",
+   "fix": "Add `useShowSelectedPlayerFirst: () => ref(true)` and `useShowActivePlayersFirst: () => ref(true)` to the mock."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The defaults inside `useOrderedPlayers` are unchanged, so the callers that pass no options (`CommandCenter.vue` and `CustomizeShow.vue`) keep their order.",
+   "file": "src/composables/useOrderedPlayers.ts",
+   "line": 106
+  },
+  {
+   "fact": "The shared readers use the same preference keys and the same default of true that the player list used before, so saved choices and the player list's behavior stay the same.",
+   "file": "src/composables/useOrderedPlayers.ts",
+   "line": 41
+  },
+  {
+   "fact": "The onboarding step passes false for both ordering options itself, so the new preferences don't affect it.",
+   "file": "src/components/onboarding/steps/YourPlayersStep.vue",
+   "line": 60
+  },
+  {
+   "fact": "The row's playing count still checks for the playing state only, so counting paused players as active changes their order but not the count.",
+   "file": "src/components/HomeWidgetRows.vue",
+   "line": 520
+  }
+ ],
+ "unread": [],
+ "summary": "The Discover row now uses the same ordering options as the player list. One problem remains: the mock in `HomeWidgetRowsLoading.test.ts` lacks the two new functions, so its five tests fail on the merged code.",
+ "request_id": "frontend-3694-push-4fe842b5ea38",
+ "seconds": 32.535036323,
+ "credits": 47.65864
+}
