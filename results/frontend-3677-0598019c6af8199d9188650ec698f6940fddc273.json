@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0598019c6af8199d9188650ec698f6940fddc273",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 60,
+   "explanation": "The timing checks accept a start time on any word, but the renderer only checks the first word when the line has no start. A line beginning with an untimed word followed by timed words is therefore discarded entirely, potentially leaving the viewer empty even when fallback lyrics are available."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 70,
+   "explanation": "In a document with mixed timing coverage, a line containing words without any start times still renders individual word spans. Every word stays dimmed throughout that line because none can become active; such lines should use the normal line-level highlight."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 140,
+   "explanation": "When a word has no end and the immediately following word is untimed, its highlight extends to the line end even if a later word has a start time. Since findActiveWord returns the first match, subsequent timed words never light up."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 540,
+   "explanation": "The internal clock initializes synchronously before this non-immediate watcher is registered. Opening lyrics midway through a paused track consequently leaves the sheet translated offscreen until playback resumes or the position changes; synchronize the initial position after the rows mount as well."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/track/trackData.ts",
+   "line": 66,
+   "explanation": "Track details discard lines with empty line text even when their words contain the lyrics. This makes the same word-only document readable in LyricsViewer, which reconstructs text from words, but unavailable on the track details page."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "The usePlayerClock alias is unused by either production caller; LyricsViewer passes its own wordMode to the elapsed-time composable. Remove the redundant return value and its misleading comment."
+  }
+ ],
+ "request_id": "frontend-3677-push-0598019c6af8",
+ "seconds": 29.111266047,
+ "credits": 58.16584
+}
