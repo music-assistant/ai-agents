@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "62fc4fd36325ebe672d84099a195bbfc40741785",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 741,
+   "explanation": "When a formed group plays its leader's own input (TV selected on the group), an AirPlay-only speaker is now offered and passes this check, but `_handle_set_members` still checks the leader's `can_group_with`, which leaves it out while the TV plays. The join does nothing except log a warning, yet the speaker is recorded as a member and joins unasked the next time the group forms; before, it was neither offered nor recorded.",
+   "fix": "Once `self.sync_leader` is set, use the leader's plain `can_group_with` here and for the leader in the group's `can_group_with` (line 353). Use the wider set only while the group is not formed, and add a test that adds a speaker while the group plays the leader's TV input."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/scenarios/test_grouping.py",
+   "line": 2704,
+   "explanation": "The two new scenario tests (lines 2704 and 2732) are not named in `music_assistant/controllers/players/SCENARIOS.md`. `tests/scenarios/README.md` requires each scenario test to be in exactly one entry, and `test_scenarios_document.py` fails on the merged code without it.",
+   "fix": "Add an entry to SCENARIOS.md for a sync group that takes a receiver on its TV input, with an end-to-end line and both test names."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/README.md",
+   "line": 121,
+   "explanation": "This says the sync leader's list stands in for a member that follows another player, but the group's `can_group_with` skips such a member, and offers every player that can group when no member can report. The stand-in only applies when a group is created (`_group_options` in `provider.py`), which this section no longer describes.",
+   "fix": "Say that members following another player are skipped, and describe the check at group creation separately."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The published `can_group_with` is unchanged: the protocol candidates pass the same filter as before and are still added only when no external source plays, so its other readers see the same values.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 1192
+  },
+  {
+   "fact": "The new `protocol_can_group_with` property is read only by the sync group provider, through this helper, so no other provider or controller changes behavior.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 80
+  },
+  {
+   "fact": "`StateEffects` is built in only one place outside the tests, and that call passes the new required field.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 508
+  },
+  {
+   "fact": "Forming a group with the wider list is safe because a playing leader is stopped before its members are added, which ends the input that keeps them out of its `can_group_with`.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1239
+  }
+ ],
+ "unread": [],
+ "summary": "Adding a second speaker before playback now works, both one by one and in one command. Two problems remain: joins while the group plays its leader's own input do nothing but are recorded, and the new scenario tests are missing from SCENARIOS.md; there is also one minor README point.",
+ "request_id": "server-9382-issue-8050817522",
+ "seconds": 161.46210406600002,
+ "credits": 145.81822
+}
