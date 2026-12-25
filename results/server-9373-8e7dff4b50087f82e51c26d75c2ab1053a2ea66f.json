@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "8e7dff4b50087f82e51c26d75c2ab1053a2ea66f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+   "line": 405,
+   "explanation": "The reader discards timed audio whenever no consumer is attached, including while playback is starting. Since get_stream_details waits for the first audio before the consumer can attach, a stream without an untimed lead-in necessarily loses its first block and potentially much more while the player connects. Buffer unexpired timed audio for the incoming consumer."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+   "line": 409,
+   "explanation": "A format change discards every block in the new format until the replacement stream attaches, even though those blocks carry future play times. This cuts off the beginning of the new audio on every format switch; retain the pending format's audio in a bounded queue and hand it to the replacement stream."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay_receiver/metadata.py",
+   "line": 453,
+   "explanation": "The decimal check accepts a sample rate of zero, which makes the next progress update raise ZeroDivisionError instead of being ignored as malformed metadata. Require a positive rate before replacing the last known RTP rate."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1341,
+   "explanation": "The new private methods `_on_format_change` and `_restart_playback` have multiline docstrings with parameter lists. Keep their docstrings to one line, as required by the review guidelines."
+  }
+ ],
+ "request_id": "server-9373-push-8e7dff4b5008",
+ "seconds": 24.665786193999992,
+ "credits": 56.42612
+}
