@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cf349d74fcee34b14c4475580149b59cc2708716",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "Removing the ListenBrainz top tracks also removed the only caller of `can_look_up_recordings`, so the method is now dead code.",
+   "fix": "Remove `can_look_up_recordings` and its unused import, on dev first if it is unused there too."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new library sync markers can't make a rebuilt library skip its sync: they are stored as non-persistent cache entries, and a library reset clears the cache before it starts a sync.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 514
+  },
+  {
+   "fact": "The sync task handler already catches NothingToSync for any provider, so raising it from the base sync_library is handled as a skipped sync and not as a failure.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3867
+  },
+  {
+   "fact": "get_recent_exceptions became async, and its only caller outside the tests awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "match_ranked_tracks stays in use by the Last.fm recommendations after the ListenBrainz code that also called it was removed, so keeping the helper is right.",
+   "file": "music_assistant/providers/lastfm_recommendations/__init__.py",
+   "line": 323
+  },
+  {
+   "fact": "The lowercased search term only reaches the provider search and its cache key. Global search still passes the term as typed to the library search and the final sorting.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3630
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found in the 2.11.3 backport. One minor point: a helper method is left unused after the ListenBrainz removal.",
+ "request_id": "server-9341-push-cf349d74fcee",
+ "seconds": 200.03575947200002,
+ "credits": 244.0091
+}
