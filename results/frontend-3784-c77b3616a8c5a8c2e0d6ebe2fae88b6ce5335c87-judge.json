@@ -6,41 +6,41 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The PR says 'related issue: none'. backlog#123 only appears as the example link in the PR template's hidden comment, so the onboarding page is not part of this PR.",
+    "reason": "The PR lists no related issue. backlog#123 appears only as the example in the PR template's hidden comment, so the onboarding page is not this PR's scope.",
     "file": "src/components/SetupFlowDialog.vue",
     "line": 92
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Leaving the link out of progress and finish steps is deliberate: the code comment limits it to steps the user acts on or got stuck at, and a test covers both exclusions. Only the wording 'every step' in the description is loose; nothing breaks.",
+    "reason": "Leaving the link out of progress and finish steps is deliberate: the code comment limits it to steps the user acts on or got stuck at, and tests cover both cases. Only the PR description's wording is broader.",
     "file": "src/components/SetupFlowDialog.vue",
     "line": 523
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The capture handler does stop TextField's own blur handler, so an emptied required field may not show its default again after a press on the text. Text and number fields still show that default as their placeholder, and it is the value submitted, so the effect is cosmetic in normal use.",
+    "reason": "The suppressed blur does skip TextField's re-render, but only when a required field already at its default is emptied and the step's text is then pressed. Text and number fields still show that default as the placeholder, and it is the value submitted. Focusing and leaving the field restores it.",
     "file": "src/components/SetupFlowDialog.vue",
     "line": 1079
    },
    {
     "ids": [
-     "C4"
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "needsUser treats an empty string as missing for every type, while isRequiredValueMissing accepts it for a dropdown. The only effect is that a rare advanced dropdown stays visible.",
+    "reason": "The check treats an empty string as missing for every kind, while isRequiredValueMissing accepts it for a dropdown. The only effect is that such an advanced dropdown stays visible; it can still be used and submitted.",
     "file": "src/composables/useStepAdvancedEntries.ts",
     "line": 36
    },
@@ -50,50 +50,54 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The component is far above the 300 to 400 line guideline and the focus and scroll handling could move to a composable. It was already oversized and the added functions are small, so this is optional.",
+    "reason": "The component is well above the 300 to 400 line guideline and the new focus and scroll handling adds to it. It was already far over before this PR and the added functions are small, so moving them out is optional.",
     "file": "src/components/SetupFlowDialog.vue",
     "line": 1069
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding` with `requiresAdmin`, and the trigger in `App.vue` routes there.",
+    "requirement": "Route `onboarding` at `/onboarding` with `requiresAdmin`, and the trigger in `App.vue` routes there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "The PR says 'related issue: none'; backlog#123 is only the example in the PR template's comment."
+    "evidence": "The PR states no related issue; backlog#123 is only the example in the PR template's hidden comment."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, with heading focus on a step change, no `KeepAlive`, and `?step=` deep links.",
     "status": "not-applicable",
-    "evidence": "The PR says 'related issue: none'; it changes the existing setup dialog, not an onboarding page."
+    "evidence": "The PR covers the existing provider setup dialog, not an onboarding page, and does not claim this item."
    },
    {
-    "requirement": "A step that adds a provider opens `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "The PR says 'related issue: none'; the onboarding page is not part of it."
+    "evidence": "This is about steps of the onboarding page, which this PR does not cover."
    },
    {
-    "requirement": "Only shadcn/Tailwind from `src/components/ui/*`, no new Vuetify.",
+    "requirement": "The onboarding page uses shadcn/Tailwind from `src/components/ui/*` only, with no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "This item is about the onboarding page, which is not part of this PR."
+    "evidence": "This is about the onboarding page, which this PR does not cover."
    }
   ],
   "human_points": [
    {
-    "point": "Open external and progress steps at the top when the step changes, keep the position when the same step appears again, and add a test.",
+    "point": "A new external or progress step should open at the top instead of keeping the scroll position of the form before it.",
     "raised_by": [
      "pullreview-6510605786",
      "review-5057353138"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6510655600"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Ignore a late submit response when the dialog is closed or shows a different setup.",
+    "point": "A late response from a closed setup should not scroll a new setup or move its focus.",
     "raised_by": [
      "pullreview-6510655600",
      "review-5057395945"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6510701357"
+    ],
     "status": "addressed"
    }
   ],
@@ -103,7 +107,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good, and both earlier issues are fixed. External and progress steps now open at the top, repeated steps keep their scroll position, and a late response from a closed setup can no longer move the scroll position or focus in a new one. Tests cover both fixes.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good, and both earlier issues are fixed. External and progress steps now open at the top, repeated steps keep their scroll position, and a late response from a closed setup no longer changes the scroll position or focus in a new one.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -117,9 +121,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: both earlier points are fixed and only minor findings remain. The backlog item in the spec is the PR template's example link, so its requirements don't apply."
+  "summary": "No changes requested: three minor points remain, and both earlier requested changes are fixed. The backlog item in the spec comes from the PR template's example link, so it does not apply."
  },
- "request_id": "frontend-3784-issue-8077770747",
- "seconds": 65.47025518499998,
- "credits": 65.36312
+ "request_id": "frontend-3784-push-c77b3616a8c5",
+ "seconds": 47.34439584299997,
+ "credits": 56.74492
 }
