@@ -6,41 +6,41 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "When the plugin refuses the source, opening the stream fails and _close_audio_source runs with served=False. That schedules _release_unstarted_audio_source, which calls deselect_source and stops the player, also when the refusal comes after the start on silence. The player is not left reporting playback. A refusal during the start is raised by _start_members and has a test.",
+    "reason": "The AirPlay Receiver, the only source that gives play times, refuses at the start of its selection hook, before it waits on anything, so the refusal is recorded well before the check that follows the START replies. If one did come later, the streams controller still releases a source that never streamed: it calls deselect_source, which stops the player, so it isn't left reporting playback. A test covers a refusal after the initial silence.",
     "file": "music_assistant/controllers/streams/live_sources.py",
-    "line": 700
+    "line": 689
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method _start_feed has a multi-line docstring with a parameter list, which the review guidelines list as a minor point.",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "music_assistant/providers/airplay/stream_session.py",
     "line": 1132
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private property _live_early_start_ms is longer than one line and explains why other media does not need it, which fits a comment better.",
+    "reason": "The private property has a multi-line docstring that explains the cold-start reasoning, which belongs in a comment. Style only.",
     "file": "music_assistant/providers/airplay/stream_session.py",
     "line": 1663
    },
    {
     "ids": [
-     "B4"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper _get_audio_lead_ms has a multi-line docstring with a parameter list where one line would do.",
+    "reason": "The private helper has a multi-line docstring with a parameter list where one line would do. Style only.",
     "file": "music_assistant/providers/airplay_receiver/provider.py",
     "line": 1616
    }
@@ -48,67 +48,87 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A group that still needs a timing correction on the last start attempt must not stay silent.",
-    "raised_by": [
-     "review-5056719682"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "A failed re-sync after a pause or skip must stop the player instead of leaving it silent while it shows as playing.",
-    "raised_by": [
-     "review-5056719689"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "A speaker joining during a re-sync can stay silent for a long time; the re-sync must use the group leader's lock.",
+    "point": "The whole group stays silent when the speakers still need a timing correction on the last start attempt.",
     "raised_by": [
      "pullreview-6509874717",
-     "review-5056775437"
+     "review-5056719682"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6509940572"
+    ],
     "status": "addressed"
    },
    {
-    "point": "The silence sent ahead must account for a speaker that starts before the group because of its sync adjustment.",
+    "point": "A failed re-sync after a pause or skip leaves the group silent while it still shows as playing.",
     "raised_by": [
+     "pullreview-6509874717",
+     "review-5056719689"
+    ],
+    "settled_by": [
+     "pullreview-6509940572"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A speaker joining during a re-sync can stay silent for a long time; the re-sync has to use the group leader's lock.",
+    "raised_by": [
+     "pullreview-6509874717",
+     "pullreview-6509940572",
+     "review-5056775437"
+    ],
+    "settled_by": [
+     "pullreview-6509992762"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A speaker with a positive sync adjustment can run out of audio after a pause or skip and restart the whole group.",
+    "raised_by": [
+     "pullreview-6509992762",
      "review-5056821113"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6510044124"
+    ],
     "status": "addressed"
    },
    {
     "point": "A high sync adjustment combined with a high lip sync correction can leave the whole group silent.",
     "raised_by": [
+     "pullreview-6510044124",
      "review-5056865845"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6510122491"
+    ],
     "status": "addressed"
    },
    {
-    "point": "A cold start of a live source must leave enough time for speakers that start ahead of the group.",
+    "point": "A cold group start of a live source doesn't allow for speakers that start ahead of the group, which can force a restart.",
     "raised_by": [
+     "pullreview-6510044124",
      "review-5056865852"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6510122491"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8076593638"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Both remaining timing issues are fixed, and the earlier fixes are still in place.\n\nWith high sync and lip sync settings, the group now delays playback just enough to avoid going silent. When a live source first starts, speakers that need to play ahead of the group now have enough time to start, even in buffered groups. Tests cover both cases.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. All six earlier requests are fixed, and the timing changes leave queue playback and other live sources alone.\n\nThe group now keeps playing if the last start attempt needs a timing correction. If it can't get back in sync after a pause or skip, the player stops. The group leader now coordinates re-syncs so speakers joining the group aren't left waiting.\n\nThe silence sent ahead accounts for speakers that start early, and the group delays playback when the receiver can't deliver audio far enough ahead. When the group first starts a live source, each speaker also gets enough time to start with its own sync adjustment.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay speaker",
+   "device": "AirPlay speaker, such as a HomePod or Sonos",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -117,9 +137,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: the two open timing points are fixed and tested, and the reported critical does not hold because a refused source is released and its player stopped. Only three minor docstring points remain, and no test on a real AirPlay speaker is confirmed yet."
+  "summary": "No critical issues or problems remain, only three minor docstring style points. All earlier requested changes are fixed, and the author tested this head on real AirPlay speakers."
  },
- "request_id": "server-9415-issue-8075275885",
- "seconds": 56.62840229,
- "credits": 73.62442
+ "request_id": "server-9415-refresh-bace7c628dbc-2612252115",
+ "seconds": 58.469381817,
+ "credits": 68.41918
 }
