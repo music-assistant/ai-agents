@@ -1,0 +1,228 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "562e074af2032f64af7c2a4c941de25747c4e3a0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Pending sign-ins are stored under the provider id the client sends, which AuthProvider defines as sign_in_method_id, but unload drops them by instance_id. A provider that overrides the id, a case the PR names, keeps them after an unload or reload. The unload test only covers the default id. No current provider is affected, so this is a problem rather than a critical.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1060
+   },
+   {
+    "ids": [
+     "A4",
+     "B2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The webserver README still describes only LoginProvider and _setup_login_providers() for adding an authentication provider, and never mentions AuthProvider, ExternalIdentity or the load and unload behaviour. AGENTS.md asks for a README that a change makes incomplete to be updated in the same PR.",
+    "file": "music_assistant/controllers/webserver/README.md",
+    "line": 608
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR says it is only the first step, ships no provider and leaves sign-in as it was. A maintainer deliberately removed get_sign_in_methods() from it because nothing reads it yet, so listing the methods belongs to a later PR.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1033
+   },
+   {
+    "ids": [
+     "A3",
+     "B3",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The web server does listen before this step, so the wait does not guarantee a complete login page, and a slow auth provider would delay the regular providers. But no auth provider ships here, the login page does not list them yet, load errors are caught, and RUNNING already waits for the regular providers to load. Nothing goes wrong in normal use today.",
+    "file": "music_assistant/mass.py",
+    "line": 486
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method has a multi-line docstring, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/mass.py",
+    "line": 1680
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Nothing reads uses_nonce and PendingLogin has no nonce field, although the docstring says a nonce is sent and checked. No sign-in uses this class yet, and the missing nonce field was already raised in the PR comments.",
+    "file": "music_assistant/models/auth_provider.py",
+    "line": 47
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The existing test of get_my_providers covers only the builtin and Home Assistant links, not the new blanking for an unknown type. The changed condition is small and clear, so a test is a nice-to-have.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1897
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "`AuthProvider` base class in `music_assistant/models/auth_provider.py`.",
+    "status": "met",
+    "evidence": "music_assistant/models/auth_provider.py:23, covered by test_get_sign_in_method in tests/controllers/webserver/test_auth_provider.py"
+   },
+   {
+    "requirement": "The auth manager lists sign-in methods from loaded auth providers.",
+    "status": "not-applicable",
+    "evidence": "The PR is the first step and leaves sign-in as it was; a maintainer removed get_sign_in_methods() because nothing reads it yet (issue-8053538255)."
+   },
+   {
+    "requirement": "The auth manager drops the pending logins of an auth provider on unload.",
+    "status": "partly-met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:1060 drops them by instance_id. This works for the default id (test_load_and_unload_notify_the_auth_manager), but not for a provider that overrides sign_in_method_id."
+   },
+   {
+    "requirement": "`ExternalIdentity` in `login_flow.py`.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/helpers/login_flow.py:59"
+   },
+   {
+    "requirement": "The rest of `login_flow.py`: pending logins with a TTL, single use and a cap, one-time codes, PKCE helpers and `AuthTransport` per connection.",
+    "status": "not-applicable",
+    "evidence": "Outside this first step; the pending login store and the PKCE check moved to backlog#299."
+   },
+   {
+    "requirement": "Callback base per transport and one fixed `/auth/callback`.",
+    "status": "not-applicable",
+    "evidence": "Outside this first step; the PR does not change the callback handling."
+   },
+   {
+    "requirement": "`auth/authorization_url` with `code_challenge`, `client_state`, `redirect_target` and `purpose`, return URL validation on the websocket path and state prefixes.",
+    "status": "not-applicable",
+    "evidence": "Outside this first step; the `auth/authorization_url` additions moved to backlog#299."
+   },
+   {
+    "requirement": "`/auth/callback` (GET and POST) with a one-time code hand-back and errors handed back with the state.",
+    "status": "not-applicable",
+    "evidence": "Outside this first step; the PR does not change the callback route."
+   },
+   {
+    "requirement": "`auth/exchange` and `POST /auth/token`, with `code_verifier` hidden in the API log.",
+    "status": "not-applicable",
+    "evidence": "Outside this first step; `auth/exchange` over the websocket moved to backlog#299."
+   },
+   {
+    "requirement": "`hass_auth` provider replaces the in-core Home Assistant login.",
+    "status": "not-applicable",
+    "evidence": "The PR description says no provider ships in this PR."
+   },
+   {
+    "requirement": "`/login` without a return URL opens the app; `/setup` and `/auth/login` follow the code rule.",
+    "status": "not-applicable",
+    "evidence": "Outside this first step; the PR does not change these routes."
+   },
+   {
+    "requirement": "Tests in `tests/controllers/webserver/test_login_flow.py`.",
+    "status": "not-applicable",
+    "evidence": "These belong to the sign-in flow work. The tests for this step are in tests/controllers/webserver/test_auth_provider.py."
+   },
+   {
+    "requirement": "The legacy `?code=<jwt>` hand-back stays for clients that send no challenge.",
+    "status": "met",
+    "evidence": "The PR does not touch the callback hand-back; its only changes in music_assistant/controllers/webserver/auth.py are the unknown-type checks and the new hook at line 1051."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Drop the change to `DEVELOPMENT.md`, as the guide now lives on the contributors site.",
+    "raised_by": [
+     "issue-7358104936"
+    ],
+    "settled_by": [
+     "issue-7402365158",
+     "issue-8053538255"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add an `idp_nonce` to `PendingLogin` that `PendingLoginStore.start` fills when the provider's `uses_nonce` is true.",
+    "raised_by": [
+     "issue-7851525032"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Is the author still working on this stack, and can @ashtonian start on the `oidc` provider or help with rebasing?",
+    "raised_by": [
+     "issue-7851525032"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Has work started on matching an OIDC identity to a user, or can @ashtonian take it?",
+    "raised_by": [
+     "issue-7851525032"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": [
+    "issue-8055398785"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @apophisnow! The provider base class and loading logic look sound, and existing sign-in behaviour stays the same. There are two changes we'd like to see.\n\n**Requested changes**\n\n1. [PROBLEM] Pending sign-ins can survive a provider reload when the provider uses a custom sign-in ID (see the comment on `auth.py`).\n2. [PROBLEM] The webserver README still describes only the existing way to add a sign-in provider (see the comment on `auth_provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1060,
+    "body": "[PROBLEM] Pending sign-ins are saved under the ID the client uses, but unloading the provider clears them using its instance ID. When those IDs differ, as planned for Home Assistant, unfinished sign-ins remain even after the provider is unloaded or reloaded. Use `sign_in_method_id` here and test unloading with `RelabelledAuthProvider` to cover that case.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/models/auth_provider.py",
+    "line": 23,
+    "body": "[PROBLEM] The \u201cAdding New Authentication Providers\u201d section in `music_assistant/controllers/webserver/README.md:608` still only explains how to add a `LoginProvider`. Please document `AuthProvider`, the `ExternalIdentity` it returns, when providers load (including in safe mode), and what happens to pending sign-ins on unload. Make clear that sign-in itself still uses `LoginProvider` for now, and include the README update in this PR as required by the [project guidelines](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "First step of music-assistant/backlog#185: the `AuthProvider` base class, `ExternalIdentity`, loading auth providers (also in safe mode) and dropping pending sign-ins on unload. Listing the sign-in methods, the flow changes and the Home Assistant provider come later.",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: unload misses the pending sign-ins of a provider that overrides its sign-in method id, and the webserver README does not cover the new base class. The rest of the first step is sound."
+ },
+ "request_id": "server-7826-push-562e074af203",
+ "seconds": 128.126608527,
+ "credits": 77.75472
+}
