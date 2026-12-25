@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "888af9e587163a2a327355a194c4121b8b4cf9ad",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 203,
+   "explanation": "The last-way-in check counts every stored identity, also one whose auth provider was removed and can no longer sign anyone in. A user without a password who has such a leftover identity can unlink the working one, and is locked out once the session ends.",
+   "fix": "Only count identities that can still sign the user in, for example those whose issuer still has a configured auth provider. Keep counting a Home Assistant link that is used over Ingress."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/README.md",
+   "line": 381,
+   "explanation": "The README says an unlinked Home Assistant account is linked again to the user with its username, but _ensure_ha_username_link_allowed refuses that when the user still has an identity at an identity provider, or is an administrator and the Home Assistant user is not. Such a user is refused on the next Home Assistant or Ingress sign-in; the docstring of auth/user/identity/unlink makes the same promise.",
+   "fix": "Say that it is linked again only when the username linking rules of the Home Assistant login flow allow it, in both places."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 309,
+   "explanation": "The new private helpers here and in auth.py (such as _linked_from_home_assistant, _has_password and _get_identity_user) have multi-line docstrings with parameter lists, where the review guidelines ask for one line on private methods.",
+   "fix": "Shorten them to one-line docstrings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Users now carry their email address, but the share picker, which members without users.read can call, still serves only the id, username, display name and avatar; the updated test checks this with a user that has an email address.",
+   "file": "tests/controllers/config/test_set_provider_access.py",
+   "line": 422
+  },
+  {
+   "fact": "The commands that return other users' full User objects, auth/user and auth/users, require the users.read scope, so the new email field does not reach ordinary members through them.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 953
+  },
+  {
+   "fact": "_user_from_row sets the same fields as the two constructors it replaces in get_user and list_users, plus email, so their callers keep every value they had.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3417
+  },
+  {
+   "fact": "Live sessions copy the email address in update_active_user, so auth/me does not return an old address after an administrator changes it.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 780
+  },
+  {
+   "fact": "API_SCHEMA_VERSION goes from 142 to 143 in the diff and is 143 in the merged code, which covers the new commands and the new email field.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "No critical issues or problems found; the scope checks, the locking and the schema bump hold up. Three minor points: the last-way-in check counts identities of removed providers, the docs overstate when a Home Assistant account is linked again, and some private docstrings are too long.",
+ "request_id": "server-9416-issue-8075267946",
+ "seconds": 99.598468888,
+ "credits": 125.37388
+}
