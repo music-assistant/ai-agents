@@ -8,31 +8,11 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Resetting every option the server offers is the documented intent of resetAdvanced, and matches a button that goes back to the recommended settings. The effect needs a future server option this app doesn't know, changed from another client on the same unsaved result, so it isn't a plausible problem in normal use.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
-    "line": 140
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The card is indeed shown without checking that there is anything to offer. Nothing in the code shows that a server returns a result with no known option and no allowed precision step, and the effect would only be a card with a note and a disabled button.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundStep.kt",
-    "line": 71
-   },
-   {
-    "ids": [
-     "A3"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private AdvancedSection composable sits above the internal helper functions. This is only a matter of ordering and doesn't affect behavior.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/AdvancedChoices.kt",
-    "line": 99
+    "reason": "save() returns without feedback while the preview is switching, and the name page only disables its button on state.busy. It takes another device switching the preview while the name page is open, and a second tap works once the switch ends.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 266
    },
    {
     "ids": [
@@ -40,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The view model keeps mono when the user goes from the intro back to the setup, while the section always starts collapsed when it is composed anew. The user turned the switch on moments earlier and a start resets it, so this is an optional improvement.",
+    "reason": "The view model keeps mono until a measurement starts, but the section always starts collapsed when the setup is shown anew, so nothing shows that mono is still on. The user turned it on themselves shortly before, so the impact is small.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupSettings.kt",
     "line": 23
    },
@@ -48,11 +28,31 @@
     "ids": [
      "C1"
     ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Resetting every option the result offers is the documented purpose of resetAdvanced(), and it matches the button's promise to go back to the recommended settings. It only differs from the shown options when a newer server offers an option this app doesn't know and another client changed it.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 140
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The card is only empty when a result offers no known option and no allowed precision step. Nothing shows that a server supporting this feature returns such a result in normal use, and the outcome would only be a card with a note and a disabled button.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundStep.kt",
+    "line": 71
+   },
+   {
+    "ids": [
+     "C3"
+    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The name page only disables its button on state.busy, while save() returns without feedback when the preview is switching. The page can't be opened during a switch, so it takes another device changing the preview at that moment, and a second tap works once the switch ends.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
-    "line": 188
+    "reason": "The private AdvancedSection composable sits above the internal helper functions. This is only a matter of declaration order and doesn't affect behavior.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/AdvancedChoices.kt",
+    "line": 99
    }
   ],
   "spec": [],
@@ -79,7 +79,7 @@
     "status": "addressed"
    },
    {
-    "point": "Let the tags next to a switch wrap so its title stays readable on narrow phones.",
+    "point": "Let the tags beside a switch wrap so its title stays readable on narrow phones.",
     "raised_by": [
      "pullreview-6488463740",
      "review-5039876940",
@@ -92,24 +92,13 @@
     "status": "addressed"
    },
    {
-    "point": "Base the note about quieter playback on the selected precision, also while the correction is off.",
+    "point": "Make the note about quieter playback follow the selected precision while the correction is off.",
     "raised_by": [
      "pullreview-6496887536"
     ],
     "settled_by": [
      "issue-8037706075",
      "issue-8037851224"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Confirm that this was tested on a real phone and stereo speaker, and say what was tested.",
-    "raised_by": [
-     "issue-8014729512"
-    ],
-    "settled_by": [
-     "issue-8034487124",
-     "issue-8034749164"
     ],
     "status": "addressed"
    }
@@ -132,13 +121,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: advanced settings for what room correction corrects and how precisely, plus a mono speaker switch in the measurement setup.",
+    "covers": "Part of #1618: advanced settings for what a room correction result corrects and how precisely, and a mono speaker switch in the setup.",
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems remain; four optional minor points were kept and one finding was rejected. All earlier requested changes are fixed, and the author confirmed a test on real devices."
+  "summary": "No requested changes: three minor findings hold and two were rejected. All three earlier requested changes are fixed, and the author confirmed a test on real devices."
  },
- "request_id": "mobile-app-1633-push-a93fc73c1a84",
- "seconds": 55.86941497799998,
- "credits": 60.2732
+ "request_id": "mobile-app-1633-refresh-a93fc73c1a84-2612242240",
+ "seconds": 50.816375967,
+ "credits": 58.69598
 }
