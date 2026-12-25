@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f2a6c2de551f1cebade2cc32feb43f966ce7a395",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 171,
+   "explanation": "A restart always switches to the logger of the holder that triggered it, while the trace flag is combined over all holders. If AirPlay holds the daemon with verbose PTP tracing and a holder at normal log level then acquires it with `nqptp_compat`, the daemon still runs with `--debug 10`, but its trace goes to the second holder's logger and is dropped; keep each holder's logger and send the output to one that asked for the trace.",
+   "principle": "Review for correctness and bugs: a setting one holder enabled must keep working when another holder shares the daemon.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 46,
+   "explanation": "The weak keys have no effect here: each `PtpDaemon` value stores `self.mass`, a strong reference to its own key, so an entry is never dropped and a discarded server instance (as in tests) stays in memory. `helpers/pulse_capture.py` uses the same registry pattern and avoids holding `mass` for this reason; keep a weak reference, or remove the entry on the last release.",
+   "principle": "Keep new code consistent with the surrounding code: the existing per-server registry does not let a value hold its own weak key.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 257,
+   "explanation": "The private method `_start` has a multi-line docstring with a parameter list; one line is enough, such as \"Spawn the daemon; call with the lock held.\"",
+   "principle": "Docstrings give the caller clarity and stay brief; a single line is fine for simple functions, and private methods need no parameter list.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9370-push-f2a6c2de551f",
+ "seconds": 101.063880904,
+ "credits": 96.1808
+}
