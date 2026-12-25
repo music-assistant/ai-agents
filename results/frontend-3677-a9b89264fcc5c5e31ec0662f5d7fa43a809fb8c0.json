@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a9b89264fcc5c5e31ec0662f5d7fa43a809fb8c0",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 32,
+   "explanation": "A nonempty words array does not guarantee word timings because word.start is optional. Untimed words enable word mode, suppress potentially valid synced LRC and remain permanently dim because isWordActiveAt rejects them."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 61,
+   "explanation": "Lines without a line start or first-word start are discarded, even when later words have timestamps. A word-only document with untimed lines can therefore show no lyrics at all instead of falling back to readable text."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 534,
+   "explanation": "The internal clock resolves its initial position before this non-immediate watcher is registered, while the lyrics watcher positions the sheet offscreen. Opening lyrics midway through a paused track leaves the sheet blank until playback resumes or the position changes."
+  },
+  {
+   "severity": "critical",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 34,
+   "explanation": "Preferring the player clock unconditionally bypasses the queue's announcement_in_progress position hold. During an announcement, word lyrics can advance or jump to the announcement's position instead of remaining at the point where the song will resume."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 69,
+   "explanation": "Line fallback discards the words before gap detection reads the last word's end. When the provider supplies word ends but no line ends, players without a precise clock lose instrumental breaks that the same document displays in word mode."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 529,
+   "explanation": "Word mode removes the line transition lead, but noteProgressState still subtracts that lead from the break duration. With highlightAhead enabled, the countdown fills half a second before the next word actually starts."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/components/LyricsViewer.clock.test.ts",
+   "line": 6,
+   "explanation": "The new test hand-rolls queue and player interfaces and objects rather than using the repository's typed player and playerQueue fixture factories, contrary to the testing standard."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "usePlayerClock is an unused alias of accurateTime outside the tests, and the preceding comment incorrectly says the elapsed-time composable reads it. The viewer actually passes its own wordMode computed value."
+  }
+ ],
+ "request_id": "frontend-3677-push-a9b89264fcc5",
+ "seconds": 35.686464531999945,
+ "credits": 166.44672
+}
