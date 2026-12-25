@@ -1,0 +1,184 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4564d8a18afba538749bdfef781109b818a268fa",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The step marks every stored music provider config except Apple Music, and the music controller then rewrites stored 12 hour sync schedules to 24 hours. That is a data migration, and the recorded standard is that those are not backported to stable.",
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 756
+   },
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Nothing in the repository calls can_look_up_recordings any more, and store_listed_external_item is only called by tests. The leftovers are harmless.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 809
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The checksum is the ETag of a one-item request whose answer includes the total and the newest item, so a new item or a changed count is expected to change it. Rebuilt pages expire a week after the last full read. Ordinary pages were already cached under this ETag before this PR.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2393
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The 429 handling is unchanged by this PR: it raises RateLimited, and the retry helper then sets a shared cooldown with growing backoff. The new pacing makes every later request respect that cooldown. Nothing shows YouTube Music sending a longer Retry-After.",
+    "file": "music_assistant/providers/ytmusic/helpers.py",
+    "line": 608
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The generator has no yield of its own, but its readers do: the album sync and collect_cooperatively both suspend after each normally handled item. A long hold of the event loop is not plausible here, and the loop predates this PR.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 457
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The podcast sync and collect_cooperatively suspend after each normally handled show. Only filtered audiobooks pass without a yield, and skipping one is very cheap. The loop predates this PR.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 482
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper's docstring is several lines long and explains internals, which the review guidelines list as a minor point.",
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 1984
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private paging helpers have long docstrings with parameter lists, which the review guidelines list as a minor point.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2378
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing to it.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; this PR is a server backport and its description does not claim this item."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; not part of this server backport."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; not part of this server backport."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; not part of this server backport."
+   },
+   {
+    "requirement": "backlog#721: the proxy service, hosted by the Open Home Foundation.",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the item and lives in another repository; none of the backported commits listed in the description covers it."
+   },
+   {
+    "requirement": "backlog#721: Music Assistant can send catalog and metadata requests through the proxy.",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the item; none of the backported commits listed in the description covers it."
+   },
+   {
+    "requirement": "backlog#721: the MusicBrainz lookups for one item combined into a single request.",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the item; none of the backported commits listed in the description covers it."
+   },
+   {
+    "requirement": "backlog#721: switch the proxy on in the 2.12 beta.",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the item; this PR targets stable 2.11.3."
+   },
+   {
+    "requirement": "backlog#721: explain the proxy in the docs.",
+    "status": "not-applicable",
+    "evidence": "Belongs to the documentation repository."
+   },
+   {
+    "requirement": "backlog#721: switch the proxy on in the stable release.",
+    "status": "not-applicable",
+    "evidence": "The description lists no commit that does this and does not claim it."
+   },
+   {
+    "requirement": "backlog#721: remove the API keys that are built into Music Assistant.",
+    "status": "not-applicable",
+    "evidence": "The description lists no commit that does this and does not claim it."
+   },
+   {
+    "requirement": "backlog#721: a user's own library, playlists and playback stay between the install and the service.",
+    "status": "not-applicable",
+    "evidence": "This describes the proxy's design; none of the backported commits listed in the description is about the proxy."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @github-actions[bot]! The 2.11.3 backport is close to ready, with one change needed for stable.\n\n**Requested changes**\n\n1. [PROBLEM] The backport includes a data migration that changes users\u2019 saved library sync schedules (see the comment on `migrations.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 756,
+    "body": "[PROBLEM] When users upgrade, this step marks their saved music provider settings so that libraries scheduled to sync every 12 hours switch to every 24 hours. [We don't backport data migrations to stable](https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110), so please leave #9346 out of 2.11.3 and save it for the next release.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the backport brings a data migration for library sync schedules to stable, which the project's standard rules out. The Sonos changes still need a confirmed test on a real speaker."
+ },
+ "request_id": "server-9341-push-4564d8a18afb",
+ "seconds": 101.810678828,
+ "credits": 83.49752
+}
