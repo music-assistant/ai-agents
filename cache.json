@@ -356,7 +356,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3164\">frontend#3164</a> Add the allow explicit content switch to user management (M, ready to merge, needs maintainer attention, spec 10/10, first-time contributor)</summary>\n\n_Entry built in the 00:34 UTC, Dec 25 run from the review of 7d8a885._\n\nNo changes are needed: the frontend spec is met and all earlier requested changes are fixed. Two minor points remain and are left out of the review.\n\n**Human reviews**\n\n4 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#425: `User.allow_explicit` in `plugins/api/interfaces.ts`, and `createUser` and `updateUser` in `plugins/api/index.ts`. | met | src/plugins/api/interfaces.ts:2316, src/plugins/api/account.ts:231 and src/plugins/api/account.ts:296; covered by tests/plugins/api/index.test.ts:986 and tests/plugins/api/index.test.ts:1010 |\n| backlog#425: Switch in `CreateUserDialog.vue` and `EditUserDialog.vue`, next to the player restriction. | met | src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120, both directly after the player filter |\n| backlog#425: The users list shows a restricted member at a glance. | met | src/views/settings/UserManagement.vue:146; covered by tests/views/UserManagement.test.ts:130 |\n| backlog#425: Translation keys through Lokalise. | met | src/translations/en.json:1962; only the English source file is changed |\n| backlog#425: The switch is on by default. | met | src/components/users/CreateUserDialog.vue:231; covered by the test \"allows explicit content for a new user by default\" in tests/components/users/CreateUserDialog.test.ts |\n| backlog#425: A member does not see the switch on their own profile. | met | src/components/profile/EditProfileDialog.vue:23-52 has only the username, display name and avatar fields |\n| backlog#425: Use shadcn-vue, not Vuetify, for the new control. | met | src/components/users/AllowExplicitSwitch.vue:26 |\n| backlog#422: User management gets an \"Allow explicit content\" switch per user, set by admins. | met | src/components/users/EditUserDialog.vue:120; opening the edit dialog requires the users.manage scope in src/views/settings/UserManagement.vue |\n| backlog#422: The server stops a member from changing their own setting, and existing users default to allowed. | not-applicable | Server work; this PR covers the frontend item backlog#425. |\n| backlog#422: Explicit items disappear from search, browse, the library, recommendations, recently played and the home screen for a restricted member. | not-applicable | Server work; backlog#425 says there is nothing to hide client-side. |\n| backlog#422: Playback refuses explicit items, and albums, playlists, radio mode and autoplay only queue allowed tracks. | not-applicable | Server work, outside backlog#425. |\n| backlog#422: Items without a flag stay visible and playable, and the docs say so. | not-applicable | Filtering and docs are outside backlog#425; the switch hint in src/translations/en.json:1963 does explain it. |\n| backlog#422: Providers only set the flag and do not filter on their own. | not-applicable | Server work, outside backlog#425. |\n| backlog#422: The explicit badge and the smart playlist rule are unchanged. | met | pr.diff changes no code for the explicit badge or smart playlist rules |\n| backlog#422: Plays through the Home Assistant system account are not restricted. | met | Frontend part: src/components/users/EditUserDialog.vue:120 hides the switch for that account; covered by tests/components/users/EditUserDialog.test.ts |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3164#pullrequestreview-6479523692\n\n**Waiting:**\n\n- board link: question: the Board link run for backlog#422 failed (https://github.com/music-assistant/ai-agents/actions/runs/49009644623)\n- board link: question: the Board link run for backlog#425 failed (https://github.com/music-assistant/ai-agents/actions/runs/49009644623)\n\n**Review per model**\n\n_GPT_\n\n- [minor] tests/components/users/CreateUserDialog.test.ts:52 The new fieldOptions helper and rewrite of the existing role test are unrelated to the explicit-content switch, which adds no data-value options. Retain the existing assertion to avoid unnecessary test complexity.: confirmed. The switch adds no element with a data-value attribute, and the test stubs only put data-value on the role options, so the original assertion would still hold. The helper is harmless but not needed.\n\n_OHF-Sage_\n\n- [problem] src/components/users/EditUserDialog.vue:340 On a server without `allow_explicit` (the public web app also serves the previous stable server), `resetForm` overwrites the `?? true` default with `undefined`. The new required `z.boolean()` then rejects every edit and this field shows no error, so Save silently does nothing; raise `MIN_SERVER_SCHEMA_VERSION` to the schema version of the companion server PR if the previous stable server lacks the field.: downgraded as minor. A missing field would fail the boolean check without a visible error, but only on the public web app with an older server that passes the minimum schema version of 134. Nothing here shows that the previous stable server does. The bundled frontend always matches its server, and an earlier review asked for this direct read.\n- [minor] src/views/settings/UserManagement.vue The PR adds a switch to the create and edit user dialogs and a badge to the user list, but the description has no screenshots or video of the result. Please add before and after screenshots, including phone width.: rejected. The author posted before and after screenshots of the user list and both dialogs in a PR comment (issue-6832019145), and that request was already settled.\n\n**Ready to post**\n\n```\ntests/components/users/CreateUserDialog.test.ts:53: The switch adds no element with a data-value attribute, and the test stubs only put data-value on the role options, so the original assertion would still hold. The helper is harmless but not needed.\n```\n\n```\nsrc/components/users/EditUserDialog.vue:340: A missing field would fail the boolean check without a visible error, but only on the public web app with an older server that passes the minimum schema version of 134. Nothing here shows that the previous stable server does. The bundled frontend always matches its server, and an earlier review asked for this direct read.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3164\">frontend#3164</a> Add the allow explicit content switch to user management (M, ready to merge, needs maintainer attention, spec 10/10, first-time contributor)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 7d8a885._\n\nNo changes are needed: the frontend spec is met and all earlier requested changes are fixed. Two minor points remain and are left out of the review.\n\n**Human reviews**\n\n4 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#425: `User.allow_explicit` in `plugins/api/interfaces.ts`, and `createUser` and `updateUser` in `plugins/api/index.ts`. | met | src/plugins/api/interfaces.ts:2316, src/plugins/api/account.ts:231 and src/plugins/api/account.ts:296; covered by tests/plugins/api/index.test.ts:986 and tests/plugins/api/index.test.ts:1010 |\n| backlog#425: Switch in `CreateUserDialog.vue` and `EditUserDialog.vue`, next to the player restriction. | met | src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120, both directly after the player filter |\n| backlog#425: The users list shows a restricted member at a glance. | met | src/views/settings/UserManagement.vue:146; covered by tests/views/UserManagement.test.ts:130 |\n| backlog#425: Translation keys through Lokalise. | met | src/translations/en.json:1962; only the English source file is changed |\n| backlog#425: The switch is on by default. | met | src/components/users/CreateUserDialog.vue:231; covered by the test \"allows explicit content for a new user by default\" in tests/components/users/CreateUserDialog.test.ts |\n| backlog#425: A member does not see the switch on their own profile. | met | src/components/profile/EditProfileDialog.vue:23-52 has only the username, display name and avatar fields |\n| backlog#425: Use shadcn-vue, not Vuetify, for the new control. | met | src/components/users/AllowExplicitSwitch.vue:26 |\n| backlog#422: User management gets an \"Allow explicit content\" switch per user, set by admins. | met | src/components/users/EditUserDialog.vue:120; opening the edit dialog requires the users.manage scope in src/views/settings/UserManagement.vue |\n| backlog#422: The server stops a member from changing their own setting, and existing users default to allowed. | not-applicable | Server work; this PR covers the frontend item backlog#425. |\n| backlog#422: Explicit items disappear from search, browse, the library, recommendations, recently played and the home screen for a restricted member. | not-applicable | Server work; backlog#425 says there is nothing to hide client-side. |\n| backlog#422: Playback refuses explicit items, and albums, playlists, radio mode and autoplay only queue allowed tracks. | not-applicable | Server work, outside backlog#425. |\n| backlog#422: Items without a flag stay visible and playable, and the docs say so. | not-applicable | Filtering and docs are outside backlog#425; the switch hint in src/translations/en.json:1963 does explain it. |\n| backlog#422: Providers only set the flag and do not filter on their own. | not-applicable | Server work, outside backlog#425. |\n| backlog#422: The explicit badge and the smart playlist rule are unchanged. | met | pr.diff changes no code for the explicit badge or smart playlist rules |\n| backlog#422: Plays through the Home Assistant system account are not restricted. | met | Frontend part: src/components/users/EditUserDialog.vue:120 hides the switch for that account; covered by tests/components/users/EditUserDialog.test.ts |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3164#pullrequestreview-6479523692\n\n**Waiting:**\n\n- board link: question: the Board link run for backlog#422 failed (https://github.com/music-assistant/ai-agents/actions/runs/49009644623)\n- board link: question: the Board link run for backlog#425 failed (https://github.com/music-assistant/ai-agents/actions/runs/49009644623)\n\n**Review per model**\n\n_GPT_\n\n- [minor] tests/components/users/CreateUserDialog.test.ts:52 The new fieldOptions helper and rewrite of the existing role test are unrelated to the explicit-content switch, which adds no data-value options. Retain the existing assertion to avoid unnecessary test complexity.: confirmed. The switch adds no element with a data-value attribute, and the test stubs only put data-value on the role options, so the original assertion would still hold. The helper is harmless but not needed.\n\n_OHF-Sage_\n\n- [problem] src/components/users/EditUserDialog.vue:340 On a server without `allow_explicit` (the public web app also serves the previous stable server), `resetForm` overwrites the `?? true` default with `undefined`. The new required `z.boolean()` then rejects every edit and this field shows no error, so Save silently does nothing; raise `MIN_SERVER_SCHEMA_VERSION` to the schema version of the companion server PR if the previous stable server lacks the field.: downgraded as minor. A missing field would fail the boolean check without a visible error, but only on the public web app with an older server that passes the minimum schema version of 134. Nothing here shows that the previous stable server does. The bundled frontend always matches its server, and an earlier review asked for this direct read.\n- [minor] src/views/settings/UserManagement.vue The PR adds a switch to the create and edit user dialogs and a badge to the user list, but the description has no screenshots or video of the result. Please add before and after screenshots, including phone width.: rejected. The author posted before and after screenshots of the user list and both dialogs in a PR comment (issue-6832019145), and that request was already settled.\n\n**Ready to post**\n\n```\ntests/components/users/CreateUserDialog.test.ts:53: The switch adds no element with a data-value attribute, and the test stubs only put data-value on the role options, so the original assertion would still hold. The helper is harmless but not needed.\n```\n\n```\nsrc/components/users/EditUserDialog.vue:340: A missing field would fail the boolean check without a visible error, but only on the public web app with an older server that passes the minimum schema version of 134. Nothing here shows that the previous stable server does. The bundled frontend always matches its server, and an earlier review asked for this direct read.\n```\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3171": {
@@ -3605,7 +3605,7 @@
   "fingerprint": [
    "2026-12-24T22:38:03Z",
    "a93fc73c1a848fd9aa60d69e67590a58396078a0",
-   "f0c9e0e4ca8ca9c4a9b7889cfd0ee850d745b753",
+   "5af0fbc11c138919631bcf66c165260d2a5a8c21",
    false,
    null,
    null,
@@ -3654,8 +3654,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/mobile-app/pull/1633#pullrequestreview-6501657212",
-   "request_id": "mobile-app-1633-push-a93fc73c1a84",
-   "reviewed_at": "2026-12-24T22:30:31Z",
+   "request_id": "mobile-app-1633-refresh-a93fc73c1a84-2612242240",
+   "reviewed_at": "2026-12-25T00:36:40Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-24T22:38:03Z",
    "support_issues": [],
@@ -3664,14 +3664,14 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1633\">mobile-app#1633</a> Add advanced room correction settings and a mono speaker switch (L, almost ready, needs maintainer attention, open maintainer point, maintainer approved)</summary>\n\n_Entry built in the 23:17 UTC, Dec 24 run from the review of a93fc73._\n\nNo critical bugs or problems remain; four optional minor points were kept and one finding was rejected. All earlier requested changes are fixed, and the author confirmed a test on real devices.\n\n**Human reviews**\n\n- Reword \"correct more strongly\" to \"correct stronger\" or \"stronger correction\". (raised by @formatBCE)\n\n4 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1633#pullrequestreview-6501657212\n\n**Review per model**\n\n_Claude_\n\n- [minor] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupSettings.kt:23 The view model keeps `mono` when the user leaves the setup, but the section starts collapsed again when the setup is shown anew. Someone who turns on Mono speaker, goes on to the intro and comes back sees no sign that it is still on, and can measure only one channel of a stereo speaker by mistake.: confirmed. The view model keeps mono when the user goes from the intro back to the setup, while the section always starts collapsed when it is composed anew. The user turned the switch on moments earlier and a start resets it, so this is an optional improvement.\n\n_GPT_\n\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt:140 Reset includes every available server option, whereas the controls and changed count exclude options the app does not recognize. Resetting a visible setting can therefore silently overwrite an unknown option configured by another client; restrict the reset to shownOptions(result).: rejected. Resetting every option the server offers is the documented intent of resetAdvanced, and matches a button that goes back to the recommended settings. The effect needs a future server option this app doesn't know, changed from another client on the same unsaved result, so it isn't a plausible problem in normal use.\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundStep.kt:71 The advanced card is shown even when the server offers no recognized options or allowed precision steps. Expanding it then shows only explanatory text and a disabled reset button; hide the card when both lists are empty.: downgraded as minor. The card is indeed shown without checking that there is anything to offer. Nothing in the code shows that a server returns a result with no known option and no allowed precision step, and the effect would only be a card with a note and a disabled button.\n- [minor] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/AdvancedChoices.kt:99 The private AdvancedSection composable precedes the internal helper functions. Move it below the non-private functions to follow the project's declaration-order convention.: confirmed. The private AdvancedSection composable sits above the internal helper functions. This is only a matter of ordering and doesn't affect behavior.\n\n_OHF-Sage_\n\n- [minor] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:266 `save()` now returns silently while the preview is switching, but \"Save and use\" on the name page is only disabled by `state.busy` (`NameStep(enabled = !state.busy)` in RoomCorrectionScreen.kt). If another device following the session switches the preview while the name page is open, tapping the button does nothing and gives no feedback; disable it on `preview.switching` too, as ResultStep and SoundStep do.: confirmed. The name page only disables its button on state.busy, while save() returns without feedback when the preview is switching. The page can't be opened during a switch, so it takes another device changing the preview at that moment, and a second tap works once the switch ends.\n\n**Ready to post**\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundStep.kt:71: The card is indeed shown without checking that there is anything to offer. Nothing in the code shows that a server returns a result with no known option and no allowed precision step, and the effect would only be a card with a note and a disabled button.\n```\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/AdvancedChoices.kt:99: The private AdvancedSection composable sits above the internal helper functions. This is only a matter of ordering and doesn't affect behavior.\n```\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupSettings.kt:23: The view model keeps mono when the user goes from the intro back to the setup, while the section always starts collapsed when it is composed anew. The user turned the switch on moments earlier and a start resets it, so this is an optional improvement.\n```\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt:188: The name page only disables its button on state.busy, while save() returns without feedback when the preview is switching. The page can't be opened during a switch, so it takes another device changing the preview at that moment, and a second tap works once the switch ends.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1633\">mobile-app#1633</a> Add advanced room correction settings and a mono speaker switch (L, almost ready, needs maintainer attention, open maintainer point, maintainer approved)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of a93fc73._\n\nNo requested changes: three minor findings hold and two were rejected. All three earlier requested changes are fixed, and the author confirmed a test on real devices.\n\n**Human reviews**\n\n- Reword \"correct more strongly\" to \"correct stronger\" or \"stronger correction\". (raised by @formatBCE)\n\n3 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1633#pullrequestreview-6501657212\n\n**Review per model**\n\n_Claude_\n\n- [minor] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupSettings.kt:23 The view model keeps `mono` when the user leaves the setup, but the section starts collapsed again when the setup is shown anew. Someone who turns on Mono speaker, goes on to the intro and comes back sees no sign that it is still on, and can measure only one channel of a stereo speaker by mistake.: confirmed. The view model keeps mono until a measurement starts, but the section always starts collapsed when the setup is shown anew, so nothing shows that mono is still on. The user turned it on themselves shortly before, so the impact is small.\n\n_GPT_\n\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt:140 Reset includes every available server option, whereas the controls and changed count exclude options the app does not recognize. Resetting a visible setting can therefore silently overwrite an unknown option configured by another client; restrict the reset to shownOptions(result).: rejected. Resetting every option the result offers is the documented purpose of resetAdvanced(), and it matches the button's promise to go back to the recommended settings. It only differs from the shown options when a newer server offers an option this app doesn't know and another client changed it.\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundStep.kt:71 The advanced card is shown even when the server offers no recognized options or allowed precision steps. Expanding it then shows only explanatory text and a disabled reset button; hide the card when both lists are empty.: rejected. The card is only empty when a result offers no known option and no allowed precision step. Nothing shows that a server supporting this feature returns such a result in normal use, and the outcome would only be a card with a note and a disabled button.\n- [minor] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/AdvancedChoices.kt:99 The private AdvancedSection composable precedes the internal helper functions. Move it below the non-private functions to follow the project's declaration-order convention.: confirmed. The private AdvancedSection composable sits above the internal helper functions. This is only a matter of declaration order and doesn't affect behavior.\n\n_OHF-Sage_\n\n- [minor] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:266 `save()` now returns silently while the preview is switching, but \"Save and use\" on the name page is only disabled by `state.busy` (`NameStep(enabled = !state.busy)` in RoomCorrectionScreen.kt). If another device following the session switches the preview while the name page is open, tapping the button does nothing and gives no feedback; disable it on `preview.switching` too, as ResultStep and SoundStep do.: confirmed. save() returns without feedback while the preview is switching, and the name page only disables its button on state.busy. It takes another device switching the preview while the name page is open, and a second tap works once the switch ends.\n\n**Ready to post**\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:266: save() returns without feedback while the preview is switching, and the name page only disables its button on state.busy. It takes another device switching the preview while the name page is open, and a second tap works once the switch ends.\n```\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupSettings.kt:23: The view model keeps mono until a measurement starts, but the section always starts collapsed when the setup is shown anew, so nothing shows that mono is still on. The user turned it on themselves shortly before, so the impact is small.\n```\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/AdvancedChoices.kt:99: The private AdvancedSection composable sits above the internal helper functions. This is only a matter of declaration order and doesn't affect behavior.\n```\n\n</details>\n\n",
   "carried": false
  },
  "mobile-app#1634": {
   "fingerprint": [
    "2026-12-24T22:38:11Z",
    "2794a26aecb3489ad3b27319656918afca423701",
-   "b7ac50db0bd70d178a81fd51c0729d70e4cbb5dd",
+   "103fb449a0ca3bc6d85d26b5679c8d99db1cda4f",
    false,
    null,
    null,
@@ -3720,8 +3720,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/mobile-app/pull/1634#pullrequestreview-6501661164",
-   "request_id": "mobile-app-1634-push-2794a26aecb3",
-   "reviewed_at": "2026-12-24T22:31:11Z",
+   "request_id": "mobile-app-1634-refresh-2794a26aecb3-2612242240",
+   "reviewed_at": "2026-12-25T00:36:24Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-24T22:38:11Z",
    "support_issues": [],
@@ -3730,14 +3730,14 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1634\">mobile-app#1634</a> Adjust a saved room correction (L, almost ready, needs maintainer attention, open maintainer point, maintainer approved)</summary>\n\n_Entry built in the 23:17 UTC, Dec 24 run from the review of 2794a26._\n\nNo changes are needed: two minor points remain and one finding was rejected. The earlier requested change is fixed, and the author confirmed a test on real hardware.\n\n**Human reviews**\n\n- Use \"Stay here\" instead of \"Cancel\" on the dialog for leaving with unsaved changes. (raised by @formatBCE)\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1634#pullrequestreview-6501661164\n\n**Review per model**\n\n_GPT_\n\n- [critical] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:282 The discard warning relies on `state.open`, which is null both when there is no open session and while `loadOpen()` is pending or has failed. Adjusting another profile before the session list arrives can therefore discard existing unsaved changes without confirmation.: downgraded as minor. The gap exists, but it needs changes left open by an earlier app kill plus a tap on Adjust for another correction before the session list answers, or a failed list request on a working connection. The list is requested as soon as the connection is ready, and again on reconnect. The saved correction itself is never lost.\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:565 This branch also sends `discard` for failed or cancelled edit sessions when the user leaves the ended screen. The server has already forgotten those sessions, so restrict the discard to edits still in `RESULT`.: rejected. The extra discard has no visible effect: release() ignores the answer, and room correction commands set showsOwnError, so a refusal doesn't reach the shared error messages either. The session has already ended, so there is nothing left to lose.\n- [minor] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt:54 When a session omits `started_at`, its new default of 0.0 makes the card display a measurement date around January 1970. Retain an undated message for sessions without a usable timestamp.: confirmed. startedAt defaults to 0.0 and the unsaved measurement card formats it without a check, so a session without started_at would show a 1970 date. Nothing here shows that a supported server omits the field, and only the text is affected.\n\n**Ready to post**\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:282: The gap exists, but it needs changes left open by an earlier app kill plus a tap on Adjust for another correction before the session list answers, or a failed list request on a working connection. The list is requested as soon as the connection is ready, and again on reconnect. The saved correction itself is never lost.\n```\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt:54: startedAt defaults to 0.0 and the unsaved measurement card formats it without a check, so a session without started_at would show a 1970 date. Nothing here shows that a supported server omits the field, and only the text is affected.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1634\">mobile-app#1634</a> Adjust a saved room correction (L, almost ready, needs maintainer attention, open maintainer point, maintainer approved)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 2794a26._\n\nNo changes are requested; the only remaining finding is a harmless extra discard request. The earlier requested change is fixed, and the author confirmed a test on real hardware.\n\n**Human reviews**\n\n- Use \"Stay here\" instead of \"Cancel\" on the dialog for leaving with unsaved changes. (raised by @formatBCE)\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1634#pullrequestreview-6501661164\n\n**Review per model**\n\n_GPT_\n\n- [critical] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:282 The discard warning relies on `state.open`, which is null both when there is no open session and while `loadOpen()` is pending or has failed. Adjusting another profile before the session list arrives can therefore discard existing unsaved changes without confirmation.: rejected. The open sessions are requested as soon as the connection is ready, alongside the profile list that must load before a menu can be opened. Adjusting another profile within that short gap, or after only the session request failed, isn't a realistic case in normal use.\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:565 This branch also sends `discard` for failed or cancelled edit sessions when the user leaves the ended screen. The server has already forgotten those sessions, so restrict the discard to edits still in `RESULT`.: downgraded as minor. An ended edit session does get a needless discard when the user leaves, but release() ignores the answer, so no error shows and no saved data changes. It is one redundant request.\n- [minor] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt:54 When a session omits `started_at`, its new default of 0.0 makes the card display a measurement date around January 1970. Retain an undated message for sessions without a usable timestamp.: rejected. The 0.0 is only a parsing default, like the other defaults in this data class. Nothing in the code shows that a server supporting these sessions leaves out started_at, so the 1970 date is hypothetical.\n\n**Ready to post**\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:565: An ended edit session does get a needless discard when the user leaves, but release() ignores the answer, so no error shows and no saved data changes. It is one redundant request.\n```\n\n</details>\n\n",
   "carried": false
  },
  "mobile-app#1635": {
   "fingerprint": [
    "2026-12-24T22:38:19Z",
    "de99d470523bcbb2c9f6bcaa09ed64838fdf1f6c",
-   "39347f87430fee3a21542988b9f65fe79a5b1547",
+   "595047b49ed8c91c8ff1da62736ef5cf84849040",
    false,
    null,
    null,
@@ -3786,8 +3786,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/mobile-app/pull/1635#pullrequestreview-6501663068",
-   "request_id": "mobile-app-1635-push-de99d470523b",
-   "reviewed_at": "2026-12-24T22:31:31Z",
+   "request_id": "mobile-app-1635-refresh-de99d470523b-2612242240",
+   "reviewed_at": "2026-12-25T00:36:25Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-24T22:38:19Z",
    "support_issues": [],
@@ -3796,14 +3796,14 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1635\">mobile-app#1635</a> Open room correction links from the web app (XL, almost ready, needs maintainer attention, open maintainer point, maintainer approved)</summary>\n\n_Entry built in the 23:17 UTC, Dec 24 run from the review of de99d47._\n\nNo changes are needed: two minor points remain, and both earlier requested changes are fixed. The author confirmed a test on a real Android phone and iPhone.\n\n**Human reviews**\n\n- Optional: use one Nav.RoomCorrection route, with the module switching between the link page and the measurement. (raised by @formatBCE)\n\n2 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1635#pullrequestreview-6501663068\n\n**Review per model**\n\n_GPT_\n\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionLinkViewModel.kt:139 On reconnect, a cached player list starts the three-second timeout immediately. If refreshing takes longer, a newly added or newly visible speaker is incorrectly reported as missing, and the link never recovers when the refreshed list arrives. Conversely, a cached match accepts a speaker that has since been hidden.: rejected. Already decided on an earlier head: the stale player list after a reconnect was raised, a wait of up to three seconds was added, and that was accepted as the fix. Tests cover a speaker that appears in the refreshed list and one that stays missing. A slower refresh shows an error that opening the link again recovers from.\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/FollowRoomCorrectionLinks.kt:78 A session in the UNKNOWN state opens another link without confirmation because it is not considered measuring. RoomCorrectionViewModel.release explicitly cancels UNKNOWN sessions on exit, so following a link can stop a measurement without asking.: rejected. UNKNOWN only occurs when the server reports a state this app version doesn't know, and the page then only tells the user to update the app. Closing that page also cancels the session without asking, because the close button checks the same measuring flag, so the link behaves the same as the existing exit.\n- [minor] room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionLinkViewModelTest.kt:44 The private viewModel helper appears before the public test methods, contrary to the project's method-ordering guideline.: confirmed. The private viewModel helper sits above the public test methods, while the other private helpers are at the end of the class. This is only a matter of ordering.\n\n_OHF-Sage_\n\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/FollowRoomCorrectionLinks.kt:36 `linkChoice` is re-evaluated on every session update while the link is still pending, so if the 'Open the link?' dialog is showing when the session goes from COMPUTING to RESULT (or is cancelled elsewhere), the choice flips from ASK to OPEN. The `LaunchedEffect` then consumes the link and leaves the page without the user answering; keep the ASK decision for that link until the user confirms or dismisses it.: downgraded as minor. The choice is recomputed on each session update, so an open dialog can turn into an automatic open when the measurement finishes or ends elsewhere. By then no running measurement is stopped, an unsaved result stays on the server, and the link page still asks before it starts or joins a measurement. The window is short and nothing is lost.\n\n**Ready to post**\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/FollowRoomCorrectionLinks.kt:36: The choice is recomputed on each session update, so an open dialog can turn into an automatic open when the measurement finishes or ends elsewhere. By then no running measurement is stopped, an unsaved result stays on the server, and the link page still asks before it starts or joins a measurement. The window is short and nothing is lost.\n```\n\n```\nroom-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionLinkViewModelTest.kt:44: The private viewModel helper sits above the public test methods, while the other private helpers are at the end of the class. This is only a matter of ordering.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1635\">mobile-app#1635</a> Open room correction links from the web app (XL, almost ready, needs maintainer attention, open maintainer point, maintainer approved)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of de99d47._\n\nNo requested changes: two minor points remain, and both earlier requested changes are fixed. The author confirmed a test on an Android phone and an iPhone.\n\n**Human reviews**\n\n- Optional: use one Nav.RoomCorrection route, with the module switching between the link page and the measurement. (raised by @formatBCE)\n\n2 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1635#pullrequestreview-6501663068\n\n**Review per model**\n\n_GPT_\n\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionLinkViewModel.kt:139 On reconnect, a cached player list starts the three-second timeout immediately. If refreshing takes longer, a newly added or newly visible speaker is incorrectly reported as missing, and the link never recovers when the refreshed list arrives. Conversely, a cached match accepts a speaker that has since been hidden.: rejected. Already raised and settled on this PR: the link now waits up to three seconds for a missing speaker after the first list arrives, and this was confirmed fixed with no later change to that decision. Tests cover a speaker that appears in the refreshed list and one that stays missing. A slower refresh ends in an error that opening the link again clears.\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/FollowRoomCorrectionLinks.kt:78 A session in the UNKNOWN state opens another link without confirmation because it is not considered measuring. RoomCorrectionViewModel.release explicitly cancels UNKNOWN sessions on exit, so following a link can stop a measurement without asking.: rejected. An unknown state only comes from a server newer than the app, and the page then only tells the user to update the app. The back and close actions on that page also leave without asking, so a link behaves the same as every other way out.\n- [minor] room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionLinkViewModelTest.kt:44 The private viewModel helper appears before the public test methods, contrary to the project's method-ordering guideline.: confirmed. The private viewModel helper sits above the public test methods, while the review guidelines ask for private methods below public ones. It is only a matter of ordering.\n\n_OHF-Sage_\n\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/FollowRoomCorrectionLinks.kt:36 `linkChoice` is re-evaluated on every session update while the link is still pending, so if the 'Open the link?' dialog is showing when the session goes from COMPUTING to RESULT (or is cancelled elsewhere), the choice flips from ASK to OPEN. The `LaunchedEffect` then consumes the link and leaves the page without the user answering; keep the ASK decision for that link until the user confirms or dismisses it.: downgraded as minor. The choice is recomputed on each session update, so an open dialog can turn into opening the link when the measurement ends. This needs the measurement to end while the dialog shows, and nothing is lost: no measurement is stopped, a new result stays on the server as unsaved, and the link page asks before it starts or joins a measurement.\n\n**Ready to post**\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/FollowRoomCorrectionLinks.kt:36: The choice is recomputed on each session update, so an open dialog can turn into opening the link when the measurement ends. This needs the measurement to end while the dialog shows, and nothing is lost: no measurement is stopped, a new result stays on the server as unsaved, and the link page asks before it starts or joins a measurement.\n```\n\n```\nroom-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionLinkViewModelTest.kt:44: The private viewModel helper sits above the public test methods, while the review guidelines ask for private methods below public ones. It is only a matter of ordering.\n```\n\n</details>\n\n",
   "carried": false
  },
  "mobile-app#1636": {
   "fingerprint": [
    "2026-12-24T22:38:28Z",
    "56e9bb126b88f1a3f5418686d49fce55680424fd",
-   "88348764953e3ae340ded520449c323a2d2a7423",
+   "3640c36de594097ff0bf139c10b3aa902dee034d",
    false,
    null,
    null,
@@ -3843,8 +3843,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/mobile-app/pull/1636#pullrequestreview-6501667896",
-   "request_id": "mobile-app-1636-push-56e9bb126b88",
-   "reviewed_at": "2026-12-24T22:32:20Z",
+   "request_id": "mobile-app-1636-refresh-56e9bb126b88-2612242240",
+   "reviewed_at": "2026-12-25T00:37:38Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-24T13:42:18Z",
    "support_issues": [],
@@ -3853,14 +3853,14 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1636\">mobile-app#1636</a> Measure room correction with a calibrated microphone (XL, ready to merge, needs maintainer attention, maintainer approved)</summary>\n\n_Entry built in the 23:17 UTC, Dec 24 run from the review of 56e9bb1._\n\nNo changes to request: the remaining findings are minor, and both earlier requested changes are fixed. The author confirmed testing on real Android and iOS devices.\n\n**Human reviews**\n\n2 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1636#pullrequestreview-6501667896\n\n**Review per model**\n\n_Claude_\n\n- [minor] iosApp/iosApp/PrivacyInfo.xcprivacy:22 This comment still names `PlaylistFilePicker.ios.kt`, which this PR moves to `TextFilePicker.ios.kt` in `ui-utils`. The same file size check now also runs on calibration files, so the reason given for the privacy entry is out of date.: confirmed. The comment still names PlaylistFilePicker.ios.kt and only the playlist file, while the picker is now TextFilePicker.ios.kt and also reads calibration files. The declared privacy reason itself is unchanged.\n\n_GPT_\n\n- [critical] room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt:92 When Android initially reports no routed device, polling can identify the external microphone without updating the initial device ID held by watchRoute. If the first routing callback then arrives on unplug, it treats the phone's microphone as the initial route instead of stopping capture, allowing uncalibrated audio into the measurement.: downgraded as minor. The polled device ID is indeed not passed to watchRoute, but this needs Android to report no device at the start, the listener to miss the later identification, and the cable to be pulled in that same recording. When the listener does hear the identification, it stores the microphone as the starting input and an unplug then stops the recording. The author also reports that pulling the cable stopped the recording on a real phone. Sharing the ID would be a small hardening.\n- [critical] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:241 Choosing a calibrated microphone does not cancel the pending 800 ms phone-turn timer. If the phone was turned while the choice sheet was open, that timer can set prepared to true after the choice and skip calibration without either a file or a connected microphone.: downgraded as minor. chooseMicrophone does not cancel the turning job, but the user has to tap the choice within 800 ms of turning the phone over; after that the page has already moved on. A later session update before the volume step starts also sets prepared back to false while no calibration is set, which returns to the calibration step. Cancelling the job is a cheap improvement, but the case is too narrow to request.\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt:111 Back remains available while the separate calibration view model is adding or selecting a file. If the session has not received that calibration yet, chooseMicrophone returns without clearing it, and the subsequent server update switches the user back to the calibrated microphone despite their decision to leave.: downgraded as minor. Back does skip clearing the calibration while its request is still under way, so the later update selects the calibrated microphone again. This needs Back during a short server round trip, and the result is visible and recoverable: before the volume step the calibration step normally shows again, and going back then clears the file.\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt:55 An undecodable successful add response returns null, which send interprets as a successful operation with no follow-up. The file can be stored on the server without appearing in the list or being selected, and the user receives no error.: rejected. This needs the server to answer a successful add without a valid calibration, which breaks the command's contract. Only calibration_id is required to decode it, and server errors are already shown. There is no plausible way to reach this in normal use.\n\n_OHF-Sage_\n\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:241 `chooseMicrophone` does not cancel the pending `turning` job, and the screen stops calling `phoneTurned` once the page leaves PREPARE. If the phone is turned over (for example to plug in the microphone) within 800 ms before choosing the calibrated microphone, the job still sets `prepared = true` and skips the calibration step to the volume step with no calibration file chosen; cancel `turning` here.: downgraded as minor. chooseMicrophone does not cancel the turning job, but the user has to tap the choice within 800 ms of turning the phone over; after that the page has already moved on. A later session update before the volume step starts also sets prepared back to false while no calibration is set, which returns to the calibration step. Cancelling the job is a cheap improvement, but the case is too narrow to request.\n- [minor] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt:82 Continue stays disabled until a calibration file is selected, but the intro text says \"If your microphone came with a calibration file, add it for a more accurate result\", which reads as optional. A user with a connected microphone and no file sees \"Recording with …\" and a disabled button with no reason; say that a file is required, and that without one they should go back and choose another option.: confirmed. Continue needs a calibration file, but the intro text reads as if the file is optional and nothing explains the disabled button. The option is named for a calibrated microphone and Back still works, so this is a wording improvement.\n\n**Ready to post**\n\n```\nroom-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt:92: The polled device ID is indeed not passed to watchRoute, but this needs Android to report no device at the start, the listener to miss the later identification, and the cable to be pulled in that same recording. When the listener does hear the identification, it stores the microphone as the starting input and an unplug then stops the recording. The author also reports that pulling the cable stopped the recording on a real phone. Sharing the ID would be a small hardening.\n```\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:239: chooseMicrophone does not cancel the turning job, but the user has to tap the choice within 800 ms of turning the phone over; after that the page has already moved on. A later session update before the volume step starts also sets prepared back to false while no calibration is set, which returns to the calibration step. Cancelling the job is a cheap improvement, but the case is too narrow to request.\n```\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:242: Back does skip clearing the calibration while its request is still under way, so the later update selects the calibrated microphone again. This needs Back during a short server round trip, and the result is visible and recoverable: before the volume step the calibration step normally shows again, and going back then clears the file.\n```\n\n```\niosApp/iosApp/PrivacyInfo.xcprivacy:22: The comment still names PlaylistFilePicker.ios.kt and only the playlist file, while the picker is now TextFilePicker.ios.kt and also reads calibration files. The declared privacy reason itself is unchanged.\n```\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt:82: Continue needs a calibration file, but the intro text reads as if the file is optional and nothing explains the disabled button. The option is named for a calibrated microphone and Back still works, so this is a wording improvement.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1636\">mobile-app#1636</a> Measure room correction with a calibrated microphone (XL, ready to merge, needs maintainer attention, maintainer approved)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 56e9bb1._\n\nNo critical bugs or problems remain, only four minor points. Both earlier requested changes are fixed, and the author confirmed tests on real Android and iOS devices.\n\n**Human reviews**\n\n3 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1636#pullrequestreview-6501667896\n\n**Review per model**\n\n_Claude_\n\n- [minor] iosApp/iosApp/PrivacyInfo.xcprivacy:22 This comment still names `PlaylistFilePicker.ios.kt`, which this PR moves to `TextFilePicker.ios.kt` in `ui-utils`. The same file size check now also runs on calibration files, so the reason given for the privacy entry is out of date.: confirmed. The comment names PlaylistFilePicker.ios.kt, which no longer exists. The file size check now lives in TextFilePicker.ios.kt and also covers calibration files. Only the comment is out of date.\n\n_GPT_\n\n- [critical] room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt:92 When Android initially reports no routed device, polling can identify the external microphone without updating the initial device ID held by watchRoute. If the first routing callback then arrives on unplug, it treats the phone's microphone as the initial route instead of stopping capture, allowing uncalibrated audio into the measurement.: rejected. The routing listener is registered right after the start, and the routing change that makes the device known should also reach it, so it stores the external microphone as the first route before any unplug. Missing that event needs a tiny race between two adjacent lines, and nothing shows it happens. The author also reports that pulling the cable stopped the recording on a real Android phone.\n- [critical] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:241 Choosing a calibrated microphone does not cancel the pending 800 ms phone-turn timer. If the phone was turned while the choice sheet was open, that timer can set prepared to true after the choice and skip calibration without either a file or a connected microphone.: downgraded as minor. chooseMicrophone indeed leaves the pending turn timer running. It only matters if the user picks the calibrated microphone within 800 ms of turning the phone over. The recording still refuses the phone's own microphone, and the next session update without a calibration sets prepared back to false, which returns to the calibration step.\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt:111 Back remains available while the separate calibration view model is adding or selecting a file. If the session has not received that calibration yet, chooseMicrophone returns without clearing it, and the subsequent server update switches the user back to the calibrated microphone despite their decision to leave.: downgraded as minor. Going back while a calibration command is still on its way can return the user to the calibration step once the session update arrives. This needs a back press during one short request, no wrong audio is recorded, and going back again takes the calibration off.\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt:55 An undecodable successful add response returns null, which send interprets as a successful operation with no follow-up. The file can be stored on the server without appearing in the list or being selected, and the user receives no error.: rejected. It needs a server that reports success but returns a calibration without its required ID. Refused files, lost connections and unsupported commands all show an error already, so this has no plausible trigger in normal use.\n\n_OHF-Sage_\n\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:241 `chooseMicrophone` does not cancel the pending `turning` job, and the screen stops calling `phoneTurned` once the page leaves PREPARE. If the phone is turned over (for example to plug in the microphone) within 800 ms before choosing the calibrated microphone, the job still sets `prepared = true` and skips the calibration step to the volume step with no calibration file chosen; cancel `turning` here.: downgraded as minor. chooseMicrophone indeed leaves the pending turn timer running. It only matters if the user picks the calibrated microphone within 800 ms of turning the phone over. The recording still refuses the phone's own microphone, and the next session update without a calibration sets prepared back to false, which returns to the calibration step.\n- [minor] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt:82 Continue stays disabled until a calibration file is selected, but the intro text says \"If your microphone came with a calibration file, add it for a more accurate result\", which reads as optional. A user with a connected microphone and no file sees \"Recording with …\" and a disabled button with no reason; say that a file is required, and that without one they should go back and choose another option.: confirmed. Continue needs a calibration on the session, while the intro text makes the file sound optional and nothing explains the disabled button. The user can still go back and choose another option, so this is a wording improvement.\n\n**Ready to post**\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:241: chooseMicrophone indeed leaves the pending turn timer running. It only matters if the user picks the calibrated microphone within 800 ms of turning the phone over. The recording still refuses the phone's own microphone, and the next session update without a calibration sets prepared back to false, which returns to the calibration step.\n```\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:242: Going back while a calibration command is still on its way can return the user to the calibration step once the session update arrives. This needs a back press during one short request, no wrong audio is recorded, and going back again takes the calibration off.\n```\n\n```\nroom-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt:82: Continue needs a calibration on the session, while the intro text makes the file sound optional and nothing explains the disabled button. The user can still go back and choose another option, so this is a wording improvement.\n```\n\n```\niosApp/iosApp/PrivacyInfo.xcprivacy:22: The comment names PlaylistFilePicker.ios.kt, which no longer exists. The file size check now lives in TextFilePicker.ios.kt and also covers calibration files. Only the comment is out of date.\n```\n\n</details>\n\n",
   "carried": false
  },
  "mobile-app#1637": {
   "fingerprint": [
    "2026-12-24T22:38:36Z",
    "33e9ccb9038b8c349a4e77c509077c02452229b4",
-   "adb212533dd93ec474cc4b446d876738cd54b136",
+   "89f69b932b7274afe2985f5dd0468e558341eb9c",
    false,
    null,
    null,
@@ -3909,8 +3909,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/mobile-app/pull/1637#pullrequestreview-6501653268",
-   "request_id": "mobile-app-1637-refresh-33e9ccb9038b-2612242230",
-   "reviewed_at": "2026-12-24T22:33:58Z",
+   "request_id": "mobile-app-1637-refresh-33e9ccb9038b-2612242240",
+   "reviewed_at": "2026-12-25T00:39:24Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-24T18:08:43Z",
    "support_issues": [],
@@ -3919,14 +3919,14 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1637\">mobile-app#1637</a> Keep the recordings of a room correction measurement (M, almost ready, needs maintainer attention, open maintainer point, maintainer approved)</summary>\n\n_Entry built in the 23:17 UTC, Dec 24 run from the review of 33e9ccb._\n\nNo critical or problem findings; two minor points on an unused test stub and a stale documentation line. A maintainer's request to change \"Closes #1618\" to \"Part of #1618\" is still open.\n\n**Human reviews**\n\n- Change \"Closes #1618\" to \"Part of #1618\" in this PR and put \"Closes #1618\" in #1646, so the issue doesn't close one PR too early. (raised by @formatBCE)\n\n2 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1637#pullrequestreview-6501653268\n\n**Review per model**\n\n_Claude_\n\n- [minor] room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt:1088 The simulated calibration list failure has no effect: only `RoomCorrectionCalibrationViewModel` sends that command, and this test never creates it. The list stub added on line 67 is unused for the same reason.: confirmed. Only RoomCorrectionCalibrationViewModel sends the calibration list command, and this test never creates it. The simulated failure and the stub on line 67 have no effect.\n- [minor] .claude/room-correction.md:27 The \"Older servers\" section still says `supportsRoomCorrection` is the only gate, but `supportsKeepRecordings` is now a second schema gate, as line 63 describes.: confirmed. The section still calls supportsRoomCorrection the only gate, while the PR adds supportsKeepRecordings as a second schema gate and describes it further down in the same file.\n\n_GPT_\n\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:623 The recording opt-in resets only in begin(). If the user backs out while a start request is pending, the startLeft branch cancels the successfully created session without calling begin(), leaving recording retention enabled for the next measurement despite the one-measurement limit.: rejected. When the user backs out while the start is pending, the new session is cancelled at once and nothing is measured. The choice the user made still applies to the next measurement, which is what the setting promises. The switch stays visible as on in the advanced settings, and mono behaves the same way. begin() resets it once a measurement really starts.\n- [problem] room-correction/src/commonMain/composeResources/values/strings.xml:156 The retention disclosure appears only in setup. A phone joining or continuing a measurement started on another device bypasses setup and can have its microphone recordings stored and made downloadable without any in-app notice that retention is enabled.: rejected. Recordings from a phone that joins a measurement started elsewhere were already raised on an earlier head and settled through the privacy policy. It now says the setting applies to the whole measurement, also when it was turned on from another device. The recordings go only to the user's own server.\n\n_OHF-Sage_\n\n- [minor] room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt:1088 `RoomCorrectionViewModel` never sends `room_correction/calibration/list` (only `RoomCorrectionCalibrationViewModel` does), so this error stub and the `ROOM_CORRECTION_CALIBRATION_LIST to \"[]\"` entry added at line 67 have no effect. They wrongly suggest that the switch depends on the calibration list, when only the schema version decides it; remove both.: confirmed. Only RoomCorrectionCalibrationViewModel sends the calibration list command, and this test never creates it. The simulated failure and the stub on line 67 have no effect.\n- [minor] .claude/room-correction.md:27 This section still says `supportsRoomCorrection` is \"the only gate\", but the PR adds a second schema gate, `supportsKeepRecordings`, and describes it further down in the same file. Reword this line so the two statements don't contradict each other.: confirmed. The section still calls supportsRoomCorrection the only gate, while the PR adds supportsKeepRecordings as a second schema gate and describes it further down in the same file.\n\n**Ready to post**\n\n```\nroom-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt:1088: Only RoomCorrectionCalibrationViewModel sends the calibration list command, and this test never creates it. The simulated failure and the stub on line 67 have no effect.\n```\n\n```\n.claude/room-correction.md:27: The section still calls supportsRoomCorrection the only gate, while the PR adds supportsKeepRecordings as a second schema gate and describes it further down in the same file.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1637\">mobile-app#1637</a> Keep the recordings of a room correction measurement (M, almost ready, needs maintainer attention, open maintainer point, maintainer approved)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 33e9ccb._\n\nNo blocking findings, only two minor cleanups in a test and a developer doc. A maintainer's request to change \"Closes #1618\" to \"Part of #1618\" is still open.\n\n**Human reviews**\n\n- Change \"Closes #1618\" to \"Part of #1618\" in this PR and put \"Closes #1618\" in #1646, so the issue doesn't close one PR too early. (raised by @formatBCE)\n\n2 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1637#pullrequestreview-6501653268\n\n**Review per model**\n\n_Claude_\n\n- [minor] room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt:1088 The simulated calibration list failure has no effect: only `RoomCorrectionCalibrationViewModel` sends that command, and this test never creates it. The list stub added on line 67 is unused for the same reason.: confirmed. Only RoomCorrectionCalibrationViewModel sends the calibration list command, and this test creates only RoomCorrectionViewModel. The error stub and the entry on line 67 have no effect.\n- [minor] .claude/room-correction.md:27 The \"Older servers\" section still says `supportsRoomCorrection` is the only gate, but `supportsKeepRecordings` is now a second schema gate, as line 63 describes.: confirmed. The section still calls supportsRoomCorrection the only gate, while the PR adds supportsKeepRecordings as a second schema check and describes it further down in the same file.\n\n_GPT_\n\n- [problem] room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt:623 The recording opt-in resets only in begin(). If the user backs out while a start request is pending, the startLeft branch cancels the successfully created session without calling begin(), leaving recording retention enabled for the next measurement despite the one-measurement limit.: rejected. This needs the user to back out in the short time a start request is pending. That session is cancelled before anything is measured, so the choice still counts for the next measurement, as intended. Mono behaves the same way, and the switch still shows its state in the setup.\n- [problem] room-correction/src/commonMain/composeResources/values/strings.xml:156 The retention disclosure appears only in setup. A phone joining or continuing a measurement started on another device bypasses setup and can have its microphone recordings stored and made downloadable without any in-app notice that retention is enabled.: rejected. Already raised on an earlier head and settled there: the privacy policy now says the setting applies to the whole measurement, also when it was turned on from another device. The recordings stay on the user's own server.\n\n_OHF-Sage_\n\n- [minor] room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt:1088 `RoomCorrectionViewModel` never sends `room_correction/calibration/list` (only `RoomCorrectionCalibrationViewModel` does), so this error stub and the `ROOM_CORRECTION_CALIBRATION_LIST to \"[]\"` entry added at line 67 have no effect. They wrongly suggest that the switch depends on the calibration list, when only the schema version decides it; remove both.: confirmed. Only RoomCorrectionCalibrationViewModel sends the calibration list command, and this test creates only RoomCorrectionViewModel. The error stub and the entry on line 67 have no effect.\n- [minor] .claude/room-correction.md:27 This section still says `supportsRoomCorrection` is \"the only gate\", but the PR adds a second schema gate, `supportsKeepRecordings`, and describes it further down in the same file. Reword this line so the two statements don't contradict each other.: confirmed. The section still calls supportsRoomCorrection the only gate, while the PR adds supportsKeepRecordings as a second schema check and describes it further down in the same file.\n\n**Ready to post**\n\n```\nroom-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt:1088: Only RoomCorrectionCalibrationViewModel sends the calibration list command, and this test creates only RoomCorrectionViewModel. The error stub and the entry on line 67 have no effect.\n```\n\n```\n.claude/room-correction.md:27: The section still calls supportsRoomCorrection the only gate, while the PR adds supportsKeepRecordings as a second schema check and describes it further down in the same file.\n```\n\n</details>\n\n",
   "carried": false
  },
  "mobile-app#1646": {
   "fingerprint": [
    "2026-12-24T22:38:44Z",
    "2636482e918c905e08ba4558de659c25968914c9",
-   "2cc1b9a745897545b677d51719b35a00118d5367",
+   "b6f045929a8cb816e2ad9a276e3e074c91917e7b",
    false,
    null,
    null,
@@ -3966,8 +3966,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/mobile-app/pull/1646#pullrequestreview-6501654937",
-   "request_id": "mobile-app-1646-push-2636482e918c",
-   "reviewed_at": "2026-12-24T22:30:07Z",
+   "request_id": "mobile-app-1646-refresh-2636482e918c-2612242240",
+   "reviewed_at": "2026-12-25T00:38:52Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-23T22:36:37Z",
    "support_issues": [],
@@ -3976,7 +3976,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1646\">mobile-app#1646</a> Add a virtual bass switch to the room correction (M, ready to merge, needs maintainer attention, maintainer approved)</summary>\n\n_Entry built in the 23:17 UTC, Dec 24 run from the review of 2636482._\n\nThe virtual bass switch looks good and is covered by tests and documentation. Only one minor point about a moved test was confirmed, so no changes are requested.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1646#pullrequestreview-6501654937\n\n**Review per model**\n\n_Claude_\n\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt:222 The existing test `finishing with all recommended spots does not ask again` is moved further down the file without any change to it. This makes the diff larger and has nothing to do with virtual bass.: confirmed. The diff removes this existing test from its old place and adds it back further down with the same content. That is unrelated churn, but it changes no behaviour or coverage.\n\n_GPT_\n\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:822 Calling `adjustSession()` for every design change recreates the session, dropping its preview and replacing its profile with the first saved correction. Update the existing session's result instead so the fake preserves the session being adjusted.: rejected. This is a test fake. Only the two new tests open a session through it, each with one saved correction and neither checking the preview, so the rebuilt session has the right profile and the dropped preview affects no assertion.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt:222 The existing test for finishing all recommended spots was moved unchanged. Leaving it in place would avoid unrelated diff churn.: confirmed. The diff removes this existing test from its old place and adds it back further down with the same content. That is unrelated churn, but it changes no behaviour or coverage.\n\n_OHF-Sage_\n\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt:222 The existing test `finishing with all recommended spots does not ask again` is moved further down the file with no change to its content, which has nothing to do with the virtual bass switch and makes the diff look like a test was replaced. Leave it in its original place and only add the two new tests.: confirmed. The diff removes this existing test from its old place and adds it back further down with the same content. That is unrelated churn, but it changes no behaviour or coverage.\n\n**Ready to post**\n\n```\nandroidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt:222: The diff removes this existing test from its old place and adds it back further down with the same content. That is unrelated churn, but it changes no behaviour or coverage.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1646\">mobile-app#1646</a> Add a virtual bass switch to the room correction (M, ready to merge, needs maintainer attention, maintainer approved)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 2636482._\n\nNo changes are needed. The only confirmed point is minor: an existing test was moved without a change.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1646#pullrequestreview-6501654937\n\n**Review per model**\n\n_Claude_\n\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt:222 The existing test `finishing with all recommended spots does not ask again` is moved further down the file without any change to it. This makes the diff larger and has nothing to do with virtual bass.: confirmed. The diff removes this existing test from its old place and adds it back further down with the same content. That is churn unrelated to virtual bass, but it is harmless.\n\n_GPT_\n\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:822 Calling `adjustSession()` for every design change recreates the session, dropping its preview and replacing its profile with the first saved correction. Update the existing session's result instead so the fake preserves the session being adjusted.: rejected. The app reads only the design from the answer to a design change, so the dropped preview in the fake has no effect there. Both tests that adjust a correction have one saved correction, so the first profile is the right one. A simple fake is enough here.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt:222 The existing test for finishing all recommended spots was moved unchanged. Leaving it in place would avoid unrelated diff churn.: confirmed. The diff removes this existing test from its old place and adds it back further down with the same content. That is churn unrelated to virtual bass, but it is harmless.\n\n_OHF-Sage_\n\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt:222 The existing test `finishing with all recommended spots does not ask again` is moved further down the file with no change to its content, which has nothing to do with the virtual bass switch and makes the diff look like a test was replaced. Leave it in its original place and only add the two new tests.: confirmed. The diff removes this existing test from its old place and adds it back further down with the same content. That is churn unrelated to virtual bass, but it is harmless.\n\n**Ready to post**\n\n```\nandroidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt:222: The diff removes this existing test from its old place and adds it back further down with the same content. That is churn unrelated to virtual bass, but it is harmless.\n```\n\n</details>\n\n",
   "carried": false
  },
  "mobile-app#1650": {
@@ -4257,7 +4257,7 @@
   "fingerprint": [
    "2026-12-24T22:44:17Z",
    "8a81fe9dbcba5d2fff7ded1711d55bffd5961af7",
-   "619f1b0ceb823e9c08f7bc083a1685c05198d757",
+   "a88c864aafd2d9c3688c1694d2e03dea6f7b502f",
    false,
    null,
    null,
@@ -4282,7 +4282,7 @@
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": "PR must be open and not a draft; models PRs are approved only on their author's request",
+   "approval_blocked": "models PRs are approved only on their author's request",
    "schema": null,
    "auto_approved_at": null,
    "badges": [
@@ -4295,39 +4295,39 @@
    },
    "spec": [
     {
-     "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", and then gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
+     "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", and gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
      "status": "not-applicable",
-     "evidence": "The PR only adds the room correction error code and the unavailable_reason field; the description places the server behaviour in music-assistant/server#9380."
+     "evidence": "This PR only adds the error code and field that say why room correction cannot play on such a player (music_assistant_models/room_correction.py:81 and :299). The description puts the server part in music-assistant/server#9380."
     },
     {
-     "requirement": "Surround works for own files, media servers, URLs and live sources; streaming services stay stereo.",
+     "requirement": "It works for your own files, media servers, URLs and live sources, while streaming services stay stereo.",
      "status": "not-applicable",
-     "evidence": "Outside the part this PR says it covers; no source or stream model changes."
+     "evidence": "Outside the part this PR covers; it changes only the room correction models and their test."
     },
     {
      "requirement": "A stereo source plays on the front speakers, and an upmixer that uses all speakers is a choice per player.",
      "status": "not-applicable",
-     "evidence": "Outside the part this PR says it covers; no playback or upmixer settings change."
+     "evidence": "Outside the part this PR covers; it changes only the room correction models and their test."
     },
     {
-     "requirement": "A player that cannot play surround keeps getting the stereo mix it gets today, also next to a surround player in the same group.",
+     "requirement": "A player that cannot play surround keeps getting the stereo mix, also next to a surround player in the same group.",
      "status": "not-applicable",
-     "evidence": "Outside the part this PR says it covers; no output or group code changes."
+     "evidence": "Outside the part this PR covers; it changes no playback code."
     },
     {
      "requirement": "Sendspin speakers can be combined into one surround player.",
      "status": "not-applicable",
-     "evidence": "Outside the part this PR says it covers; no Sendspin or player grouping code changes."
+     "evidence": "Outside the part this PR covers; it changes only the room correction models and their test."
     },
     {
      "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
      "status": "met",
-     "evidence": "For this PR's part: unavailable_reason defaults to None at music_assistant_models/room_correction.py:299, and tests/test_room_correction.py:63 covers a setting without it."
+     "evidence": "For the part in this PR: the new field is optional and defaults to None (music_assistant_models/room_correction.py:299), and tests/test_room_correction.py:63 checks that a setting without it still loads."
     }
    ],
    "posted": "https://github.com/music-assistant/models/pull/542#pullrequestreview-6501543782",
-   "request_id": "models-542-issue-8047792193",
-   "reviewed_at": "2026-12-24T22:14:35Z",
+   "request_id": "models-542-refresh-8a81fe9dbcba-2612242244",
+   "reviewed_at": "2026-12-25T00:48:39Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-24T22:14:35Z",
    "support_issues": [],
@@ -4338,7 +4338,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/models/pull/542\">models#542</a> Let room correction say why it cannot play on a player (S, ready to merge, needs maintainer attention, spec 1/1)</summary>\n\n_Entry built in the 23:17 UTC, Dec 24 run from the review of 8a81fe9._\n\nNo findings: a small, backward-compatible model addition with a test. The surround work itself in the linked backlog item is outside this PR.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", and then gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP. | not-applicable | The PR only adds the room correction error code and the unavailable_reason field; the description places the server behaviour in music-assistant/server#9380. |\n| Surround works for own files, media servers, URLs and live sources; streaming services stay stereo. | not-applicable | Outside the part this PR says it covers; no source or stream model changes. |\n| A stereo source plays on the front speakers, and an upmixer that uses all speakers is a choice per player. | not-applicable | Outside the part this PR says it covers; no playback or upmixer settings change. |\n| A player that cannot play surround keeps getting the stereo mix it gets today, also next to a surround player in the same group. | not-applicable | Outside the part this PR says it covers; no output or group code changes. |\n| Sendspin speakers can be combined into one surround player. | not-applicable | Outside the part this PR says it covers; no Sendspin or player grouping code changes. |\n| Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player. | met | For this PR's part: unavailable_reason defaults to None at music_assistant_models/room_correction.py:299, and tests/test_room_correction.py:63 covers a setting without it. |\n\n**Feedback posted:** https://github.com/music-assistant/models/pull/542#pullrequestreview-6501543782\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/models/pull/542\">models#542</a> Let room correction say why it cannot play on a player (S, ready to merge, needs maintainer attention, spec 1/1)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 8a81fe9._\n\nNo findings to check, and reading the code turned up no problems. The new error code and optional field are backwards compatible and tested.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", and gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP. | not-applicable | This PR only adds the error code and field that say why room correction cannot play on such a player (music_assistant_models/room_correction.py:81 and :299). The description puts the server part in music-assistant/server#9380. |\n| It works for your own files, media servers, URLs and live sources, while streaming services stay stereo. | not-applicable | Outside the part this PR covers; it changes only the room correction models and their test. |\n| A stereo source plays on the front speakers, and an upmixer that uses all speakers is a choice per player. | not-applicable | Outside the part this PR covers; it changes only the room correction models and their test. |\n| A player that cannot play surround keeps getting the stereo mix, also next to a surround player in the same group. | not-applicable | Outside the part this PR covers; it changes no playback code. |\n| Sendspin speakers can be combined into one surround player. | not-applicable | Outside the part this PR covers; it changes only the room correction models and their test. |\n| Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player. | met | For the part in this PR: the new field is optional and defaults to None (music_assistant_models/room_correction.py:299), and tests/test_room_correction.py:63 checks that a setting without it still loads. |\n\n**Feedback posted:** https://github.com/music-assistant/models/pull/542#pullrequestreview-6501543782\n\n</details>\n\n",
   "carried": false
  },
  "models#543": {
@@ -6995,7 +6995,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 00:34 UTC, Dec 25 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
   "carried": false
  },
  "server#9157": {
@@ -7306,7 +7306,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -7628,101 +7628,6 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9341\">server#9341</a> [Backport to stable] 2.11.3 (XL, almost ready, waiting for author, spec 0/0)</summary>\n\n_Entry built in the 22:17 UTC, Dec 24 run from the review of 248278b._\n\nNo critical or problem findings remain; only minor clean-ups were confirmed. The Sonos changes still need a test on a real speaker.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`. | not-applicable | This is a frontend item; the PR is a server backport of six fixes and its description doesn't mention it. |\n| The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step. | not-applicable | This is a frontend item; the PR changes no frontend page. |\n| A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page. | not-applicable | This is a frontend item; the PR changes no dialogs. |\n| shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify. | not-applicable | This is a frontend item; the PR changes no frontend components. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9341#pullrequestreview-6501435034\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/music/media/tracks.py:809 `can_look_up_recordings` was only used by the ListenBrainz top tracks code that this PR removes. Nothing in the repository calls it any more, so it is dead code.: confirmed. Nothing in the repository calls can_look_up_recordings() any more, and store_listed_external_item() is only called by tests. This is harmless leftover code.\n\n_GPT_\n\n- [critical] music_assistant/controllers/diagnostics/personal_data.py:236 The generic-name filter also rejects every four-digit numeric secret, so configured PINs such as `1234` are never collected for redaction. Apply the generic-name heuristic only to names, not credentials.: downgraded as minor. The filter does skip secrets of up to four digits, but the pairing PINs users enter are used once and not stored. A stored four-digit device password is possible, but no warning or error that logs one was found, and key=value forms are redacted separately. Redacting every matching four-digit number would also hide years and ports.\n- [critical] music_assistant/helpers/diagnostics.py:122 The unquoted folder pattern stops at a space followed by a lowercase word when no further slash follows, so `cannot scan /media/alice private recordings` still exposes `private recordings`. Redact the complete folder rather than relying on capitalization to determine its end.: downgraded as minor. This is a limit the code comment documents: without a colon, quote or further slash, the end of a folder can't be told from the prose behind it. Configured folders are matched by their exact path, and the main scan warnings put a colon after the path. Only the lower-case tail of an unconfigured folder name in a few messages can remain, not a credential.\n- [problem] music_assistant/controllers/config/troubleshoot/ai.py:274 Building a prompt collects and decrypts the installation's settings, queries users and compiles redaction patterns, then `_get_error_lines` repeats that work through `get_recent_exceptions`. Pass the existing personal-data snapshot through so one prompt only requires one collection.: downgraded as minor. The personal data is collected twice when the target has loggers, but only once per prompt a user asks for, right before a much slower AI request. Passing it through would be a small clean-up.\n- [problem] music_assistant/providers/plex/__init__.py:990 This loads full metadata for every collection member before checking whether it is a track. Album and artist collections therefore incur potentially many unnecessary metadata requests even though every result is discarded; filter to tracks before batching.: rejected. Metadata is loaded in batches of 500 items per request, not per member, so a normal collection costs one extra request to the user's own server. Albums aren't discarded either: their tracks are added to the result.\n- [minor] tests/providers/plex/test_event_loop.py:142 The shallow copy of `plexapi.CONFIG.data` shares an existing nested `plexapi` dictionary with the original configuration, so changing `autoreload` can leak into later tests. Copy that nested dictionary as well.: rejected. A leak needs an existing plexapi section in the configuration, and the value would be the one the provider always sets in production. No other test in the repository refers to this setting, so there is no plausible failure.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/music/media/tracks.py:809 Removing the ListenBrainz top tracks deletes the only caller of `can_look_up_recordings()`, so nothing in the repo uses it any more. `store_listed_external_item()` in `media/base.py` (line 1351) likewise has only test callers left; remove what is no longer needed along with the feature.: confirmed. Nothing in the repository calls can_look_up_recordings() any more, and store_listed_external_item() is only called by tests. This is harmless leftover code.\n- [minor] music_assistant/providers/plex/__init__.py:1772 `disable_plexapi_auto_reload()` now turns off plexapi's attribute-triggered reloads for the whole process, but this comment still explains the code by the risk that reading an attribute triggers a reload. The comment in `_mix_playlist_fields` (line 1946) is outdated in the same way; update both to the current behavior.: confirmed. Setup now turns off plexapi's automatic reloads for the whole process, so both comments explain the code by a reload that attribute reads no longer trigger. Behavior is not affected.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/diagnostics/personal_data.py:236: The filter does skip secrets of up to four digits, but the pairing PINs users enter are used once and not stored. A stored four-digit device password is possible, but no warning or error that logs one was found, and key=value forms are redacted separately. Redacting every matching four-digit number would also hide years and ports.\n```\n\n```\nmusic_assistant/helpers/diagnostics.py:122: This is a limit the code comment documents: without a colon, quote or further slash, the end of a folder can't be told from the prose behind it. Configured folders are matched by their exact path, and the main scan warnings put a colon after the path. Only the lower-case tail of an unconfigured folder name in a few messages can remain, not a credential.\n```\n\n```\nmusic_assistant/controllers/config/troubleshoot/ai.py:274: The personal data is collected twice when the target has loggers, but only once per prompt a user asks for, right before a much slower AI request. Passing it through would be a small clean-up.\n```\n\n```\nmusic_assistant/controllers/music/media/tracks.py:809: Nothing in the repository calls can_look_up_recordings() any more, and store_listed_external_item() is only called by tests. This is harmless leftover code.\n```\n\n```\nmusic_assistant/providers/plex/__init__.py:1772: Setup now turns off plexapi's automatic reloads for the whole process, so both comments explain the code by a reload that attribute reads no longer trigger. Behavior is not affected.\n```\n\n</details>\n\n",
   "carried": false
  },
- "server#9348": {
-  "fingerprint": [
-   "2026-12-25T00:27:43Z",
-   "0328da0aa294b26dae91a8c762ba8bebc9779cdd",
-   "80c88cf6db9bf0f8b19c4370ebdeb8a1d6613a2c",
-   false,
-   "0328da0aa294b26dae91a8c762ba8bebc9779cdd",
-   "0328da0aa294b26dae91a8c762ba8bebc9779cdd",
-   null,
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 9348,
-   "title": "Let a menu action open the provider's own page",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "0328da0aa294b26dae91a8c762ba8bebc9779cdd",
-   "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "0328da0aa294b26dae91a8c762ba8bebc9779cdd",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
-   "auto_approved_at": "2026-12-25T00:27:43Z",
-   "badges": [
-    "approve requested",
-    "merge requested",
-    "spec 0/0"
-   ],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [
-    {
-     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
-     "status": "not-applicable",
-     "evidence": "pr.md: backlog#123 appears only in the PR template's example comment; this PR is about provider pages, not onboarding."
-    },
-    {
-     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
-     "status": "not-applicable",
-     "evidence": "pr.md: backlog#123 appears only in the PR template's example comment; this is frontend onboarding work."
-    },
-    {
-     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
-     "status": "not-applicable",
-     "evidence": "pr.md: backlog#123 appears only in the PR template's example comment; this is frontend onboarding work."
-    },
-    {
-     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
-     "status": "not-applicable",
-     "evidence": "pr.md: backlog#123 appears only in the PR template's example comment; this PR changes no frontend code."
-    }
-   ],
-   "posted": "https://github.com/music-assistant/server/pull/9348#pullrequestreview-6502354603",
-   "request_id": "server-9348-issue-8050709603",
-   "reviewed_at": "2026-12-25T00:27:43Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-25T00:27:43Z",
-   "support_issues": [],
-   "backlog": [
-    123
-   ],
-   "planned": [
-    {
-     "action": "queue merge",
-     "detail": "approved, and lint and test are green",
-     "data": {
-      "repo": "server",
-      "pr": 9348,
-      "head_sha": "0328da0aa294b26dae91a8c762ba8bebc9779cdd"
-     },
-     "outcome": "dispatched"
-    }
-   ],
-   "if_undone": [
-    "queue merge"
-   ],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9348\">server#9348</a> Let a menu action open the provider's own page (L, ready to merge, needs maintainer attention, approve requested, merge requested, spec 0/0)</summary>\n\n_Entry built in the 00:34 UTC, Dec 25 run from the review of 0328da0._\n\nNo requested changes, and the earlier request to link the frontend PR is fixed. One optional check remains: whether the page's anti-framing headers fit the way the app shows it.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`. | not-applicable | pr.md: backlog#123 appears only in the PR template's example comment; this PR is about provider pages, not onboarding. |\n| The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step. | not-applicable | pr.md: backlog#123 appears only in the PR template's example comment; this is frontend onboarding work. |\n| A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page. | not-applicable | pr.md: backlog#123 appears only in the PR template's example comment; this is frontend onboarding work. |\n| shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify. | not-applicable | pr.md: backlog#123 appears only in the PR template's example comment; this PR changes no frontend code. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9348#pullrequestreview-6502354603\n\n**Hourly actions:**\n\n- queue merge: approved, and lint and test are green (dispatched)\n\n  ```\n  {\n   \"repo\": \"server\",\n   \"pr\": 9348,\n   \"head_sha\": \"0328da0aa294b26dae91a8c762ba8bebc9779cdd\"\n  }\n  ```\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/webserver/provider_pages.py:43 The description says the app shows the page inside the app, but every page response still carries `frame-ancestors 'none'` and `X-Frame-Options: DENY`, so a browser refuses to show it in an iframe. The frontend code isn't part of this review, so I couldn't confirm whether it uses an iframe or falls back to a new tab.: confirmed. The page route does force `frame-ancestors 'none'` and `X-Frame-Options: DENY`, and docstrings still say the page opens in a new tab, while the description says it is shown inside the app. This PR does not change those headers, and whether they block the page depends on how the frontend shows it, which can't be checked from the server code. It stays an optional check.\n\n_GPT_\n\n- [problem] music_assistant/helpers/action_result.py:87 `urlsplit()` can raise `ValueError` for malformed URLs, causing the entire action to fail instead of dropping `open_page` with a warning. Handle parsing errors as invalid paths and add a regression test that verifies the accompanying message survives.: rejected. urlsplit only raises here for a malformed host, such as a value starting with `//[` or `https://[`. A provider answers a path relative to its own page, with the item uri quoted into the query as documented and shown in the demo plugin, so this does not happen in normal use. Such a value would never be opened anyway: the action fails with an error instead of opening something unsafe.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/webserver/provider_pages.py:43: The page route does force `frame-ancestors 'none'` and `X-Frame-Options: DENY`, and docstrings still say the page opens in a new tab, while the description says it is shown inside the app. This PR does not change those headers, and whether they block the page depends on how the frontend shows it, which can't be checked from the server code. It stays an optional check.\n```\n\n</details>\n\n",
-  "carried": false
- },
  "server#9351": {
   "fingerprint": [
    "2026-12-24T15:29:47Z",
@@ -7778,11 +7683,11 @@
  },
  "server#9352": {
   "fingerprint": [
-   "2026-12-25T00:16:33Z",
-   "5445e5d1a376a9f00af21778948aca57a05e1a83",
-   "d72c9479080f2dfabb43cbf18bd9af4ca89033fd",
+   "2026-12-25T01:16:55Z",
+   "0a65c5e5737702d73f4e4782c020d5445570df3a",
+   "3a1c1e7097dd338d3422f189cd0697347b8562eb",
    false,
-   null,
+   "0a65c5e5737702d73f4e4782c020d5445570df3a",
    null,
    null,
    null,
@@ -7794,38 +7699,41 @@
    "number": 9352,
    "title": "Show the in-app page features in the demo plugin",
    "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "5445e5d1a376a9f00af21778948aca57a05e1a83",
-   "base": "action-open-page",
-   "size": "M",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "draft": false,
+   "head_sha": "0a65c5e5737702d73f4e4782c020d5445570df3a",
+   "base": "dev",
+   "size": "L",
+   "reviewed_head_sha": "0a65c5e5737702d73f4e4782c020d5445570df3a",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
-   "schema": null,
+   "approval_blocked": "tests/controllers/webserver/test_provider_pages.py is outside providers",
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head"
+    "approve requested"
    ],
    "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
+   "posted": "https://github.com/music-assistant/server/pull/9352#pullrequestreview-6502785041",
+   "request_id": "server-9352-issue-8051770278",
+   "reviewed_at": "2026-12-25T01:16:06Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-25T01:16:06Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9352\">server#9352</a> Show the in-app page features in the demo plugin (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (5445e5d) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9352\">server#9352</a> Show the in-app page features in the demo plugin (L, ready to merge, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 0a65c5e._\n\nNo requested changes: the three earlier points are fixed in the code, and only minor documentation, docstring and demo-limit remarks remain.\n\n**Human reviews**\n\n3 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9352#pullrequestreview-6502785041\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/models/provider.py:152 The base `handle_page_request` docstring still says the app opens the page in a new tab, while the demo now says it is shown inside the app or in its own tab. Provider authors reading both get conflicting guidance.: confirmed. The base docstring still says the app opens the page in a new tab, while the demo says it is shown inside the app or in its own tab. This is a small documentation mismatch with no effect on behavior.\n\n_GPT_\n\n- [critical] music_assistant/providers/_demo_plugin_provider/__init__.py:271 The status always reports the audio source as free because the assignment to `_in_use_by_player` in `on_source_selected` is only a comment. Track selection and release in the actual callbacks so the page reflects active playback.: rejected. The demo is a template that deliberately shows how to claim and release a source in commented example code. The existing list_sources tool reads the same field in the same way. The new status route follows that pattern and breaks nothing.\n- [minor] music_assistant/providers/_demo_plugin_provider/__init__.py:705 Reloading an expired standalone page reuses the expired address and returns HTTP 410 again. Tell the user to reopen the page from the app to obtain a fresh address.: rejected. Reloading an expired address returns the text 'This page has expired, open it again from Music Assistant.', so the user does get the right instruction. The reload message was already accepted as the fix in the earlier recheck.\n- [minor] tests/controllers/webserver/test_provider_pages.py:678 Keep the new private `_open_demo_page` helper's docstring to one line without a parameter list.: confirmed. Both new private test helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line. The neighbouring helpers in this file use the same longer style, so this is optional.\n- [minor] tests/controllers/webserver/test_provider_pages.py:702 Keep the new private `_post` helper's docstring to one line without a parameter list.: confirmed. Both new private test helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line. The neighbouring helpers in this file use the same longer style, so this is optional.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/_demo_plugin_provider/__init__.py:614 The demo plugin hardcodes another provider's domain (`provider == \"builtin\"`) to refuse its URL-based tracks, so the template teaches authors to special-case a provider by name. It also refuses tracks the user added by URL, which are valid media items; put this guard behind a generic check in the music controller or a shared helper.: rejected. The earlier review on this PR asked for exactly this: refuse tracks of the built-in provider before looking them up. The built-in provider is part of the core, and parse_uri itself maps plain URLs to it by name. Refusing tracks whose id is a URL is the intended behavior and has a test.\n- [minor] music_assistant/providers/_demo_plugin_provider/__init__.py:734 The page passes no limit to `ma.pick` with `multiple: true` and posts all picked uris in one request, but `api/items` refuses more than 25. If the picker returns more, the user sees none of the picks, only the developer-facing text `Post 1 to 25 uris as {\"uris\": [...]}`; send the uris in batches or tell the user about the limit.: confirmed. The page posts all picked uris at once and the route refuses more than 25, so a larger pick shows only the developer-facing error text. The failure is visible, the false success toast is already fixed, and this is a demo page with a deliberate limit.\n- [minor] music_assistant/providers/_demo_plugin_provider/__init__.py:263 The comment still says the page \"can not reach the app\", while the page added in this PR calls the app through `window.musicAssistant` (`pick`, `openItem`, `toast`, `setTitle`). In a template this misleads authors; say that it can reach the app only through that bridge, and only when shown inside the app.: confirmed. The comment says the page can not reach the app, while the page calls the app through window.musicAssistant. The pointer to PAGE_HTML right after it limits the confusion.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/_demo_plugin_provider/__init__.py:734: The page posts all picked uris at once and the route refuses more than 25, so a larger pick shows only the developer-facing error text. The failure is visible, the false success toast is already fixed, and this is a demo page with a deliberate limit.\n```\n\n```\nmusic_assistant/providers/_demo_plugin_provider/__init__.py:263: The comment says the page can not reach the app, while the page calls the app through window.musicAssistant. The pointer to PAGE_HTML right after it limits the confusion.\n```\n\n```\ntests/controllers/webserver/test_provider_pages.py:678: Both new private test helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line. The neighbouring helpers in this file use the same longer style, so this is optional.\n```\n\n```\nmusic_assistant/models/provider.py:152: The base docstring still says the app opens the page in a new tab, while the demo says it is shown inside the app or in its own tab. This is a small documentation mismatch with no effect on behavior.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9361": {
@@ -8179,11 +8087,11 @@
  },
  "server#9372": {
   "fingerprint": [
-   "2026-12-25T00:31:33Z",
+   "2026-12-25T00:41:02Z",
    "0eb80a474cf0297b1b842872d50da9e7d44b3863",
-   "d02f8f7d631b97ef238da61eca1ed2fcdce07389",
+   "5845be5964a17316db174b755c32e027b5c49ae7",
    false,
-   null,
+   "0eb80a474cf0297b1b842872d50da9e7d44b3863",
    null,
    null,
    null,
@@ -8202,80 +8110,83 @@
    "base": "dev",
    "size": "S",
    "reviewed_head_sha": "0eb80a474cf0297b1b842872d50da9e7d44b3863",
-   "verdict": "ready to merge",
+   "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": "music_assistant/providers/sendspin/manifest.json adds or changes requirements; requirements_all.txt changes: a dependency change needs a maintainer's approval; provider sendspin is excluded from auto-approval",
+   "approval_blocked": null,
    "schema": {},
    "auto_approved_at": null,
    "badges": [
+    "approve requested",
     "spec 1/1"
    ],
    "open_points": [],
    "hardware": {
-    "needed": false,
-    "ok": true
+    "needed": true,
+    "ok": false
    },
    "spec": [
     {
-     "requirement": "backlog#713: The Python client accepts one to eight channels (Sendspin/aiosendspin#715, in 14.0.1).",
+     "requirement": "backlog#713: The Python client accepts one to eight channels.",
      "status": "met",
-     "evidence": "music_assistant/providers/sendspin/manifest.json:11 and requirements_all.txt:16 both pin aiosendspin[server]==14.0.1, the release the backlog item names for this change. The library's own code is not in this repository."
+     "evidence": "music_assistant/providers/sendspin/manifest.json:11 and requirements_all.txt:16 both pin aiosendspin 14.0.1, the release the backlog item names for Sendspin/aiosendspin#715. The library's own code is not in this repository."
     },
     {
      "requirement": "backlog#713: sendspin-python-cli offers the channel counts its sound device takes.",
      "status": "not-applicable",
-     "evidence": "Work in another repository; this PR only bumps the library."
+     "evidence": "This PR covers only the client release; sendspin-python-cli is a separate project."
     },
     {
-     "requirement": "backlog#713: A test that sends six channels through the server to a client, a tone per channel, proving every channel arrives in its place.",
+     "requirement": "backlog#713: A test that sends six channels through the server to a client, a tone per channel.",
      "status": "not-applicable",
-     "evidence": "The PR covers only the version bump, which the description says makes such a test possible."
+     "evidence": "The description limits this PR to the version bump, which makes such a test possible."
     },
     {
      "requirement": "backlog#713: Fix what that test finds on the server side.",
      "status": "not-applicable",
-     "evidence": "Depends on the later surround test, which is outside this PR."
+     "evidence": "This depends on the six-channel test, which is not part of this PR."
     },
     {
-     "requirement": "backlog#123: Route `onboarding` at `/onboarding`, with `requiresAdmin` and the trigger in `App.vue` routing there.",
+     "requirement": "backlog#123: Route onboarding at /onboarding, admin only for now, with the trigger in App.vue routing there.",
      "status": "not-applicable",
-     "evidence": "backlog#123 appears only in the PR template's example comment; this PR is not for it."
+     "evidence": "The number appears only as an example in the PR template's comment; this is unrelated frontend work."
     },
     {
-     "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+     "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress, and ?step= deep-links a step.",
      "status": "not-applicable",
-     "evidence": "backlog#123 appears only in the PR template's example comment; this PR is not for it."
+     "evidence": "The number appears only as an example in the PR template's comment; this is unrelated frontend work."
     },
     {
-     "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+     "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog, with at most one dialog open on top of the page.",
      "status": "not-applicable",
-     "evidence": "backlog#123 appears only in the PR template's example comment; this PR is not for it."
+     "evidence": "The number appears only as an example in the PR template's comment; this is unrelated frontend work."
     },
     {
-     "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+     "requirement": "backlog#123: shadcn/Tailwind components only, no new Vuetify.",
      "status": "not-applicable",
-     "evidence": "backlog#123 appears only in the PR template's example comment; this PR is not for it."
+     "evidence": "The number appears only as an example in the PR template's comment; this is unrelated frontend work."
     }
    ],
    "posted": "https://github.com/music-assistant/server/pull/9372#pullrequestreview-6500984798",
-   "request_id": "server-9372-push-0eb80a474cf0",
-   "reviewed_at": "2026-12-24T20:57:24Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-24T20:57:24Z",
+   "request_id": "server-9372-issue-8051034607",
+   "reviewed_at": "2026-12-25T00:41:02Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [
     123,
     713
    ],
    "planned": [],
-   "if_undone": [],
+   "if_undone": [
+    "ask hardware"
+   ],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9372\">server#9372</a> Bump `aiosendspin` to 14.0.1 (S, ready to merge, needs maintainer attention, spec 1/1)</summary>\n\n_Entry built in the 00:34 UTC, Dec 25 run from the review of 0eb80a4._\n\nA consistent version bump of aiosendspin to 14.0.1 with no findings. It covers the Python client requirement of backlog#713; the rest of that item is outside this PR.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#713: The Python client accepts one to eight channels (Sendspin/aiosendspin#715, in 14.0.1). | met | music_assistant/providers/sendspin/manifest.json:11 and requirements_all.txt:16 both pin aiosendspin[server]==14.0.1, the release the backlog item names for this change. The library's own code is not in this repository. |\n| backlog#713: sendspin-python-cli offers the channel counts its sound device takes. | not-applicable | Work in another repository; this PR only bumps the library. |\n| backlog#713: A test that sends six channels through the server to a client, a tone per channel, proving every channel arrives in its place. | not-applicable | The PR covers only the version bump, which the description says makes such a test possible. |\n| backlog#713: Fix what that test finds on the server side. | not-applicable | Depends on the later surround test, which is outside this PR. |\n| backlog#123: Route `onboarding` at `/onboarding`, with `requiresAdmin` and the trigger in `App.vue` routing there. | not-applicable | backlog#123 appears only in the PR template's example comment; this PR is not for it. |\n| backlog#123: The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step. | not-applicable | backlog#123 appears only in the PR template's example comment; this PR is not for it. |\n| backlog#123: A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page. | not-applicable | backlog#123 appears only in the PR template's example comment; this PR is not for it. |\n| backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify. | not-applicable | backlog#123 appears only in the PR template's example comment; this PR is not for it. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9372#pullrequestreview-6500984798\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9372\">server#9372</a> Bump `aiosendspin` to 14.0.1 (S, almost ready, waiting for author, approve requested, spec 1/1)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 0eb80a4._\n\nA clean version bump of aiosendspin to 14.0.1 with matching pins and no findings. No test on a real device is confirmed on the PR.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#713: The Python client accepts one to eight channels. | met | music_assistant/providers/sendspin/manifest.json:11 and requirements_all.txt:16 both pin aiosendspin 14.0.1, the release the backlog item names for Sendspin/aiosendspin#715. The library's own code is not in this repository. |\n| backlog#713: sendspin-python-cli offers the channel counts its sound device takes. | not-applicable | This PR covers only the client release; sendspin-python-cli is a separate project. |\n| backlog#713: A test that sends six channels through the server to a client, a tone per channel. | not-applicable | The description limits this PR to the version bump, which makes such a test possible. |\n| backlog#713: Fix what that test finds on the server side. | not-applicable | This depends on the six-channel test, which is not part of this PR. |\n| backlog#123: Route onboarding at /onboarding, admin only for now, with the trigger in App.vue routing there. | not-applicable | The number appears only as an example in the PR template's comment; this is unrelated frontend work. |\n| backlog#123: The page renders the current step inline with back, next, skip and progress, and ?step= deep-links a step. | not-applicable | The number appears only as an example in the PR template's comment; this is unrelated frontend work. |\n| backlog#123: A step that adds a provider opens the existing AddProviderDialog, with at most one dialog open on top of the page. | not-applicable | The number appears only as an example in the PR template's comment; this is unrelated frontend work. |\n| backlog#123: shadcn/Tailwind components only, no new Vuetify. | not-applicable | The number appears only as an example in the PR template's comment; this is unrelated frontend work. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9372#pullrequestreview-6500984798\n\n</details>\n\n",
   "carried": false
  },
  "server#9373": {
@@ -8386,9 +8297,9 @@
  },
  "server#9377": {
   "fingerprint": [
-   "2026-12-24T21:29:28Z",
-   "8e7cedc132333e036f8acbafdb1e6518f1b82c97",
-   null,
+   "2026-12-25T01:16:28Z",
+   "12a02129d5a68045ba474ae668ccaba67522866d",
+   "82b9fae032c7c8aff086714437a70b71bef031be",
    false,
    null,
    null,
@@ -8403,7 +8314,7 @@
    "title": "Add MCP tools to list and remove playlist items",
    "author": "jlpouffier",
    "draft": true,
-   "head_sha": "8e7cedc132333e036f8acbafdb1e6518f1b82c97",
+   "head_sha": "12a02129d5a68045ba474ae668ccaba67522866d",
    "base": "dev",
    "size": "M",
    "reviewed_head_sha": null,
@@ -8433,7 +8344,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9377\">server#9377</a> Add MCP tools to list and remove playlist items (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (8e7cedc) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9377\">server#9377</a> Add MCP tools to list and remove playlist items (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (12a0212) yet._\n\n</details>\n\n",
   "carried": false
  },
  "server#9380": {
@@ -8526,9 +8437,9 @@
  },
  "server#9382": {
   "fingerprint": [
-   "2026-12-25T00:27:47Z",
-   "62fc4fd36325ebe672d84099a195bbfc40741785",
-   "2910c452949212d1da3c4f530cd3acbfd3c96855",
+   "2026-12-25T01:14:17Z",
+   "318fdf90288fcd99478feb71e946cd5f8ea0efcd",
+   "e135bcd19e33f86f2f21c931af2797a4d0de35e4",
    false,
    null,
    null,
@@ -8543,29 +8454,31 @@
    "title": "Let an empty group take a speaker that is playing its own input",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "62fc4fd36325ebe672d84099a195bbfc40741785",
+   "head_sha": "318fdf90288fcd99478feb71e946cd5f8ea0efcd",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": "62fc4fd36325ebe672d84099a195bbfc40741785",
-   "verdict": "not ready yet",
-   "review_incomplete": false,
+   "reviewed_head_sha": "318fdf90288fcd99478feb71e946cd5f8ea0efcd",
+   "verdict": "almost ready",
+   "review_incomplete": true,
    "no_gpt_review": false,
-   "no_sage_review": false,
+   "no_sage_review": true,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
    "auto_approved_at": null,
-   "badges": [],
+   "badges": [
+    "no Sage review"
+   ],
    "open_points": [],
    "hardware": {
     "needed": true,
     "ok": false
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9382#pullrequestreview-6502485374",
-   "request_id": "server-9382-issue-8050817522",
-   "reviewed_at": "2026-12-25T00:35:34Z",
+   "posted": "https://github.com/music-assistant/server/pull/9382#pullrequestreview-6502815677",
+   "request_id": "server-9382-issue-8051855582",
+   "reviewed_at": "2026-12-25T01:19:16Z",
    "status": "draft",
    "attention_since": null,
    "support_issues": [],
@@ -8574,14 +8487,14 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9382\">server#9382</a> Let an empty group take a speaker that is playing its own input (L, not ready yet, draft)</summary>\n\n_Entry built in the 00:34 UTC, Dec 25 run from the review of 62fc4fd._\n\nThe earlier requested changes are fixed. Three problems remain: a speaker added while the group plays its leader's own input is recorded but never synced, one README line is wrong, and the new scenario tests are missing from SCENARIOS.md.\n\n**Human reviews**\n\n3 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9382#pullrequestreview-6502485374\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/providers/sync_group/player.py:741 When a formed group plays its leader's own input (TV selected on the group), an AirPlay-only speaker is now offered and passes this check, but `_handle_set_members` still checks the leader's `can_group_with`, which leaves it out while the TV plays. The join does nothing except log a warning, yet the speaker is recorded as a member and joins unasked the next time the group forms; before, it was neither offered nor recorded.: confirmed. While a formed group plays its leader's own input, the wider list lets an AirPlay-only speaker pass the group's check and be recorded as a member. The join on the leader then goes by the leader's plain can_group_with (grouping_plan.py:1930), which leaves the speaker out with only a warning. It stays recorded without being synced and can join at the next form. Playback itself isn't broken, so this is a problem rather than a critical.\n- [problem] tests/scenarios/test_grouping.py:2704 The two new scenario tests (lines 2704 and 2732) are not named in `music_assistant/controllers/players/SCENARIOS.md`. `tests/scenarios/README.md` requires each scenario test to be in exactly one entry, and `test_scenarios_document.py` fails on the merged code without it.: confirmed. Neither new scenario test is named in SCENARIOS.md in the merged code, and test_scenarios_document.py reports every scenario test that no entry names, so it will fail.\n- [minor] music_assistant/providers/sync_group/README.md:121 This says the sync leader's list stands in for a member that follows another player, but the group's `can_group_with` skips such a member, and offers every player that can group when no member can report. The stand-in only applies when a group is created (`_group_options` in `provider.py`), which this section no longer describes.: confirmed. SyncGroupPlayer.can_group_with skips a member that follows another player. The leader's list only stands in for it in SyncGroupProvider._group_options, at group creation, and the README no longer describes that check. The project's standards count a README made wrong by a change as a problem.\n\n_GPT_\n\n- [critical] music_assistant/providers/sync_group/player.py:741 The expanded compatibility list is also used for an already formed group whose leader is playing its own input. Adding an AirPlay-only speaker then records it as a member, but `_handle_set_members` rejects it against the leader's actual `can_group_with`, leaving an unsynced member that can unexpectedly join on the next playback. Use the expanded list only for prospective grouping, not live additions while the external source remains active.: confirmed. While a formed group plays its leader's own input, the wider list lets an AirPlay-only speaker pass the group's check and be recorded as a member. The join on the leader then goes by the leader's plain can_group_with (grouping_plan.py:1930), which leaves the speaker out with only a warning. It stays recorded without being synced and can join at the next form. Playback itself isn't broken, so this is a problem rather than a critical.\n- [minor] music_assistant/models/player_state.py:1164 The added parameter documentation extends a private helper's already lengthy docstring. Keep the private helper docstring to one line without a parameter list.: confirmed. The PR adds a parameter list to the docstring of a private helper, which the review guidelines list as a minor style point.\n- [minor] music_assistant/models/player_state.py:1196 The new private helper has a multi-line docstring; condense it to one line describing the protocol candidates returned regardless of the active source.: confirmed. The new private helper has a docstring longer than one line, which the review guidelines list as a minor style point.\n- [minor] tests/scenarios/test_grouping.py:2656 The new private scenario helper has a multi-line docstring with parameter and return documentation. Reduce it to a single-line summary to follow the review guidelines.: confirmed. The new private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/sync_group/player.py:741 When the group is already formed and its leader plays its own input (e.g. TV selected through the group), this check now accepts a speaker reachable only over the leader's audio protocols and records it in `_attr_group_members`. `_handle_set_members` then rejects it, because the planner's `_accepts` still checks the leader's plain `can_group_with`, so the speaker is stored as a member but never synced; use the wider set only while the group is not formed or is about to replace that input.: confirmed. While a formed group plays its leader's own input, the wider list lets an AirPlay-only speaker pass the group's check and be recorded as a member. The join on the leader then goes by the leader's plain can_group_with (grouping_plan.py:1930), which leaves the speaker out with only a warning. It stays recorded without being synced and can join at the next form. Playback itself isn't broken, so this is a problem rather than a critical.\n- [problem] music_assistant/providers/sync_group/README.md:121 This says a following member's sync leader's list stands in for it when a group with members offers players, but `SyncGroupPlayer.can_group_with` skips such a member. The stand-in exists only in `SyncGroupProvider._group_options`, used when a group is created, and the rewrite removed the description of that creation check (reference member, either one lists the other), which still applies and still uses plain `can_group_with`.: confirmed. SyncGroupPlayer.can_group_with skips a member that follows another player. The leader's list only stands in for it in SyncGroupProvider._group_options, at group creation, and the README no longer describes that check. The project's standards count a README made wrong by a change as a problem.\n- [problem] tests/scenarios/test_grouping.py:2704 The two new scenario tests (this one and `test_a_sync_group_takes_a_receiver_on_its_tv_input_and_another_speaker`) are named by no entry in `controllers/players/SCENARIOS.md` in the merged tree, so the new behaviour is undocumented there and `test_scenarios_document.py` will fail once this is merged onto the current base. Add them to the entry whose rule they prove, or write a new entry.: confirmed. Neither new scenario test is named in SCENARIOS.md in the merged code, and test_scenarios_document.py reports every scenario test that no entry names, so it will fail.\n\n**Ready to post**\n\n```\nmusic_assistant/models/player_state.py:1164: The PR adds a parameter list to the docstring of a private helper, which the review guidelines list as a minor style point.\n```\n\n```\nmusic_assistant/models/player_state.py:1196: The new private helper has a docstring longer than one line, which the review guidelines list as a minor style point.\n```\n\n```\ntests/scenarios/test_grouping.py:2656: The new private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9382\">server#9382</a> Let an empty group take a speaker that is playing its own input (L, almost ready, draft, no Sage review)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 318fdf9._\n\nOnly minor docstring points were confirmed, and all earlier requested changes are fixed. The review isn't complete, and no test on real hardware is confirmed yet.\n\n**Human reviews**\n\n6 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9382#pullrequestreview-6502815677\n\n**Review per model**\n\n_GPT_\n\n- [minor] music_assistant/models/player_state.py:1164 The new parameter documentation expands a private helper's docstring contrary to the review guidelines. Keep the docstring to one line and move any necessary implementation details into inline comments.: confirmed. The change adds a :param: entry to the docstring of the private helper _can_group_with, while the team keeps private-method docstrings to one line without parameter lists. Style only.\n- [minor] music_assistant/models/player_state.py:1196 The new private helper has a multiline docstring. Condense it to a single line describing the protocol grouping candidates it returns.: confirmed. The new private helper _protocol_can_group_with has a multi-line docstring where the team asks for one line. Style only.\n- [minor] tests/scenarios/test_grouping.py:2656 The private scenario helper has a multiline docstring with parameter and return documentation. Keep it to one line describing the receiver, speaker and empty group it creates.: confirmed. The new private test helper _receiver_on_its_tv has a multi-line docstring with :param: and :return: entries where the team asks for one line. Style only.\n\n**Ready to post**\n\n```\nmusic_assistant/models/player_state.py:1164: The change adds a :param: entry to the docstring of the private helper _can_group_with, while the team keeps private-method docstrings to one line without parameter lists. Style only.\n```\n\n```\nmusic_assistant/models/player_state.py:1196: The new private helper _protocol_can_group_with has a multi-line docstring where the team asks for one line. Style only.\n```\n\n```\ntests/scenarios/test_grouping.py:2656: The new private test helper _receiver_on_its_tv has a multi-line docstring with :param: and :return: entries where the team asks for one line. Style only.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9385": {
   "fingerprint": [
-   "2026-12-25T00:30:07Z",
-   "05350e44b3dab20b1d9966586a7f51ee5f729dfb",
-   null,
+   "2026-12-25T01:13:29Z",
+   "5df8a419aa2da904c62e2a45a2793a9e07cea01d",
+   "0f5f06c2e9041cc6c9afb1f6994b6bd04cf74de4",
    false,
    null,
    null,
@@ -8596,10 +8509,10 @@
    "title": "Show an external source when another app plays to a Sonos speaker",
    "author": "jbergler",
    "draft": false,
-   "head_sha": "05350e44b3dab20b1d9966586a7f51ee5f729dfb",
+   "head_sha": "5df8a419aa2da904c62e2a45a2793a9e07cea01d",
    "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "05350e44b3dab20b1d9966586a7f51ee5f729dfb",
+   "reviewed_head_sha": "5df8a419aa2da904c62e2a45a2793a9e07cea01d",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -8610,7 +8523,6 @@
    "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "newcomer: no issue or request linked",
     "first-time contributor"
    ],
    "open_points": [],
@@ -8619,9 +8531,9 @@
     "ok": false
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9385#pullrequestreview-6502475877",
-   "request_id": "server-9385-issue-8050839599",
-   "reviewed_at": "2026-12-25T00:34:29Z",
+   "posted": "https://github.com/music-assistant/server/pull/9385#pullrequestreview-6502817509",
+   "request_id": "server-9385-issue-8051838337",
+   "reviewed_at": "2026-12-25T01:19:33Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -8629,8 +8541,9 @@
    "planned": [
     {
      "action": "ask hardware",
-     "detail": "waiting for the refresh after newer talk",
-     "note": true
+     "detail": "the author hasn't said whether it was tested on real hardware",
+     "text": "@jbergler Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real Sonos speaker? If so, please say what you tested. If you have a Sonos speaker, the Music Assistant DEV SERVER app is an easy way to try this PR with it: stop your Music Assistant app, install the DEV app, set its server_repo option to pr-9385 and start it (see [its README](https://github.com/music-assistant/home-assistant-addon/blob/main/music_assistant_dev/README.md)).",
+     "outcome": "posted https://github.com/music-assistant/server/pull/9385#issuecomment-8051976829"
     }
    ],
    "if_undone": [
@@ -8638,14 +8551,14 @@
    ],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9385\">server#9385</a> Show an external source when another app plays to a Sonos speaker (M, almost ready, waiting for author, newcomer: no issue or request linked, first-time contributor)</summary>\n\n_Entry built in the 00:34 UTC, Dec 25 run from the review of 05350e4._\n\nNo changes are requested. The one reported issue is a narrow reconnect case that keeps the old display, so it counts as minor.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9385#pullrequestreview-6502475877\n\n**Waiting:**\n\n- ask hardware: waiting for the refresh after newer talk\n\n**Review per model**\n\n_GPT_\n\n- [critical] music_assistant/providers/sonos/player.py:1826 If another controller takes over while the Sonos connection is down, the eviction event is missed and `_plays_own_session()` still returns true from the retained queue ID after reconnect. The nameless external playback is then reported as MA's queue again; distinguish a pending MA load from stale queue ownership and add a reconnect takeover test.: downgraded as minor. The path exists: a reconnect keeps the queue ID, so _plays_own_session() stays true if the eviction event was missed. It needs our queue loaded, a dropped connection, and a takeover in that window by a UPnP controller that sends no title. The speaker then shows our queue as before this PR, until a stop or a new load. Keeping the queue across a reconnect is deliberate and has a test, and a takeover while connected is handled and tested.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/sonos/player.py:2402: The path exists: a reconnect keeps the queue ID, so _plays_own_session() stays true if the eviction event was missed. It needs our queue loaded, a dropped connection, and a takeover in that window by a UPnP controller that sends no title. The speaker then shows our queue as before this PR, until a stop or a new load. Keeping the queue across a reconnect is deliberate and has a test, and a takeover while connected is handled and tested.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9385\">server#9385</a> Show an external source when another app plays to a Sonos speaker (M, almost ready, waiting for author, first-time contributor)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 5df8a41._\n\nNo requested changes: the earlier takeover problem is fixed and tested, and only two minor points remain. A maintainer tested the fix on a real Sonos-compatible speaker.\n\n**Human reviews**\n\n2 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9385#pullrequestreview-6502817509\n\n**Hourly actions:**\n\n- ask hardware: the author hasn't said whether it was tested on real hardware (posted https://github.com/music-assistant/server/pull/9385#issuecomment-8051976829)\n\n  ```\n  @jbergler Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real Sonos speaker? If so, please say what you tested. If you have a Sonos speaker, the Music Assistant DEV SERVER app is an easy way to try this PR with it: stop your Music Assistant app, install the DEV app, set its server_repo option to pr-9385 and start it (see [its README](https://github.com/music-assistant/home-assistant-addon/blob/main/music_assistant_dev/README.md)).\n  ```\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/sonos/player.py:1780 If the status naming another app's item arrives before the session eviction, while the old container is still reported, that item is saved as ours. Once the container turns nameless, `_plays_nameless_load` rejects it and our queue shows as playing until the item changes. The code doesn't show whether speakers use this order, and the new test only covers the eviction arriving first.: downgraded as minor. The gap exists in the code: a status with the new item that is processed before the session eviction, while our container is still reported, is saved as our own item, and _release_evicted_queue doesn't clear it. Nothing shows that speakers use this order, though. The eviction-first order is guarded and tested, and a maintainer tested a takeover of a playing queue on a real speaker. The effect is a wrong source display until the item changes.\n\n_GPT_\n\n- [critical] music_assistant/providers/sonos/player.py:1779 If the new playback item arrives before the session eviction and metadata update, the old Music Assistant container causes the external item's ID to be cached as `_own_item_id`. The subsequent nameless report then fails detection for the entire item, leaving the MA queue apparently playing; the takeover test only covers eviction arriving first.: downgraded as minor. The gap exists in the code: a status with the new item that is processed before the session eviction, while our container is still reported, is saved as our own item, and _release_evicted_queue doesn't clear it. Nothing shows that speakers use this order, though. The eviction-first order is guarded and tested, and a maintainer tested a takeover of a playing queue on a real speaker. The effect is a wrong source display until the item changes.\n- [minor] music_assistant/providers/sonos/player.py:2403 Keep the private helper's docstring to one line and omit the parameter list, as required by the review guidelines.: confirmed. The private helper _plays_nameless_load has a multi-line docstring with a parameter list. The review guidelines ask for one line without parameters on private methods and rate this as minor.\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/sonos/player.py:2403 The docstring of the new private method `_plays_nameless_load` spans several lines and has a `:param:` list. Shorten it to one line, such as \"Return whether a group without a named source plays what another controller loaded.\"; the README section added in this PR already covers the rest.: confirmed. The private helper _plays_nameless_load has a multi-line docstring with a parameter list. The review guidelines ask for one line without parameters on private methods and rate this as minor.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/sonos/player.py:1780: The gap exists in the code: a status with the new item that is processed before the session eviction, while our container is still reported, is saved as our own item, and _release_evicted_queue doesn't clear it. Nothing shows that speakers use this order, though. The eviction-first order is guarded and tested, and a maintainer tested a takeover of a playing queue on a real speaker. The effect is a wrong source display until the item changes.\n```\n\n```\nmusic_assistant/providers/sonos/player.py:2403: The private helper _plays_nameless_load has a multi-line docstring with a parameter list. The review guidelines ask for one line without parameters on private methods and rate this as minor.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9387": {
   "fingerprint": [
-   "2026-12-25T00:33:35Z",
-   "0405c17b567bc4e92fdf0a97059535b63f85cea5",
-   "21f1961129ea2b3b3249e45329bd46a83de96a39",
+   "2026-12-25T00:55:51Z",
+   "9c980cc1bbfddb51d5a423912ada7a20e74020ec",
+   "efd5cdea576276dd8c7676b8e83917b6b29a5269",
    false,
    null,
    null,
@@ -8660,9 +8573,437 @@
    "title": "Add bass management for 5.1 and 7.1 players",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "0405c17b567bc4e92fdf0a97059535b63f85cea5",
+   "head_sha": "9c980cc1bbfddb51d5a423912ada7a20e74020ec",
    "base": "dev",
    "size": "XL",
+   "reviewed_head_sha": "9c980cc1bbfddb51d5a423912ada7a20e74020ec",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [
+    "spec 3/3"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
+   "spec": [
+    {
+     "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/streams/audio.py:6479 builds the filters with the shared crossover frequency setting; covered by test_the_subwoofer_and_the_speaker_add_up_to_the_source in tests/controllers/streams/test_bass_management.py"
+    },
+    {
+     "requirement": "The subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
+     "status": "met",
+     "evidence": "music_assistant/helpers/dsp.py:609 adds the bass 10 dB lower for an amplifier that plays the LFE 10 dB louder, and music_assistant/helpers/dsp.py:647 limits the LFE only; covered by tests/helpers/test_dsp_bass_management.py"
+    },
+    {
+     "requirement": "A stereo pair and 2.1 keep today's rule.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/streams/audio.py:6491 adds no filters unless the stream has a 5.1 or 7.1 layout; covered by test_a_stereo_stream_plays_no_bass_management"
+    },
+    {
+     "requirement": "When a speaker of a set is away, the others keep their own channel and play on.",
+     "status": "not-applicable",
+     "evidence": "The PR covers bass management for a single 5.1 or 7.1 player only."
+    },
+    {
+     "requirement": "The group carries the layout of its widest player; every member gets its own version.",
+     "status": "not-applicable",
+     "evidence": "Delivered in music-assistant/server#9365, not part of this PR."
+    },
+    {
+     "requirement": "A stereo member gets the stereo mix.",
+     "status": "not-applicable",
+     "evidence": "Delivered in music-assistant/server#9365, not part of this PR."
+    },
+    {
+     "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
+     "status": "not-applicable",
+     "evidence": "The PR covers bass management for a single 5.1 or 7.1 player only."
+    },
+    {
+     "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
+     "status": "not-applicable",
+     "evidence": "The PR covers bass management for a single 5.1 or 7.1 player only."
+    },
+    {
+     "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
+     "status": "not-applicable",
+     "evidence": "The PR covers bass management for a single 5.1 or 7.1 player only."
+    },
+    {
+     "requirement": "The universal group follows the same rule.",
+     "status": "not-applicable",
+     "evidence": "The PR covers bass management for a single 5.1 or 7.1 player only."
+    },
+    {
+     "requirement": "More channels in the dialog that combines speakers.",
+     "status": "not-applicable",
+     "evidence": "The PR covers bass management for a single 5.1 or 7.1 player only."
+    },
+    {
+     "requirement": "Lab test: a tone per channel, each found at its own speaker.",
+     "status": "not-applicable",
+     "evidence": "This lab test belongs to the surround sets and groups, which this PR does not cover."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9387#pullrequestreview-6502651705",
+   "request_id": "server-9387-issue-8051307936",
+   "reviewed_at": "2026-12-25T00:55:53Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [
+    566
+   ],
+   "planned": [
+    {
+     "action": "board link",
+     "detail": "backlog#566",
+     "issue": 566,
+     "data": {
+      "body": "Bass management for a single 5.1 or 7.1 player from music-assistant/backlog#566, with a crossover frequency setting and a limiter on the subwoofer channel only."
+     },
+     "outcome": "dispatched"
+    }
+   ],
+   "if_undone": [
+    "board link"
+   ],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9387\">server#9387</a> Add bass management for 5.1 and 7.1 players (XL, almost ready, draft, spec 3/3)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 9c980cc._\n\nNo requested changes: only three minor docstring points were confirmed, and the backlog requirements for a single 5.1 or 7.1 player are met. A test on real hardware is not yet confirmed.\n\n**Human reviews**\n\n2 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Bass management for a single 5.1 or 7.1 player, on the same crossover. | met | music_assistant/controllers/streams/audio.py:6479 builds the filters with the shared crossover frequency setting; covered by test_the_subwoofer_and_the_speaker_add_up_to_the_source in tests/controllers/streams/test_bass_management.py |\n| The subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only. | met | music_assistant/helpers/dsp.py:609 adds the bass 10 dB lower for an amplifier that plays the LFE 10 dB louder, and music_assistant/helpers/dsp.py:647 limits the LFE only; covered by tests/helpers/test_dsp_bass_management.py |\n| A stereo pair and 2.1 keep today's rule. | met | music_assistant/controllers/streams/audio.py:6491 adds no filters unless the stream has a 5.1 or 7.1 layout; covered by test_a_stereo_stream_plays_no_bass_management |\n| When a speaker of a set is away, the others keep their own channel and play on. | not-applicable | The PR covers bass management for a single 5.1 or 7.1 player only. |\n| The group carries the layout of its widest player; every member gets its own version. | not-applicable | Delivered in music-assistant/server#9365, not part of this PR. |\n| A stereo member gets the stereo mix. | not-applicable | Delivered in music-assistant/server#9365, not part of this PR. |\n| Speakers combined into a set with centre, surround and side speakers, a channel each. | not-applicable | The PR covers bass management for a single 5.1 or 7.1 player only. |\n| A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1. | not-applicable | The PR covers bass management for a single 5.1 or 7.1 player only. |\n| A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers. | not-applicable | The PR covers bass management for a single 5.1 or 7.1 player only. |\n| The universal group follows the same rule. | not-applicable | The PR covers bass management for a single 5.1 or 7.1 player only. |\n| More channels in the dialog that combines speakers. | not-applicable | The PR covers bass management for a single 5.1 or 7.1 player only. |\n| Lab test: a tone per channel, each found at its own speaker. | not-applicable | This lab test belongs to the surround sets and groups, which this PR does not cover. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9387#pullrequestreview-6502651705\n\n**Hourly actions:**\n\n- board link: backlog#566 (dispatched)\n\n  ```\n  {\n   \"body\": \"Bass management for a single 5.1 or 7.1 player from music-assistant/backlog#566, with a crossover frequency setting and a limiter on the subwoofer channel only.\"\n  }\n  ```\n\n**Review per model**\n\n_GPT_\n\n- [minor] music_assistant/controllers/streams/audio.py:6482 The private `_get_bass_management_params` method has a multi-line docstring with a parameter list. Reduce it to a single sentence describing the returned filters, following the private-method documentation convention.: confirmed. The private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.\n- [minor] tests/controllers/streams/test_bass_management.py:62 The private `_plan` helper has a multi-line docstring with a parameter list; use a single-line description instead.: confirmed. The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.\n- [minor] tests/controllers/streams/test_bass_management_routes.py:92 The private `_play` helper has a multi-line docstring with a parameter list; reduce it to a single-line description.: confirmed. The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/streams/audio.py:6482: The private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.\n```\n\n```\ntests/controllers/streams/test_bass_management.py:62: The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.\n```\n\n```\ntests/controllers/streams/test_bass_management_routes.py:92: The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9388": {
+  "fingerprint": [
+   "2026-12-25T01:11:43Z",
+   "ca7f9deb137350ba321a8fb911fe48fed82f39a7",
+   "b9446c52c666b39ae48d4bffb2b8c6dfc0787e18",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9388,
+   "title": "Prepare adding and removing two speakers of a multi-channel player at once",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "ca7f9deb137350ba321a8fb911fe48fed82f39a7",
+   "base": "dev",
+   "size": "L",
+   "reviewed_head_sha": "ca7f9deb137350ba321a8fb911fe48fed82f39a7",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [
+    "spec 2/2"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
+   "spec": [
+    {
+     "requirement": "Decided layouts: a centre and a subwoofer are added one at a time, surround and rear speakers as a pair (this PR: the commands can add or remove two speakers at once).",
+     "status": "met",
+     "evidence": "music_assistant/controllers/players/multi_channel.py:70 and :106; test_two_speakers_go_in_and_out_of_a_set_together in tests/providers/sendspin/test_multi_channel.py"
+    },
+    {
+     "requirement": "Combining speakers stays a Sendspin feature; other players do not get it.",
+     "status": "met",
+     "evidence": "The controller still refuses a provider without CREATE_MULTI_CHANNEL_PLAYER in _get_multi_channel_provider, music_assistant/controllers/players/multi_channel.py; test_a_change_of_a_set_the_controller_can_not_pass_on_is_refused"
+    },
+    {
+     "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
+     "status": "not-applicable",
+     "evidence": "The PR says it is only preparation; the new layouts themselves are not part of it."
+    },
+    {
+     "requirement": "A group carries surround when one of its players takes it; every member gets its own version and a stereo member gets the stereo mix.",
+     "status": "not-applicable",
+     "evidence": "Ticked in the backlog item as done in music-assistant/server#9365; not part of this PR."
+    },
+    {
+     "requirement": "The others keep their own channel and play on when a speaker is away, and the subwoofer gets the bass of the main speakers plus the subwoofer channel.",
+     "status": "not-applicable",
+     "evidence": "Playback behaviour is not part of this preparation PR."
+    },
+    {
+     "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
+     "status": "not-applicable",
+     "evidence": "Not part of this preparation PR."
+    },
+    {
+     "requirement": "A speaker that plays more than two channels.",
+     "status": "not-applicable",
+     "evidence": "Not part of this preparation PR."
+    },
+    {
+     "requirement": "The universal group follows the same rule.",
+     "status": "not-applicable",
+     "evidence": "Not part of this preparation PR."
+    },
+    {
+     "requirement": "More channels in the dialog that combines speakers.",
+     "status": "not-applicable",
+     "evidence": "Frontend work, not part of this PR."
+    },
+    {
+     "requirement": "Lab test: a tone per channel, each found at its own speaker.",
+     "status": "not-applicable",
+     "evidence": "Not part of this preparation PR."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9388#pullrequestreview-6502747123",
+   "request_id": "server-9388-issue-8051663686",
+   "reviewed_at": "2026-12-25T01:11:44Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [
+    566
+   ],
+   "planned": [
+    {
+     "action": "board link",
+     "detail": "backlog#566",
+     "issue": 566,
+     "data": {
+      "body": "Preparation for surround sets in music-assistant/backlog#566: two speakers can be added to or removed from a multi-channel player in one call. The new layouts themselves are not included."
+     },
+     "outcome": "dispatched"
+    }
+   ],
+   "if_undone": [
+    "board link"
+   ],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9388\">server#9388</a> Prepare adding and removing two speakers of a multi-channel player at once (L, almost ready, draft, spec 2/2)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of ca7f9de._\n\nNo changes are needed: the preparation for adding and removing two speakers at once is sound, with only optional style and simplification points. A test on a real Sendspin speaker is not confirmed yet.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Decided layouts: a centre and a subwoofer are added one at a time, surround and rear speakers as a pair (this PR: the commands can add or remove two speakers at once). | met | music_assistant/controllers/players/multi_channel.py:70 and :106; test_two_speakers_go_in_and_out_of_a_set_together in tests/providers/sendspin/test_multi_channel.py |\n| Combining speakers stays a Sendspin feature; other players do not get it. | met | The controller still refuses a provider without CREATE_MULTI_CHANNEL_PLAYER in _get_multi_channel_provider, music_assistant/controllers/players/multi_channel.py; test_a_change_of_a_set_the_controller_can_not_pass_on_is_refused |\n| Speakers combined into a set with centre, surround and side speakers, a channel each. | not-applicable | The PR says it is only preparation; the new layouts themselves are not part of it. |\n| A group carries surround when one of its players takes it; every member gets its own version and a stereo member gets the stereo mix. | not-applicable | Ticked in the backlog item as done in music-assistant/server#9365; not part of this PR. |\n| The others keep their own channel and play on when a speaker is away, and the subwoofer gets the bass of the main speakers plus the subwoofer channel. | not-applicable | Playback behaviour is not part of this preparation PR. |\n| Bass management for a single 5.1 or 7.1 player, on the same crossover. | not-applicable | Not part of this preparation PR. |\n| A speaker that plays more than two channels. | not-applicable | Not part of this preparation PR. |\n| The universal group follows the same rule. | not-applicable | Not part of this preparation PR. |\n| More channels in the dialog that combines speakers. | not-applicable | Frontend work, not part of this PR. |\n| Lab test: a tone per channel, each found at its own speaker. | not-applicable | Not part of this preparation PR. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9388#pullrequestreview-6502747123\n\n**Hourly actions:**\n\n- board link: backlog#566 (dispatched)\n\n  ```\n  {\n   \"body\": \"Preparation for surround sets in music-assistant/backlog#566: two speakers can be added to or removed from a multi-channel player in one call. The new layouts themselves are not included.\"\n  }\n  ```\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/players/multi_channel.py:179 The docstring of the new private method `_get_multi_channel_speakers` runs over several lines and lists parameters and errors, while the review guidelines ask for one line on private methods.: confirmed. The new private helper has a multi-line docstring with parameter and error lists, while the review guidelines ask for one line on private methods. Style only.\n\n_GPT_\n\n- [critical] music_assistant/providers/sendspin/provider.py:1366 Both speakers have already been removed from persistent configuration, but the second speaker's ownership and release record are not updated until the first speaker finishes ungrouping. If that await raises or is cancelled, the second speaker remains claimed by a set that no longer contains it; update both speakers' ownership and release records before awaiting either ungroup operation.: rejected. No plausible way to go wrong in normal use. It needs the first speaker's ungroup to raise or be cancelled, and nothing in the code shows that happening: websocket commands run in a task of their own that a disconnect does not cancel. With the layouts of today, removing two speakers never leaves a valid layout, so remove_speakers refuses it before this loop; the test of a successful removal of two has to patch in an extra layout. The ownership map is also rebuilt from the stored record on a restart.\n- [minor] music_assistant/controllers/players/multi_channel.py:179 The new private helper has a multiline docstring with parameter and exception lists. Reduce it to a single-line description in accordance with the review guidelines.: confirmed. The new private helper has a multi-line docstring with parameter and error lists, while the review guidelines ask for one line on private methods. Style only.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/players/multi_channel.py:179 The new private helper `_get_multi_channel_speakers` has a multi-line docstring with `:param:` and `:raises:` blocks. Shorten it to one line, such as \"Return the channels of each speaker by the id of its protocol on the provider.\": confirmed. The new private helper has a multi-line docstring with parameter and error lists, while the review guidelines ask for one line on private methods. Style only.\n- [minor] music_assistant/providers/sendspin/provider.py:1368 A removal does not change the group id, name or own channels that `_store_group` writes for the speakers that stay, and `write_group`/`_send_group` skip a group that was already reported or sent, so this call normally sends nothing. The new two-speaker test confirms this (each remaining speaker still has one group command); drop the call and the test that only checks the private method is called, or add it when the stored group depends on the other speakers.: confirmed. A removal does not change the group id, name or own channels stored on the speakers that stay, and write_group and _send_group skip a group already reported or sent, so the call normally sends nothing. It is harmless and the description names it as intended, so this is optional.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/players/multi_channel.py:179: The new private helper has a multi-line docstring with parameter and error lists, while the review guidelines ask for one line on private methods. Style only.\n```\n\n```\nmusic_assistant/providers/sendspin/provider.py:1368: A removal does not change the group id, name or own channels stored on the speakers that stay, and write_group and _send_group skip a group already reported or sent, so the call normally sends nothing. It is harmless and the description names it as intended, so this is optional.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9389": {
+  "fingerprint": [
+   "2026-12-25T01:14:47Z",
+   "91246ac2130b3cb45846bb4fc9d64f6e1e002649",
+   "55f1b480c7c20f42b633c9d9ac37c41a9ea3c2f7",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9389,
+   "title": "Skip an unchanged library sync again when the same item keeps failing",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "91246ac2130b3cb45846bb4fc9d64f6e1e002649",
+   "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": "91246ac2130b3cb45846bb4fc9d64f6e1e002649",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": "PR must be open and not a draft; music_assistant/models/music_provider.py is outside providers; tests/controllers/music/test_library_sync_marker.py is outside providers; must touch exactly one provider, touches ['apple_music', 'spotify']; provider spotify is excluded from auto-approval",
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [
+    "spec 0/0"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+     "status": "not-applicable",
+     "evidence": "The PR gives its related issue as n/a; backlog#123 appears only as an example in the PR template's hidden comment. This is a frontend item and the PR only changes the server's library sync."
+    },
+    {
+     "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
+     "status": "not-applicable",
+     "evidence": "Frontend item from the PR template's example link, unrelated to this server PR."
+    },
+    {
+     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+     "status": "not-applicable",
+     "evidence": "Frontend item from the PR template's example link, unrelated to this server PR."
+    },
+    {
+     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+     "status": "not-applicable",
+     "evidence": "Frontend item from the PR template's example link, unrelated to this server PR."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9389#pullrequestreview-6502768493",
+   "request_id": "server-9389-issue-8051747289",
+   "reviewed_at": "2026-12-25T01:14:49Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [
+    123
+   ],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9389\">server#9389</a> Skip an unchanged library sync again when the same item keeps failing (M, ready to merge, draft, spec 0/0)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 91246ac._\n\nNo changes are requested, and the earlier point about the record of failed items expiring too soon is fixed and tested. Only two minor style points in the tests remain.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`. | not-applicable | The PR gives its related issue as n/a; backlog#123 appears only as an example in the PR template's hidden comment. This is a frontend item and the PR only changes the server's library sync. |\n| The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step. | not-applicable | Frontend item from the PR template's example link, unrelated to this server PR. |\n| A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page. | not-applicable | Frontend item from the PR template's example link, unrelated to this server PR. |\n| shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify. | not-applicable | Frontend item from the PR template's example link, unrelated to this server PR. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9389#pullrequestreview-6502768493\n\n**Review per model**\n\n_GPT_\n\n- [minor] tests/controllers/music/test_library_sync_marker.py:235 The private `_sync` helper has a multiline docstring with a parameter list. Reduce it to a single line describing the simulated sync and its return value.: confirmed. The private test helper `_sync` has a multi-line docstring with a parameter list, while the team's guidelines ask for one line on private methods. It is style only.\n- [minor] tests/controllers/music/test_library_sync_marker.py:305 This comment restates the assertion immediately below it and can be removed.: confirmed. The comment mostly repeats what the assertion below it already says. It is style only.\n\n**Ready to post**\n\n```\ntests/controllers/music/test_library_sync_marker.py:235: The private test helper `_sync` has a multi-line docstring with a parameter list, while the team's guidelines ask for one line on private methods. It is style only.\n```\n\n```\ntests/controllers/music/test_library_sync_marker.py:305: The comment mostly repeats what the assertion below it already says. It is style only.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9390": {
+  "fingerprint": [
+   "2026-12-25T00:55:23Z",
+   "1dc5f3aa1edaa450a9335552afdd8ae2afe391c7",
+   "f785a273b638b8609a7ebb72d6aeccaa6dc1db89",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9390,
+   "title": "Rename the Stereo sources setting to Stereo upmix",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "1dc5f3aa1edaa450a9335552afdd8ae2afe391c7",
+   "base": "multi-channel-bass-management",
+   "size": "M",
+   "reviewed_head_sha": "1dc5f3aa1edaa450a9335552afdd8ae2afe391c7",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": "PR must be open and not a draft; base must be dev; music_assistant/controllers/streams/README.md is outside providers; music_assistant/strings.json is outside providers; music_assistant/translations/en.json is outside providers; provider sendspin is excluded from auto-approval",
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [
+    "spec 2/2"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", through the normal stream with seek, gapless playback, crossfade, volume normalisation and DSP.",
+     "status": "not-applicable",
+     "evidence": "The PR only renames the texts of one setting; the 5.1 and 7.1 choices are unchanged (music_assistant/strings.json:211)."
+    },
+    {
+     "requirement": "Surround works for own files, media servers, URLs and live sources; streaming services stay stereo.",
+     "status": "not-applicable",
+     "evidence": "The PR changes only texts and READMEs, no source handling."
+    },
+    {
+     "requirement": "A stereo source plays on the front speakers by default; an upmixer that uses all speakers is a choice per player.",
+     "status": "met",
+     "evidence": "The default stays front speakers (music_assistant/constants.py:617) and the choices are now labelled as an upmix setting (music_assistant/strings.json:219)."
+    },
+    {
+     "requirement": "A player that cannot play surround keeps getting the stereo mix it gets today, also next to a surround player in the same group.",
+     "status": "not-applicable",
+     "evidence": "The PR changes no stream or group code."
+    },
+    {
+     "requirement": "Sendspin speakers can be combined into one surround player.",
+     "status": "not-applicable",
+     "evidence": "Only the setting's name in the Sendspin README changes (music_assistant/providers/sendspin/README.md:458)."
+    },
+    {
+     "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
+     "status": "met",
+     "evidence": "The config key, option values and default are unchanged, so stored choices keep working (music_assistant/constants.py:194)."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9390#pullrequestreview-6502647773",
+   "request_id": "server-9390-issue-8051341846",
+   "reviewed_at": "2026-12-25T00:55:25Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [
+    494
+   ],
+   "planned": [
+    {
+     "action": "board link",
+     "detail": "backlog#494",
+     "issue": 494,
+     "data": {
+      "body": "Renames the per-player setting for how stereo music plays on a 5.1 or 7.1 player to \"Stereo upmix\", with clearer option names; texts only."
+     },
+     "outcome": "dispatched"
+    }
+   ],
+   "if_undone": [
+    "board link"
+   ],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9390\">server#9390</a> Rename the Stereo sources setting to Stereo upmix (M, ready to merge, draft, spec 2/2)</summary>\n\n_Entry built in the 01:17 UTC, Dec 25 run from the review of 1dc5f3a._\n\nA text-only rename that keeps stored choices working. One minor wording point, no requested changes.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", through the normal stream with seek, gapless playback, crossfade, volume normalisation and DSP. | not-applicable | The PR only renames the texts of one setting; the 5.1 and 7.1 choices are unchanged (music_assistant/strings.json:211). |\n| Surround works for own files, media servers, URLs and live sources; streaming services stay stereo. | not-applicable | The PR changes only texts and READMEs, no source handling. |\n| A stereo source plays on the front speakers by default; an upmixer that uses all speakers is a choice per player. | met | The default stays front speakers (music_assistant/constants.py:617) and the choices are now labelled as an upmix setting (music_assistant/strings.json:219). |\n| A player that cannot play surround keeps getting the stereo mix it gets today, also next to a surround player in the same group. | not-applicable | The PR changes no stream or group code. |\n| Sendspin speakers can be combined into one surround player. | not-applicable | Only the setting's name in the Sendspin README changes (music_assistant/providers/sendspin/README.md:458). |\n| Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player. | met | The config key, option values and default are unchanged, so stored choices keep working (music_assistant/constants.py:194). |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9390#pullrequestreview-6502647773\n\n**Hourly actions:**\n\n- board link: backlog#494 (dispatched)\n\n  ```\n  {\n   \"body\": \"Renames the per-player setting for how stereo music plays on a 5.1 or 7.1 player to \\\"Stereo upmix\\\", with clearer option names; texts only.\"\n  }\n  ```\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/strings.json:220 \"Music recorded in 5.1 or 7.1 always plays as it was recorded\" is not true for every setup: a 7.1 file on a player set to 5.1 is folded down to 5.1, and in a group the music can play as a stereo mix. The streams README describes both.: downgraded as minor. The wording is too broad: the streams README says a 7.1 source is folded in a 5.1 stream. But the sentence ends with \"this setting does not change it\", which is correct, and it leads to no wrong choice for this setting. It is an optional wording fix; nothing breaks.\n\n_GPT_\n\n- [problem] music_assistant/strings.json:220 The new claim that 5.1 or 7.1 recordings always play as recorded is misleading: a 7.1 recording is downmixed when the output is set to 5.1. Say that Stereo upmix does not affect surround recordings without promising unchanged playback, and update the English translation accordingly.: downgraded as minor. The wording is too broad: the streams README says a 7.1 source is folded in a 5.1 stream. But the sentence ends with \"this setting does not change it\", which is correct, and it leads to no wrong choice for this setting. It is an optional wording fix; nothing breaks.\n\n_OHF-Sage_\n\n- [minor] music_assistant/strings.json:220 \"Music recorded in 5.1 or 7.1 always plays as it was recorded\" is not true in general: the streams README says a 7.1 source is folded, at a lower level, in a 5.1 stream, and \"Bass management\" moves the bass of surround music too. Keep only the claim about this setting, e.g. \"This setting does not change music recorded in 5.1 or 7.1\", and regenerate en.json.: downgraded as minor. The wording is too broad: the streams README says a 7.1 source is folded in a 5.1 stream. But the sentence ends with \"this setting does not change it\", which is correct, and it leads to no wrong choice for this setting. It is an optional wording fix; nothing breaks.\n\n**Ready to post**\n\n```\nmusic_assistant/strings.json:220: The wording is too broad: the streams README says a 7.1 source is folded in a 5.1 stream. But the sentence ends with \"this setting does not change it\", which is correct, and it leads to no wrong choice for this setting. It is an optional wording fix; nothing breaks.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9391": {
+  "fingerprint": [
+   "2026-12-25T01:15:14Z",
+   "6dc4c00a8624fd279fc44860830f2d45f04565d4",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9391,
+   "title": "Keep a new server's background lookups within its proxy budget",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "6dc4c00a8624fd279fc44860830f2d45f04565d4",
+   "base": "dev",
+   "size": "L",
    "reviewed_head_sha": null,
    "verdict": null,
    "review_incomplete": false,
@@ -8686,13 +9027,13 @@
    "attention_since": null,
    "support_issues": [],
    "backlog": [
-    566
+    123
    ],
    "planned": [],
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9387\">server#9387</a> Add bass management for 5.1 and 7.1 players (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (0405c17) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9391\">server#9391</a> Keep a new server's background lookups within its proxy budget (L, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (6dc4c00) yet._\n\n</details>\n\n",
   "carried": false
  },
  "support#6763": {
