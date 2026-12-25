@@ -6,32 +6,32 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private method `_second_ahead` has a multi-line docstring with a parameter list, while the team's guidelines ask for one line on private methods. Style only.",
-    "file": "music_assistant/controllers/streams/audio_buffer.py",
-    "line": 1103
-   },
-   {
-    "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The kept tail is the source audio just before the join, and the next item places it at its own normal speed and then cuts exactly those frames, so the frame count after atempo doesn't matter. A read at another speed starts on nothing. test_the_track_after_one_at_another_speed_starts_on_its_end plays a 1.25x item into a normal one and checks that there is no step at the join. Speed can also only be changed for audiobooks and podcasts.",
+    "reason": "Keeping the end from before the speed change is a documented choice, and a test plays a 1.25x item into a normal one and asserts there is no step at the join. Speed only applies to audiobooks and podcast episodes, and the next such item takes over the speed and starts on nothing, so the kept end is only used when an item at normal speed follows. It only primes the filters and is cut from the output, so no samples or frames are lost.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 2487
+   },
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method `_second_ahead` has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/controllers/streams/audio_buffer.py",
+    "line": 1103
    }
   ],
   "spec": [
    {
     "requirement": "The group carries the layout of its widest player; every member gets its own version.",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9365. This PR only names backlog#566 as a related issue and changes how stereo and mono music is placed."
+    "evidence": "Delivered in music-assistant/server#9365; this PR only changes how stereo and mono music is placed in a layout."
    },
    {
     "requirement": "A stereo member gets the stereo mix.",
@@ -41,42 +41,42 @@
    {
     "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
     "status": "not-applicable",
-    "evidence": "The PR description does not claim this part of the item."
+    "evidence": "Not claimed by this PR, which covers the Stereo upmix choices only."
    },
    {
-    "requirement": "When a speaker is away the others keep their own channel; the subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
+    "requirement": "The others keep playing their own channel when a speaker is away, and the subwoofer gets the bass of every main speaker plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
     "status": "not-applicable",
-    "evidence": "A recorded decision for combined sets, which this PR does not build."
+    "evidence": "A decision for surround sets and bass management; this PR does not change that routing."
    },
    {
     "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9387. This PR only changes the placement of stereo music ahead of it."
+    "evidence": "Delivered in music-assistant/server#9387; this PR only changes the stereo placement ahead of it."
    },
    {
     "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
     "status": "not-applicable",
-    "evidence": "The PR description does not claim this part of the item."
+    "evidence": "Not claimed by this PR."
    },
    {
     "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
     "status": "not-applicable",
-    "evidence": "A recorded decision for combined sets, which this PR does not build."
+    "evidence": "A decision for combined sets, which this PR does not touch."
    },
    {
     "requirement": "The universal group follows the same rule.",
     "status": "not-applicable",
-    "evidence": "The PR description does not claim this part of the item."
+    "evidence": "Not claimed by this PR."
    },
    {
     "requirement": "More channels in the dialog that combines speakers.",
     "status": "not-applicable",
-    "evidence": "The PR description does not claim this part of the item."
+    "evidence": "Not claimed by this PR."
    },
    {
     "requirement": "Lab test: a tone per channel, each found at its own speaker.",
     "status": "not-applicable",
-    "evidence": "The PR description does not claim this part of the item."
+    "evidence": "Not claimed by this PR."
    }
   ],
   "human_points": [
@@ -85,33 +85,41 @@
     "raised_by": [
      "review-5052527859"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6504747822"
+    ],
     "status": "addressed"
    },
    {
-    "point": "With the Minimal buffer and a long crossfade, keep the stream that is already open when the buffer no longer holds the start of the next track, and test it.",
+    "point": "With the Minimal buffer and a long crossfade, keep the stream that is already open when the buffer no longer holds the start of the next track.",
     "raised_by": [
      "review-5052527863"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6504747822"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Count the full lead-in for the alignment of Surround upmix when the tracks play at different gains, and test it with three consecutive tracks.",
+    "point": "Count the full lead-in for the Surround upmix alignment when consecutive tracks play at different normalization levels.",
     "raised_by": [
      "review-5053025470"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6504938098"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8062481361"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Both upmix choices keep loudness and bass close to what you hear with \u201cOff\u201d for stereo and mono music, and the tests cover levels, bass, timing and transitions between tracks.\n\nThe last timing issue is fixed. Surround upmix now counts the full lead-in even when volume normalization adjusts each track differently. Short tracks still leave some of their own audio for the next track, and a new test covers three consecutive tracks at different normalization levels.\n\nBoth earlier fixes still hold. After a fade-in, Music Assistant keeps the end of the resumed track for the next one. It also keeps the stream open when reading ahead pushes the start of the next track out of the buffer.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Both Stereo upmix choices keep loudness and bass close to what you hear with \u201cOff\u201d for stereo and mono music, and the tests cover levels, bass, timing and transitions between tracks.\n\nAll three earlier requests are now fixed. After a fade-in, Music Assistant keeps the end of the resumed track for the next one. With the Minimal buffer and a long crossfade, it keeps the stream open even when the start of the next track is no longer in the buffer. Surround upmix now counts the full lead-in to keep tracks in sync even when volume normalization adjusts them differently.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -121,13 +129,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Related to backlog#566, but completes none of its open checklist items: it keeps the loudness and bass of stereo and mono music similar with every Stereo upmix choice on 5.1 and 7.1 players.",
+    "covers": "Keeps the loudness and bass of stereo and mono music about the same with every Stereo upmix choice on 5.1 and 7.1 players; the open checklist items of backlog#566 are not part of it.",
     "draft": null
    }
   },
-  "summary": "No changes needed: the earlier alignment problem is fixed and tested, and only a minor docstring style point remains. No test on real hardware has been confirmed yet."
+  "summary": "No changes are needed: one minor docstring point stands, and the concern about items at another speed is covered by a documented choice and a test. The run on real speakers used stereo speakers only, so no Stereo upmix choice was played on a real 5.1 or 7.1 device."
  },
- "request_id": "server-9395-issue-8058089473",
- "seconds": 52.40839735299997,
- "credits": 64.08556
+ "request_id": "server-9395-issue-8062481361",
+ "seconds": 49.391385329000016,
+ "credits": 57.09912
 }
