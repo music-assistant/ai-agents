@@ -6,109 +6,119 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1",
-     "C3",
-     "C4",
-     "C5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helpers in the provider, identity.py and setup_flow.py have multi-line docstrings with parameter lists, while the review guidelines ask for a single line on private methods. This is style only.",
-    "file": "music_assistant/providers/oidc/__init__.py",
-    "line": 294
-   },
-   {
-    "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A reconfigure does skip the External URL check in _ask_preset, but it doesn't cause the failure: without an https External URL, Google sign-ins on the server are refused whether or not someone reconfigures. The refusal tells the user that an administrator must set an https External URL. An earlier warning during reconfigure would only be a nicety.",
+    "reason": "Reconfigure does skip the preset step's HTTPS check, but it doesn't cause the problem: the External URL was already changed elsewhere. Every sign-in rechecks it and is refused with https_external_url_required, which tells the user what to fix. An earlier warning would only be a nicety.",
     "file": "music_assistant/providers/oidc/setup_flow.py",
     "line": 52
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Setup flow forms never send a placeholder: the form engine sets every secure value to None before it publishes the step, so an untouched field comes back empty. The flow then keeps the stored secret for the same issuer and client, the field description says so, and test_reconfigure_keeps_the_secret_of_the_same_client covers it.",
+    "reason": "The setup flow framework strips every secure value before a form reaches the client, so this form never gets a placeholder to send back. An empty field keeps the stored secret, the field description says so, and test_reconfigure_keeps_the_secret_of_the_same_client covers it.",
     "file": "music_assistant/models/setup_flow.py",
     "line": 643
+   },
+   {
+    "ids": [
+     "A3",
+     "A4",
+     "A5",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers in __init__.py, identity.py and setup_flow.py have multi-line docstrings with parameter lists, where the review guidelines ask for one line. This is style only.",
+    "file": "music_assistant/providers/oidc/__init__.py",
+    "line": 294
    }
   ],
   "spec": [
    {
-    "requirement": "OpenID Connect client in helpers/oidc.py: discovery, PKCE, ID token checks, JWKS cache with key rotation, UserInfo, tested against a fake identity provider.",
+    "requirement": "Provider files: __init__.py, setup_flow.py, presets.py, constants.py, strings.json and icon.svg.",
     "status": "met",
-    "evidence": "Already in the base branch (server#8863): music_assistant/helpers/oidc.py:153, tests/helpers/test_oidc.py"
+    "evidence": "All six files are in music_assistant/providers/oidc/."
    },
    {
-    "requirement": "Provider files: __init__.py, setup_flow.py, presets.py, constants.py, strings.json, icon.svg.",
+    "requirement": "The setup flow offers presets for authentik, Authelia, Keycloak, Pocket ID and Google.",
     "status": "met",
-    "evidence": "All are added under music_assistant/providers/oidc/ in the diff"
+    "evidence": "music_assistant/providers/oidc/presets.py (PRESETS)"
    },
    {
-    "requirement": "Setup flow validates the issuer with discovery checks and shows the callback URLs to register.",
+    "requirement": "The setup flow validates the issuer with discovery checks.",
     "status": "met",
-    "evidence": "music_assistant/providers/oidc/setup_flow.py:96 and :215; test_unusable_issuer and test_new_instance"
+    "evidence": "tests/providers/oidc/test_setup_flow.py:266 (test_unusable_issuer)"
    },
    {
-    "requirement": "Presets for Authentik, Authelia, Keycloak, Pocket ID and Google with your own client.",
+    "requirement": "The setup flow shows the callback URLs to register and asks for the client.",
     "status": "met",
-    "evidence": "music_assistant/providers/oidc/presets.py:29"
+    "evidence": "tests/providers/oidc/test_setup_flow.py:193 (test_new_instance)"
    },
    {
-    "requirement": "The Google preset needs an https External URL.",
+    "requirement": "The claims can be configured.",
     "status": "met",
-    "evidence": "music_assistant/providers/oidc/setup_flow.py:89; test_google_needs_an_https_external_url. Sign-ins enforce it too: music_assistant/controllers/webserver/controller.py:325"
-   },
-   {
-    "requirement": "A reconfigure keeps the stored client secret behind the placeholder.",
-    "status": "met",
-    "evidence": "The secret is never sent to the client, and an empty field keeps it: music_assistant/providers/oidc/setup_flow.py:194; test_reconfigure_keeps_the_secret_of_the_same_client"
-   },
-   {
-    "requirement": "Claims can be configured.",
-    "status": "met",
-    "evidence": "Offered as provider options instead of a setup step: music_assistant/providers/oidc/__init__.py get_config_entries; test_claim_names_can_be_changed"
+    "evidence": "music_assistant/providers/oidc/__init__.py:126; they are provider options with defaults instead of a setup step."
    },
    {
     "requirement": "Provisioning in the setup flow.",
     "status": "not-applicable",
-    "evidence": "The PR leaves linking identities to users to #9366; resolve_user refuses every sign-in until then"
+    "evidence": "Not in this PR, which covers part of the item: no user can be linked to an identity yet, and account linking follows in #9366."
    },
    {
-    "requirement": "Login: PKCE, nonce and state, RFC 9207 iss, token endpoint auth methods, every ID token check, JWKS cache with key rotation, userinfo fallback.",
+    "requirement": "The Google preset needs an https External URL.",
     "status": "met",
-    "evidence": "build_authorization_url and complete_authorization in music_assistant/providers/oidc/__init__.py; tests/providers/oidc/test_provider.py and tests/helpers/test_oidc.py. The remote app passes no iss, which the PR states"
+    "evidence": "tests/providers/oidc/test_setup_flow.py:221 (test_google_needs_an_https_external_url)"
    },
    {
-    "requirement": "A sign-in hands the verified identity to the shared linking rules.",
+    "requirement": "A reconfigure keeps the stored client secret without showing it.",
+    "status": "met",
+    "evidence": "tests/providers/oidc/test_setup_flow.py:344 (test_reconfigure_keeps_the_secret_of_the_same_client); an empty field keeps the secret."
+   },
+   {
+    "requirement": "Login: PKCE, nonce and state, token endpoint auth methods, every ID token check, JWKS cache with key rotation, and the userinfo fallback.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/oidc.py:200, 247, 316, 368 and 449, used by music_assistant/providers/oidc/__init__.py:233"
+   },
+   {
+    "requirement": "Login: RFC 9207 iss check for sign-ins that return to the server.",
+    "status": "met",
+    "evidence": "music_assistant/providers/oidc/__init__.py:251; tests/providers/oidc/test_provider.py:119 (test_the_response_must_name_its_issuer)"
+   },
+   {
+    "requirement": "Login: RFC 9207 iss check for sign-ins from the remote app.",
     "status": "not-applicable",
-    "evidence": "The PR leaves account linking to #9366, and setup is limited to development mode until then: music_assistant/providers/oidc/setup_flow.py:47"
+    "evidence": "The description leaves this out of the PR: the remote app only sends the code to auth/exchange. The issuer in the ID token is still checked."
+   },
+   {
+    "requirement": "The verified identity is handed to the shared linking rules.",
+    "status": "not-applicable",
+    "evidence": "The description leaves this to #9366. Until then resolve_user refuses every sign-in and setup only works in development mode (music_assistant/providers/oidc/setup_flow.py:50)."
    },
    {
     "requirement": "Test sign-in step with \"link to my account\".",
     "status": "not-applicable",
-    "evidence": "The PR leaves this to #9366, which a maintainer confirmed on the PR"
+    "evidence": "The description leaves this to #9366, and a maintainer confirmed that in review-5055215134."
    },
    {
-    "requirement": "Tests against a fake identity provider on a pytest-aiohttp test server.",
+    "requirement": "Tests against a fake identity provider on a test server.",
     "status": "met",
-    "evidence": "The idp fixture in tests/helpers/test_oidc.py uses aiohttp_server; it is used by tests/providers/oidc/test_provider.py and test_setup_flow.py"
+    "evidence": "tests/providers/oidc/test_setup_flow.py:136 (test_set_up_and_sign_in) and tests/providers/oidc/test_provider.py"
    },
    {
     "requirement": "DEVELOPMENT.md notes for auth providers.",
     "status": "not-applicable",
-    "evidence": "DEVELOPMENT.md now only points to the contributors site and the READMEs; the auth provider guide is in music_assistant/controllers/webserver/README.md:620"
+    "evidence": "DEVELOPMENT.md has no such notes, and the backlog item ties this PR only to the provider files line. The guide for auth providers is in music_assistant/controllers/webserver/README.md, under \"Adding New Authentication Providers\"."
    }
   ],
   "human_points": [
    {
-    "point": "Every OpenID Connect sign-in is refused; wait for account matching or keep the provider unavailable until it lands.",
+    "point": "Every OIDC sign-in is refused at the account lookup; wait for the account matching or keep OIDC unavailable until it lands.",
     "raised_by": [
      "review-5041392313"
     ],
@@ -118,12 +128,22 @@
     "status": "addressed"
    },
    {
-    "point": "Setup ends without a test sign-in and the option to link the identity to the administrator's account.",
+    "point": "Setup ends without a test sign-in or linking the identity to the administrator's own account.",
     "raised_by": [
      "review-5041392319"
     ],
     "settled_by": [
      "review-5055215134"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "The login button stays visible when the identity provider goes down after loading.",
+    "raised_by": [
+     "review-5055207903"
+    ],
+    "settled_by": [
+     "review-5055215379"
     ],
     "status": "waived"
    },
@@ -138,7 +158,7 @@
     "status": "addressed"
    },
    {
-    "point": "The login button shows an internal ID instead of the provider's name.",
+    "point": "The login button shows the instance ID instead of the provider's name.",
     "raised_by": [
      "review-5041392342"
     ],
@@ -158,32 +178,25 @@
     "status": "addressed"
    },
    {
-    "point": "The webserver guide should describe AuthProvider for redirect sign-ins.",
+    "point": "The webserver README should describe AuthProvider for redirect sign-ins and drop the Home Assistant OAuth provider from the helper list.",
     "raised_by": [
      "pullreview-6490223540"
     ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "The login button stays visible when the identity provider goes down after loading; check periodically or describe this in the README.",
-    "raised_by": [
-     "review-5055207903"
-    ],
     "settled_by": [
-     "review-5055215379",
-     "issue-8067183681"
+     "pullreview-6507920586"
     ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8070622215"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ashtonian! The setup presets and sign-in checks look good, and users get clear explanations when sign-in fails.\n\nThe provider README now explains when the login button disappears if the identity provider goes down, which addresses our last requested change. Setup remains limited to development mode until #9366 adds account linking and the test sign-in.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @ashtonian! The setup presets and the checks that verify who\u2019s signing in and which provider they\u2019re using look good.\n\nAll our earlier requests are settled. Setup stays limited to development mode until #9366 adds account linking and the test sign-in.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -193,20 +206,22 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the provider files, setup flow with presets, sign-in checks and tests of backlog#189. Account linking, provisioning and the test sign-in step follow in #9366.",
+    "covers": "Covers the oidc provider files, the setup flow with presets and issuer checks, the login checks and the tests of backlog#189. Account linking and the test sign-in follow in #9366.",
     "draft": null
    }
   },
   "placement": {
    "verdict": "server",
    "signals": [
-    "The linked request has no reactions and no comments from other users, but a maintainer opened it as planned server work."
+    "The linked request has no reactions, and no users besides its opener joined in.",
+    "A maintainer opened the request as a server item, 78 days before the PR.",
+    "A maintainer pushed commits to this PR, approved it and is preparing the follow-up in #9366."
    ],
    "comment": ""
   },
-  "summary": "No critical issues or problems remain; only minor points were confirmed. The parts of the spec this PR covers are met, and account linking and the test sign-in follow in #9366."
+  "summary": "No requested changes: one finding was rejected and the rest are minor. The parts of the spec this PR covers are met; account linking and the test sign-in follow in #9366."
  },
- "request_id": "server-9157-issue-8067183681",
- "seconds": 97.24091189800001,
- "credits": 81.86034
+ "request_id": "server-9157-refresh-0e421ec87c4c-2612251604",
+ "seconds": 106.95116108600001,
+ "credits": 75.96812
 }
