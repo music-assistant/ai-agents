@@ -8,9 +8,9 @@
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The gap is real: a command over POST /api has no websocket client, so get_auth_url treats it as direct even over Ingress. But the login page uses /auth/authorize, which is covered, as is the websocket, and nothing in the repository starts a sign-in through /api. Such a call still gets a callback on the base URL or External URL, so the only effect is a missing refusal.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It is true that a call without a websocket client counts as direct, but this does not happen in normal use. The login page starts a sign-in with GET /auth/authorize, and connected clients use the websocket command. Both refuse Ingress and both are tested. A hand-made POST to /api over Ingress, by a user who is already signed in, only gets the normal callback on a configured URL, so nothing breaks or is exposed.",
     "file": "music_assistant/controllers/webserver/auth.py",
     "line": 1202
    },
@@ -20,76 +20,76 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. It is style only.",
+    "reason": "The private one-line lookup helper has a multi-line docstring with a parameter list, where the review guidelines ask for one line. It is optional and matches the helper next to it.",
     "file": "music_assistant/controllers/webserver/auth.py",
-    "line": 2397
+    "line": 2398
    }
   ],
   "spec": [
    {
-    "requirement": "One fixed /auth/callback for every sign-in method.",
+    "requirement": "One fixed `/auth/callback` for every sign-in method.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/auth.py:1283 builds the address without a provider_id, and handle_oauth_callback finds the provider from the state; covered by test_callback_completes_with_the_provider_of_its_state in tests/controllers/webserver/test_auth_provider.py."
+    "evidence": "music_assistant/controllers/webserver/auth.py:1283; the provider comes from the state at auth.py:1312, covered by test_callback_completes_with_the_provider_of_its_state in tests/controllers/webserver/test_auth_provider.py"
    },
    {
     "requirement": "Callback base over Ingress: none.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/controller.py:317 returns None and auth.py:1275 refuses the sign-in; covered for the websocket and /auth/authorize by test_no_redirect_sign_in_over_ingress and test_no_redirect_sign_in_over_ingress_http in tests/test_webserver_auth.py."
+    "evidence": "music_assistant/controllers/webserver/controller.py:317; covered by test_no_redirect_sign_in_over_ingress and test_no_redirect_sign_in_over_ingress_http in tests/test_webserver_auth.py"
    },
    {
-    "requirement": "Callback base for direct connections: the request origin when its host is known, else the External URL, else the base URL.",
+    "requirement": "Callback base for a direct connection: the request origin when its host is known, else the External URL, else the base URL.",
     "status": "not-applicable",
-    "evidence": "A maintainer dropped the request origin on this PR (issue-8063451218) and kept the existing choice between the External URL and the base URL; covered by test_sign_in_only_calls_back_on_a_configured_url in tests/test_webserver_auth.py."
+    "evidence": "A maintainer dropped the request origin on this PR (issue-8063451218) and kept the existing choice between the External URL and the base URL, because an identity provider only accepts registered URLs. See controller.py:321-331 and test_sign_in_only_calls_back_on_a_configured_url."
    },
    {
-    "requirement": "Callback base for remote connections: app.music-assistant.io with a challenge, as today without one.",
+    "requirement": "Callback base over Remote Access: app.music-assistant.io with a challenge, and as today without one, so older clients keep the External URL callback.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/controller.py:319 and :327 keep both cases."
+    "evidence": "music_assistant/controllers/webserver/controller.py:319 and :327"
    },
    {
-    "requirement": "The legacy ?code=<jwt> hand-back stays for clients that send no challenge.",
+    "requirement": "The legacy `?code=<jwt>` hand-back stays for clients that send no challenge.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/controller.py:1569 still builds the code redirect; covered by test_auth_callback_serializes_script_values_safely in tests/controllers/webserver/test_auth_callback.py."
+    "evidence": "The callback handler still creates the token and redirects with it; covered by test_auth_callback_serializes_script_values_safely in tests/controllers/webserver/test_auth_callback.py"
    },
    {
-    "requirement": "AuthProvider base class, the auth manager signing in through loaded auth providers, and the hass_auth provider.",
+    "requirement": "`AuthProvider` base class, sign-in methods listed from loaded auth providers, and the `hass_auth` provider.",
     "status": "not-applicable",
-    "evidence": "The backlog item marks these as done in server#7826 and server#7872."
+    "evidence": "Already ticked in the backlog item as delivered by server#7826 and server#7872; not part of this PR."
    },
    {
-    "requirement": "login_flow.py: pending logins, one-time codes, PKCE helpers, ExternalIdentity and AuthTransport per connection.",
+    "requirement": "`login_flow.py`: pending logins, one-time codes, PKCE helpers, `ExternalIdentity` and `AuthTransport` per connection.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's stated scope, which is the fixed callback address and the Ingress refusal."
+    "evidence": "Outside this PR's stated scope, which is the single callback address and the Ingress refusal."
    },
    {
-    "requirement": "auth/authorization_url additions: code_challenge, client_state, redirect_target, purpose, return URL validation and state prefixes.",
+    "requirement": "`auth/authorization_url` with `code_challenge`, `client_state`, `redirect_target` and `purpose`, return URL validation and state prefixes.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's stated scope; the backlog item moves the auth/authorization_url additions to #299."
+    "evidence": "Outside this PR's stated scope; the item moves these additions to #299."
    },
    {
-    "requirement": "/auth/callback over GET and POST with a one-time code hand-back, and errors handed back with the state.",
+    "requirement": "`/auth/callback` for GET and POST with a one-time code hand-back, and errors handed back with the state.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR's stated scope; it only changes the callback address and how the provider is found."
+   },
+   {
+    "requirement": "`auth/exchange` and `POST /auth/token`, with `code_verifier` hidden in the API log.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR's stated scope; the item moves `auth/exchange` over the websocket to #299."
+   },
+   {
+    "requirement": "`hass_auth`: `client_id` is the app origin on remote sessions, and PKCE towards Home Assistant on every sign-in.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR's stated scope; the item moves this to #299."
+   },
+   {
+    "requirement": "`/login` without a return URL opens the app; `/setup` and `/auth/login` follow the code rule.",
     "status": "not-applicable",
     "evidence": "Outside this PR's stated scope."
    },
    {
-    "requirement": "auth/exchange and POST /auth/token, with code_verifier hidden in the API log.",
+    "requirement": "Tests in `tests/controllers/webserver/test_login_flow.py`.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's stated scope; the backlog item moves auth/exchange over the websocket to #299."
-   },
-   {
-    "requirement": "hass_auth: client_id is the app origin on remote sessions, and PKCE towards Home Assistant on every sign-in.",
-    "status": "not-applicable",
-    "evidence": "Outside this PR's stated scope; the backlog item moves this to #299."
-   },
-   {
-    "requirement": "/login without a return URL opens the app; /setup and /auth/login follow the code rule.",
-    "status": "not-applicable",
-    "evidence": "Outside this PR's stated scope."
-   },
-   {
-    "requirement": "Tests in tests/controllers/webserver/test_login_flow.py.",
-    "status": "not-applicable",
-    "evidence": "These belong to the login flow work outside this PR; its own changes are tested in test_auth_provider.py, test_auth_callback.py and test_webserver_auth.py."
+    "evidence": "These belong to the login flow items outside this PR. Its own behaviour is tested in test_auth_provider.py, test_auth_callback.py and tests/test_webserver_auth.py."
    }
   ],
   "human_points": [
@@ -104,11 +104,13 @@
   ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8065218246"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @apophisnow! This looks good. Keeping the callback on a configured URL avoids problems with proxies and unregistered addresses. No changes requested. A maintainer will take it from here.",
+  "review": "Thanks @apophisnow! This looks good. Keeping the callback on a configured address avoids problems with proxies and unregistered URLs, and the message for users signing in through Ingress is clear.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -118,13 +120,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The one fixed /auth/callback for all sign-in methods and the refusal of redirect sign-ins over Ingress, from backlog#185.",
+    "covers": "Covers the single fixed `/auth/callback` for all sign-in methods and the refusal of redirect sign-in over Ingress from backlog#185; the rest of the hardened sign-in flow is not part of this PR.",
     "draft": null
    }
   },
-  "summary": "No changes requested: only two minor points remain, and the parts of the backlog item this PR covers are met. A maintainer's request to tick the AI Policy box is still open."
+  "summary": "No changes requested: one finding was rejected and one is a minor docstring point. The part of the spec this PR covers is met; the maintainer's request to tick the AI Policy box is still open."
  },
- "request_id": "server-7873-issue-8063451218",
- "seconds": 62.63405438199993,
- "credits": 54.84558
+ "request_id": "server-7873-refresh-243cc010fadf-2612251153",
+ "seconds": 50.213493322999994,
+ "credits": 45.10624
 }
