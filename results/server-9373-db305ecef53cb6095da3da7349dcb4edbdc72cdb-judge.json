@@ -1,0 +1,145 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "db305ecef53cb6095da3da7349dcb4edbdc72cdb",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The reader does drop timed audio while no stream is attached, but its docstring documents this: a stream gets the audio from when it attaches. A session starts with lead-in silence that already tells the format, so the stream can open before the first timed audio. At most a slow player misses a short part of the start. A buffer would also need to drop overdue audio, so this is an optional improvement.",
+    "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+    "line": 405
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "New-format audio is dropped until the replacement stream attaches, but the PR description states that playback restarts once on a format switch, and a test covers the handover. A short gap is part of that restart. Keeping the audio that is not yet due could shorten the gap, but nothing is broken.",
+    "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+    "line": 409
+   },
+   {
+    "ids": [
+     "A3",
+     "A4",
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "These new private methods have docstrings longer than one line, most with parameter lists, while the team's review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1341
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The server only paces a live source when needs_pacing is set, which this receiver leaves off, and ffmpeg reads unpaced by default. The argument therefore changes nothing and its comment is misleading, but it does no harm.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 389
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "PcmFormat.encode() is only called from test_block_audio.py; the provider only decodes formats. It is a small helper that could move to the tests.",
+    "file": "music_assistant/providers/airplay_receiver/block_audio.py",
+    "line": 87
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Read the sender's codec after waiting for the first audio.",
+    "raised_by": [
+     "review-5050240352"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the running stream and what the player shows when the codec changes.",
+    "raised_by": [
+     "review-5050240362"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Show the right codec after it changed during a pause, with a test.",
+    "raised_by": [
+     "review-5050409604"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Make the full lip sync correction range work on players that play audio as it arrives.",
+    "raised_by": [
+     "review-5050409610"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Stop the audio reader in _stop_receiver too.",
+    "raised_by": [
+     "review-5050409617"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Explain play times and inserted silence in the streams README and list follows_source_play_times.",
+    "raised_by": [
+     "review-5050545118"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a test that inserted silence is reported to an AudioSourceMixin provider with the right details.",
+    "raised_by": [
+     "review-5050545123"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! We've reviewed the full PR and it looks good. All earlier requested changes are fixed: the player shows the right codec at startup, during playback and after a pause, the full lip sync correction range works, and stopping the receiver closes the audio reader. The streams README now explains play times and inserted silence, and the new test checks that the provider gets the right details when silence is added.\n\nA maintainer will take it from here. As noted in the PR description, merging needs to wait until the server uses the base image from #9369 because the receiver won't start with an older version of shairport-sync.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "iPhone or other AirPlay sender",
+   "bugfix": false,
+   "breaking": false,
+   "held": true,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes are requested; only minor points remain and all earlier requests are fixed. Merging has to wait for the base image of #9369, and no test on a real device is confirmed yet."
+ },
+ "request_id": "server-9373-issue-8054788349",
+ "seconds": 131.86285564499997,
+ "credits": 95.00654
+}
