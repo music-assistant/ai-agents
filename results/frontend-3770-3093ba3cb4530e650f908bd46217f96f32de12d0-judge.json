@@ -6,76 +6,87 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "A2"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The setting is requested as soon as the page or bar mounts, so the controls are only open for the short time that request takes. If it fails, the page shows a load error with Retry. Opening the comparison in that window loses nothing, and stereo players would get disabled controls on every load.",
+    "reason": "The session and the setting are requested together when the page mounts, so Continue is wrongly enabled only for the moment between two answers on the same connection. If the setting request fails, the page shows a load error with Retry. Neither is a realistic problem in normal use.",
     "file": "src/composables/room-correction/useRoomCorrectionProfiles.ts",
-    "line": 50
+    "line": 59
    },
    {
     "ids": [
-     "A3"
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The bar loads the setting as soon as it has a session and follows setting updates, so the controls are wrongly available only until the first answer arrives. A failed request falls back to the behaviour the bar had before, and blocking Back on it would shut stereo players out of their own result.",
+    "file": "src/components/room-correction/RcMinimizedBar.vue",
+    "line": 117
+   },
+   {
+    "ids": [
+     "C3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The wizard does open a resume address without checking availability, but the visible ways in (Continue, Adjust and the bar's Back button) are disabled on a 5.1 or 7.1 output. It takes going back through browser history after changing the output, and no saved correction is lost by it.",
+    "reason": "The wizard does open a resume link without checking availability, but the page and the player bar both block their way in. It takes leaving a result, changing the output to 5.1 or 7.1 and then going back through browser history. The code shows no loss of the measurement or the saved correction from that.",
     "file": "src/composables/room-correction/useOpenedSession.ts",
-    "line": 120
+    "line": 118
    },
    {
     "ids": [
-     "A4"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The text still says to continue while Continue is disabled. The note at the top of the same page explains why, so this is only a wording nicety.",
+    "reason": "The text still says to continue while the button is disabled, but the warning at the top of the same page gives the reason and how to fix it.",
     "file": "src/components/room-correction/RcUnsavedResult.vue",
-    "line": 16
+    "line": 63
    }
   ],
   "spec": [
    {
-    "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\" and gets every stream in that layout.",
+    "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", and then gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
     "status": "not-applicable",
-    "evidence": "This PR only covers how the app shows room correction on such an output."
+    "evidence": "Not part of this PR, which only shows in the app that room correction does not play on a 5.1 or 7.1 output."
    },
    {
-    "requirement": "It works for your own files, media servers, URLs and live sources; streaming services stay stereo.",
+    "requirement": "Surround works for local files, media servers, URLs and live sources, while streaming services stay stereo.",
     "status": "not-applicable",
-    "evidence": "Source handling is outside this frontend PR."
+    "evidence": "Not part of this PR, which changes no source or stream handling."
    },
    {
     "requirement": "A stereo source plays on the front speakers, with an upmixer as a choice per player.",
     "status": "not-applicable",
-    "evidence": "Outside the scope of this PR."
+    "evidence": "Not part of this PR."
    },
    {
-    "requirement": "A player that cannot play surround keeps getting the stereo mix, also in a group with a surround player.",
+    "requirement": "A player that cannot play surround keeps getting the stereo mix, also next to a surround player in the same group.",
     "status": "not-applicable",
-    "evidence": "Stream handling is outside this frontend PR."
+    "evidence": "Not part of this PR, which changes no audio output."
    },
    {
     "requirement": "Sendspin speakers can be combined into one surround player.",
     "status": "not-applicable",
-    "evidence": "Outside the scope of this PR."
+    "evidence": "Not part of this PR."
    },
    {
     "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
     "status": "met",
-    "evidence": "src/components/room-correction/RoomCorrectionProfiles.vue:229 treats a missing or null reason as available; tests/components/RcProfileList.test.ts and tests/composables/useRoomCorrectionProfiles.test.ts cover the available case."
+    "evidence": "src/components/room-correction/RoomCorrectionProfiles.vue:229 treats a missing or null reason as available; tests/components/RoomCorrectionProfiles.test.ts and tests/components/RcProfileList.test.ts cover the available state."
    }
   ],
   "human_points": [
    {
-    "point": "Mark the selected correction as \"Not active\" on a 5.1 or 7.1 output.",
+    "point": "The selected correction should be marked \"Not active\" on a 5.1 or 7.1 output, as the description says.",
     "raised_by": [
-     "review-5050589535",
-     "pullreview-6501550223"
+     "pullreview-6501550223",
+     "review-5050589535"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6501634129"
+    ],
     "status": "addressed"
    }
   ],
@@ -85,7 +96,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The earlier issue is fixed: the selected correction now shows \u201cNot active\u201d on 5.1 and 7.1 outputs, with an explanation of why it isn't playing. Stereo players work as before.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The earlier issue is fixed: the selected correction now shows \u201cNot active\u201d on 5.1 and 7.1 outputs, and the app explains why it isn't playing. Stereo players still work as before.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -95,13 +106,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Shows in the app that room correction does not play on a player set to 5.1 or 7.1, and blocks measuring and adjusting there.",
+    "covers": "Shows in the app that room correction does not play on a player set to 5.1 or 7.1, and blocks measuring and adjusting there. The surround playback itself is not part of this PR.",
     "draft": null
    }
   },
-  "summary": "No requested changes: two minor points remain, and the earlier point about the \"Not active\" label is fixed."
+  "summary": "No changes requested: two findings were rejected and two count as minor. The description asks to merge music-assistant/server#9380 first."
  },
- "request_id": "frontend-3770-push-3093ba3cb453",
- "seconds": 42.67952094899999,
- "credits": 48.4934
+ "request_id": "frontend-3770-issue-8073876817",
+ "seconds": 44.945011609999995,
+ "credits": 48.70916
 }
