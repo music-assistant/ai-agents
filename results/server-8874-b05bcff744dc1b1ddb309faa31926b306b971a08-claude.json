@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b05bcff744dc1b1ddb309faa31926b306b971a08",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2400,
+   "explanation": "get_track_by_name uses the global search, so it now gets approximate library hits, and its artist check also allows small differences. If a station plays a song by Johnny Nash and the library only has a same-titled song by Johnny Cash, a library-only lookup, or one where no provider has the right track, returns the Cash track, so the wrong song can be shown as playing or added to favorites. The README says such name lookups stay literal.",
+   "fix": "Let search() callers turn the tolerant step off and do so here, or require a strict artist match for library items that only the tolerant search found."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/library_search.py",
+   "line": 80,
+   "explanation": "A title that becomes one or two digits is dropped as a variant, also for \"artist - title\" searches, so \"Adele - twenty one\" doesn't find a local album \"21\". The reason given (too many names contain those digits) doesn't apply there, because only that artist's items are compared.",
+   "fix": "In the artist-scoped path, also accept a title whose whole normalized name equals the short digit form, and add a test for \"Adele - twenty one\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The provider-skip shortcut is decided on the literal library results, before the approximate ones are added, so an approximate hit never stops a provider from being searched.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 850
+  },
+  {
+   "fact": "The radio artwork lookup calls the per-type library search, which stays literal, so approximate names don't reach it.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 594
+  },
+  {
+   "fact": "sort_search_result moved to library_search.py and its only production caller is the global search, which imports it from there.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3822
+  },
+  {
+   "fact": "The limit is now applied after sorting, so results still hold at most the requested number per type and an exact provider match is no longer cut off first.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3822
+  },
+  {
+   "fact": "The share resolver checks each artist hit against the shared artist and each album hit against the shared album, so it doesn't take the first approximate result blindly.",
+   "file": "music_assistant/providers/share_provider/resolver.py",
+   "line": 178
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues; two minor points, about approximate matches in the currently playing track lookup and spoken short number titles. The text in spec.md describes an unrelated onboarding page, so the PR was reviewed against its own description.",
+ "request_id": "server-8874-push-b05bcff744dc",
+ "seconds": 140.575109857,
+ "credits": 140.62136
+}
