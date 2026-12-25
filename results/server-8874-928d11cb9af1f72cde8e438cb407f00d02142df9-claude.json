@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "928d11cb9af1f72cde8e438cb407f00d02142df9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3853,
+   "explanation": "For `The Killerz - Mr. Brightside`, the code above moves a library track by The Killers Tribute Band behind the provider's track by The Killers, but this sort undoes it: both titles match exactly, neither artist does, and the library bonus puts the tribute band first again. A voice request then plays the wrong version, and with `limit=1` the right one is cut off; the new test misses this because it misspells the title, so neither track gets a score.",
+   "fix": "When a provider has the closer match, keep that order through the final sort, for example by leaving out the library bonus for approximate library items in that case. Add a test with a misspelled artist and an exact title, also with `limit=1`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shortcut that skips providers is decided on the literal library results, before approximate items are added, so a guess never stops a provider from being searched.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 848
+  },
+  {
+   "fact": "Radio artwork lookups call the per-type `search` on the library, which stays literal, so they don't receive approximate names.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 594
+  },
+  {
+   "fact": "`get_track_by_name` uses the global search, but checks each result's title with a strict comparison, so a track with only a similar title is not accepted.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2409
+  },
+  {
+   "fact": "The share resolver uses the global search, but only accepts artists and albums that match its own reference, so approximate results are filtered out there.",
+   "file": "music_assistant/providers/share_provider/resolver.py",
+   "line": 192
+  },
+  {
+   "fact": "The higher artist bonus only applies to an exact artist name in an \"artist - title\" query, so the order for other queries is unchanged.",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 236
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: with a misspelled artist and an exact title, the final sort still puts another artist's library track before the provider's closer match. The tolerant search is otherwise well contained and only runs for media types where the literal search finds nothing.",
+ "request_id": "server-8874-push-928d11cb9af1",
+ "seconds": 112.309139726,
+ "credits": 115.9103
+}
