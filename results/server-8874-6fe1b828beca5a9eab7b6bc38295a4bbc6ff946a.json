@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "6fe1b828beca5a9eab7b6bc38295a4bbc6ff946a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 860,
+   "explanation": "The fallback checks only library results before adding approximate matches. With a library track named `Chill Vibe` and an exact provider playlist named `Chill Vibes`, `get_item_by_name(\"Chill Vibes\")` now returns the wrong track because it checks tracks before playlists; defer approximate matches until literal provider results are considered."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3283,
+   "explanation": "The library truncates candidates before applying the global ranking rules. For example, with `limit=1`, searching `twenty one pilotz` can retain `21 Pilots` and discard `Twenty One Pilots`, even though the latter is supposed to rank first as a spelling correction in the original notation."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3800,
+   "explanation": "Sorting now runs fuzzy comparisons, including Python's SequenceMatcher, synchronously on every result from every provider before limiting the list. Move the combined ranking into a worker thread to avoid blocking the audio event loop on large searches."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3217,
+   "explanation": "The four new private search methods have multiline docstrings with parameter lists. Use single-line private-method docstrings as required by the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3767,
+   "explanation": "The private `_combine_search_results` method has a multiline docstring with a parameter list; reduce it to a single-line description."
+  }
+ ],
+ "request_id": "server-8874-push-6fe1b828beca",
+ "seconds": 23.507289740999994,
+ "credits": 55.23216
+}
