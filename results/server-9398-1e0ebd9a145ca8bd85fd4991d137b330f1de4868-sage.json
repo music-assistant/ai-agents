@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1e0ebd9a145ca8bd85fd4991d137b330f1de4868",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1465,
+   "explanation": "If a set is renamed in Music Assistant while one of its speakers is disconnected, that speaker never gets the new name: `_take_speaker` calls `_store_group` with `edited=False` on reconnect, and `report_agrees()` ignores the name, so the stale one counts as agreeing. The base branch compared the whole group and sent the rename on reconnect, so this also regresses sets made in Music Assistant, which the description says behave as before; keep the pending edit until the speaker returns, and add a test for a rename while a speaker is away.",
+   "principle": "Never silently swallow errors or anomalous data: a user's change that could not be delivered must not be silently dropped (closest standard; none covers deferred writes to a disconnected speaker directly).",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "server-9398-issue-8053814596",
+ "seconds": 94.94647792,
+ "credits": 92.91366
+}
