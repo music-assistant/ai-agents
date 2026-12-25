@@ -1,0 +1,342 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7a2cbcbc566928f2a9d84b106464d40ecaad3f3d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "get_track_by_name uses the global search, so it now receives approximate library tracks, and its loose artist check accepts Johnny Cash for Johnny Nash (ratio about 0.91). The currently playing lookup, also in library-only mode, can then return the wrong track, while the README says such lookups stay literal. It needs two similar artist names sharing a title, and the literal radio artwork lookup is not affected, so it is not critical.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2400
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The number check does combine two alignments with row and reading enumeration, which is hard to follow. The behaviour is documented and tested, so simplifying it is optional.",
+    "file": "music_assistant/controllers/music/library_search.py",
+    "line": 254
+   },
+   {
+    "ids": [
+     "B2",
+     "C5",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods have multi-line docstrings with parameter lists, where the team's review guidelines ask for one line. This is style only.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3216
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The comprehension does not yield, but it only builds small tuples from rows already fetched, for at most 25 matched artists and 25,000 rows. Normal searches hold far fewer rows and the scoring already runs in a thread, so a noticeable stall is unlikely.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3318
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The list of IDs is cut to the search limit, 25 by default, before this sort, so the index lookups cost next to nothing in normal use, however many artists match.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 968
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Each source is asked for at most the search limit, 25 by default, so this compares a modest number of short names. The loose comparison also returns early on a large length difference. Nothing shows a stall in normal use.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3822
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as the example in the PR template's comment. This PR changes the server's library search, not the onboarding page."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work from the template's example link, unrelated to this PR."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work from the template's example link, unrelated to this PR."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work from the template's example link, unrelated to this PR."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Do not run the tolerant search when the normal search already gave enough results.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277522"
+    ],
+    "settled_by": [
+     "pullreview-6278223996"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Rank and cap the candidates of the tolerant search instead of taking unsorted or unlimited rows, also for short numbers.",
+    "raised_by": [
+     "review-4870277574",
+     "pullreview-6278223996",
+     "pullreview-6279520402",
+     "review-4872080778",
+     "pullreview-6329307521",
+     "review-4911969064"
+    ],
+    "settled_by": [
+     "issue-7586997854",
+     "issue-7702984092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the matching from the local files provider to the shared library search.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277587",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [
+     "pullreview-6279520402",
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Do not add provider-only dependencies to the core dependencies.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277606",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [
+     "pullreview-6279520402",
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Number phrases such as \"two forty thousand\" must not crash the search.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465924",
+     "pullreview-6282398752"
+    ],
+    "settled_by": [
+     "issue-7592136811"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An \"artist - title\" search must not return the same title by an unrelated artist, for tracks and albums.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465949",
+     "pullreview-6282398752",
+     "pullreview-6283708670",
+     "review-4875440359",
+     "pullreview-6294206976",
+     "pullreview-6411351924",
+     "review-4978104760"
+    ],
+    "settled_by": [
+     "issue-7612864741",
+     "pullreview-6412882927"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the copied helper file with real tests for the matching.",
+    "raised_by": [
+     "pullreview-6283708670",
+     "review-4875440346",
+     "pullreview-6294206976"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Describe the library search in the controller README, matching what the code does.",
+    "raised_by": [
+     "pullreview-6294206976",
+     "pullreview-6406550611",
+     "review-4974371873",
+     "pullreview-6409671015",
+     "review-4976771246"
+    ],
+    "settled_by": [
+     "issue-7612864741",
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Load the matched items with one query instead of one query per item.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [
+     "issue-7694385051"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Find short numeric titles such as \"21\" by their spoken form, also in \"Adele - twenty one\". The current code leaves out number forms of one or two digits on purpose.",
+    "raised_by": [
+     "pullreview-6326536096",
+     "review-4909791912",
+     "pullreview-6328206444"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The candidate cap must not cut off the right title of an artist before the artist filter applies.",
+    "raised_by": [
+     "pullreview-6328206444",
+     "review-4911111579"
+    ],
+    "settled_by": [
+     "issue-7696286600"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A partial artist match must not fill album and track results with that artist's whole catalogue.",
+    "raised_by": [
+     "pullreview-6333612016",
+     "review-4915395555"
+    ],
+    "settled_by": [
+     "issue-7729439003",
+     "review-4937143167"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Read spoken years and scale words as the right number, such as \"nineteen eighty four\" and \"two thousand seventeen\".",
+    "raised_by": [
+     "pullreview-6406550611",
+     "review-4974371859",
+     "pullreview-6409671015",
+     "review-4976771230"
+    ],
+    "settled_by": [
+     "pullreview-6409671015",
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the radio artwork lookups literal so listeners do not see another artist's picture.",
+    "raised_by": [
+     "pullreview-6503240218",
+     "review-5051885690"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Rank the closer artist match before a library track by another artist, also when the artist is misspelled.",
+    "raised_by": [
+     "pullreview-6503240218",
+     "review-5051885696",
+     "pullreview-6506524167",
+     "review-5054252366",
+     "pullreview-6506906454"
+    ],
+    "settled_by": [
+     "pullreview-6503726733",
+     "issue-8065506404"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Find a misspelled title when the artist's name is shorter than three characters.",
+    "raised_by": [
+     "pullreview-6503240218",
+     "review-5051885702"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A number written in words must not match the start of a longer number, such as \"The One\" and \"The 1975\".",
+    "raised_by": [
+     "pullreview-6507407498",
+     "review-5054858922"
+    ],
+    "settled_by": [
+     "pullreview-6507919039"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @WeZyBugFix! The more forgiving library search is well tested and mostly stays where it belongs. One lookup still needs to use exact matches.\n\n**Requested changes**\n\n1. [PROBLEM] Adding the song currently playing on the radio to favorites can save another artist's version instead (see the comment on `controller.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 853,
+    "body": "[PROBLEM] The lookup for the currently playing track at line 2400 now gets approximate library matches too, and its artist check allows similar names. If a station plays Johnny Nash but the library only has a song with the same title by Johnny Cash, Music Assistant can pick the Johnny Cash track. Let callers turn off approximate matches, do that in `get_track_by_name`, and add a test with two similarly named artists who share a song title.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: looking up the currently playing track by name can now return a similarly named artist's track from the library. An earlier point about finding short numeric titles such as \"21\" by their spoken form is still open, because the current code leaves those out on purpose."
+ },
+ "request_id": "server-8874-push-7a2cbcbc5669",
+ "seconds": 142.18822369,
+ "credits": 107.51702
+}
