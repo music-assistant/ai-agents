@@ -7,21 +7,21 @@
    {
     "ids": [
      "A1",
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The worker now skips any other origin before it checks remote mode, and ProviderDetails.vue:259 plays the server's preview URL unchanged. Previews over Remote Access would therefore only break if the server returns an absolute URL on its own address. Nothing in this checkout shows that it does, and the description says previews keep going through the worker. This remains an unverified risk, not a shown regression.",
-    "file": "public/sw.js",
-    "line": 207
+    "reason": "The preview player does use the server's URL unchanged, so an absolute URL on another address would now skip the proxy over Remote Access. Nothing in this checkout shows that the server returns such a URL, and the PR description says previews over Remote Access keep going through the service worker. The failure is unproven, so this is only worth a quick check of the URL format. The fix itself already has a regression test.",
+    "file": "src/components/ProviderDetails.vue",
+    "line": 259
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "fireFetch declares response as Promise<Response> with a definite-assignment assertion, while the new test expects it to be undefined. This only affects the accuracy of a test helper's type; the test still checks the right behaviour.",
+    "reason": "fireFetch() declares response as Promise<Response> with a definite-assignment assertion, while the new test expects it to be undefined. This only affects type accuracy in a test helper; the test still checks the right behaviour.",
     "file": "tests/plugins/sw-http-proxy.test.ts",
     "line": 222
    }
@@ -30,22 +30,22 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example link in the PR template's comment. The PR links support issue 7650 and changes only public/sw.js and its test."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment. This PR fixes support issue 7650 in public/sw.js:207."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the PR template's example link; this PR doesn't cover the onboarding page."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR changes no onboarding code."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the PR template's example link; this PR doesn't cover the onboarding page."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR changes no dialogs."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the PR template's example link; this PR changes no UI components."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR changes no UI components."
    }
   ],
   "human_points": [],
@@ -55,7 +55,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The fix lets directly connected dashboards load album art without changing how it loads over Remote Access, and the new test covers requests to a different address.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The fix restores album art on directly connected Cast dashboards without changing how it loads over Remote Access, and the new test covers requests to a different address.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,9 +69,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking findings; two minor points remain. Whether track previews still work over Remote Access depends on the server returning a relative preview URL, which can't be confirmed from this checkout."
+  "summary": "No changes requested; two minor points remain. The format of the server's preview URL could not be confirmed from this repository, so whether previews still work over Remote Access is worth a quick check."
  },
- "request_id": "frontend-3775-issue-8065204833",
- "seconds": 52.24854720799999,
- "credits": 46.30278
+ "request_id": "frontend-3775-refresh-56f7c68f5502-2612251157",
+ "seconds": 49.34360974499998,
+ "credits": 42.70064
 }
