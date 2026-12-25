@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2600df5e86ae87045c294a4e7a15c3d8dec6ab5e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/README.md",
+   "line": 633,
+   "explanation": "The README says no sign-in method is missing once clients can connect, but `mass.start()` sets up the web server, which opens its port, before it loads the builtin and auth providers. A client that connects during startup can still find a method missing, for example while a provider is slow to initialize.",
+   "fix": "Say that auth providers are loaded, or have failed to load, before the server reports the running state, and that clients connecting earlier may not see every method yet."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Leaving auth providers out of the regular load skips no enabled one: `_load_auth_providers` loads every enabled non-builtin auth config first, and builtin ones load in `_load_builtin_providers`.",
+   "file": "music_assistant/mass.py",
+   "line": 1686
+  },
+  {
+   "fact": "The new unload hook only runs for providers whose manifest type is auth, so unloading any other provider type behaves as before.",
+   "file": "music_assistant/mass.py",
+   "line": 1507
+  },
+  {
+   "fact": "Returning None for UNKNOWN does not affect the existing link lookups: the sign-in, Ingress and MCP callers pass the fixed BUILTIN or HOME_ASSISTANT type, and the impersonation argument refuses UNKNOWN before the lookup.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 403
+  },
+  {
+   "fact": "Pending sign-ins are only started for `LoginProvider` classes in this PR, so dropping them by auth provider instance id can't remove a sign-in that works today.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1265
+  }
+ ],
+ "unread": [],
+ "summary": "The auth provider base class and its loading look sound, and existing sign-in behavior is unchanged. One minor point: the README overstates when all sign-in methods are available during startup.",
+ "request_id": "server-7826-issue-8055659222",
+ "seconds": 87.29250753899998,
+ "credits": 100.5327
+}
