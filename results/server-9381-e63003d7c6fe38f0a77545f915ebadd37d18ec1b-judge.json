@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A held-back lookup was never sent, so repeating it in the same slot sends one request per slot. The share's wait for LRCLIB's 1 point is about 2 seconds, while the default throttler grants one slot per 30 seconds, so another request arming a cooldown in that window isn't realistic. This placement is also the one asked for in the previous review.",
+    "reason": "This decorator order was requested in the previous review and accepted on this same commit. The held-back call sent nothing for its slot, and the repeat is a single request after a wait of about two seconds. At one slot per 30 seconds, another request arming a cooldown within that wait is not a realistic case.",
     "file": "music_assistant/providers/lrclib/__init__.py",
     "line": 161
    },
@@ -21,7 +21,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The refund on an unreadable 200 is real, but it only matters if the proxy starts sending an aggregate format this server can't read. That is a hypothetical future mismatch, not normal use today. Keeping the points would be a safer default.",
+    "reason": "The refund of all 12 points on an unreadable 200 is real and could undercount fetches. It only matters if the proxy starts sending old servers an answer format they can't read, which is hypothetical today. A test records the refund as intended.",
     "file": "music_assistant/controllers/provider_proxy/controller.py",
     "line": 262
    },
@@ -31,7 +31,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The proxy's own 503 does end as proxy_error and keeps the points although no fetch ran. The only effect is that background work loses a few points that refill within seconds; user requests are unaffected and the request still goes directly.",
+    "reason": "The proxy's own 503 does end as proxy_error and keeps the points although no fetch ran. The README says a 5xx keeps its points, and the only effect is a slightly longer wait for later background work, never for a user.",
     "file": "music_assistant/controllers/provider_proxy/controller.py",
     "line": 353
    },
@@ -41,7 +41,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The wrapper sits outside the throttler, so a held-back lookup does use a slot and takes another for the repeat. It only happens while the share is empty, the background lookup still completes, and the delay a user can see is the same as after any ordinary background fanart.tv lookup.",
+    "reason": "The decorator does wrap the throttler, so a held-back lookup uses a slot and its repeat waits for another. The lookup still completes, only background artwork arrives about a minute later when the share is empty, and a user waits no longer than after any background lookup that was sent.",
     "file": "music_assistant/providers/fanarttv/__init__.py",
     "line": 175
    },
@@ -52,7 +52,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "TuneIn's request method neither retries nor waits for the share, so a background Describe.ashx lookup fails when the share is empty. The daily check of unavailable stations catches that error and tries again the next day, and TuneIn's own background pace stays below the refill, so it needs other background work to have emptied the share at that moment.",
+    "reason": "TuneIn's __get_data has no retry or wait, so a held-back background Describe lookup fails. It needs only one point, and the check of unavailable stations runs once a day, handles the error and tries again the next day, so this takes an empty share at that moment and corrects itself.",
     "file": "music_assistant/providers/tunein/__init__.py",
     "line": 558
    },
@@ -62,7 +62,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper's docstring grew further with a parameter list, while the review guidelines ask for one line on private methods.",
+    "reason": "The private helper's docstring spans several lines with a parameter list, while the review guidelines ask for one line. It was already multi-line before this PR.",
     "file": "music_assistant/controllers/cache/helpers.py",
     "line": 352
    },
@@ -74,36 +74,36 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstrings of _reserve_background_points and _budget_limited span several lines with parameter lists, while the review guidelines ask for one line on private methods.",
+    "reason": "The docstrings of the private methods _reserve_background_points and _budget_limited span several lines with parameter lists, while the review guidelines ask for one line.",
     "file": "music_assistant/controllers/provider_proxy/controller.py",
     "line": 436
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "The PR gives its related issue as n/a; backlog#123 appears only as the example in the description template, and this is a frontend item."
+    "evidence": "backlog#123 appears only as an example in the description's template comment; the PR lists its related issue as n/a and changes only server code."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend item that this PR doesn't link or cover."
+    "evidence": "Frontend work from an example link in the description's template comment, not an item this PR is for."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend item that this PR doesn't link or cover."
+    "evidence": "Frontend work from an example link in the description's template comment, not an item this PR is for."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend item that this PR doesn't link or cover."
+    "evidence": "Frontend work from an example link in the description's template comment, not an item this PR is for."
    }
   ],
   "human_points": [
    {
-    "point": "Last.fm should wait for the background budget to refill and retry, so a refresh doesn't lose its rows.",
+    "point": "Last.fm background lookups should wait for the budget to refill instead of losing recommendation rows.",
     "raised_by": [
      "review-5050761040"
     ],
@@ -111,7 +111,7 @@
     "status": "addressed"
    },
    {
-    "point": "fanart.tv and TheAudioDB should wait for the background budget to refill instead of giving up.",
+    "point": "fanart.tv and TheAudioDB background lookups should wait for the budget to refill and retry.",
     "raised_by": [
      "review-5050761046"
     ],
@@ -119,7 +119,7 @@
     "status": "addressed"
    },
    {
-    "point": "A background lookup held back by the budget should not use up the proxy's one recovery attempt after a pause.",
+    "point": "A blocked background lookup should not use up the proxy's one recovery attempt after a pause.",
     "raised_by": [
      "review-5050761048"
     ],
@@ -127,7 +127,7 @@
     "status": "addressed"
    },
    {
-    "point": "LRCLIB's background lookup should wait for the budget to refill within its single attempt, with a test and a README mention.",
+    "point": "LRCLIB background lookups should wait for the budget within their single attempt, with a test and a README note.",
     "raised_by": [
      "review-5050920152"
     ],
@@ -135,7 +135,7 @@
     "status": "addressed"
    },
    {
-    "point": "The background share assumes the full proxy budget, while new installations may start with a smaller one.",
+    "point": "The background share assumes the full proxy budget, while new installs may start with a smaller one.",
     "raised_by": [
      "review-5050920157"
     ],
@@ -147,11 +147,13 @@
   ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8050237891"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The background budget keeps room for user requests and playback without making either wait or counting them against it.\n\nLRCLIB now waits for the budget to refill within its single attempt, with a test and a note in the README. Your clarification settles the question about new installations: they pay the normal rate until February 1, 2027, and the README now explains that limit.\n\nThe fixes from the first review still hold: Last.fm, fanart.tv and TheAudioDB wait for the budget to refill, and a blocked background lookup no longer uses up the proxy\u2019s chance to recover after a pause.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The background limit leaves room for user requests and playback without making either wait or counting them against that limit.\n\nLast.fm, fanart.tv, TheAudioDB and LRCLIB now wait for the background budget to refill. A blocked background lookup no longer uses up the proxy\u2019s one chance to check whether it\u2019s working again after a pause.\n\nWe\u2019ve waived the earlier request about the smaller budget for new installations. The README now explains that limitation.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -165,9 +167,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the remaining findings are minor, and the earlier requested changes are fixed or settled by a maintainer. The backlog item in the spec is only the description template's example and doesn't apply."
+  "summary": "No critical bugs or problems remain, only minor points about point accounting, retry pacing and docstrings. The earlier requested changes are fixed or waived."
  },
- "request_id": "server-9381-issue-8049398098",
- "seconds": 113.94405286300002,
- "credits": 97.71772
+ "request_id": "server-9381-issue-8050238633",
+ "seconds": 128.696361973,
+ "credits": 102.7976
 }
