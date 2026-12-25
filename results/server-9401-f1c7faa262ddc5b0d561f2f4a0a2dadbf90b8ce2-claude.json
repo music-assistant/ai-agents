@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f1c7faa262ddc5b0d561f2f4a0a2dadbf90b8ce2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "Dockerfile",
+   "line": 8,
+   "explanation": "The image still pins cliairplay v0.5.33, while the description says this needs a later release with airplay-cli PR 172. If merged as is, a HomePod set to compressed is started with `--codec aac`, which the pinned binary may not know, and a missing `aac_formats` field reads as no AAC support, so the level disappears after a native stream.",
+   "fix": "Raise CLIAIRPLAY_VERSION and CLIAIRPLAY_CHECKSUMS_SHA256 to the release that supports `--codec aac` and `aac_formats` before merging."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 1766,
+   "explanation": "The new private method `_settle_aac` has a multi-line docstring with a parameter list, where the review guidelines ask for one line on private methods. `_parse_format_table` in helpers.py has the same.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Test signals now always go out as FLAC to protocols without HTTP streaming (AirPlay, Sendspin, Snapcast). This is safe because they read media through get_stream, which decodes a direct URL to PCM with ffmpeg.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1357
+  },
+  {
+   "fact": "The AAC entry adds a 44.1 kHz / 16-bit pair to the AirPlay formats, but the shared session format only uses the sample rates of that list, and 44.1 kHz was already in it, so lossless members keep 24-bit.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 383
+  },
+  {
+   "fact": "get_final_output_format now requires a codec, and its only caller passes the codec of the stream.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 328
+  },
+  {
+   "fact": "A changed codec cannot reuse a running process: a native session checks plays_chosen_codec before a warm replace, and the Sendspin bridge does the same in can_reuse_warm.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 301
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the pinned cliairplay version still has to be raised to the release this change needs. One minor point about docstring style.",
+ "request_id": "server-9401-issue-8056839677",
+ "seconds": 217.036768268,
+ "credits": 171.87834
+}
