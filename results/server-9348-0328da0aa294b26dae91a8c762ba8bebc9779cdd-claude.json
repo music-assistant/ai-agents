@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0328da0aa294b26dae91a8c762ba8bebc9779cdd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/provider_pages.py",
+   "line": 43,
+   "explanation": "The description says the app shows the page inside the app, but every page response still carries `frame-ancestors 'none'` and `X-Frame-Options: DENY`, so a browser refuses to show it in an iframe. The frontend code isn't part of this review, so I couldn't confirm whether it uses an iframe or falls back to a new tab.",
+   "fix": "Check that \"Show on the demo plugin page\" displays the page with the merged frontend. If it uses an iframe, allow the app to frame the page and update the \"opens it in a new tab\" docstrings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The renamed helper has three callers, all updated, and no reference to `without_insecure_open_url` remains. The menu action caller uses the default, so page paths are checked for the calling user.",
+   "file": "music_assistant/mass.py",
+   "line": 706
+  },
+  {
+   "fact": "The provider settings caller passes the loaded provider instance, so its manifest page and tier are available to the check.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 296
+  },
+  {
+   "fact": "The player settings caller passes `from_player_settings=True`, so a page path is always dropped there while the message and url are handled as before.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 396
+  },
+  {
+   "fact": "The https rule for the urls of community providers keeps its condition and still drops the url on a copy, so providers that answer only a url or a message behave as before.",
+   "file": "music_assistant/helpers/action_result.py",
+   "line": 40
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: check that the page can be shown inside the app, since its headers still forbid framing. The path, scope and player settings rules are sound and covered by tests.",
+ "request_id": "server-9348-issue-8050521636",
+ "seconds": 72.06492253700002,
+ "credits": 116.02824
+}
