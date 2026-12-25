@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "urlsplit only raises on a malformed host part, such as an unbalanced bracket after `//`. A relative page path has no host part, and brackets in its path or query don't raise. It would take a provider answering a broken absolute url as a page path, which is not plausible in normal use.",
+    "reason": "urlsplit only raises here for a malformed host, such as a value starting with `//[` or `https://[`. A provider answers a path relative to its own page, with the item uri quoted into the query as documented and shown in the demo plugin, so this does not happen in normal use. Such a value would never be opened anyway: the action fails with an error instead of opening something unsafe.",
     "file": "music_assistant/helpers/action_result.py",
     "line": 87
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Every page response does carry `frame-ancestors 'none'` and `X-Frame-Options: DENY`, while the description says the app shows the page inside the app. This PR doesn't change those headers, and how the frontend shows the page can't be seen here, so a failure isn't shown. It stays an optional check.",
+    "reason": "The page route does force `frame-ancestors 'none'` and `X-Frame-Options: DENY`, and docstrings still say the page opens in a new tab, while the description says it is shown inside the app. This PR does not change those headers, and whether they block the page depends on how the frontend shows it, which can't be checked from the server code. It stays an optional check.",
     "file": "music_assistant/controllers/webserver/provider_pages.py",
     "line": 43
    }
@@ -29,27 +29,27 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only in the PR template's example comment in the description; this PR is about opening a provider's page from an action."
+    "evidence": "pr.md: backlog#123 appears only in the PR template's example comment; this PR is about provider pages, not onboarding."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, following `MusicQuizSetupWizard.vue`; no `KeepAlive`; `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work, from an item named only in the PR template's example comment."
+    "evidence": "pr.md: backlog#123 appears only in the PR template's example comment; this is frontend onboarding work."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work, from an item named only in the PR template's example comment."
+    "evidence": "pr.md: backlog#123 appears only in the PR template's example comment; this is frontend onboarding work."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work, from an item named only in the PR template's example comment."
+    "evidence": "pr.md: backlog#123 appears only in the PR template's example comment; this PR changes no frontend code."
    }
   ],
   "human_points": [
    {
-    "point": "Link the frontend PR that handles `open_page` in the description and tick the matching checklist box. The description now links frontend#3762 and frontend#3764, and the box is ticked.",
+    "point": "Link the frontend PR that handles `open_page` in the description and tick the matching checklist box.",
     "raised_by": [
      "pullreview-6496335113",
      "review-5046317193"
@@ -64,7 +64,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover which paths are allowed, who can open a page and how actions in player settings behave.\n\nThe earlier request is now addressed: the description links both frontend PRs (music-assistant/frontend#3762 and music-assistant/frontend#3764), and the checklist is updated.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover which paths a provider can open, whether the page exists, who can access it and how actions in player settings behave.\n\nThe earlier request is resolved: the description now links music-assistant/frontend#3762 and music-assistant/frontend#3764, and the matching checklist box is ticked.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -78,9 +78,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes, and the earlier request to link the frontend PR is fixed. One optional check remains: whether the page's anti-framing headers fit how the app shows the page."
+  "summary": "No requested changes, and the earlier request to link the frontend PR is fixed. One optional check remains: whether the page's anti-framing headers fit the way the app shows it."
  },
- "request_id": "server-9348-issue-8050521636",
- "seconds": 42.38547791799999,
- "credits": 39.30064
+ "request_id": "server-9348-issue-8050709603",
+ "seconds": 43.691665551,
+ "credits": 40.4233
 }
