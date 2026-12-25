@@ -12,121 +12,121 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with :param: and :return: entries, while the team's guidelines ask for one line on private methods. Style only.",
+    "reason": "The new private helper has a multi-line docstring with parameter and return entries, while the review guidelines ask for one line on private methods. Style only.",
     "file": "music_assistant/controllers/players/multi_channel.py",
     "line": 173
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "write_tones runs before playback starts, and the _tones calls run after all clients have stopped, so no audio is being streamed while they block. Other async tests on a booted server call the same helper directly, and the blocking-IO check covers music_assistant/, not tests/.",
+    "reason": "This is test code with no plausible failure. write_tones runs once, before playback starts, when the server has no audio to deliver. The _tones calls run after the finally block has stopped every client. The other stream tests call the same synchronous helpers directly.",
     "file": "tests/integration/test_multi_channel_sendspin_clients.py",
     "line": 113
    },
    {
     "ids": [
-     "A3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment mostly restates the wait condition on the next line. Style only.",
+    "reason": "The comment mostly repeats the wait condition below it and doesn't say why two seconds are needed. Style only.",
     "file": "tests/integration/test_multi_channel_sendspin_clients.py",
     "line": 116
    },
    {
     "ids": [
-     "A4"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, where the guidelines ask for one line. Style only.",
+    "reason": "The private test helper _tones has a multi-line docstring with a parameter list, while the review guidelines ask for one line. Style only.",
     "file": "tests/integration/test_multi_channel_sendspin_clients.py",
     "line": 150
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
-    "status": "not-applicable",
-    "evidence": "The PR description only names backlog#123 as an example in the template's comment; the item this PR is for is backlog#566."
+    "requirement": "backlog#566: A speaker that plays more than two channels, server part: the server takes it and tells the app which channel counts it can play together.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/players/multi_channel.py:142 and music_assistant/providers/sendspin/multi_channel.py:402; covered by test_a_client_on_six_channels_gets_each_of_them_in_place and test_the_channel_counts_are_listed_through_the_websocket_api"
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "requirement": "backlog#566: A speaker that plays more than two channels, in the dialog that combines speakers.",
     "status": "not-applicable",
-    "evidence": "The PR description only names backlog#123 as an example in the template's comment; the item this PR is for is backlog#566."
+    "evidence": "The description puts the app part in music-assistant/frontend#3787."
    },
    {
-    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "requirement": "backlog#566: The group carries the layout of its widest player; every member gets its own version.",
     "status": "not-applicable",
-    "evidence": "The PR description only names backlog#123 as an example in the template's comment; the item this PR is for is backlog#566."
+    "evidence": "Already ticked, delivered in music-assistant/server#9365."
+   },
+   {
+    "requirement": "backlog#566: A stereo member gets the stereo mix.",
+    "status": "not-applicable",
+    "evidence": "Already ticked, delivered in music-assistant/server#9365."
+   },
+   {
+    "requirement": "backlog#566: Speakers combined into a set with centre, surround and side speakers, a channel each.",
+    "status": "not-applicable",
+    "evidence": "Already ticked, delivered in music-assistant/server#9410 and the PRs before it."
+   },
+   {
+    "requirement": "backlog#566: What the others play when a speaker is away, and how the subwoofer channel and the crossover combine.",
+    "status": "not-applicable",
+    "evidence": "Decided 2026-12-24; this PR doesn't change that behaviour."
+   },
+   {
+    "requirement": "backlog#566: Bass management for a single 5.1 or 7.1 player, on the same crossover.",
+    "status": "not-applicable",
+    "evidence": "Already ticked, delivered in music-assistant/server#9387."
+   },
+   {
+    "requirement": "backlog#566: The layouts between stereo and 5.1 a set can have.",
+    "status": "not-applicable",
+    "evidence": "Decided 2026-12-24; this PR doesn't change the layouts."
+   },
+   {
+    "requirement": "backlog#566: The universal group stays stereo and is not part of this story.",
+    "status": "not-applicable",
+    "evidence": "The diff doesn't touch the universal group."
+   },
+   {
+    "requirement": "backlog#566: More channels in the dialog that combines speakers.",
+    "status": "not-applicable",
+    "evidence": "Already ticked, delivered in music-assistant/frontend#3777."
+   },
+   {
+    "requirement": "backlog#566: Lab test: a tone per channel, each found at its own speaker.",
+    "status": "not-applicable",
+    "evidence": "A separate open item that this PR doesn't claim. The new integration test uses software clients, not the lab."
+   },
+   {
+    "requirement": "backlog#566: Combining speakers stays a Sendspin feature; other players do not get it.",
+    "status": "met",
+    "evidence": "music_assistant/models/player_provider.py:160 raises NotImplementedError by default; test_the_channel_counts_of_a_provider_that_can_not_combine_are_refused covers the refusal"
+   },
+   {
+    "requirement": "backlog#123: Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 is only the example number in the PR template's comment; this PR isn't for it."
+   },
+   {
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 is only the example number in the PR template's comment; this PR isn't for it."
+   },
+   {
+    "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 is only the example number in the PR template's comment; this PR isn't for it."
    },
    {
     "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "The PR description only names backlog#123 as an example in the template's comment; the item this PR is for is backlog#566."
-   },
-   {
-    "requirement": "backlog#566: a group carries surround when one of its players takes it, and speakers can be combined into a surround set.",
-    "status": "not-applicable",
-    "evidence": "The item lists this as delivered by earlier PRs; this PR only adds the channel counts of the candidate speakers."
-   },
-   {
-    "requirement": "backlog#566: the group carries the layout of its widest player; every member gets its own version.",
-    "status": "not-applicable",
-    "evidence": "Already ticked in the item, delivered by server#9365."
-   },
-   {
-    "requirement": "backlog#566: a stereo member gets the stereo mix.",
-    "status": "not-applicable",
-    "evidence": "Already ticked in the item, delivered by server#9365."
-   },
-   {
-    "requirement": "backlog#566: speakers combined into a set with centre, surround and side speakers, a channel each.",
-    "status": "not-applicable",
-    "evidence": "Already ticked in the item, delivered by server#9410 and the PRs before it."
-   },
-   {
-    "requirement": "backlog#566: what the others play when a speaker is away, and how the subwoofer channel and the crossover combine.",
-    "status": "not-applicable",
-    "evidence": "Already decided and ticked in the item; this PR doesn't change that behaviour."
-   },
-   {
-    "requirement": "backlog#566: bass management for a single 5.1 or 7.1 player, on the same crossover.",
-    "status": "not-applicable",
-    "evidence": "Already ticked in the item, delivered by server#9387."
-   },
-   {
-    "requirement": "backlog#566: a speaker that plays more than two channels, such as a 5.1 player with separate rear speakers. The server takes it; the dialog that combines speakers is next.",
-    "status": "met",
-    "evidence": "Server part: music_assistant/controllers/players/multi_channel.py:142 and music_assistant/providers/sendspin/multi_channel.py:402 report the counts; tests/integration/test_multi_channel_sendspin_clients.py covers a six-channel speaker with two rear speakers in 7.1. The dialog is frontend work outside this PR."
-   },
-   {
-    "requirement": "backlog#566: which layouts between stereo and 5.1 a set can have.",
-    "status": "not-applicable",
-    "evidence": "Already decided and ticked in the item; this PR doesn't change the layouts."
-   },
-   {
-    "requirement": "backlog#566: the universal group is not part of this story and always plays in stereo.",
-    "status": "not-applicable",
-    "evidence": "Already decided and ticked in the item; this PR doesn't touch the universal group."
-   },
-   {
-    "requirement": "backlog#566: more channels in the dialog that combines speakers.",
-    "status": "not-applicable",
-    "evidence": "Already ticked in the item, delivered by frontend#3777."
-   },
-   {
-    "requirement": "backlog#566: lab test with a tone per channel, each found at its own speaker.",
-    "status": "not-applicable",
-    "evidence": "A separate open item. The new integration test uses software clients and the PR doesn't claim to cover the lab test."
-   },
-   {
-    "requirement": "backlog#566: combining speakers stays a Sendspin feature; other players do not get it.",
-    "status": "met",
-    "evidence": "music_assistant/models/player_provider.py:160 raises NotImplementedError by default and only Sendspin implements it, at music_assistant/providers/sendspin/provider.py:1397; tests/controllers/players/test_multi_channel_commands.py covers the refusal for other providers."
+    "evidence": "backlog#123 is only the example number in the PR template's comment; this PR isn't for it."
    }
   ],
   "human_points": [],
@@ -136,23 +136,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and covers the server side of backlog#566 for speakers that play more than two channels. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the server-side requirements of music-assistant/backlog#566 for speakers that play more than two channels. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin speaker",
+   "device": "Sendspin speaker that plays more than two channels",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the server side of backlog#566's point on speakers that play more than two channels: the app can now ask how many channels each candidate speaker plays together. The dialog and the lab test remain.",
+    "covers": "The server side of backlog#566 for speakers that play more than two channels: a command that lists the channel counts each candidate speaker can play together. The dialog is in frontend#3787.",
     "draft": null
    }
   },
-  "summary": "No requested changes: only minor docstring and comment style points were confirmed, and the server part of backlog#566's open point is met. No test on a real device is confirmed yet."
+  "summary": "No requested changes: only minor docstring and comment style points were confirmed. The server side of the linked backlog item is met, but no test on a real device is confirmed yet."
  },
- "request_id": "server-9422-issue-8078911795",
- "seconds": 49.72425568700004,
- "credits": 53.03706
+ "request_id": "server-9422-issue-8079038652",
+ "seconds": 39.60836868300001,
+ "credits": 42.8147
 }
