@@ -1,0 +1,139 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "706476dd86b5227943246c331e8f8689c529a419",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The label is only used when a method has no name, which the PR's own comment in interfaces.ts puts down to older servers. The project's standards rule out older-server fallbacks because the frontend ships in lockstep with the server, and this one would hide a missing name.",
+    "file": "src/components/login/SignInMethodButton.vue",
+    "line": 42
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The code challenge is documented as only accepted over Remote Access, so a direct sign-in correctly starts without one. The new methods are offered on direct connections only, and the backlog item moves the PKCE and pending sign-in work to #299.",
+    "file": "src/plugins/api/account.ts",
+    "line": 119
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The External URL rule for Home Assistant is already on the base branch, is covered by existing tests and is not changed here. The PR says nothing changes for Home Assistant, and the backlog item moves its remote start and hand-back to #299.",
+    "file": "src/composables/useExternalSignIn.ts",
+    "line": 57
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs two providers whose long names only differ near the end, which is unlikely in normal use. The full label also stays in the button's text for assistive technology.",
+    "file": "src/components/login/SignInMethodButton.vue",
+    "line": 63
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#187: the login page shows a button for every sign-in method the server offers.",
+    "status": "met",
+    "evidence": "src/composables/useExternalSignIn.ts:68 and src/views/Login.vue:230; covered by \"shows a button per method in the server's order\" in tests/views/Login.test.ts. The PR limits methods other than Home Assistant to direct connections for now."
+   },
+   {
+    "requirement": "backlog#187: tests.",
+    "status": "met",
+    "evidence": "tests/views/Login.test.ts, \"the sign-in method buttons\", and tests/composables/useExternalSignIn.test.ts, \"a sign-in that fails to start without a reason\", cover this part."
+   },
+   {
+    "requirement": "backlog#187: external sign-ins use PKCE and a one-time code, with the pkce and external_login helpers, API wrappers and types.",
+    "status": "not-applicable",
+    "evidence": "The backlog item moves this to #299; the helpers are already on the base branch (src/helpers/pkce.ts, src/helpers/external_login.ts)."
+   },
+   {
+    "requirement": "backlog#187: the remote Home Assistant button follows supports_remote_app, and the sign-in is handed back with state.",
+    "status": "not-applicable",
+    "evidence": "The Home Assistant start and hand-back on remote move to #299, and this PR leaves Home Assistant's visibility rule unchanged."
+   },
+   {
+    "requirement": "backlog#187: length-8 rule removed, ?local=1, auto-launch with an escape hatch, and a password form that policy can hide.",
+    "status": "not-applicable",
+    "evidence": "Outside the scope in the PR description, which covers the sign-in method buttons, their loading state and their error texts."
+   },
+   {
+    "requirement": "backlog#187: parity PR 1, the login logic moves into useConnectFlow.",
+    "status": "not-applicable",
+    "evidence": "A separate PR according to the backlog item."
+   },
+   {
+    "requirement": "backlog#187: parity PR 2, the template in shadcn with the same features as today.",
+    "status": "not-applicable",
+    "evidence": "A separate PR according to the backlog item; this PR only moves the sign-in method button to shadcn."
+   },
+   {
+    "requirement": "backlog#123: route /onboarding with requiresAdmin, and the trigger in App.vue routes there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 only appears as an example in the PR template's comment; this PR doesn't cover it."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and ?step= deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 only appears as an example in the PR template's comment."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 only appears as an example in the PR template's comment."
+   },
+   {
+    "requirement": "backlog#123: the onboarding page uses shadcn/Tailwind only, with no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 only appears as an example in the PR template's comment."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This is in good shape, with one change needed to follow our [standard on supporting older servers](https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399).\n\n**Requested changes**\n\n1. [PROBLEM] The \u201cSign in another way\u201d label hides a missing sign-in method name (see the comment on `SignInMethodButton.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/login/SignInMethodButton.vue",
+    "line": 42,
+    "body": "[PROBLEM] If the server leaves out a method\u2019s name, users see \u201cSign in another way\u201d without knowing which method they\u2019re choosing. The comment in `interfaces.ts` says this only happens on older servers, but we release the frontend and server together. If the current server always sends a name, make `name` required on `AuthProvider` and remove the fallback, its translation string and its test; if it can omit the name, correct the comment in `interfaces.ts` instead.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The sign-in method buttons of backlog#187 on the current login page; methods other than Home Assistant on direct connections only.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a label fallback for older servers that the project's standards rule out. The part of the backlog item this PR covers is met."
+ },
+ "request_id": "frontend-3774-issue-8063316830",
+ "seconds": 56.32937382999998,
+ "credits": 48.05304
+}
