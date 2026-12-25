@@ -6,135 +6,125 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The example can't happen in normal use: the Home Assistant plugin needs a URL to set up, and its sign-in provider is only loaded while that plugin is. For other identity providers, sign_in_available is false during an outage, and the earlier review asked that a temporary outage not count as removal. Unloaded providers are already excluded.",
+    "reason": "The earlier review asked that a temporary provider outage not count as removal, and checking only that the provider is loaded does that. For an OIDC provider, sign_in_available is false only while it can't be reached, and it is retried. The Home Assistant case is not realistic: the hass plugin needs a URL to set up, and hass_auth depends on that plugin and is unloaded with it.",
     "file": "music_assistant/controllers/webserver/identities.py",
     "line": 365
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised and settled on this PR. A maintainer decided that the old command keeps its current behaviour without the guard, because the frontend and apps don't call it and the guest helper needs the plain unlink. It is marked as an alias, needs users.manage, and its behaviour is unchanged.",
+    "reason": "Already raised and settled on this PR: the maintainer decided that the old command keeps its behaviour for older clients, without the guard, because the guest helper needs the plain unlink. It needs the users.manage scope, and this PR only marks it as an alias.",
     "file": "music_assistant/controllers/webserver/auth.py",
     "line": 2132
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multiline docstring with parameter and exception lists, which the review guidelines flag as minor.",
+    "reason": "The private method has a multi-line docstring with parameter and exception lists, which the review guidelines list as a minor point.",
     "file": "music_assistant/controllers/webserver/auth.py",
     "line": 2977
    },
    {
     "ids": [
-     "C4"
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The four new private helpers have multiline docstrings with parameter lists, which the review guidelines flag as minor.",
+    "reason": "The four new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor point.",
     "file": "music_assistant/controllers/webserver/identities.py",
     "line": 315
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#186: Accounts get an e-mail and a list of linked identities.",
+    "requirement": "backlog#186: `auth/user/identities` lists the identities linked to a user.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/auth.py:2155 lists the identities and _user_from_row returns the email; covered by test_a_user_lists_its_own_identities and test_the_email_of_a_user_is_returned_with_the_user."
+    "evidence": "music_assistant/controllers/webserver/auth.py:2155; test_a_user_lists_its_own_identities and test_listing_the_identities_of_another_user_needs_a_scope in tests/controllers/webserver/test_auth_identities.py"
    },
    {
-    "requirement": "backlog#186: An identity attaches by issuer and subject, by verified e-mail, or by an explicit link from the profile, never by username.",
-    "status": "not-applicable",
-    "evidence": "Delivered earlier in server#9366; this PR does not change how identities attach."
-   },
-   {
-    "requirement": "backlog#186: Admins can switch password sign-in off once an admin has a linked identity.",
-    "status": "not-applicable",
-    "evidence": "Outside the part this PR covers."
-   },
-   {
-    "requirement": "backlog#186: auth.db v7 with users.email, user_identities, delete and prune lists, and an idempotent migration.",
-    "status": "not-applicable",
-    "evidence": "Already delivered in server#9366; the database schema version stays 7."
-   },
-   {
-    "requirement": "backlog#186: resolve_federated_user with subject, explicit link, verified e-mail and account creation.",
-    "status": "not-applicable",
-    "evidence": "Already delivered in server#9366 and not changed here."
-   },
-   {
-    "requirement": "backlog#186: auth/user/create without a password, has_password, login_methods on auth/users, and e-mail editable by admins only.",
-    "status": "not-applicable",
-    "evidence": "A separate checklist item that this PR does not claim to cover."
-   },
-   {
-    "requirement": "backlog#186: auth/user/identities and auth/user/identity/unlink with the last-method guard.",
+    "requirement": "backlog#186: `auth/user/identity/unlink` with the last-method guard.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/auth.py:2155 and :2173, with the guard in music_assistant/controllers/webserver/identities.py:184; covered by test_a_user_can_not_unlink_its_last_way_in and test_two_unlinks_at_once_leave_a_way_in."
+    "evidence": "The guard is in unlink_identity in music_assistant/controllers/webserver/identities.py; covered by test_a_user_can_not_unlink_its_last_way_in, test_an_identity_without_its_provider_is_no_way_in and test_two_unlinks_at_once_leave_a_way_in"
    },
    {
-    "requirement": "backlog#186: Old command names kept as aliases.",
+    "requirement": "backlog#186: old command names kept as aliases.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/auth.py:2108 and :2132 are marked alias=True; a maintainer confirmed in review-5056983162 that they keep their existing behaviour."
+    "evidence": "music_assistant/controllers/webserver/auth.py:2108 and music_assistant/controllers/webserver/auth.py:2132 set alias=True; the maintainer confirmed in review-5056983162 that they keep their existing behaviour"
    },
    {
-    "requirement": "backlog#186: A self password change asks the current password.",
-    "status": "not-applicable",
-    "evidence": "Outside the part this PR covers."
-   },
-   {
-    "requirement": "backlog#186: Policy commands, guard, fail-open and admins-only break-glass in the builtin provider.",
-    "status": "not-applicable",
-    "evidence": "Outside the part this PR covers."
-   },
-   {
-    "requirement": "backlog#186: auth/signin_methods plus an update event; auth/providers gains name and icon.",
-    "status": "not-applicable",
-    "evidence": "Outside the part this PR covers."
-   },
-   {
-    "requirement": "backlog#186: Next free API_SCHEMA_VERSION.",
+    "requirement": "backlog#186: next free `API_SCHEMA_VERSION`.",
     "status": "met",
-    "evidence": "music_assistant/constants.py:75 raises it from 142 to 143."
+    "evidence": "music_assistant/constants.py:75 goes from 142 to 143"
    },
    {
-    "requirement": "backlog#186: Tests for the migration, linking matrix and policy.",
-    "status": "not-applicable",
-    "evidence": "Migration and linking tests came with server#9366, and the policy is not part of this PR."
+    "requirement": "backlog#186, What we build: accounts get an e-mail and a list of linked identities.",
+    "status": "met",
+    "evidence": "_user_from_row in music_assistant/controllers/webserver/auth.py returns the email, and get_linked_identities in identities.py lists the identities; covered by test_the_email_of_a_user_is_returned_with_the_user and test_a_user_lists_its_own_identities"
    },
    {
-    "requirement": "backlog#123: Route onboarding at /onboarding for admins, with the trigger in App.vue.",
+    "requirement": "backlog#186, What we build: an identity attaches by issuer and subject, by verified e-mail, or by an explicit link from the profile, never by username.",
     "status": "not-applicable",
-    "evidence": "Frontend work; the number only appears in the PR template's example comment."
+    "evidence": "Delivered in server#9366; this PR doesn't change how identities are linked"
    },
    {
-    "requirement": "backlog#123: The page renders the current step inline with back, next, skip, progress and step deep links.",
+    "requirement": "backlog#186, What we build: admins can create an account without a password and switch password sign-in off once an admin has a linked identity.",
     "status": "not-applicable",
-    "evidence": "Frontend work; this PR does not claim this item."
+    "evidence": "Outside the part of the item this PR covers"
    },
    {
-    "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog, with at most one dialog open.",
+    "requirement": "backlog#186: auth.db v7 with `users.email`, `user_identities`, delete and prune lists, and an idempotent migration.",
     "status": "not-applicable",
-    "evidence": "Frontend work; this PR does not claim this item."
+    "evidence": "Already delivered in server#9366; the auth database schema stays at 7"
    },
    {
-    "requirement": "backlog#123: shadcn/Tailwind components only, no new Vuetify.",
+    "requirement": "backlog#186: `resolve_federated_user` and its linking and account creation rules.",
     "status": "not-applicable",
-    "evidence": "Frontend work; this PR does not claim this item."
+    "evidence": "Already delivered in server#9366"
+   },
+   {
+    "requirement": "backlog#186: `auth/user/create` without a password, `has_password`, `login_methods` on `auth/users`, e-mail editable by admins only.",
+    "status": "not-applicable",
+    "evidence": "A separate checklist item that this PR doesn't claim to cover"
+   },
+   {
+    "requirement": "backlog#186: a self password change asks the current password.",
+    "status": "not-applicable",
+    "evidence": "A separate checklist item that this PR doesn't claim to cover"
+   },
+   {
+    "requirement": "backlog#186: policy commands, guard, fail-open and admins-only break-glass in the builtin provider.",
+    "status": "not-applicable",
+    "evidence": "A separate checklist item that this PR doesn't claim to cover"
+   },
+   {
+    "requirement": "backlog#186: `auth/signin_methods` plus an update event; `auth/providers` gains name and icon.",
+    "status": "not-applicable",
+    "evidence": "A separate checklist item that this PR doesn't claim to cover"
+   },
+   {
+    "requirement": "backlog#186: tests for the migration, the linking matrix and the policy.",
+    "status": "not-applicable",
+    "evidence": "Migration and linking tests came with server#9366, and the policy is not part of this PR"
+   },
+   {
+    "requirement": "backlog#123: all checklist items for the wizard page at /onboarding.",
+    "status": "not-applicable",
+    "evidence": "The number only appears in the PR template's example comment; this frontend item is not linked to this PR"
    }
   ],
   "human_points": [
    {
-    "point": "The old commands should list identities from identity providers and guard the last way to sign in.",
+    "point": "Make the old commands `auth/user/providers` and `auth/user/unlink_provider` behave like the new ones, including the last-method guard.",
     "raised_by": [
      "pullreview-6510114853",
      "review-5056927406"
@@ -145,34 +135,32 @@
     "status": "waived"
    },
    {
-    "point": "Linked accounts whose sign-in provider was removed should not count as another way to sign in.",
+    "point": "Don't count an account whose sign-in provider has been removed as another way to sign in, and add a test.",
     "raised_by": [
      "pullreview-6510114853",
      "review-5056927414"
     ],
-    "settled_by": [
-     "pullreview-6510205573"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "On a standalone server, a leftover Home Assistant link should not count once its sign-in provider is gone, with a test and a README update.",
+    "point": "Count a leftover Home Assistant link only in the add-on or when its sign-in provider is loaded, add a standalone test and update the README.",
     "raised_by": [
      "pullreview-6510205573"
     ],
-    "settled_by": [
-     "pullreview-6510253315"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8077350611"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the requirements for this part of backlog#186. The check that prevents users from locking themselves out now ignores sign-ins with removed providers, including leftover Home Assistant links on standalone servers. Tests cover both cases.\n\nThe earlier question about the old commands is settled: they keep their existing behaviour for older clients and stay out of the API docs.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the requirements for this part of backlog#186. The tests cover the new commands, the check that prevents users from removing their last way to sign in, and the email address returned with the user.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -182,13 +170,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "backlog#186: commands to list and unlink a user's linked sign-ins with the last-method guard, old command names kept as aliases, the email address returned with the user, and API schema version 143.",
+    "covers": "backlog#186: the commands to list and unlink a user's linked identities with the last-method guard, the old command names kept as aliases, the email returned with the user, and the API schema bump.",
     "draft": null
    }
   },
-  "summary": "No blocking findings: two were rejected and two minor docstring points remain. The PR meets its part of backlog#186."
+  "summary": "No requested changes: the part of backlog#186 this PR covers is met and tested, and the earlier points are fixed or waived. Only minor docstring points remain."
  },
- "request_id": "server-9416-refresh-5e76a6dcd381-2612252156",
- "seconds": 66.888274481,
- "credits": 58.72288
+ "request_id": "server-9416-refresh-5e76a6dcd381-2612252207",
+ "seconds": 64.084115201,
+ "credits": 62.31846
 }
