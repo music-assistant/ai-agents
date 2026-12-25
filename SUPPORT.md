@@ -69,8 +69,8 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
   </details>
 
-- [support#7490 Announcement on a player that is playing Spotify Connect ends the Spotify session; playback and volume are not restored (2.11.0)](https://github.com/music-assistant/support/issues/7490) · FTBC_CONFIRMED · 7 days · Maintainer requested a WiiM Amp test of music-assistant/server#9232. Reporter confirmed session retention, playback resumption and volume restoration in one DEV test.
-- [support#7491 SiriusXM Xtra channels stop after the first track: next tracks return HTTP 404](https://github.com/music-assistant/support/issues/7491) · held, NEEDS_REPORTER_INFO · 7 days · The Bob Seger content played fine, but it's unclear what kind it was. Asked whether it was an artist station, an Xtra channel or a live channel before narrowing the Xtra 404 cause.
+- [support#7490 Announcement on a player that is playing Spotify Connect ends the Spotify session; playback and volume are not restored (2.11.0)](https://github.com/music-assistant/support/issues/7490) · FTBC_CONFIRMED · 8 days · Maintainer requested a WiiM Amp test of music-assistant/server#9232. Reporter confirmed session retention, playback resumption and volume restoration in one DEV test.
+- [support#7491 SiriusXM Xtra channels stop after the first track: next tracks return HTTP 404](https://github.com/music-assistant/support/issues/7491) · held, NEEDS_REPORTER_INFO · 8 days · The Bob Seger content played fine, but it's unclear what kind it was. Asked whether it was an artist station, an Xtra channel or a live channel before narrowing the Xtra 404 cause.
 
   <details><summary>The held draft</summary>
 
@@ -92,7 +92,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
   </details>
 
-- [support#7492 SiriusXM live channels: next song's title and artwork appear ~30 seconds before the song actually changes](https://github.com/music-assistant/support/issues/7492) · NEEDS_DECISION · 7 days · SiriusXM live metadata shows about 30 s before the audio. The provider applies now-playing as soon as it's fetched, and audio lag is a possible cause. Pinged codeowners and pointed the Xtra 404s to #7491.
+- [support#7492 SiriusXM live channels: next song's title and artwork appear ~30 seconds before the song actually changes](https://github.com/music-assistant/support/issues/7492) · NEEDS_DECISION · 8 days · SiriusXM live metadata shows about 30 s before the audio. The provider applies now-playing as soon as it's fetched, and audio lag is a possible cause. Pinged codeowners and pointed the Xtra 404s to #7491.
 - [support#7495 DLNA playback stutters after 2.11 update. Restoring from backup to 2.10.16 fixes it](https://github.com/music-assistant/support/issues/7495) · held, LIKELY_CAUSE · 7 days · DLNA stutters on 2.11 (rolled back to 2.10.16). Named the 2.11.0 default change to lossless uncompressed and the track-by-track change. Suggested testing Continuous stream and asked for the player model.
 
   <details><summary>The held draft</summary>
