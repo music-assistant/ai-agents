@@ -1,0 +1,89 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5df8a419aa2da904c62e2a45a2793a9e07cea01d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap exists in the code: a status with the new item that is processed before the session eviction, while our container is still reported, is saved as our own item, and _release_evicted_queue doesn't clear it. Nothing shows that speakers use this order, though. The eviction-first order is guarded and tested, and a maintainer tested a takeover of a playing queue on a real speaker. The effect is a wrong source display until the item changes.",
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 1780
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper _plays_nameless_load has a multi-line docstring with a parameter list. The review guidelines ask for one line without parameters on private methods and rate this as minor.",
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 2403
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Don't read what plays over the UPnP API of Sonos: it is insecure, deprecated and can be disabled on the speakers.",
+    "raised_by": [
+     "issue-8049952183"
+    ],
+    "settled_by": [
+     "issue-8050838292"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Only save item IDs for playback Music Assistant loaded, so a takeover switches to External source, and test a new playback status that arrives before the new metadata.",
+    "raised_by": [
+     "review-5051391670",
+     "pullreview-6502621954"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8050838292"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @jbergler! This looks good. The earlier issue is fixed: once another app takes over, Music Assistant now shows \u201cExternal source\u201d even if Sonos is still reporting the old playback details. There's a test for that case too.\n\nWe have no requested changes. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [
+   {
+    "comment": "issue-8049952183",
+    "name": "sonos-no-upnp-for-playback-info",
+    "description": "The Sonos (S2) provider doesn't read what a speaker plays over the UPnP API of Sonos.",
+    "strength": "wont-support",
+    "body": "Don't add UPnP reads, such as AVTransport GetPositionInfo, to the Sonos S2 provider to find out what a speaker plays. When the local API doesn't tell what plays, show a generic source instead. This is about playback information: the provider's existing use of UPnP for speaker settings is a separate matter.",
+    "why": "The UPnP API of Sonos is insecure and deprecated. Newer speakers don't have it enabled by default, and users can already disable it on existing ones.",
+    "reason": "A maintainer turned down this approach for reasons that apply to any later change that tries to fill in missing Sonos playback details."
+   }
+  ],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the earlier takeover problem is fixed and tested, and only two minor points remain. A maintainer tested the fix on a real Sonos-compatible speaker."
+ },
+ "request_id": "server-9385-issue-8051838337",
+ "seconds": 57.89356896000001,
+ "credits": 45.83992
+}
