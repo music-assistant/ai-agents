@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6fe1b828beca5a9eab7b6bc38295a4bbc6ff946a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/constants.py",
+   "line": 75,
+   "explanation": "`music/search` gets a new public parameter, `tolerant`, but API_SCHEMA_VERSION stays at 141, so clients that ship separately can't tell whether the server supports it. If the last release (nightlies included) already has 141, a bump is needed; the files here don't show that number, so I couldn't settle it.",
+   "fix": "Compare with the latest release tag: if it already has 141, set API_SCHEMA_VERSION to 142. If it is lower, no bump is needed (https://github.com/music-assistant/server/pull/7930#issuecomment-6993863191)."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The tolerant search only runs when the literal library search found nothing in any requested media type, so searches with a literal library hit never get approximate library items.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 855
+  },
+  {
+   "fact": "The shortcut that skips providers is decided on the literal library results, before the tolerant search runs, so an approximate library hit never stops a provider from being searched.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 853
+  },
+  {
+   "fact": "The lookup of a playing track by name passes tolerant=False, so its loose artist check never sees approximate library matches.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2413
+  },
+  {
+   "fact": "refresh_item uses the tolerant default when it looks for a substitute, but skips every library item, so an approximate library match can't be picked as the substitute.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2072
+  },
+  {
+   "fact": "The share link resolver uses the tolerant default, but checks each result with compare_artist or compare_album before accepting it, so a name that only comes close is not enough.",
+   "file": "music_assistant/providers/share_provider/resolver.py",
+   "line": 178
+  },
+  {
+   "fact": "The literal per-type search is unchanged, so callers that search one media type directly, such as provider matching, get no approximate names.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 904
+  }
+ ],
+ "unread": [],
+ "summary": "The tolerant search is contained and well tested, and I found no functional problems in it or its callers. One minor point: check whether the new `tolerant` parameter on `music/search` needs an API schema bump.",
+ "request_id": "server-8874-push-6fe1b828beca",
+ "seconds": 100.44592225500001,
+ "credits": 128.22034
+}
