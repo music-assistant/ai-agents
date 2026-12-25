@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d9af2de9d3fd91a0fceaf513d0eaf2be3e3617c8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 324,
+   "explanation": "The AirPlay provider awaits this confirmation inside its `on_mdns_service_state_change`, which `_on_mdns_service_state_change` runs under the single per-provider mDNS lock, so each speaker that is really gone now blocks all other AirPlay mDNS handling for 5s instead of 1.5s. When several speakers go off together (e.g. on one power strip) the waits add up, so the fourth is only removed after about 20s, not the promised 5s, and new or returning speakers are delayed too; run the wait outside the lock (e.g. a tracked task per device) and re-check the state before unregistering.",
+   "principle": "Review for correctness and performance: a change must do what it claims without degrading the handling of other devices.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 545,
+   "explanation": "The new private helper `_cached_mdns_services` has a multi-line docstring with a parameter list for one self-explanatory argument; a single-line docstring is enough.",
+   "principle": "Keep docstrings short: for simple functions a single-line docstring is fine, and private-method docstrings should stay on one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9393-issue-8052230312",
+ "seconds": 44.651844743,
+ "credits": 56.61746
+}
