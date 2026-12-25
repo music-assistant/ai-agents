@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ea2cce16dba229939e8ffb6d7f8a5150d8c38b10",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 970,
+   "explanation": "Checking the artist and title numbers together lets an artist's number satisfy a mismatched title. For example, searching for `U2 - Part Two` can return `Part 20` by U2 because the converted query matches the title prefix and the artist supplies the required `2`. Validate each query component against its corresponding name separately."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3862,
+   "explanation": "The decision about which source leads considers number variants, but the final ranking only scores the original query. For `21 Pilots`, an exact `Twenty One Pilots` provider result behind another provider's unrelated first result can still be discarded at limit 1. Include number variants in the exact-match ranking before truncation."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3334,
+   "explanation": "This comprehension materializes up to 25,000 artist items on the event loop without yielding, contrary to the repository's cooperative listing rule. Move the row conversion into the existing ranking worker or yield cooperatively while building the candidates."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3769,
+   "explanation": "The new private search helpers use multiline docstrings with parameter lists. Reduce them to one-line descriptions, including `_combine_search_results` and the corresponding private helpers in `media/base.py`."
+  }
+ ],
+ "request_id": "server-8874-push-ea2cce16dba2",
+ "seconds": 22.048971825999985,
+ "credits": 35.8392
+}
