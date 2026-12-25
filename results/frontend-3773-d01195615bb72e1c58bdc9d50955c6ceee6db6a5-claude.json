@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d01195615bb72e1c58bdc9d50955c6ceee6db6a5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/views/settings/ProviderListSettings.vue",
+   "line": 12,
+   "explanation": "backlog#190 also asks for a \"Music Assistant account\" row and a policy card (password switch, auto-launch select, escape-hatch URL, warning about password-only clients). The page only has a fixed note that password sign-in is always available, and the description doesn't say the rest is deferred.",
+   "fix": "Add the missing parts, or state in the description that they follow in a separate PR and keep the issue open. Make the note depend on the policy once the password switch exists."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/settings/ProviderListSettings.vue",
+   "line": null,
+   "explanation": "The PR adds a settings page, a tile, an empty state and an add dialog, but has no screenshots yet. The project standards require them for every UI change, and the description says they are still to follow.",
+   "fix": "Add screenshots of the System tile, the empty and filled page and the add dialog, including at phone width."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "isOfferable now accepts a type the Marketplace doesn't offer only when the restrictions name it; without types it still falls back to isCatalogType.",
+   "file": "src/helpers/provider_catalog.ts",
+   "line": 195
+  },
+  {
+   "fact": "The Marketplace passes either no types or the member restrictions, which only name music, so sign-in methods never appear in it.",
+   "file": "src/composables/settings/catalog/useProviderCatalog.ts",
+   "line": 43
+  },
+  {
+   "fact": "The add dialog now also restricts by providerType up front. Its list was already filtered on that same type, so the onboarding and AI callers get the same providers as before.",
+   "file": "src/views/settings/AddProviderDialog.vue",
+   "line": 215
+  },
+  {
+   "fact": "hasAddableProvider is always true for the types the Marketplace offers, so the add buttons and the music empty state of the existing lists still depend only on canOwnSources.",
+   "file": "src/helpers/provider_list.ts",
+   "line": 57
+  },
+  {
+   "fact": "Dependents offered after a setup flow are built without type restrictions, so a sign-in method that depends on the provider just set up isn't offered there.",
+   "file": "src/helpers/provider_add.ts",
+   "line": 64
+  }
+ ],
+ "unread": [],
+ "summary": "No bugs found in the code, and existing callers of the changed helpers keep their behavior. Two problems remain: parts of backlog#190 are missing without being marked as deferred, and the required screenshots aren't there yet.",
+ "request_id": "frontend-3773-issue-8063285949",
+ "seconds": 113.843847987,
+ "credits": 116.18384
+}
