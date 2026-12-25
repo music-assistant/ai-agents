@@ -6,65 +6,69 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The order is as described: points are reserved before the token is fetched, and a not_registered refusal can register the key again and raise the multiplier. But this only happens when the proxy lost an established registration, and only the few background requests in flight at that moment are undercounted. Every later request reads the new multiplier, and the proxy still enforces its own budget, so the effect in normal use is negligible.",
+    "reason": "The path is real: the price is read before the token is fetched, and a not_registered refusal can register the key again at a higher price. But it needs the proxy to have lost an established registration, and it only affects the requests already in flight at that moment. Every later request reads the new price, and a 429 from the proxy still starts the budget wait. The effect is a small, one-off undercount, not broken functionality.",
     "file": "music_assistant/controllers/provider_proxy/controller.py",
     "line": 452
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR edits this private method's docstring, which is several lines long with a parameter list, while the team's guideline asks for one line. The multi-line form was already there, so this is style only.",
+    "reason": "The changed docstring of this private method spans several lines and has a parameter list, while the team's guidelines ask for one line. This is optional style only.",
     "file": "music_assistant/controllers/provider_proxy/controller.py",
     "line": 439
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "The PR gives \"n/a\" as its related issue; backlog#123 appears only as the example in the description template's hidden comment. This is a frontend item the PR does not cover."
+    "evidence": "backlog#123 appears only as the example in the PR template's hidden comment; the PR gives its related issue as n/a and changes only the server's provider proxy."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend item named only in the description template's example; the PR changes only the server's provider proxy."
+    "evidence": "This is frontend work from the PR template's example link, not an item this PR covers."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend item named only in the description template's example; the PR changes only the server's provider proxy."
+    "evidence": "This is frontend work from the PR template's example link, not an item this PR covers."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend item named only in the description template's example; the PR has no frontend code."
+    "evidence": "This is frontend work from the PR template's example link, not an item this PR covers."
    }
   ],
   "human_points": [
    {
-    "point": "The README should make clear that only the 4x price in the first 24 hours requires a full bucket for a background aggregate.",
+    "point": "Make clear in the README that only the 4x price in the first 24 hours requires a full bucket for a background aggregate.",
     "raised_by": [
      "pullreview-6502828628",
      "review-5051553136"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6502884191"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8053239289"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover the proxy\u2019s pricing changes, refunds, waits and saved registration time.\n\nThe README now makes clear that a background aggregate needs the full budget only when the proxy charges four times the normal price in the first 24 hours. That resolves our earlier request.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Background lookups now count against the budget at the price the proxy charges a new server, and the tests cover price changes, refunds, waits and the saved registration time.\n\nThe README addresses our earlier request by clarifying that a background aggregate needs the full budget only at four times the normal price in the first 24 hours.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -78,9 +82,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: background lookups of a new server count at the proxy's price, and the earlier README point is fixed. Only two minor points remain, which are left out of the review."
+  "summary": "No changes are needed: only two minor points remain, and the earlier README request is fixed. The PR links no backlog item, so the listed spec does not apply."
  },
- "request_id": "server-9391-issue-8052082204",
- "seconds": 29.473224416000022,
- "credits": 37.35514
+ "request_id": "server-9391-issue-8053239937",
+ "seconds": 35.04147388700001,
+ "credits": 35.28982
 }
