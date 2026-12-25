@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7738d7af423eb9631f18fa2edb8d3c05986c3edc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 1766,
+   "explanation": "The docstring of the new private method `_settle_aac` has several lines and a parameter list, and so does the rewritten one of `_parse_format_table` in `helpers.py` (line 675). The review guidelines ask for one line without parameters on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_final_output_format` now needs a codec. Its only caller, `publish_output_plan`, passes the codec of the stream.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 328
+  },
+  {
+   "fact": "The room correction signal is now always FLAC for players that don't fetch audio over HTTP. Only AirPlay, Snapcast and Sendspin return False for `uses_http_streaming`, and their providers take decoded PCM from the server.",
+   "file": "music_assistant/controllers/room_correction/player_control.py",
+   "line": 602
+  },
+  {
+   "fact": "Listing AAC in `playable_formats` does not change the audio fed to AirPlay: it plays from `mass.streams.get_stream` as PCM and never resolves a stream URL, so the codec only reaches the binary's arguments and the playback details.",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 364
+  },
+  {
+   "fact": "Lossless stays the default when AAC is offered, because the default is the highest level in the list. A stored level the player no longer offers falls back to that default.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 562
+  },
+  {
+   "fact": "The pinned airplay-cli is v0.5.34, the release the description names for AAC support.",
+   "file": "Dockerfile",
+   "line": 8
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems: lossless stays the default, and a speaker that is not sent AAC falls back to ALAC and shows that. One minor docstring style point.",
+ "request_id": "server-9401-push-7738d7af423e",
+ "seconds": 148.706265371,
+ "credits": 130.67154
+}
