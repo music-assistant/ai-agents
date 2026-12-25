@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "03f0506907f344b02e06cfcddc48fd4fbede0180",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 304,
+   "explanation": "`split_fits` lets one device hold LFE together with another channel, such as center + subwoofer on a stereo amplifier, but `is_subwoofer` is only true for a speaker on LFE alone. In such a set the subwoofer output gets the raw LFE without the bass of the main speakers, the LFE boost or the limiter, so it is silent for stereo music, and the crossover settings are missing.",
+   "fix": "Refuse LFE combined with other channels, or apply the bass rule, the limiter and the crossover settings to the LFE channel of a shared speaker too."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 123,
+   "explanation": "`CHANNEL_NAMES` hardcodes English names that `_channels_title` joins into choices such as \"Center + Subwoofer\". Combinations without an entry in strings.json therefore stay English in every language.",
+   "fix": "Build the title from the translated names of the single channels, or add the combinations to strings.json."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`player_channels` defaults to None and the distances are only filtered when it is set, so the callers in AirPlay, Snapcast and universal group, which do not pass it, keep every stored distance.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1661
+  },
+  {
+   "fact": "`speaker_output` now returns a `SpeakerOutput` instead of a tuple. Every caller in the server code is in the Sendspin provider and reads its named fields; none still unpacks or indexes a tuple.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1488
+  },
+  {
+   "fact": "The new Sendspin arguments of the output plan are only passed for a speaker that picks its channels from the layout of its multi-channel player, so stereo pairs, 2.1 and 1.1 sets call it as before.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2964
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a device that shares the subwoofer channel with another channel gets no bass management. One minor point about untranslated names of combined channels.",
+ "request_id": "server-9410-issue-8067878997",
+ "seconds": 223.990686247,
+ "credits": 195.36442
+}
