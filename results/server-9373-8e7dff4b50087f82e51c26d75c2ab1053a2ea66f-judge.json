@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The fact is right: the Dockerfile still pins base image 1.7.5, and the description says the receiver needs 1.8.0. This is a merge-order dependency on #9369 that the author stated and earlier reviews already noted as a condition for merging, not a defect in this PR's code. It keeps that decision: merging has to wait for the new pin.",
+    "reason": "True as a merge-order dependency, not a code defect: the Dockerfile still pins base image 1.7.5, while the receiver needs shairport-sync 5.8.2 with blockaudio. The PR description states this, and the earlier review of this same commit already recorded it as a condition for merging, not a requested change. That decision stands.",
     "file": "Dockerfile",
     "line": 4
    },
@@ -18,9 +18,9 @@
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Timed audio that arrives before a stream attaches is dropped, but the class documents this: a stream gets the audio from the moment it attaches. No player follows the play times yet, and one that plays audio as it arrives would run late if it were first handed audio kept from before it connected. The effect is limited to the start of a session, and the author's test with a real Apple TV reports that start, resume and reconnect are fine.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The untimed lead-in already reports the format, so the stream can open before the timed audio starts. A stream receiving live audio only from the moment it attaches is the documented design, and the maintainer reports that start, resume and reconnect work with a real Apple TV. The finding depends on a session without a lead-in and doesn't show that this happens in normal use.",
     "file": "music_assistant/providers/airplay_receiver/block_audio.py",
     "line": 405
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Audio in the new format is dropped until the replacement stream attaches, but one playback restart at a format switch is the behavior the description and README state. The loss is limited to that restart, and handing over older audio would make players that play it as it arrives run late.",
+    "reason": "Audio in the new format is dropped until the replacement stream attaches, so a short gap is possible. The PR deliberately restarts playback once on a format switch, and playback then continues in the new format. Buffering across the restart would be an optional improvement.",
     "file": "music_assistant/providers/airplay_receiver/block_audio.py",
     "line": 409
    },
@@ -40,9 +40,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The value comes from the local shairport-sync process, not from free input. The no-audio case the code and its test cover is a value without a numeric rate, which is already ignored. Nothing shows that a rate of zero is ever sent in normal use.",
+    "reason": "The value comes from the local shairport-sync, which reports the real rate of the source, and nothing shows it ever sends zero. Even then, each metadata item runs in its own task whose exception is caught and logged, so only that progress update would be lost.",
     "file": "music_assistant/providers/airplay_receiver/metadata.py",
-    "line": 450
+    "line": 453
    },
    {
     "ids": [
@@ -60,7 +60,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The streams controller adds input pacing to a live source only when needs_pacing is set, which it isn't here, and the default input arguments hold no read rate. The argument is redundant but harmless.",
+    "reason": "The server only adds input pacing to a live source when needs_pacing is set, which it isn't here, and a readrate of 0 is ffmpeg's default. The argument is redundant but harmless.",
     "file": "music_assistant/providers/airplay_receiver/provider.py",
     "line": 389
    }
@@ -68,27 +68,33 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Read the sender's codec only after the first audio has arrived.",
+    "point": "Read the sender's codec after waiting for the first audio, so the player doesn't show the wrong one.",
     "raised_by": [
      "review-5050240352"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6501339610"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Update the codec the player shows when it changes during playback.",
+    "point": "Update the codec shown on the player when it changes during playback.",
     "raised_by": [
      "review-5050240362"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6501339610"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Show the right codec on resume when it changed during a pause, with a test.",
+    "point": "Show the right codec after it changes during a pause, and add a test for it.",
     "raised_by": [
      "review-5050409604"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6501497379"
+    ],
     "status": "addressed"
    },
    {
@@ -96,31 +102,39 @@
     "raised_by": [
      "review-5050409610"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6501497379"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Always stop the audio reader when the receiver is stopped.",
+    "point": "Always stop the audio reader when the receiver stops.",
     "raised_by": [
      "review-5050409617"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6501497379"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Explain play times and inserted silence in the streams README and add follows_source_play_times to the player traits table.",
+    "point": "Document play times, inserted silence and follows_source_play_times in the streams README.",
     "raised_by": [
      "review-5050545118"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6501628797"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Add a test that the provider gets the right details when silence is inserted.",
+    "point": "Test that inserted silence is reported to the plugin with the right stream, position and length.",
     "raised_by": [
      "review-5050545123"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6501628797"
+    ],
     "status": "addressed"
    }
   ],
@@ -132,12 +146,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! We've reviewed the full PR at the latest commit and it looks good. All earlier requested changes are fixed.\n\nThe receiver now reads the codec after the first audio arrives, and the player shows codec changes during playback and after a pause. The full lip sync correction range works on players that play audio as it arrives, and stopping the receiver always closes the audio reader. The streams README explains play times and inserted silence, and the new test checks that the provider gets the right details when silence is added.\n\nA maintainer will take it from here. Merging still needs to wait for base image 1.8.0 (#9369). The `Dockerfile` still specifies 1.7.5, and the receiver won't start with that version of shairport-sync.",
+  "review": "Thanks @marcelveldt! The full PR looks good, and all earlier requested changes are fixed. We have no further changes to request.\n\nThe receiver now waits for the first audio before reading the codec, and the player shows codec changes during playback and after a pause. Players that play audio as it arrives now support the full lip sync correction range. Stopping the receiver always closes the audio reader. The streams README covers play times and inserted silence, and the new test checks that the provider gets the right stream, position and length when silence is added.\n\nThanks for testing with an Apple TV as the sender. This build hasn't been tested with an iPhone or Mac yet, and only the unit tests cover a format change during playback.\n\nA maintainer will take it from here. As you noted in the PR description, merging needs to wait until the server uses base image 1.8.0 (#9369). The `Dockerfile` still specifies 1.7.5, and the receiver won't start with the older version of shairport-sync it includes.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay sender such as an Apple TV, iPhone or Mac",
+   "device": "AirPlay sender (Apple TV, iPhone or Mac)",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -146,9 +160,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes; all earlier ones are fixed and the author tested with a real Apple TV. Merging has to wait until the Dockerfile pins base image 1.8.0 (#9369)."
+  "summary": "No requested changes, and all earlier ones are fixed. Merging still needs to wait until the server uses base image 1.8.0 (#9369)."
  },
- "request_id": "server-9373-push-8e7dff4b5008",
- "seconds": 131.84904681899997,
- "credits": 103.9038
+ "request_id": "server-9373-issue-8057961344",
+ "seconds": 128.18796420799998,
+ "credits": 94.02396
 }
