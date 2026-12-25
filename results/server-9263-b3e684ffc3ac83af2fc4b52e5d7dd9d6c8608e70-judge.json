@@ -1,0 +1,319 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b3e684ffc3ac83af2fc4b52e5d7dd9d6c8608e70",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The rounding is real, but it only affects files that combine whole-second timestamps with a sub-second offset. The error is at most half a second, within the precision such files have. Timestamps with hundredths, the usual form, shift correctly.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 216
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The clamped start is reused for repeats, but this only shows when a repeated word-timed line first occurs earlier than the offset itself. That is rare, and the error can't exceed the offset.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 153
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The only caller parses the Lyricsfile only when LRCLIB reports hasWordSync, so a line-only document doesn't reach the parser in normal use.",
+    "file": "music_assistant/providers/lrclib/__init__.py",
+    "line": 128
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs LRCLIB to send a number or similar scalar where its format has a list of words, while also reporting word sync. Nothing suggests that happens in normal use, and missing or empty values are handled.",
+    "file": "music_assistant/providers/lrclib/lyricsfile.py",
+    "line": 60
+   },
+   {
+    "ids": [
+     "A5",
+     "B3",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring says a line with several timestamps keeps only the first one, but the code emits one line per timestamp and a test asserts that.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 103
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The schema generator only treats list and tuple origins as arrays. TrackLyrics falls through to the annotated-class branch and is published as an object with named properties, while the JSON helper sends an array.",
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 485
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The offset pattern accepts only lowercase without spaces, so other spellings are dropped as ordinary ID tags. Those lyrics stay unshifted, as they were before this PR.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 34
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test uses the standard json module, while the server serializes through its own orjson helper, so it doesn't check the real wire path. The helper does convert tuples to lists correctly today.",
+    "file": "tests/helpers/test_lyrics.py",
+    "line": 327
+   },
+   {
+    "ids": [
+     "B5",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The provider tests only assert that the lyrics calls are not awaited, and the new tests cover only the parsers. Version 2 detection, choosing the main entry and the combined result are untested.",
+    "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+    "line": 1031
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Offset handling in this helper was already reviewed on this PR: the earlier review asked for its direction to be corrected in both line and word mode, and that was resolved. The cited decision is not in the recorded standards or shared memory, and the test expectations changed because of that request.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 62
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A YAML error becomes None with no log, and the caller doesn't log it either, even though LRCLIB said word timings exist. The recorded standards forbid silently swallowing errors.",
+    "file": "music_assistant/providers/lrclib/lyricsfile.py",
+    "line": 37
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Only the bool resolver is removed, so unquoted number-like or date-like lyric text is still converted. This affects only rare words that the document leaves unquoted.",
+    "file": "music_assistant/providers/lrclib/lyricsfile.py",
+    "line": 21
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The README says a .lrc file gives synced lyrics, which is still true but doesn't mention the new word timings.",
+    "file": "music_assistant/providers/filesystem_local/README.md",
+    "line": 35
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The media_items import is only reflowed, with no name added or removed.",
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 32
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Clear stored word lyrics when a forced refresh finds different lyrics.",
+    "raised_by": [
+     "review-5020362100"
+    ],
+    "settled_by": [
+     "review-5020620323",
+     "review-5021056184"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep lines without word timings in mixed enhanced LRC files.",
+    "raised_by": [
+     "review-5020362111"
+    ],
+    "settled_by": [
+     "review-5020620900",
+     "review-5021056603"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Skip LRCLIB lookups for tracks that already have synced lyrics.",
+    "raised_by": [
+     "review-5020362122"
+    ],
+    "settled_by": [
+     "review-5020621477",
+     "review-5021056937"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Bump API_SCHEMA_VERSION for the new lyrics format.",
+    "raised_by": [
+     "review-5020362130"
+    ],
+    "settled_by": [
+     "review-5020621990",
+     "review-5021057332"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Declare PyYAML in the LRCLIB manifest.",
+    "raised_by": [
+     "review-5020362141"
+    ],
+    "settled_by": [
+     "review-5020622493",
+     "review-5021057756"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Apply positive LRC offsets in the right direction.",
+    "raised_by": [
+     "review-5021212645"
+    ],
+    "settled_by": [
+     "review-5021507055",
+     "review-5022753085"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Repeat word-timed lines for every line timestamp.",
+    "raised_by": [
+     "review-5021212681"
+    ],
+    "settled_by": [
+     "review-5021507599",
+     "review-5022753467"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Parse the LRCLIB Lyricsfile off the event loop.",
+    "raised_by": [
+     "review-5021212689"
+    ],
+    "settled_by": [
+     "review-5021508156",
+     "review-5022753799"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Start text before the first word tag at the line's timestamp.",
+    "raised_by": [
+     "review-5022159165"
+    ],
+    "settled_by": [
+     "review-5022590880",
+     "review-5023514297"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the space between words when a tag closes the preceding word.",
+    "raised_by": [
+     "review-5022159174"
+    ],
+    "settled_by": [
+     "review-5022591344",
+     "review-5023514511"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Explain why all Sendspin players, including legacy clients, qualify for ACCURATE_TIME.",
+    "raised_by": [
+     "review-5022159198"
+    ],
+    "settled_by": [
+     "review-5022591779",
+     "review-5023514816"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @Schnurzel700! The lyrics parsing, storage and provider support look sound overall. You've addressed all our earlier requests, and we have three smaller changes to ask for.\n\n**Requested changes**\n\n1. [PROBLEM] Clients built from the API docs would read the lyrics response incorrectly (see the comment on `controller.py`).\n2. [PROBLEM] A broken LRCLIB lyrics file looks like a track with no word timings, with nothing in the logs to tell them apart (see the comment on `lyricsfile.py`).\n3. [PROBLEM] No provider test checks how OpenSubsonic requests word timings and chooses which lyrics to return (see the comment on `sonic_provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 485,
+    "body": "[PROBLEM] The generated API docs tell clients to look for fields named `plain`, `lrc` and `word`, but the server sends a three-item array instead. To make the docs match the response, import `MediaItemLyrics` and declare the return type here as `tuple[str | None, str | None, list[MediaItemLyrics] | None]`, or update the docs generator in `api_docs.py` to describe named tuples as arrays.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/lrclib/lyricsfile.py",
+    "line": 37,
+    "body": "[PROBLEM] If LRCLIB sends a broken file or changes its format, Music Assistant silently falls back to line-synced lyrics. That makes it impossible to tell from the logs why word highlighting is missing. Please [log the error](https://github.com/music-assistant/server/pull/3722#discussion_r3106867386) here or pass it on to the provider to log before falling back.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+    "line": 1031,
+    "body": "[PROBLEM] No provider test would catch a change that made Music Assistant show a translation instead of the main lyrics or stop requesting available word timings. Please [add a test](https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md) with a simulated server response that lists a translation first, and check that the main lyrics are selected. Check that word timings are requested only when the server supports version 2 of the lyrics extension and that they're returned alongside LRC or plain text.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems remain: the generated API docs describe the lyrics result wrongly, LRCLIB parse errors are not logged, and the OpenSubsonic lyrics selection is untested. Earlier requested changes are fixed; a test on a physical Sendspin speaker is not confirmed."
+ },
+ "request_id": "server-9263-push-b3e684ffc3ac",
+ "seconds": 135.04389298,
+ "credits": 93.56292
+}
