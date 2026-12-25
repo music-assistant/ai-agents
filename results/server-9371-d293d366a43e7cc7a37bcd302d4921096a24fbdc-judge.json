@@ -1,0 +1,181 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d293d366a43e7cc7a37bcd302d4921096a24fbdc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on an earlier head and settled: the maintainer said the codec and format shown for AAC senders come from shairport-sync in #9373. The PR didn't change this code since.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 378
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "get_shairport_sync_binary already requires 5.6.3+ with metadata support, and the template always uses the metadata mDNS backend, so the extra usage-text check adds little. It is harmless.",
+    "file": "music_assistant/providers/airplay_receiver/helpers.py",
+    "line": 39
+   },
+   {
+    "ids": [
+     "A3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment says the configuration runs an AirPlay 2 build as classic AirPlay, which is no longer true with the new setting on. Only the comment is outdated.",
+    "file": "music_assistant/providers/airplay_receiver/helpers.py",
+    "line": 80
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The decoded format is still 16-bit 44.1 kHz stereo in both modes, so the result is the same 176400 bytes. The refactor isn't needed here, but the test still asserts that size, so no regression is hidden.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1081
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fallback only keeps IPv6 when no IPv4 address is among the selected ones, which takes an IPv6 publish address held by this host or a host without IPv4. That is an unusual setup, and the setting is off by default.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 990
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The name conflict between servers was raised before and accepted as fixed by the lookup and numbering. What remains needs two servers with the same player name and AirPlay 2 on to do their lookups at nearly the same moment, which isn't realistic in normal use.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1046
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The comparison is case-sensitive, but a clash needs two connected players on one server whose names differ only in capitals. A zeroconf error is caught and logged, and renaming a player resolves it.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1051
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The second entry can be lost, but a normal stop cancels the runner before its cleanup starts, so both services are withdrawn. It takes shairport-sync exiting by itself and a stop landing in the brief goodbye window.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1059
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1024
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The warning is the same for every unsuitable build and never mentions smi11, although the README says the log names what is missing. The fallback itself works.",
+    "file": "music_assistant/providers/airplay_receiver/provider.py",
+    "line": 1452
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Two servers offering the same player under the same name may appear as one AirPlay device.",
+    "raised_by": [
+     "pullreview-6501135080",
+     "review-5050235171"
+    ],
+    "settled_by": [
+     "pullreview-6501318267"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The receiver won't load without pyatv, even with AirPlay 2 off.",
+    "raised_by": [
+     "pullreview-6501135080",
+     "review-5050235177"
+    ],
+    "settled_by": [
+     "pullreview-6501318267"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Stream details always report 16-bit ALAC at 44.1 kHz, even for an AirPlay 2 sender that uses AAC.",
+    "raised_by": [
+     "pullreview-6501135080"
+    ],
+    "settled_by": [
+     "issue-8046963648"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "The receiver README should explain the AirPlay 2 setting, its requirements and the fallback to AirPlay 1.",
+    "raised_by": [
+     "pullreview-6501135080"
+    ],
+    "settled_by": [
+     "pullreview-6501318267"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8055031552"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! Keeping AirPlay 2 optional and falling back to AirPlay 1 when needed looks good. We have no further changes to request, so a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Apple TV, iPhone or Mac as AirPlay 2 sender",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the remaining findings are minor or were settled earlier. The author tested the change on real devices with an Apple TV as the sender."
+ },
+ "request_id": "server-9371-issue-8055372727",
+ "seconds": 74.99834052699998,
+ "credits": 62.33492
+}
