@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This needs a client to pair a code with the state of another sign-in that is still pending, which normal clients don't do. The leftover code can still only be redeemed with its own state and PKCE verifier, and it expires after 5 minutes, so nobody else gains access.",
+    "reason": "This needs a client to pair the code of one sign-in with the state of another that is still pending, which a client that keeps the state it was given doesn't do. The leftover code gives no access: redeeming it still needs its own state and the matching PKCE verifier, and it expires after 5 minutes.",
     "file": "music_assistant/controllers/webserver/auth.py",
     "line": 3283
    },
@@ -18,11 +18,11 @@
     "ids": [
      "A2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This needs the provider to unload and reload with the same instance ID during the short call to the identity provider. The identity was verified and keeps its own issuer and subject, and the exchange still requires a loaded provider, which decides who may sign in. No plausible failure in normal use.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap exists, but only if the provider is reloaded during the short wait for the identity provider. The identity was really verified and keeps its own issuer and subject, the exchange is refused when no provider with that instance ID is loaded, and the client still needs its verifier. A re-check before issuing the code would be optional hardening.",
     "file": "music_assistant/controllers/webserver/auth.py",
-    "line": 2707
+    "line": 2706
    },
    {
     "ids": [
@@ -30,7 +30,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "An empty code_challenge without a method does pass the truthiness check and is then treated as a one-time-code sign-in that can't be redeemed. Only a malformed client request triggers it, and it fails closed.",
+    "reason": "An empty code_challenge without a method does pass the validation and gives a code that can't be redeemed. Only a client that sends a malformed empty challenge gets there, and it fails closed without giving access.",
     "file": "music_assistant/controllers/webserver/auth.py",
     "line": 1282
    },
@@ -42,9 +42,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private methods and the private helper have multi-line docstrings with parameter lists, while the review guidelines ask for one line.",
-    "file": "music_assistant/controllers/webserver/controller.py",
-    "line": 1656
+    "reason": "The new private methods and the private helper have multi-line docstrings with parameter lists, while the review guidelines ask for one line. This is style only.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 2698
    },
    {
     "ids": [
@@ -52,7 +52,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The one-time code is issued after complete_authorization, which for Home Assistant does the token exchange of step 4, so the README should say after step 4.",
+    "reason": "The one-time code is issued after complete_authorization, which includes the token exchange of step 4, so 'after step 3' is slightly off. The section it refers to describes the order correctly.",
     "file": "music_assistant/controllers/webserver/README.md",
     "line": 260
    },
@@ -62,116 +62,86 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring says a failure comes back at the return URL, but _get_failure_redirect_url only does that for a trusted one. The README does state this limit.",
+    "reason": "A failure only returns to a trusted return URL, and the docstring leaves that limit out. The controller README does state it.",
     "file": "music_assistant/controllers/webserver/auth.py",
-    "line": 1256
+    "line": 1253
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#123: route `onboarding` at `/onboarding` and its trigger in `App.vue`",
-    "status": "not-applicable",
-    "evidence": "Frontend item, named only as an example in the PR template comment; the PR links backlog#185."
-   },
-   {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress",
-    "status": "not-applicable",
-    "evidence": "Frontend item, named only as an example in the PR template comment."
-   },
-   {
-    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`",
-    "status": "not-applicable",
-    "evidence": "Frontend item, named only as an example in the PR template comment."
-   },
-   {
-    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify",
-    "status": "not-applicable",
-    "evidence": "Frontend item, named only as an example in the PR template comment."
-   },
-   {
-    "requirement": "What we build: a one-time code instead of the login token in the URL",
+    "requirement": "backlog#185: one-time codes in login_flow.py, with a lifetime, single use and a cap",
     "status": "met",
-    "evidence": "For clients that send a challenge: music_assistant/controllers/webserver/auth.py:1511; tests/controllers/webserver/test_auth_provider.py:1071"
+    "evidence": "music_assistant/controllers/webserver/helpers/login_flow.py:230; tests/controllers/webserver/test_login_flow.py:126, 151 and 183"
    },
    {
-    "requirement": "`AuthProvider` base class; an unload drops its pending logins",
-    "status": "not-applicable",
-    "evidence": "Delivered in server#7826; this PR extends the unload cleanup to one-time codes."
-   },
-   {
-    "requirement": "The auth manager lists sign-in methods from loaded auth providers and signs in through them",
-    "status": "not-applicable",
-    "evidence": "Delivered in server#7872."
-   },
-   {
-    "requirement": "`login_flow.py`: one-time codes next to the existing pending logins, PKCE helpers, `ExternalIdentity` and `AuthTransport`",
+    "requirement": "backlog#185: an unload of an auth provider drops its open sign-ins, including the new one-time codes",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/helpers/login_flow.py:230; tests/controllers/webserver/test_login_flow.py:126"
+    "evidence": "music_assistant/controllers/webserver/auth.py:1149; tests/controllers/webserver/test_login_flow.py:198"
    },
    {
-    "requirement": "Callback base per transport and one fixed `/auth/callback`",
-    "status": "not-applicable",
-    "evidence": "Delivered in server#7873."
-   },
-   {
-    "requirement": "`auth/authorization_url` accepts a `code_challenge` for a sign-in that returns to the server, with the return URL validated",
+    "requirement": "backlog#185: auth/authorization_url accepts a code_challenge for a sign-in that returns to the server, with the return URL validated on the websocket path",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/auth.py:1298; tests/test_webserver_auth.py"
+    "evidence": "music_assistant/controllers/webserver/auth.py:1282 and 1298"
    },
    {
-    "requirement": "`auth/authorization_url` with `client_state`",
-    "status": "not-applicable",
-    "evidence": "The remaining `auth/authorization_url` additions are listed under #299 and this PR doesn't claim them."
-   },
-   {
-    "requirement": "`/auth/callback` (GET): one-time code hand-back when the client sent a challenge, errors handed back with the state",
+    "requirement": "backlog#185: GET /auth/callback hands back a one-time code when the client sent a challenge",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/controller.py:1589; tests/controllers/webserver/test_auth_provider.py:1071 and :1209"
+    "evidence": "music_assistant/controllers/webserver/controller.py:1588; tests/controllers/webserver/test_auth_provider.py:1071"
    },
    {
-    "requirement": "`/auth/callback` (POST)",
+    "requirement": "backlog#185: a client that sends no challenge keeps today's token hand-back",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/controller.py:1609"
+   },
+   {
+    "requirement": "backlog#185: callback errors are handed back with the state",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/controller.py:1591; tests/controllers/webserver/test_auth_provider.py:1209"
+   },
+   {
+    "requirement": "backlog#185: POST /auth/callback",
     "status": "not-applicable",
     "evidence": "The backlog item says server#9411 covers GET only."
    },
    {
-    "requirement": "`auth/exchange` completes a sign-in with its one-time code",
+    "requirement": "backlog#185: auth/exchange completes a sign-in with a one-time code",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/auth.py:3290; tests/controllers/webserver/test_auth_provider.py:1071"
+    "evidence": "music_assistant/controllers/webserver/auth.py:3290; tests/controllers/webserver/test_auth_provider.py:1071 and 1267"
    },
    {
-    "requirement": "`code_verifier` hidden in the API log",
+    "requirement": "backlog#185: code_verifier is hidden in the API log",
     "status": "met",
     "evidence": "music_assistant/helpers/api.py:86"
    },
    {
-    "requirement": "`POST /auth/token`",
-    "status": "not-applicable",
-    "evidence": "Not part of what this PR says it covers."
-   },
-   {
-    "requirement": "`hass_auth` provider replaces the in-core Home Assistant login",
-    "status": "not-applicable",
-    "evidence": "Delivered in server#7872."
-   },
-   {
-    "requirement": "`hass_auth`: `client_id` is the app origin on remote sessions; PKCE towards Home Assistant on every sign-in",
-    "status": "not-applicable",
-    "evidence": "Listed under #299; this PR doesn't change it."
-   },
-   {
-    "requirement": "`/login` without a return URL opens the app; `/setup` and `/auth/login` follow the code rule",
-    "status": "not-applicable",
-    "evidence": "Not part of what this PR says it covers."
-   },
-   {
-    "requirement": "Tests in `tests/controllers/webserver/test_login_flow.py`",
+    "requirement": "backlog#185: tests in tests/controllers/webserver/test_login_flow.py",
     "status": "met",
     "evidence": "tests/controllers/webserver/test_login_flow.py:126"
    },
    {
-    "requirement": "Unchanged: clients that send no challenge keep the existing `?code=<jwt>` hand-back",
-    "status": "met",
-    "evidence": "music_assistant/controllers/webserver/helpers/login_flow.py:73 limits the new path to sign-ins with a challenge; music_assistant/controllers/webserver/auth.py:1512 keeps the existing one."
+    "requirement": "backlog#185: POST /auth/token, client_state, the hass_auth client_id and PKCE work, and the /login, /setup and /auth/login changes",
+    "status": "not-applicable",
+    "evidence": "Outside the scope the PR describes: the one-time code for a redirect sign-in on a direct connection."
+   },
+   {
+    "requirement": "backlog#123: onboarding route at /onboarding and its trigger in App.vue",
+    "status": "not-applicable",
+    "evidence": "Frontend work; the PR only mentions this number in the template's example comment."
+   },
+   {
+    "requirement": "backlog#123: the page renders the steps inline with back, next, skip and progress",
+    "status": "not-applicable",
+    "evidence": "Frontend work that this server PR doesn't cover."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog",
+    "status": "not-applicable",
+    "evidence": "Frontend work that this server PR doesn't cover."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind components only, no new Vuetify",
+    "status": "not-applicable",
+    "evidence": "Frontend work that this server PR doesn't cover."
    }
   ],
   "human_points": [],
@@ -184,7 +154,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. It meets the requirements in scope for music-assistant/backlog#185, with tests covering both the new sign-in flow and the existing behaviour for apps that don't use PKCE. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. It meets the requirements in scope for music-assistant/backlog#185, with tests covering the new sign-in flow and the existing behaviour for apps that don't use PKCE. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -194,13 +164,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The one-time code part of backlog#185: the code store, the GET callback that hands back a code or an error with the state, and auth/exchange for direct connections.",
+    "covers": "Covers the one-time code part of music-assistant/backlog#185: the code hand-back and errors with the state on GET /auth/callback, and completing the sign-in with auth/exchange.",
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems were confirmed, only minor documentation, docstring and input validation points. The parts of backlog#185 this PR covers are met."
+  "summary": "No critical bugs or problems remain after checking, only minor points. The requirements in scope for music-assistant/backlog#185 are met."
  },
- "request_id": "server-9411-issue-8074641707",
- "seconds": 85.81714672199999,
- "credits": 74.44882
+ "request_id": "server-9411-refresh-691ada4e1f34-2612251931",
+ "seconds": 85.62956428999999,
+ "credits": 68.61736
 }
