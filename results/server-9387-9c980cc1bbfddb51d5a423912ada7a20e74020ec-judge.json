@@ -6,100 +6,87 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1",
+     "A2",
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "reason": "All three private helpers have multi-line docstrings with parameter lists, which the team's review guidelines flag as minor. This is style only and does not affect behaviour.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 6482
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
-    "file": "tests/controllers/streams/test_bass_management.py",
-    "line": 62
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
-    "file": "tests/controllers/streams/test_bass_management_routes.py",
-    "line": 92
    }
   ],
   "spec": [
    {
-    "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
+    "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover",
     "status": "met",
-    "evidence": "music_assistant/controllers/streams/audio.py:6479 builds the filters with the shared crossover frequency setting; covered by test_the_subwoofer_and_the_speaker_add_up_to_the_source in tests/controllers/streams/test_bass_management.py"
+    "evidence": "music_assistant/controllers/streams/audio.py:6479 builds the filters from CONF_CROSSOVER_FREQUENCY; music_assistant/controllers/config/players.py:1347 offers the settings; covered by tests/controllers/streams/test_bass_management.py and test_bass_management_routes.py"
    },
    {
-    "requirement": "The subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
+    "requirement": "The subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB",
     "status": "met",
-    "evidence": "music_assistant/helpers/dsp.py:609 adds the bass 10 dB lower for an amplifier that plays the LFE 10 dB louder, and music_assistant/helpers/dsp.py:647 limits the LFE only; covered by tests/helpers/test_dsp_bass_management.py"
+    "evidence": "music_assistant/helpers/dsp.py:609 adds each main speaker 10 dB lower to the unchanged LFE, which the amplifier plays 10 dB louder; test_the_subwoofer_and_the_speaker_add_up_to_the_source covers the sum"
    },
    {
-    "requirement": "A stereo pair and 2.1 keep today's rule.",
+    "requirement": "A limiter on the subwoofer only",
     "status": "met",
-    "evidence": "music_assistant/controllers/streams/audio.py:6491 adds no filters unless the stream has a 5.1 or 7.1 layout; covered by test_a_stereo_stream_plays_no_bass_management"
+    "evidence": "music_assistant/helpers/dsp.py:647 limits only the LFE branch; test_the_limiter_turns_down_the_lfe_alone in tests/helpers/test_dsp_bass_management.py"
    },
    {
-    "requirement": "When a speaker of a set is away, the others keep their own channel and play on.",
-    "status": "not-applicable",
-    "evidence": "The PR covers bass management for a single 5.1 or 7.1 player only."
+    "requirement": "A stereo pair and 2.1 keep today's rule",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:6492 adds nothing unless the stream has a 5.1 or 7.1 layout; test_a_stereo_stream_plays_no_bass_management"
    },
    {
-    "requirement": "The group carries the layout of its widest player; every member gets its own version.",
+    "requirement": "The group carries the layout of its widest player; every member gets its own version",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9365, not part of this PR."
+    "evidence": "Delivered in music-assistant/server#9365; this PR covers a single player only"
    },
    {
-    "requirement": "A stereo member gets the stereo mix.",
+    "requirement": "A stereo member gets the stereo mix",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9365, not part of this PR."
+    "evidence": "Delivered in music-assistant/server#9365; this PR covers a single player only"
    },
    {
-    "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
+    "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each",
     "status": "not-applicable",
-    "evidence": "The PR covers bass management for a single 5.1 or 7.1 player only."
+    "evidence": "Outside this PR, which covers a single 5.1 or 7.1 player"
    },
    {
-    "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
+    "requirement": "When a speaker is away, the others keep their own channel and play on",
     "status": "not-applicable",
-    "evidence": "The PR covers bass management for a single 5.1 or 7.1 player only."
+    "evidence": "Concerns combined speaker sets, outside this PR"
    },
    {
-    "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
+    "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers",
     "status": "not-applicable",
-    "evidence": "The PR covers bass management for a single 5.1 or 7.1 player only."
+    "evidence": "Concerns combined speaker sets, outside this PR"
    },
    {
-    "requirement": "The universal group follows the same rule.",
+    "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1",
     "status": "not-applicable",
-    "evidence": "The PR covers bass management for a single 5.1 or 7.1 player only."
+    "evidence": "Concerns combined speaker sets, outside this PR"
    },
    {
-    "requirement": "More channels in the dialog that combines speakers.",
+    "requirement": "The universal group follows the same rule",
     "status": "not-applicable",
-    "evidence": "The PR covers bass management for a single 5.1 or 7.1 player only."
+    "evidence": "Outside this PR, which covers a single 5.1 or 7.1 player"
    },
    {
-    "requirement": "Lab test: a tone per channel, each found at its own speaker.",
+    "requirement": "More channels in the dialog that combines speakers",
     "status": "not-applicable",
-    "evidence": "This lab test belongs to the surround sets and groups, which this PR does not cover."
+    "evidence": "Outside this PR, which covers a single 5.1 or 7.1 player"
+   },
+   {
+    "requirement": "Lab test: a tone per channel, each found at its own speaker",
+    "status": "not-applicable",
+    "evidence": "A separate checklist item that this PR does not claim to cover"
    }
   ],
   "human_points": [
    {
-    "point": "Loud 16- or 24-bit audio could distort when the bass of the speakers is combined, before the subwoofer limiter runs.",
+    "point": "Convert to floating point before combining the main speakers, so loud 16- or 24-bit audio does not distort, and test it with loud integer input.",
     "raised_by": [
      "review-5051142330"
     ],
@@ -107,7 +94,7 @@
     "status": "addressed"
    },
    {
-    "point": "With DSP enabled, the extra bass could make the Safety Limiter turn down every speaker; limit the subwoofer channel right after adding the bass and add a test.",
+    "point": "Limit the subwoofer channel right after the bass is added, ahead of the player's DSP, and test it with the Safety Limiter on.",
     "raised_by": [
      "review-5051142341"
     ],
@@ -129,11 +116,13 @@
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8052091697"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good, meets the requirements in music-assistant/backlog#566 for a single 5.1 or 7.1 player and has thorough test coverage.\n\nBoth earlier issues are fixed. Combining the speakers\u2019 bass no longer distorts loud 16- or 24-bit audio, and the subwoofer limiter now runs before the player\u2019s DSP so the extra bass won\u2019t turn down the other speakers.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the bass management requirements in music-assistant/backlog#566 for a single 5.1 or 7.1 player. The tests cover it thoroughly.\n\nBoth earlier issues are fixed. Combining the speakers\u2019 bass no longer distorts loud 16- or 24-bit audio. The subwoofer limiter now runs as soon as the bass is added, before the player\u2019s DSP, so the extra bass won\u2019t turn down the other speakers.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -143,13 +132,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Bass management for a single 5.1 or 7.1 player from music-assistant/backlog#566, with a crossover frequency setting and a limiter on the subwoofer channel only.",
+    "covers": "Bass management for a single 5.1 or 7.1 player, on the same crossover, with a limiter on the subwoofer channel only. The other open items of music-assistant/backlog#566 are not covered.",
     "draft": null
    }
   },
-  "summary": "No requested changes: only three minor docstring points were confirmed, and the backlog requirements for a single 5.1 or 7.1 player are met. A test on real hardware is not yet confirmed."
+  "summary": "No requested changes: only minor docstring style points remain, both earlier problems are fixed and the linked backlog item is met. The reported device runs used stereo speakers with the setting off, so bass on a real 5.1 or 7.1 player is covered only by rendered-audio tests."
  },
- "request_id": "server-9387-issue-8051307936",
- "seconds": 53.08541948299998,
- "credits": 52.92566
+ "request_id": "server-9387-issue-8052091697",
+ "seconds": 52.429818934,
+ "credits": 51.24642
 }
