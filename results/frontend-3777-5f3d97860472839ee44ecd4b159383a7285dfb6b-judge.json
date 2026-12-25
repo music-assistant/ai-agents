@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The hint does show for 2.1, where only left and right can share a speaker, so its wording is a little broad. Sharing left and right there is intended and tested. A speaker also picked for the subwoofer visibly leaves its other row, and Create stays disabled until every row is filled, so no wrong set can be made.",
+    "reason": "In 2.1 the note shows although only left and right can share a speaker, so its wording is broader than the rule. The effect is small: picking the speaker for the subwoofer visibly moves it, the emptied row keeps Create disabled, and nothing wrong is saved. Showing the note on 2.1 is intended and tested, and it is correct for left and right.",
     "file": "src/components/MultiChannelPlayerDialog.vue",
     "line": 117
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This needs a simple list command to fail on a server that has just served the rest of the page, which is not normal use. The api layer already reports the failure, a test covers the fallback to no known channels, and reopening the page fetches the layouts again.",
+    "reason": "This needs a one-off failure of a small read command while the rest of the page loads. The API layer already reports that failure, reopening the page recovers, and a test covers the fallback. The filter list also never hides stereo-only filters on multi-channel players, so that part of the claim is not caused by the failure.",
     "file": "src/composables/settings/players/useWideLayoutChannels.ts",
     "line": 45
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment only restates what picking the option does, so it can go. This is optional.",
+    "reason": "The comment only restates what choosing the select item does, so it can go.",
     "file": "src/components/MultiChannelPlayerDialog.vue",
     "line": 73
    }
@@ -39,82 +39,77 @@
    {
     "requirement": "backlog#566: More channels in the dialog that combines speakers.",
     "status": "met",
-    "evidence": "src/components/MultiChannelPlayerDialog.vue shows a row for each channel of the picked layout; tests/components/MultiChannelPlayerDialog.test.ts, 'makes a 5.1 of three speakers that each play two channels'."
+    "evidence": "src/components/MultiChannelPlayerDialog.vue shows a row for each channel of the layout picked; tests/components/MultiChannelPlayerDialog.test.ts:512 makes a 5.1 set of three speakers."
    },
    {
-    "requirement": "backlog#566: Speakers can be combined into a surround set with centre, surround and side speakers, a channel each.",
+    "requirement": "backlog#566: Speakers combined into a set with centre, surround and side speakers, a channel each.",
     "status": "met",
-    "evidence": "Frontend part: src/components/MultiChannelPlayerDialog.vue creates the set and src/components/MultiChannelAddDialog.vue adds speakers to it. The playback part is server work in music-assistant/server#9410."
+    "evidence": "Frontend part only: createMultiChannelPlayer and addSpeakers in src/helpers/player_settings_actions.ts send the channels of each speaker. The server part is in music-assistant/server#9410."
    },
    {
-    "requirement": "backlog#566: A set can be 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 or 7.1.",
+    "requirement": "backlog#566: A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1; a centre and a subwoofer are added one at a time, surround and rear speakers as a pair.",
     "status": "met",
-    "evidence": "The dialog offers the layouts the server lists; tests/components/MultiChannelPlayerDialog.test.ts, 'names the speakers of every layout once there are wide ones', covers all of them."
-   },
-   {
-    "requirement": "backlog#566: A centre and a subwoofer are added one at a time, surround and rear speakers as a pair.",
-    "status": "met",
-    "evidence": "POSITION_CHANNELS and getAddablePositions in src/helpers/multi_channel.ts; src/components/MultiChannelAddDialog.vue shows a row for each channel of a pair."
+    "evidence": "The dialog offers the layouts the server lists (src/components/MultiChannelLayoutChoice.vue). POSITION_CHANNELS and getAddablePositions in src/helpers/multi_channel.ts add center and subwoofer singly, and side and back as pairs."
    },
    {
     "requirement": "backlog#566: Combining speakers stays a Sendspin feature; other players do not get it.",
     "status": "met",
-    "evidence": "canCombineSpeakers and getComposableProtocol in src/helpers/multi_channel.ts still require the provider feature and the server's list of candidate speakers."
+    "evidence": "canCombineSpeakers in src/helpers/multi_channel.ts requires the provider feature CREATE_MULTI_CHANNEL_PLAYER, so only providers that declare it offer the option."
    },
    {
-    "requirement": "backlog#566: The group carries the layout of its widest player, and every member gets its own version.",
+    "requirement": "backlog#566: The group carries the layout of its widest player; every member gets its own version.",
     "status": "not-applicable",
-    "evidence": "Server work, done in music-assistant/server#9365."
+    "evidence": "Server work, ticked as done in music-assistant/server#9365."
    },
    {
     "requirement": "backlog#566: A stereo member gets the stereo mix.",
     "status": "not-applicable",
-    "evidence": "Server work, done in music-assistant/server#9365."
+    "evidence": "Server work, ticked as done in music-assistant/server#9365."
    },
    {
-    "requirement": "backlog#566: The other speakers keep their channel when one is away, and the subwoofer combines the bass with its own channel.",
+    "requirement": "backlog#566: What the others play when a speaker is away, and how the subwoofer channel and the crossover combine.",
     "status": "not-applicable",
-    "evidence": "Server playback behaviour, outside this frontend PR."
+    "evidence": "Playback behaviour of the server; this PR changes the frontend only."
    },
    {
-    "requirement": "backlog#566: Bass management for a single 5.1 or 7.1 player.",
+    "requirement": "backlog#566: Bass management for a single 5.1 or 7.1 player, on the same crossover.",
     "status": "not-applicable",
-    "evidence": "Server work, done in music-assistant/server#9387."
+    "evidence": "Server work, ticked as done in music-assistant/server#9387."
    },
    {
-    "requirement": "backlog#566: A speaker that plays more than two channels.",
+    "requirement": "backlog#566: A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
     "status": "not-applicable",
-    "evidence": "A separate open item. This PR covers speakers that play one or two channels."
+    "evidence": "Outside this PR, whose description covers a stereo speaker on two channels."
    },
    {
     "requirement": "backlog#566: The universal group follows the same rule.",
     "status": "not-applicable",
-    "evidence": "Server work, outside this frontend PR."
+    "evidence": "Server work that this PR does not claim to cover."
    },
    {
     "requirement": "backlog#566: Lab test with a tone per channel, each found at its own speaker.",
     "status": "not-applicable",
-    "evidence": "A separate playback test, not part of this frontend PR."
+    "evidence": "A separate step of the backlog item, not part of this frontend change."
    },
    {
-    "requirement": "backlog#123: Route `onboarding` at `/onboarding`, opened by the trigger in `App.vue`.",
+    "requirement": "backlog#123: Route onboarding at /onboarding, with the trigger in App.vue.",
     "status": "not-applicable",
-    "evidence": "The number only appears as an example in the PR template's comment; this PR is not about onboarding."
+    "evidence": "The description names backlog#123 only in the template's example comment."
    },
    {
-    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress.",
     "status": "not-applicable",
-    "evidence": "Only an example number in the PR template's comment."
+    "evidence": "The description names backlog#123 only in the template's example comment."
    },
    {
-    "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open.",
+    "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog.",
     "status": "not-applicable",
-    "evidence": "Only an example number in the PR template's comment."
+    "evidence": "The description names backlog#123 only in the template's example comment."
    },
    {
-    "requirement": "backlog#123: The onboarding page uses shadcn/Tailwind only, with no new Vuetify.",
+    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Only an example number in the PR template's comment."
+    "evidence": "The description names backlog#123 only in the template's example comment."
    }
   ],
   "human_points": [
@@ -123,7 +118,9 @@
     "raised_by": [
      "review-5055064364"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6507841907"
+    ],
     "status": "addressed"
    },
    {
@@ -131,15 +128,19 @@
     "raised_by": [
      "review-5055064372"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6507841907"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Let one stereo speaker play both left and right in a 2.1 set when the server offers no wider layouts.",
+    "point": "Let one stereo speaker play left and right in a 2.1 set when the server offers no wider layouts.",
     "raised_by": [
      "review-5055570609"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6508541720"
+    ],
     "status": "addressed"
    }
   ],
@@ -149,7 +150,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the frontend requirements for music-assistant/backlog#566.\n\nAll three earlier requests are fixed. The `useWideLayoutChannels` test is now in `tests/composables/settings/players/` and uses the shared `player()` fixture. Users can assign both left and right to one stereo speaker in a 2.1 set even when the server offers no wider layouts.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the frontend requirements for music-assistant/backlog#566. All three earlier requests are resolved.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -159,13 +160,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The frontend part of music-assistant/backlog#566: making surround sets of up to 7.1 in the dialog that combines speakers, and adding or removing speakers later.",
+    "covers": "The frontend part of music-assistant/backlog#566: making speaker sets from 3.0 to 7.1, and adding or removing center, subwoofer, surround, rear and front speakers.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: only two optional minor points remain. The frontend part of the spec is met and all earlier requested changes are fixed."
+  "summary": "No requested changes: only two minor points remain, and the frontend part of the spec is met. All three earlier requests are fixed."
  },
- "request_id": "frontend-3777-push-5f3d97860472",
- "seconds": 67.352282394,
- "credits": 70.11424
+ "request_id": "frontend-3777-issue-8069672813",
+ "seconds": 64.65609503300001,
+ "credits": 67.9214
 }
