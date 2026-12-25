@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "948183963168343de93f1edbf83a4c8f1d94dbef",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/useLinkSignIn.ts",
+   "line": 112,
+   "explanation": "`showFailure` assumes every `ApiCommandError` already produced a toast, but `MusicAssistantApi.handleResultMessage` explicitly suppresses authentication-required and authentication-failed errors. A link refused with either error leaves the user without feedback or the server's reason."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useLinkSignIn.ts",
+   "line": 97,
+   "explanation": "The link exchange uses whichever server is currently connected without checking `result.pending.remoteId`. If another tab changes the remembered Remote Access server while authorization is in progress, the returned link can be exchanged against the wrong server and fail; the existing login flow explicitly reconnects to the originating server."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/profile/LinkedSignIns.vue",
+   "line": 184,
+   "explanation": "The initial identity fetch runs concurrently with completion of a returned link, which triggers another fetch on success. If the initial request finishes last, it overwrites the refreshed list with the pre-link identities, leaving the newly linked account missing until the page is reloaded."
+  }
+ ],
+ "request_id": "frontend-3782-issue-8076174172",
+ "seconds": 25.673938621000005,
+ "credits": 48.51548
+}
