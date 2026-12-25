@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "691ada4e1f34b38a64ebe00d082b55bcf6dcb3b6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/README.md",
+   "line": 260,
+   "explanation": "This says a client that sent a `code_challenge` gets its one-time code \"after step 3\", but `_issue_authorization_code` first runs `provider.complete_authorization`, which is step 4 (exchanging the code for the HA access token). Only the user lookup in step 5 is deferred to `auth/exchange`, so this should read \"after step 4\".",
+   "principle": "A change that touches a controller keeps its README correct; a README that the change makes wrong or incomplete is updated in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1256,
+   "explanation": "The `return_url` docs promise that a failed sign-in with a `code_challenge` comes back with `error`, `error_description` and `state`, but `_get_failure_redirect_url` only does that for a trusted return URL. A client with any other valid return URL is never called back, because the browser stays on the server's error page, so the docstring should state that limit.",
+   "principle": "Docstrings must be caller-facing and give the caller clarity on what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-9411-issue-8072939416",
+ "seconds": 73.86155500699999,
+ "credits": 84.62462
+}
