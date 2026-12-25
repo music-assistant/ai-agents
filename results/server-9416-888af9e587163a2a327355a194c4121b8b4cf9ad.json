@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "888af9e587163a2a327355a194c4121b8b4cf9ad",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2168,
+   "explanation": "The legacy `auth/user/unlink_provider` command still deletes links directly, so an administrator can remove their own last Home Assistant sign-in despite the new guard. Keep the legacy command as a compatibility alias that enforces the same last-method protection."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 200,
+   "explanation": "The guard counts stored identities even when their providers are no longer loaded. A passwordless user with a stale provider link can unlink their only working sign-in and lock themselves out; require a remaining usable sign-in method."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2150,
+   "explanation": "The existing `auth/user/providers` command remains a separate implementation that omits federated identities, rather than the compatibility alias required by the spec. Route both commands through the shared identity listing while preserving legacy response compatibility."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2971,
+   "explanation": "The new private `_get_identity_user` helper has a multiline docstring with parameter and exception lists. Use a single-line description consistent with the review guidelines for private methods."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 310,
+   "explanation": "The new private helpers `_linked_from_stored`, `_linked_from_home_assistant`, and `_has_password` use multiline docstrings with parameter lists. Reduce each to a single-line description."
+  }
+ ],
+ "request_id": "server-9416-issue-8075267946",
+ "seconds": 25.248526882000007,
+ "credits": 33.5588
+}
