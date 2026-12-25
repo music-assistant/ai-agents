@@ -1,0 +1,314 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6fe1b828beca5a9eab7b6bc38295a4bbc6ff946a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`music/search` does get a new public parameter while API_SCHEMA_VERSION stays at 141. The rule one-api-schema-bump-per-release says to compare with the latest release (nightlies included) before asking for a bump, and that number isn't in the files. This is a check for a maintainer, not an established defect.",
+    "file": "music_assistant/constants.py",
+    "line": 75
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "`_get_item_by_name` takes any track before any playlist, so a track returned by a provider already won over an exact playlist before this PR. An exact provider track still ranks above the approximate library one. The case needs a provider that returns the playlist but no track at all. The realistic library case is handled at line 854 and tested with 'My Chill Vibes'.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 854
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The example doesn't hold: for 'twenty one pilotz' the ratio is about 93 for 'Twenty One Pilots' and 87.5 for '21 Pilots', so the first is ranked higher and kept at limit 1. Other cases need both spellings in one library and a very small limit.",
+    "file": "music_assistant/controllers/music/library_search.py",
+    "line": 156
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The ranking does run on the event loop, but each source is already limited per media type, names are short, and `compare_strings` returns early when lengths differ by more than 4. Nothing shows it reaching the few hundred milliseconds the project's event loop rule is about.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3800
+   },
+   {
+    "ids": [
+     "B4",
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private search methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3217
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "'one republic' reads as the number 1 while 'OneRepublic' has no number, so the literal library hit no longer counts as covering its provider. The effect is limited to a provider search that could have been skipped.",
+    "file": "music_assistant/controllers/music/library_search.py",
+    "line": 225
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as the example in the PR template's comment. This PR changes the server's library search and links discussion 5186."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend item named only in the PR template's example comment; not part of this PR."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend item named only in the PR template's example comment; not part of this PR."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend item named only in the PR template's example comment; not part of this PR."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Only run the fuzzy pass when the normal search leaves a need for it.",
+    "raised_by": [
+     "review-4870277522"
+    ],
+    "settled_by": [
+     "pullreview-6278223996"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Rank and cap the fuzzy candidates, including those for short terms.",
+    "raised_by": [
+     "review-4870277574",
+     "review-4872080778",
+     "review-4911969064"
+    ],
+    "settled_by": [
+     "issue-7586997854",
+     "issue-7702984092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the matching in the shared library search instead of raw SQL in the local files provider.",
+    "raised_by": [
+     "review-4870277587"
+    ],
+    "settled_by": [
+     "pullreview-6279520402",
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't add core dependencies that only one provider uses.",
+    "raised_by": [
+     "review-4870277606"
+    ],
+    "settled_by": [
+     "pullreview-6279520402",
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An \"artist - title\" search must not match the same title by an unrelated artist.",
+    "raised_by": [
+     "review-4873465949",
+     "review-4875440359",
+     "review-4978104760"
+    ],
+    "settled_by": [
+     "issue-7612864741",
+     "pullreview-6412882927"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Number words must not crash the search and must give the right number, including years and scale words.",
+    "raised_by": [
+     "review-4873465924",
+     "review-4974371859",
+     "review-4976771230"
+    ],
+    "settled_by": [
+     "issue-7592136811",
+     "pullreview-6409671015",
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the copied helper file with real tests.",
+    "raised_by": [
+     "review-4875440346"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Load the fuzzy matches with one query instead of one query per item.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [
+     "issue-7694385051"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Find short numeric titles by their spoken form, such as \"twenty one\" for the album \"21\". An earlier version did this, but the current code leaves out one- and two-digit forms on purpose, and no maintainer comment waives the point.",
+    "raised_by": [
+     "review-4909791912"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The candidate limit must not cut the right title before the artist is taken into account.",
+    "raised_by": [
+     "review-4911111579"
+    ],
+    "settled_by": [
+     "issue-7696286600"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A partial artist match must not pull that artist's whole catalogue into the results.",
+    "raised_by": [
+     "review-4915395555"
+    ],
+    "settled_by": [
+     "review-4937101633",
+     "review-4937143167"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The controller README must describe the search as it works.",
+    "raised_by": [
+     "review-4974371873",
+     "review-4976771246"
+    ],
+    "settled_by": [
+     "pullreview-6409671015",
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the radio artwork lookup on exact library matches.",
+    "raised_by": [
+     "review-5051885690"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A closer artist match from a provider must go before a library track by another artist.",
+    "raised_by": [
+     "review-5051885696",
+     "review-5054252366"
+    ],
+    "settled_by": [
+     "pullreview-6503726733",
+     "issue-8065506404"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A typo in the title must still match when the artist name is very short, such as U2.",
+    "raised_by": [
+     "review-5051885702"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A number written in words must not match the start of a longer number, such as \"The One\" and \"The 1975\".",
+    "raised_by": [
+     "review-5054858922"
+    ],
+    "settled_by": [
+     "pullreview-6507919039"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The lookup of the track a station plays must not use approximate matches.",
+    "raised_by": [
+     "review-5055729069"
+    ],
+    "settled_by": [
+     "issue-8070607243"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An approximate match of one media type must not go before a literal library match of another type.",
+    "raised_by": [
+     "review-5056379603"
+    ],
+    "settled_by": [
+     "pullreview-6509756480"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @WeZyBugFix! This looks good. The new matching is well tested and stays within the library search, where it only kicks in if none of the requested media types has a literal match.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes; only minor points remain. For a maintainer: check whether the latest release already has API_SCHEMA_VERSION 141, since `music/search` gets a new parameter, and decide whether \"twenty one\" should find a title like \"21\", which the current code leaves out on purpose."
+ },
+ "request_id": "server-8874-push-6fe1b828beca",
+ "seconds": 145.00301985200002,
+ "credits": 107.82022
+}
