@@ -6,13 +6,15 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1",
+     "C2",
+     "C3"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The guard does check only the configured mode, so an automatic stream that ends up on NTP can mark AAC as unsupported. The impact is small: AAC can't be sent on NTP anyway, the speaker plays the default lossless audio, and the next native stream on PTP of either codec sets the flag again. It takes a temporary PTP failure to matter, and then costs one lossless stream.",
+    "reason": "The private methods `_settle_aac` and `_parse_format_table` both have a multi-line docstring with a parameter list, while the review guidelines ask for one line without parameters. This is style only.",
     "file": "music_assistant/providers/airplay/stream.py",
-    "line": 1759
+    "line": 1766
    },
    {
     "ids": [
@@ -20,21 +22,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The /info answer alone sets aac_supported, and the README says an Apple TV lists AAC but stays silent on it, so the level can be offered there until its first native stream corrects it. Picking it does no harm, because the binary falls back to lossless and the playback details show that.",
+    "reason": "The /info answer alone sets `aac_supported`, and the README says an Apple TV lists AAC but stays silent on it. An Apple TV that answers the probe can therefore be offered the level until its first native stream corrects it. The impact is small: the user has to pick the level, and the binary then falls back to ALAC by itself.",
     "file": "music_assistant/providers/airplay/player.py",
     "line": 1288
    },
    {
     "ids": [
-     "A1",
-     "C2",
-     "C3"
+     "C1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The private methods _settle_aac and _parse_format_table have multi-line docstrings with parameter lists, while the review guidelines ask for one line. This is style only.",
+    "reason": "The guard does check only the configured mode, so an automatic session that falls back to NTP can mark a capable receiver as not taking AAC. AAC can't be sent on NTP timing anyway, playback continues in lossless, and the next native PTP stream sets the value again whichever codec it uses. This only matters after a temporary PTP failure and corrects itself.",
     "file": "music_assistant/providers/airplay/stream.py",
-    "line": 1766
+    "line": 1759
    }
   ],
   "spec": [],
@@ -67,12 +67,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Lossless is the right default and a sensible fallback when a speaker can't play AAC.\n\nBoth earlier requests are now fixed. The bundled airplay-cli v0.5.34 supports AAC, and the room correction README now makes clear that AirPlay, Snapcast and Sendspin players get a FLAC test signal regardless of playback quality.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Lossless makes sense both as the default and as the fallback when a speaker can't play AAC.\n\nBoth earlier requests are resolved. The bundled airplay-cli v0.5.34 supports AAC, and the room correction README now explains that AirPlay, Snapcast and Sendspin players always get a FLAC test signal, whatever playback quality is selected.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "HomePod or Sonos speaker with AirPlay 2",
+   "device": "AirPlay 2 speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -81,9 +81,9 @@
     "draft": null
    }
   },
-  "summary": "No critical issues or problems remain, only three minor points. Both earlier requested changes are fixed, and the author tested the change on real speakers."
+  "summary": "No critical issues or problems remain, only minor points. Both earlier requested changes are fixed, and the author tested the change on real speakers."
  },
- "request_id": "server-9401-issue-8065653867",
- "seconds": 53.52555651300001,
- "credits": 67.85394
+ "request_id": "server-9401-refresh-7738d7af423e-2612251216",
+ "seconds": 49.81981331200001,
+ "credits": 63.30506
 }
