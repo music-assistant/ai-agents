@@ -1,0 +1,57 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "691ada4e1f34b38a64ebe00d082b55bcf6dcb3b6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1656,
+   "explanation": "The new private methods and helpers (`_hand_back_authorization_code`, `_get_failure_redirect_url`, and `_issue_authorization_code`, `_complete_exchange` and `_hash_code` in the other files) have multi-line docstrings with parameter lists. The review guidelines ask for one line on private methods.",
+   "fix": "Shorten each to a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`refuse_sign_in` now returns a result instead of None. Its only caller is the callback handler, which uses that result, and `return_url` is only set for a sign-in with a one-time code, so other sign-ins still get the error page.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1559
+  },
+  {
+   "fact": "`uses_one_time_code` needs a client code challenge and `redirect_target` server. A client that sends no challenge therefore keeps the existing token callback.",
+   "file": "music_assistant/controllers/webserver/helpers/login_flow.py",
+   "line": 73
+  },
+  {
+   "fact": "The exchange looks for a pending sign-in first and still requires `redirect_target` app, a challenge and a matching verifier for it, so the remote app path keeps its checks. One-time codes are only tried when no sign-in is pending for the state.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3282
+  },
+  {
+   "fact": "`build_code_redirect_url` passes `code` first and then the extra parameters to the new shared builder, with the same quoting and fragment handling, so the setup, login and callback callers get the same URLs as before.",
+   "file": "music_assistant/helpers/redirect_validation.py",
+   "line": 178
+  },
+  {
+   "fact": "The new port check in `is_allowed_redirect_url` only refuses http(s) URLs whose port can not be parsed. Valid return URLs of existing callers are classified as before.",
+   "file": "music_assistant/helpers/redirect_validation.py",
+   "line": 91
+  },
+  {
+   "fact": "The Home Assistant provider's `resolve_user` override uses only the verified identity, the pending sign-in's purpose and link user, and current server state. It needs nothing from the callback request, so it can run later at the exchange.",
+   "file": "music_assistant/providers/hass_auth/__init__.py",
+   "line": 194
+  },
+  {
+   "fact": "`API_SCHEMA_VERSION` goes from 141 to 142 for the changed `code_challenge` behavior, so the bump is present in the merged code.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "No critical issues or problems found: the one-time code flow checks state, verifier and user at the exchange, and existing sign-ins keep their behavior. One minor docstring point.",
+ "request_id": "server-9411-issue-8072939416",
+ "seconds": 65.365900355,
+ "credits": 74.6402
+}
