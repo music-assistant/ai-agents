@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4b5889e53066e9135935258f443c0a235d7b1ab5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/lrclib/__init__.py",
+   "line": 128,
+   "explanation": "The provider only parses a Lyricsfile already embedded in the `/get` response. When LRCLIB advertises `hasWordSync` without embedding the document, no Lyricsfile request is made and word timings are silently lost; fetch the document through the existing cache and throttler."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 215,
+   "explanation": "Rounding to the original timestamp precision discards fractional offsets for whole-second LRC tags. For example, `[offset:+500]` with `[00:12]` produces `[00:12]` instead of `[00:11.50]`, leaving line lyrics out of sync with the word document."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 160,
+   "explanation": "Repeated lines are shifted from an already clamped timestamp, so a positive offset that moves the first occurrence before zero also misaligns subsequent occurrences. With `[offset:+500]` and `[00:00.00][00:10.00]<00:00.00>Hello`, the second occurrence starts at 10 seconds instead of 9.5; apply the offset and clamp after shifting each occurrence and its words."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 71,
+   "explanation": "A malformed but valid YAML document containing a nonzero numeric `words` value raises `TypeError` during iteration, losing even the valid synchronized lyrics already retrieved. Validate that `words` is a list before iterating and retain the line-level fallback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 82,
+   "explanation": "A document containing only text lines and no timed words is accepted as word-level lyrics, unlike the enhanced LRC and OpenSubsonic parsers. This makes `TrackLyrics.has_timed` stop further lookups even when the document has no timestamps; require at least one usable timed word."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says only the first line timestamp is kept, but the implementation and its regression test expand every occurrence and shift the word timings. Update the docstring to describe that behavior."
+  }
+ ],
+ "request_id": "server-9263-push-4b5889e53066",
+ "seconds": 25.802748430999998,
+ "credits": 51.24816
+}
