@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d3fe1ded179cb25c2b7f05ef817682ab0b46688c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 1213,
+   "explanation": "An older discovery update still resolving or waiting for the provider lock when the goodbye arrives can clear `said_goodbye` during confirmation. The removal is then ignored even if the device never returns, leaving an offline speaker registered; distinguish events by their arrival order rather than their processing order."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 481,
+   "explanation": "A second goodbye during an outstanding confirmation sets the same boolean back to true, allowing the first confirmation to unregister the speaker before its second five-second grace period expires. Track a generation per removal so only the latest outstanding confirmation can remove the player."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 524,
+   "explanation": "The existing `test_the_homepod_of_an_apple_tv_that_is_gone_stays_a_speaker` calls the removal callback directly, so this guard now skips removal entirely. The room is already unavailable because it needs pairing, masking the lost coverage; use `_lose_record` and assert that the Apple TV protocol was unregistered."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 549,
+   "explanation": "Keep the new private helper's docstring to one line without a parameter list, as required by the review guidelines."
+  }
+ ],
+ "request_id": "server-9393-issue-8052933271",
+ "seconds": 25.880966367,
+ "credits": 132.14048
+}
