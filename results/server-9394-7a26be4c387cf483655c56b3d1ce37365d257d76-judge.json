@@ -7,31 +7,31 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The gap is real but narrow. The settings only offer play, replace and, for tracks, auto, so an omitted option normally starts playback and should drop the step. Only an add or next default still stored from before, with a request that names no option within a second of a skip, still loses it. That is unchanged from the base branch, and explicit add, play next and replace next are fixed.",
-    "file": "music_assistant/controllers/player_queues/config.py",
-    "line": 192
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "If a mix fetch holds the playback lock past its 120 second timeout, the step's play_index fails as busy, and the loader no longer clears the transitioning flag because a step was pending. It needs a very long fetch right after a skip, and the next play, pause or stop recovers it.",
+    "reason": "The check does run on the raw option, so a request without one drops the skip even when the stored default only enqueues. But the settings only offer play, replace and, for tracks, automatic, which all start playback. Add and next remain only as older stored values, so this needs such a value, an omitted option and a skip within the last second, and it is no worse than before.",
     "file": "music_assistant/controllers/player_queues/queue_loader.py",
-    "line": 1645
+    "line": 1034
    },
    {
     "ids": [
-     "B2"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "committed_index takes the higher of the current and buffered index, and a Previous only lowers the current one. On a player that can't replace its next item, a play next within that second goes in behind the track being left. The step itself still plays, so only the position of the added item is off.",
+    "reason": "_move_to_index has no handling for a busy lock, so the flag can stay set if the step times out. It needs a mix fetch that holds the playback lock for over 120 seconds right after a skip, which is rare, and another play, pause or stop recovers it.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3612
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A step only changes current_index, and committed_index takes the higher of that and index_in_buffer, so play next right after Previous can land behind the track being left. Only the position of the added item is off; the skip itself still plays.",
     "file": "music_assistant/controllers/player_queues/helpers.py",
     "line": 541
    }
@@ -46,7 +46,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Next and Previous now work as expected even when music is queued right away, and adding a mix keeps the title on the track you skipped to until it starts playing.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Adding music, using Play next or Replace next no longer interrupts a skip, and adding a mix keeps the title on the track you skipped to.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -60,9 +60,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the skip now survives explicit add, play next and replace next, and a maintainer confirmed it in the lab. Three narrow edge cases remain as minor findings."
+  "summary": "No changes requested: the fix keeps a pending skip when music is enqueued, and only minor edge cases remain. A maintainer confirmed it in the lab on a squeezelite player."
  },
- "request_id": "server-9394-issue-8054554674",
- "seconds": 66.918549742,
- "credits": 73.2917
+ "request_id": "server-9394-refresh-7a26be4c387c-2612250322",
+ "seconds": 57.55834023000001,
+ "credits": 64.10186
 }
