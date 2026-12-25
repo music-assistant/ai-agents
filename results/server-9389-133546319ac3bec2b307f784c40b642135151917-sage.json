@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "133546319ac3bec2b307f784c40b642135151917",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1582,
+   "explanation": "The state holding `failed_items` expires after `LIBRARY_FULL_SYNC_INTERVAL`, the same age that triggers the weekly full sync, so that run always gets `state = None` and treats a permanently failing item as a first failure. It stores no marker and the next scheduled sync reads the whole library again, giving two full reads a week instead of one; keep the entry longer than the interval (the `full_sync_at` check already enforces the weekly run) and add a test for a repeated failure across that boundary.",
+   "principle": "Review for correctness, performance and test coverage: a change should fully deliver the behavior it describes, here one full sync a week for a library whose only failures are known repeat failures.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9389-issue-8051623014",
+ "seconds": 69.86638568000001,
+ "credits": 73.1228
+}
