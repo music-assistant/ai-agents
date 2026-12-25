@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "A2",
-     "A3"
+     "B1",
+     "B2",
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "All three private helpers have multi-line docstrings with parameter lists, which the team's review guidelines flag as minor. This is style only and does not affect behaviour.",
+    "reason": "All three private helpers have multi-line docstrings with parameter lists, which the team's review guidelines flag as minor. Nothing in how the code behaves is affected.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 6482
    }
@@ -21,72 +21,62 @@
    {
     "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover",
     "status": "met",
-    "evidence": "music_assistant/controllers/streams/audio.py:6479 builds the filters from CONF_CROSSOVER_FREQUENCY; music_assistant/controllers/config/players.py:1347 offers the settings; covered by tests/controllers/streams/test_bass_management.py and test_bass_management_routes.py"
+    "evidence": "music_assistant/controllers/streams/audio.py:6479 builds the filters from the shared crossover frequency setting; covered by test_the_subwoofer_and_the_speaker_add_up_to_the_source in tests/controllers/streams/test_bass_management.py:154"
    },
    {
-    "requirement": "The subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB",
+    "requirement": "The subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only",
     "status": "met",
-    "evidence": "music_assistant/helpers/dsp.py:609 adds each main speaker 10 dB lower to the unchanged LFE, which the amplifier plays 10 dB louder; test_the_subwoofer_and_the_speaker_add_up_to_the_source covers the sum"
-   },
-   {
-    "requirement": "A limiter on the subwoofer only",
-    "status": "met",
-    "evidence": "music_assistant/helpers/dsp.py:647 limits only the LFE branch; test_the_limiter_turns_down_the_lfe_alone in tests/helpers/test_dsp_bass_management.py"
-   },
-   {
-    "requirement": "A stereo pair and 2.1 keep today's rule",
-    "status": "met",
-    "evidence": "music_assistant/controllers/streams/audio.py:6492 adds nothing unless the stream has a 5.1 or 7.1 layout; test_a_stereo_stream_plays_no_bass_management"
+    "evidence": "For a single player: music_assistant/helpers/dsp.py:609 adds the main speakers' bass 10 dB below the LFE, and music_assistant/helpers/dsp.py:647 limits the LFE alone; covered by tests/helpers/test_dsp_bass_management.py"
    },
    {
     "requirement": "The group carries the layout of its widest player; every member gets its own version",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9365; this PR covers a single player only"
+    "evidence": "Delivered in music-assistant/server#9365; this PR covers only bass management for a single player."
    },
    {
     "requirement": "A stereo member gets the stereo mix",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9365; this PR covers a single player only"
+    "evidence": "Delivered in music-assistant/server#9365; this PR covers only bass management for a single player."
    },
    {
     "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each",
     "status": "not-applicable",
-    "evidence": "Outside this PR, which covers a single 5.1 or 7.1 player"
+    "evidence": "Outside this PR, which covers only bass management for a single player."
    },
    {
-    "requirement": "When a speaker is away, the others keep their own channel and play on",
+    "requirement": "When a speaker of a set is away, the others keep their own channel and play on",
     "status": "not-applicable",
-    "evidence": "Concerns combined speaker sets, outside this PR"
+    "evidence": "Concerns combined speaker sets, which this PR does not change."
    },
    {
     "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers",
     "status": "not-applicable",
-    "evidence": "Concerns combined speaker sets, outside this PR"
+    "evidence": "Outside this PR, which covers only bass management for a single player."
    },
    {
     "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1",
     "status": "not-applicable",
-    "evidence": "Concerns combined speaker sets, outside this PR"
+    "evidence": "Concerns combined speaker sets, which this PR does not change."
    },
    {
     "requirement": "The universal group follows the same rule",
     "status": "not-applicable",
-    "evidence": "Outside this PR, which covers a single 5.1 or 7.1 player"
+    "evidence": "Outside this PR, which covers only bass management for a single player."
    },
    {
     "requirement": "More channels in the dialog that combines speakers",
     "status": "not-applicable",
-    "evidence": "Outside this PR, which covers a single 5.1 or 7.1 player"
+    "evidence": "Outside this PR, which covers only bass management for a single player."
    },
    {
     "requirement": "Lab test: a tone per channel, each found at its own speaker",
     "status": "not-applicable",
-    "evidence": "A separate checklist item that this PR does not claim to cover"
+    "evidence": "A separate backlog item for surround sets, not part of this PR."
    }
   ],
   "human_points": [
    {
-    "point": "Convert to floating point before combining the main speakers, so loud 16- or 24-bit audio does not distort, and test it with loud integer input.",
+    "point": "Convert to floating point before combining the speakers' bass, and test it with loud 16-bit input.",
     "raised_by": [
      "review-5051142330"
     ],
@@ -94,7 +84,7 @@
     "status": "addressed"
    },
    {
-    "point": "Limit the subwoofer channel right after the bass is added, ahead of the player's DSP, and test it with the Safety Limiter on.",
+    "point": "Limit the subwoofer channel right after the bass is added, so the Safety Limiter does not turn down every speaker, and test it with the Safety Limiter on.",
     "raised_by": [
      "review-5051142341"
     ],
@@ -104,7 +94,7 @@
     "status": "addressed"
    },
    {
-    "point": "Keep a final limiter on the subwoofer channel for boosts the user adds.",
+    "point": "Keep a final subwoofer limiter for boosts the user adds.",
     "raised_by": [
      "review-5051142341"
     ],
@@ -122,23 +112,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the bass management requirements in music-assistant/backlog#566 for a single 5.1 or 7.1 player. The tests cover it thoroughly.\n\nBoth earlier issues are fixed. Combining the speakers\u2019 bass no longer distorts loud 16- or 24-bit audio. The subwoofer limiter now runs as soon as the bass is added, before the player\u2019s DSP, so the extra bass won\u2019t turn down the other speakers.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the bass management requirements in music-assistant/backlog#566 for a single 5.1 or 7.1 player. The tests cover it well.\n\nBoth earlier issues are fixed. Combining the speakers\u2019 bass no longer distorts loud 16- or 24-bit audio. The subwoofer limiter now runs before the player\u2019s DSP, so the extra bass no longer makes the Safety Limiter turn down all the speakers further than it would for a single channel at full volume.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "5.1 or 7.1 player with a subwoofer",
+   "device": "5.1 or 7.1 player",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Bass management for a single 5.1 or 7.1 player, on the same crossover, with a limiter on the subwoofer channel only. The other open items of music-assistant/backlog#566 are not covered.",
+    "covers": "Bass management for a single 5.1 or 7.1 player on the shared crossover, with a limiter on the subwoofer channel only (music-assistant/backlog#566).",
     "draft": null
    }
   },
-  "summary": "No requested changes: only minor docstring style points remain, both earlier problems are fixed and the linked backlog item is met. The reported device runs used stereo speakers with the setting off, so bass on a real 5.1 or 7.1 player is covered only by rendered-audio tests."
+  "summary": "No critical issues or problems; only minor docstring style points, and the bass management item is met. The real-device run covered stereo speakers with the setting off, so bass on a real 5.1 or 7.1 player is checked only by rendered-audio tests."
  },
- "request_id": "server-9387-issue-8052091697",
- "seconds": 52.429818934,
- "credits": 51.24642
+ "request_id": "server-9387-refresh-9c980cc1bbfd-2612250125",
+ "seconds": 47.53053192099999,
+ "credits": 48.79466
 }
