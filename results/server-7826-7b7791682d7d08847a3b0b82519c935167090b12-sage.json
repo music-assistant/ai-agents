@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7b7791682d7d08847a3b0b82519c935167090b12",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1060,
+   "explanation": "Pending sign-ins are stored under the provider id the client started with, which for an auth provider is `sign_in_method_id`, but unload drops them by `instance_id`. A provider that overrides `sign_in_method_id` (the PR plans this for Home Assistant, with `homeassistant`) keeps its pending sign-ins after unload, so drop by `sign_in_method_id` or define that the store is always keyed by instance id, and test it with an overridden id.",
+   "principle": "A change must fully deliver what the linked issue asks for: the auth manager drops the pending logins of an auth provider on unload.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1897,
+   "explanation": "Blanking `provider_user_id` for links of an UNKNOWN type is new credential-hiding behavior, but no test covers it: the existing `get_my_providers` test only checks the builtin and Home Assistant links. Add a stored link with an unrecognised provider type to that test and assert that its id comes back empty.",
+   "principle": "MUST add or update tests under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-7826-issue-8055833968",
+ "seconds": 83.397087854,
+ "credits": 79.51074
+}
