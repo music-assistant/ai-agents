@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Both `generate_openapi_spec` and `generate_schemas_json` discard the value `_get_type_schema` returns and publish only `definitions`, which the named tuple branch never fills for the tuple itself. The commands page still shows `TrackLyrics` and links to a schema that doesn't exist, so the earlier request about these docs is only partly solved.",
+    "reason": "Both docs generators discard the return value and publish only the definitions, which this branch never fills for the named tuple. The commands page therefore links to a TrackLyrics schema that doesn't exist. Already raised on this head and still open.",
     "file": "music_assistant/controllers/webserver/api_docs.py",
     "line": 297
    },
@@ -18,11 +18,41 @@
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Two nullable alternatives do both match null under `oneOf`, but this schema is never published at the moment and the generator uses `oneOf` for every union. It is worth using `anyOf` once the schema is published.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The item schemas are a nullable string and a nullable array, so null matches both and oneOf rejects valid responses. Already raised in the API docs thread on this head and still open.",
     "file": "music_assistant/controllers/webserver/api_docs.py",
     "line": 296
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Word slices keep the space on both sides of a tag, so the joined text has double spaces, while normalize_lrc_lyrics drops one space after each tag. Already raised on this head and still open.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 262
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "No test in test_lyrics_files.py checks word_lyrics on a parsed track. Already raised on this head and still open.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 4201
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The README paragraph on .lrc files mentions only synced lyrics, so it is now incomplete. Already raised on this head and still open.",
+    "file": "music_assistant/providers/filesystem_local/README.md",
+    "line": 35
    },
    {
     "ids": [
@@ -30,7 +60,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The rounding is real, but it only matters for files that combine whole-second timestamps with a sub-second offset. Those timestamps are only accurate to a second anyway, and the usual hundredths format loses at most a few milliseconds.",
+    "reason": "The rounding is real, but it only matters noticeably for files with whole-second timestamps and a sub-second offset. The error is at most half a second, within the precision of such timestamps, and tags with two or three decimals are barely affected.",
     "file": "music_assistant/helpers/lyrics.py",
     "line": 215
    },
@@ -38,9 +68,9 @@
     "ids": [
      "B3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This needs a repeated word-timed line whose first occurrence starts earlier than the file's offset. That is rare, and the error is at most the size of the offset.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a repeated line with word timings whose first timestamp is smaller than a positive file offset, so that it clamps to zero. That combination isn't plausible in normal lyrics files.",
     "file": "music_assistant/helpers/lyrics.py",
     "line": 160
    },
@@ -50,7 +80,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It needs a line whose `words` value is a bare number or boolean-like scalar. LRCLIB supplies this as a list, a missing or empty value is handled by `or []`, and nothing shows such a file occurs in normal use.",
+    "reason": "It needs LRCLIB to flag word sync and send a scalar number or boolean instead of a word list. Nothing suggests the service does that; missing, null and empty values are handled.",
     "file": "music_assistant/providers/lrclib/lyricsfile.py",
     "line": 71
    },
@@ -60,7 +90,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The only caller parses the file only when LRCLIB sets `hasWordSync`, so files without word timings don't normally reach this parser.",
+    "reason": "The only caller parses the file only when LRCLIB sets hasWordSync, so files without word timings don't normally reach the parser.",
     "file": "music_assistant/providers/lrclib/__init__.py",
     "line": 128
    },
@@ -68,9 +98,9 @@
     "ids": [
      "B6"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "It needs a response with word sync but no `syncedLyrics`, and nothing shows LRCLIB sends that. Synced results already returned without the plain lyrics before this PR.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The early return does drop plain lyrics in this case, but word-synced lyrics normally come with line-synced lyrics too, and nothing shows LRCLIB returning word timings without them.",
     "file": "music_assistant/providers/lrclib/__init__.py",
     "line": 133
    },
@@ -82,7 +112,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring says only the first line timestamp is kept, but the code and its test create one line per timestamp.",
+    "reason": "The docstring says only the first of several line timestamps is kept, but the code emits a shifted copy for each one and a test checks that.",
     "file": "music_assistant/helpers/lyrics.py",
     "line": 103
    },
@@ -92,49 +122,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`[offset: 500]` doesn't match the offset pattern and is then stripped as an ID tag, so the offset is ignored. Line and word lyrics stay consistent with each other, and the FeiNiu parser already accepts this form.",
+    "reason": "The offset pattern allows no space after the colon, so [offset: 500] is stripped as an ID tag without being applied. This is an uncommon form of the tag.",
     "file": "music_assistant/helpers/lyrics.py",
     "line": 34
    },
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "With spaces on both sides of each tag, the slices are ` When ` and ` the `, so the joined text has double spaces. `normalize_lrc_lyrics` drops one space after each tag, so the two forms differ. No test covers this layout.",
-    "file": "music_assistant/helpers/lyrics.py",
-    "line": 262
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The `.lrc` tests in `test_lyrics_files.py` use only line-synced lyrics and never check `word_lyrics`, so removing this new code would fail no filesystem test.",
-    "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 4201
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The README says a `.lrc` file gives a track its synced lyrics and doesn't mention word-level lyrics. The project's standards ask for the README to be updated in the same PR.",
-    "file": "music_assistant/providers/filesystem_local/README.md",
-    "line": 35
-   },
-   {
-    "ids": [
      "C5"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The guard is needed: FeiNiu calls `normalize_lrc_lyrics` on the raw text before its own offset check, and its tests use a 10,000-digit offset. Without the guard, a plain ValueError would escape before FeiNiu raises its own error.",
-    "file": "music_assistant/providers/feiniu_music/lyrics.py",
-    "line": 39
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The pattern only matches an optional sign and digits, so the ValueError branch is reachable only with thousands of digits. Removing it is an optional simplification.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 230
    },
    {
     "ids": [
@@ -142,7 +142,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring calls the result the old three-item list, but the earlier return value had two items.",
+    "reason": "The test docstring calls the result the old three-item list, but the command returned two items before this change.",
     "file": "tests/helpers/test_lyrics.py",
     "line": 328
    }
@@ -150,7 +150,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Clear stored word lyrics when a forced refresh finds different lyrics.",
+    "point": "Keep old word lyrics after a forced refresh only when the refreshed lyrics match the stored ones.",
     "raised_by": [
      "review-5020362100"
     ],
@@ -161,7 +161,7 @@
     "status": "addressed"
    },
    {
-    "point": "Keep lines without word timings when only part of a file has them.",
+    "point": "Keep lines without word timings in partly word-timed LRC files.",
     "raised_by": [
      "review-5020362111"
     ],
@@ -183,7 +183,7 @@
     "status": "addressed"
    },
    {
-    "point": "Bump the API schema version for the new lyrics format.",
+    "point": "Bump API_SCHEMA_VERSION for the new lyrics format.",
     "raised_by": [
      "review-5020362130"
     ],
@@ -205,7 +205,7 @@
     "status": "addressed"
    },
    {
-    "point": "Apply LRC offsets in the right direction.",
+    "point": "Subtract the LRC offset so positive offsets make lyrics appear sooner.",
     "raised_by": [
      "review-5021212645"
     ],
@@ -216,7 +216,7 @@
     "status": "addressed"
    },
    {
-    "point": "Keep word timings for every occurrence of a repeated line.",
+    "point": "Create a word-timed line for every timestamp of a repeated line.",
     "raised_by": [
      "review-5021212681"
     ],
@@ -227,7 +227,7 @@
     "status": "addressed"
    },
    {
-    "point": "Parse the LRCLIB file off the event loop.",
+    "point": "Parse the LRCLIB word-timing file off the event loop.",
     "raised_by": [
      "review-5021212689"
     ],
@@ -238,7 +238,7 @@
     "status": "addressed"
    },
    {
-    "point": "Start opening text without its own tag at the line's timestamp.",
+    "point": "Start text before the first word timestamp at the line's timestamp.",
     "raised_by": [
      "review-5022159165"
     ],
@@ -249,7 +249,7 @@
     "status": "addressed"
    },
    {
-    "point": "Keep the space between a closing tag and the next word.",
+    "point": "Keep the space between a closing timestamp and the next word.",
     "raised_by": [
      "review-5022159174"
     ],
@@ -260,7 +260,7 @@
     "status": "addressed"
    },
    {
-    "point": "Explain why all Sendspin players qualify for accurate playback timing.",
+    "point": "Explain why all Sendspin players qualify for accurate playback timing, or limit the change.",
     "raised_by": [
      "review-5022159198"
     ],
@@ -271,40 +271,60 @@
     "status": "addressed"
    },
    {
-    "point": "Test the change on a real Sendspin player.",
+    "point": "Make the generated API docs describe the three-item lyrics response correctly: publish the TrackLyrics schema and use anyOf for the overlapping nullable item types.",
     "raised_by": [
-     "issue-7966316056"
+     "review-5054871227",
+     "review-5055854047",
+     "pullreview-6508897763"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Make the API docs describe the lyrics response as the three-item array the server sends.",
-    "raised_by": [
-     "review-5054871227"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Log broken LRCLIB lyrics files before falling back.",
+    "point": "Log why a broken LRCLIB lyrics file was rejected.",
     "raised_by": [
      "review-5054871228"
     ],
     "settled_by": [
-     "review-5055843361"
+     "review-5055843361",
+     "review-5055854148"
     ],
     "status": "addressed"
    },
    {
-    "point": "Add OpenSubsonic provider tests for choosing the main lyrics and requesting word timings.",
+    "point": "Add OpenSubsonic provider tests for requesting word timings and choosing the main lyrics.",
     "raised_by": [
      "review-5054871229"
     ],
     "settled_by": [
-     "review-5055843529"
+     "review-5055843529",
+     "review-5055862229"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Avoid double spaces in word mode when a timestamp has spaces on both sides, and add a test.",
+    "raised_by": [
+     "review-5055883710"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add a Local files test that checks word timings from an enhanced .lrc file.",
+    "raised_by": [
+     "review-5055883715"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Update the Local files README to say that .lrc files can supply word timings.",
+    "raised_by": [
+     "review-5055883720"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -313,31 +333,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @Schnurzel700! The lyrics parsing, storage and provider support look sound overall, with four smaller changes still needed. Since the last review, broken LRCLIB lyrics files are now logged, and the new OpenSubsonic tests cover choosing the main lyrics and requesting word timings.\n\n**Requested changes**\n\n1. [PROBLEM] The API docs fix is only partway there: the generator now builds the three-item array description, but the commands page still links to a missing `TrackLyrics` schema. In `music_assistant/controllers/webserver/api_docs.py:297`, save the schema in `definitions` and return a reference to it, or declare the command's return type as a plain tuple, then test the generated docs themselves.\n2. [PROBLEM] Some enhanced LRC files show double spaces between words in word mode but not in line mode (see the comment on `lyrics.py`).\n3. [PROBLEM] No Local files test checks that tracks get word timings from enhanced `.lrc` files (see the comment on `filesystem_local/__init__.py:4201`).\n4. [PROBLEM] The Local files README doesn't tell users that `.lrc` files can supply word timings (see the comment on `filesystem_local/__init__.py:4202`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/helpers/lyrics.py",
-    "line": 262,
-    "body": "[PROBLEM] With spaces on both sides of a timestamp, `<00:00.04> When <00:00.16> the` displays as `When  the` in word mode but `When the` in line mode. Drop the space after a timestamp only when the preceding text already ends in a space, so the existing case with a single space after a closing timestamp still works. Please add a test for this layout.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 4201,
-    "body": "[PROBLEM] The Local files tests only cover line-synced lyrics, so they'd still pass if tracks stopped getting word timings from enhanced `.lrc` files. Please [add a test](https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md) in `tests/providers/filesystem_local/test_lyrics_files.py` that loads an enhanced `.lrc` file and checks that the track's `word_lyrics` contains the expected timings.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 4202,
-    "body": "[PROBLEM] Line 35 of the Local files `README.md` mentions synced lyrics but doesn't tell users that an enhanced `.lrc` file can also provide word-by-word highlighting. Please update that paragraph in this PR, as the [project standards](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md) ask.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @Schnurzel700! The lyrics parsing, storage and provider support look sound overall. We have no new requests, but five earlier ones are still open.\n\nLRCLIB now logs broken lyrics files, and the OpenSubsonic tests now cover requesting word timings and choosing the main lyrics.\n\n**Requested changes**\n\n1. The API commands page still links to a missing `TrackLyrics` definition. In `music_assistant/controllers/webserver/api_docs.py:297`, include that definition in the published API docs and check that the link resolves in the generated docs.\n2. The API docs reject valid responses such as `[\"Hello\", null, null]` because `null` matches both allowed types. In `music_assistant/controllers/webserver/api_docs.py:296`, use `anyOf` instead of `oneOf` and add a test for this response.\n3. When an enhanced LRC file has spaces on both sides of a timestamp, word mode shows two spaces where line mode shows one. In `music_assistant/helpers/lyrics.py:262`, drop the space after the timestamp only if the preceding text already ends in a space, and add a test for this layout.\n4. The Local files tests wouldn't catch tracks losing their word timings when loaded from enhanced `.lrc` files. Add a test in `tests/providers/filesystem_local/test_lyrics_files.py` that loads a track with such a file and checks the word timings on the track (`music_assistant/providers/filesystem_local/__init__.py:4201`).\n5. The Local files README only mentions line-synced lyrics. Update `music_assistant/providers/filesystem_local/README.md:35` to explain that enhanced `.lrc` files can also provide word-by-word highlighting.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin speaker",
+   "device": "Sendspin player",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -346,9 +347,9 @@
     "draft": null
    }
   },
-  "summary": "Four problems remain: unpublished API docs for the lyrics response, double spaces in one common enhanced LRC layout, a missing filesystem test and an incomplete README. The author tested an earlier local version with the Sendspin web player, but not the current code or a physical Sendspin speaker."
+  "summary": "No new critical or problem findings. Five earlier points on the API docs, word spacing, a Local files test and its README are still open, and no test on a physical Sendspin device is confirmed."
  },
- "request_id": "server-9263-push-68946d86a103",
- "seconds": 169.536272414,
- "credits": 108.21532
+ "request_id": "server-9263-issue-8070175057",
+ "seconds": 131.320785623,
+ "credits": 99.85484
 }
