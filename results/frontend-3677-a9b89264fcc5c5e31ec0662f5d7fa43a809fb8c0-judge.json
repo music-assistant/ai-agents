@@ -1,0 +1,363 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a9b89264fcc5c5e31ec0662f5d7fa43a809fb8c0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "hasWordTimings only checks that words exist, although a word's start is optional. Untimed words turn on word mode, override LRC and stay dim because isWordActiveAt rejects them. This needs a document with untimed words, so it is not critical.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 32
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Lines without a line start or first-word start are dropped, so a fully untimed document gives an empty panel. That needs a word-level document with no usable times and no plain or LRC text, which is unlikely in normal use.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 61
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The position watcher is not immediate, so opening lyrics on a paused track can leave the sheet offscreen. The base code had the same non-immediate watcher and received an already resolved position on mount, so this PR did not introduce it.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 534
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The queue path honours positionHeld during announcements, but the player clock is preferred without that check, so word lyrics are not held at the resume point. The effect is limited to the announcement, so it is not critical.",
+    "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+    "line": 34
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "With includeWords false the words are removed before the last word's end is read, so a break is lost when the line has no end. Only the break notes are missing; the lyrics still follow the song.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 69
+   },
+   {
+    "ids": [
+     "A6",
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The countdown still subtracts the highlight lead while word mode switches rows without it, so the notes fill 0.5 s early. This is a small visual mismatch.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 449
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new test defines its own MockQueue and MockPlayer, while typed player and playerQueue factories exist in tests/fixtures and the repository standards ask for them.",
+    "file": "tests/components/LyricsViewer.clock.test.ts",
+    "line": 6
+   },
+   {
+    "ids": [
+     "A8",
+     "B4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "usePlayerClock is an alias of accurateTime that only tests read. The viewer passes its own wordMode to the elapsed-time composable, so the comment is wrong too.",
+    "file": "src/composables/lyrics/useWordLyricsClock.ts",
+    "line": 27
+   },
+   {
+    "ids": [
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Word opacity multiplies with the row's opacity of 0.35 or 0.15, giving about 0.16 and 0.07. Upcoming lines become hard to read whenever word mode is on.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 66
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "loadTrackLyrics reads only plain and LRC lyrics, so a track with only word lyrics is reported as having none there. Existing lyrics keep working.",
+    "file": "src/components/track/trackData.ts",
+    "line": 52
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The repository standards ask for new helper tests next to the helper. Both new helper test files are in tests/helpers, but the coverage itself is there.",
+    "file": "tests/helpers/wordLyrics.test.ts",
+    "line": 1
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Reply to each inline comment with what was done to fix it, then resolve the conversations.",
+    "raised_by": [
+     "issue-7929701576"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Word-only lyrics must fall back to line-synced rows without a precise clock.",
+    "raised_by": [
+     "pullreview-6394019508",
+     "review-4964296844"
+    ],
+    "settled_by": [
+     "review-5017105294",
+     "review-5020229512"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep lines without word timings, and the intro and break entries, in word mode.",
+    "raised_by": [
+     "pullreview-6394019508",
+     "review-4964296853"
+    ],
+    "settled_by": [
+     "review-5017105787",
+     "review-5020229945"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The last word of a line must not lose its highlight early because of the transition lead.",
+    "raised_by": [
+     "pullreview-6394019508",
+     "review-4964296868"
+    ],
+    "settled_by": [
+     "review-5017106270",
+     "review-5020230263"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Turn on word mode only when a player clock is registered.",
+    "raised_by": [
+     "pullreview-6394019508",
+     "review-4964296878"
+    ],
+    "settled_by": [
+     "review-5017106725",
+     "review-5020230604"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add tests for word lines, word boundaries and the player clock path.",
+    "raised_by": [
+     "pullreview-6394019508"
+    ],
+    "settled_by": [
+     "issue-7812452780",
+     "issue-7812721740"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add before and after screenshots, including at phone width.",
+    "raised_by": [
+     "pullreview-6394019508"
+    ],
+    "settled_by": [
+     "issue-7812452780",
+     "issue-7812721740"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The lyrics sheet must not re-render on every frame while the same word is highlighted.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312135",
+     "pullreview-6463884405",
+     "review-5020279215"
+    ],
+    "settled_by": [
+     "review-5021224433",
+     "review-5021960401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the duplicated clock logic into a shared composable.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312145"
+    ],
+    "settled_by": [
+     "review-5017107754",
+     "review-5020231335"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Only add a gap break when a real end time is known.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312155"
+    ],
+    "settled_by": [
+     "review-5017108152",
+     "review-5020231726"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Prefer timed word-document lines over untimed plain text.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312158"
+    ],
+    "settled_by": [
+     "review-5017108569",
+     "review-5020232103"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Land this after the models release and together with the paired server PR #9263. The models release is out; the server PR was last reported open.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312176"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Use Tailwind utilities for the word highlight instead of custom CSS.",
+    "raised_by": [
+     "pullreview-6463884405",
+     "review-5020279231"
+    ],
+    "settled_by": [
+     "review-5020616224",
+     "review-5021051974"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move line building and active-word selection out of the viewer into a helper.",
+    "raised_by": [
+     "pullreview-6463884405",
+     "review-5020279242"
+    ],
+    "settled_by": [
+     "review-5020616660",
+     "review-5021052280"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add direct tests for the word lyrics helper.",
+    "raised_by": [
+     "pullreview-6463884405",
+     "review-5020279265"
+    ],
+    "settled_by": [
+     "review-5020617177",
+     "review-5021052607"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Test that the viewer's clock stops when the lyrics are hidden.",
+    "raised_by": [
+     "pullreview-6467164774",
+     "review-5022857965"
+    ],
+    "settled_by": [
+     "review-5022937759",
+     "review-5023517305"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @Schnurzel700! This is close to ready. We have four changes to make first.\n\n**Requested changes**\n\n1. [PROBLEM] Upcoming lines are too dim to read comfortably when word highlighting is on (see the comment on `LyricsViewer.vue`).\n2. [PROBLEM] Words without start times can replace synced lyrics without ever lighting up (see the comment on `wordLyrics.ts`).\n3. [PROBLEM] During announcements, the lyrics can move away from where the song will resume (see the comment on `useLyricsElapsedTime.ts`).\n4. [PROBLEM] The new clock test duplicates the project's shared queue and player fixtures (see the comment on `LyricsViewer.clock.test.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/LyricsViewer.vue",
+    "line": 66,
+    "body": "[PROBLEM] Upcoming lines are already dimmed, and dimming each word again makes the next line about 16% opaque instead of 35% and the one after about 7% instead of 15%. Only dim individual words on the current line so the next lines stay readable.",
+    "suggestion": "                      : activeLyricIndex === index\n                        ? 'opacity-45'\n                        : ''"
+   },
+   {
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 32,
+    "body": "[PROBLEM] A track can have words but no word start times. That turns on word highlighting and replaces the synced lyrics, but none of the words ever light up. Require at least one word with a start time and add a test for words without timings.",
+    "suggestion": "    (line) => line.words?.some((word) => word.start != null),"
+   },
+   {
+    "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+    "line": 34,
+    "body": "[PROBLEM] During an announcement, the queue holds the song's place, but the lyrics still follow the player clock and can move past where the song will resume. Use the queue position whenever `positionHeld` is true and add a test that the lyrics stay at the resume point during an announcement.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/components/LyricsViewer.clock.test.ts",
+    "line": 6,
+    "body": "[PROBLEM] This test builds its own queue and player even though `tests/fixtures/` already provides typed versions of both. Use the shared `playerQueue` and `player` factories here, as the [project standard](https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md) calls for.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Four problems remain: upcoming lines are too dim, untimed words turn on word mode, announcements don't hold the word clock, and a new test bypasses the shared fixtures. There are no critical findings and no linked backlog spec."
+ },
+ "request_id": "frontend-3677-push-a9b89264fcc5",
+ "seconds": 174.012537328,
+ "credits": 106.50384
+}
