@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "15483294d8063ee5833d6d08d9cbd0f58dc0818b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/setup_flow.py",
+   "line": 63,
+   "explanation": "The private helpers `_connect`, `_connection_entries` and `_split_address` have multi-line docstrings with parameter lists, and so does `_connect` in `audiobookshelf/setup_flow.py`. The review guidelines ask for one-line docstrings on private functions.",
+   "fix": "Shorten each of these docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "OpenSubsonic still reads the address, port and path from their own setup values, and a missing port falls back to the default of the address's scheme. The single address field therefore needs no migration of stored settings.",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 183
+  },
+  {
+   "fact": "Audiobookshelf signs in with a token whenever one is not None. The password path stores None for both tokens, so switching from an API key to a password takes effect.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 297
+  },
+  {
+   "fact": "A provider's own text is looked up before the shared one, so the new shared `password_saved` text does not replace the one Feiniu Music already defines.",
+   "file": "music_assistant/controllers/translations/__init__.py",
+   "line": 341
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: the sign-in choices, address handling and saved credentials work with how both providers read their settings. There is one minor point about docstring style.",
+ "request_id": "server-9418-issue-8077770420",
+ "seconds": 121.44209985399999,
+ "credits": 99.74256
+}
