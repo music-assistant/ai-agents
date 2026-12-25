@@ -1,72 +1,72 @@
 {
  "status": "ok",
- "model": "claude-opus-5.5",
+ "model": "claude-opus-5.6",
  "head_sha": "ce09af2c1377363e7da50b203754b6717cb7e481",
  "answer": {
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The scroll margin hard-codes 56px for the toolbar height, the same number as TOOLBAR_CLEARANCE in AlphabetIndexBar.vue. It's a style point with no effect on behavior now.",
-    "file": "src/components/ItemsListing.vue",
-    "line": 2963
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "View.vue sets --listing-inset to 3.5rem, which copies the h-14 height of DetailHeroStickyBar. It's a style point with no bug today.",
-    "file": "src/layouts/default/View.vue",
-    "line": 155
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The 56px auto-scroll zone (EDGE=56) now sits under the sticky toolbar, but pointermove listens on window, so dragging over the toolbar still scrolls. Reordering still works, with only a small hit to usability.",
+    "severity": "problem",
+    "reason": "The auto-scroll zone is the top 56px of the scroll container, which the sticky toolbar now covers. On phone detail pages the toolbar sits below a further 56px bar, so scrolling only starts once the pointer is past the toolbar and over that bar. The rows at the drop position are hidden meanwhile. The PR does not change the drag code, and dragging a track up a long playlist is normal use.",
     "file": "src/composables/useListDragReorder.ts",
     "line": 170
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Below 480px height the bar's height is under 300px, so tooShort makes it invisible and no letter jump can start. Even if the jump state clears, the letter falls back to the top row, which is the row jumped to.",
+    "reason": "The toolbar only scrolls away below 480px of height on phone widths. There the letter bar loses 56px at the top, plus the navigation (at least 84px), the player bar and an 8px gap at the bottom. That leaves it under the 300px it needs, so it hides itself and no highlighted letter is shown.",
     "file": "src/components/AlphabetIndexBar.vue",
-    "line": 197
+    "line": 200
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The 56px toolbar height is hard-coded here, repeated as TOOLBAR_CLEARANCE in AlphabetIndexBar.vue, and matches the 55px height plus 1px shadow of the toolbar. The values agree today, so this is only a maintenance risk.",
+    "file": "src/components/ItemsListing.vue",
+    "line": 2963
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The 3.5rem inset repeats the h-14 height of DetailHeroStickyBar in the layout file. The values match today, so nothing is broken, but they can drift apart.",
+    "file": "src/layouts/default/View.vue",
+    "line": 155
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Keyboard reordering can leave the focused drag handle or the temporary scroll slot hidden behind the sticky toolbar.",
+    "point": "Moving a playlist track up with the keyboard can hide the focused drag handle behind the sticky toolbar.",
     "raised_by": [
+     "pullreview-6442576237",
      "review-5003065822"
     ],
     "settled_by": [
-     "review-5003683410",
-     "review-5003730792"
+     "review-5003683410"
     ],
     "status": "addressed"
    },
    {
-    "point": "Add a test where the letter bar starts below the top of the scrolling area.",
+    "point": "Add a test for the highlighted letter when the letter bar starts below the top of the scrolling area.",
     "raised_by": [
+     "pullreview-6442576237",
      "review-5003065833"
     ],
     "settled_by": [
-     "review-5003683489",
-     "review-5003731154"
+     "review-5003683489"
     ],
     "status": "addressed"
    }
@@ -77,8 +77,15 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @pierosavi! This looks good. Both points from the last review are fixed: the drag handle and temporary slot now stay visible below the toolbar when reordering tracks with the keyboard, and a new test checks that the right letter stays highlighted when the letter bar starts below the toolbar.\n\nA maintainer will take it from here.",
-  "inline": [],
+  "review": "Thanks @pierosavi! The sticky headers work as intended, and both earlier requests are addressed. There's one more change needed for dragging tracks up a playlist.\n\n**Requested changes**\n\n1. [PROBLEM] When dragging a playlist track upward, the drop position disappears behind the headers before the list starts scrolling (see the comment on `ItemsListing.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/ItemsListing.vue",
+    "line": 2954,
+    "body": "[PROBLEM] The sticky toolbar now covers the top 56 pixels of the scrolling area, where dragging a track upward triggers auto-scroll. On phone detail pages, you have to drag past the toolbar and onto the pinned title bar before scrolling starts, so you can't see where the track will land. In `useListDragReorder.ts` at line 170, measure the auto-scroll zone from the top of the visible list, just below the pinned headers.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -91,9 +98,9 @@
     "draft": null
    }
   },
-  "summary": "The sticky listing toolbars look sound; the two earlier points are fixed, and what's left is minor or rejected."
+  "summary": "One problem: the sticky headers cover the zone where dragging a playlist track up starts auto-scroll. Both earlier requested changes are fixed, and the PR links no spec."
  },
- "request_id": "frontend-3702-push-ce09af2c1377",
- "seconds": 94.433708282,
- "credits": 42.56758
+ "request_id": "frontend-3702-refresh-ce09af2c1377-2612251006",
+ "seconds": 89.28053484499992,
+ "credits": 72.65622
 }
