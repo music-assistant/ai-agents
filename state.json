@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-12-25T02:21:14.421102+00:00",
+ "last_run_at": "2026-12-25T03:18:54.687619+00:00",
  "prs": {
   "frontend#2615": {
    "repo": "frontend",
@@ -1336,7 +1336,7 @@
    "title": "Add the auth provider base class and its wiring",
    "author": "apophisnow",
    "draft": true,
-   "head_sha": "bfa9b9d04851b598d83bb1f0f8640eb87b64c4b6",
+   "head_sha": "562e074af2032f64af7c2a4c941de25747c4e3a0",
    "base": "dev",
    "size": "L",
    "reviewed_head_sha": null,
@@ -1344,7 +1344,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1412,7 +1412,7 @@
    "title": "Move the Home Assistant sign-in into the hass_auth provider",
    "author": "apophisnow",
    "draft": true,
-   "head_sha": "60d6b2153094dbcf3bc9970b5970406ec90d2897",
+   "head_sha": "cb33783aa8049c100b3876fc4ce50a6945e10847",
    "base": "dev",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -1420,7 +1420,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1534,7 +1534,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -2555,83 +2555,104 @@
    "title": "Add an OpenID Connect client for the authorization code flow",
    "author": "ashtonian",
    "draft": false,
-   "head_sha": "24a92fafc9b8838fd79927a98f35fea602a7ba73",
+   "head_sha": "8f40874c396f89b7d02625400c92533545b588e2",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": "24a92fafc9b8838fd79927a98f35fea602a7ba73",
-   "verdict": "almost ready",
+   "reviewed_head_sha": "8f40874c396f89b7d02625400c92533545b588e2",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
+   "approval_blocked": "XL PRs are never auto-approved; music_assistant/helpers/oidc.py is outside providers; tests/helpers/test_oidc.py is outside providers; must touch exactly one provider, touches []",
    "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "spec 3/3"
+    "spec 8/8"
    ],
-   "open_points": [
-    {
-     "point": "Add successful sign-in tests for one PS and one ES signing algorithm.",
-     "raised_by": [
-      "Bot-MArley",
-      "Bot-MArley"
-     ],
-     "team": false
-    }
-   ],
+   "open_points": [],
    "hardware": {
     "needed": false,
     "ok": true
    },
    "spec": [
     {
-     "requirement": "The oidc auth provider and its files: __init__.py, client.py, setup_flow.py, presets.py, constants.py, strings.json, icon.svg",
+     "requirement": "The oidc auth provider, with presets for Authentik, Authelia, Keycloak, Pocket ID and Google.",
      "status": "not-applicable",
-     "evidence": "The PR says it is only the first piece, the client; the sign-in provider is in #9157."
+     "evidence": "The PR says it is only the first piece, the client; the oidc sign-in provider is in #9157."
     },
     {
-     "requirement": "Setup flow: preset, issuer with discovery checks, client, claims, provisioning, Google preset with an https External URL, and a reconfigure that keeps the stored client secret",
-     "status": "not-applicable",
-     "evidence": "The setup flow is outside this PR. The discovery checks it can use are in music_assistant/helpers/oidc.py:117."
-    },
-    {
-     "requirement": "Login: PKCE, nonce and state, RFC 9207 iss, token endpoint auth methods, every ID token check, JWKS cache with key rotation, userinfo fallback",
+     "requirement": "A sign-in verifies the ID token.",
      "status": "met",
-     "evidence": "music_assistant/helpers/oidc.py:204 to 482, for the client part; the caller creates and stores the state, nonce and verifier. Covered by tests/helpers/test_oidc.py."
+     "evidence": "music_assistant/helpers/oidc.py:371; tests/helpers/test_oidc.py:355"
     },
     {
-     "requirement": "Test sign-in step with \"link to my account\" (SetupFlowContext.owner_user_id)",
+     "requirement": "A sign-in hands the identity to the shared linking rules.",
      "status": "not-applicable",
-     "evidence": "Not part of this first piece, which only adds the client."
+     "evidence": "The client returns the verified claims; the sign-in provider that uses them is in #9157."
     },
     {
-     "requirement": "Tests against a fake identity provider on a pytest-aiohttp test server",
+     "requirement": "Provider files: __init__.py, client.py, setup_flow.py, presets.py, constants.py, strings.json, icon.svg.",
+     "status": "not-applicable",
+     "evidence": "Outside this PR, which only adds the client helper and its tests."
+    },
+    {
+     "requirement": "Setup flow: preset, issuer with discovery checks, client, claims, provisioning, Google preset with an https External URL, and keeping the stored secret on reconfigure.",
+     "status": "not-applicable",
+     "evidence": "The setup flow is outside this PR. The discovery checks it can use are in music_assistant/helpers/oidc.py:114."
+    },
+    {
+     "requirement": "Login: PKCE, nonce and state.",
      "status": "met",
-     "evidence": "tests/helpers/test_oidc.py:187 starts the fake provider over HTTPS with aiohttp_server. The missing PS and ES sign-in cases are a separate requested change."
+     "evidence": "music_assistant/helpers/oidc.py:205 sends them and line 399 checks the nonce; the caller supplies the state and matches it. tests/helpers/test_oidc.py:271"
     },
     {
-     "requirement": "DEVELOPMENT.md notes for auth providers",
-     "status": "not-applicable",
-     "evidence": "No auth provider is added in this PR."
-    },
-    {
-     "requirement": "A sign-in verifies the ID token",
+     "requirement": "Login: RFC 9207 iss.",
      "status": "met",
-     "evidence": "music_assistant/helpers/oidc.py:372"
+     "evidence": "music_assistant/helpers/oidc.py:234; tests/helpers/test_oidc.py:999"
     },
     {
-     "requirement": "A sign-in hands the identity to the shared linking rules",
+     "requirement": "Login: token endpoint auth methods.",
+     "status": "met",
+     "evidence": "music_assistant/helpers/oidc.py:338; tests/helpers/test_oidc.py:307 and 317"
+    },
+    {
+     "requirement": "Login: every ID token check.",
+     "status": "met",
+     "evidence": "music_assistant/helpers/oidc.py:371; tests/helpers/test_oidc.py:355, 378 and 412"
+    },
+    {
+     "requirement": "Login: JWKS cache with key rotation.",
+     "status": "met",
+     "evidence": "music_assistant/helpers/oidc.py:315; tests/helpers/test_oidc.py:521 and 534"
+    },
+    {
+     "requirement": "Login: userinfo fallback.",
+     "status": "met",
+     "evidence": "music_assistant/helpers/oidc.py:450; tests/helpers/test_oidc.py:625 and 820"
+    },
+    {
+     "requirement": "Test sign-in step with \"link to my account\" (SetupFlowContext.owner_user_id).",
      "status": "not-applicable",
-     "evidence": "The client returns the verified claims; linking belongs to the sign-in provider in a later PR."
+     "evidence": "Part of the setup flow, which is outside this PR."
+    },
+    {
+     "requirement": "Tests against a fake identity provider on a pytest-aiohttp test server.",
+     "status": "met",
+     "evidence": "tests/helpers/test_oidc.py:199"
+    },
+    {
+     "requirement": "DEVELOPMENT.md notes for auth providers.",
+     "status": "not-applicable",
+     "evidence": "The auth provider itself is outside this PR, which only adds the client."
     }
    ],
-   "posted": "https://github.com/music-assistant/server/pull/8863#pullrequestreview-6497387840",
-   "request_id": "server-8863-refresh-24a92fafc9b8-2612241932",
-   "reviewed_at": "2026-12-24T19:43:19Z",
-   "status": "waiting for author",
-   "attention_since": null,
+   "posted": "https://github.com/music-assistant/server/pull/8863#pullrequestreview-6503352958",
+   "request_id": "server-8863-issue-8053540049",
+   "reviewed_at": "2026-12-25T02:40:12Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-25T02:40:12Z",
    "support_issues": [],
    "backlog": [
     189
@@ -2693,9 +2714,9 @@
    "title": "Library search forgives typos and numbers written differently",
    "author": "WeZyBugFix",
    "draft": false,
-   "head_sha": "e2a011f196b2a2836da35cc61887ba062e953320",
+   "head_sha": "b4973817c973d20b8f1eb0f1c993c188bc951217",
    "base": "dev",
-   "size": "L",
+   "size": "XL",
    "reviewed_head_sha": null,
    "verdict": null,
    "review_incomplete": false,
@@ -3793,14 +3814,6 @@
    "auto_approved_at": "2026-12-18T09:02:44Z",
    "closed": true
   },
-  "server#9116": {
-   "repo": "server",
-   "number": 9116,
-   "title": "Fix AI Radio clips restarting on grouped Sonos speakers",
-   "size": "S",
-   "auto_approved_at": "2026-12-18T03:13:46Z",
-   "closed": true
-  },
   "server#9118": {
    "repo": "server",
    "number": 9118,
@@ -3815,14 +3828,6 @@
    "title": "⬆️ Update music-assistant-models to 1.1.268",
    "size": "S",
    "auto_approved_at": "2026-12-18T03:19:00Z",
-   "closed": true
-  },
-  "server#9121": {
-   "repo": "server",
-   "number": 9121,
-   "title": "Fix repeat and tracks without artwork when controlling from a Snapcast client",
-   "size": "M",
-   "auto_approved_at": "2026-12-18T02:24:47Z",
    "closed": true
   },
   "mobile-app#1590": {
@@ -5117,7 +5122,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -6952,7 +6957,7 @@
    "title": "[Backport to stable] 2.11.3",
    "author": "github-actions[bot]",
    "draft": false,
-   "head_sha": "cf349d74fcee34b14c4475580149b59cc2708716",
+   "head_sha": "1b320430f4bc86dd934393ebe43debdc8140e34d",
    "base": "stable",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -7435,32 +7440,34 @@
    "number": 9369,
    "title": "Build the AirPlay Receiver's shairport-sync with AirPlay 2 support",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "head_sha": "1d6013be6a892d991826f3de7c6a9991f8b2e881",
    "base": "dev",
    "size": "M",
    "reviewed_head_sha": "1d6013be6a892d991826f3de7c6a9991f8b2e881",
-   "verdict": "almost ready",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
+   "approval_blocked": "Dockerfile.base is outside providers; provider airplay_receiver is excluded from auto-approval",
    "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
+   "auto_approved_at": "2026-12-25T02:47:08Z",
+   "badges": [
+    "approve requested"
+   ],
    "open_points": [],
    "hardware": {
     "needed": true,
-    "ok": false
+    "ok": true
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/9369#pullrequestreview-6501085330",
-   "request_id": "server-9369-issue-8046248637",
-   "reviewed_at": "2026-12-24T21:06:17Z",
-   "status": "draft",
-   "attention_since": null,
+   "request_id": "server-9369-refresh-1d6013be6a89-2612250243",
+   "reviewed_at": "2026-12-25T02:50:04Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-25T02:50:04Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -7550,80 +7557,85 @@
    "base": "dev",
    "size": "S",
    "reviewed_head_sha": "0eb80a474cf0297b1b842872d50da9e7d44b3863",
-   "verdict": "almost ready",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
+   "approval_blocked": "music_assistant/providers/sendspin/manifest.json adds or changes requirements; requirements_all.txt changes: a dependency change needs a maintainer's approval; provider sendspin is excluded from auto-approval",
    "schema": {},
    "auto_approved_at": null,
    "badges": [
     "approve requested",
+    "merge requested",
     "spec 1/1"
    ],
    "open_points": [],
    "hardware": {
     "needed": true,
-    "ok": false
+    "ok": true
    },
    "spec": [
     {
      "requirement": "backlog#713: The client accepts one to eight channels (Sendspin/aiosendspin#715, in 14.0.1).",
      "status": "met",
-     "evidence": "music_assistant/providers/sendspin/manifest.json:11 and requirements_all.txt:16 both pin 14.0.1, the release the backlog item names for this. The library's own code is not in this repository."
+     "evidence": "music_assistant/providers/sendspin/manifest.json:11 and requirements_all.txt:16 pin aiosendspin 14.0.1, the release the backlog item and the PR description name for this change. The library's own code is not in this repository."
     },
     {
      "requirement": "backlog#713: sendspin-python-cli offers the channel counts its sound device takes.",
      "status": "not-applicable",
-     "evidence": "Work in another repository; this PR only bumps aiosendspin."
+     "evidence": "Work in another repository; this PR only bumps the library."
     },
     {
      "requirement": "backlog#713: A test that sends six channels through the server to a client, a tone per channel.",
      "status": "not-applicable",
-     "evidence": "The PR covers only the version bump that makes such a test possible."
+     "evidence": "The PR only bumps the library so that such a test can run; it doesn't claim to add the test."
     },
     {
      "requirement": "backlog#713: Fix what that test finds on the server side.",
      "status": "not-applicable",
-     "evidence": "Follows from the test, which is outside this PR."
+     "evidence": "Depends on the six-channel test, which is outside this PR."
     },
     {
-     "requirement": "backlog#123: Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here.",
+     "requirement": "backlog#123: Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
      "status": "not-applicable",
-     "evidence": "backlog#123 appears only as the example in the PR template's comment; this PR does not link it."
+     "evidence": "The number only appears as an example in the PR template's hidden comment; this is unrelated frontend work."
     },
     {
-     "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress; `?step=` deep-links a step.",
+     "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
      "status": "not-applicable",
-     "evidence": "backlog#123 appears only as the example in the PR template's comment."
+     "evidence": "Only an example in the PR template's hidden comment; unrelated frontend work."
     },
     {
-     "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`; at most one dialog is open on top of the page.",
+     "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
      "status": "not-applicable",
-     "evidence": "backlog#123 appears only as the example in the PR template's comment."
+     "evidence": "Only an example in the PR template's hidden comment; unrelated frontend work."
     },
     {
      "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
      "status": "not-applicable",
-     "evidence": "backlog#123 appears only as the example in the PR template's comment."
+     "evidence": "Only an example in the PR template's hidden comment; unrelated frontend work."
     }
    ],
    "posted": "https://github.com/music-assistant/server/pull/9372#pullrequestreview-6500984798",
-   "request_id": "server-9372-refresh-0eb80a474cf0-2612250032",
-   "reviewed_at": "2026-12-25T01:37:41Z",
-   "status": "waiting for author",
-   "attention_since": null,
+   "request_id": "server-9372-refresh-0eb80a474cf0-2612250312",
+   "reviewed_at": "2026-12-25T03:17:56Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-25T03:17:56Z",
    "support_issues": [],
    "backlog": [
     123,
     713
    ],
-   "planned": [],
-   "if_undone": [
-    "ask hardware"
+   "planned": [
+    {
+     "action": "queue merge",
+     "detail": "waiting: the head isn't approved by Bot-MArley or a maintainer yet",
+     "note": true
+    }
    ],
+   "if_undone": [],
    "backport": false,
    "board_linked": [
     123,
@@ -8127,49 +8139,12 @@
    "if_undone": [],
    "backport": false
   },
-  "server#9382": {
-   "repo": "server",
-   "number": 9382,
-   "title": "Let an empty group take a speaker that is playing its own input",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "0fd41a7283b56cf7334c682ec947b0d0d66ab6e2",
-   "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": true,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head",
-    "approve requested"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": [],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
   "server#9388": {
    "repo": "server",
    "number": 9388,
    "title": "Prepare adding and removing two speakers of a multi-channel player at once",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "head_sha": "ca7f9deb137350ba321a8fb911fe48fed82f39a7",
    "base": "dev",
    "size": "L",
@@ -8246,14 +8221,22 @@
    "posted": "https://github.com/music-assistant/server/pull/9388#pullrequestreview-6502747123",
    "request_id": "server-9388-issue-8051663686",
    "reviewed_at": "2026-12-25T01:11:44Z",
-   "status": "draft",
+   "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
    "backlog": [
     566
    ],
-   "planned": [],
-   "if_undone": [],
+   "planned": [
+    {
+     "action": "ask hardware",
+     "detail": "waiting for the refresh after newer talk",
+     "note": true
+    }
+   ],
+   "if_undone": [
+    "ask hardware"
+   ],
    "backport": false,
    "board_linked": [
     566
@@ -8263,270 +8246,17 @@
    "repo": "server",
    "number": 9389,
    "title": "Skip an unchanged library sync again when the same item keeps failing",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "91246ac2130b3cb45846bb4fc9d64f6e1e002649",
-   "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "91246ac2130b3cb45846bb4fc9d64f6e1e002649",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
    "auto_approved_at": "2026-12-25T02:19:49Z",
-   "badges": [
-    "approve requested",
-    "spec 0/0"
-   ],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [
-    {
-     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
-     "status": "not-applicable",
-     "evidence": "The PR gives its related issue as n/a; backlog#123 appears only as the example in the PR template's comment. This is a server change to library sync."
-    },
-    {
-     "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
-     "status": "not-applicable",
-     "evidence": "Frontend work from the PR template's example link; this PR only changes library sync in the server."
-    },
-    {
-     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
-     "status": "not-applicable",
-     "evidence": "Frontend work from the PR template's example link; this PR only changes library sync in the server."
-    },
-    {
-     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
-     "status": "not-applicable",
-     "evidence": "Frontend work from the PR template's example link; this PR only changes library sync in the server."
-    }
-   ],
-   "posted": "https://github.com/music-assistant/server/pull/9389#pullrequestreview-6502768493",
-   "request_id": "server-9389-issue-8053162368",
-   "reviewed_at": "2026-12-25T02:19:50Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-25T02:19:50Z",
-   "support_issues": [],
-   "backlog": [
-    123
-   ],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
+   "closed": true
   },
   "server#9390": {
    "repo": "server",
    "number": 9390,
    "title": "Rename the Stereo sources setting to Stereo upmix",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "5ce01190ada756a4026ccfc786977ad67e889dec",
-   "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "5ce01190ada756a4026ccfc786977ad67e889dec",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
    "auto_approved_at": "2026-12-25T01:57:43Z",
-   "badges": [
-    "approve requested",
-    "spec 3/3"
-   ],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [
-    {
-     "requirement": "A stereo source plays on the front speakers.",
-     "status": "met",
-     "evidence": "music_assistant/constants.py:617 keeps front_speakers as the default; music_assistant/strings.json:222 only changes its label."
-    },
-    {
-     "requirement": "An upmixer that uses all speakers is a choice per player.",
-     "status": "met",
-     "evidence": "music_assistant/constants.py:613-615 keeps the three choices; music_assistant/strings.json:219-224 gives them their new texts."
-    },
-    {
-     "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
-     "status": "met",
-     "evidence": "The key, option values and default are unchanged (music_assistant/constants.py:609-617); the PR only changes texts and READMEs."
-    },
-    {
-     "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", and every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
-     "status": "not-applicable",
-     "evidence": "The PR only renames the setting for stereo music and changes no playback code."
-    },
-    {
-     "requirement": "Surround works for own files, media servers, URLs and live sources; streaming services stay stereo.",
-     "status": "not-applicable",
-     "evidence": "The PR only changes texts and READMEs."
-    },
-    {
-     "requirement": "A player that cannot play surround keeps getting the stereo mix, also next to a surround player in the same group.",
-     "status": "not-applicable",
-     "evidence": "The PR only changes texts and READMEs."
-    },
-    {
-     "requirement": "Sendspin speakers can be combined into one surround player, and combining stays a Sendspin feature.",
-     "status": "not-applicable",
-     "evidence": "Only the setting's name changes in the Sendspin README."
-    }
-   ],
-   "posted": "https://github.com/music-assistant/server/pull/9390#pullrequestreview-6503050240",
-   "request_id": "server-9390-issue-8052680407",
-   "reviewed_at": "2026-12-25T01:57:45Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-25T01:57:45Z",
-   "support_issues": [],
-   "backlog": [
-    494
-   ],
-   "planned": [],
-   "if_undone": [],
-   "backport": false,
-   "board_linked": [
-    494
-   ]
-  },
-  "server#9391": {
-   "repo": "server",
-   "number": 9391,
-   "title": "Keep a new server's background lookups within its proxy budget",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "46c5cb6486da051c00d2b59026a3ce5276f3784a",
-   "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "46c5cb6486da051c00d2b59026a3ce5276f3784a",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": "PR must be open and not a draft; music_assistant/controllers/provider_proxy/README.md is outside providers; music_assistant/controllers/provider_proxy/client.py is outside providers; music_assistant/controllers/provider_proxy/constants.py is outside providers; music_assistant/controllers/provider_proxy/controller.py is outside providers; tests/controllers/provider_proxy/conftest.py is outside providers; tests/controllers/provider_proxy/test_aggregate.py is outside providers; tests/controllers/provider_proxy/test_background_share.py is outside providers; tests/controllers/provider_proxy/test_client.py is outside providers; must touch exactly one provider, touches []",
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [
-    "approve requested",
-    "spec 0/0"
-   ],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [
-    {
-     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
-     "status": "not-applicable",
-     "evidence": "The PR gives \"n/a\" as its related issue; backlog#123 appears only as the example in the description template's hidden comment. This is a frontend item the PR does not cover."
-    },
-    {
-     "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
-     "status": "not-applicable",
-     "evidence": "Frontend item named only in the description template's example; the PR changes only the server's provider proxy."
-    },
-    {
-     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
-     "status": "not-applicable",
-     "evidence": "Frontend item named only in the description template's example; the PR changes only the server's provider proxy."
-    },
-    {
-     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
-     "status": "not-applicable",
-     "evidence": "Frontend item named only in the description template's example; the PR has no frontend code."
-    }
-   ],
-   "posted": "https://github.com/music-assistant/server/pull/9391#pullrequestreview-6502884191",
-   "request_id": "server-9391-issue-8052082204",
-   "reviewed_at": "2026-12-25T01:30:12Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-25T01:30:12Z",
-   "support_issues": [],
-   "backlog": [
-    123
-   ],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "server#9392": {
-   "repo": "server",
-   "number": 9392,
-   "title": "YouTube Music: pace every request of a library sync",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "71c4181c9710fa7469ab866f01b4beaf7b37aa8c",
-   "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "71c4181c9710fa7469ab866f01b4beaf7b37aa8c",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": "PR must be open and not a draft",
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [
-    "spec 0/0"
-   ],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [
-    {
-     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
-     "status": "not-applicable",
-     "evidence": "backlog#123 appears only as the example in the PR template's hidden comment; the PR gives its related issue as n/a and changes only the YouTube Music provider and its tests."
-    },
-    {
-     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
-     "status": "not-applicable",
-     "evidence": "Frontend work from the template's example link; this PR doesn't cover it."
-    },
-    {
-     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
-     "status": "not-applicable",
-     "evidence": "Frontend work from the template's example link; this PR doesn't cover it."
-    },
-    {
-     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
-     "status": "not-applicable",
-     "evidence": "Frontend work from the template's example link; this PR doesn't cover it."
-    }
-   ],
-   "posted": "https://github.com/music-assistant/server/pull/9392#pullrequestreview-6502868560",
-   "request_id": "server-9392-issue-8051988920",
-   "reviewed_at": "2026-12-25T01:27:50Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-25T01:27:50Z",
-   "support_issues": [],
-   "backlog": [
-    123
-   ],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
+   "closed": true
   },
   "server#9393": {
    "repo": "server",
@@ -8534,10 +8264,10 @@
    "title": "Keep AirPlay speakers in their group when they briefly drop off the network",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "d3fe1ded179cb25c2b7f05ef817682ab0b46688c",
+   "head_sha": "f44d023295afce48bbc84dba21fb8ebd5b7ac541",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": "d3fe1ded179cb25c2b7f05ef817682ab0b46688c",
+   "reviewed_head_sha": "f44d023295afce48bbc84dba21fb8ebd5b7ac541",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -8554,9 +8284,9 @@
     "ok": false
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9393#pullrequestreview-6503173105",
-   "request_id": "server-9393-issue-8052933271",
-   "reviewed_at": "2026-12-25T02:13:34Z",
+   "posted": "https://github.com/music-assistant/server/pull/9393#pullrequestreview-6503277296",
+   "request_id": "server-9393-issue-8053336328",
+   "reviewed_at": "2026-12-25T02:31:40Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-24T17:42:12Z",
    "support_issues": [
@@ -8613,14 +8343,14 @@
    "author": "marcelveldt",
    "draft": true,
    "head_sha": "c9d15d567bad224bffbd5f5f39e634be6a56e36f",
-   "base": "rename-stereo-upmix",
+   "base": "dev",
    "size": "L",
    "reviewed_head_sha": "c9d15d567bad224bffbd5f5f39e634be6a56e36f",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -8699,20 +8429,8 @@
    "backlog": [
     566
    ],
-   "planned": [
-    {
-     "action": "board link",
-     "detail": "backlog#566",
-     "issue": 566,
-     "data": {
-      "body": "Keeps the loudness and bass of stereo and mono music the same with every Stereo upmix choice on 5.1 and 7.1 players; none of the open checklist items of backlog#566 is completed by it."
-     },
-     "outcome": "dispatched"
-    }
-   ],
-   "if_undone": [
-    "board link"
-   ],
+   "planned": [],
+   "if_undone": [],
    "backport": false,
    "board_linked": [
     566
@@ -8755,39 +8473,240 @@
    "if_undone": [],
    "backport": false
   },
-  "server#9397": {
+  "server#9398": {
    "repo": "server",
-   "number": 9397,
-   "title": "⬆️ Update music-assistant-frontend to 2.17.415",
-   "author": "musicassistant-bot[bot]",
+   "number": 9398,
+   "title": "Pick up a multi-channel player from its speakers without writing it back to them",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "1e0ebd9a145ca8bd85fd4991d137b330f1de4868",
+   "base": "multi-channel-set-api",
+   "size": "L",
+   "reviewed_head_sha": "1e0ebd9a145ca8bd85fd4991d137b330f1de4868",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [
+    "spec 1/1"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
+   "spec": [
+    {
+     "requirement": "The group carries the layout of its widest player; every member gets its own version.",
+     "status": "not-applicable",
+     "evidence": "Ticked in the backlog item as done in music-assistant/server#9365; not part of this PR."
+    },
+    {
+     "requirement": "A stereo member gets the stereo mix.",
+     "status": "not-applicable",
+     "evidence": "Ticked in the backlog item as done in music-assistant/server#9365; not part of this PR."
+    },
+    {
+     "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
+     "status": "not-applicable",
+     "evidence": "The description says this PR is only preparation for larger sets; LAYOUT_CHANNELS in music_assistant/providers/sendspin/multi_channel.py still holds stereo, 2.1 and 1.1 only."
+    },
+    {
+     "requirement": "When a speaker is away the others keep their own channel and play on (a stereo pair and 2.1 keep today's rule); the subwoofer gets the bass of every main speaker plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
+     "status": "not-applicable",
+     "evidence": "This PR covers how a set is picked up from its speakers, not what the speakers play."
+    },
+    {
+     "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
+     "status": "not-applicable",
+     "evidence": "Ticked in the backlog item as done in music-assistant/server#9387; not part of this PR."
+    },
+    {
+     "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
+     "status": "not-applicable",
+     "evidence": "Not covered by this preparation PR."
+    },
+    {
+     "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1; a centre and a subwoofer are added one at a time, surround and rear speakers as a pair.",
+     "status": "not-applicable",
+     "evidence": "The PR says it only prepares for these layouts and adds none of them."
+    },
+    {
+     "requirement": "The universal group follows the same rule.",
+     "status": "not-applicable",
+     "evidence": "Not covered by this preparation PR."
+    },
+    {
+     "requirement": "More channels in the dialog that combines speakers.",
+     "status": "not-applicable",
+     "evidence": "Not covered by this preparation PR."
+    },
+    {
+     "requirement": "Lab test: a tone per channel, each found at its own speaker.",
+     "status": "not-applicable",
+     "evidence": "Not covered by this preparation PR."
+    },
+    {
+     "requirement": "Combining speakers stays a Sendspin feature; other players do not get it.",
+     "status": "met",
+     "evidence": "The diff only changes music_assistant/providers/sendspin/ and its tests."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9398#pullrequestreview-6503486081",
+   "request_id": "server-9398-issue-8053814596",
+   "reviewed_at": "2026-12-25T02:53:50Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [
+    566
+   ],
+   "planned": [
+    {
+     "action": "board link",
+     "detail": "backlog#566",
+     "issue": 566,
+     "data": {
+      "body": "Preparation for backlog#566: how a multi-channel player is picked up from what its Sendspin speakers report. It adds no new surround layouts yet."
+     },
+     "outcome": "dispatched"
+    }
+   ],
+   "if_undone": [
+    "board link"
+   ],
+   "backport": false,
+   "board_linked": [
+    566
+   ]
+  },
+  "server#9399": {
+   "repo": "server",
+   "number": 9399,
+   "title": "Don't show an AirPlay Receiver as paused right after it starts",
+   "author": "marcelveldt",
    "draft": false,
-   "head_sha": "7d93551d58740277a9f8ccf9a0059533a14e02ce",
+   "head_sha": "339b55c9b8c8c05383e43be23f5dc5c444cdd257",
    "base": "dev",
    "size": "S",
-   "reviewed_head_sha": "7d93551d58740277a9f8ccf9a0059533a14e02ce",
+   "reviewed_head_sha": "339b55c9b8c8c05383e43be23f5dc5c444cdd257",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": "dependency bumps and PRs outside server, frontend and models are approved by the hourly review",
+   "approval_blocked": null,
    "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
+   "auto_approved_at": "2026-12-25T03:12:53Z",
+   "badges": [
+    "approve requested",
+    "spec 0/0"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "Route `onboarding` at `/onboarding` with `requiresAdmin`, and the trigger in `App.vue` routes there instead of `/settings`.",
+     "status": "not-applicable",
+     "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR says it has no related issue and changes only the AirPlay Receiver."
+    },
+    {
+     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+     "status": "not-applicable",
+     "evidence": "Frontend work from the template's example link; not part of this server PR."
+    },
+    {
+     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+     "status": "not-applicable",
+     "evidence": "Frontend work from the template's example link; not part of this server PR."
+    },
+    {
+     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+     "status": "not-applicable",
+     "evidence": "Frontend work from the template's example link; not part of this server PR."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9399#pullrequestreview-6503488847",
+   "request_id": "server-9399-issue-8054270505",
+   "reviewed_at": "2026-12-25T03:12:54Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-25T03:12:54Z",
+   "support_issues": [],
+   "backlog": [
+    123
+   ],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "server#9400": {
+   "repo": "server",
+   "number": 9400,
+   "title": "Fix a random failure of the blind comparison test",
+   "author": "marcelveldt",
+   "draft": false,
+   "head_sha": "c086c0846cb6fcdba58c58b23f7d1d4ea5f17daf",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": "c086c0846cb6fcdba58c58b23f7d1d4ea5f17daf",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": "2026-12-25T03:16:04Z",
+   "badges": [
+    "approve requested",
+    "spec 0/0"
+   ],
    "open_points": [],
    "hardware": {
     "needed": false,
     "ok": true
    },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9397#pullrequestreview-6503184368",
-   "request_id": "server-9397-push-7d93551d5874",
-   "reviewed_at": "2026-12-25T02:15:37Z",
+   "spec": [
+    {
+     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+     "status": "not-applicable",
+     "evidence": "backlog#123 is only the example link in the PR template's hidden comment; the description says the related issue is none. The PR changes only tests/controllers/room_correction/test_blind_session.py."
+    },
+    {
+     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
+     "status": "not-applicable",
+     "evidence": "Frontend work from the template's example link; this PR changes only a server test."
+    },
+    {
+     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+     "status": "not-applicable",
+     "evidence": "Frontend work from the template's example link; this PR changes only a server test."
+    },
+    {
+     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+     "status": "not-applicable",
+     "evidence": "Frontend work from the template's example link; this PR changes only a server test."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9400#pullrequestreview-6503634296",
+   "request_id": "server-9400-issue-8054338648",
+   "reviewed_at": "2026-12-25T03:16:05Z",
    "status": "needs maintainer attention",
-   "attention_since": "2026-12-25T02:15:37Z",
+   "attention_since": "2026-12-25T03:16:05Z",
    "support_issues": [],
-   "backlog": [],
+   "backlog": [
+    123
+   ],
    "planned": [],
    "if_undone": [],
    "backport": false
