@@ -1,0 +1,85 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4fe842b5ea38f7a50974ae7537a121e69a05a7ba",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The mock of useOrderedPlayers returns only that one function, while HomeWidgetRows.vue now also calls useShowSelectedPlayerFirst and useShowActivePlayersFirst during setup. All five tests in this file mount the component, so they fail on the merged code. The app itself is not affected, so this is a problem rather than a critical. A tester already raised it on the PR.",
+    "file": "tests/components/discover/HomeWidgetRowsLoading.test.ts",
+    "line": 34
+   },
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The activePlayerId watcher does still scroll the selected card to the start, but this same point was raised before and a maintainer waived it as intended, existing behavior. The PR only changes the sort order, and the scrolling code is not in the diff.",
+    "file": "src/components/HomeWidgetRows.vue",
+    "line": 558
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Five tests in HomeWidgetRowsLoading.test.ts fail on current main because their mock of useOrderedPlayers lacks the two new preference functions.",
+    "raised_by": [
+     "pullreview-6508452418"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The row still scrolls when a player is picked, so a second tap can select the wrong player. Could it scroll only when the selected card is not fully visible?",
+    "raised_by": [
+     "pullreview-6508452418"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Skip the automatic scrolling when \"Show selected player first\" is off.",
+    "raised_by": [
+     "pullreview-6430042204",
+     "review-4992835639"
+    ],
+    "settled_by": [
+     "review-4992845027"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @OzGav! The sorting looks good, and we have no new changes to request. The five failing tests in `HomeWidgetRowsLoading.test.ts` already reported on this PR still need fixing before a maintainer can take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The ordering change is sound, but five existing tests fail on the merged code because their mock lacks the two new functions, as already reported on the PR. The scrolling point was waived by a maintainer, though a tester has since asked for a narrower version of it."
+ },
+ "request_id": "frontend-3694-push-4fe842b5ea38",
+ "seconds": 31.54370578199999,
+ "credits": 33.37488
+}
