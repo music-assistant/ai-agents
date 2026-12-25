@@ -6,34 +6,24 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A1",
+     "C3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already raised on this PR and waived by a maintainer, who keeps #9346 in 2.11.3: it is a config-only step behind its own flag, with no schema change.",
-    "file": "music_assistant/controllers/config/migrations.py",
-    "line": 756
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Nothing calls can_look_up_recordings any more, and store_listed_external_item is only called from tests. This is harmless leftover code.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 809
    },
    {
     "ids": [
      "A2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "True, but narrow: it needs a non-default enqueue setting and a request without an option within one second of a skip. It is the old behaviour, not a regression, and explicit add, next and replace next are fixed and tested. play_media also drops the step for an unset option before this check runs.",
-    "file": "music_assistant/controllers/player_queues/queue_loader.py",
-    "line": 1031
-   },
-   {
-    "ids": [
-     "A3",
-     "C1"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "can_look_up_recordings has no callers left, and store_listed_external_item is only called from tests. This is harmless leftover code.",
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 809
+    "reason": "The diff changes the WAV header for HEOS players, but no commit listed in the description covers it. This only affects the release notes, not the code.",
+    "file": "music_assistant/providers/heos/player.py",
+    "line": 88
    },
    {
     "ids": [
@@ -41,19 +31,19 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The 429 handling through the error text was there before and is unchanged. A 429 still raises RateLimited, which arms a shared, escalating cooldown, and the new pacing holds later pages to it. Nothing in the code shows that YouTube sends a Retry-After here, so reading it is an optional improvement.",
+    "reason": "The 429 handling already worked from the error text before this PR. A 429 still starts a shared, escalating cooldown that holds back other callers, and the PR adds pacing for every request. Reading Retry-After would be an improvement, but nothing shows that YouTube sends it here.",
     "file": "music_assistant/providers/ytmusic/helpers.py",
-    "line": 608
+    "line": 606
    },
    {
     "ids": [
      "B2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The pairing PINs are one-time form values: the AirPlay and Sendspin flows use them to pair and store only the resulting credentials or pairing record. No stored four-digit PIN setting was found that this check would miss.",
-    "file": "music_assistant/providers/airplay/control_player.py",
-    "line": 1140
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The filter does skip four-digit secrets, but the AirPlay and Sendspin pairing PINs are one-time form values and the flows store the resulting credentials instead. A leak needs a stored four-digit password that also appears as free text in a log.",
+    "file": "music_assistant/controllers/diagnostics/personal_data.py",
+    "line": 236
    },
    {
     "ids": [
@@ -62,9 +52,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Both loops lack their own sleep, but their consumers suspend for each yielded item: the library sync loops call asyncio.sleep(0), and browsing uses collect_cooperatively. A long stall is therefore not expected in normal use, and the loops had no sleep before this PR either.",
-    "file": "music_assistant/providers/spotify/provider.py",
-    "line": 457
+    "reason": "The generators lack their own suspension, which the event loop standard asks for. Both readers of these listings, the library sync and collect_cooperatively, already call asyncio.sleep(0) per item, so a large cached library does not hold the loop in practice.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2117
    },
    {
     "ids": [
@@ -72,7 +62,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private migration helper has a multi-paragraph docstring that explains internals, against the docstring guideline.",
+    "reason": "The private migration helper has a multi-paragraph docstring that explains internals, where the guidelines ask for one line.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 1984
    },
@@ -82,84 +72,93 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private page-rebuilding helper has a long docstring with a parameter list, against the docstring guideline.",
+    "reason": "The private page-rebuilding helper has a parameter list in its docstring, which the guidelines flag for private methods.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2438
    },
    {
     "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this PR and waived by a maintainer, who decided to keep #9346 and its config-only migration in 2.11.3.",
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 756
+   },
+   {
+    "ids": [
      "C2"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The diff makes HEOS players get a zero WAV data size, and no commit listed in the PR description names that change. It only affects the description.",
-    "file": "music_assistant/providers/heos/player.py",
-    "line": 88
+    "reason": "The check does run before the default option is resolved, but the settings only offer play and replace (plus auto for tracks) as defaults. An add or next default can't be picked in the settings, so this does not happen in normal use.",
+    "file": "music_assistant/controllers/player_queues/config.py",
+    "line": 192
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#123: route onboarding at /onboarding, with the trigger in App.vue routing there",
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, admin only for now, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "Frontend work; no commit listed in this server backport covers it."
+    "evidence": "Frontend work; this PR is a server backport and does not claim to cover it."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip, progress and ?step= deep links",
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work; no commit listed in this server backport covers it."
+    "evidence": "Frontend work; not covered by this server backport."
    },
    {
-    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open",
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open.",
     "status": "not-applicable",
-    "evidence": "Frontend work; no commit listed in this server backport covers it."
+    "evidence": "Frontend work; not covered by this server backport."
    },
    {
-    "requirement": "backlog#123: shadcn/Tailwind components only, no new Vuetify",
+    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work; no commit listed in this server backport covers it."
+    "evidence": "Frontend work; not covered by this server backport."
    },
    {
-    "requirement": "backlog#721: the proxy service, hosted by the Open Home Foundation",
+    "requirement": "backlog#721: the proxy service, hosted by the Open Home Foundation.",
     "status": "not-applicable",
-    "evidence": "Ticked in the item and lives in another repository; not part of this backport."
+    "evidence": "Ticked off in the backlog item and lives in another repository; this PR does not touch it."
    },
    {
-    "requirement": "backlog#721: Music Assistant can send catalog and metadata requests through the proxy",
+    "requirement": "backlog#721: Music Assistant can send catalog and metadata requests through the proxy.",
     "status": "not-applicable",
-    "evidence": "Ticked in the item; no commit listed in this backport covers it."
+    "evidence": "Ticked off in the backlog item; the diff does not change the provider proxy controller."
    },
    {
-    "requirement": "backlog#721: the MusicBrainz lookups for one item combined into a single request",
+    "requirement": "backlog#721: the MusicBrainz lookups for one item are combined into a single request.",
     "status": "not-applicable",
-    "evidence": "Ticked in the item; no commit listed in this backport covers it."
+    "evidence": "Ticked off in the backlog item; not among the commits this backport lists."
    },
    {
-    "requirement": "backlog#721: switch the proxy on in the 2.12 beta",
+    "requirement": "backlog#721: switch the proxy on in the 2.12 beta.",
     "status": "not-applicable",
-    "evidence": "Ticked in the item and about the beta, not this stable backport."
+    "evidence": "Ticked off in the backlog item and concerns the beta, not this stable release."
    },
    {
-    "requirement": "backlog#721: explain the proxy in the docs",
+    "requirement": "backlog#721: explain the proxy in the docs.",
     "status": "not-applicable",
-    "evidence": "Belongs to the documentation repository."
+    "evidence": "Ticked off in the backlog item and handled in the docs repository."
    },
    {
-    "requirement": "backlog#721: switch the proxy on in the stable release",
+    "requirement": "backlog#721: switch the proxy on in the stable release.",
     "status": "not-applicable",
-    "evidence": "The PR description lists no commit that does this and does not claim to."
+    "evidence": "Not among the commits this backport lists, and the PR does not claim to cover it."
    },
    {
-    "requirement": "backlog#721: remove the API keys that are built into Music Assistant",
+    "requirement": "backlog#721: remove the API keys that are built into Music Assistant.",
     "status": "not-applicable",
-    "evidence": "The PR description lists no commit that does this and does not claim to."
+    "evidence": "Not among the commits this backport lists, and the PR does not claim to cover it."
    }
   ],
   "human_points": [
    {
-    "point": "Leave the library sync schedule change (#9346) and its config migration out of 2.11.3.",
+    "point": "Leave the library sync schedule change (#9346) and its data migration out of 2.11.3.",
     "raised_by": [
-     "review-5054220804",
-     "pullreview-6506484224"
+     "review-5054220804"
     ],
     "settled_by": [
      "review-5054238971"
@@ -173,7 +172,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @github-actions[bot]! This backport looks good for the 2.11.3 stable release. Our earlier request to leave out the library sync schedule change (#9346) remains withdrawn following the maintainer's decision to keep it in 2.11.3.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @github-actions[bot]! The backport looks good for 2.11.3. Our earlier request to leave out the library sync schedule change (#9346) remains withdrawn because a maintainer confirmed it should stay in this release.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -187,9 +186,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: only minor points remain, and a maintainer waived the earlier migration point. No test on real hardware is confirmed yet for the Sonos, AirPlay and HEOS changes."
+  "summary": "No changes are needed: the remaining findings are minor, and a maintainer waived the migration point. No test on real Sonos, AirPlay or HEOS hardware is confirmed on the PR yet."
  },
- "request_id": "server-9341-push-a1b7e8875e57",
- "seconds": 119.81180671800007,
- "credits": 118.3249
+ "request_id": "server-9341-refresh-a1b7e8875e57-2612252115",
+ "seconds": 148.6524267,
+ "credits": 123.89066
 }
