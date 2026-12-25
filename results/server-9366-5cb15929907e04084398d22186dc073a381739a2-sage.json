@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5cb15929907e04084398d22186dc073a381739a2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2006,
+   "explanation": "Only the permission for `email` is checked here. Its format and uniqueness are checked later in `update_user`, after `update_user_role` has saved the new role and disconnected the user's sessions, so an `auth/user/update` with a role and a taken or invalid email returns an error but still changes the role. Normalize and validate the email here, next to `ensure_valid_username`, before the first write.",
+   "principle": "Prior project decision: validate the whole request up front and only start applying changes once it is proven valid, so a rejected request is never partially applied.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5729#discussion_r3793565638"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1281,
+   "explanation": "`purpose=\"link\"` requires a `code_challenge`, which is only accepted with `redirect_target=\"app\"` over Remote Access and a provider that supports the remote app. Users on a local or External URL connection, or with an identity provider on a private address, therefore cannot link a sign-in from their profile, and the PR description does not list this among its differences from the plan.",
+   "principle": "The linked requirements say an identity attaches by issuer and subject, by verified e-mail, or by an explicit link from the profile; a change should not leave part of its issue unaddressed.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/186"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2470,
+   "explanation": "The new `user_identities.refresh_token` column is never written or read, and `StoredIdentity` has no field for it. Leave it out of the schema until a feature needs it, so that change can also decide how the credential is protected at rest.",
+   "principle": "Avoid speculative flexibility: do not add structure that has no real consumer yet.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-9366-issue-8067628206",
+ "seconds": 137.558986385,
+ "credits": 173.48492
+}
