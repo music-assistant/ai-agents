@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e2a011f196b2a2836da35cc61887ba062e953320",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3229,
+   "explanation": "Approximate artists are used even when the artist is spelled correctly, so \"The Killers - <title>\" also matches a library track with that title by The Kills (similarity about 89, cutoff 85). `sort_search_result` then gives that library track 1 point (library) and the provider's real track 1 point (artist), the library track wins the tie, and `_get_item_by_name` plays the wrong song.",
+   "fix": "In `sort_search_result`, weigh an exact artist match above the library bonus, and add a global search test with a similarly named library artist and the same title."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/library_search.py",
+   "line": 82,
+   "explanation": "\"Adele - twenty one\" doesn't find the album \"21\" in the library, because any variant that shortens a title to one or two digits is dropped. The reason given (too many names) doesn't hold for \"artist - title\", where only that artist's items are scored.",
+   "fix": "Keep the short digit form for the title in the artist-scoped branch of `_fuzzy_search_item_ids`, and accept it only when it equals the whole name."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3269,
+   "explanation": "Any search for something outside the library now ranks up to 24 OR'ed trigrams over the whole index for each media type, and a global search repeats the artist lookup for artists, albums and tracks. These queries share the SQLite connection with playback and sync; the cost on a large library can't be settled by reading, and the PR gives no timings.",
+   "fix": "Time the query on a realistically sized library, and share the artist lookup between the album and track searches if it is slow."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Radio artwork lookups can now receive approximate library tracks, but each one must still pass an artist check and `compare_strings` on the title before its image is used.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 598
+  },
+  {
+   "fact": "The library artist artwork fallback also re-checks each returned name with `compare_strings`, so loose partial matches are rejected.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 626
+  },
+  {
+   "fact": "`get_track_by_name` compares the title strictly and then checks the artist, so an approximate title is not returned as a match.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2477
+  },
+  {
+   "fact": "An approximate library hit doesn't stop a provider search: a media type only counts as covered when the item's name literally holds the query and is nearly equal to it.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3816
+  },
+  {
+   "fact": "The share resolver checks every album search result against the shared album's reference, so extra approximate hits are filtered out.",
+   "file": "music_assistant/providers/share_provider/resolver.py",
+   "line": 185
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a similarly named library artist can win over the correct provider track in \"artist - title\" requests. There are also two minor points, on short spoken numbers and query cost; the supplied spec describes an unrelated onboarding page, so it was not applied.",
+ "request_id": "server-8874-push-e2a011f196b2",
+ "seconds": 192.35403340899995,
+ "credits": 137.97586
+}
