@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9097fefe0d25a826988d9a7b050a8829fbc21f26",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+   "line": 611,
+   "explanation": "The comment says URLs are refused so the server never looks up that address, but `builtin://track/https://example.org/a.mp3` parses as a track and passes this check. `get_item_by_uri` then has the builtin provider probe that URL, so authors who copy this example get a weaker guard than the comment promises.",
+   "fix": "Also refuse builtin tracks whose item id is a URL, or reword the comment to say that only plain URLs are refused."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/provider.py",
+   "line": 152,
+   "explanation": "The docstring of the base `handle_page_request` still says the app opens the page in a new tab, while the demo now says it is shown inside the app or in a tab of its own. Provider authors reading both get conflicting guidance.",
+   "fix": "Update the docstring to match the demo's description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The `show_on_page` menu action still answers `item?uri=...`, and the new handler still serves the page at `item`, so the existing menu action keeps working.",
+   "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+   "line": 276
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found. Two minor points: the URL guard in the example is weaker than its comment says, and the base method's docstring still describes pages as opening in a new tab.",
+ "request_id": "server-9352-issue-8051571199",
+ "seconds": 57.98587772299999,
+ "credits": 55.56566
+}
