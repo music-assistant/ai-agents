@@ -6,102 +6,115 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The description says other methods are offered on a direct connection only for now, so Remote Access for them is outside this PR's stated part of backlog#187. The filter and its test match that scope, and Home Assistant still follows supports_remote_app.",
+    "reason": "The PR description says other methods are offered on a direct connection only for now, so Remote Access support for them is outside this PR. The filter and its test follow that stated scope, and the backlog item's supports_remote_app point is about the Home Assistant button, which still follows that flag.",
     "file": "src/composables/useExternalSignIn.ts",
     "line": 70
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A direct sign-in doesn't need the one-time-code exchange: it returns to the server's own page with a token in `code`, which Login.vue stores. Home Assistant uses the same path. startAuthorization documents the PKCE challenge as only accepted over Remote Access, so sending none here is correct.",
-    "file": "src/views/Login.vue",
-    "line": 1418
+    "reason": "PKCE and the one-time-code exchange are only for sign-ins that return to the remote app; startAuthorization documents the challenge as only accepted over Remote Access. A direct sign-in returns to the server's own page with a code that autoConnect stores as the token, the same existing path Home Assistant uses on a direct connection.",
+    "file": "src/plugins/api/account.ts",
+    "line": 119
    },
    {
     "ids": [
-     "A3"
+     "B3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It needs two methods whose long names share the same visible beginning, which is unlikely in normal use. Truncating keeps a long name from widening the card, and the description shows that case at phone width.",
+    "reason": "It needs two configured methods whose long names differ only after the cut-off, which is unlikely in normal use. Truncating is a deliberate choice that keeps a long name from widening the card, and the full label stays in the DOM for screen readers.",
     "file": "src/components/login/SignInMethodButton.vue",
     "line": 59
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#187: The login page shows every sign-in method the server offers.",
+    "requirement": "backlog#187: the login page shows every sign-in method the server offers (this PR: on a direct connection).",
     "status": "met",
-    "evidence": "Met for direct connections, the scope the PR states: src/composables/useExternalSignIn.ts:66 and src/views/Login.vue:230; covered by 'shows a button per method in the server's order' in tests/views/Login.test.ts."
+    "evidence": "src/composables/useExternalSignIn.ts:66 and src/views/Login.vue:230; covered by \"shows a button per method in the server's order\" in tests/views/Login.test.ts"
    },
    {
-    "requirement": "backlog#187: Sign-in method buttons, with Home Assistant on the same path.",
+    "requirement": "backlog#187: sign-in method buttons, with Home Assistant on the same path and its remote button following supports_remote_app.",
     "status": "met",
-    "evidence": "src/views/Login.vue:231 renders one SignInMethodButton per method, and all of them call startExternalLogin."
+    "evidence": "src/components/login/SignInMethodButton.vue:43, src/composables/useExternalSignIn.ts:56 and :224; covered by \"offers only Home Assistant over Remote Access\" in tests/views/Login.test.ts"
    },
    {
-    "requirement": "backlog#187: The remote button follows the server's supports_remote_app.",
-    "status": "not-applicable",
-    "evidence": "The PR leaves other methods over Remote Access for later. Home Assistant's existing check is unchanged in src/composables/useExternalSignIn.ts:224."
-   },
-   {
-    "requirement": "backlog#187: External sign-ins use PKCE and a one-time code; the PKCE and external login helpers, API wrappers and types.",
-    "status": "not-applicable",
-    "evidence": "The item moves the helpers to #299, and they already exist in src/helpers/pkce.ts and src/helpers/external_login.ts. This PR doesn't change that flow."
-   },
-   {
-    "requirement": "backlog#187: Parity PR 1, the login logic moves into useConnectFlow.",
-    "status": "not-applicable",
-    "evidence": "Not part of this PR, which adds the sign-in method buttons to the current login page."
-   },
-   {
-    "requirement": "backlog#187: Parity PR 2, the login page template rebuilt in shadcn.",
-    "status": "not-applicable",
-    "evidence": "Not part of this PR; only the external sign-in buttons move to shadcn."
-   },
-   {
-    "requirement": "backlog#187: Hand-back with state, the length-8 rule removed, the password form hidden by policy, ?local=1 and auto-launch with an escape hatch.",
-    "status": "not-applicable",
-    "evidence": "Outside the part the PR describes, which covers the buttons, their spinner and the error texts."
-   },
-   {
-    "requirement": "backlog#187: Error states, with screenshots.",
+    "requirement": "backlog#187: error states for the sign-in methods.",
     "status": "met",
-    "evidence": "For starting a sign-in: src/composables/useExternalSignIn.ts:148, covered by 'a sign-in that fails to start without a reason' in tests/composables/useExternalSignIn.test.ts; the description has a screenshot."
+    "evidence": "src/composables/useExternalSignIn.ts:210; covered by \"a sign-in that fails to start without a reason\" in tests/composables/useExternalSignIn.test.ts, with a screenshot in the PR description"
    },
    {
-    "requirement": "backlog#187: Tests.",
+    "requirement": "backlog#187: tests.",
     "status": "met",
-    "evidence": "New cases in tests/views/Login.test.ts ('the sign-in method buttons') and tests/composables/useExternalSignIn.test.ts."
+    "evidence": "\"the sign-in method buttons\" in tests/views/Login.test.ts and the new cases in tests/composables/useExternalSignIn.test.ts cover the part this PR builds"
    },
    {
-    "requirement": "backlog#187: The three emits towards App.vue stay as they are.",
+    "requirement": "backlog#187: the three emits towards App.vue stay as they are.",
     "status": "met",
-    "evidence": "The diff of src/views/Login.vue doesn't change any emit."
+    "evidence": "src/views/Login.vue:490; the diff doesn't touch the emits"
    },
    {
-    "requirement": "backlog#123: Wizard page at /onboarding (all checklist items).",
+    "requirement": "backlog#187: other sign-in methods over Remote Access.",
     "status": "not-applicable",
-    "evidence": "The description names backlog#123 only as the example in the PR template's comment; the related issue is backlog#187."
+    "evidence": "The PR description says other methods are offered on a direct connection only for now."
+   },
+   {
+    "requirement": "backlog#187: external sign-ins use PKCE and a one-time code; pkce and external_login helpers, API wrappers and types.",
+    "status": "not-applicable",
+    "evidence": "Already in src/helpers/pkce.ts and src/helpers/external_login.ts for sign-ins that return to the remote app; this PR doesn't change that flow."
+   },
+   {
+    "requirement": "backlog#187: parity PR 1, the login logic moves into useConnectFlow.",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR, which only adds the sign-in method buttons to the current login page."
+   },
+   {
+    "requirement": "backlog#187: parity PR 2, the template in shadcn with the same features as today.",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR; only the sign-in method buttons move to shadcn."
+   },
+   {
+    "requirement": "backlog#187: password form hidden by policy, ?local=1, auto-launch with an escape hatch, and the length-8 rule removed.",
+    "status": "not-applicable",
+    "evidence": "Not part of what the PR description says it covers."
+   },
+   {
+    "requirement": "backlog#123: route onboarding at /onboarding, with the trigger in App.vue routing there.",
+    "status": "not-applicable",
+    "evidence": "The PR only names backlog#123 as an example in the description template's comment."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and ?step= deep-links.",
+    "status": "not-applicable",
+    "evidence": "The PR only names backlog#123 as an example in the description template's comment."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog.",
+    "status": "not-applicable",
+    "evidence": "The PR only names backlog#123 as an example in the description template's comment."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "The PR only names backlog#123 as an example in the description template's comment."
    }
   ],
   "human_points": [
    {
-    "point": "The \"Sign in another way\" fallback hid a missing sign-in method name, and the comment in interfaces.ts blamed older servers.",
+    "point": "The \"Sign in another way\" fallback hid a missing method name, and the comment in interfaces.ts was wrong about when a name is missing.",
     "raised_by": [
      "pullreview-6506663165",
      "review-5054369182"
     ],
-    "settled_by": [
-     "pullreview-6506818662"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -111,7 +124,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The sign-in buttons look good for direct connections, and we have no further changes to request. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The sign-in buttons look good on direct connections, and the earlier issue with the \u201cSign in another way\u201d label is fixed. We have no further changes to request, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -121,13 +134,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the sign-in method buttons of backlog#187 on the current login page, for direct connections; Remote Access for other methods and the page rebuild are not included.",
+    "covers": "Covers the sign-in method buttons of music-assistant/backlog#187 on the current login page, for direct connections. Other methods over Remote Access and the rest of the login page rebuild are not included.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: the three points raised don't hold against the code and the PR's stated scope. The part of backlog#187 this PR covers is met."
+  "summary": "No changes are needed: the sign-in buttons work as described for direct connections. The Remote Access limit is part of the PR's stated scope."
  },
- "request_id": "frontend-3774-push-06d792520b64",
- "seconds": 57.170825605000005,
- "credits": 48.04736
+ "request_id": "frontend-3774-issue-8065195838",
+ "seconds": 58.061759411000025,
+ "credits": 47.92362
 }
