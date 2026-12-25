@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8f40874c396f89b7d02625400c92533545b588e2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 470,
+   "explanation": "`authenticate` treats an empty or null `preferred_username` as incomplete and calls UserInfo for it, but this loop only fills names that are absent from `claims`. The value UserInfo returns is dropped and the caller still gets the empty username; use the same emptiness check here for `preferred_username`.",
+   "principle": "Never silently swallow errors or anomalous data, or collapse them into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 259,
+   "explanation": "The docstring says profile claims the ID token leaves out are read from UserInfo, but UserInfo is only requested when `preferred_username` or a name in `extra_claims` is missing. If the ID token has `preferred_username` but no `email`, `name` or `picture`, those stay missing without notice, so the docstring should tell callers to list them in `extra_claims`.",
+   "principle": "Docstrings must give the caller clarity about what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 480,
+   "explanation": "The private module helpers from `_request_json` down to `_token_hash_matches` carry multi-line docstrings with `:param:` lists that mostly restate the signature. Reduce each to one line, and keep any non-obvious rationale as a short inline comment.",
+   "principle": "Docstrings are for callers and should stay brief; private-method docstrings should be one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8863-issue-8053540049",
+ "seconds": 88.80344807899999,
+ "credits": 68.68948
+}
