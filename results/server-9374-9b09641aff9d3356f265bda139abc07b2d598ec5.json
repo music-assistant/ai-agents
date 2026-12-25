@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9b09641aff9d3356f265bda139abc07b2d598ec5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2116,
+   "explanation": "Resetting the resampler at every forward discontinuity discards the previous chunk's buffered tail (about 5 ms at 48 kHz), making every scheduled gap longer and cutting off valid audio. Drain that tail before reanchoring for a forward jump, while still discarding it on an actual source flush."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2160,
+   "explanation": "Clearing the clients resets the timeline but leaves the resampler holding pre-flush audio. If an announcement starts during the silence after a track skip, `append()` bypasses the anchor reset and sends that stale audio into the announcement; reset the resampler when clearing the stream too."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2215,
+   "explanation": "When timing becomes available after initial untimed commits, this unconditional clear can discard the beginning of an announcement already mixed into those commits. Defer the transition until the announcement finishes, as the epoch-change handler already does for flushes."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2432,
+   "explanation": "The added parameter list expands an already lengthy private-method docstring, contrary to the review guidelines. Keep a one-line description and put any necessary implementation details beside the relevant logic."
+  }
+ ],
+ "request_id": "server-9374-issue-8054788707",
+ "seconds": 28.622654278,
+ "credits": 63.88552
+}
