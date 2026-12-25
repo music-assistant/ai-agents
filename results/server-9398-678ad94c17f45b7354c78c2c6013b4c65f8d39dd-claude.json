@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "678ad94c17f45b7354c78c2c6013b4c65f8d39dd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 1166,
+   "explanation": "The missed-change note is dropped as soon as the write goes out. If a speaker has just lost power or Wi-Fi but still counts as connected when the player is renamed, the new name never arrives, and on reconnect the old name counts as agreeing, so the speaker keeps it until the next change made here.",
+   "fix": "Keep the client id in _missed_change until the speaker reports the group with the new name, and clear it then."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "write_group() no longer accepts None. Its only production caller always passes a group, and removals call _send_group(client, None) directly, so dropping None is safe.",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 1154
+  },
+  {
+   "fact": "store_group() now defaults to edited=True. The callers that rely on the default are a removal, an addition through the API and a rename, all changes made here; on_config_updated passes whether the channels changed.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 3129
+  },
+  {
+   "fact": "The public add_multi_channel_speakers() keeps its signature and still stores the group with its name on every speaker, by delegating with from_reports=False, so the players controller is unaffected.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1322
+  },
+  {
+   "fact": "Ignoring the name on reconnect still delivers a rename to a speaker that was known to be away, because _store_group treats a speaker in _missed_change as edited.",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 1145
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a rename sent just as a speaker drops off can be lost. The earlier point about a speaker that was offline during a rename is fixed and has a test.",
+ "request_id": "server-9398-issue-8056037777",
+ "seconds": 145.248509502,
+ "credits": 101.6624
+}
