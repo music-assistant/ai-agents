@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1725e4ab5281e26c1d5ad4a5bb1f8c340b728a59",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The third argument of startAuthorization changed from a string to an object. Its only caller outside the API wrapper is startExternalLogin, which passes the new shape or undefined.",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 132
+  },
+  {
+   "fact": "A pending sign-in may now lack a remoteId. Its only consumer, completeExternalLogin, passes that on to connect, which then connects directly instead of over Remote Access.",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 188
+  },
+  {
+   "fact": "A returned sign-in is taken from the URL before the older code handling runs, so its one-time code is never stored as a login token. A code without a state still takes the token path.",
+   "file": "src/views/Login.vue",
+   "line": 1268
+  },
+  {
+   "fact": "The restored path can be a scope-gated route, because the router guard waits until the app is initialized before it checks scopes, and the navigation is not awaited.",
+   "file": "src/plugins/router.ts",
+   "line": 1099
+  },
+  {
+   "fact": "The onboard query parameter survives the sign-in: the original query is put back right after the authenticated event, before the state watcher runs completeInitialization, which reads it.",
+   "file": "src/App.vue",
+   "line": 342
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: direct sign-ins return with a one-time code and restore the page, while Home Assistant, plain http and Remote Access keep their existing flows. This relies on music-assistant/server#9411, whose code is not part of this review.",
+ "request_id": "frontend-3780-issue-8073314363",
+ "seconds": 106.88137159300001,
+ "credits": 83.17886
+}
