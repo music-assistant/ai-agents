@@ -1,0 +1,164 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "888af9e587163a2a327355a194c4121b8b4cf9ad",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "backlog#186 asks for the old command names to be kept as aliases next to the last-method guard. Both old commands still run their own code: auth/user/unlink_provider deletes links with no guard, also for the caller's own account, and auth/user/providers never lists identities from user_identities. Lockout through the old command is limited in practice, as it needs users.manage and a Home Assistant account is often linked again by username. It counts as critical because an explicit spec requirement is not fully met.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 2129
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The guard only checks len(linked) == 1, and linked holds every stored row. Nothing removes user_identities rows when an auth provider is removed, so a dead identity counts as a remaining way in. It is not critical: it needs a user without a password, a leftover identity and the choice to unlink the working one, and an administrator can restore access.",
+    "file": "music_assistant/controllers/webserver/identities.py",
+    "line": 203
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_ensure_ha_username_link_allowed refuses to link by username when the user still has an identity at an identity provider, or is an administrator and the Home Assistant user is not. The README and the unlink docstring promise more than that.",
+    "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+    "line": 694
+   },
+   {
+    "ids": [
+     "A4",
+     "A5",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/webserver/identities.py",
+    "line": 309
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Accounts get an e-mail and a list of linked identities.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:2150 lists the identities and _user_from_row returns the email; covered by test_the_email_of_a_user_is_returned_with_the_user and test_a_user_lists_its_own_identities."
+   },
+   {
+    "requirement": "`auth/user/identities` lists the identities linked to a user.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:2150; covered by test_a_user_lists_its_own_identities and test_listing_the_identities_of_another_user_needs_a_scope."
+   },
+   {
+    "requirement": "`auth/user/identity/unlink` with the last-method guard.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/identities.py:203; covered by test_a_user_can_not_unlink_its_last_way_in and test_two_unlinks_at_once_leave_a_way_in. The guard miscounts identities whose provider was removed, which is raised as a separate problem."
+   },
+   {
+    "requirement": "Old command names kept as aliases of the new identity commands.",
+    "status": "partly-met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:2108 and :2129: both old names still work, but run separate code without the identities at identity providers and without the last-method guard."
+   },
+   {
+    "requirement": "Next free `API_SCHEMA_VERSION`.",
+    "status": "met",
+    "evidence": "music_assistant/constants.py:75 goes from 142 to 143."
+   },
+   {
+    "requirement": "An identity attaches by issuer and subject, by verified e-mail or by an explicit link, never by username.",
+    "status": "not-applicable",
+    "evidence": "Linking was delivered in server#9366 and this PR does not change it."
+   },
+   {
+    "requirement": "auth.db v7: `users.email`, `user_identities`, delete and prune lists, idempotent migration.",
+    "status": "not-applicable",
+    "evidence": "Already delivered in server#9366."
+   },
+   {
+    "requirement": "`resolve_federated_user` and account creation.",
+    "status": "not-applicable",
+    "evidence": "Already delivered in server#9366."
+   },
+   {
+    "requirement": "`auth/user/create` without a password, `has_password`, `login_methods` on `auth/users`, e-mail editable by admins only.",
+    "status": "not-applicable",
+    "evidence": "Outside the part of the item the PR description covers."
+   },
+   {
+    "requirement": "A self password change asks the current password.",
+    "status": "not-applicable",
+    "evidence": "Outside the part of the item the PR description covers."
+   },
+   {
+    "requirement": "Sign-in policy: `auth/policy`, `auth/policy/update`, guard, fail-open and admins-only break-glass; password sign-in can be switched off.",
+    "status": "not-applicable",
+    "evidence": "Outside the part of the item the PR description covers."
+   },
+   {
+    "requirement": "`auth/signin_methods` plus an update event; `auth/providers` gains name and icon.",
+    "status": "not-applicable",
+    "evidence": "Outside the part of the item the PR description covers."
+   },
+   {
+    "requirement": "Tests: migration from a v5 fixture run twice, linking matrix, policy.",
+    "status": "not-applicable",
+    "evidence": "Migration and linking tests came with server#9366; policy is not part of this PR."
+   },
+   {
+    "requirement": "backlog#123: wizard page at /onboarding.",
+    "status": "not-applicable",
+    "evidence": "Only named as an example in the PR template's comment; it is a frontend item this PR does not cover."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The new commands and the email address returned with the user are well tested. We still need to bring the old commands in line with the new ones and close a gap in the check that prevents users from locking themselves out.\n\n**Requested changes**\n\n1. [CRITICAL] The old commands still behave differently from the new ones instead of acting as aliases (see the comment on `auth.py`).\n2. [PROBLEM] A user can lose their only working way to sign in if a previously linked provider has been removed (see the comment on `identities.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 2150,
+    "body": "[CRITICAL] This concerns the old commands above, on lines 2108 and 2129. `auth/user/providers` leaves out accounts linked through identity providers, and `auth/user/unlink_provider` lets callers remove their own last way to sign in. Make both commands aliases of the new ones as required by [backlog#186](https://github.com/music-assistant/backlog/issues/186), keeping their existing response formats and the internal use for guest passwords.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/webserver/identities.py",
+    "line": 203,
+    "body": "[PROBLEM] This check counts linked accounts even after their sign-in provider has been removed. A user without a password can then unlink the only account they can still sign in with. Count only accounts that still provide a way to sign in, without treating a temporary provider outage as removal, and add a test for this case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the commands to list and unlink a user's linked identities, the email address on the user and the API schema bump of backlog#186.",
+    "draft": null
+   }
+  },
+  "summary": "The new identity commands work and are well tested, but the old command names are not aliases as the spec asks. The last sign-in check also counts identities whose provider was removed."
+ },
+ "request_id": "server-9416-issue-8075267946",
+ "seconds": 80.37217066499997,
+ "credits": 61.78624
+}
