@@ -8,55 +8,57 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "When the stored token itself is rejected, the form does keep offering to reuse it. But the user sees a clear error that the token was rejected and can enter a new one. An empty retry only repeats that error, as it did before this PR, and nothing wrong is saved.",
-    "file": "music_assistant/providers/deezer/setup_flow.py",
-    "line": 61
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The guard does skip a module whose only session calls use a variable step ID, but no current provider module is like that: the ones with a variable step ID (sendspin, airplay, spotify) also have literal ones, so their steps are collected. It is only a gap for a possible future provider.",
-    "file": "tests/controllers/translations/test_setup_flow_texts.py",
-    "line": 83
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The method order check only covers music_assistant/, and existing tests such as tests/providers/deezer/test_family_profiles.py also put their helpers first. _provider_domains must also be defined before the parametrize decorator that calls it.",
-    "file": "tests/controllers/translations/test_setup_flow_texts.py",
-    "line": 32
+    "reason": "The new shared setup_content_type entry has the same label and options as the literal copy in filesystem_local, so the text is kept twice. Nothing breaks, and the local copy still carries the existing translations.",
+    "file": "music_assistant/strings.json",
+    "line": 447
    },
    {
     "ids": [
      "C1"
     ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When the stored token itself is rejected, the form does offer to keep it again. The user sees the arl_rejected error telling them to check the token and can paste a new one; an empty retry only shows the same error. Falling back to the stored token is deliberate and tested for a rejected replacement.",
+    "file": "music_assistant/providers/deezer/setup_flow.py",
+    "line": 61
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The scan does skip assigned step ids when a module has no literal or default step. No current provider module is built that way: those with variable step ids also have literal ones, so no step is missed today. It is only a possible gap for future providers.",
+    "file": "tests/controllers/translations/test_setup_flow_texts.py",
+    "line": 83
+   },
+   {
+    "ids": [
+     "C3"
+    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The local files provider keeps its own literal copy of the same label and four options that the PR adds to the common strings. The lookup falls back to the common keys, so the copy is redundant, but users see no difference.",
-    "file": "music_assistant/providers/filesystem_local/strings.json",
-    "line": 16
+    "reason": "The private helpers do come before the public tests, while the project's convention puts private methods at the bottom. It is ordering only, and _provider_domains must stay above the parametrize call that uses it.",
+    "file": "tests/controllers/translations/test_setup_flow_texts.py",
+    "line": 32
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Existing Audible translations lack the placeholder for the sign-in link, so users in 11 languages lose the clickable link.",
+    "point": "The Audible sign-in step needs its own step ID and text, so users with an existing translation keep the clickable sign-in link.",
     "raised_by": [
      "review-5057239519"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6510653810"
+    ],
     "status": "addressed"
    },
    {
-    "point": "After Deezer rejects a token during first setup, an empty field retries the same token, and the hints for tokens and client secrets call unsaved values saved.",
+    "point": "Deezer must not reuse a token rejected during first setup, and the hints for tokens and client secrets must not suggest that unsaved credentials were saved.",
     "raised_by": [
      "review-5057239523"
     ],
@@ -67,7 +69,7 @@
     "status": "addressed"
    },
    {
-    "point": "After a failed first Feiniu Music setup, the form offers to keep a password that was never saved.",
+    "point": "The Feiniu Music password hint must not suggest that a password from a failed first setup was saved.",
     "raised_by": [
      "review-5057239525"
     ],
@@ -78,11 +80,13 @@
     "status": "addressed"
    },
    {
-    "point": "The WebDAV certificate check is off by default and was hidden in the advanced settings.",
+    "point": "The WebDAV certificate check starts off, so it should stay visible or be on by default for new setups.",
     "raised_by": [
      "review-5057394246"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6510702391"
+    ],
     "status": "addressed"
    }
   ],
@@ -92,7 +96,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The setup instructions are clear, and the new test should help keep them complete. This looks good, with no further changes requested.\n\nAll earlier requests are addressed. The WebDAV certificate check is visible again, and the help text recommends turning it on. The Audible sign-in step now has its own text with a clickable link. Deezer asks for a new token after a rejection during first setup, and the hints for tokens, passwords and client secrets now explain what happens when you leave the field empty.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The instructions are clear, and the new test should catch setup steps that lack a title or explanation.\n\nAll earlier requests are addressed. Audible now has separate sign-in instructions with a clickable link. Deezer asks for a new token if it rejects the first one during setup, and the hints for tokens, passwords and client secrets refer to what users entered before without implying it was saved. The WebDAV certificate check is visible again, with help text recommending that users turn it on.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -106,9 +110,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking findings: three minor points remain, and the earlier requested changes are fixed. The PR links no backlog item and needs no hardware test."
+  "summary": "No changes are requested: the four findings are all minor, and the earlier requested changes are fixed."
  },
- "request_id": "server-9417-issue-8077770110",
- "seconds": 70.28562145400002,
- "credits": 62.06524
+ "request_id": "server-9417-issue-8078289102",
+ "seconds": 66.82138943299998,
+ "credits": 62.79868
 }
