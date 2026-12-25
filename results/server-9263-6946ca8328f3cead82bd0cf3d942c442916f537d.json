@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "6946ca8328f3cead82bd0cf3d942c442916f537d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/lrclib/__init__.py",
+   "line": 128,
+   "explanation": "The provider only checks for an inline `lyricsfile` in the existing `/get` response and never fetches the Lyricsfile separately. A response advertising `hasWordSync` without embedding the document therefore silently loses word timings; the new test masks this by supplying both fields."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 71,
+   "explanation": "A malformed non-iterable `words` value raises `TypeError` outside the YAML error handler, discarding even valid synchronized lyrics from the same response. Validate that `words` is a list before iterating and fall back to line-level lyrics otherwise."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 82,
+   "explanation": "The parser accepts documents containing no timed words as word-level lyrics. This makes `has_timed` stop further lookups even for entirely untimed documents; require at least one usable timed word while retaining line-only verses in otherwise valid documents."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 215,
+   "explanation": "Rounding to the original timestamp precision loses fractional offsets: `[offset:+500]` followed by `[00:12]Hello` becomes `[00:12]Hello` instead of `[00:11.500]Hello`. Preserve enough fractional digits for the applied offset so line and word timings agree."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 160,
+   "explanation": "Repeated lines are shifted after the first timestamp has already been clamped to zero. For `[offset:+500]` and `[00:00.00][00:30.00]<00:00.00>Hello`, the second occurrence starts at 30 seconds instead of 29.5; apply the offset and clamp independently for each occurrence and its words."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says only the first line timestamp is retained, but the implementation and tests expand every timestamp and shift its words. Document the actual behavior."
+  }
+ ],
+ "request_id": "server-9263-push-6946ca8328f3",
+ "seconds": 28.26503366,
+ "credits": 51.21696
+}
