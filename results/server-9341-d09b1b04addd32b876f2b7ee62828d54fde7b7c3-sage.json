@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d09b1b04addd32b876f2b7ee62828d54fde7b7c3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 756,
+   "explanation": "This backport to `stable` includes a settings migration: it writes a pending marker into every existing music provider config except Apple Music, and the music controller then rewrites the stored 12-hour sync schedules to 24 hours. Leave #9346 (c1dd350) and its migration out of 2.11.3 and ship it with the next release.",
+   "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1031,
+   "explanation": "`option` can still be None here and is only resolved to the user's configured default further down, so a request that relies on a default of add, next or replace_next still cancels the pending next/previous step. The skip is then lost, which is the bug this change sets out to fix; decide on the cancellation after the default option is resolved.",
+   "principle": "Fix a problem at its root cause and correct owning location, so that the fix covers every path that triggers it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "Removing the ListenBrainz top tracks removed the only caller of `can_look_up_recordings()`, so the method is now dead code. Remove it along with the feature.",
+   "principle": "Prefer not keeping an abstraction or helper without a real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-9341-push-d09b1b04addd",
+ "seconds": 143.09507119199998,
+ "credits": 257.19532
+}
