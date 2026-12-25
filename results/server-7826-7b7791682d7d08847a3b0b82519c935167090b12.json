@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7b7791682d7d08847a3b0b82519c935167090b12",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1051,
+   "explanation": "The new lifecycle hook emits an update event, but the authentication manager still lists only legacy LoginProvider instances. No production caller invokes AuthProvider.get_sign_in_method(), so loaded auth providers never appear in the login page's provider listing as required by the spec."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/mass.py",
+   "line": 1508,
+   "explanation": "Unload drops pending sign-ins by instance_id, but pending logins are keyed by the client-facing provider_id, which sign_in_method_id can override. A provider retaining the Home Assistant ID `homeassistant`, for example, would leave its pending sign-ins behind; use the same identifier for creation and cleanup."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/mass.py",
+   "line": 1696,
+   "explanation": "Awaiting load_provider() does not await the background post-load task that sets provider.initialized and notifies the auth manager. A provider whose loaded_in_mass() suspends can therefore still be missing from get_providers(ProviderType.AUTH) when the server reaches RUNNING; await auth-provider readiness and test with a suspended post-load hook."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/test_webserver_auth.py",
+   "line": 758,
+   "explanation": "The UNKNOWN lookup assertion runs after the attempted link was rejected, so it would pass even without the new lookup guard. Insert an existing UNKNOWN link directly into the database and verify both that it cannot resolve a user and that get_my_providers() redacts its provider_user_id."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/mass.py",
+   "line": 1680,
+   "explanation": "The new private method has a multiline docstring despite the review guideline requiring a single line for private methods. Condense it to the loading contract."
+  }
+ ],
+ "request_id": "server-7826-issue-8055833968",
+ "seconds": 28.786314925,
+ "credits": 127.8416
+}
