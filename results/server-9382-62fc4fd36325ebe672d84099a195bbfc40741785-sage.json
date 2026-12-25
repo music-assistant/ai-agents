@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "62fc4fd36325ebe672d84099a195bbfc40741785",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 741,
+   "explanation": "When the group is already formed and its leader plays its own input (e.g. TV selected through the group), this check now accepts a speaker reachable only over the leader's audio protocols and records it in `_attr_group_members`. `_handle_set_members` then rejects it, because the planner's `_accepts` still checks the leader's plain `can_group_with`, so the speaker is stored as a member but never synced; use the wider set only while the group is not formed or is about to replace that input.",
+   "principle": "Changes must be correct and consistent with the surrounding code: the sync group's own rule is that members incompatible with the current leader are not registered, to avoid stranding orphan entries in the group.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/README.md",
+   "line": 121,
+   "explanation": "This says a following member's sync leader's list stands in for it when a group with members offers players, but `SyncGroupPlayer.can_group_with` skips such a member. The stand-in exists only in `SyncGroupProvider._group_options`, used when a group is created, and the rewrite removed the description of that creation check (reference member, either one lists the other), which still applies and still uses plain `can_group_with`.",
+   "principle": "A change that makes a provider's README wrong or incomplete must update it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/scenarios/test_grouping.py",
+   "line": 2704,
+   "explanation": "The two new scenario tests (this one and `test_a_sync_group_takes_a_receiver_on_its_tv_input_and_another_speaker`) are named by no entry in `controllers/players/SCENARIOS.md` in the merged tree, so the new behaviour is undocumented there and `test_scenarios_document.py` will fail once this is merged onto the current base. Add them to the entry whose rule they prove, or write a new entry.",
+   "principle": "Every new scenario test goes into exactly one entry of the players controller's SCENARIOS.md.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/tests/scenarios/README.md"
+  }
+ ],
+ "request_id": "server-9382-issue-8050817522",
+ "seconds": 79.48030502600001,
+ "credits": 114.89166
+}
