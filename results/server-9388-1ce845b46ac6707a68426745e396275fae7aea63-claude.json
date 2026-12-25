@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1ce845b46ac6707a68426745e396275fae7aea63",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1368,
+   "explanation": "This `store_group()` call has no effect: the group stored on a speaker holds only the group id, the set name and that speaker's own channels, none of which a removal changes, so `write_group()`/`_send_group()` skip it as already reported or sent. The comment and the new README sentence suggest the remaining speakers get an update, and the new test only checks that the private method is called.",
+   "fix": "Drop the call, its comment, the README sentence and the test until the stored group depends on the other speakers."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Sendspin is the only provider that implements the renamed add and remove methods, and it overrides both with the new signatures, so no provider is left on the old names.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1302
+  },
+  {
+   "fact": "The only internal caller besides the players controller is the reported-group path. It returns unless there is exactly one speaker, then passes that one-entry mapping on, so it still adds a single speaker and still catches InvalidDataError.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 2881
+  },
+  {
+   "fact": "The new API parameters default to None, and a call without them passes on one speaker or one number, so existing clients keep the same behavior.",
+   "file": "music_assistant/controllers/players/multi_channel.py",
+   "line": 75
+  },
+  {
+   "fact": "The combined layout is checked before the first value is stored, with no await between the check and the writes, so a refused pair leaves the record unchanged.",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 349
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: adding or removing two speakers is checked as a whole before anything is stored, and calls with one speaker behave as before. One minor point: storing the group again after a removal has no effect.",
+ "request_id": "server-9388-issue-8050993029",
+ "seconds": 67.003432386,
+ "credits": 74.07948
+}
