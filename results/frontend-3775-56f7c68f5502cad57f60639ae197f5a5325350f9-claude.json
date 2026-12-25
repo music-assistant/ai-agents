@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "56f7c68f5502cad57f60639ae197f5a5325350f9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "public/sw.js",
+   "line": 207,
+   "explanation": "Over Remote Access, ProviderDetails.vue:259 plays the URL returned by `music/tracks/preview` unchanged. If the server returns an absolute URL on its own address, the worker used to proxy it by path but now skips it, so the sample would fail to load away from home; the URL format can't be confirmed from this repository.",
+   "fix": "Confirm the server returns a relative `/preview` URL. If it doesn't, reduce it to its path and query when `api.isRemoteConnection` is set, and add a test."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Over Remote Access the API is initialized with only a transport, so `api.baseUrl` is empty.",
+   "file": "src/App.vue",
+   "line": 239
+  },
+  {
+   "fact": "Media item image URLs are built from `api.baseUrl`, so over Remote Access they are relative, resolve to the page's origin and still go through the worker.",
+   "file": "src/helpers/utils.ts",
+   "line": 453
+  },
+  {
+   "fact": "Absolute imageproxy URLs sent by the server are rebuilt on `api.baseUrl`, so over Remote Access they become same-origin and are still proxied.",
+   "file": "src/helpers/utils.ts",
+   "line": 321
+  },
+  {
+   "fact": "The preview player uses the server's URL without rebuilding it, so previews over Remote Access only keep working if that URL is relative or on the page's origin.",
+   "file": "src/components/ProviderDetails.vue",
+   "line": 259
+  }
+ ],
+ "unread": [],
+ "summary": "The change leaves images from another address to the browser and keeps album art over Remote Access on the proxy path. One minor point: confirm that track preview URLs are relative, because absolute ones would no longer be proxied.",
+ "request_id": "frontend-3775-push-56f7c68f5502",
+ "seconds": 47.305497298000006,
+ "credits": 52.45682
+}
