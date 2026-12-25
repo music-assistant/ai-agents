@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8e7cedc132333e036f8acbafdb1e6518f1b82c97",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR only adds two tools and changes no shared code. The removal goes through the existing controller method, which checks that the caller may edit the playlist before it queues anything.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 535
+  },
+  {
+   "fact": "The tool passes one uri per position, and the controller compares them with a freshly fetched listing. A stale cached listing therefore makes the removal fail instead of removing the wrong items.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2499
+  },
+  {
+   "fact": "A limit of 0 returns the whole playlist, so the removal tool sees every occurrence of an item and not only the first page.",
+   "file": "music_assistant/controllers/music/listing.py",
+   "line": 134
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The two new playlist tools reuse the controller's access checks and its check that the playlist hasn't changed, and the added tests cover paging, duplicate items and refused removals.",
+ "request_id": "server-9377-issue-8051738538",
+ "seconds": 71.34809863000004,
+ "credits": 75.68592
+}
