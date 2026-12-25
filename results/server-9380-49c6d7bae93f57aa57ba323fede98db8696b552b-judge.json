@@ -10,36 +10,36 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The output channels setting has requires_reload, so changing it stops a playing queue before the config event is sent and then resumes it in the new layout. The old 5.1 stream does not play on while comparisons are allowed. For a source without a queue, a surround stream has no live DSP stage, so starting a preview restarts playback, and the new stream is stereo.",
+    "reason": "The output channels setting has requires_reload, so saving a change from 5.1 to stereo stops a playing queue and resumes it in the new layout; the old stream does not keep playing. For a source that is not a queue, a surround stream has no live DSP stage, so starting a preview or comparison restarts playback through the DSP change path. At most there is a short moment during the restart, which does no harm in normal use.",
     "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 259
+    "line": 280
    }
   ],
   "spec": [
    {
-    "requirement": "A player that can take surround gets 5.1 and 7.1 as output channel choices, and gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in its output channel setting, and gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
     "status": "not-applicable",
-    "evidence": "The PR only covers how room correction behaves on a 5.1 or 7.1 output; it does not change the surround stream itself."
+    "evidence": "The PR only refuses room correction on such an output and reports why; it does not change the layout choices or the streams."
    },
    {
-    "requirement": "Surround works for your own files, media servers, URLs and live sources; streaming services stay stereo.",
+    "requirement": "Surround works for own files, media servers, URLs and live sources; streaming services stay stereo.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR covers."
+    "evidence": "The PR does not change how sources are read or played."
    },
    {
     "requirement": "A stereo source plays on the front speakers, with an upmixer as a choice per player.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR covers."
+    "evidence": "The PR does not change how stereo sources play on a surround output."
    },
    {
-    "requirement": "A player that cannot play surround keeps getting the stereo mix it gets today, also next to a surround player in the same group.",
+    "requirement": "A player that cannot play surround keeps getting the stereo mix, also next to a surround player in the same group.",
     "status": "not-applicable",
-    "evidence": "The PR does not change how streams are mixed or grouped."
+    "evidence": "The PR does not change the mix or the group streams."
    },
    {
     "requirement": "Sendspin speakers can be combined into one surround player.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR covers."
+    "evidence": "The PR changes no Sendspin code."
    },
    {
     "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
@@ -49,13 +49,14 @@
   ],
   "human_points": [
    {
-    "point": "Switching to 5.1 or 7.1 during a preview or blind comparison should end it and keep the measured result, with a test for that.",
+    "point": "Switching to 5.1 or 7.1 during a preview or blind comparison should end it, keep the measured result and have a test.",
     "raised_by": [
-     "pullreview-6501560360",
-     "review-5050598226"
+     "review-5050598226",
+     "pullreview-6501560360"
     ],
     "settled_by": [
-     "pullreview-6501723505"
+     "pullreview-6501723505",
+     "pullreview-6510013670"
     ],
     "status": "addressed"
    }
@@ -66,23 +67,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Users get a clear explanation of why room correction is unavailable on 5.1 or 7.1 output, and their saved corrections work again when they switch back to stereo.\n\nThe earlier issue is fixed: switching to surround now ends an active preview or blind comparison without losing the measured result. A test covers both cases.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Users get a clear explanation of why room correction is unavailable on 5.1 or 7.1 output, and their saved corrections work again when they return to stereo.\n\nThe earlier issue is fixed: switching to surround during a preview or blind comparison now ends it, explains why and keeps the measured result. A test covers both cases.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "surround player with 5.1 or 7.1 output",
+   "device": "player with 5.1 or 7.1 output",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers room correction on players set to 5.1 or 7.1 for backlog#494: it is refused with a clear reason, and saved corrections are kept for stereo output.",
+    "covers": "Covers how room correction behaves on a 5.1 or 7.1 output for backlog#494: it is refused with a clear reason and saved corrections are kept. The surround playback itself is not part of this PR.",
     "draft": null
    }
   },
-  "summary": "No changes are needed, and the earlier requested change is fixed. A test on real hardware is not confirmed yet."
+  "summary": "No changes are needed: the one reported issue does not hold, because changing the output channels restarts playback in the new layout. The earlier requested change is fixed and tested; no test on a real device is recorded yet."
  },
- "request_id": "server-9380-issue-8074838229",
- "seconds": 67.52276450600002,
- "credits": 72.20456
+ "request_id": "server-9380-issue-8074990712",
+ "seconds": 65.60406767900001,
+ "credits": 68.43702
 }
