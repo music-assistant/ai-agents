@@ -1,0 +1,151 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4c5058b4190a24561afb02a48bed5fb6bb105fd1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method has a multi-line docstring with a parameter list, which the review guidelines class as a minor style point.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 6609
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The PR extends the docstring of this private method with filter internals and another parameter. This is a style point with no effect on behaviour.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 6651
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helper has a multi-line docstring with a parameter list, which the review guidelines class as a minor style point.",
+    "file": "music_assistant/helpers/ffmpeg.py",
+    "line": 1212
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "The group carries the layout of its widest player; every member gets its own version.",
+    "status": "not-applicable",
+    "evidence": "Delivered in music-assistant/server#9365, not part of this PR."
+   },
+   {
+    "requirement": "A stereo member gets the stereo mix.",
+    "status": "not-applicable",
+    "evidence": "Delivered in music-assistant/server#9365, not part of this PR."
+   },
+   {
+    "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each: the audio groundwork this PR covers.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:1828 and the plan before it pick the channels of each speaker; covered by test_the_plan_of_a_main_speaker_in_a_5_1_or_7_1_stream_is_these_filters and test_a_main_speaker_plays_its_channel_of_the_stream_sample_for_sample."
+   },
+   {
+    "requirement": "Speakers combined into a set with centre, surround and side speakers: making such a set.",
+    "status": "not-applicable",
+    "evidence": "The PR says no set of that kind can be made yet and that this comes in a next step."
+   },
+   {
+    "requirement": "When a speaker is away, the others keep their own channel and play on.",
+    "status": "not-applicable",
+    "evidence": "This belongs to the step that makes the sets; the PR covers only the audio groundwork."
+   },
+   {
+    "requirement": "A stereo pair and 2.1 keep today's rule.",
+    "status": "met",
+    "evidence": "The stereo stream path is kept; test_the_plan_of_a_speaker_in_a_stereo_stream_is_these_filters in tests/controllers/streams/test_multi_channel_speaker_plan.py:289."
+   },
+   {
+    "requirement": "The subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:6693; test_the_subwoofer_plays_the_lfe_of_the_audio_and_the_bass_of_the_main_speakers."
+   },
+   {
+    "requirement": "A limiter on the subwoofer only.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:1823; test_the_subwoofer_is_sent_nothing_above_full_scale."
+   },
+   {
+    "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover, stays unchanged.",
+    "status": "met",
+    "evidence": "The new arguments of bass_to_lfe_filter default to the existing behaviour: music_assistant/helpers/dsp.py:626."
+   },
+   {
+    "requirement": "A speaker that plays more than two channels.",
+    "status": "not-applicable",
+    "evidence": "Not claimed by this PR."
+   },
+   {
+    "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
+    "status": "met",
+    "evidence": "The audio groundwork defines all seven: music_assistant/helpers/ffmpeg.py:107; tests in tests/helpers/test_layout_filter.py."
+   },
+   {
+    "requirement": "A centre and a subwoofer are added one at a time, surround and rear speakers as a pair.",
+    "status": "not-applicable",
+    "evidence": "This belongs to the step that makes the sets."
+   },
+   {
+    "requirement": "The universal group follows the same rule.",
+    "status": "not-applicable",
+    "evidence": "Not claimed by this PR."
+   },
+   {
+    "requirement": "More channels in the dialog that combines speakers.",
+    "status": "not-applicable",
+    "evidence": "Not claimed by this PR."
+   },
+   {
+    "requirement": "Lab test: a tone per channel, each found at its own speaker.",
+    "status": "not-applicable",
+    "evidence": "A separate backlog step; no set of this kind can be made yet."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "With all channel stereo and the subwoofer's own crossover, the subwoofer got a louder signal than in a 2.1 set; keep it at the 2.1 level and extend the test.",
+    "raised_by": [
+     "pullreview-6505139640",
+     "review-5053235821"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and covers the audio groundwork for 3.0 to 7.1 sets in music-assistant/backlog#566.\n\nThe subwoofer issue from the last review is fixed. With stereo music, the subwoofer now gets just the front pair, so the signal stays at the 2.1 level even when it uses its own crossover. The tests now compare both all channel stereo and stereo upmix against 2.1.\n\nNo further changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Audio groundwork for combined surround sets from 3.0 to 7.1: a channel per speaker, the bass of the main speakers plus the subwoofer channel, and a limiter on the subwoofer. Making such a set comes later.",
+    "draft": null
+   }
+  },
+  "summary": "No changes requested: the earlier subwoofer level problem is fixed and tested, and only three minor docstring points remain. The PR covers its part of the spec, but no test on a real device is reported."
+ },
+ "request_id": "server-9403-issue-8063856055",
+ "seconds": 48.767132540999995,
+ "credits": 50.8897
+}
