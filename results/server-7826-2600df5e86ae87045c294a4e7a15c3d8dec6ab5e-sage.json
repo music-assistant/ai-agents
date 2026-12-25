@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2600df5e86ae87045c294a4e7a15c3d8dec6ab5e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1060,
+   "explanation": "Pending sign-ins are stored under the id the client starts with, which `AuthProvider.sign_in_method_id` defines and lets a provider override (the PR plans `homeassistant` for the Home Assistant provider), but unload drops them by `instance_id`. For a provider that overrides the id nothing is dropped, so its pending sign-ins survive an unload or reload; pass the provider's `sign_in_method_id` to `drop_provider()` and cover the override in the unload test.",
+   "principle": "The spec requires the auth manager to drop the pending logins of an auth provider on unload; review for correctness and bugs.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/auth_provider.py",
+   "line": 86,
+   "explanation": "`get_sign_in_method()` is only called from tests: `get_login_providers()` still lists only `login_providers`, so a loaded auth provider never appears on the login page and `AUTH_SIGNIN_METHODS_UPDATED` announces a list that did not change. The spec's first item includes the auth manager listing sign-in methods from loaded auth providers, and the PR's list of differences from the plan does not mention leaving it out.",
+   "principle": "A change must resolve what the linked issue asks for; a part of the issue left unaddressed has to be raised in review.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/README.md",
+   "line": 633,
+   "explanation": "The README says no sign-in method is missing once clients can connect, but `mass.start()` awaits `webserver.setup()`, which opens the TCP site, before it calls `_load_auth_providers()`. Clients can therefore connect and request `/auth/providers` while auth providers are still loading; describe the guarantee as holding once the server state is RUNNING.",
+   "principle": "The README of a controller describes how it works as it is now; a README that a change makes wrong is a problem.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1897,
+   "explanation": "Blanking `provider_user_id` for links of an UNKNOWN type is new credential-hiding behavior without a test; `test_get_my_providers_hides_the_builtin_password_hash` only covers the BUILTIN and HOME_ASSISTANT types. Add a case with a stored row whose provider type the server does not know.",
+   "principle": "Add or update tests under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-7826-issue-8055659222",
+ "seconds": 89.29913221599999,
+ "credits": 85.56662
+}
