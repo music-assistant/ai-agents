@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "12a66758f561c3c07696196ebede2bfa0ac78dd5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "public/sw.js",
+   "line": 207,
+   "explanation": "Track previews may stop working over Remote Access: `ProviderDetails.vue` line 258 plays the URL from `music/tracks/preview` unchanged, so if the server returns an absolute URL on its own address, this check now skips the WebRTC proxy and the remote browser tries to reach that address directly. The server code isn't in this repository, so I couldn't confirm the URL's form.",
+   "fix": "Check what the server returns. If it is absolute, rebuild `/preview` URLs on `api.baseUrl` in the page, as `getMediaImageUrl` does for `/imageproxy`, and add a test for it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A WebRTC connection is initialized without a base URL, so `api.baseUrl` is empty and image proxy URLs built from it stay on the page's own origin, where the service worker still proxies them.",
+   "file": "repo/src/plugins/api/index.ts",
+   "line": 309
+  },
+  {
+   "fact": "`getMediaImageUrl` rebuilds absolute `/imageproxy/<id>` URLs from the server on `api.baseUrl`, so that album art is also same-origin over Remote Access.",
+   "file": "repo/src/helpers/utils.ts",
+   "line": 321
+  },
+  {
+   "fact": "Preview URLs are not rebuilt: the server's URL is assigned to the audio element as is, so previews are only safe if the server returns a relative or same-origin URL.",
+   "file": "repo/src/components/ProviderDetails.vue",
+   "line": 258
+  }
+ ],
+ "unread": [],
+ "summary": "The change fits the reported bug, and album art over Remote Access still goes through the service worker. One minor point: check that track previews over Remote Access don't rely on absolute URLs being intercepted.",
+ "request_id": "frontend-3775-issue-8064244173",
+ "seconds": 65.13906029600001,
+ "credits": 58.2224
+}
