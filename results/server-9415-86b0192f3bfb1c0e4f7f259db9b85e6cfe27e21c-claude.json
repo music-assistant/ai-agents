@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "86b0192f3bfb1c0e4f7f259db9b85e6cfe27e21c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/live_feed.py",
+   "line": 114,
+   "explanation": "The silence lead ignores each speaker's sync adjust setting (up to 500 ms), but `_start_members` starts a speaker with a positive setting that much earlier than `fed_until` assumes. At +500 ms it has no audio left while the source is quiet after a skip or pause, so it can run dry, shift later than the rest of its group and trigger a playback restart about 4 seconds later.",
+   "fix": "Add the largest early offset of the audible members to the lead, e.g. `max(0, -min(p.sync_offset_ms ...)) / 1000`, and add a test with a member whose `sync_offset_ms` is negative."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1131,
+   "explanation": "The docstring of the new private method `_start_feed` has several lines and a parameter list, while docstrings of private methods should be one line.",
+   "fix": "Shorten it to one line, such as \"Start feeding the members in a task, at the play times of the source if it gives any.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`live_timeline.py` moved from the Sendspin provider to the helpers. Its only other user in the server, the Sendspin playback, imports it from the new place, and no reference to the old module is left in the repository.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 41
+  },
+  {
+   "fact": "`follows_source_play_times` is only read by the AirPlay Receiver, to decide how early it hands over its audio. Turning it on for AirPlay therefore changes no other source.",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 491
+  },
+  {
+   "fact": "The new feed is only used for a live source whose provider returns True for `gives_play_times`. The default is False and only the AirPlay Receiver overrides it, so queue music, radio and Spotify Connect keep the old path.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 408
+  },
+  {
+   "fact": "Splitting `_flush_and_refill` out of `_resync_live_once` keeps the same order of flush, wait for audio and start, so the re-sync that Spotify Connect uses behaves as before.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1878
+  },
+  {
+   "fact": "A re-sync after a flush of the source takes the lock of the member without `synced_to`, which is the lock that group changes, stop and new media use as well.",
+   "file": "music_assistant/providers/airplay/live_feed.py",
+   "line": 131
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the silence lead ignores the sync adjust setting, so an adjusted speaker in a group can run dry after a skip or pause. There is also one minor docstring point; the issues from the earlier reviews are fixed.",
+ "request_id": "server-9415-issue-8074691158",
+ "seconds": 283.07421953899996,
+ "credits": 202.6614
+}
