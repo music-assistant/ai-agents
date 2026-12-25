@@ -11,61 +11,71 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "startExternalLogin accepts any provider id, but its catch block always logs a Home Assistant failure and falls back to a Home Assistant text. The only caller today is the Home Assistant button, and real errors show their own message, so nothing is wrong for users yet.",
+    "reason": "The catch block logs a Home Assistant message for any provider id, and its fallback text names Home Assistant too. Only the Home Assistant button calls it today, and real errors show their own message, so nothing is wrong for users yet.",
     "file": "src/composables/useExternalSignIn.ts",
     "line": 137
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#187: parity PR 1: the login logic moves into `useConnectFlow`, no visual change",
+    "requirement": "backlog#187: the login page is rebuilt with shadcn, shows every sign-in method the server offers, and the password form can be hidden by policy and comes back with /?local=1.",
     "status": "not-applicable",
-    "evidence": "The PR says it only moves external sign-in into its own composable (src/composables/useExternalSignIn.ts:45); the connection logic stays in src/views/Login.vue."
+    "evidence": "The PR only prepares the current page by moving external sign-in into a composable, and says nothing changes on screen."
    },
    {
-    "requirement": "backlog#187: parity PR 2: the template in shadcn with the same features as today",
-    "status": "not-applicable",
-    "evidence": "The PR says nothing changes on screen; the rebuild is outside its stated scope."
-   },
-   {
-    "requirement": "backlog#187: PKCE and external login helpers, API wrappers and types; a response without `state` means today's flow",
-    "status": "not-applicable",
-    "evidence": "The helpers already exist and this PR only reuses them. A pending sign-in is still saved only when the response has a state (src/composables/useExternalSignIn.ts:121)."
-   },
-   {
-    "requirement": "backlog#187: sign-in method buttons, hand-back with state, length-8 rule removed, `?local=1`, auto-launch with an escape hatch, error states",
-    "status": "not-applicable",
-    "evidence": "The PR only prepares for more sign-in methods and says nothing changes on screen."
-   },
-   {
-    "requirement": "backlog#187: tests",
+    "requirement": "backlog#187: external sign-ins use PKCE and a one-time code, reusing the existing helpers.",
     "status": "met",
-    "evidence": "For the part this PR covers: tests/composables/useExternalSignIn.test.ts covers listing methods, starting a sign-in and completing it; the existing tests in tests/views/Login.test.ts are not changed."
+    "evidence": "Existing behaviour is kept with the same helpers: src/composables/useExternalSignIn.ts:101 starts the sign-in with a PKCE challenge when it can return to the remote app, and completeExternalLogin exchanges the code. The exchange is covered by tests/composables/useExternalSignIn.test.ts."
    },
    {
-    "requirement": "backlog#187: the three emits towards `App.vue` stay as they are",
+    "requirement": "backlog#187: parity PR 1, the login logic moves into useConnectFlow with no visual change.",
+    "status": "not-applicable",
+    "evidence": "The PR covers only the external sign-in part, in useExternalSignIn. The connection logic stays in src/views/Login.vue by design."
+   },
+   {
+    "requirement": "backlog#187: parity PR 2, the template in shadcn with the same features as today.",
+    "status": "not-applicable",
+    "evidence": "Outside the part this PR says it covers."
+   },
+   {
+    "requirement": "backlog#187: helpers/pkce.ts, helpers/external_login.ts, API wrappers and types; a response without state means an old server, so today's flow.",
     "status": "met",
-    "evidence": "src/views/Login.vue:501"
+    "evidence": "The helpers already exist and are reused. src/composables/useExternalSignIn.ts saves a pending sign-in only when the response has a state, and redirects either way, as before."
    },
    {
-    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there",
+    "requirement": "backlog#187: sign-in method buttons, length-8 rule removed, ?local=1, auto-launch with an escape hatch, and error states.",
     "status": "not-applicable",
-    "evidence": "The PR links backlog#187; #123 appears only as an example in the PR template's comment."
+    "evidence": "Later work: the PR prepares for more sign-in methods and changes nothing on screen."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step",
-    "status": "not-applicable",
-    "evidence": "The onboarding wizard is not part of this PR."
+    "requirement": "backlog#187: tests.",
+    "status": "met",
+    "evidence": "For the part this PR covers: tests/composables/useExternalSignIn.test.ts covers listing the methods, starting a sign-in and completing it."
    },
    {
-    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page",
-    "status": "not-applicable",
-    "evidence": "The onboarding wizard is not part of this PR."
+    "requirement": "backlog#187: the three emits towards App.vue stay as they are.",
+    "status": "met",
+    "evidence": "src/views/Login.vue:501 is unchanged, and the authenticated and connected emits carry the same data as before (lines 641 and 2088)."
    },
    {
-    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify",
+    "requirement": "backlog#123: route onboarding at /onboarding, requiresAdmin for now, with the trigger in App.vue routing there.",
     "status": "not-applicable",
-    "evidence": "The onboarding wizard is not part of this PR, which adds no UI components."
+    "evidence": "The PR only names this item as an example in a template comment in its description. It is not about the onboarding wizard."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and ?step= deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Named only in a template comment; this PR doesn't touch the wizard."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "Named only in a template comment; this PR doesn't touch the wizard."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui/* only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Named only in a template comment; this PR adds no components."
    }
   ],
   "human_points": [],
@@ -75,7 +85,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Home Assistant sign-in still works the same way, and the new tests cover the external sign-in flow.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Home Assistant sign-in works as before, and the new tests cover listing the available sign-in methods, starting a sign-in and completing it.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -85,13 +95,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Prepares the login page for more sign-in methods by moving external sign-in into a composable, with tests; the connection logic, the new sign-in buttons and the shadcn rebuild are not included.",
+    "covers": "Prepares the login page for more sign-in methods (backlog#187): external sign-in moves into its own composable, with tests and no visual change. The new login page itself is still to come.",
     "draft": null
    }
   },
-  "summary": "The refactor keeps the current Home Assistant sign-in behaviour and adds tests for the new composable. Only one minor wording point was confirmed, so there are no requested changes."
+  "summary": "The move keeps Home Assistant sign-in working as before and is covered by tests. The only finding is a minor one about Home Assistant wording in a generic error message."
  },
- "request_id": "frontend-3772-issue-8063070855",
- "seconds": 42.36595247700001,
- "credits": 37.51384
+ "request_id": "frontend-3772-refresh-2e5e3d00a93e-2612251038",
+ "seconds": 36.396351890999995,
+ "credits": 34.70818
 }
