@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d822b729ac558921d0b0060120a28d22a871ac6d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/setup_flow.py",
+   "line": 85,
+   "explanation": "The sign-in link moved from the `auth_link` label into the existing key `setup_flow.authenticate.description`, but all 11 translated locales that have this key (nl.json:1804, for example) still hold the old text without `{0}`. `_lookup` prefers the locale text over the English source, so those users are told to open the sign-in page without a link to it, and only `copy_text` still carries the URL, until each translation is updated.",
+   "fix": "Use a new step id (and strings key) for this step, so locales without a translation fall back to the new English text with the link."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_cloud/base.py",
+   "line": 99,
+   "explanation": "The Google Drive and OneDrive `setup_flow.user.description` keys are reused with a new `{0}` for the redirect address, but existing translations (nl.json:1915 and 1919, for example) have no placeholder. Those users get the address through `copy_text` without any text saying that it must be registered as the redirect URI.",
+   "fix": "Use a new key for the rewritten text, or update the existing translations together with this change."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared username, password, email and client_id entries now only have a label. No strings.json still references their removed descriptions, so no reference is left dangling.",
+   "file": "music_assistant/strings.json",
+   "line": 3
+  },
+  {
+   "fact": "run_cloud_setup is only called by the Google Drive and OneDrive setup flows, and both English step texts have the `{0}` placeholder that the new translation_params fills.",
+   "file": "music_assistant/providers/filesystem_cloud/base.py",
+   "line": 99
+  },
+  {
+   "fact": "A text found in the loaded locale wins over the English source, so rewriting an English text under an existing key does not reach users whose locale already translates it.",
+   "file": "music_assistant/controllers/translations/__init__.py",
+   "line": 251
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the Audible sign-in link disappears from the step text for users of translated locales. One minor point about the same effect on the Google Drive and OneDrive redirect address.",
+ "request_id": "server-9417-issue-8076654310",
+ "seconds": 150.849844221,
+ "credits": 151.99414
+}
