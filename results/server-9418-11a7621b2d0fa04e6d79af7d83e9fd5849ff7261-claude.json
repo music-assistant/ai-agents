@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "11a7621b2d0fa04e6d79af7d83e9fd5849ff7261",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/setup_flow.py",
+   "line": 63,
+   "explanation": "The private helpers `_connect`, `_connection_entries` and `_split_address` have multi-line docstrings with parameter lists, as does `_connect` in the Audiobookshelf setup flow. The team's review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten these docstrings to one line each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "OpenSubsonic still reads the address, port and path as separate values, and a missing port falls back to the default of the scheme, so the split address works with the unchanged connection code.",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 188
+  },
+  {
+   "fact": "Audiobookshelf signs in with a token whenever one is not None, and the password path stores None for both token keys, so switching to a password takes effect.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 298
+  },
+  {
+   "fact": "A relative translation key is tried under the provider before the common strings, so the new shared password_saved text does not override a provider's own text.",
+   "file": "music_assistant/controllers/translations/__init__.py",
+   "line": 350
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: the split sign-in forms, saved secrets and address handling fit the existing connection code. There is one optional docstring style point.",
+ "request_id": "server-9418-issue-8078750585",
+ "seconds": 84.977636964,
+ "credits": 87.96228
+}
