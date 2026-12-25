@@ -8,21 +8,21 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already raised on this PR as the English-only 'not reachable' message. A maintainer answered that every error of these two calls is plain English today and that #9157 adds the translation key. The remaining docstring remark is covered by the separate decision on login_flow.py.",
-    "file": "music_assistant/controllers/webserver/auth.py",
-    "line": 1226
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring calls the message one for the log, but auth/authorization_url and /auth/authorize now show it to the user, as the updated README says. It is a wording fix only: the one in-tree provider that raises it always passes a safe text.",
+    "file": "music_assistant/controllers/webserver/helpers/login_flow.py",
+    "line": 82
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The docstring calls the message 'for the log', but auth/authorization_url, /auth/authorize and the callback page show it to the user, and the README in this PR says so. The messages raised by hass_auth are safe to show, so this is only a misleading docstring.",
-    "file": "music_assistant/controllers/webserver/helpers/login_flow.py",
-    "line": 82
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The untranslated start error was already raised on this PR and waived by a maintainer, who handles the translation_key of a failed start in #9157. The code has not changed since. The docstring remark is covered by the separate decision on login_flow.py.",
+    "file": "music_assistant/controllers/webserver/auth.py",
+    "line": 1226
    },
    {
     "ids": [
@@ -31,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Nothing in the repository reads or overrides this property any more; hass_auth reads the config value directly in resolve_user. It is harmless leftover code.",
+    "reason": "A search of the repository finds only the definition of this property. Its override and only reader went with the removed Home Assistant login provider, and hass_auth reads the config value itself. It is harmless leftover code.",
     "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
     "line": 454
    },
@@ -41,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "reason": "Both new private helpers have multiline docstrings with parameter lists, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/webserver/auth.py",
     "line": 2384
    },
@@ -51,7 +51,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The three private helpers have multi-line docstrings with internals or parameter lists. At least part of this text was moved from the old in-core provider, and it is style only.",
+    "reason": "The three private helpers have multiline docstrings with internals or parameter lists. They were moved from core nearly unchanged, so this is optional style cleanup.",
     "file": "music_assistant/providers/hass_auth/__init__.py",
     "line": 269
    },
@@ -61,71 +61,81 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both comments repeat the statement below them. They were moved unchanged from the old in-core provider, and it is style only.",
+    "reason": "The two comments restate the statements below them. They were moved along with the existing code, so this is optional style cleanup.",
     "file": "music_assistant/providers/hass_auth/__init__.py",
     "line": 399
    }
   ],
   "spec": [
    {
-    "requirement": "AuthProvider base class in music_assistant/models/auth_provider.py, loaded before the server runs; an unload drops its pending logins",
+    "requirement": "AuthProvider base class in music_assistant/models/auth_provider.py, loaded before the server runs; an unload drops its pending logins.",
     "status": "not-applicable",
-    "evidence": "Delivered by server#7826 and already ticked in the backlog item. This PR adds a test that an unload drops a sign-in started with the method id: tests/controllers/webserver/test_auth_provider.py, test_unload_drops_a_sign_in_started_with_the_method_id."
+    "evidence": "Delivered by server#7826. This PR keeps it working: tests/controllers/webserver/test_auth_provider.py, test_unload_drops_a_sign_in_started_with_the_method_id."
    },
    {
-    "requirement": "The auth manager lists sign-in methods from loaded auth providers and signs in through them (server#7872)",
+    "requirement": "The auth manager lists sign-in methods from loaded auth providers and signs in through them.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/auth.py:1032 (listing), 1265 (start), 1305 (callback) and 2393 (completion); tests/controllers/webserver/test_auth_provider.py, test_redirect_sign_in_dispatches_to_the_auth_provider."
+    "evidence": "music_assistant/controllers/webserver/auth.py:1044 (listing), :1265 (start), :1305 (callback) and :2880 (app exchange); test_redirect_sign_in_dispatches_to_the_auth_provider in tests/controllers/webserver/test_auth_provider.py."
    },
    {
-    "requirement": "hass_auth provider (builtin, depends on the hass plugin) replaces the in-core Home Assistant login; client_id is the app origin on remote sessions; PKCE towards Home Assistant on every sign-in",
+    "requirement": "login_flow.py: pending logins, one-time codes, PKCE helpers, ExternalIdentity and AuthTransport per connection.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which only moves the Home Assistant sign-in into a provider and dispatches to it."
+   },
+   {
+    "requirement": "Callback base per transport and one fixed /auth/callback.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR; the description says the callback URL stays the same."
+   },
+   {
+    "requirement": "auth/authorization_url with code_challenge, client_state, redirect_target and purpose; return URL validated on the websocket path; state prefixes.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which only changes the provider lookup and the error of a failed start in this command."
+   },
+   {
+    "requirement": "/auth/callback (GET and POST) with a one-time code hand-back when the client sent a challenge; errors handed back with the state.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR."
+   },
+   {
+    "requirement": "auth/exchange and POST /auth/token, including completion over the remote data channel; code_verifier hidden in the API log.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which only makes the existing exchange find the loaded auth provider."
+   },
+   {
+    "requirement": "hass_auth provider (builtin, depends on the hass plugin) replaces the in-core Home Assistant login.",
     "status": "met",
-    "evidence": "music_assistant/providers/hass_auth/manifest.json sets builtin and depends_on hass; client_id and PKCE are set in build_authorization_url in music_assistant/providers/hass_auth/__init__.py. No reference to HomeAssistantOAuthProvider is left. tests/providers/hass_auth/test_provider.py:531-536 checks the app client_id and the code challenge."
+    "evidence": "music_assistant/providers/hass_auth/manifest.json declares builtin and depends_on hass, and HomeAssistantOAuthProvider is gone from core; tests/providers/hass_auth/test_loading.py:97."
    },
    {
-    "requirement": "The Home Assistant login works on the remote app",
+    "requirement": "client_id is the app origin on remote sessions, with PKCE towards Home Assistant on every sign-in.",
     "status": "met",
-    "evidence": "music_assistant/providers/hass_auth/__init__.py, supports_remote_app and build_authorization_url; tests/providers/hass_auth/test_provider.py:498, test_ha_login_for_the_remote_app_needs_a_public_home_assistant_url. Real Remote Access was not part of the lab run."
+    "evidence": "build_authorization_url in music_assistant/providers/hass_auth/__init__.py derives client_id from the redirect URI and always sends a code_challenge; tests/providers/hass_auth/test_provider.py:312 and :498."
    },
    {
-    "requirement": "login_flow.py: pending logins, one-time codes, PKCE helpers, ExternalIdentity, AuthTransport per connection",
+    "requirement": "/login without a return URL opens the app; /setup and /auth/login follow the code rule.",
     "status": "not-applicable",
-    "evidence": "Outside the scope of this PR, which only moves the Home Assistant sign-in and the dispatch to auth providers."
+    "evidence": "Outside this PR."
    },
    {
-    "requirement": "Callback base per transport and one fixed /auth/callback",
+    "requirement": "Tests in tests/controllers/webserver/test_login_flow.py.",
     "status": "not-applicable",
-    "evidence": "Outside the scope of this PR; the description says the callback URL stays the same."
-   },
-   {
-    "requirement": "auth/authorization_url with code_challenge, client_state, redirect_target and purpose; return URL validated on the websocket path; state prefixes",
-    "status": "not-applicable",
-    "evidence": "Outside the scope of this PR, which only changes how the command finds the provider and reports a failed start."
-   },
-   {
-    "requirement": "/auth/callback (GET and POST): one-time code hand-back when the client sent a challenge; errors handed back with the state",
-    "status": "not-applicable",
-    "evidence": "Outside the scope of this PR."
-   },
-   {
-    "requirement": "auth/exchange and POST /auth/token, including completion over the remote data channel; code_verifier hidden in the API log",
-    "status": "not-applicable",
-    "evidence": "Outside the scope of this PR. The existing auth/exchange keeps working through the new dispatch."
-   },
-   {
-    "requirement": "/login without a return URL opens the app; /setup and /auth/login follow the code rule",
-    "status": "not-applicable",
-    "evidence": "Outside the scope of this PR."
-   },
-   {
-    "requirement": "Tests in tests/controllers/webserver/test_login_flow.py",
-    "status": "not-applicable",
-    "evidence": "Belongs to the sign-in flow items outside this PR. This PR brings its own tests in tests/providers/hass_auth/ and tests/controllers/webserver/test_auth_provider.py."
+    "evidence": "Belongs to the sign-in flow items. This PR has its own tests in tests/providers/hass_auth/ and tests/controllers/webserver/test_auth_provider.py."
    }
   ],
   "human_points": [
    {
-    "point": "The description of the new provider can't be translated without a strings.json.",
+    "point": "Tick the AI policy box in the description, because the Verify check fails on it.",
+    "raised_by": [
+     "issue-8053916709"
+    ],
+    "settled_by": [
+     "pullreview-6506377212"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a strings.json for hass_auth so its description can be translated.",
     "raised_by": [
      "review-5053041820"
     ],
@@ -135,7 +145,7 @@
     "status": "addressed"
    },
    {
-    "point": "The message that Home Assistant is not reachable is always in English.",
+    "point": "Translate the message that Home Assistant is not reachable when a sign-in can not start.",
     "raised_by": [
      "review-5053041827"
     ],
@@ -147,11 +157,13 @@
   ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8057792560"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @apophisnow! This looks good and meets the backlog requirements in scope.\n\nThe provider description is now available to translators through the new `hass_auth/strings.json` and its entry in `translations/en.json`. We've agreed to handle the translation of the \u201cHome Assistant is not reachable\u201d message in #9157, so no further changes are needed here.\n\nA maintainer will take it from here.",
+  "review": "Thanks @apophisnow! This looks good and meets the requirements for this part of backlog#185. No further changes are needed.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -161,13 +173,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers two items of backlog#185: the auth manager lists and signs in through loaded auth providers, and the hass_auth provider replaces the in-core Home Assistant login.",
+    "covers": "The auth manager lists and signs in through loaded auth providers, and the builtin hass_auth provider replaces the in-core Home Assistant login (backlog#185).",
     "draft": null
    }
   },
-  "summary": "No blocking issues: the backlog requirements in scope are met, and both earlier requested changes are settled. Only minor docstring, comment and dead-code points remain."
+  "summary": "No critical findings or problems, only optional cleanup of docstrings, comments and one unused property. The backlog requirements in scope are met."
  },
- "request_id": "server-7872-issue-8058081852",
- "seconds": 81.199809246,
- "credits": 62.64386
+ "request_id": "server-7872-refresh-adb6f412d9a4-2612250940",
+ "seconds": 56.66691641700004,
+ "credits": 58.92276
 }
