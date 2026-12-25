@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "562e074af2032f64af7c2a4c941de25747c4e3a0",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1051,
+   "explanation": "The new lifecycle hook only emits an event; get_login_providers() still enumerates the legacy login_providers dictionary exclusively. Loaded AuthProvider instances therefore never appear in auth/providers or on the login page, contrary to the first requirement in the spec."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1060,
+   "explanation": "Pending logins are keyed by the provider ID clients use, but unloading drops them by instance_id. A provider overriding sign_in_method_id, such as the planned Home Assistant provider, will leave its pending sign-ins behind; pass the advertised method ID when unloading and test that case."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/mass.py",
+   "line": 486,
+   "explanation": "Awaiting _load_auth_providers() does not guarantee that sign-in methods are ready when the webserver answers: webserver.setup() already ran, and _register_loaded_provider() schedules loaded_in_mass() in a background task. Gate login-provider discovery on completion of auth-provider initialization and test with a provider whose post-load hook suspends."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/auth_provider.py",
+   "line": 23,
+   "explanation": "The webserver README's \u201cAdding New Authentication Providers\u201d section still directs developers exclusively to subclass LoginProvider, register it manually and handle account creation inside the provider. Document the new AuthProvider lifecycle and ExternalIdentity contract alongside the legacy path, as required by the repository standards."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/mass.py",
+   "line": 1680,
+   "explanation": "The new private method has a multi-line docstring despite the review guideline requiring a single line for private methods. Condense it to describe loading enabled non-builtin auth providers, including in safe mode."
+  }
+ ],
+ "request_id": "server-7826-push-562e074af203",
+ "seconds": 28.634777737000007,
+ "credits": 130.78116
+}
