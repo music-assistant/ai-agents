@@ -6,11 +6,22 @@
   "decisions": [
    {
     "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The form step keeps members using the leader's protocol candidates, but stops the leader only when it is PLAYING. A leader paused on an external source keeps that source active (hass_players reports \"External\" while paused, for up to 60 seconds), so its can_group_with still leaves those candidates out. The controller's member check then skips the second speaker with only a warning, while the group keeps it as a member. The later re-join covers only fixed members, and the new tests cover only a playing receiver.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 1238
+   },
+   {
+    "ids": [
      "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The change adds a :param: entry to the docstring of the private helper _can_group_with, while the team keeps private-method docstrings to one line without parameter lists. Style only.",
+    "reason": "The PR adds a parameter entry to the docstring of a private helper, which the review guidelines list as a minor style point.",
     "file": "music_assistant/models/player_state.py",
     "line": 1164
    },
@@ -20,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper _protocol_can_group_with has a multi-line docstring where the team asks for one line. Style only.",
+    "reason": "The new private helper has a docstring of several lines, which the review guidelines list as a minor style point.",
     "file": "music_assistant/models/player_state.py",
     "line": 1196
    },
@@ -30,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private test helper _receiver_on_its_tv has a multi-line docstring with :param: and :return: entries where the team asks for one line. Style only.",
+    "reason": "The new private test helper has a long docstring with parameter and return entries, which the review guidelines list as a minor style point.",
     "file": "tests/scenarios/test_grouping.py",
     "line": 2656
    }
@@ -38,7 +49,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Once a receiver on its TV input joins, the group refuses a second compatible AirPlay speaker.",
+    "point": "Let a second compatible AirPlay speaker join after a receiver on its TV input has joined.",
     "raised_by": [
      "pullreview-6501839126",
      "review-5050823046"
@@ -47,7 +58,7 @@
     "status": "addressed"
    },
    {
-    "point": "Adding the receiver and a second speaker in one command silently drops the second speaker.",
+    "point": "Keep the second speaker when both are added in one command with the receiver first, and test it.",
     "raised_by": [
      "pullreview-6501839126"
     ],
@@ -55,7 +66,7 @@
     "status": "addressed"
    },
    {
-    "point": "The README says the group offers more players than it does when the receiver is its only member.",
+    "point": "Make the README match which players the group offers when the receiver is its only member.",
     "raised_by": [
      "pullreview-6501839126",
      "review-5050823051"
@@ -64,7 +75,7 @@
     "status": "addressed"
    },
    {
-    "point": "While the group plays its leader's TV input, it offers and saves a speaker that never joins playback.",
+    "point": "Do not offer or save a speaker that can't join while the group plays its leader's TV input, and test it.",
     "raised_by": [
      "pullreview-6502485374",
      "review-5051308953"
@@ -73,7 +84,7 @@
     "status": "addressed"
    },
    {
-    "point": "The README describes a check that only happens when creating a group as if it also applied to existing groups.",
+    "point": "Describe the check at group creation separately from how an existing group decides what to offer.",
     "raised_by": [
      "pullreview-6502485374",
      "review-5051308961"
@@ -82,7 +93,7 @@
     "status": "addressed"
    },
    {
-    "point": "The new scenario tests are missing from SCENARIOS.md.",
+    "point": "List the new scenario tests in SCENARIOS.md.",
     "raised_by": [
      "pullreview-6502485374",
      "review-5051308967"
@@ -97,8 +108,15 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! All three requests from the last review are fixed, and we have no new requests so far. The review isn't finished yet, and more feedback may follow.\n\n- While the group plays its leader's TV input, it no longer offers or saves speakers that can't join playback. A new test covers this case.\n- The README now distinguishes the check when creating a group from how an existing group decides which speakers to offer.\n- The new tests are listed under GROUP-98 in `SCENARIOS.md`.",
-  "inline": [],
+  "review": "Thanks @marcelveldt! All the earlier requests are fixed. There's one case left to handle when the receiver is paused on its own input.\n\n**Requested changes**\n\n1. [PROBLEM] When playback starts with a paused receiver as the leader, the second AirPlay speaker stays listed in the group but makes no sound (see the comment on `player.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 1184,
+    "body": "[PROBLEM] If the receiver is paused on its own input, the group accepts a second AirPlay speaker, but only the receiver plays when the group starts playback. The check at line 1238 stops the receiver only if it's playing, so the paused input still blocks the second speaker from joining over AirPlay. Stop the leader before adding the other members when it's paused on its own input too, and add a test with a paused receiver and a second speaker.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -111,9 +129,9 @@
     "draft": null
    }
   },
-  "summary": "Only minor docstring points were confirmed, and all earlier requested changes are fixed. The review isn't complete, and no test on real hardware is confirmed yet."
+  "summary": "One problem: a second speaker is silently left out when the receiver that leads the group is paused on its own source. The earlier requested changes are fixed, and a test on real hardware is not confirmed yet."
  },
  "request_id": "server-9382-issue-8051855582",
- "seconds": 38.969739425,
- "credits": 42.41796
+ "seconds": 100.23811695,
+ "credits": 84.96622
 }
