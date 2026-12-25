@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d09b1b04addd32b876f2b7ee62828d54fde7b7c3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1031,
+   "explanation": "When the caller omits `option`, this still cancels the pending skip before `_default_enqueue_option()` resolves the configured action at line 1118. Users whose default is ADD, NEXT or REPLACE_NEXT therefore still lose their skip; defer cancellation until the effective option is known."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2393,
+   "explanation": "An unchanged ETag returns without checking whether the last full read is a week old. Ordinary pages retain their 30-day cache lifetime, so even the weekly full sync can reuse stale entries and miss changes beyond the first page; expire or invalidate ordinary pages at the weekly deadline too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 938,
+   "explanation": "The new episode-copying comprehension processes up to 512 episode dictionaries without suspending, contrary to the repository's cooperative iteration requirement. Build the list in a loop that yields to the event loop per episode."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 457,
+   "explanation": "The changed album listing still yields items without a suspending await per iteration, unlike the track listing immediately below it. Add `await asyncio.sleep(0)` per item so reading cached library pages cannot monopolize the event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1984,
+   "explanation": "The new private helper's multiline docstring explains implementation details and migration sequencing. Keep the docstring to one line and move the necessary rationale next to the relevant code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2378,
+   "explanation": "The new private page-reuse helper has a multiline docstring with a parameter list, as does `_rebuild_held_pages`. Use one-line private-method docstrings and retain the non-obvious cache invariants as inline comments."
+  }
+ ],
+ "request_id": "server-9341-push-d09b1b04addd",
+ "seconds": 32.756193096000004,
+ "credits": 195.67812
+}
