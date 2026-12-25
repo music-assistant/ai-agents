@@ -1,0 +1,80 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b3e684ffc3ac83af2fc4b52e5d7dd9d6c8608e70",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 485,
+   "explanation": "The API docs generator has no NamedTuple handling, so the new `TrackLyrics` return type is published as an object with `plain`, `lrc` and `word` properties, while the server sends a three-item array. Clients built from the generated docs or schemas will read `result.plain` and get nothing; the old `tuple[...]` annotation was documented as an array.",
+   "fix": "Annotate the API command as `tuple[str | None, str | None, list[MediaItemLyrics] | None]` (a `TrackLyrics` still satisfies it), or make `_get_type_schema` in `api_docs.py` describe NamedTuples as arrays."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 34,
+   "explanation": "The offset tag only matches in lowercase and without spaces, so `[offset: 500]` or `[Offset:500]` is dropped as an ordinary ID tag and the lyrics stay unshifted in both line and word mode. The FeiNiu provider's own offset pattern already accepts both forms.",
+   "fix": "Use `^\\[offset:\\s*([+-]?\\d+)\\s*\\]$` with `re.IGNORECASE`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several timestamps keeps only the first one, but the code now creates one line per timestamp with shifted word timings.",
+   "fix": "Say that such a line is repeated once per timestamp, with its word timings shifted to match."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/helpers/test_lyrics.py",
+   "line": 327,
+   "explanation": "This test claims to check the wire format but uses the standard `json` module, which always accepts named tuples. The server serializes with orjson, which needs its own conversion for them, so the test would still pass if that conversion broke.",
+   "fix": "Serialize through `serialize_to_json` from `music_assistant.helpers.json`, or through a `SuccessResultMessage`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 1006,
+   "explanation": "The new tests cover only the parsers. Nothing tests that word timings are requested only when the server supports version 2 of the lyrics extension, that the `main` entry is chosen over other kinds, or that the LRC or plain text is returned next to the word lyrics.",
+   "fix": "Add a provider test with a mocked `get_lyrics_by_song_id` that returns a translation entry before the main one."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "AI radio is the only in-server caller that unpacks the result of `metadata.get_track_lyrics`, and it now unpacks three values.",
+   "file": "music_assistant/providers/ai_radio/rendering.py",
+   "line": 806
+  },
+  {
+   "fact": "Music Quiz calls `get_track_lyrics` only to prefetch and ignores the result, so the extra item doesn't affect it.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1574
+  },
+  {
+   "fact": "`normalize_lrc_lyrics` drops the offset tag after applying it, so normalizing stored or already returned lyrics again doesn't shift them twice.",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 67
+  },
+  {
+   "fact": "FeiNiu applies offsets itself and removes the tag before normalizing its synced lyrics, so the new offset handling doesn't shift them again.",
+   "file": "music_assistant/providers/feiniu_music/lyrics.py",
+   "line": 77
+  },
+  {
+   "fact": "The server's JSON helper turns any tuple, named tuples included, into a list, so HTTP API clients still get an array with the new item at the end.",
+   "file": "music_assistant/helpers/json.py",
+   "line": 33
+  },
+  {
+   "fact": "`API_SCHEMA_VERSION` goes from 139 on the base branch to 140, which covers the new `word_lyrics` field and the third result item.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the generated API docs now describe the lyrics result as an object while the server sends an array. The four minor points cover offset tag matching, an outdated docstring and test coverage.",
+ "request_id": "server-9263-push-b3e684ffc3ac",
+ "seconds": 195.772374184,
+ "credits": 144.70158
+}
