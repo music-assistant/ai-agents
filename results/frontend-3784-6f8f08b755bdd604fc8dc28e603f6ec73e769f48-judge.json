@@ -1,0 +1,123 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6f8f08b755bdd604fc8dc28e603f6ec73e769f48",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The close button stays active during a submit, and close() bumps stepSeq. If another flow is opened before the old response arrives, open is true and seq differs, so pushedAhead is set and startAtTop scrolls and refocuses the new flow. Before this PR the same case returned without touching the dialog.",
+    "file": "src/components/SetupFlowDialog.vue",
+    "line": 1035
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The stopped blur does skip the re-render in TextField. It only matters when a required field already holding its default is emptied and the step text is pressed next. Text and number fields then still show the default as their placeholder, and the submitted value is that default.",
+    "file": "src/components/SetupFlowDialog.vue",
+    "line": 1081
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Leaving the link out of progress and finish steps is deliberate: a code comment explains it and a test covers both types. Only the PR description, which says every step, is inaccurate.",
+    "file": "src/components/SetupFlowDialog.vue",
+    "line": 523
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A required advanced dropdown whose default is an empty string would indeed stay visible. That is a rare setup, and the only effect is one extra, correctly filled field; the step can still be submitted.",
+    "file": "src/composables/useStepAdvancedEntries.ts",
+    "line": 36
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The standard covers shared or heavy logic. These are three short handlers tied to this dialog's own DOM and used nowhere else, and the dialog tests already cover them.",
+    "file": "src/components/SetupFlowDialog.vue",
+    "line": 1069
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't link this item: backlog#123 appears only as the example in the PR template's comment, and the related issue is given as none."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't link this item; it changes the provider setup dialog, not an onboarding page."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't link this item; it changes the provider setup dialog, not an onboarding page."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't link this item; the requirement is about the onboarding page."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Scroll back to the top whenever the step changes, including to an external or progress step, keep the position when the same step appears again, and add a test.",
+    "raised_by": [
+     "pullreview-6510605786",
+     "review-5057353138"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The setup guidance is much clearer, and there's one change left to make. The earlier scrolling issue is fixed: external and progress steps now open at the top, repeated steps keep their scroll position, and tests cover both cases.\n\n**Requested changes**\n\n1. [PROBLEM] A late response from a closed setup can make a new setup scroll to the top and move focus away from the field you're typing in (see the comment on `SetupFlowDialog.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/SetupFlowDialog.vue",
+    "line": 1034,
+    "body": "[PROBLEM] If you submit a step, close the dialog and start another setup before the response arrives, the old response can scroll the new setup to the top and move focus to its first field. Ignore the response if the dialog is closed or the current step belongs to a different setup.",
+    "suggestion": "    if (!open.value || step.value?.flow_id !== flowId) return;"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a late response from a closed setup flow can scroll and refocus a newly opened one. The earlier scroll position point is fixed."
+ },
+ "request_id": "frontend-3784-issue-8077568312",
+ "seconds": 99.79408470100009,
+ "credits": 75.75618
+}
