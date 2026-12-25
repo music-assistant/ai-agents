@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a1b7e8875e57d46b6cd2a762b6f4659bd9ca4900",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/ytmusic/helpers.py",
+   "line": 676,
+   "explanation": "The new session has access to HTTP responses but discards Retry-After headers. The outer gate only detects a 429 from the exception text and applies its default backoff, so it can resume requests before YouTube's requested wait expires."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 236,
+   "explanation": "Applying `_is_generic` to secrets excludes every four-digit numeric PIN, despite explicitly collecting PIN settings and accepting secrets of length four. A configured PIN appearing in an error message can therefore survive redaction and reach a shared report or AI prompt."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 457,
+   "explanation": "The album listing can parse an entire cached library without suspending because both cache hits and async-generator yields can complete synchronously. Add a cooperative suspension per item, as the updated track listing does."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 482,
+   "explanation": "The saved-show listing also processes cached pages without a guaranteed suspension per item. Add `await asyncio.sleep(0)` to keep large podcast libraries from holding the audio event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1984,
+   "explanation": "The new private migration helper has a multi-paragraph docstring explaining implementation details. Keep its docstring to one line and move necessary rationale beside the relevant code."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2438,
+   "explanation": "The new private page-rebuilding helper has a lengthy parameter-by-parameter docstring, contrary to the review guideline for private methods. A single sentence describing its contract is sufficient."
+  }
+ ],
+ "request_id": "server-9341-push-a1b7e8875e57",
+ "seconds": 29.774031065000003,
+ "credits": 188.50352
+}
