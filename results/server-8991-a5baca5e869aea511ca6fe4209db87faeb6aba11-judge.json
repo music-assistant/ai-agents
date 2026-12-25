@@ -1,0 +1,202 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a5baca5e869aea511ca6fe4209db87faeb6aba11",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "remove_provider_mapping rebuilds the item only when exactly one mapping remains. With a streaming match, a second account or a third file left, the kept track keeps the artists merged in from the detached file, and its title and duration if that file was synced first. detach_retagged_file only restores album links, and later syncs see no change to correct it. The album part of this point is covered by the still open album request.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1069
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Album links are only cleared when no streaming mapping is left, so with a streaming match the original track stays on the detached file's album. This was already requested as a problem in the last review, the code still behaves this way, and no maintainer waived it. It keeps that severity.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1074
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Two unrelated servers would need the same item ID for files that also ended up on the same library track, which is not plausible in normal use. Treating the same domain and item ID as one file was requested in an earlier review so that two accounts on one server split correctly, and a test covers it.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1022
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The remaining file can be asked for a second time when one mapping is left, but that is at most one extra lookup per detached file, on the user's own server. Passing remaining_item would also skip the album mapping cleanup in remove_provider_mapping, so it is an optional optimisation.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1878
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Count only mappings from providers that serve the user's own files as other files, and test a lone file with a streaming match.",
+    "raised_by": [
+     "pullreview-6323461332",
+     "review-4907295004"
+    ],
+    "settled_by": [
+     "review-4992373640",
+     "review-4992386133"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Restore the kept file's disc and track number after the split.",
+    "raised_by": [
+     "pullreview-6323461332",
+     "review-4907295008"
+    ],
+    "settled_by": [
+     "review-4992373731",
+     "review-4992386183"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Force the item index in the recording ID query.",
+    "raised_by": [
+     "pullreview-6323461332",
+     "review-4907295011"
+    ],
+    "settled_by": [
+     "review-4992373805",
+     "review-4992386260"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep copies that all got the same new recording ID on one track.",
+    "raised_by": [
+     "pullreview-6429562084",
+     "review-4992420801"
+    ],
+    "settled_by": [
+     "review-5039306484",
+     "review-5039333716"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Read the remaining files before removing the retagged one, so a failed fetch doesn't drop it from the library.",
+    "raised_by": [
+     "pullreview-6429562084",
+     "review-4992420802"
+    ],
+    "settled_by": [
+     "review-5039306686",
+     "review-5039333991"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Normalize stored recording IDs before comparing them.",
+    "raised_by": [
+     "pullreview-6429562084"
+    ],
+    "settled_by": [
+     "issue-8011074262",
+     "issue-8011158154"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Split files that were all retagged to different new recording IDs.",
+    "raised_by": [
+     "pullreview-6486747998",
+     "review-5038430064"
+    ],
+    "settled_by": [
+     "review-5039307188",
+     "review-5039334522"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Detach a retagged file for every account on the same server.",
+    "raised_by": [
+     "pullreview-6486747998",
+     "review-5038430072"
+    ],
+    "settled_by": [
+     "review-5039307405",
+     "review-5039334740"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Save the new recording ID once all copies agree, so later syncs don't fetch them again.",
+    "raised_by": [
+     "pullreview-6486747998",
+     "review-5038430084"
+    ],
+    "settled_by": [
+     "review-5039307644",
+     "review-5039334975"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Remove the original track from the detached file's album, also when a streaming match is left on the track.",
+    "raised_by": [
+     "pullreview-6429562084",
+     "review-4992420805",
+     "pullreview-6487479941",
+     "review-5039042919"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @pcc0x! The split works when the original track has just one source left, but it can keep details from the retagged file when several sources remain. All earlier requests except the album cleanup are fixed.\n\n**Requested changes**\n\n1. [PROBLEM] The original track can keep the retagged file's artists, title and duration even after later syncs (see the comment on `tracks.py:1069`).\n2. [PROBLEM] Still open from the last review: when the original track has a streaming match and the files are on different albums, the retagged file's album can still list both songs. At `tracks.py:1074`, remove the original track from that album unless a remaining file or the streaming match belongs there.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1069,
+    "body": "[PROBLEM] When a streaming match, a second account on the same server or a third file remains alongside the kept file, sync leaves the retagged file's artists on the original track. If the retagged file synced first, the original track also keeps its title and duration. Rebuild the original track from the matching file already fetched in `kept_tracks`, preserve its other sources, and add a test that syncs the retagged file first and checks all three details with multiple sources left.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain: the original track can keep the detached file's title, duration and artists when several mappings are left, and the earlier album cleanup request for tracks with a streaming match is still open."
+ },
+ "request_id": "server-8991-push-a5baca5e869a",
+ "seconds": 86.98388244900002,
+ "credits": 69.22004
+}
