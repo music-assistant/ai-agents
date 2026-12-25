@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "274c87451a76471cb89a08e3943479e31371d5a9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/SetupFlowDialog.vue",
+   "line": 851,
+   "explanation": "Only a new FORM step is scrolled back to the top. All steps share the same scrolling body, so after scrolling down a long form and pressing Next, an EXTERNAL or PROGRESS step that is taller than the dialog (likely on a phone) opens scrolled down, with its instructions out of view.",
+   "fix": "Reset the body's scroll position on every step change, and keep only the focus part specific to forms."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/SetupFlowDialog.vue",
+   "line": 1084,
+   "explanation": "Stopping the blur of an empty field also skips TextField's own blur handler, which puts the default back on screen. If a user empties a required field that has a default and then presses the step's text, the field stays empty while the form still holds the default, so Next submits a value the user can't see.",
+   "fix": "Let the blur reach the field and suppress only the marking as touched, or skip this for entries that have a default."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The injected help defaults to undefined, so config fields used outside a ConfigEntryRow, such as those in PlayerOptionField, write out no help and get no extra aria-describedby.",
+   "file": "src/composables/useFieldHelp.ts",
+   "line": 32
+  },
+  {
+   "fact": "Help is only provided when inlineHelp is set, and only SetupFlowDialog sets it, so the rows in EditConfig, ProtocolConfigSection and MultiChannelSpeakers keep their help button.",
+   "file": "src/views/settings/ConfigEntryRow.vue",
+   "line": 205
+  },
+  {
+   "fact": "EditConfig keeps the same order of precedence for showing advanced entries: the host's prop, then the choice made on this form, then the stored preference or expert mode.",
+   "file": "src/views/settings/EditConfig.vue",
+   "line": 287
+  },
+  {
+   "fact": "The required-field message was the only use of settings.invalid_input in the code, and its replacement auth.field_required already exists in en.json, so removing the key leaves no missing text.",
+   "file": "src/views/settings/ConfigEntryField.vue",
+   "line": 340
+  },
+  {
+   "fact": "The catalog dialog passes its own community flag to the shared helper, so community entries still only get https documentation links and other entries keep the general web link check.",
+   "file": "src/components/settings/catalog/CatalogEntryDialog.vue",
+   "line": 270
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: steps other than forms can open scrolled past their instructions. One minor point: an emptied required field with a default can stay blank while its default is submitted.",
+ "request_id": "frontend-3784-issue-8077239111",
+ "seconds": 211.05865372300002,
+ "credits": 165.93538
+}
