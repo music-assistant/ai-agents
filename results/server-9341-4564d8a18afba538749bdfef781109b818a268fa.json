@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4564d8a18afba538749bdfef781109b818a268fa",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2393,
+   "explanation": "The unchanged-checksum branch ignores both a changed total and the age of the last full read. Ordinary pages retain the cache's 30-day default expiration, so even a weekly full sync can return stale entries and subsequently mark the incorrect library as synchronized; invalidate those pages when the total changes or the weekly read is due."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/ytmusic/helpers.py",
+   "line": 676,
+   "explanation": "The paced session returns HTTP responses without inspecting Retry-After, and the outer handler only recognizes a 429 exception by its message. A service-requested wait longer than the default backoff is therefore not honored; apply the response's Retry-After to the shared throttler before returning it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 457,
+   "explanation": "The saved-album generator still parses and yields every entry without a guaranteed suspension, contrary to the repository's event-loop rule for unbounded listings. Add the cooperative yield used by the changed track generator."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 482,
+   "explanation": "The saved-show generator likewise has no guaranteed suspension per entry, including when filtering out audiobooks. Yield control on every iteration so large cached listings cannot monopolize the event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1984,
+   "explanation": "The new private migration helper has a multiline docstring explaining implementation details. Keep its docstring to one line and move any necessary rationale into an inline comment."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2378,
+   "explanation": "The new private pagination helpers use lengthy docstrings with parameter lists. Reduce them to one-line descriptions and reserve inline comments for the non-obvious page reconstruction logic."
+  }
+ ],
+ "request_id": "server-9341-push-4564d8a18afb",
+ "seconds": 29.78253518400001,
+ "credits": 171.88992
+}
