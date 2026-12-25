@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7a2cbcbc566928f2a9d84b106464d40ecaad3f3d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 853,
+   "explanation": "The unconditional tolerant fallback also affects get_track_by_name(), which radio playback uses for artwork. Because that lookup compares artists non-strictly, a request for \u201cHoodie Ellen - Hello\u201d can now resolve to \u201cHoodie Allen - Hello\u201d despite the documented requirement that these lookups remain literal; provide a way for identity-sensitive callers to disable the fallback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3318,
+   "explanation": "This comprehension processes up to 25,000 library rows on the event loop without yielding, contrary to the project's event-loop standard. Move candidate conversion into the worker that already performs ranking, or iterate cooperatively."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 968,
+   "explanation": "Calling item_ids.index() for every returned item makes restoring the ranking quadratic on the event loop, particularly for large artist searches. Build an ID-to-position dictionary once and use it as the sort key."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3822,
+   "explanation": "The combined search now runs fuzzy comparisons, including SequenceMatcher, synchronously over every result from every provider before applying the limit. Move this CPU-heavy ranking off the event loop so searches with large limits or multiple providers cannot stall playback."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3758,
+   "explanation": "The new private methods _add_tolerant_library_results and _combine_search_results have multiline docstrings with parameter lists. Keep private-method docstrings to one line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3217,
+   "explanation": "The four new private search methods use multiline docstrings with parameter lists. Condense them to one-line summaries."
+  }
+ ],
+ "request_id": "server-8874-push-7a2cbcbc5669",
+ "seconds": 39.19194238199999,
+ "credits": 253.64652
+}
