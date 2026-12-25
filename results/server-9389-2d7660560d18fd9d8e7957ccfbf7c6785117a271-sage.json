@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2d7660560d18fd9d8e7957ccfbf7c6785117a271",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1582,
+   "explanation": "The stored `failed_items` expire after `LIBRARY_FULL_SYNC_INTERVAL`, the same age at which the weekly full sync becomes due, so that sync gets `state = None` from the cache. A permanently failing item then counts as a first failure and `marker: None` is stored, so the next scheduled sync reads the whole unchanged library again (two full reads per week instead of one). Keep the entry longer than the interval (e.g. twice as long; the `full_sync_at` check already enforces the weekly run) and add a test for a repeated failure across the weekly sync.",
+   "principle": "Keep the load on music services low: do not re-fetch what is already known to be unchanged.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  }
+ ],
+ "request_id": "server-9389-issue-8051318530",
+ "seconds": 57.387513506999994,
+ "credits": 59.04102
+}
