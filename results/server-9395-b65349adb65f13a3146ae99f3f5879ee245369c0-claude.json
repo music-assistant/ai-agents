@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b65349adb65f13a3146ae99f3f5879ee245369c0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3488,
+   "explanation": "Closing the prefetch assumes the next track can be read again from second 0, but a full Minimal buffer (60 s) keeps only 12 s behind the reader. With a standard crossfade of 12 to 15 s, the prefetch evicts second 0 of a longer track, so at an album join with an upmix choice on, `is_valid(0)` fails and the source is opened and decoded again, which can delay the join and fetches the track twice.",
+   "fix": "Only drop the prefetch if the next track's buffer is still valid at its start position; otherwise keep the prefetched stream. Add a test with a full 60 s buffer and a 15 s crossfade."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The placement now returns a ComplexFilter instead of a string. The filter graph builder renders its {in} and {out} labels and accepts plain filters before and after it, so the queue read and the live source path both work.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1248
+  },
+  {
+   "fact": "The Sendspin member pipeline already takes ComplexFilter entries in its filter tuple and puts the placement ahead of the member's own filters.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2599
+  },
+  {
+   "fact": "The new lead_in_frames parameter of get_raw_stream defaults to 0, so callers that don't pass it get the same audio as before.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 466
+  },
+  {
+   "fact": "The highest crossover a player can be set to is 200 Hz, below the 250 Hz split, so the bass that bass management takes stays mostly on the front pair.",
+   "file": "music_assistant/constants.py",
+   "line": 204
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: at an album join, dropping the prefetched read can force the next track's source to be opened again when the buffer is small. The placement filter, the lead-in and their other callers hold up on reading.",
+ "request_id": "server-9395-issue-8055719542",
+ "seconds": 170.53848045,
+ "credits": 151.611
+}
