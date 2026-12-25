@@ -8,140 +8,144 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The missed-change note is dropped once the write is handed over. A new connection clears the record of what was sent, and report_agrees() ignores the name, so a rename lost with a dying connection leaves the old name. This needs a rename in the short window before the disconnect is noticed, and only affects the name stored on one speaker.",
-    "file": "music_assistant/providers/sendspin/multi_channel.py",
-    "line": 1166
-   },
-   {
-    "ids": [
-     "C1"
-    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The early return for a speaker that can't take two channels does skip recording the missed edit. It takes a left-and-right speaker that reconnects as mono only, a rename during that time, and a later return to stereo, which is unlikely in normal use. The only effect is an old name stored on that speaker; it still plays in its set.",
+    "reason": "The gap is real: the _can_hold return does not record a missed edit. It needs a two-channel speaker that comes back offering mono only, a rename in that period, and then stereo again. The only effect is an old group name stored on that one speaker until the next edit; playback and set membership are unaffected.",
     "file": "music_assistant/providers/sendspin/multi_channel.py",
     "line": 1152
    },
    {
     "ids": [
-     "B1",
-     "C2"
+     "A2",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private _store_group() now has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. Style only.",
+    "reason": "The docstring of the private _store_group is now multi-line with a parameter list; the review guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/sendspin/multi_channel.py",
     "line": 1136
    },
    {
     "ids": [
-     "B2",
-     "C3"
+     "A3",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private _add_speakers_to_set() has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. Style only.",
+    "reason": "The new private _add_speakers_to_set has a multi-line docstring with a parameter list that partly repeats the public method; the review guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/sendspin/provider.py",
     "line": 2855
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The missed-change note is dropped once the write is handed over, so a write lost with the connection is not repeated for a name-only change. It needs a rename in the short window before the server notices the speaker is gone, and only leaves an old name on that speaker.",
+    "file": "music_assistant/providers/sendspin/multi_channel.py",
+    "line": 1166
    }
   ],
   "spec": [
    {
     "requirement": "The group carries the layout of its widest player; every member gets its own version.",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9365; this PR only changes how a set is picked up from its speakers and stored on them."
+    "evidence": "Delivered in music-assistant/server#9365; this PR only changes how reported groups are read and stored."
    },
    {
     "requirement": "A stereo member gets the stereo mix.",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9365; not part of this PR."
+    "evidence": "Delivered in music-assistant/server#9365; not touched here."
    },
    {
     "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
     "status": "not-applicable",
-    "evidence": "The PR says it is preparation only. Its part, reading a reported group as a whole, is in music_assistant/providers/sendspin/multi_channel.py:215 and covered by test_a_reported_group_is_read_as_a_whole and test_two_speakers_that_report_the_group_of_a_set_join_it_together."
+    "evidence": "The description says this PR is only preparation for larger sets. The preparation is read_reported_set() in music_assistant/providers/sendspin/multi_channel.py:215."
    },
    {
-    "requirement": "The others keep their own channel and play on when a speaker is away (a stereo pair and 2.1 keep today's rule), and the subwoofer channel combines with the crossover as decided.",
+    "requirement": "When a speaker is away, a stereo pair and 2.1 keep today's rule.",
+    "status": "met",
+    "evidence": "The diff does not change the code that picks the channels played while a speaker is away: music_assistant/providers/sendspin/multi_channel.py:824."
+   },
+   {
+    "requirement": "The subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change playback with a speaker away or the crossover."
+    "evidence": "The PR does not change audio processing."
    },
    {
     "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9387; not part of this PR."
+    "evidence": "Delivered in music-assistant/server#9387; not touched here."
    },
    {
     "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
     "status": "not-applicable",
-    "evidence": "Outside the preparation work this PR describes."
+    "evidence": "Outside this preparation PR."
    },
    {
     "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
     "status": "not-applicable",
-    "evidence": "The PR keeps the layouts of today (stereo, 2.1 and 1.1) and only prepares for more."
+    "evidence": "The PR adds no layouts; the description says it covers preparation only."
    },
    {
     "requirement": "The universal group follows the same rule.",
     "status": "not-applicable",
-    "evidence": "Outside the preparation work this PR describes."
+    "evidence": "Outside this preparation PR."
    },
    {
     "requirement": "More channels in the dialog that combines speakers.",
     "status": "not-applicable",
-    "evidence": "Outside the preparation work this PR describes."
+    "evidence": "Outside this preparation PR."
    },
    {
     "requirement": "Lab test: a tone per channel, each found at its own speaker.",
     "status": "not-applicable",
-    "evidence": "Outside the preparation work this PR describes."
+    "evidence": "Outside this preparation PR."
    },
    {
     "requirement": "Combining speakers stays a Sendspin feature; other players do not get it.",
     "status": "met",
-    "evidence": "The code changes stay within the Sendspin provider: music_assistant/providers/sendspin/provider.py:2781."
+    "evidence": "The code changes are limited to the Sendspin provider: music_assistant/providers/sendspin/provider.py:2848."
    }
   ],
   "human_points": [
    {
-    "point": "A speaker that was offline when its set was renamed should get the new name when it reconnects, with a test for it.",
+    "point": "A speaker that was offline when its set was renamed should get the new name when it reconnects, with a test.",
     "raised_by": [
-     "pullreview-6503486081",
      "review-5052043929"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Discovering a set can overwrite the name another server gave a speaker's new group after Music Assistant removed that speaker from a set.",
+    "point": "Resend a replaced group on an edit, or correct what the README says about when an edit restores it.",
     "raised_by": [
-     "pullreview-6504752037",
+     "review-5052946230"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "After a speaker is removed from a set, discovering the new group another server gave it can overwrite that group's name.",
+    "raised_by": [
      "review-5052946224"
     ],
     "settled_by": [
      "review-5052982605"
     ],
     "status": "waived"
-   },
-   {
-    "point": "Editing a set doesn't always restore a group that another server replaced, so either resend it or correct the README.",
-    "raised_by": [
-     "pullreview-6504752037",
-     "review-5052946230"
-    ],
-    "settled_by": [],
-    "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8057895603"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover the distinction between discovering a set without changing what its speakers store and sending them edits made in Music Assistant.\n\nThe earlier rename issue is fixed: a speaker that was offline when its set was renamed now gets the new name when it reconnects. The README now explains when an edit restores a group that another server replaced. We've also set aside the concern about overwriting another server's group name after removing a speaker from a set, as agreed in the thread. The README documents that behaviour too.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both discovering a set without changing what its speakers store and sending them edits made in Music Assistant.\n\nBoth earlier requests are addressed. A speaker that was offline when its set was renamed now gets the new name when it reconnects, and the README explains when an edit restores a group that another server replaced.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -151,13 +155,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Preparation for music-assistant/backlog#566: reads a multi-channel set reported by its speakers as a whole, without writing it back to them. Surround layouts themselves are not included.",
+    "covers": "Preparation for backlog#566: a multi-channel group that Sendspin speakers report is read as a whole and no longer written back to them. It adds no surround layouts yet.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the four remaining points are minor, and the earlier ones are fixed or waived. A test on a real Sendspin speaker is not confirmed yet."
+  "summary": "Only minor points remain, and the earlier requested changes are fixed or waived. The lab run used real Sendspin speakers but made no multi-channel player, so reading reported groups is covered by tests only."
  },
- "request_id": "server-9398-issue-8057727000",
- "seconds": 54.316139299999975,
- "credits": 51.31692
+ "request_id": "server-9398-issue-8057895603",
+ "seconds": 64.15259374700001,
+ "credits": 55.0543
 }
