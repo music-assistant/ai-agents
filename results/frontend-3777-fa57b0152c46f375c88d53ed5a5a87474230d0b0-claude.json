@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fa57b0152c46f375c88d53ed5a5a87474230d0b0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/MultiChannelPlayerDialog.vue",
+   "line": 331,
+   "explanation": "This check stops a speaker from taking both left and right of a 2.1 when the server's layouts end at 2.1, which works as a fallback for an older server. The [project guidelines](https://github.com/music-assistant/frontend/blob/main/CLAUDE.md) rule those out because the frontend ships with the server, and `canHoldChannels` already decides which channels a speaker can share.",
+   "fix": "Drop the `hasWideLayout` condition and its comment from `canPlayTogether`, and update the tests that expect no sharing up to 2.1."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `canPlayTogether` parameter defaults to never sharing, so `assignChannelSpeaker` and `changeChannelLayout` still move a speaker when a caller leaves it out.",
+   "file": "src/helpers/multi_channel.ts",
+   "line": 213
+  },
+  {
+   "fact": "The channel order now lists the side pair before the rear pair. It only sorts speakers for display and numbers new members; layouts are matched regardless of order.",
+   "file": "src/helpers/multi_channel.ts",
+   "line": 28
+  },
+  {
+   "fact": "The subwoofer dialog and its event are fully replaced: no reference to the old names is left in the code, and the new dialog is mounted in the default layout.",
+   "file": "src/layouts/default/View.vue",
+   "line": 41
+  },
+  {
+   "fact": "The second speaker is optional and undefined fields are dropped when the command is serialized, so adding a single speaker sends the same command as before.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2984
+  },
+  {
+   "fact": "`onlySpeakers` is optional and off by default, so other players still show stored settings for speakers they no longer have.",
+   "file": "src/components/dsp/DSPConvolution.vue",
+   "line": 158
+  }
+ ],
+ "unread": [],
+ "summary": "The change covers the layouts from 3.0 to 7.1 and adding or removing speakers as the spec asks. One minor point remains, about a check that acts as a fallback for older servers.",
+ "request_id": "frontend-3777-issue-8068428049",
+ "seconds": 155.83597893899997,
+ "credits": 134.60354
+}
