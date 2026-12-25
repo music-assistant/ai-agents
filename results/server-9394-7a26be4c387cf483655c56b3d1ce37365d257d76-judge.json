@@ -6,32 +6,32 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The check does run on the raw option, and play_media also drops the step for None. But the default enqueue settings only offer play and replace (plus auto for tracks, which resolves to one of those). Only an old stored add or next default is affected, in a request without an option within a second of a skip, and that case behaves as it did before this PR.",
+    "reason": "The gap is real but narrow. The settings only offer play, replace and, for tracks, auto, so an omitted option normally starts playback and should drop the step. Only an add or next default still stored from before, with a request that names no option within a second of a skip, still loses it. That is unchanged from the base branch, and explicit add, play next and replace next are fixed.",
     "file": "music_assistant/controllers/player_queues/config.py",
-    "line": 175
+    "line": 192
    },
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "play_index takes the playback lock before it runs, so a lock timeout raises out of _move_to_index without clearing the transitioning flag. It needs a mix fetch that holds the lock for more than 120 seconds right after a skip, which is rare, and the next play, pause or stop recovers it.",
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 3612
+    "reason": "If a mix fetch holds the playback lock past its 120 second timeout, the step's play_index fails as busy, and the loader no longer clears the transitioning flag because a step was pending. It needs a very long fetch right after a skip, and the next play, pause or stop recovers it.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1645
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "After a Previous, committed_index takes the higher buffered index when the next item can't be replaced, so play next lands behind the track that was left. The skip itself still works; only the place of the added item is off, in a one-second window on some players.",
+    "reason": "committed_index takes the higher of the current and buffered index, and a Previous only lowers the current one. On a player that can't replace its next item, a play next within that second goes in behind the track being left. The step itself still plays, so only the position of the added item is off.",
     "file": "music_assistant/controllers/player_queues/helpers.py",
     "line": 541
    }
@@ -40,16 +40,18 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8054553806"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The new test covers two quick skips while music is being added to the queue, including when adding a mix. No changes requested, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Next and Previous now work as expected even when music is queued right away, and adding a mix keeps the title on the track you skipped to until it starts playing.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "network speaker",
+   "device": "squeezelite player",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -58,9 +60,9 @@
     "draft": null
    }
   },
-  "summary": "The fix keeps a pending skip when media is only enqueued, and a scenario test covers it. Only minor edge cases remain, so no changes are requested."
+  "summary": "No requested changes: the skip now survives explicit add, play next and replace next, and a maintainer confirmed it in the lab. Three narrow edge cases remain as minor findings."
  },
- "request_id": "server-9394-issue-8052664355",
- "seconds": 85.242866902,
- "credits": 72.1603
+ "request_id": "server-9394-issue-8054554674",
+ "seconds": 66.918549742,
+ "credits": 73.2917
 }
