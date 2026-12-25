@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d9af2de9d3fd91a0fceaf513d0eaf2be3e3617c8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 324,
+   "explanation": "AirPlay awaits this check inside the per-provider mDNS lock (line 485), so each silent speaker now holds up every other AirPlay event for 5 seconds instead of 1.5. If four speakers go away together, the last is only removed after about 20 seconds, and a speaker that appears meanwhile waits too, so the description's \"at most 5 seconds after its goodbye\" only holds for a single speaker.",
+   "fix": "Run the check for a removed device outside the shared lock, for example in a task per device, and apply the removal under the lock only if the device is still gone."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The AirPlay provider is the only caller of async_confirm_mdns_service. It only uses the boolean result to keep or unregister the player, so the return contract is unchanged; only the wait is longer.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 508
+  },
+  {
+   "fact": "The replay on provider load now gets its services from _cached_mdns_services, which applies the same pointer type and expiry filter as the inline code it replaces, so it selects the same services.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 517
+  },
+  {
+   "fact": "The replay confirmation still uses MDNS_CONFIRM_TIMEOUT, so the new 5 second timeout does not slow down provider loading.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 570
+  }
+ ],
+ "unread": [],
+ "summary": "The longer wait and the check for a new announcement fit the reported problem and are covered by tests. One minor point: the wait holds the shared AirPlay discovery lock, so it adds up when several speakers go away together.",
+ "request_id": "server-9393-issue-8052230312",
+ "seconds": 67.52814953199999,
+ "credits": 68.30014
+}
