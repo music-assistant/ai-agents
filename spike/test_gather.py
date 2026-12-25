@@ -43,12 +43,12 @@ def fake(monkeypatch, tmp_path):
     monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/ai-agents")
     monkeypatch.setenv("READ_TOKEN", "read")
     gh, web = FakeGitHub(), FakeWeb()
-    gh.edits = {"lastEditedAt": None, "timelineItems": {"nodes": []}}
+    gh.edits, gh.errors = {"lastEditedAt": None, "timelineItems": {"nodes": []}}, {}
 
     def api(method, path, token, body=None, **kwargs):
         if path == "graphql":
             assert "mutation" not in body["query"] and body["variables"] == {"owner": "music-assistant", "name": "support", "number": NUMBER}
-            return {"data": {"repository": {"issue": gh.edits}}}
+            return {"data": {"repository": {"issue": gh.edits}}, **gh.errors}
         return gh.api(method, path, token, body, **kwargs)
     monkeypatch.setattr(pr, "api", api)
     web.install(monkeypatch)
@@ -101,7 +101,10 @@ def test_a_title_or_body_changed_since_the_fix_stops_it(fake, capsys):
 
 @needs_ma_triage
 def test_edits_that_cant_be_read_stop_it(fake):
-    fake.edits = None
+    # An answer with errors may say that nothing changed
+    fake.errors = {"errors": [{"type": "FORBIDDEN", "path": ["repository", "issue", "lastEditedAt"]}]}
+    assert gather.main([str(NUMBER), str(fake.folder)]) == 1 and not fake.folder.exists()
+    fake.edits, fake.errors = None, {}
     assert gather.main([str(NUMBER), str(fake.folder)]) == 1 and not fake.folder.exists()
 
 

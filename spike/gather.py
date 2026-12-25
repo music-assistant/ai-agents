@@ -43,6 +43,8 @@ def before_fix(comments, cutoff):
 def last_change(number, token):
     """When the issue's title or body last changed, or None."""
     found = rg.again(pr.api, "POST", "graphql", token, {"query": CHANGES, "variables": {"owner": pr.ORG, "name": sg.REPO, "number": number}})
+    if found.get("errors"):
+        raise RuntimeError("the issue's edits can't be read")
     issue = found["data"]["repository"]["issue"]
     times = [issue["lastEditedAt"], *(node["createdAt"] for node in issue["timelineItems"]["nodes"])]
     return max((pr.parse_time(at) for at in times if at), default=None)

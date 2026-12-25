@@ -182,39 +182,36 @@ def repro_judge():
     box, out = Path.cwd(), Path(os.environ["BOT_OUT"])
     prompt = (Path(__file__).resolve().parent / "repro-judge.md").read_text(encoding="utf-8")
     model = (box / "model.txt").read_text(encoding="utf-8")
-    result = run(prompt, box, out, model, JUDGE_SECONDS, repro_answers_errors, parse=repro_answers)
+    result = run(prompt, box, out, model, JUDGE_SECONDS, repro_errors, parse=repro_answer, last=True)
     if result["status"] != "ok":
         return 1
-    save(out / "judged.json", result["answer"][-1])
+    save(out / "judged.json", result["answer"])
     return 0
 
 
-def repro_answers(text):
-    """Every JSON object in a text that answers one of the judge's questions, or else the last object alone; None without any.
+def repro_answer(message):
+    """The JSON object that a message is, apart from white space and one code fence around it, or else "".
 
-    The patch may hold an answer that the judge quotes, so object_of's largest one needn't be the judge's own."""
-    found, text, decoder, at, tries = [], text[-300_000:], json.JSONDecoder(), 0, 0
-    while (at := text.find("{", at)) >= 0:
-        try:
-            value, at = decoder.raw_decode(text, at)
-            found.append(value)
-        except (ValueError, RecursionError):
-            at += 1
-            tries += 1
-            if tries == 3000:
-                return None
-    return [value for value in found if set(value) & set(REPRO_GOOD)] or found[-1:] or None
+    Nothing is searched for: an answer among other text may be one that the judge quotes from the patch."""
+    fenced = re.fullmatch(r"```(?:json)?\s(.*)```", message.strip(), re.S)
+    try:
+        value = json.loads(fenced[1] if fenced else message.strip(), object_pairs_hook=no_repeats)
+    except (ValueError, RecursionError):
+        return ""
+    return value if isinstance(value, dict) else ""
 
 
-def repro_answers_errors(answers):
-    """What is wrong with the judge's answers, in fixed words: they must all say the same, and the last must have the right shape."""
-    if len({json.dumps([answer.get(key) for key in REPRO_GOOD]) for answer in answers}) > 1:
-        return ["there must be only one answer"]
-    return repro_errors(answers[-1])
+def no_repeats(pairs):
+    """An object's keys and values as a dict; ValueError when a key is there twice, of which json.loads would keep the last."""
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError("a key is there twice")
+    return dict(pairs)
 
 
 def repro_errors(answer):
     """What is wrong with the shape of the judge's answer about a patch, in fixed words."""
+    if answer == "":
+        return ["the last message must be one JSON object and nothing else"]
     errors = [f"{key} must be yes, no or unsure" for key in REPRO_GOOD if answer.get(key) not in ("yes", "no", "unsure")]
     why = answer.get("why")
     if not (isinstance(why, str) and why.strip() and len(why) <= 2000):
@@ -287,13 +284,13 @@ def leg(entry, box, out, parse, check):
         save(out / "result.json", {"status": "crash", "error": type(err).__name__})
 
 
-def run(prompt, box, out, model, seconds, check, parse=None, name="run", effort=None):
+def run(prompt, box, out, model, seconds, check, parse=None, name="run", effort=None, last=False):
     """Ask the model, which reads box, for a JSON answer, and once more if there is none or check finds errors in it.
 
     check gets the object and returns a list of errors in fixed words, which go into the second prompt. seconds covers both
-    runs. parse finds the answer in the model's text (array_of for a list); name names the runs' folders, so that several
-    runs in one process don't meet. Returns, and writes to out/result.json: status (ok, timeout, exit, no-json or
-    bad-shape), answer (only when ok), seconds, and credits (None when a run didn't say).
+    runs. parse finds the answer in the model's text (array_of for a list): all it said, or with last only its last message.
+    name names the runs' folders, so that several runs in one process don't meet. Returns, and writes to out/result.json:
+    status (ok, timeout, exit, no-json or bad-shape), answer (only when ok), seconds, and credits (None when a run didn't say).
     """
     parse = parse or object_of
     began, asked, credits, answer = time.monotonic(), prompt, [], None
@@ -304,7 +301,7 @@ def run(prompt, box, out, model, seconds, check, parse=None, name="run", effort=
         if code != 0:
             status, reason = ("timeout", None) if code is None else ("exit", exit_reason(out / turn))
             break
-        answer = parse(text)
+        answer = parse(last_message_of(out / turn) if last else text)
         none = "there was no JSON array in it" if parse is array_of else "there was no JSON object in it"
         errors = [none] if answer is None else check(answer)
         status = "no-json" if answer is None else "bad-shape" if errors else "ok"
@@ -376,13 +373,21 @@ def wire_apis(base):
 
 def answer_of(folder):
     """Everything the model said, from the CLI's JSON output and its own session log."""
-    messages = []
+    return "\n".join(dict.fromkeys(message for messages in messages_of(folder) for message in messages))
+
+
+def last_message_of(folder):
+    """The last message with text in the CLI's JSON output, or in its session log when the output has none; "" without any."""
+    return next((said[-1] for messages in messages_of(folder) if (said := [message for message in messages if message.strip()])), "")
+
+
+def messages_of(folder):
+    """The model's messages in the CLI's JSON output, then those in its session log, each a list in the order they were said."""
     for path in [folder / "stdout.jsonl", *sorted(folder.glob("events-*.jsonl"))]:
         # Not splitlines(), which also splits at characters that JSON allows in a string
-        for event in map(json_of, (read(path) or "").split("\n")):
-            if event and event.get("type") == "assistant.message" and isinstance(event.get("data"), dict):
-                messages.append(str(event["data"].get("content", "")))
-    return "\n".join(dict.fromkeys(messages))
+        events = map(json_of, (read(path) or "").split("\n"))
+        yield [str(event["data"].get("content", "")) for event in events
+               if event and event.get("type") == "assistant.message" and isinstance(event.get("data"), dict)]
 
 
 def object_of(text):
