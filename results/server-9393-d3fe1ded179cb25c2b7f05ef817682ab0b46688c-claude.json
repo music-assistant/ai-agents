@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d3fe1ded179cb25c2b7f05ef817682ab0b46688c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 524,
+   "explanation": "If a speaker says goodbye while it is still being set up (up to 10 seconds for one without an _airplay._tcp record), confirm_mdns_service_removed finds no player and marks nothing. Setup then registers the player with said_goodbye False, so this check ignores the queued removal and the gone speaker stays available, as no further removal follows.",
+   "fix": "Don't rely on a flag on the player. Once the removal holds the lock, check whether the mDNS cache still has a current _raop._tcp record for this device id, under any name, and only then ignore the removal. Add a test for a goodbye during setup."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 481,
+   "explanation": "The rename fix only works when the new name arrives after the old one is removed. If a renamed speaker's goodbye is lost or never sent, its old record runs out later: this line marks the live player as gone, the device doesn't answer to its old name, and the player is removed after 5 seconds although it is online under its new name.",
+   "fix": "Ignore the removal when the device still has a current _raop._tcp record under another name, or when the name in the player's raop_discovery_info differs from the removed one. Add a test where the new name is announced first."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 548,
+   "explanation": "The docstring of the private method _cached_mdns_services spans several lines and has a parameter list, while private methods should have a one-line docstring.",
+   "fix": "Shorten it to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new hook returns True by default and only AirPlay overrides it, so every other provider still gets its removals right away.",
+   "file": "music_assistant/models/provider.py",
+   "line": 261
+  },
+  {
+   "fact": "AirPlay is the only caller of async_confirm_mdns_service, so the longer 5-second wait affects no other provider.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 482
+  },
+  {
+   "fact": "The wait for a silent device runs before the provider's discovery lock is taken, so it holds up no other device.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 485
+  },
+  {
+   "fact": "The replay of cached services still uses the shorter MDNS_CONFIRM_TIMEOUT, so loading a provider does not get slower.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 574
+  }
+ ],
+ "unread": [],
+ "summary": "Speakers that briefly drop off now keep their player, and speakers that leave together no longer hold each other up. Two problems remain: a goodbye during setup leaves a gone speaker available, and a late removal of an old name can still remove a renamed speaker.",
+ "request_id": "server-9393-issue-8052933271",
+ "seconds": 114.39243149700002,
+ "credits": 78.03708
+}
