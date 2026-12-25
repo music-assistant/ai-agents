@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a9b89264fcc5c5e31ec0662f5d7fa43a809fb8c0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 66,
+   "explanation": "The 45% word opacity multiplies with the row's own opacity, so in word mode the next line drops from 35% to about 16% and the one after from 15% to about 7%. That makes upcoming lines hard to read ahead, especially in karaoke mode.",
+   "fix": "Only dim words on the active row, and leave the other rows at their existing line opacity."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 32,
+   "explanation": "`hasWordTimings` only checks that a line has words, but `start` is optional on a word. A document with untimed words turns on word mode, replaces any synced LRC and never highlights a word; if its lines have no start times either, the panel is empty.",
+   "fix": "Check `line.words?.some((word) => word.start != null)` and add a test with untimed words."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/track/trackData.ts",
+   "line": 52,
+   "explanation": "`loadTrackLyrics` ignores the new third value from `getTrackLyrics` and the `word_lyrics` metadata. A track with only word lyrics shows them in the player, but this loader reports that it has no lyrics.",
+   "fix": "Fall back to the text of the main word document's lines when there are no plain or LRC lyrics."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only another name for `accurateTime`, and only the tests read it. Both views take `accurateTime`, and the viewer passes its own `wordMode` to the clock, so the comment above it is also wrong.",
+   "fix": "Remove the alias and its comment, and return only `accurateTime`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The viewer runs its own clock only when no `position` is passed. Its only two users, PlayerFullscreen and PartyDashboardView, both dropped `position` and pass `active` instead.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 224
+  },
+  {
+   "fact": "The player clock is read only when `usePlayerClock` is true and falls back to the queue position when it has none, so line-synced lyrics keep the queue clock.",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 34
+  },
+  {
+   "fact": "The third value of `getTrackLyrics` is added at the end, so the one caller that still reads two values keeps working for plain and LRC lyrics.",
+   "file": "src/components/track/trackData.ts",
+   "line": 52
+  }
+ ],
+ "unread": [],
+ "summary": "Four minor points: dim upcoming lines in word mode, a word-timing check that accepts untimed words, word-only lyrics missing from the track lyrics loader, and an unused alias. The earlier review points are fixed in the current code.",
+ "request_id": "frontend-3677-push-a9b89264fcc5",
+ "seconds": 111.11478041399994,
+ "credits": 93.76068
+}
