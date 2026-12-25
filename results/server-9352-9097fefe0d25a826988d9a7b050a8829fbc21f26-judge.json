@@ -1,0 +1,117 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9097fefe0d25a826988d9a7b050a8829fbc21f26",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "parse_uri returns TRACK for builtin://track/https://example.org/a.mp3, so the guard passes it and get_item_by_uri has the builtin provider probe that URL. This contradicts the comment above the check and the PR description, in a template authors copy. It is not critical: the page needs the library.read scope, and a user with that scope can already resolve the same uri through music/item_by_uri.",
+    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+    "line": 611
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The base handle_page_request docstring still says the app opens the page in a new tab, while the demo now says it is shown inside the app or in a tab of its own.",
+    "file": "music_assistant/models/provider.py",
+    "line": 152
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Nothing in the demo sets _in_use_by_player, so the status always says free. The claim logic was already left as a commented example for authors before this PR, and the existing list_sources tool reports the same field, so this only limits what the demo shows.",
+    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+    "line": 271
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private test helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. They do match the other helpers in this file.",
+    "file": "tests/controllers/webserver/test_provider_pages.py",
+    "line": 663
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment says the page can not reach the app, while the page in the same file uses window.musicAssistant to open the picker, show toasts and open items. The next sentence points to PAGE_HTML, which limits the confusion.",
+    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+    "line": 263
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Show the success toast only when the server returns tracks.",
+    "raised_by": [
+     "review-5047024791",
+     "pullreview-6497206764"
+    ],
+    "settled_by": [
+     "issue-8035655270"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Show a message in the card when a request fails or the response is not JSON, such as after the page address expires.",
+    "raised_by": [
+     "review-5047024812",
+     "pullreview-6497206764"
+    ],
+    "settled_by": [
+     "issue-8035655270"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This is a clear example for provider authors, with good test coverage for the new routes. Both earlier issues are fixed, and there's one change left to make.\n\n**Requested changes**\n\n1. [PROBLEM] The server can still contact an arbitrary web address if it's submitted as a built-in track (see the comment on `__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+    "line": 611,
+    "body": "[PROBLEM] If someone submits `builtin://track/https://example.org/a.mp3`, this check accepts it as a track and the server contacts that address, despite what the comment above says. Reject tracks from the `builtin` provider before looking them up, while still allowing built-in playlists. Add this example to the test for rejected addresses.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the uri check in the demo page's items route lets a URL wrapped as a builtin track through. The two earlier requested changes are fixed, and the other findings are minor."
+ },
+ "request_id": "server-9352-issue-8051571199",
+ "seconds": 51.40493138299999,
+ "credits": 54.0742
+}
