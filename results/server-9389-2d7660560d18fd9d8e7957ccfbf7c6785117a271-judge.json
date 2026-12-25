@@ -1,0 +1,104 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2d7660560d18fd9d8e7957ccfbf7c6785117a271",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The state expires after the same interval that makes the weekly full sync due, and cache.get treats an expired entry as missing. The weekly run therefore sees no earlier failures, stores marker None for an item that keeps failing, and the next scheduled sync reads the whole library again. The full_sync_at check already enforces the weekly run, so the entry can be kept longer.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1582
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The helper does swallow a RuntimeError when crash is False, but the replaced sync run raises one only when crash is True, and most tests also check the stored state or a later skip. A hidden failure is unlikely, so this is an optional test cleanup.",
+    "file": "tests/controllers/music/test_library_sync_marker.py",
+    "line": 244
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "tests/controllers/music/test_library_sync_marker.py",
+    "line": 223
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment mostly repeats what the assertion below it already shows, so removing it is an optional cleanup.",
+    "file": "tests/controllers/music/test_library_sync_marker.py",
+    "line": 276
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, admin only for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR gives its related issue as n/a and changes only server sync code."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from a backlog item this PR doesn't link; it is only the PR template's example."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from a backlog item this PR doesn't link; it is only the PR template's example."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from a backlog item this PR doesn't link; it is only the PR template's example."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach is sound and well tested, with one change needed around the weekly sync.\n\n**Requested changes**\n\n1. [PROBLEM] When the same item keeps failing, Music Assistant reads the whole unchanged library twice in a row each week (see the comment on `music_provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1582,
+    "body": "[PROBLEM] The record of failed items expires just as the weekly full sync is due, so that sync counts a recurring failure as a first failure and the next scheduled sync reads the whole library again. Keep the record for two weeks instead; the time of the last full sync already determines when the weekly sync runs. Add a test for the same item failing again during the weekly sync, and update the expiration checks in `tests/controllers/music/test_library_sync_marker.py:112` and `tests/providers/apple_music/test_sync_skip.py:84`.",
+    "suggestion": "            expiration=2 * LIBRARY_FULL_SYNC_INTERVAL,"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the failed items expire just as the weekly full sync becomes due, which causes an extra full library read each week. The PR links no backlog item, and no hardware test is needed."
+ },
+ "request_id": "server-9389-issue-8051318530",
+ "seconds": 55.40434737199999,
+ "credits": 42.27628
+}
