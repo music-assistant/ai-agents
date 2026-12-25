@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "691ada4e1f34b38a64ebe00d082b55bcf6dcb3b6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3283,
+   "explanation": "If a client mixes up two concurrent sign-ins and presents an issued code with the other sign-in's still-pending state, this branch consumes the unrelated sign-in and leaves the presented code reusable. Check the issued code store first and distinguish an unknown code from a failed redemption so every unthrottled attempt consumes the presented one-time code."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2707,
+   "explanation": "A provider can unload while `complete_authorization` is awaiting the identity provider, after the pending login was removed but before its code exists. The unload cleanup then misses both, and a replacement provider with the same instance ID can resolve the old identity; verify that the original provider is still loaded before issuing the code."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/helpers/login_flow.py",
+   "line": 73,
+   "explanation": "An empty `code_challenge` without a method passes the truthiness-based validation in `get_auth_url`, but this property treats it as a one-time-code request. The resulting code can never be redeemed, so reject empty challenges at the API boundary or consistently treat them as absent."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2698,
+   "explanation": "The new private `_issue_authorization_code` method has a multiline docstring with a parameter list, as does `_complete_exchange`. Use single-line docstrings for these private methods."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1659,
+   "explanation": "The new private `_hand_back_authorization_code` and `_get_failure_redirect_url` methods have multiline docstrings with parameter lists. Reduce each to a single line describing its purpose."
+  }
+ ],
+ "request_id": "server-9411-issue-8072939416",
+ "seconds": 29.86759573799999,
+ "credits": 177.98412
+}
