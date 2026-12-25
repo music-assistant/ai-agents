@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8819de9cbfeca1db85e35814161185bfb3f2f722",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 925,
+   "explanation": "The docstring of the private method `_is_announced` spans several lines and has a parameter list, while private-method docstrings should be one line.",
+   "fix": "Shorten it to \"\"\"Return whether a device has a _raop._tcp record on the network, under any name.\"\"\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The AirPlay provider is the only production caller of async_confirm_mdns_service, so the longer 5 second wait affects no other provider.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 410
+  },
+  {
+   "fact": "The base confirm_mdns_service_removed returns True and only AirPlay overrides it, so every other provider still gets its removals without an added wait.",
+   "file": "music_assistant/models/provider.py",
+   "line": 261
+  },
+  {
+   "fact": "The confirmation runs before the provider's discovery lock is taken, so a silent device does not hold up changes of other devices.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 501
+  },
+  {
+   "fact": "A removal is dropped when the device has a current RAOP pointer under any name. This check runs under the lock, so a device that returned or was renamed during the wait keeps its player.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 449
+  },
+  {
+   "fact": "Replay still uses the separate 1.5 second MDNS_CONFIRM_TIMEOUT, so the new 5 second wait does not slow down provider loading.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 574
+  }
+ ],
+ "unread": [],
+ "summary": "The longer wait handles brief network dropouts without holding up other devices, and renamed speakers and speakers that leave during setup are handled correctly. There is one minor docstring style point.",
+ "request_id": "server-9393-issue-8055818896",
+ "seconds": 73.44298820600001,
+ "credits": 77.19366
+}
