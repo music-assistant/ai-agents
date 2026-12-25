@@ -6,33 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The gap exists, but it needs changes left open by an earlier app kill plus a tap on Adjust for another correction before the session list answers, or a failed list request on a working connection. The list is requested as soon as the connection is ready, and again on reconnect. The saved correction itself is never lost.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 282
-   },
-   {
-    "ids": [
-     "C2"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The extra discard has no visible effect: release() ignores the answer, and room correction commands set showsOwnError, so a refusal doesn't reach the shared error messages either. The session has already ended, so there is nothing left to lose.",
+    "reason": "The open sessions are requested as soon as the connection is ready, alongside the profile list that must load before a menu can be opened. Adjusting another profile within that short gap, or after only the session request failed, isn't a realistic case in normal use.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 564
+    "line": 150
    },
    {
     "ids": [
-     "C3"
+     "B2"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "startedAt defaults to 0.0 and the unsaved measurement card formats it without a check, so a session without started_at would show a 1970 date. Nothing here shows that a supported server omits the field, and only the text is affected.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt",
-    "line": 54
+    "reason": "An ended edit session does get a needless discard when the user leaves, but release() ignores the answer, so no error shows and no saved data changes. It is one redundant request.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 565
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The 0.0 is only a parsing default, like the other defaults in this data class. Nothing in the code shows that a server supporting these sessions leaves out started_at, so the 1970 date is hypothetical.",
+    "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+    "line": 52
    }
   ],
   "spec": [],
@@ -48,8 +48,8 @@
    {
     "point": "Don't ask to discard changes after the adjustment session has ended, and add a test for it.",
     "raised_by": [
-     "pullreview-6488473602",
      "review-5039885701",
+     "pullreview-6488473602",
      "pullreview-6490842099"
     ],
     "settled_by": [
@@ -67,23 +67,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The earlier issue is fixed: the app no longer asks users to discard changes after an adjustment session ends, and a new test covers that case. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! The app no longer asks users to discard changes after an adjustment session ends, and the new test covers that case. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker with a saved room correction",
+   "device": "phone with a speaker that has a saved room correction",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: adjusting a saved room correction in the app, saving the changes in place, and continuing or discarding unsaved changes.",
+    "covers": "Part of #1618: adjusting a saved room correction while listening and saving the changes into the same correction, without measuring again.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: two minor points remain and one finding was rejected. The earlier requested change is fixed, and the author confirmed a test on real hardware."
+  "summary": "No changes are requested; the only remaining finding is a harmless extra discard request. The earlier requested change is fixed, and the author confirmed a test on real hardware."
  },
- "request_id": "mobile-app-1634-push-2794a26aecb3",
- "seconds": 71.24496240300002,
- "credits": 64.24326
+ "request_id": "mobile-app-1634-refresh-2794a26aecb3-2612242240",
+ "seconds": 46.20328905100001,
+ "credits": 51.52052
 }
