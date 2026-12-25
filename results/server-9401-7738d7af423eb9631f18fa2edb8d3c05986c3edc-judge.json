@@ -6,25 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "In automatic mode a session can fall back to NTP when the PTP daemon can't serve, and the guard then stores AAC as unsupported. AAC can't be sent on NTP anyway, playback continues in lossless, the stored quality choice is kept, and the next native PTP stream corrects the value. The cost is at most a hidden level and one lossless stream after the clock recovers.",
+    "reason": "The guard does check only the configured mode, so an automatic stream that ends up on NTP can mark AAC as unsupported. The impact is small: AAC can't be sent on NTP anyway, the speaker plays the default lossless audio, and the next native stream on PTP of either codec sets the flag again. It takes a temporary PTP failure to matter, and then costs one lossless stream.",
     "file": "music_assistant/providers/airplay/stream.py",
     "line": 1759
-   },
-   {
-    "ids": [
-     "A2",
-     "A3",
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Both private helpers, `_settle_aac` and `_parse_format_table`, have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
-    "file": "music_assistant/providers/airplay/stream.py",
-    "line": 1766
    },
    {
     "ids": [
@@ -32,15 +20,27 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The /info answer sets `aac_supported` without excluding an Apple TV, which the README says lists AAC but stays silent on it. One that answers the probe can be offered the level until its first native stream. The binary falls back to ALAC, so sound is not lost, and the author's test with an Apple TV did not show the level.",
+    "reason": "The /info answer alone sets aac_supported, and the README says an Apple TV lists AAC but stays silent on it, so the level can be offered there until its first native stream corrects it. Picking it does no harm, because the binary falls back to lossless and the playback details show that.",
     "file": "music_assistant/providers/airplay/player.py",
     "line": 1288
+   },
+   {
+    "ids": [
+     "A1",
+     "C2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private methods _settle_aac and _parse_format_table have multi-line docstrings with parameter lists, while the review guidelines ask for one line. This is style only.",
+    "file": "music_assistant/providers/airplay/stream.py",
+    "line": 1766
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Update the bundled airplay-cli to the release that supports AAC. The Dockerfile now pins v0.5.34.",
+    "point": "Update the bundled airplay-cli to the release that supports AAC.",
     "raised_by": [
      "pullreview-6504586691",
      "review-5052811504"
@@ -49,7 +49,7 @@
     "status": "addressed"
    },
    {
-    "point": "Correct the room correction README on AirPlay formats and the codec of the test signal. It now says AirPlay, Snapcast and Sendspin players get FLAC at every playback quality.",
+    "point": "Correct the room correction README on AirPlay formats and the FLAC test signal.",
     "raised_by": [
      "pullreview-6504586691",
      "review-5052811515"
@@ -67,7 +67,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Keeping lossless as the default and falling back to it when a speaker can't play AAC makes sense.\n\nBoth earlier requests are resolved: the bundled airplay-cli is now v0.5.34 with AAC support, and the room correction README explains that AirPlay, Snapcast and Sendspin players always get a FLAC test signal.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Lossless is the right default and a sensible fallback when a speaker can't play AAC.\n\nBoth earlier requests are now fixed. The bundled airplay-cli v0.5.34 supports AAC, and the room correction README now makes clear that AirPlay, Snapcast and Sendspin players get a FLAC test signal regardless of playback quality.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -81,9 +81,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking findings: three minor points remain, and both earlier requested changes are fixed. The author tested the change on real HomePods, a Sonos Port and an Apple TV."
+  "summary": "No critical issues or problems remain, only three minor points. Both earlier requested changes are fixed, and the author tested the change on real speakers."
  },
- "request_id": "server-9401-push-7738d7af423e",
- "seconds": 54.79552105100004,
- "credits": 65.09584
+ "request_id": "server-9401-issue-8065653867",
+ "seconds": 53.52555651300001,
+ "credits": 67.85394
 }
