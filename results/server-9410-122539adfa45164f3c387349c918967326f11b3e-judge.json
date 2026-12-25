@@ -6,41 +6,41 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The path exists, but it needs a one-channel speaker whose client lists only mono formats, that was offline since the server loaded the set, and that returns during playback. The result is one restart, after which the set is streamed in the count the speaker takes and it plays. A speaker seen before keeps its known count, so this is a rare, self-correcting interruption and not broken playback.",
+    "reason": "The default of two wire channels is real, but it needs a speaker that takes only mono, has not connected since the server started, and first connects while the set is already playing. The stream then restarts once with the right count and the speaker plays. A speaker that was connected before keeps its known count and rejoins without a restart.",
     "file": "music_assistant/providers/sendspin/multi_channel.py",
     "line": 1678
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This is documented, intended behaviour: a continuous stream is built once for the group, and its stereo items are placed by the \"Stereo upmix\" setting of the player that leads. The provider README lists this under its accepted limits. Item-by-item playback still uses each set's own setting.",
+    "reason": "This is a documented, accepted limit that predates this PR: a continuous stream is one stream, and its stereo items are placed by the Stereo upmix setting of the player that leads the group. The PR applies the same rule to sets.",
     "file": "music_assistant/providers/sendspin/README.md",
-    "line": 557
+    "line": 556
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines flag as minor.",
+    "reason": "The new private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "music_assistant/providers/sendspin/multi_channel.py",
     "line": 1626
    },
    {
     "ids": [
-     "B4"
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-line docstring with parameter and return descriptions, which the review guidelines flag as minor.",
+    "reason": "The new private method has a multi-line docstring with parameter and return descriptions, which the review guidelines list as a minor style point.",
     "file": "music_assistant/providers/sendspin/playback.py",
     "line": 3014
    }
@@ -49,62 +49,67 @@
    {
     "requirement": "The group carries the layout of its widest player; every member gets its own version.",
     "status": "not-applicable",
-    "evidence": "Already delivered in music-assistant/server#9365, not part of this PR."
+    "evidence": "Delivered earlier in music-assistant/server#9365."
    },
    {
     "requirement": "A stereo member gets the stereo mix.",
     "status": "not-applicable",
-    "evidence": "Already delivered in music-assistant/server#9365, not part of this PR."
+    "evidence": "Delivered earlier in music-assistant/server#9365."
    },
    {
     "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
     "status": "met",
-    "evidence": "music_assistant/providers/sendspin/multi_channel.py:94 defines the channels of each layout, and music_assistant/controllers/streams/audio.py:1882 picks the channels of each speaker."
+    "evidence": "tests/providers/sendspin/test_multi_channel_wide_sets.py:434 and :498 cover combining six speakers into a 5.1 player and each speaker playing its own channel."
    },
    {
-    "requirement": "When a speaker is away, the others keep their own channel and play on; a stereo pair and 2.1 keep today's rule.",
+    "requirement": "When a speaker is away, the others keep their own channel and play on.",
     "status": "met",
-    "evidence": "tests/providers/sendspin/test_multi_channel_wide_sets.py:1109 covers sets with a layout; music_assistant/providers/sendspin/multi_channel.py:1153 keeps the rule for a stereo pair and 2.1."
+    "evidence": "tests/providers/sendspin/test_multi_channel_wide_sets.py:1109"
+   },
+   {
+    "requirement": "A stereo pair and 2.1 keep today's rule when a speaker is away.",
+    "status": "met",
+    "evidence": "_stream_setup() in music_assistant/providers/sendspin/multi_channel.py:1625 uses the current channels for sets that play in a stereo stream; tests/providers/sendspin/test_multi_channel_wide_sets.py:1020 checks the offline text of a pair."
    },
    {
     "requirement": "The subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
     "status": "met",
-    "evidence": "music_assistant/helpers/dsp.py:72 sets the LFE gain 10 dB above the bass gain, and music_assistant/controllers/streams/audio.py:1886 adds the limiter for the LFE speaker only."
+    "evidence": "tests/controllers/streams/test_multi_channel_speaker_plan.py:695, :774 and :952"
    },
    {
     "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
     "status": "not-applicable",
-    "evidence": "Already delivered in music-assistant/server#9387, not part of this PR."
+    "evidence": "Delivered earlier in music-assistant/server#9387."
    },
    {
     "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
     "status": "not-applicable",
-    "evidence": "A separate open backlog item that this PR does not claim to complete."
+    "evidence": "The PR description does not claim this item. The code does accept a speaker on three channels: tests/providers/sendspin/test_multi_channel_wide_sets.py:568."
    },
    {
-    "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1; a centre and a subwoofer are added one at a time, surround and rear speakers as a pair.",
+    "requirement": "A set can be 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 or 7.1; a centre and a subwoofer are added one at a time, surround and rear speakers as a pair.",
     "status": "met",
-    "evidence": "music_assistant/providers/sendspin/multi_channel.py:94 lists the layouts, and layout_of() at line 258 accepts only complete ones."
+    "evidence": "LAYOUT_CHANNELS in music_assistant/providers/sendspin/multi_channel.py:94; tests/providers/sendspin/test_multi_channel_wide_sets.py:667 covers adding a centre and a surround pair."
    },
    {
     "requirement": "The universal group follows the same rule.",
     "status": "not-applicable",
-    "evidence": "A separate open backlog item outside this PR."
+    "evidence": "Separate open checklist item, not claimed by this PR."
    },
    {
     "requirement": "More channels in the dialog that combines speakers.",
     "status": "not-applicable",
-    "evidence": "Covered by the companion PR music-assistant/frontend#3777."
+    "evidence": "Handled in the companion PR music-assistant/frontend#3777."
    },
    {
     "requirement": "Lab test: a tone per channel, each found at its own speaker.",
     "status": "not-applicable",
-    "evidence": "A separate open backlog item that this PR does not claim to complete."
+    "evidence": "Separate open checklist item, not claimed by this PR."
    },
    {
     "requirement": "Combining speakers stays a Sendspin feature; other players do not get it.",
     "status": "met",
-    "evidence": "The sets are built in music_assistant/providers/sendspin/multi_channel.py:428, and only the Sendspin session passes speaker channels to the output plan, at music_assistant/providers/sendspin/playback.py:2973."
+    "evidence": "Only the Sendspin provider lists CREATE_MULTI_CHANNEL_PLAYER: music_assistant/providers/sendspin/provider.py:208"
    }
   ],
   "human_points": [
@@ -113,19 +118,15 @@
     "raised_by": [
      "review-5055406185"
     ],
-    "settled_by": [
-     "pullreview-6508974178"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Combined channel names need to be translated instead of joined in English.",
+    "point": "Combined channel choices should be translated instead of joined together in English.",
     "raised_by": [
      "review-5055406188"
     ],
-    "settled_by": [
-     "pullreview-6508974178"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -137,7 +138,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the requirements this PR covers in music-assistant/backlog#566. Both earlier requests are fixed: a subwoofer that shares a device with another channel now gets the same bass handling and crossover settings as a dedicated subwoofer, and combined channel names are now translated.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the requirements this PR covers in music-assistant/backlog#566. Both earlier requests are fixed: a subwoofer sharing a device with another channel now gets the same bass handling and crossover settings as a dedicated subwoofer, and common channel combinations now have translated names, with the app naming the rest.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -147,13 +148,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers combining Sendspin speakers into sets from 3.0 up to 7.1 (music-assistant/backlog#566), including offline speakers and subwoofer bass. The universal group, the dialog and the per-channel lab test are not part of it.",
+    "covers": "Covers combining Sendspin speakers into 3.0 to 7.1 sets for music-assistant/backlog#566, including offline speakers and subwoofer bass. The universal group and the per-channel lab test remain open.",
     "draft": null
    }
   },
-  "summary": "No requested changes: one finding is rejected as a documented limit and three are minor. The covered spec requirements are met, and the author reported a test on real devices."
+  "summary": "No critical issues or problems remain, only three minor points. The covered spec is met, both earlier requests are fixed, and the author reported tests on real devices for this commit."
  },
- "request_id": "server-9410-issue-8075797810",
- "seconds": 81.57412516399995,
- "credits": 72.97124
+ "request_id": "server-9410-refresh-122539adfa45-2612252033",
+ "seconds": 88.56527203099999,
+ "credits": 89.96534
 }
