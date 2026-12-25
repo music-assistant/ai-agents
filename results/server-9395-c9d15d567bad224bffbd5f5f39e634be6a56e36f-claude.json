@@ -1,10 +1,47 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.6",
  "head_sha": "c9d15d567bad224bffbd5f5f39e634be6a56e36f",
- "error": "exit",
- "findings": [],
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/helpers/test_stereo_source_filter.py",
+   "line": 32,
+   "explanation": "The streams README and this test's docstring say the upmix stays within 1 dB of the source, but the test accepts up to 1.1 dB, so a level outside the documented limit would still pass.",
+   "fix": "Set the band to 1.0, or state the measured limit in the README and the docstring if a case needs more than 1 dB."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The placement is now a ComplexFilter instead of a string. The graph builder replaces {in} and {out} with labels unique in the chain, so its inner labels can't clash with those of bass management or other fragments behind it.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1277
+  },
+  {
+   "fact": "The read of a queue item adds the placement to a separate list that accepts fragments and turns the channel widening off with it, so the item is not widened twice.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2441
+  },
+  {
+   "fact": "The live source route passes the fragment in a filter list and turns the widening off only when there is a placement.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6051
+  },
+  {
+   "fact": "The Sendspin pipeline puts the placement ahead of the member's own filters in a tuple that already accepts ComplexFilter, and turns the widening off with it.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2602
+  },
+  {
+   "fact": "The highest crossover frequency a player offers is 200 Hz, so the 250 Hz split lies above every choice, as its comment says.",
+   "file": "music_assistant/constants.py",
+   "line": 204
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found: every caller of the changed placement filter handles the new fragment. One minor point: the upmix level test allows slightly more than the documented 1 dB.",
  "request_id": "server-9395-issue-8052822125",
- "seconds": 42.495847975000004,
- "credits": 56.41508
+ "seconds": 81.00996297299999,
+ "credits": 96.57374
 }
