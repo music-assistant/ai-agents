@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e696b093108e002a4d68b7e4c3956941710dfd15",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 20,
+   "explanation": "The clock is registered under the web player's own id, but this looks it up by the active player's id only. `isBuiltinPlayer` in `src/helpers/players.ts` also allows for a player that streams to the web player through `output_protocols`; for such a player word mode would never turn on and lyrics stay line by line. Whether the server reports `ACCURATE_TIME` on such a player can't be settled from this repository.",
+   "fix": "If that setup should be supported, also look up the clock by the player's active output protocol id, both here and in `resolvePlayerClockElapsedTime`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only an alias of `accurateTime`, and only the test reads it. The comment says the elapsed-time composable reads it, but `LyricsViewer` passes its own `wordMode` there.",
+   "fix": "Remove the alias and its comment, and return only `accurateTime`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 66,
+   "explanation": "Words on inactive rows get `opacity-45` on top of the row's own 0.35 opacity, so the upcoming line shows at about 0.16. Rows without word timings in the same sheet stay at 0.35, so upcoming word-timed lines are harder to read and look inconsistent.",
+   "fix": "Dim words only on the active row, and leave inactive rows to the row opacity."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 449,
+   "explanation": "The break's note fill still subtracts `highlightLeadTime`, but word mode no longer switches rows early. With `highlightAhead` on, the notes finish filling 0.5 s before the next line starts.",
+   "fix": "Use a lead of 0 here in word mode, for example through one shared computed that `highlightPosition` also uses."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`LyricsViewer` is only used by `PlayerFullscreen` and `PartyDashboardView`. Both now pass `active` instead of `position`, and the viewer runs its own clock when no `position` is given.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 224
+  },
+  {
+   "fact": "The remaining caller of `getTrackLyrics` that reads its result takes only the first two tuple entries, so the added third entry doesn't affect it.",
+   "file": "src/components/track/trackData.ts",
+   "line": 52
+  },
+  {
+   "fact": "The player clock is read only when `usePlayerClock` is true and the queue position isn't held, so line-synced lyrics and announcements keep the queue position.",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 38
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found; the announcement hold and the test fixtures from the last review are both fixed. Four minor points remain, about the clock lookup, an unused alias, word dimming and the break note timing.",
+ "request_id": "frontend-3677-push-e696b093108e",
+ "seconds": 134.797517479,
+ "credits": 123.2996
+}
