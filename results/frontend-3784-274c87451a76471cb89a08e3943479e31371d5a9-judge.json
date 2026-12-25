@@ -1,0 +1,125 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "274c87451a76471cb89a08e3943479e31371d5a9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A3",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "startAtTop only runs in the FORM branch of applyStep. All steps share the same scrolling body, so a tall EXTERNAL or PROGRESS step after a scrolled form keeps the old scroll position. The PR says a long step opens at the top, and the new test only covers a form followed by a form.",
+    "file": "src/components/SetupFlowDialog.vue",
+    "line": 851
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR does not claim to build the onboarding page: its description says 'related issue: none'. backlog#123 only appears as the example link in the pull request template's comment, so its requirements don't apply here.",
+    "file": ".github/pull_request_template.md",
+    "line": 9
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Leaving the link out of progress and finish steps is deliberate: the code comment limits it to steps the user acts on or got stuck at, and tests cover that. Only the description's 'every step' is inaccurate, and no setup breaks.",
+    "file": "src/components/SetupFlowDialog.vue",
+    "line": 523
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The path exists, because pushedAhead is also true when another flow was opened in the meantime. It needs the user to close the dialog with a submit in flight, open another flow, and the aborted flow's submit to still succeed. The effect is then one scroll and focus reset, and the stale step is not applied.",
+    "file": "src/components/SetupFlowDialog.vue",
+    "line": 1039
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The dialog is about 1,190 lines, well over the 300 to 400 line guideline, and the PR adds focus, blur and scroll handling to it. It was already far over before this PR, so moving that handling out is optional.",
+    "file": "src/components/SetupFlowDialog.vue",
+    "line": 1073
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Stopping the blur in the capture phase also skips TextField's onBlur, which renders the input anew to show the default again. It only affects an emptied required field with a default followed by a press on the step's text, and text and number fields still show that default as their placeholder.",
+    "file": "src/components/SetupFlowDialog.vue",
+    "line": 1084
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding` with `requiresAdmin`, and the trigger in `App.vue` routes there instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "The PR description says 'related issue: none'; backlog#123 is only the example link in .github/pull_request_template.md:9."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "The PR changes the existing provider setup dialog and does not claim to build the onboarding page; backlog#123 is only the template's example link."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "This is about the onboarding page, which the PR does not cover; backlog#123 is only the template's example link."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "This is a requirement for the onboarding page, which the PR does not cover; backlog#123 is only the template's example link."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The setup guidance is much clearer now. This is close, with one change needed.\n\n**Requested changes**\n\n1. [PROBLEM] A long external or progress step can open with its instructions scrolled out of view (see the comment on `SetupFlowDialog.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/SetupFlowDialog.vue",
+    "line": 851,
+    "body": "[PROBLEM] If you scroll down a form, the next external or progress step keeps that scroll position, so you can miss the instructions at the top. Scroll back to the top whenever the step changes, but leave the position alone when the same step appears again, and keep field focus specific to forms. Add a test that goes from a scrolled form to an external or progress step.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the scroll position is not reset when an external or progress step follows a scrolled form. The PR links no backlog item, so the listed onboarding requirements don't apply."
+ },
+ "request_id": "frontend-3784-issue-8077239111",
+ "seconds": 53.64508563499999,
+ "credits": 55.68796
+}
