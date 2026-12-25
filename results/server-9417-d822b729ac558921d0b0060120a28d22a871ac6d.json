@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d822b729ac558921d0b0060120a28d22a871ac6d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/setup_flow.py",
+   "line": 85,
+   "explanation": "Existing translations of `authenticate.description`, including German and Dutch, lack the `{0}` placeholder. Removing the separate login link leaves those users without a clickable sign-in URL; use a new translation key so outdated translations fall back to the complete English instructions."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/deezer/setup_flow.py",
+   "line": 41,
+   "explanation": "After a rejected token on first setup, `setup_data` still contains the submitted token, so the retry incorrectly says there is a saved token. Base the saved-token hint on the original persisted configuration rather than the mutable submission data."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/feiniu_music/setup_flow.py",
+   "line": 45,
+   "explanation": "A failed first setup leaves the submitted password in `data`, causing the retry to advertise a saved password even though nothing was persisted. Use `original_password` to determine whether to show this hint."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/translations/test_setup_flow_texts.py",
+   "line": 142,
+   "explanation": "The test accepts a progress translation even when the provider never passes `text` to `progress` or `progress_until`. Those methods default to `None`, so removing the new `text` arguments would leave progress steps without an explanation while this test still passes; check the actual progress-text argument and its translation key."
+  }
+ ],
+ "request_id": "server-9417-issue-8076654310",
+ "seconds": 27.024627189,
+ "credits": 73.65124
+}
