@@ -10,11 +10,21 @@
      "B1",
      "C1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "parse_uri returns TRACK for builtin://track/https://example.org/a.mp3, so the guard passes it and get_item_by_uri has the builtin provider probe that URL. This contradicts the comment above the check and the PR description, in a template authors copy. It is not critical: the page needs the library.read scope, and a user with that scope can already resolve the same uri through music/item_by_uri.",
+    "reason": "parse_uri returns TRACK for builtin://track/https://example.org/a.mp3, so the media type check passes. get_item_by_uri then calls the builtin provider's get_track, which probes that address with ffprobe. The refusal test only covers a plain URL. This was already raised as a problem on this same head, so it keeps that severity.",
     "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
     "line": 611
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The source hooks in this template were already commented-out examples for authors to fill in, and the existing list_sources tool reads the same field. The status reads the right field, and implementing playback ownership is outside this page change.",
+    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+    "line": 469
    },
    {
     "ids": [
@@ -22,29 +32,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The base handle_page_request docstring still says the app opens the page in a new tab, while the demo now says it is shown inside the app or in a tab of its own.",
+    "reason": "The base docstring still says the app opens the page in a new tab, while the demo now says it is shown inside the app or in a tab of its own.",
     "file": "music_assistant/models/provider.py",
     "line": 152
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Nothing in the demo sets _in_use_by_player, so the status always says free. The claim logic was already left as a commented example for authors before this PR, and the existing list_sources tool reports the same field, so this only limits what the demo shows.",
-    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
-    "line": 271
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Both new private test helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. They do match the other helpers in this file.",
-    "file": "tests/controllers/webserver/test_provider_pages.py",
-    "line": 663
    },
    {
     "ids": [
@@ -52,9 +42,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment says the page can not reach the app, while the page in the same file uses window.musicAssistant to open the picker, show toasts and open items. The next sentence points to PAGE_HTML, which limits the confusion.",
+    "reason": "The comment says the page can not reach the app, but the page uses window.musicAssistant for the picker, toasts and opening items. The next sentence points to PAGE_HTML, which explains this, so the effect is small.",
     "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
     "line": 263
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private helpers have multi-line docstrings with parameter lists, which the review guidelines flag as minor. They do match the neighbouring helpers in this file.",
+    "file": "tests/controllers/webserver/test_provider_pages.py",
+    "line": 663
    }
   ],
   "spec": [],
@@ -62,8 +62,7 @@
    {
     "point": "Show the success toast only when the server returns tracks.",
     "raised_by": [
-     "review-5047024791",
-     "pullreview-6497206764"
+     "review-5047024791"
     ],
     "settled_by": [
      "issue-8035655270"
@@ -73,13 +72,20 @@
    {
     "point": "Show a message in the card when a request fails or the response is not JSON, such as after the page address expires.",
     "raised_by": [
-     "review-5047024812",
-     "pullreview-6497206764"
+     "review-5047024812"
     ],
     "settled_by": [
      "issue-8035655270"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Reject tracks from the builtin provider before looking them up, and add that case to the refusal test.",
+    "raised_by": [
+     "review-5051466301"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -88,15 +94,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This is a clear example for provider authors, with good test coverage for the new routes. Both earlier issues are fixed, and there's one change left to make.\n\n**Requested changes**\n\n1. [PROBLEM] The server can still contact an arbitrary web address if it's submitted as a built-in track (see the comment on `__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
-    "line": 611,
-    "body": "[PROBLEM] If someone submits `builtin://track/https://example.org/a.mp3`, this check accepts it as a track and the server contacts that address, despite what the comment above says. Reject tracks from the `builtin` provider before looking them up, while still allowing built-in playlists. Add this example to the test for rejected addresses.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! The demo gives provider authors a clear example to follow, and the new routes have good test coverage. Both issues from the first review are fixed: the success message only appears when the server returns tracks, and the card now shows a message if a request fails or the response isn't JSON.\n\n**Requested changes**\n\n1. [PROBLEM] This is still open from the last review: `api/items` accepts `builtin://track/https://example.org/a.mp3` as a track, so the server contacts a web address it should refuse. In `music_assistant/providers/_demo_plugin_provider/__init__.py:611`, reject built-in tracks before looking them up, keep built-in playlists working, and add this example to the test for rejected addresses.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -109,9 +108,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: the uri check in the demo page's items route lets a URL wrapped as a builtin track through. The two earlier requested changes are fixed, and the other findings are minor."
+  "summary": "One earlier problem is still open: URL-backed builtin tracks pass the check in the demo page's items route. Both points from the first review are fixed, and the other confirmed findings are minor."
  },
- "request_id": "server-9352-issue-8051571199",
- "seconds": 51.40493138299999,
- "credits": 54.0742
+ "request_id": "server-9352-push-9097fefe0d25",
+ "seconds": 51.06694968900001,
+ "credits": 45.95184
 }
