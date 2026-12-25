@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-12-25T05:17:36.885522+00:00",
+ "last_run_at": "2026-12-25T06:25:30.361942+00:00",
  "prs": {
   "frontend#2615": {
    "repo": "frontend",
@@ -796,7 +796,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -842,7 +842,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -879,7 +879,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1374,37 +1374,111 @@
    "title": "Move the Home Assistant sign-in into the hass_auth provider",
    "author": "apophisnow",
    "draft": true,
-   "head_sha": "9577b5dd72d368321e961b1f5f94c9fefdc78d5f",
+   "head_sha": "adb6f412d9a45337a237a880e9261537594b154d",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "adb6f412d9a45337a237a880e9261537594b154d",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
-   "schema": null,
+   "approval_blocked": "PR must be open and not a draft; music_assistant/providers/hass_auth/manifest.json adds or changes requirements; XL PRs are never auto-approved; music_assistant/controllers/webserver/README.md is outside providers; music_assistant/controllers/webserver/auth.py is outside providers; music_assistant/controllers/webserver/controller.py is outside providers; music_assistant/controllers/webserver/helpers/auth_providers.py is outside providers; music_assistant/mass.py is outside providers; music_assistant/models/auth_provider.py is outside providers; music_assistant/translations/en.json is outside providers; scripts/check_manifests.py is outside providers; tests/controllers/webserver/test_auth_provider.py is outside providers; tests/controllers/webserver/test_ingress_auth.py is outside providers; tests/test_webserver_auth.py is outside providers",
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head"
+    "spec 3/3"
    ],
    "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "AuthProvider base class in music_assistant/models/auth_provider.py, loaded before the server runs; an unload drops its pending logins",
+     "status": "not-applicable",
+     "evidence": "Delivered by server#7826 and already ticked in the backlog item. This PR adds a test that an unload drops a sign-in started with the method id: tests/controllers/webserver/test_auth_provider.py, test_unload_drops_a_sign_in_started_with_the_method_id."
+    },
+    {
+     "requirement": "The auth manager lists sign-in methods from loaded auth providers and signs in through them (server#7872)",
+     "status": "met",
+     "evidence": "music_assistant/controllers/webserver/auth.py:1032 (listing), 1265 (start), 1305 (callback) and 2393 (completion); tests/controllers/webserver/test_auth_provider.py, test_redirect_sign_in_dispatches_to_the_auth_provider."
+    },
+    {
+     "requirement": "hass_auth provider (builtin, depends on the hass plugin) replaces the in-core Home Assistant login; client_id is the app origin on remote sessions; PKCE towards Home Assistant on every sign-in",
+     "status": "met",
+     "evidence": "music_assistant/providers/hass_auth/manifest.json sets builtin and depends_on hass; client_id and PKCE are set in build_authorization_url in music_assistant/providers/hass_auth/__init__.py. No reference to HomeAssistantOAuthProvider is left. tests/providers/hass_auth/test_provider.py:531-536 checks the app client_id and the code challenge."
+    },
+    {
+     "requirement": "The Home Assistant login works on the remote app",
+     "status": "met",
+     "evidence": "music_assistant/providers/hass_auth/__init__.py, supports_remote_app and build_authorization_url; tests/providers/hass_auth/test_provider.py:498, test_ha_login_for_the_remote_app_needs_a_public_home_assistant_url. Real Remote Access was not part of the lab run."
+    },
+    {
+     "requirement": "login_flow.py: pending logins, one-time codes, PKCE helpers, ExternalIdentity, AuthTransport per connection",
+     "status": "not-applicable",
+     "evidence": "Outside the scope of this PR, which only moves the Home Assistant sign-in and the dispatch to auth providers."
+    },
+    {
+     "requirement": "Callback base per transport and one fixed /auth/callback",
+     "status": "not-applicable",
+     "evidence": "Outside the scope of this PR; the description says the callback URL stays the same."
+    },
+    {
+     "requirement": "auth/authorization_url with code_challenge, client_state, redirect_target and purpose; return URL validated on the websocket path; state prefixes",
+     "status": "not-applicable",
+     "evidence": "Outside the scope of this PR, which only changes how the command finds the provider and reports a failed start."
+    },
+    {
+     "requirement": "/auth/callback (GET and POST): one-time code hand-back when the client sent a challenge; errors handed back with the state",
+     "status": "not-applicable",
+     "evidence": "Outside the scope of this PR."
+    },
+    {
+     "requirement": "auth/exchange and POST /auth/token, including completion over the remote data channel; code_verifier hidden in the API log",
+     "status": "not-applicable",
+     "evidence": "Outside the scope of this PR. The existing auth/exchange keeps working through the new dispatch."
+    },
+    {
+     "requirement": "/login without a return URL opens the app; /setup and /auth/login follow the code rule",
+     "status": "not-applicable",
+     "evidence": "Outside the scope of this PR."
+    },
+    {
+     "requirement": "Tests in tests/controllers/webserver/test_login_flow.py",
+     "status": "not-applicable",
+     "evidence": "Belongs to the sign-in flow items outside this PR. This PR brings its own tests in tests/providers/hass_auth/ and tests/controllers/webserver/test_auth_provider.py."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/7872#pullrequestreview-6504937661",
+   "request_id": "server-7872-issue-8058081852",
+   "reviewed_at": "2026-12-25T06:19:23Z",
    "status": "draft",
    "attention_since": null,
    "support_issues": [],
    "backlog": [
     185
    ],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
+   "planned": [
+    {
+     "action": "board link",
+     "detail": "backlog#185",
+     "issue": 185,
+     "data": {
+      "body": "Covers two items of backlog#185: the auth manager lists and signs in through loaded auth providers, and the hass_auth provider replaces the in-core Home Assistant login."
+     },
+     "outcome": "dispatched"
+    }
+   ],
+   "if_undone": [
+    "board link"
+   ],
+   "backport": false,
+   "board_linked": [
+    185
+   ]
   },
   "server#7873": {
    "repo": "server",
@@ -1496,7 +1570,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -1650,7 +1724,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1709,7 +1783,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1745,7 +1819,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -1875,7 +1949,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1939,7 +2013,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1975,7 +2049,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2435,7 +2509,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -2811,7 +2885,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -3050,7 +3124,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": "music_assistant/controllers/player_queues/README.md is outside providers; music_assistant/controllers/player_queues/controller.py is outside providers; music_assistant/controllers/player_queues/state.py is outside providers; music_assistant/controllers/streams/README.md is outside providers; music_assistant/controllers/streams/controller.py is outside providers; music_assistant/controllers/streams/file_stream.py is outside providers; music_assistant/controllers/streams/hls_stream.py is outside providers; music_assistant/controllers/streams/kept_streams.py is outside providers; music_assistant/models/player_protocol.py is outside providers; tests/controllers/player_queues/test_seek_in_file.py is outside providers; tests/controllers/streams/test_file_stream_route.py is outside providers; tests/controllers/streams/test_hls_route.py is outside providers; tests/controllers/streams/test_hls_stream.py is outside providers",
    "schema": {},
@@ -3105,7 +3179,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": "music_assistant/controllers/music/constants.py is outside providers; music_assistant/controllers/music/media/audiobooks.py is outside providers; music_assistant/controllers/music/media/base.py is outside providers; music_assistant/controllers/music/migrations.py is outside providers; tests/controllers/music/test_music_migrations.py is outside providers",
    "schema": {},
@@ -3505,7 +3579,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -3603,7 +3677,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3925,7 +3999,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4933,7 +5007,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -7218,7 +7292,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -7421,31 +7495,34 @@
    "number": 9373,
    "title": "Keep the quality and play times of AirPlay audio in the AirPlay Receiver",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "head_sha": "8e7dff4b50087f82e51c26d75c2ab1053a2ea66f",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "8e7dff4b50087f82e51c26d75c2ab1053a2ea66f",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
+   "approval_blocked": "XL PRs are never auto-approved; music_assistant/controllers/players/audio_source_sessions.py is outside providers; music_assistant/controllers/streams/README.md is outside providers; music_assistant/controllers/streams/audio.py is outside providers; music_assistant/controllers/streams/audio_processing.py is outside providers; music_assistant/helpers/audio.py is outside providers; music_assistant/helpers/live_timing.py is outside providers; music_assistant/models/media_capabilities.py is outside providers; music_assistant/models/player_protocol.py is outside providers; tests/controllers/players/test_audio_source_session.py is outside providers; tests/controllers/streams/test_audio_processing.py is outside providers; tests/controllers/streams/test_audio_sources.py is outside providers; tests/helpers/test_live_timing.py is outside providers; provider airplay_receiver is excluded from auto-approval",
+   "schema": {},
+   "auto_approved_at": "2026-12-25T06:20:42Z",
    "badges": [
-    "not reviewed on this head"
+    "approve requested"
    ],
    "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": true,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
+   "posted": "https://github.com/music-assistant/server/pull/9373#pullrequestreview-6504916446",
+   "request_id": "server-9373-refresh-8e7dff4b5008-2612250615",
+   "reviewed_at": "2026-12-25T06:25:12Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-25T06:25:12Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -8015,10 +8092,10 @@
    "title": "Keep the loudness and bass of stereo music the same with every Stereo upmix choice",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "b65349adb65f13a3146ae99f3f5879ee245369c0",
+   "head_sha": "ce1a1c034e6113491e7ab04b77bab8a9b3542403",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": "b65349adb65f13a3146ae99f3f5879ee245369c0",
+   "reviewed_head_sha": "ce1a1c034e6113491e7ab04b77bab8a9b3542403",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -8040,62 +8117,57 @@
     {
      "requirement": "The group carries the layout of its widest player; every member gets its own version.",
      "status": "not-applicable",
-     "evidence": "Delivered by music-assistant/server#9365; this PR only changes how stereo and mono music is placed in a layout."
+     "evidence": "Delivered in music-assistant/server#9365. This PR only names backlog#566 as a related issue and changes how stereo and mono music is placed."
     },
     {
      "requirement": "A stereo member gets the stereo mix.",
      "status": "not-applicable",
-     "evidence": "Delivered by music-assistant/server#9365; not part of this PR."
+     "evidence": "Delivered in music-assistant/server#9365; not part of this PR."
     },
     {
      "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
      "status": "not-applicable",
-     "evidence": "Not part of this PR, which covers the loudness and bass of the Stereo upmix choices."
+     "evidence": "The PR description does not claim this part of the item."
     },
     {
-     "requirement": "When a speaker of a set is away the others keep their own channel, and the subwoofer gets the bass below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
+     "requirement": "When a speaker is away the others keep their own channel; the subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
      "status": "not-applicable",
-     "evidence": "A recorded decision for combined sets and bass management; this PR does not change either."
+     "evidence": "A recorded decision for combined sets, which this PR does not build."
     },
     {
      "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
      "status": "not-applicable",
-     "evidence": "Delivered by music-assistant/server#9387; this PR only changes the stereo placement ahead of it."
+     "evidence": "Delivered in music-assistant/server#9387. This PR only changes the placement of stereo music ahead of it."
     },
     {
      "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
      "status": "not-applicable",
-     "evidence": "Not part of this PR."
+     "evidence": "The PR description does not claim this part of the item."
     },
     {
      "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
      "status": "not-applicable",
-     "evidence": "A recorded decision for combined sets; not part of this PR."
+     "evidence": "A recorded decision for combined sets, which this PR does not build."
     },
     {
      "requirement": "The universal group follows the same rule.",
      "status": "not-applicable",
-     "evidence": "Not part of this PR."
+     "evidence": "The PR description does not claim this part of the item."
     },
     {
      "requirement": "More channels in the dialog that combines speakers.",
      "status": "not-applicable",
-     "evidence": "Not part of this PR."
+     "evidence": "The PR description does not claim this part of the item."
     },
     {
      "requirement": "Lab test: a tone per channel, each found at its own speaker.",
      "status": "not-applicable",
-     "evidence": "Not part of this PR."
-    },
-    {
-     "requirement": "Combining speakers stays a Sendspin feature; other players do not get it.",
-     "status": "not-applicable",
-     "evidence": "This PR does not touch combining speakers."
+     "evidence": "The PR description does not claim this part of the item."
     }
    ],
-   "posted": "https://github.com/music-assistant/server/pull/9395#pullrequestreview-6504129790",
-   "request_id": "server-9395-issue-8055719542",
-   "reviewed_at": "2026-12-25T04:28:16Z",
+   "posted": "https://github.com/music-assistant/server/pull/9395#pullrequestreview-6504938098",
+   "request_id": "server-9395-issue-8058089473",
+   "reviewed_at": "2026-12-25T06:19:28Z",
    "status": "draft",
    "attention_since": null,
    "support_issues": [],
@@ -8151,12 +8223,12 @@
    "number": 9398,
    "title": "Pick up a multi-channel player from its speakers without writing it back to them",
    "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "678ad94c17f45b7354c78c2c6013b4c65f8d39dd",
+   "draft": false,
+   "head_sha": "691cb82afcb38f1d48fbd565a8b8abfede4e1ac6",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": "678ad94c17f45b7354c78c2c6013b4c65f8d39dd",
-   "verdict": "almost ready",
+   "reviewed_head_sha": "691cb82afcb38f1d48fbd565a8b8abfede4e1ac6",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
@@ -8164,77 +8236,83 @@
    "behind": false,
    "approval_blocked": null,
    "schema": {},
-   "auto_approved_at": null,
+   "auto_approved_at": "2026-12-25T06:08:24Z",
    "badges": [
-    "spec 1/1"
+    "approve requested",
+    "spec 2/2"
    ],
    "open_points": [],
    "hardware": {
     "needed": true,
-    "ok": false
+    "ok": true
    },
    "spec": [
     {
      "requirement": "The group carries the layout of its widest player; every member gets its own version.",
      "status": "not-applicable",
-     "evidence": "Delivered in music-assistant/server#9365; not part of this PR."
+     "evidence": "Delivered in music-assistant/server#9365; this PR only changes how reported groups are read and stored."
     },
     {
      "requirement": "A stereo member gets the stereo mix.",
      "status": "not-applicable",
-     "evidence": "Delivered in music-assistant/server#9365; not part of this PR."
+     "evidence": "Delivered in music-assistant/server#9365; not touched here."
     },
     {
      "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
      "status": "not-applicable",
-     "evidence": "The description says this PR is preparation only. It reads a reported group as a whole (music_assistant/providers/sendspin/multi_channel.py, read_reported_set) and adds no new layouts."
+     "evidence": "The description says this PR is only preparation for larger sets. The preparation is read_reported_set() in music_assistant/providers/sendspin/multi_channel.py:215."
     },
     {
-     "requirement": "The others keep their own channel and play on when a speaker is away, while a stereo pair and 2.1 keep today's rule; the subwoofer gets the bass of every main speaker plus the subwoofer channel at +10 dB, with a limiter.",
+     "requirement": "When a speaker is away, a stereo pair and 2.1 keep today's rule.",
+     "status": "met",
+     "evidence": "The diff does not change the code that picks the channels played while a speaker is away: music_assistant/providers/sendspin/multi_channel.py:824."
+    },
+    {
+     "requirement": "The subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
      "status": "not-applicable",
-     "evidence": "This PR changes how a group is found and stored on speakers, not the playback or crossover rules."
+     "evidence": "The PR does not change audio processing."
     },
     {
      "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
      "status": "not-applicable",
-     "evidence": "Delivered in music-assistant/server#9387; not part of this PR."
+     "evidence": "Delivered in music-assistant/server#9387; not touched here."
     },
     {
      "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
      "status": "not-applicable",
-     "evidence": "Outside the preparation this PR describes."
+     "evidence": "Outside this preparation PR."
     },
     {
-     "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1; a centre and a subwoofer are added one at a time, surround and rear speakers as a pair.",
+     "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
      "status": "not-applicable",
-     "evidence": "The description keeps today's layouts (stereo, 2.1 and 1.1). Joining several reporting speakers in one edit is preparation, covered by test_two_speakers_that_report_the_group_of_a_set_join_it_together."
+     "evidence": "The PR adds no layouts; the description says it covers preparation only."
     },
     {
      "requirement": "The universal group follows the same rule.",
      "status": "not-applicable",
-     "evidence": "Outside the preparation this PR describes."
+     "evidence": "Outside this preparation PR."
     },
     {
      "requirement": "More channels in the dialog that combines speakers.",
      "status": "not-applicable",
-     "evidence": "Outside the preparation this PR describes."
+     "evidence": "Outside this preparation PR."
     },
     {
      "requirement": "Lab test: a tone per channel, each found at its own speaker.",
      "status": "not-applicable",
-     "evidence": "Belongs to the finished surround set, not to this preparation."
+     "evidence": "Outside this preparation PR."
     },
     {
      "requirement": "Combining speakers stays a Sendspin feature; other players do not get it.",
      "status": "met",
-     "evidence": "The code changes are limited to music_assistant/providers/sendspin/multi_channel.py and music_assistant/providers/sendspin/provider.py."
+     "evidence": "The code changes are limited to the Sendspin provider: music_assistant/providers/sendspin/provider.py:2848."
     }
    ],
-   "posted": "https://github.com/music-assistant/server/pull/9398#pullrequestreview-6504263510",
-   "request_id": "server-9398-issue-8056037777",
-   "reviewed_at": "2026-12-25T04:42:47Z",
-   "status": "draft",
-   "attention_since": null,
+   "posted": "https://github.com/music-assistant/server/pull/9398#pullrequestreview-6504839058",
+   "request_id": "server-9398-issue-8057895603",
+   "reviewed_at": "2026-12-25T06:08:25Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-25T06:08:25Z",
    "support_issues": [],
    "backlog": [
     566
@@ -8268,7 +8346,7 @@
    "title": "Add a compressed playback quality for AirPlay speakers on weak Wi-Fi",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "f1c7faa262ddc5b0d561f2f4a0a2dadbf90b8ce2",
+   "head_sha": "55e8d19ec1a4e4cbd5271ee6c699e281a166f162",
    "base": "dev",
    "size": "L",
    "reviewed_head_sha": null,
@@ -8292,6 +8370,45 @@
    "reviewed_at": null,
    "status": "draft",
    "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "server#9402": {
+   "repo": "server",
+   "number": 9402,
+   "title": "Update the base image to 1.8.0",
+   "author": "marcelveldt",
+   "draft": false,
+   "head_sha": "458c3c66b3a93a496ed9e196b7f885d409fc4123",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": "458c3c66b3a93a496ed9e196b7f885d409fc4123",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": "2026-12-25T06:15:50Z",
+   "badges": [
+    "approve requested"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/9402#pullrequestreview-6504889939",
+   "request_id": "server-9402-issue-8058070008",
+   "reviewed_at": "2026-12-25T06:15:51Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-25T06:15:51Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
