@@ -6,22 +6,22 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The worker now skips any /preview URL on another origin, and ProviderDetails.vue plays the server's URL unchanged, so an absolute URL would break samples over Remote Access. Nothing in this repository shows that the server returns an absolute URL, and the description says previews keep going through the worker. The failure is unproven, so this is only worth a quick check of the server's URL format.",
+    "reason": "The worker now skips any other origin before it checks remote mode, and ProviderDetails.vue:259 plays the server's preview URL unchanged. Previews over Remote Access would therefore only break if the server returns an absolute URL on its own address. Nothing in this checkout shows that it does, and the description says previews keep going through the worker. This remains an unverified risk, not a shown regression.",
     "file": "public/sw.js",
     "line": 207
    },
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "fireFetch() declares response as Promise<Response> with a definite-assignment assertion, while the new test expects it to be undefined. This only affects the accuracy of a test helper's type; the test itself works.",
+    "reason": "fireFetch declares response as Promise<Response> with a definite-assignment assertion, while the new test expects it to be undefined. This only affects the accuracy of a test helper's type; the test still checks the right behaviour.",
     "file": "tests/plugins/sw-http-proxy.test.ts",
     "line": 222
    }
@@ -30,22 +30,22 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment; this PR fixes support#7650 in public/sw.js."
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment. The PR links support issue 7650 and changes only public/sw.js and its test."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment; the PR doesn't touch onboarding."
+    "evidence": "backlog#123 is only the PR template's example link; this PR doesn't cover the onboarding page."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment; the PR doesn't touch provider setup."
+    "evidence": "backlog#123 is only the PR template's example link; this PR doesn't cover the onboarding page."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment; the PR changes no UI components."
+    "evidence": "backlog#123 is only the PR template's example link; this PR changes no UI components."
    }
   ],
   "human_points": [],
@@ -55,7 +55,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The fix lets directly connected dashboards load album art without affecting Remote Access, and the new test covers requests to a different address.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The fix lets directly connected dashboards load album art without changing how it loads over Remote Access, and the new test covers requests to a different address.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,9 +69,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking issues; two minor points remain, including an unproven risk for track previews over Remote Access if the server returns absolute URLs. The description says the hosted app still has to be confirmed on the LG display."
+  "summary": "No blocking findings; two minor points remain. Whether track previews still work over Remote Access depends on the server returning a relative preview URL, which can't be confirmed from this checkout."
  },
- "request_id": "frontend-3775-push-56f7c68f5502",
- "seconds": 48.32044964299999,
- "credits": 41.97278
+ "request_id": "frontend-3775-issue-8065204833",
+ "seconds": 52.24854720799999,
+ "credits": 46.30278
 }
