@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3f04fb5886cc770c1b39c0e6263234a29aa898bb",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3283,
+   "explanation": "The tolerant search truncates candidates before applying the global ranking rules. For example, searching for `twenty one pilots` with limit 1 and library artists `Twenty One Pilotz` and `21 Pilots` keeps the latter because its converted spelling scores 100, although the documented ordering puts the near match in the original spelling first. Apply the same ranking before truncating so increasing the limit cannot change the first result."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3237,
+   "explanation": "Ranking artist-title candidates solely by title discards the artist's match quality before applying the limit. For `Metalica - Master of Puppets`, an exact title by `Metallica Tribute Band` can displace `Master of Pupets` by `Metallica` at limit 1, even though the global sorter would prefer the latter. Rank both components before cutting off candidates."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3318,
+   "explanation": "This comprehension processes up to 25,000 library rows synchronously on the event loop, contrary to the repository's cooperative iteration requirement. Move the conversion into the ranking worker or yield cooperatively while building the candidates."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3217,
+   "explanation": "The new private search methods use multiline docstrings with parameter lists. Keep private-method docstrings to one line, including those on `_fuzzy_match_item_ids`, `_artist_items` and `_searchable_item_conditions`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3765,
+   "explanation": "The new `_add_tolerant_library_results` and `_combine_search_results` private methods have multiline docstrings with parameter lists instead of the requested one-line summaries."
+  }
+ ],
+ "request_id": "server-8874-push-3f04fb5886cc",
+ "seconds": 27.060041631999994,
+ "credits": 53.2084
+}
