@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1b320430f4bc86dd934393ebe43debdc8140e34d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2393,
+   "explanation": "An unchanged ETag returns immediately even when the stored total differs from the current total. The sync marker detects that change, but the listing still serves pages under the old checksum, potentially retaining removed tracks or missing additions; include the total in the page-cache checksum as well."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2393,
+   "explanation": "The weekly full sync still serves unchanged Spotify pages from the default 30-day cache, because only rebuilt pages receive the shorter expiration. A change beyond the first item that preserves the count and ETag can therefore remain invisible for a month despite the documented weekly reconciliation."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2473,
+   "explanation": "The page-rebuilding loop can process an entire large library without suspending when cache operations complete immediately. Add an explicit cooperative yield per iteration to meet the repository's event-loop requirement."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 457,
+   "explanation": "The saved-album generator can now traverse a rebuilt listing entirely from cache without yielding control to the event loop. Add the same per-item cooperative suspension used by get_library_tracks, preferably in the shared pagination generator so saved shows are covered too."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2375,
+   "explanation": "The new private pagination helpers have multiline docstrings with parameter lists and implementation details. Keep private-method docstrings to a single line and move necessary algorithm explanations into nearby comments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2369,
+   "explanation": "The new private _plays_nameless_load method has a multiline docstring with a parameter list instead of the project's preferred one-line private-method docstring."
+  }
+ ],
+ "request_id": "server-9341-push-1b320430f4bc",
+ "seconds": 27.186345095000007,
+ "credits": 151.97048
+}
