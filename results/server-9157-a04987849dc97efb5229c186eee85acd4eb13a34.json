@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a04987849dc97efb5229c186eee85acd4eb13a34",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/oidc/__init__.py",
+   "line": 279,
+   "explanation": "Every verified identity is unconditionally refused rather than handed to the shared linking rules. The follow-up PR is acknowledged, but this leaves the specified sign-in functionality unusable."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/oidc/setup_flow.py",
+   "line": 184,
+   "explanation": "The client form is marked as the last step, so setup never offers the required claims, provisioning or test sign-in steps, including linking to the setup owner's account."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/oidc/setup_flow.py",
+   "line": 52,
+   "explanation": "The HTTPS External URL requirement is checked only when choosing a preset during initial setup. Reconfiguring an existing Google instance after removing the HTTPS External URL can succeed even though server-targeted sign-ins will be refused."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/oidc/setup_flow.py",
+   "line": 179,
+   "explanation": "Reconfiguration presents an empty secret field rather than the required stored-secret placeholder. Because an empty submission always restores the existing secret for the same client, administrators also cannot explicitly switch that client to public authentication."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/oidc/__init__.py",
+   "line": 260,
+   "explanation": "An unreachable token endpoint raises a login error without updating availability. Since successful discovery is cached and availability checks are only rescheduled for providers already marked unavailable, the login button can remain visible throughout an outage."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/oidc/identity.py",
+   "line": 98,
+   "explanation": "The 8 KiB snapshot limit counts characters rather than bytes because json_dumps returns a string. Measure the UTF-8 encoded length so identities containing non-ASCII claims cannot exceed the intended storage limit."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/oidc/README.md",
+   "line": 1,
+   "explanation": "The provider README documents this implementation, but the required DEVELOPMENT.md guidance for auth provider authors is missing."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/oidc/__init__.py",
+   "line": 295,
+   "explanation": "The new private helpers use multiline docstrings with parameter lists, contrary to the review guidelines. Use single-line docstrings for these helpers, including the corresponding ones in identity.py and setup_flow.py."
+  }
+ ],
+ "request_id": "server-9157-issue-8066962055",
+ "seconds": 27.627137861999984,
+ "credits": 53.4628
+}
