@@ -1,0 +1,375 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0598019c6af8199d9188650ec698f6940fddc273",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a line with no start of its own whose first word is untimed while a later word is timed. Nothing in the code or tests suggests lyrics arrive in that shape, and a line start or a timed first word already avoids it.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 60
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a line whose words all lack start times inside a document where other words are timed. Lines without word timings normally have no words list, and those already render at line level. No realistic source for the mixed form is shown.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 70
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a word with no end, directly followed by an untimed word, followed by a timed one. With consecutive timed words the next start bounds the highlight, so this does not happen with normal word timings.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 140
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The sync watcher is not immediate, so opening lyrics while paused can leave the sheet offscreen until the position changes. The base version had the same non-immediate watcher and mounted with the position already set, so this PR does not introduce it.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 540
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Line text is a required field in the lyrics model, and the track page reads it directly. Nothing shows documents arriving with empty line text and filled words; the viewer's join is only a defensive fallback.",
+    "file": "src/components/track/trackData.ts",
+    "line": 66
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The branch does return no rows for a document without any start time. That needs a word-level document with no timings at all and no plain or LRC lyrics beside it, which is unlikely in normal use, so a static text fallback is optional hardening.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 322
+   },
+   {
+    "ids": [
+     "A6",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "usePlayerClock is only an alias of accurateTime. Both views read just accurateTime, and LyricsViewer passes its own wordMode to useLyricsElapsedTime, so the alias is unused outside tests and its comment is wrong.",
+    "file": "src/composables/lyrics/useWordLyricsClock.ts",
+    "line": 27
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Reply on each inline comment with what was done to fix it, then resolve the conversations.",
+    "raised_by": [
+     "issue-7929701576"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Word-only lyrics show an empty panel on players without a precise clock.",
+    "raised_by": [
+     "pullreview-6394019508",
+     "review-4964296844"
+    ],
+    "settled_by": [
+     "review-5017105294",
+     "review-5020229512"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Turn word mode on only when a player clock is actually registered.",
+    "raised_by": [
+     "pullreview-6394019508",
+     "review-4964296878"
+    ],
+    "settled_by": [
+     "review-5017106725",
+     "review-5020230604"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The last word of a line loses its highlight early because of the transition lead.",
+    "raised_by": [
+     "pullreview-6394019508",
+     "review-4964296868"
+    ],
+    "settled_by": [
+     "review-5017106270",
+     "review-5020230263"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Word mode drops lines without word timings and the intro and break entries.",
+    "raised_by": [
+     "pullreview-6394019508",
+     "review-4964296853"
+    ],
+    "settled_by": [
+     "review-5017105787",
+     "review-5020229945"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add tests for word line building, word boundaries and the player clock path.",
+    "raised_by": [
+     "pullreview-6394019508"
+    ],
+    "settled_by": [
+     "issue-7812452780",
+     "pullreview-6395312738"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add before and after screenshots, including at phone width.",
+    "raised_by": [
+     "pullreview-6394019508"
+    ],
+    "settled_by": [
+     "issue-7812452780",
+     "pullreview-6395312738"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The whole lyrics sheet re-renders on every animation frame in word mode.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312135",
+     "pullreview-6463884405",
+     "review-5020279215"
+    ],
+    "settled_by": [
+     "review-5021224433",
+     "review-5021960401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the duplicated clock logic of both views into a shared composable.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312145"
+    ],
+    "settled_by": [
+     "review-5017107754",
+     "review-5020231335"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Only insert a gap break when a real end time is known.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312155"
+    ],
+    "settled_by": [
+     "review-5017108152",
+     "review-5020231726"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Prefer timed word-document lines over untimed plain text.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312158"
+    ],
+    "settled_by": [
+     "review-5017108569",
+     "review-5020232103"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Land this after the models release and together with the paired server PR #9263. The models release is out; the server PR still has to land with it.",
+    "raised_by": [
+     "pullreview-6395312738",
+     "review-4965312176"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Use Tailwind utilities instead of custom CSS for the word fade.",
+    "raised_by": [
+     "pullreview-6463884405",
+     "review-5020279231"
+    ],
+    "settled_by": [
+     "review-5020616224",
+     "review-5021051974"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move line building and active-word logic out of the viewer into a helper.",
+    "raised_by": [
+     "pullreview-6463884405",
+     "review-5020279242"
+    ],
+    "settled_by": [
+     "review-5020616660",
+     "review-5021052280"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add direct tests for the word lyrics helper.",
+    "raised_by": [
+     "pullreview-6463884405",
+     "review-5020279265"
+    ],
+    "settled_by": [
+     "review-5020617177",
+     "review-5021052607"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Test that the lyrics clock stops when the lyrics are hidden.",
+    "raised_by": [
+     "pullreview-6467164774",
+     "review-5022857965"
+    ],
+    "settled_by": [
+     "review-5022937759",
+     "review-5023517305"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Hold the lyrics position during announcements when the player clock is used.",
+    "raised_by": [
+     "pullreview-6507436166"
+    ],
+    "settled_by": [
+     "issue-8070175402",
+     "pullreview-6508892303"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use the shared player and queue fixtures in the clock test.",
+    "raised_by": [
+     "pullreview-6507436166"
+    ],
+    "settled_by": [
+     "issue-8070175402",
+     "pullreview-6508892303"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Dim individual words only on the active line.",
+    "raised_by": [
+     "pullreview-6508892303",
+     "review-5055879224"
+    ],
+    "settled_by": [
+     "review-5055907149",
+     "review-5056371605"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The break countdown finishes half a second early in word mode.",
+    "raised_by": [
+     "pullreview-6508892303",
+     "review-5055879235"
+    ],
+    "settled_by": [
+     "review-5055907276",
+     "review-5056371671"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The line-by-line fallback misses instrumental breaks when only the last word has an end time.",
+    "raised_by": [
+     "pullreview-6508892303",
+     "review-5055879237"
+    ],
+    "settled_by": [
+     "review-5055907485",
+     "review-5056371772"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Require at least one timed word before enabling word mode.",
+    "raised_by": [
+     "pullreview-6508892303",
+     "review-5055879242"
+    ],
+    "settled_by": [
+     "review-5055907573",
+     "review-5056371833"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Show word-only lyrics on the track details page.",
+    "raised_by": [
+     "pullreview-6509200754",
+     "review-5056136520"
+    ],
+    "settled_by": [
+     "review-5057060553",
+     "review-5057071379"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @Schnurzel700! Word highlighting and the line-by-line fallback look good. The last requested change is fixed: the track details page now shows lyrics even when only word-level lyrics are available.\n\nA maintainer will take it from here. This still needs to land together with [server PR #9263](https://github.com/music-assistant/server/pull/9263).",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes remain; only minor points were found. The PR still needs to land together with server PR #9263."
+ },
+ "request_id": "frontend-3677-push-0598019c6af8",
+ "seconds": 86.43186929500001,
+ "credits": 79.7028
+}
