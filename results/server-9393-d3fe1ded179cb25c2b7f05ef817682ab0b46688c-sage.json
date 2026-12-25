@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d3fe1ded179cb25c2b7f05ef817682ab0b46688c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 524,
+   "explanation": "If a device says goodbye while its `Added` event is still queued or in `_setup_player` (which can wait up to 10 s for the companion record while holding the lock), `confirm_mdns_service_removed` finds no player and returns True without recording the goodbye. The player is then registered with `said_goodbye=False`, so this check drops the removal and a switched-off speaker stays available with no later removal event; the old code asked the device here. Track the goodbye by protocol id in the provider, or confirm again when it was not recorded, and add a test for this order.",
+   "principle": "Reviews check correctness and bugs: a change must not break existing behavior, here that a device which is really gone is still removed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9393-issue-8052933271",
+ "seconds": 67.76414009199999,
+ "credits": 63.5901
+}
