@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6891de15a7149dd8cda0c8ac1c44ed14f650dcc4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The new origin check returns before the `/preview` match, which used to work on the path alone. ProviderDetails.vue:258 plays the URL from `music/tracks/preview` unchanged, unlike artwork URLs, which are rebuilt on `api.baseUrl`. An absolute server URL would therefore skip the WebRTC proxy in remote mode. Not critical, because the server code isn't in this repository, so whether that URL is absolute is unconfirmed. No service worker test covers a preview.",
+    "file": "public/sw.js",
+    "line": 207
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as the example number in the PR template's comment; this PR fixes support issue 7650 in public/sw.js."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as the example number in the PR template's comment; the PR doesn't touch onboarding."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as the example number in the PR template's comment; the PR doesn't touch these dialogs."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as the example number in the PR template's comment; the PR changes no UI components."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The album art fix looks sound and keeps artwork loading over Remote Access. There\u2019s one concern about track previews.\n\n**Requested changes**\n\n1. [PROBLEM] Track previews may no longer play over Remote Access when the server isn't directly reachable (see the comment on `public/sw.js`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "public/sw.js",
+    "line": 207,
+    "body": "[PROBLEM] This skips requests to another address for previews as well as images. `ProviderDetails.vue` uses the preview URL exactly as the server sends it, so an absolute URL pointing to the server would bypass WebRTC and the clip wouldn't play if the user can't reach the server directly. Please check whether `music/tracks/preview` always returns a relative URL; if it can return an absolute one, limit this check to `/imageproxy` or make preview URLs use the app's own address in remote mode, and add a test for that case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The album art fix is sound. One problem: the origin check also covers track previews, which may break over Remote Access if the server returns an absolute preview URL."
+ },
+ "request_id": "frontend-3775-issue-8065416030",
+ "seconds": 61.13891838700002,
+ "credits": 44.39414
+}
