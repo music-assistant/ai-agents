@@ -6,34 +6,34 @@
   "decisions": [],
   "spec": [
    {
-    "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", and then gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in \"Output channel mode\", and gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
     "status": "not-applicable",
-    "evidence": "The PR only adds the room correction error code and the unavailable_reason field; the description places the server behaviour in music-assistant/server#9380."
+    "evidence": "This PR only adds the error code and field that say why room correction cannot play on such a player (music_assistant_models/room_correction.py:81 and :299). The description puts the server part in music-assistant/server#9380."
    },
    {
-    "requirement": "Surround works for own files, media servers, URLs and live sources; streaming services stay stereo.",
+    "requirement": "It works for your own files, media servers, URLs and live sources, while streaming services stay stereo.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR says it covers; no source or stream model changes."
+    "evidence": "Outside the part this PR covers; it changes only the room correction models and their test."
    },
    {
     "requirement": "A stereo source plays on the front speakers, and an upmixer that uses all speakers is a choice per player.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR says it covers; no playback or upmixer settings change."
+    "evidence": "Outside the part this PR covers; it changes only the room correction models and their test."
    },
    {
-    "requirement": "A player that cannot play surround keeps getting the stereo mix it gets today, also next to a surround player in the same group.",
+    "requirement": "A player that cannot play surround keeps getting the stereo mix, also next to a surround player in the same group.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR says it covers; no output or group code changes."
+    "evidence": "Outside the part this PR covers; it changes no playback code."
    },
    {
     "requirement": "Sendspin speakers can be combined into one surround player.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR says it covers; no Sendspin or player grouping code changes."
+    "evidence": "Outside the part this PR covers; it changes only the room correction models and their test."
    },
    {
     "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
     "status": "met",
-    "evidence": "For this PR's part: unavailable_reason defaults to None at music_assistant_models/room_correction.py:299, and tests/test_room_correction.py:63 covers a setting without it."
+    "evidence": "For the part in this PR: the new field is optional and defaults to None (music_assistant_models/room_correction.py:299), and tests/test_room_correction.py:63 checks that a setting without it still loads."
    }
   ],
   "human_points": [],
@@ -43,7 +43,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The new test confirms that existing room correction settings still load and that the reason room correction is unavailable is preserved when settings are saved and loaded again.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The new test covers both the reason room correction is unavailable for surround output and loading existing settings without that field.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -53,13 +53,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Adds the model values that let room correction report it cannot play on a player set to 5.1 or 7.1 output, a supporting part of music-assistant/backlog#494.",
+    "covers": "Covers only the model values for backlog#494 that tell the user why room correction cannot play on a player set to 5.1 or 7.1 output.",
     "draft": null
    }
   },
-  "summary": "No findings: a small, backward-compatible model addition with a test. The surround work itself in the linked backlog item is outside this PR."
+  "summary": "No findings to check, and reading the code turned up no problems. The new error code and optional field are backwards compatible and tested."
  },
- "request_id": "models-542-issue-8047792193",
- "seconds": 23.481712482000034,
- "credits": 21.55722
+ "request_id": "models-542-refresh-8a81fe9dbcba-2612242244",
+ "seconds": 22.589310896,
+ "credits": 22.97612
 }
