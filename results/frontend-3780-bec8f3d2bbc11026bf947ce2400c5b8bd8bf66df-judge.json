@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This needs a standalone frontend (mainly the dev server), plus another tab switching to a different server while the sign-in is pending. A frontend served by its server uses its own origin and never reads the stored address. In the rare remaining case, the other server doesn't know the state, so the sign-in should be refused with an error and can be retried.",
+    "reason": "Not plausible in normal use. A server-hosted page always reconnects to its own origin. It needs a separately hosted frontend and a second tab switching to a different server within the 10-minute sign-in window. That server doesn't know the state, so the sign-in should be refused and can be retried.",
     "file": "src/views/Login.vue",
     "line": 2110
    },
@@ -20,68 +20,91 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The code does continue after Cancel, but only in a short window: the hosting check is skipped on ports 8094 and 8095 and capped at 2 seconds elsewhere. A late timeout error after Cancel already happens in the existing performLocalConnect flow, which has no cancellation check either. The effect is a sign-in the user had started themselves, or an error screen they can leave with retry.",
+    "reason": "The direct flow doesn't check for a cancel after its awaits, so a cancelled attempt can still connect or end on the error step. The window is short: the hosting check is skipped on ports 8094 and 8095 and capped at 2 seconds elsewhere. The existing performLocalConnect handles cancel the same way, and the user can retry.",
     "file": "src/views/Login.vue",
     "line": 2109
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#187: External sign-ins use PKCE and a one-time code.",
-    "status": "met",
-    "evidence": "For the part this PR covers (direct connections, every method except Home Assistant): src/composables/useExternalSignIn.ts:129-157 and 200-209; tests/composables/useExternalSignIn.test.ts, 'returns to this page with a one-time code'."
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "The PR only names backlog#123 as an example in the template's comment; it covers sign-in, not the wizard page."
    },
    {
-    "requirement": "backlog#187: helpers/pkce.ts, helpers/external_login.ts, API wrappers and types; a response without state means an old server, so today's flow.",
-    "status": "met",
-    "evidence": "src/helpers/pkce.ts:10, src/helpers/external_login.ts:17, src/plugins/api/account.ts:121 and src/plugins/api/interfaces.ts (AuthorizationChallenge). A pending sign-in is only saved when the response has a state (src/composables/useExternalSignIn.ts:150); tests/views/Login.test.ts, 'still takes a code without a state for the login token'."
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress; `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "The wizard page is not part of this PR."
    },
    {
-    "requirement": "backlog#187: a button for every sign-in method the server offers, on a direct connection (already done, stays unchanged).",
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "The wizard page is not part of this PR."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "The wizard page is not part of this PR, which makes no visual change."
+   },
+   {
+    "requirement": "backlog#187: external sign-ins use PKCE and a one-time code.",
     "status": "met",
-    "evidence": "src/composables/useExternalSignIn.ts:74-80 is not changed by this PR; the button tests in tests/views/Login.test.ts still cover it."
+    "evidence": "src/composables/useExternalSignIn.ts:140 sends the challenge on a direct connection for every method except Home Assistant, which the PR leaves out of scope; tests/composables/useExternalSignIn.test.ts, 'returns to this page with a one-time code'."
+   },
+   {
+    "requirement": "backlog#187: the login page is rebuilt with shadcn.",
+    "status": "not-applicable",
+    "evidence": "The PR says it makes no visual change."
+   },
+   {
+    "requirement": "backlog#187: the password form can be hidden by policy and always comes back with `/?local=1`.",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR, which covers only the return of a direct sign-in."
+   },
+   {
+    "requirement": "backlog#187: parity PR 1, the login logic moves into `useConnectFlow`.",
+    "status": "not-applicable",
+    "evidence": "A separate PR according to the backlog item."
+   },
+   {
+    "requirement": "backlog#187: parity PR 2, the template in shadcn with the same features as today.",
+    "status": "not-applicable",
+    "evidence": "A separate PR according to the backlog item."
+   },
+   {
+    "requirement": "backlog#187: PKCE and pending sign-in helpers, API wrappers and types; a response without `state` keeps today's flow.",
+    "status": "met",
+    "evidence": "src/composables/useExternalSignIn.ts:150 only saves a pending sign-in when the response has a state; tests/views/Login.test.ts, 'still takes a code without a state for the login token'."
+   },
+   {
+    "requirement": "backlog#187: a button for every sign-in method the server offers, on a direct connection.",
+    "status": "met",
+    "evidence": "Delivered earlier and unchanged here: signInMethods in src/composables/useExternalSignIn.ts."
+   },
+   {
+    "requirement": "backlog#187: Home Assistant on the same path, hand-back with state, length-8 rule removed, `?local=1`, auto-launch and error states.",
+    "status": "not-applicable",
+    "evidence": "The PR says Home Assistant sign-in works as before; the rest of this item is not part of it."
    },
    {
     "requirement": "backlog#187: tests.",
     "status": "met",
-    "evidence": "For the part this PR covers: tests/composables/useExternalSignIn.test.ts, tests/views/Login.test.ts, tests/plugins/api/account.test.ts, src/helpers/external_login.test.ts and src/helpers/pkce.test.ts."
+    "evidence": "tests/composables/useExternalSignIn.test.ts, tests/views/Login.test.ts, tests/plugins/api/account.test.ts, src/helpers/external_login.test.ts and src/helpers/pkce.test.ts cover the new flow."
    },
    {
-    "requirement": "backlog#187: parity PR 1: the login logic moves into useConnectFlow, no visual change.",
-    "status": "not-applicable",
-    "evidence": "Outside the part of the item this PR says it covers."
-   },
-   {
-    "requirement": "backlog#187: parity PR 2 and the login page rebuilt with shadcn.",
-    "status": "not-applicable",
-    "evidence": "Outside the part of the item this PR covers; the description says there is no visual change."
-   },
-   {
-    "requirement": "backlog#187: Home Assistant on the same path, hand-back with state, length-8 rule removed, ?local=1, auto-launch with an escape hatch, error states.",
-    "status": "not-applicable",
-    "evidence": "The description says Home Assistant sign-in works as before; the rest of this item is not part of this PR."
-   },
-   {
-    "requirement": "backlog#187: the password form can be hidden by policy and always comes back with /?local=1.",
-    "status": "not-applicable",
-    "evidence": "Outside the part of the item this PR covers."
-   },
-   {
-    "requirement": "backlog#123: wizard page at /onboarding (all checklist items).",
-    "status": "not-applicable",
-    "evidence": "Only mentioned as an example in the PR template's hidden comment; this PR is for backlog#187."
+    "requirement": "backlog#187: the three emits towards `App.vue` stay as they are.",
+    "status": "met",
+    "evidence": "src/views/Login.vue:2123 reuses the existing local-connect emit, and the sign-in still ends in the existing authenticated emit."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": false,
-   "evidence": [
-    "issue-8074329386"
-   ]
+   "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. It meets the requirements for direct sign-in covered by music-assistant/backlog#187, and the new behavior has tests.\n\nWe have no changes to request. A maintainer will take it from here once music-assistant/server#9411 is merged.",
+  "review": "Thanks @marcelveldt! This looks good. It meets the direct sign-in requirements from music-assistant/backlog#187, and the new flow has tests.\n\nWe have no changes to request. A maintainer will take it from here once music-assistant/server#9411 is merged.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -91,13 +114,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "backlog#187: PKCE and a one-time code for identity provider sign-ins on a direct connection, returning to the page you were on. Home Assistant sign-in and the login page rebuild are not part of it.",
+    "covers": "Direct sign-in with an identity provider (all methods except Home Assistant) uses PKCE and a one-time code and returns to the page it started on, with tests.",
     "draft": null
    }
   },
-  "summary": "No changes requested: one finding was rejected and one downgraded to minor. The part of backlog#187 this PR covers is met and tested."
+  "summary": "No changes to request. The parts of backlog#187 this PR covers are met; it depends on music-assistant/server#9411."
  },
- "request_id": "frontend-3780-issue-8074673155",
- "seconds": 68.37708786499996,
- "credits": 57.8848
+ "request_id": "frontend-3780-push-bec8f3d2bbc1",
+ "seconds": 58.13746899800003,
+ "credits": 55.99644
 }
