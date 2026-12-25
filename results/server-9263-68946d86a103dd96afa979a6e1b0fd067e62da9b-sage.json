@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "68946d86a103dd96afa979a6e1b0fd067e62da9b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 262,
+   "explanation": "The common enhanced LRC layout with spaces on both sides of each tag (`<00:00.04> When <00:00.16> the`) gives the slices ` When ` and ` the `, so the joined line text becomes `When  the` with double spaces. `normalize_lrc_lyrics` drops one space after each tag through `_LRC_WORD_TIMING_RE`, so the word document no longer matches the line-synced text. Drop that space here too and add a test for this layout.",
+   "principle": "Correctness and consistency with the surrounding code: review covers correctness, bugs and consistency with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4201,
+   "explanation": "Reading word timings from a local `.lrc` file is a headline feature of this PR, but no filesystem test checks that `word_lyrics` is set on the parsed track; only the parser helper is tested. Add a case with an enhanced `.lrc` file to `tests/providers/filesystem_local/test_lyrics_files.py`.",
+   "principle": "MUST add or update tests under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4201,
+   "explanation": "The provider's `README.md` describes a `.lrc` file as giving a track only its synced lyrics, which is now incomplete because an enhanced `.lrc` file also gives word-level lyrics. Update that paragraph in this PR.",
+   "principle": "A change that makes a controller or provider README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several line timestamps keeps only the first one, but the code emits a copy for every timestamp with shifted word timings, and `test_parse_enhanced_lrc_repeats_word_lines_for_each_timestamp` checks exactly that. Correct the sentence so callers are not misled.",
+   "principle": "MUST write caller-facing docstrings that say what the method does and describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 230,
+   "explanation": "The regex already guarantees an optional sign plus digits, so `int()` can only fail on an offset thousands of digits long, which no real lyrics file has. The comment also refers to a provider that validates the tag, and none exists; drop the try/except and the comment.",
+   "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/helpers/test_lyrics.py",
+   "line": 328,
+   "explanation": "The docstring says the named tuple serializes as \"the old three-item list\", but the previous return value was a two-item `(lyrics, lrc_lyrics)` tuple, so it wrongly suggests the wire shape did not change. Describe the current three-item array instead.",
+   "principle": "MUST describe current behavior in comments and docstrings, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9263-push-68946d86a103",
+ "seconds": 190.18004208899998,
+ "credits": 125.07996
+}
