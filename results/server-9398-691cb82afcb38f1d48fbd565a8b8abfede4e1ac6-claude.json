@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "691cb82afcb38f1d48fbd565a8b8abfede4e1ac6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 1166,
+   "explanation": "The missed-change note is dropped as soon as the write is handed over, not when the speaker reports the group. If a speaker loses power or Wi-Fi and the set is renamed before the server notices, the write is lost; on reconnect `report_agrees()` ignores the name, so the speaker keeps the old one until the next edit.",
+   "fix": "For an edit, keep the client id in `_missed_change` until the speaker reports exactly the group that was sent, and add a test for a rename whose write is lost with the connection."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`write_group()` no longer accepts None. Its only caller in the server code always passes a group, and removals go through `_send_group()` directly.",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 1154
+  },
+  {
+   "fact": "The only caller of `add_multi_channel_speakers()` outside the provider is the API command. It still takes the `from_reports=False` path, which stores the group on every speaker as an edit made here.",
+   "file": "music_assistant/controllers/players/multi_channel.py",
+   "line": 100
+  },
+  {
+   "fact": "A rename still reaches the speakers with the name included, because the rename handler calls `store_group()` with its default `edited=True`.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 3129
+  },
+  {
+   "fact": "What was sent to a speaker is forgotten on each new connection, so a speaker that reconnects with another group or other channels still gets the group of its set.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 643
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a rename whose write is lost with a dropping connection isn't sent again on reconnect. The rest of the change holds up, and the README now describes when a group is sent again after a write.",
+ "request_id": "server-9398-issue-8057727000",
+ "seconds": 96.06189959400001,
+ "credits": 99.31524
+}
