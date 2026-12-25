@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f92cfba21017e9ec0c4f7030030366467abff8bb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1033,
+   "explanation": "A file that is alone on its track returns here before the track can take on its new recording id, so a split caused by a server that has not rescanned yet is never undone. Example: Plex and Jellyfin serve the same files and Jellyfin sees the retag first, so its mapping is detached. When Plex later reports the same new id, its now lone track keeps the old id and the song stays duplicated; update the id for a lone file too, and rejoin the track that already has it.",
+   "principle": "Review for correctness and bugs: a fix should not leave the library in a wrong state that later syncs cannot repair.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1050,
+   "explanation": "Only MediaNotFoundError is suppressed, but this loop also fetches streaming matches, which are only needed for their album. If such a match belongs to a disabled or logged-out provider, ProviderUnavailableError aborts the item, so every sync reports the retagged file as failed, never splits it, and skips its image, favorite and genre updates; tolerate fetch errors for non-file mappings and keep their album links.",
+   "principle": "Guard against expected missing or unavailable state so that it does not make the whole operation fail.",
+   "citation_url": "https://github.com/music-assistant/support/issues/150#issuecomment-1124984025"
+  }
+ ],
+ "request_id": "server-8991-push-f92cfba21017",
+ "seconds": 129.38202120999995,
+ "credits": 96.60568
+}
