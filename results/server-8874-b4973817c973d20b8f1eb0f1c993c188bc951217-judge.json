@@ -1,0 +1,253 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b4973817c973d20b8f1eb0f1c993c188bc951217",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The rows are already fetched by a single capped query, and the comprehension only copies two fields per row. Even at the 25,000 cap that is far below the few hundred milliseconds that disturb playback, and the items of at most 25 matched artists rarely come near the cap. The costly scoring already runs in a thread.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3331
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The artist lookup does repeat for artists, albums and tracks, but only when all three miss literally. Each lookup is one index query capped at 500 candidates and scored in a thread. The artist search also applies visibility conditions the other two leave out, so only the album and track lookups are identical. Sharing them is an optional optimisation.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3235
+   },
+   {
+    "ids": [
+     "A3",
+     "A4",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods in base.py and controller.py have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3223
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "get_track_by_name uses the global search, so it now receives approximate library tracks, and its loose artist check accepts Johnny Cash for Johnny Nash. It needs two very similar artist names with the same title, only the wrong one in the library, and no matching provider result, so it is rare.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2471
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "The PR does not link this item: backlog#123 is only the example in the PR template's hidden comment. This is a frontend requirement and the PR changes the server's library search."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend requirement of an item that is only the example in the PR template's hidden comment."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend requirement of an item that is only the example in the PR template's hidden comment."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend requirement of an item that is only the example in the PR template's hidden comment."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The radio artwork lookup accepts close library matches and can show the wrong artist's picture.",
+    "raised_by": [
+     "review-5051885690"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A library track by a similarly named artist can come before the provider's exact artist match.",
+    "raised_by": [
+     "review-5051885696"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A misspelled title is not found when the artist's name is shorter than three characters.",
+    "raised_by": [
+     "review-5051885702"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The tolerant pass runs on every search, even when the exact search already filled the limit.",
+    "raised_by": [
+     "review-4870277522"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Candidates must be ranked and capped, with a cap that does not hide the intended item or load most of a table.",
+    "raised_by": [
+     "review-4870277574",
+     "review-4872080778",
+     "review-4911111579",
+     "review-4911969064"
+    ],
+    "settled_by": [
+     "issue-7586997854",
+     "issue-7696286600",
+     "issue-7702984092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The tolerant matching belongs in the shared library search, not in the local files provider.",
+    "raised_by": [
+     "review-4870277587"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "`num2words` and `rapidfuzz` should not be core dependencies when only one provider uses them.",
+    "raised_by": [
+     "review-4870277606"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An \"artist - title\" query can match another artist's track or album with the same title.",
+    "raised_by": [
+     "review-4873465949",
+     "review-4875440359",
+     "review-4978104760"
+    ],
+    "settled_by": [
+     "issue-7592136811",
+     "issue-7612864741",
+     "pullreview-6412882927"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Spoken numbers crash or convert wrongly, such as \"two forty thousand\", \"nineteen eighty four\" and \"two thousand seventeen\".",
+    "raised_by": [
+     "review-4873465924",
+     "review-4974371859",
+     "review-4976771230"
+    ],
+    "settled_by": [
+     "issue-7592136811",
+     "pullreview-6409671015",
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The test file is a copy of the helpers and holds no tests.",
+    "raised_by": [
+     "review-4875440346"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The controller README must describe the library search as it works.",
+    "raised_by": [
+     "pullreview-6294206976",
+     "review-4974371873",
+     "review-4976771246"
+    ],
+    "settled_by": [
+     "issue-7612864741",
+     "pullreview-6409671015",
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Load the approximate matches with one query instead of one query per item.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [
+     "issue-7694385051"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Titles of one or two digits, such as \"21\", should be found by their spoken form. The maintainer's rework deliberately leaves these out because so few digits are part of too many names, as the README and tests record.",
+    "raised_by": [
+     "review-4909791912",
+     "pullreview-6328206444"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A loose artist match fills album and track results with unrelated artists' catalogues.",
+    "raised_by": [
+     "review-4915395555"
+    ],
+    "settled_by": [
+     "review-4937101633",
+     "review-4937143167"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @WeZyBugFix! This looks good. The new matching is well contained and well tested, and it only runs when the normal search finds nothing for a media type.\n\nAll three points from the last review are fixed. Radio artwork lookups now stick to exact matches, an exact artist match comes ahead of a library track by another artist, and searches check short artist names like `U2` exactly before matching the title.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the three points from the last review are fixed and only minor remarks remain. The backlog item in the spec is the PR template's example, so none of it applies."
+ },
+ "request_id": "server-8874-push-b4973817c973",
+ "seconds": 91.26455690099999,
+ "credits": 90.9652
+}
