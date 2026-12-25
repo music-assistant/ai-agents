@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1ff899bcb1cb46a8ff845fdeb9e1935e644f21ce",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1663,
+   "explanation": "Bass management is added to the output plan here, but `_pick_pcm_bit_depth()` does not count it as processing. With volume normalization, crossfade and DSP off, a 16 or 24 bit source therefore keeps integer PCM, where the unfiltered mono sum in `bass_to_lfe_filter()` (up to 1.58x full scale in 5.1, 2.21x in 7.1) can clip before the low-pass and the LFE limiter; include the setting for 5.1/7.1 streams in `needs_headroom`, add a test, and update the `select_pcm_format()` paragraph in the streams README.",
+   "principle": "Any active DSP path must force F32 headroom, and the output plan and the PCM format selection must not drift apart (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/3951#discussion_r3292605787"
+  }
+ ],
+ "request_id": "server-9387-issue-8050069655",
+ "seconds": 73.47717378499999,
+ "credits": 95.66788
+}
