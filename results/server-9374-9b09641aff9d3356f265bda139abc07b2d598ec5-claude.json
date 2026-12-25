@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9b09641aff9d3356f265bda139abc07b2d598ec5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2159,
+   "explanation": "A track skip now clears the players while the same stream goes on, but the Squeezelite bridge registers no clear callback and the AirPlay bridge's callback (`_on_bridge_stream_clear`) only empties `_unplayed`, not the audio already queued. Unless aiosendspin also restarts the stream for these roles, which can't be confirmed from this repository, bridged speakers play the rest of the old audio and lose the overlapping start of the new track.",
+   "fix": "Check a skip with a bridged AirPlay and a Squeezelite player in the group. If no stream start follows the clear, have both bridges drop their queued audio on a clear."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Media without play times still commits without an explicit start: `play_start_us` defaults to None and `commit_audio()` is then called as before.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1988
+  },
+  {
+   "fact": "Only media of type AUDIO_SOURCE looks for play times, so queue tracks, radio and flow streams keep the joined start queue and the untimed commit path.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3907
+  },
+  {
+   "fact": "`now_ns()` returns the same value as before: `from_raw_ns()` holds the same formula, applied to the current raw clock reading.",
+   "file": "music_assistant/helpers/timeline_clock.py",
+   "line": 105
+  },
+  {
+   "fact": "The only code that reads `follows_source_play_times` is the AirPlay Receiver, which then hands over audio as soon as it arrives instead of holding it until 1 second before its play time.",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 486
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found in the play-time handling. One minor point: check that bridged AirPlay and Squeezelite speakers drop their queued audio when a track skip clears the stream.",
+ "request_id": "server-9374-issue-8054788707",
+ "seconds": 282.748821952,
+ "credits": 239.22174
+}
