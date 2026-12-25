@@ -523,6 +523,15 @@ def test_a_changed_test_is_nearby_in_every_scope(repo, local, cli):
     assert local[-2:] == [("base", [FAR]), ("after", [FAR])]
 
 
+def test_a_changed_test_is_run_once(repo, local, cli):
+    path = "tests/test_core.py"
+    base = repo.commit({path: "def test_one(): pass\n"})
+    test = "from music_assistant.core import ONE\n\n\ndef test_two():\n    assert ONE == 2\n"
+    code, result, _ = cli(repo.commit({"music_assistant/core.py": "ONE = 2\n", path: "def test_one(): pass\n" + test}), base)
+    assert code == 0 and result["nearby_scope"] == "mirrored"
+    assert local[-2:] == [("base", [path]), ("after", [path])]
+
+
 def test_a_new_test_module_cannot_hide_a_break(repo, local, cli):
     hides = ("from music_assistant.providers.x import player\n\nreal = player.level\nplayer.level = lambda state: 3\n\n\n"
              "def test_new():\n    assert real({}) == 0\n")

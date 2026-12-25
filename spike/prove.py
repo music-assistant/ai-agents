@@ -329,7 +329,8 @@ def run_tests(repo, base, head, found, report_text, result):
                 shutil.copy(trees["after"] / path, trees["before"] / path)
         result["nearby_scope"], near = nearby(trees["base"], paths)
         # A test that the patch changes counts as nearby wherever it is, so it can't be skipped or deleted unseen
-        near += [change.path for change in existing if not any(change.path.startswith(f"{target}/") for target in near)]
+        near += [change.path for change in existing
+                 if change.path not in near and not any(change.path.startswith(f"{target}/") for target in near)]
         image = timed("build", lambda: build(trees["base"], base))
         before = timed("before", lambda: [tested("before", trees["before"], targets) for _ in range(RUNS)])
         after = timed("after", lambda: [tested("after", trees["after"], targets) for _ in range(RUNS)])
