@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "update_attributes runs on every group event and stores playback_item_id whenever the container still names Music Assistant, even when foreign_session is true. The comments in _playing_wire_id say the status can name an item well before the metadata does. After a takeover in that order, the foreign id is kept as ours and _plays_nameless_load returns False until the item changes. The takeover test delivers status and metadata before a single update, so it misses this. It counts as a problem, not a critical: it depends on event order, affects only the displayed state, and a maintainer saw a takeover of a playing queue work on a real speaker.",
+    "reason": "Same point as the one already raised on this head commit, and the code still has it. The item id is stored whenever the container still names Music Assistant, even when the session is no longer ours. If the new playback status arrives before the new metadata, the other app's item id is stored as ours and _plays_nameless_load returns False until the item changes. The takeover test only updates the player after both events. It is a wrong display that depends on event order, so it stays a problem and not a critical.",
     "file": "music_assistant/providers/sonos/player.py",
     "line": 1780
    },
@@ -22,7 +22,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point. Neighbouring private methods do the same.",
+    "reason": "The private helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. Style only.",
     "file": "music_assistant/providers/sonos/player.py",
     "line": 2403
    }
@@ -30,7 +30,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Do not read what plays over the Sonos UPnP API: it is insecure, deprecated and can be disabled.",
+    "point": "Don't read what the speaker plays over UPnP: it is insecure, deprecated and can be disabled on Sonos speakers.",
     "raised_by": [
      "issue-8049952183"
     ],
@@ -38,6 +38,15 @@
      "issue-8050838292"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Only save item IDs for items Music Assistant loaded, and add a test that updates the player after the new playback status arrives but before the new metadata does.",
+    "raised_by": [
+     "pullreview-6502621954",
+     "review-5051391670"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -48,26 +57,9 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @jbergler! The approach is sound, but there's one case where the display still depends on the order Sonos sends its updates.\n\n**Requested changes**\n\n1. [PROBLEM] When another app takes over playback, Music Assistant can keep showing its own queue as playing instead of \u201cExternal source\u201d (see the comment on `music_assistant/providers/sonos/player.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/sonos/player.py",
-    "line": 1780,
-    "body": "[PROBLEM] When another app takes over, Sonos can report the new item's ID while the old playback details still name Music Assistant. We then save that ID as our own even though our session has ended, so the display won't switch to \u201cExternal source\u201d until the item changes. Only save IDs for items Music Assistant loaded, and add a test that updates the player after the new playback status arrives but before the new metadata does.",
-    "suggestion": null
-   }
-  ],
-  "memory_candidates": [
-   {
-    "comment": "issue-8049952183",
-    "name": "sonos-no-upnp-for-playback-info",
-    "description": "The Sonos S2 provider does not read what a speaker plays over the Sonos UPnP API.",
-    "strength": "wont-support",
-    "body": "The Sonos S2 provider does not use the UPnP API of the speakers to find out what they play, such as AVTransport GetPositionInfo. When the local API does not report a title or artwork, the provider shows the playback without them.",
-    "why": "The UPnP API is insecure and deprecated. Newer Sonos speakers no longer have it enabled by default, and users can already disable it on existing ones.",
-    "reason": "A maintainer turned down a UPnP read of playback info for reasons that apply to any later change to the Sonos provider."
-   }
-  ],
+  "review": "Thanks @jbergler! The approach makes sense and avoids relying on UPnP. The one change we requested on this commit is still open.\n\n**Requested changes**\n\n1. [PROBLEM] When another app takes over, Sonos can send the new item's ID while the playback details still name Music Assistant, so we mistake the item for our own and won't show \u201cExternal source\u201d until the item changes. In `music_assistant/providers/sonos/player.py:1780`, only save IDs for items Music Assistant loaded, and add a test that updates the player after the new playback status arrives but before the new metadata does.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "Sonos speaker",
@@ -79,9 +71,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: after a takeover, an item id reported before the new metadata is stored as our own, so the external source is not shown. The rest of the change holds up, and a maintainer tested it on a real speaker."
+  "summary": "No new requested changes. The earlier problem with saving another app's item ID as our own is still open on this commit."
  },
- "request_id": "server-9385-push-75a1502fbdc9",
- "seconds": 70.68338031300001,
- "credits": 52.89318
+ "request_id": "server-9385-issue-8051344644",
+ "seconds": 48.11670671900001,
+ "credits": 37.15224
 }
