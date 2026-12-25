@@ -6,119 +6,111 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The daemon keeps `self.mass`, so the weak-key entry is never dropped, unlike the registry in helpers/pulse_capture.py. A normal process has one server instance for its whole life and the daemon is stopped on the last release, so only tests keep a few small objects in memory.",
-    "file": "music_assistant/providers/airplay/ptp_daemon.py",
-    "line": 46
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "True that the log level is read at acquire, and a log-level-only change does not reload the provider. The old code did not apply it to the running daemon either, only on a later restart. It affects an opt-in debug trace only, and reloading the provider applies it.",
-    "file": "music_assistant/providers/airplay/ptp_daemon.py",
-    "line": 153
-   },
-   {
-    "ids": [
-     "A3",
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A second holder that forces a restart does replace the logger, so a trace asked for by the first holder can be filtered out. The AirPlay provider is the only holder in the code today and nothing asks for nqptp compatibility yet. Only an opt-in debug trace is lost, not playback or timing.",
-    "file": "music_assistant/providers/airplay/ptp_daemon.py",
-    "line": 171
-   },
-   {
-    "ids": [
-     "A4"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A release with another holder left does not turn the trace off. That needs a second holder, which does not exist yet, and the tracing holder to go away for good, as a reload acquires again and restarts on the right setting. The effect is limited to extra debug output.",
-    "file": "music_assistant/providers/airplay/ptp_daemon.py",
-    "line": 187
-   },
-   {
-    "ids": [
-     "A5",
-     "B3",
-     "C3"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method `_start` has a multi-line docstring with a parameter list, and `_reset_warn_budget` and `_warn_line` explain internals in theirs. This is style only, and the last two were moved over largely unchanged.",
-    "file": "music_assistant/providers/airplay/ptp_daemon.py",
-    "line": 256
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "DAEMON_UP_LINE is defined in this file but no longer used there; the tests that read it are in test_ptp_daemon.py with their own copy.",
+    "reason": "The constant is defined here but never used in this file; the tests that need it use the copy in test_ptp_daemon.py.",
     "file": "tests/providers/airplay/test_provider.py",
     "line": 43
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The test registers its own pin and only checks that the clock is pinned, so it passes whatever the daemon does. The provider's real pin is covered by test_running_stream_pins_the_timeline_rate.",
+    "reason": "The test registers its own pin and only asserts that the clock is pinned, so it doesn't exercise the restart its docstring describes. The provider's pin is already covered by test_running_stream_pins_the_timeline_rate.",
     "file": "tests/providers/airplay/test_ptp_daemon.py",
-    "line": 699
+    "line": 693
+   },
+   {
+    "ids": [
+     "A3",
+     "B5",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private methods _start, _reset_warn_budget and _warn_line have multi-line docstrings, some with parameter lists or internals. This is style only, and most of the text was moved from the provider.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 256
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The daemon does hold a strong reference to its own weak key, so the entry is never dropped. A running server has one instance for the life of the process, so this only keeps discarded instances in memory in tests.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 46
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The log level is now read when the daemon is acquired instead of at each start. A level-only change didn't affect a running daemon before either, so only a later crash or rate restart differs, and only for an opt-in diagnostic trace. Reloading the provider applies it.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 153
+   },
+   {
+    "ids": [
+     "B3",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The logger is replaced on a restart while the trace flag is combined over all holders, so a second holder could hide the trace. The AirPlay provider is the only caller in this code and is single-instance, so it can't happen yet, and it would only affect an opt-in diagnostic trace.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 171
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Releasing a tracing holder doesn't restart a daemon that others still hold. There is no second holder in this code, and a provider that reloads with the trace off does restart the daemon when it acquires it again, which a test covers.",
+    "file": "music_assistant/providers/airplay/ptp_daemon.py",
+    "line": 187
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A restart after a crash could leave the daemon running after the last release, or start a second copy.",
+    "point": "Coordinate daemon restarts with acquire and release, so no daemon is left running and no second copy starts.",
     "raised_by": [
      "review-5050231684"
     ],
-    "settled_by": [
-     "pullreview-6501209760"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Add a test that the last release cancels the running output reader and waits for it to finish.",
+    "point": "Test that the last release cancels the running output reader and waits for it to finish.",
     "raised_by": [
      "review-5050231693"
     ],
-    "settled_by": [
-     "pullreview-6501209760"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Try nqptp compatibility again once the last holder that needs it releases the clock.",
+    "point": "Try nqptp compatibility again once the last provider that needs it has released the clock.",
     "raised_by": [
      "review-5050299423"
     ],
-    "settled_by": [
-     "pullreview-6501320714"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Correct the README and the code comment on what happens next to a running nqptp.",
+    "point": "Correct the README and the code comment about a real nqptp running on the same host.",
     "raised_by": [
      "review-5050299427"
     ],
-    "settled_by": [
-     "pullreview-6501320714"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -126,9 +118,7 @@
     "raised_by": [
      "review-5050394255"
     ],
-    "settled_by": [
-     "pullreview-6501470587"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -136,9 +126,7 @@
     "raised_by": [
      "review-5050394265"
     ],
-    "settled_by": [
-     "pullreview-6501470587"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -150,7 +138,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The shared clock daemon looks good, and playback to AirPlay speakers works as before.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The shared AirPlay clock daemon looks good. We have no further changes to request.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -164,9 +152,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems remain; only minor points on debug tracing, tests and docstrings. The author confirmed a test on real devices."
+  "summary": "No critical issues or problems remain, only minor points about diagnostics, tests and docstrings. All six earlier requests are fixed, and the author confirmed a test on real devices."
  },
- "request_id": "server-9370-issue-8054787613",
- "seconds": 64.73411354800001,
- "credits": 61.20968
+ "request_id": "server-9370-refresh-f2a6c2de551f-2612250340",
+ "seconds": 61.21383589199999,
+ "credits": 56.92732
 }
