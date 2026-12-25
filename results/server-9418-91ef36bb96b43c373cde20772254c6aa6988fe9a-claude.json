@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "91ef36bb96b43c373cde20772254c6aa6988fe9a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 1207,
+   "explanation": "The form now takes one address, but connection errors still name only the stored base URL. Someone who enters `http://192.168.1.4:4533` with a wrong password reads \"Failed to connect to http://192.168.1.4, check your settings\", which looks as if the port was ignored.",
+   "fix": "Build the address in the error messages from the base URL, port and path, also in the \"No credentials\" error in `handle_async_init`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/setup_flow.py",
+   "line": 63,
+   "explanation": "The new private helpers `_connect`, `_connection_entries` and `_split_address` have multi-line docstrings with parameter lists, as does `_connect` in the Audiobookshelf setup flow. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten each of them to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The provider still reads the base URL, port and path as separate setup values, and the new flow stores the entered address in those same three keys, so existing setups keep working without a migration.",
+   "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+   "line": 183
+  },
+  {
+   "fact": "Audiobookshelf signs in with a token whenever one is not None, and the password path of the new flow stores None for both token keys, so switching to a password takes effect.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 299
+  },
+  {
+   "fact": "The shared `password_saved` string is a new key, and Feiniu Music, the other provider that uses this key, has its own string that is tried first, so its text does not change.",
+   "file": "music_assistant/providers/feiniu_music/strings.json",
+   "line": 13
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found: the new sign-in steps store the same settings as before and keep saved secrets. Two minor points, about the address shown in OpenSubsonic connection errors and about docstring length.",
+ "request_id": "server-9418-issue-8076793659",
+ "seconds": 123.828608903,
+ "credits": 96.74658
+}
