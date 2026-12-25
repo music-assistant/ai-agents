@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "68946d86a103dd96afa979a6e1b0fd067e62da9b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/api_docs.py",
+   "line": 296,
+   "explanation": "Both the nullable string and nullable array schemas for TrackLyrics accept null, so oneOf rejects valid responses containing null because multiple alternatives match. Use anyOf for overlapping item schemas."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 215,
+   "explanation": "Rounding to the original timestamp's precision loses fractional offsets. For example, `[offset:+500]` with `[00:12]` produces `[00:12]` instead of `[00:11.500]`, leaving line-synced lyrics out of step with word timings."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 160,
+   "explanation": "Repeated lines inherit the first timestamp's clamping to zero before their delta is added. With `[offset:+500]` and `[00:00.00][00:10.00]<00:00.00>Hello`, the second occurrence starts at 10 seconds instead of 9.5; apply the offset and clamp independently after shifting each occurrence."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 71,
+   "explanation": "A malformed Lyricsfile containing a non-iterable `words` value raises TypeError rather than returning a usable fallback, discarding even valid synchronized lyrics from the same response. Validate that `words` is a list before iterating."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 82,
+   "explanation": "The parser accepts documents with no timed words, including entirely untimed text, as word-level lyrics. This makes TrackLyrics.has_timed stop further lookups and can suppress valid fallback lyrics; require at least one usable word timing before returning a word document."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/__init__.py",
+   "line": 133,
+   "explanation": "When LRCLIB supplies word timings and plainLyrics but no syncedLyrics, this early return drops the plain lyrics that were previously returned. Preserve the plain fallback alongside the word document for clients that cannot display word timings."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says multiple line timestamps keep only the first, but the implementation and tests expand every occurrence. Document the actual behavior."
+  }
+ ],
+ "request_id": "server-9263-push-68946d86a103",
+ "seconds": 33.950470644999996,
+ "credits": 58.70224
+}
