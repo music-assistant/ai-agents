@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bace7c628dbca44682b2824253f82b5f6520a34d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only a live AudioSource whose provider sets gives_play_times gets a LiveFeed. For anything else `_live_feed` is None, so queue music, radio and other live sources keep their old start leads, write grace and re-START path.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1146
+  },
+  {
+   "fact": "LiveFeed needs float32 PCM. AirPlay picks the session format without stream details for a live source, and that always gives the internal float32 format.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6791
+  },
+  {
+   "fact": "The receiver drops its 1 second hold only when the consuming protocol follows play times, so protocols that play audio as it arrives still get it as before.",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 1606
+  },
+  {
+   "fact": "The Sendspin playback session imports LiveTimeline from its new place in helpers. No import of the old module path is left in the repository, and the move only changes comments and docstrings.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 41
+  },
+  {
+   "fact": "A re-sync after a flush of the source runs under the group leader's player lock and ignores media that was replaced while it waited, so it can't restart a newer stream.",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 877
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The two timing points from the last review are fixed: cold live starts now allow for members that play early, and the group plays later when the receiver can't deliver its audio far enough ahead; both have tests.",
+ "request_id": "server-9415-issue-8075275885",
+ "seconds": 166.59879768300002,
+ "credits": 150.72178
+}
