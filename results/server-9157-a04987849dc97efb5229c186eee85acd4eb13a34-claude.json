@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a04987849dc97efb5229c186eee85acd4eb13a34",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/oidc/__init__.py",
+   "line": 200,
+   "explanation": "Availability is only checked again once the provider is already marked unavailable, and the discovery document is cached for an hour. If the identity provider goes down after a successful load, its button stays on the login page and users are sent to a dead address, while the provider README says it is left out.",
+   "fix": "Also refresh availability periodically while it is available, bypassing the metadata cache, or correct the Availability section of the README."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/oidc/__init__.py",
+   "line": 294,
+   "explanation": "The private methods `_get_setup_text`, `_get_claim_name` and `_set_unavailable` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten these docstrings to one line each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Authorization codes may now hold any printable ASCII, but Home Assistant codes still go through the old strict pattern before they are exchanged, so the looser core check doesn't reach that exchange.",
+   "file": "music_assistant/providers/hass_auth/__init__.py",
+   "line": 151
+  },
+  {
+   "fact": "The new https_only argument defaults to False, so callback addresses only change for a provider that sets requires_https_callback; Home Assistant keeps the base class default of False.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 306
+  },
+  {
+   "fact": "A nonce is only created for a provider that uses one, and Home Assistant returns False for uses_nonce, so its sign-in is unchanged.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1319
+  },
+  {
+   "fact": "The login page now reads provider.name, which the listing sets for every auth provider; the built-in entry has no name but is filtered out before the buttons are made.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1065
+  },
+  {
+   "fact": "The new issuer argument of handle_oauth_callback is optional and only added to the parameters when present; Home Assistant's complete_authorization reads only the code.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1349
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: the login button stays when the identity provider goes down after loading, and some private docstrings are too long. New setups are limited to development servers until account linking and the test sign-in land in #9366.",
+ "request_id": "server-9157-issue-8066962055",
+ "seconds": 152.096470632,
+ "credits": 140.91164
+}
