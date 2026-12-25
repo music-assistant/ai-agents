@@ -1,0 +1,366 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e2a011f196b2a2836da35cc61887ba062e953320",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "\"thekillers\" against \"thekills\" scores about 89, above the cutoff of 85, so a same-titled library track by The Kills is returned. sort_search_result gives that track 1 point (library) and the provider's correct track 1 point (exact artist). The library track is listed first and the sort is stable, so it wins, and _get_item_by_name returns the first result.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3229
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The radio artwork lookup uses this search and only re-checks with compare_strings(strict=False). \"Johnny Nash\" against \"Johnny Cash\" scores 90 in the search (cutoff 85) and about 0.909 in the re-check (needs more than 0.9), so both pass. The library artist is also tried before the external artwork lookup, so the wrong image replaces the right one.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 914
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "\"u2\" holds no trigram, so the artist lookup returns nothing and the title is never scored. The gap is real for a well-known artist, but it only means the tolerant fallback finds nothing, as before this PR. Nothing that worked breaks, so it isn't critical.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3229
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The limit does come before the visibility conditions, but candidates are ranked by relevance, so 500 hidden or non-library names would all have to rank above the intended one. The \"artist - title\" path applies the conditions before its limit. A code comment gives the order as a deliberate cost choice.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3270
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "number_variants drops a title that becomes one or two digits, so \"Adele - twenty one\" doesn't find \"21\" in the library. This is a deliberate, documented and tested limit of the maintainer's rework, so it stays optional.",
+    "file": "music_assistant/controllers/music/library_search.py",
+    "line": 82
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The artist lookup does run again for the artist, album and track searches when each finds nothing literally. The query is limited to 24 trigrams and 500 scored candidates, and scoring runs in a thread. No slowdown is shown, so timing it is optional.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3269
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The five new private methods have multi-line docstrings with parameter lists, which the team's review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3194
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's hidden comment. The PR links discussion 5186 and changes only the server's library search."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "A frontend item that this PR doesn't link or cover."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "A frontend item that this PR doesn't link or cover."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "A frontend item that this PR doesn't link or cover."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Don't run the fuzzy pass when the normal search already has results. It now runs only when the literal search finds nothing.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277522"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Rank the fuzzy candidates instead of taking the first rows of an unsorted match. They are now ordered by rank.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277574",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the matching out of the local files provider and into the library search.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277587",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't add provider-only packages as core dependencies. `num2words` is gone and `rapidfuzz` is now used by core code.",
+    "raised_by": [
+     "pullreview-6277277070",
+     "review-4870277606",
+     "pullreview-6278223996"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cap the fuzzy candidate query.",
+    "raised_by": [
+     "pullreview-6279520402",
+     "review-4872080778"
+    ],
+    "settled_by": [
+     "issue-7586997854"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Number phrases such as \"two forty thousand\" must not crash the search.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465924",
+     "pullreview-6282398752"
+    ],
+    "settled_by": [
+     "issue-7592136811"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An \"artist - title\" search must not match on the title alone, for tracks and albums.",
+    "raised_by": [
+     "pullreview-6281248817",
+     "review-4873465949",
+     "pullreview-6282398752",
+     "pullreview-6283708670",
+     "review-4875440359",
+     "pullreview-6294206976"
+    ],
+    "settled_by": [
+     "issue-7612864741",
+     "issue-7618831867"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add real tests for the matching and the number handling.",
+    "raised_by": [
+     "pullreview-6283708670",
+     "review-4875440346",
+     "pullreview-6294206976"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Describe the library search in the music controller's README.",
+    "raised_by": [
+     "pullreview-6294206976"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Load the fuzzy matches with one query instead of one query each.",
+    "raised_by": [
+     "pullreview-6314028134",
+     "pullreview-6326536096"
+    ],
+    "settled_by": [
+     "issue-7694385051"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Find short numeric titles such as \"21\" by their spoken form. The maintainer's rework deliberately leaves these out, as its README text and tests state.",
+    "raised_by": [
+     "pullreview-6326536096",
+     "review-4909791912",
+     "pullreview-6328206444"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Apply the visibility and artist filters before the candidate limit. The rework does this for \"artist - title\" searches and deliberately filters after ranking elsewhere.",
+    "raised_by": [
+     "pullreview-6328206444",
+     "review-4911111579"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Cap the lookup for short numeric terms. The rework no longer has that lookup.",
+    "raised_by": [
+     "pullreview-6329307521",
+     "review-4911969064"
+    ],
+    "settled_by": [
+     "issue-7702984092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A loosely matching artist must not fill short album and track results with their whole catalogue.",
+    "raised_by": [
+     "pullreview-6333612016",
+     "review-4915395555"
+    ],
+    "settled_by": [
+     "review-4937101633",
+     "review-4937143167"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Spoken years such as \"nineteen eighty four\" must become 1984.",
+    "raised_by": [
+     "pullreview-6406550611",
+     "review-4974371859"
+    ],
+    "settled_by": [
+     "pullreview-6409671015"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The README must state when the related-artist search runs.",
+    "raised_by": [
+     "pullreview-6406550611",
+     "review-4974371873"
+    ],
+    "settled_by": [
+     "pullreview-6409671015"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Scale words must add up, so \"two thousand seventeen\" becomes 2017.",
+    "raised_by": [
+     "pullreview-6409671015",
+     "review-4976771230"
+    ],
+    "settled_by": [
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Remove the README clause about a second number grouping pass that doesn't exist.",
+    "raised_by": [
+     "pullreview-6409671015",
+     "review-4976771246"
+    ],
+    "settled_by": [
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The artist step must not accept a name that covers only part of the query, such as \"Cold\" for \"Coldplay\".",
+    "raised_by": [
+     "pullreview-6411351924",
+     "review-4978104760"
+    ],
+    "settled_by": [
+     "pullreview-6412882927"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @WeZyBugFix! The new matching is well contained and well tested, and only runs when the normal search finds nothing. There are still two places where similar artist names can give the wrong result, and one where short artist names are missed.\n\n**Requested changes**\n\n1. [PROBLEM] A request to play a song by name can play another artist's version even when the artist is spelled correctly (see the comment on `base.py`).\n2. [PROBLEM] Radio playback can show a picture of the wrong artist (see the comment on `base.py`).\n3. [PROBLEM] A typo in the title prevents a match when the artist's name is fewer than three characters long (see the comment on `base.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 914,
+    "body": "[PROBLEM] The radio artwork lookup in `controllers/metadata/radio.py` now accepts close matches from the library, and its own name check also allows small differences. When a station plays Johnny Nash but only Johnny Cash is in the library, both checks pass and listeners see Johnny Cash's picture. Keep metadata lookups exact, or let callers opt in to typo-tolerant search.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3229,
+    "body": "[PROBLEM] A search for a song by The Killers can also find a library track with the same title by The Kills. The library track ties with the streaming provider's exact match and comes first, so a voice request plays the wrong song. Give an exact artist match more weight than the library bonus in `sort_search_result` and add a test for this case.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3230,
+    "body": "[PROBLEM] The search index needs at least three characters to look up an artist, so a search for `U2 - Beautifull Day` stops before it can match the misspelled title. Look up short artist names exactly first, then try matching the title.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems: similar artist names can play the wrong song or show the wrong radio artwork, and artist names under three characters are missed in tolerant \"artist - title\" searches. The backlog item in the spec comes from the PR template's example and doesn't apply."
+ },
+ "request_id": "server-8874-push-e2a011f196b2",
+ "seconds": 124.03844353400001,
+ "credits": 98.75552
+}
