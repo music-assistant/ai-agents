@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0a65c5e5737702d73f4e4782c020d5445570df3a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+   "line": 614,
+   "explanation": "The demo plugin hardcodes another provider's domain (`provider == \"builtin\"`) to refuse its URL-based tracks, so the template teaches authors to special-case a provider by name. It also refuses tracks the user added by URL, which are valid media items; put this guard behind a generic check in the music controller or a shared helper.",
+   "principle": "Providers are isolated units: never reference another provider by name; coordinate through the controller API or a generic feature flag.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+   "line": 734,
+   "explanation": "The page passes no limit to `ma.pick` with `multiple: true` and posts all picked uris in one request, but `api/items` refuses more than 25. If the picker returns more, the user sees none of the picks, only the developer-facing text `Post 1 to 25 uris as {\"uris\": [...]}`; send the uris in batches or tell the user about the limit.",
+   "principle": "Do not hardcode a limit a real user can exceed; paginate or derive the value instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+   "line": 263,
+   "explanation": "The comment still says the page \"can not reach the app\", while the page added in this PR calls the app through `window.musicAssistant` (`pick`, `openItem`, `toast`, `setTitle`). In a template this misleads authors; say that it can reach the app only through that bridge, and only when shown inside the app.",
+   "principle": "Comments describe the current behavior of the code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9352-issue-8051770278",
+ "seconds": 80.82415945499999,
+ "credits": 72.2132
+}
