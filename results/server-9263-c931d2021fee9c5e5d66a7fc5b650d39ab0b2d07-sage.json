@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c931d2021fee9c5e5d66a7fc5b650d39ab0b2d07",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several line timestamps \"keeps the first one\", but the code emits a copy for every timestamp with shifted word timings, and `test_parse_enhanced_lrc_repeats_word_lines_for_each_timestamp` asserts that. Correct the sentence so callers are not misled.",
+   "principle": "Docstrings must be caller-facing and describe the current behavior of the method.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 34,
+   "explanation": "`_LRC_OFFSET_RE` only matches lowercase `[offset:500]` with no whitespace, so `[offset: 500]` or `[Offset:500]` is dropped as an ordinary ID tag and the lyrics stay unshifted without any notice. Allow optional whitespace and ignore case, as the offset regex in `feiniu_music/lyrics.py` already does.",
+   "principle": "Never silently swallow errors or anomalous data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 290,
+   "explanation": "`_lrc_word_seconds` repeats the logic of `_timestamp_to_seconds`: both regexes capture minutes in group 1 and seconds in group 2, and the conversion is the same. Reuse `_timestamp_to_seconds` for word tags and drop this helper.",
+   "principle": "Prefer reusing existing helpers over reimplementing the same logic.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 118,
+   "explanation": "This `_LRC_OFFSET_RE` check is redundant, because the `_LRC_ID_TAG_RE` check right after it already matches and skips every `[offset:...]` line. Remove the extra branch.",
+   "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 22,
+   "explanation": "Only the YAML bool resolver is removed, so other unquoted lyric text is still converted: `5:15` becomes the base-60 integer 315 and is shown as \"315\", while `null` or a date is dropped by `_text`. Keep only the resolvers needed for plain numeric timings, and preserve the original scalar text for `text` fields.",
+   "principle": "Never silently swallow or alter anomalous data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "server-9263-push-c931d2021fee",
+ "seconds": 135.989577855,
+ "credits": 105.28992
+}
