@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3f04fb5886cc770c1b39c0e6263234a29aa898bb",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3240,
+   "explanation": "The new private methods `_fuzzy_search_item_ids`, `_fuzzy_match_item_ids`, `_artist_items` and `_searchable_item_conditions` have multi-line docstrings with parameter lists. The team's review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten each to one line and keep only the inline comments that explain a non-obvious choice."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shortcut that skips a provider is decided on the literal library results, before the approximate ones are added, so an approximate hit never stops a provider from being searched.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 854
+  },
+  {
+   "fact": "The track lookup by name, whose artist check allows small differences, turns the tolerant search off, so it gets no approximate library matches.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2410
+  },
+  {
+   "fact": "The lookup of the albums a track appears on compares titles loosely, and it also turns the tolerant search off.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 721
+  },
+  {
+   "fact": "The share link resolver uses the new tolerant default, but it only accepts artists that pass the strict name or external id comparison, and albums go through a strict title comparison. A name that only comes close is dropped.",
+   "file": "music_assistant/providers/share_provider/resolver.py",
+   "line": 202
+  },
+  {
+   "fact": "The music quiz title search uses the new tolerant default, but it keeps only tracks by the requested primary artist.",
+   "file": "music_assistant/providers/music_quiz/quiz_types/music_timeline.py",
+   "line": 561
+  },
+  {
+   "fact": "`music/search` gains the `tolerant` parameter, which needs an API schema bump. The merged number is 140, up from 139 in the diff.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: the callers that need exact matches turn the tolerant search off, and the API schema number is bumped. There is one minor point about docstring style; the supplied spec describes an unrelated onboarding page, so it was not applied.",
+ "request_id": "server-8874-push-3f04fb5886cc",
+ "seconds": 120.85298832,
+ "credits": 143.07004
+}
