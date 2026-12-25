@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a1b7e8875e57d46b6cd2a762b6f4659bd9ca4900",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "With the ListenBrainz top tracks removed, nothing calls `can_look_up_recordings` any more, and `store_listed_external_item` in `media/base.py` (line 1351) is only called from tests.",
+   "fix": "Remove `can_look_up_recordings`, and drop `store_listed_external_item` too unless a later change needs it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/heos/player.py",
+   "line": 88,
+   "explanation": "The diff also changes the WAV header that HEOS players get (a data size of zero for streams of unknown length), but no commit in the PR description covers it, so it could be missed in the 2.11.3 release notes.",
+   "fix": "Add the HEOS change to the list of backported commits."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The sync task handler catches NothingToSync for every music provider, so raising it from the base sync_library is recorded as a skipped sync and not as a failure.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3873
+  },
+  {
+   "fact": "The base get_library_sync_marker returns None, so a provider that does not implement it still runs every library sync in full.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1511
+  },
+  {
+   "fact": "get_recent_exceptions became async, and its only caller outside the tests awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "The base requires_zero_wav_data_size returns False and only HEOS overrides it, so every other player keeps the 0xFFFFFFFF WAV header.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 408
+  },
+  {
+   "fact": "The base confirm_mdns_service_removed returns True, so every provider except AirPlay still gets each mDNS removal.",
+   "file": "music_assistant/models/provider.py",
+   "line": 254
+  },
+  {
+   "fact": "The step of a next or previous stays pending only for ADD, NEXT and REPLACE_NEXT; PLAY, REPLACE and an unset option still cancel it.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1031
+  },
+  {
+   "fact": "The only place that creates a ytmusicapi client is _client, which gives it the paced session, so no YouTube Music request skips the throttler.",
+   "file": "music_assistant/providers/ytmusic/helpers.py",
+   "line": 703
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found in the 2.11.3 backport. Two minor points: helper methods left unused after the ListenBrainz removal, and a HEOS change that the PR description does not list.",
+ "request_id": "server-9341-push-a1b7e8875e57",
+ "seconds": 311.96968842999996,
+ "credits": 317.72948
+}
