@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a328441a173534776d4dbf5cbb67dff6bfbde6ec",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/live_feed.py",
+   "line": 130,
+   "explanation": "`_get_sync_clients` builds the member list from a set, so `sync_clients[0]` can be a follower, and the re-sync then takes that follower's lock instead of the group leader's, which `set_members` and `play_media` hold. A speaker that joins after the re-sync resets `seconds_streamed` but before the new `start_time` is set is mapped onto the old timeline, so it skips as much audio as the group had already played and stays silent that long.",
+   "fix": "Take the lock of the real group leader (follow `synced_to`), and also keep joins that call `add_client` without that lock (`player.py` line 2179, `provider.py` line 990) from mapping during a re-sync. Add a test with a group whose first client is not the leader."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only a provider that returns True from `gives_play_times` gets a `LiveFeed`, and the default is False. Spotify Connect and other live sources therefore keep the old start, write grace and re-sync behavior.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 408
+  },
+  {
+   "fact": "The new flush and refill between start attempts only runs with a live feed and never on the last attempt, so queue music keeps the old retry and every flush is followed by a START.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1846
+  },
+  {
+   "fact": "The Sendspin playback session imports `LiveTimeline` from its new place in helpers, and nothing in the repository still refers to the old module path.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 41
+  },
+  {
+   "fact": "AirPlay sessions pass no stream details for a live source, which has no queue item, so the session format falls back to float32, the sample format the live feed and its resampler need.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6790
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the re-sync after a pause or skip can take the wrong player's lock, so a speaker that joins at that moment can stay silent for a long time. Queue music and other live sources keep their old behavior.",
+ "request_id": "server-9415-issue-8074502186",
+ "seconds": 190.97322524499998,
+ "credits": 156.77656
+}
