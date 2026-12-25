@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "888af9e587163a2a327355a194c4121b8b4cf9ad",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 203,
+   "explanation": "The last-way-in guard counts every stored link, including identities whose auth provider was removed: unloading or removing a provider leaves its `user_identities` rows, and `get_linked_identities` still lists them. A user without a password who has one such dead identity plus a working one can unlink the working one and lock themselves out, so count only other identities whose provider is still configured (a temporary outage should not count as gone) and add a test for it.",
+   "principle": "The linked issue requires `auth/user/identity/unlink` to have a last-method guard, so an identity that can no longer sign the user in must not count as a remaining sign-in method.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/186"
+  }
+ ],
+ "request_id": "server-9416-issue-8075267946",
+ "seconds": 97.14226843,
+ "credits": 106.91516
+}
