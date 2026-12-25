@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f92cfba21017e9ec0c4f7030030366467abff8bb",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1022,
+   "explanation": "Non-streaming provider item IDs are instance-specific, so two independent Plex servers can have the same ratingKey for different files. Grouping by domain and item ID can prevent a legitimate split or remove another server's mapping; only group instances known to share the same server."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1050,
+   "explanation": "Fetching every retained mapping makes a local file split depend on unrelated streaming providers being available. A disabled or temporarily unavailable streaming account raises ProviderUnavailableError and prevents the split even when both local files can be verified; preserve unresolved streaming album links without blocking the split."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1081,
+   "explanation": "When one mapping remains, remove_provider_mapping already fetches that track and rebuilds the library row, after which this method rebuilds it again. Pass the already fetched matching_track as remaining_item and avoid the redundant overwrite in the single-mapping case."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1087,
+   "explanation": "The overwrite replaces all metadata and external IDs with those of a single retained file, discarding user-supplied artwork and identifiers contributed by other retained sources. Preserve independently supplied metadata and rebuild identifiers from all verified retained copies rather than just the first match."
+  }
+ ],
+ "request_id": "server-8991-push-f92cfba21017",
+ "seconds": 23.682677697999907,
+ "credits": 128.90116
+}
