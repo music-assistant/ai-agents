@@ -6,42 +6,42 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The form step keeps members using the leader's protocol candidates, but stops the leader only when it is PLAYING. A leader paused on an external source keeps that source active (hass_players reports \"External\" while paused, for up to 60 seconds), so its can_group_with still leaves those candidates out. The controller's member check then skips the second speaker with only a warning, while the group keeps it as a member. The later re-join covers only fixed members, and the new tests cover only a playing receiver.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this same commit and waived by the maintainer in issue-8052396346. The code does stop only a PLAYING leader, but the case needs a leader without native grouping, paused on an external source within a short window, plus a second speaker added before play. It is not critical, so the waiver stands.",
     "file": "music_assistant/providers/sync_group/player.py",
     "line": 1238
    },
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR adds a parameter entry to the docstring of a private helper, which the review guidelines list as a minor style point.",
+    "reason": "The PR adds a parameter list to the already multi-line docstring of the private helper _can_group_with; the team's guidelines count that as a minor style point.",
     "file": "music_assistant/models/player_state.py",
     "line": 1164
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper has a docstring of several lines, which the review guidelines list as a minor style point.",
+    "reason": "The new private helper _protocol_can_group_with has a multi-line docstring, where the guidelines ask for one line. Style only.",
     "file": "music_assistant/models/player_state.py",
     "line": 1196
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private test helper has a long docstring with parameter and return entries, which the review guidelines list as a minor style point.",
+    "reason": "The new private test helper _receiver_on_its_tv has a multi-line docstring with parameter and return documentation, where the guidelines ask for one line. Style only.",
     "file": "tests/scenarios/test_grouping.py",
     "line": 2656
    }
@@ -49,74 +49,91 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Let a second compatible AirPlay speaker join after a receiver on its TV input has joined.",
+    "point": "Once a receiver on its TV input has joined, the group should still take a second compatible AirPlay speaker before playback.",
     "raised_by": [
      "pullreview-6501839126",
      "review-5050823046"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6502485374"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Keep the second speaker when both are added in one command with the receiver first, and test it.",
+    "point": "Adding the receiver and a second speaker in one command should not drop the second speaker.",
     "raised_by": [
      "pullreview-6501839126"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6502485374"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Make the README match which players the group offers when the receiver is its only member.",
+    "point": "The README should match which players the group offers when the receiver is its only member.",
     "raised_by": [
      "pullreview-6501839126",
      "review-5050823051"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6502485374"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Do not offer or save a speaker that can't join while the group plays its leader's TV input, and test it.",
+    "point": "While the group plays its leader's TV input, it should not offer or save a speaker that can't join playback.",
     "raised_by": [
      "pullreview-6502485374",
      "review-5051308953"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6502815677"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Describe the check at group creation separately from how an existing group decides what to offer.",
+    "point": "The README should separate the check when a group is created from how an existing group decides which speakers to offer.",
     "raised_by": [
      "pullreview-6502485374",
      "review-5051308961"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6502815677"
+    ],
     "status": "addressed"
    },
    {
-    "point": "List the new scenario tests in SCENARIOS.md.",
+    "point": "The new scenario tests should be listed in SCENARIOS.md.",
     "raised_by": [
      "pullreview-6502485374",
      "review-5051308967"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6502815677"
+    ],
     "status": "addressed"
+   },
+   {
+    "point": "A leader paused on an external source is not stopped before members are added, so a second speaker can be skipped while the group keeps it as a member.",
+    "raised_by": [
+     "pullreview-6502861330"
+    ],
+    "settled_by": [
+     "issue-8052396346"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8053018480"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! All the earlier requests are fixed. There's one case left to handle when the receiver is paused on its own input.\n\n**Requested changes**\n\n1. [PROBLEM] When playback starts with a paused receiver as the leader, the second AirPlay speaker stays listed in the group but makes no sound (see the comment on `player.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/sync_group/player.py",
-    "line": 1184,
-    "body": "[PROBLEM] If the receiver is paused on its own input, the group accepts a second AirPlay speaker, but only the receiver plays when the group starts playback. The check at line 1238 stops the receiver only if it's playing, so the paused input still blocks the second speaker from joining over AirPlay. Stop the leader before adding the other members when it's paused on its own input too, and add a test with a paused receiver and a second speaker.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! This looks good, and all six earlier requests are fixed. We have no further changes to request.\n\n- A second compatible speaker can now join after the receiver or in the same command.\n- While the group plays its leader's TV input, it no longer offers or saves speakers that can't join playback.\n- The README now explains which speakers are available when the receiver is the only member and distinguishes the checks for new and existing groups.\n- The new tests are listed in `SCENARIOS.md`.\n\nAs agreed, we're leaving the paused-leader case out of scope. A maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -129,9 +146,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: a second speaker is silently left out when the receiver that leads the group is paused on its own source. The earlier requested changes are fixed, and a test on real hardware is not confirmed yet."
+  "summary": "No requested changes remain: the earlier ones are fixed, the paused-leader point is waived, and only minor docstring style points are left. The receiver was tested on a real device; a second speaker next to it was not."
  },
- "request_id": "server-9382-issue-8051855582",
- "seconds": 100.23811695,
- "credits": 84.96622
+ "request_id": "server-9382-issue-8053019266",
+ "seconds": 32.20479165199998,
+ "credits": 36.40926
 }
