@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ca7f9deb137350ba321a8fb911fe48fed82f39a7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/multi_channel.py",
+   "line": 179,
+   "explanation": "The docstring of the new private method `_get_multi_channel_speakers` runs over several lines and lists parameters and errors, while the review guidelines ask for one line on private methods.",
+   "fix": "Keep only the first line: \"Return the channels of each speaker by the id of its protocol on the provider.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Sendspin is the only provider that declares CREATE_MULTI_CHANNEL_PLAYER, and it implements both renamed methods, so no other provider is left on the old names.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 204
+  },
+  {
+   "fact": "The only internal caller of the provider's add method besides the players controller passes its one-speaker mapping to the new signature, still guarded by the check for exactly one speaker, and still catches InvalidDataError.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 2881
+  },
+  {
+   "fact": "The second speaker, its channel and the second number all default to None, so a client that leaves them out still adds or removes one speaker.",
+   "file": "music_assistant/controllers/players/multi_channel.py",
+   "line": 75
+  },
+  {
+   "fact": "The controller no longer refuses one channel listed twice for the same speaker, but layout_of compares the full sorted channel list, so the provider still refuses it when creating a player.",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 206
+  },
+  {
+   "fact": "Storing the group again after a removal sends no second copy, because _send_group skips a group already sent over the current connection.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 2903
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: two speakers are checked together before anything is stored, and calls for a single speaker keep working. One optional docstring point.",
+ "request_id": "server-9388-issue-8051663686",
+ "seconds": 63.62273897099999,
+ "credits": 76.87806
+}
