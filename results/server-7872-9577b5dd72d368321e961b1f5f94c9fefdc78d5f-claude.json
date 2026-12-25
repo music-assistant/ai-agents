@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9577b5dd72d368321e961b1f5f94c9fefdc78d5f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/resources/login.html",
+   "line": 216,
+   "explanation": "The server's own login page parses the `/auth/authorize` answer as JSON, but a refused start is now a plain-text 400. If Home Assistant goes away while the page is open, clicking the button shows \"Network error. Please try again.\" instead of the new \"Home Assistant is not reachable\".",
+   "fix": "In `initiateOAuth`, check `response.ok` first and pass `await response.text()` to `showError` when it is false."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/helpers/login_flow.py",
+   "line": 82,
+   "explanation": "The `LoginFlowError` docstring calls `message` an \"optional message for the log\", but `auth/authorization_url`, `/auth/authorize` and the callback page now show it to the user, as the README says. An author of a new auth provider who follows the docstring could expose internal details to someone who is not signed in.",
+   "fix": "Describe `message` as the English text shown to the user, and say that details belong in the log."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The remaining direct lookups in `login_providers` are for `builtin` or for a credentials sign-in, so removing the `homeassistant` entry breaks no redirect caller; those all go through `_get_auth_provider`.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2383
+  },
+  {
+   "fact": "Pending sign-ins are stored under the provider's instance id, the same id an unload passes to `drop_provider`, so an unload drops them although clients start with the id `homeassistant`.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1281
+  },
+  {
+   "fact": "Both callers of `get_authorization_url` catch the new `LoginFlowError`: the websocket command here and the HTTP route in `controller.py` line 1493.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1225
+  },
+  {
+   "fact": "`_complete_redirect_sign_in` turns a `LoginFlowError` into `AuthenticationFailed` with its translation key, so the callback and `auth/exchange` keep handling failures, and counting them for the rate limit, as before.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2408
+  },
+  {
+   "fact": "The new order of dependents is a stable sort on the auth type only, so all other dependents keep their relative load order.",
+   "file": "music_assistant/mass.py",
+   "line": 1325
+  }
+ ],
+ "unread": [],
+ "summary": "The Home Assistant sign-in moves into `hass_auth` with its URL selection, code exchange and account link checks intact, and no schema bump is needed. Two minor points: the built-in login page does not show the new refusal reason, and the `LoginFlowError` docstring is out of date.",
+ "request_id": "server-7872-issue-8057792560",
+ "seconds": 131.12999129,
+ "credits": 143.0652
+}
