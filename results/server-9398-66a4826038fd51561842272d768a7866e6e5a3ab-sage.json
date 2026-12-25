@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "66a4826038fd51561842272d768a7866e6e5a3ab",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1440,
+   "explanation": "The `report_agrees()` check is skipped once anything was sent over the connection, including the `None` sent when a speaker leaves a set. If another server then stores a new group on that still-connected speaker, the set is found from the reports, but `_send_group()` compares the group with the stale `None` and writes it back under Music Assistant's name, which this PR says no longer happens; let an agreeing report skip the write when the last send was a removal, and add a test for it.",
+   "principle": "Review for correctness and bugs, and judge whether the change actually resolves the problem it describes; the provider README states that reading a group stores nothing on a speaker.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1444,
+   "explanation": "With `edited=True` the write still goes through `_send_group()`, which drops a group equal to the one sent last on this connection. If another server has since overwritten a speaker's group or name, adding or removing a different speaker here leaves this speaker's own group unchanged, so it is not restored, although the updated README says such a speaker gets it again \"after a change made here\"; bypass the last-sent check for edits when the report differs, or correct the README.",
+   "principle": "A README that the change makes wrong or incomplete is a problem: it must describe how the provider works as it is now.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9398-issue-8057439357",
+ "seconds": 145.991705492,
+ "credits": 123.39806
+}
