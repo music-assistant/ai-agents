@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5cb15929907e04084398d22186dc073a381739a2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 689,
+   "explanation": "The guard that refuses to link a Home Assistant account by username to a user already linked to another external account only reads `user_auth_providers`, but OpenID Connect links are now in `user_identities`. If a sign-in created or linked the non-admin user `alice`, a different Home Assistant user named `alice` who signs in over Ingress or OAuth is linked to that account and gets into it, although the webserver README says this is refused.",
+   "fix": "Also refuse when `auth.identities.get_user_identities(user.user_id)` returns anything, and add a test for it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2006,
+   "explanation": "The username is checked before anything is written, but the new email address is only checked in `update_user`, after the role was changed. An administrator who saves a new role together with an address that is taken or invalid gets an error, while the role has changed and the user's sessions are closed.",
+   "fix": "Normalize the email address and call `_ensure_valid_email` next to the username check, before the role update."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2470,
+   "explanation": "The new `user_identities` table has a `refresh_token` column that nothing writes or reads, and `StoredIdentity` leaves it out. It adds a place for a credential to the stored schema without a use for it.",
+   "fix": "Leave the column out until a feature needs it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 260,
+   "explanation": "The new private methods have multi-line docstrings with parameter lists, here and in `auth.py`, `setup_flow.py` and `provisioning.py`. The review guidelines ask for one line on private methods.",
+   "fix": "Shorten the docstrings of the private methods to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Loosening the shared `AUTH_CODE_RE` to printable ASCII doesn't loosen the Home Assistant sign-in, because `hass_auth` now checks the code against its own strict pattern before it exchanges it.",
+   "file": "music_assistant/providers/hass_auth/__init__.py",
+   "line": 151
+  },
+  {
+   "fact": "`resolve_user` is no longer abstract and now defaults to the identity lookup. The only auth provider that existed before, `hass_auth`, still overrides it and handles the purpose `link` itself.",
+   "file": "music_assistant/providers/hass_auth/__init__.py",
+   "line": 194
+  },
+  {
+   "fact": "`https_only` defaults to False, so `get_auth_callback_base` returns the same address as before for every provider that doesn't ask for an https callback.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 315
+  },
+  {
+   "fact": "The version 7 migration step only adds the email column when it is missing and creates the tables and indexes with IF NOT EXISTS, so it can run again on a half-migrated database.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2574
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the Home Assistant username link guard doesn't see the new OpenID Connect identities, so another person's account can be linked by name. Three minor points; both schema numbers are higher than on the base branch.",
+ "request_id": "server-9366-issue-8067628206",
+ "seconds": 168.4401917,
+ "credits": 234.33952
+}
