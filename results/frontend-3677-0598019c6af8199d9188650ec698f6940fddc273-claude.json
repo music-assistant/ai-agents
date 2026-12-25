@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0598019c6af8199d9188650ec698f6940fddc273",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only an alias of `accurateTime`, and nothing outside the tests reads it. The comment above it is also wrong: `LyricsViewer` passes its own `wordMode` to `useLyricsElapsedTime`, not this value.",
+   "fix": "Remove the alias, its comment and its test assertions, and return only `accurateTime`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`useLyricsElapsedTime` now has one caller, `LyricsViewer`, which passes `wordMode` as the clock switch, so line-synced lyrics stay on the queue clock.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 227
+  },
+  {
+   "fact": "`getTrackLyrics` only gains a third tuple value. Both lyrics views and `loadTrackLyrics` read it with fallbacks for a missing value, and the party view's pre-fetch ignores the result.",
+   "file": "src/components/track/trackData.ts",
+   "line": 56
+  },
+  {
+   "fact": "The per-frame `position` prop is no longer passed by the two views that use `LyricsViewer`. Both pass `active` instead, so the viewer's own clock runs only while lyrics are enabled.",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 164
+  },
+  {
+   "fact": "The Sendspin clock is registered on mount and removed on unmount. `setTabMode` clears the player ID before setting a new one, which unmounts the player component, so a clock isn't left registered under an old ID.",
+   "file": "src/plugins/web_player.ts",
+   "line": 360
+  }
+ ],
+ "unread": [],
+ "summary": "Word highlighting, the line-synced fallback and the track details page look correct, and the earlier requested code changes are in place. One minor cleanup remains: an unused alias with a misleading comment.",
+ "request_id": "frontend-3677-push-0598019c6af8",
+ "seconds": 102.653558377,
+ "credits": 94.96462
+}
