@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ef1d5926811676b4b664e4598f8d416fcadb5ca0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1072,
+   "explanation": "`sendRequest` returns `Result.success` even when the server refuses a command (`RpcEngine` passes the `error_code` answer on as a success), so `onFailure` only runs on transport errors. If the server rejects the clear, the heart stays off while the favorite is still stored, although the KDoc promises a rollback; also check `Answer.isError` here, as `favoriteClear` does for the lookup.",
+   "principle": "MUST never silently swallow errors or anomalous data: let it propagate or raise; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/KmpHelper.kt",
+   "line": 704,
+   "explanation": "This KDoc was updated for the new removal path, but `.claude/carplay.md` (lines 190 and 221) still says that on an older server `setFavorite` calls `removeFavorite(itemId, mediaType)` directly. A provider item now goes through a `music/get_library_item` lookup first, so update those lines too.",
+   "principle": "Prior project decision: documentation that describes a behavior is updated in the same PR that changes the behavior.",
+   "citation_url": "https://github.com/music-assistant/server/pull/9072#issuecomment-7802499177"
+  }
+ ],
+ "request_id": "mobile-app-1652-push-ef1d59268116",
+ "seconds": 51.54002059099997,
+ "credits": 58.72624
+}
