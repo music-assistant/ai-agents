@@ -1,0 +1,149 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d1b290451ac6df18fdf937d914f81405b96612ad",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "\"The One\" gives the variant \"The 1\", normalized to \"the1\". That passes the three-character minimum and is looked up as a plain substring, so it matches \"the1975\". The album and track searches also fall back to the artist name, so that artist's items match too. These hits are returned without a similarity check, and no test covers a digit variant that ends inside a longer number.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 961
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "zip_longest still interleaves the library list after it is moved to the end, so a library item can come before a provider's second result. Exact names are still sorted to the top and the first result stays a provider's, so the effect is small.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3842
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The 500 candidates are ordered by search index rank, and a close name shares most of the query's distinctive trigrams, so it ranks high. Losing it would take 500 better-ranked names, which is not shown to be plausible in normal use. \"Artist - title\" searches filter the titles before their limit.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3278
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comprehension only copies two fields per row from a bounded result, and the scoring already runs in a thread. The 25,000 rows are a ceiling for at most 25 matched artists; normal searches return far fewer, so a stall long enough to affect playback is not plausible.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3325
+   },
+   {
+    "ids": [
+     "B3",
+     "B4",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods in both files have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3775
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the description's template comment; this PR changes the server's library search."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work, unrelated to this PR; the item is only the template's example link."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work, unrelated to this PR; the item is only the template's example link."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work, unrelated to this PR; the item is only the template's example link."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Radio artwork lookups must not accept approximate library matches.",
+    "raised_by": [
+     "review-5051885690"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A library track by a similarly named artist must not come before the provider's exact artist match.",
+    "raised_by": [
+     "review-5051885696"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A misspelled title must also be found when the artist name is shorter than three characters.",
+    "raised_by": [
+     "review-5051885702"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "With a misspelled artist and an exact title, the closer provider match must come first, also when only one result is requested, with a test for it.",
+    "raised_by": [
+     "review-5054252366",
+     "pullreview-6506906454"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @WeZyBugFix! The more forgiving search is well tested and only kicks in for media types where the usual search finds nothing. There's one issue left with how numbers are matched.\n\nThe result ordering issue from the last review is fixed. For searches like `The Killerz - Mr. Brightside`, the closer artist match from the provider now comes first, even when only one result is requested, and the tests cover both cases.\n\n**Requested changes**\n\n1. [PROBLEM] A search for a number written in words can match the start of a longer number and play the wrong music (see the comment on `base.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 961,
+    "body": "[PROBLEM] Searching for `The One` also tries `The 1`, which matches `The 1975` and brings up that artist's albums and tracks too. These results skip the similarity check, so a voice request can play the wrong music. Require the matched number to end before any further digits, or check how closely these results match the search as you do for typos, and add a test for this example.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: number variants can match the start of a longer, unrelated number, such as \"The One\" finding \"The 1975\". The last open point on result order is fixed, and the linked backlog item is only the template's example."
+ },
+ "request_id": "server-8874-push-d1b290451ac6",
+ "seconds": 122.08529315499999,
+ "credits": 88.30374
+}
