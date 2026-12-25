@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c119980a9e88922c69820d49f7f191c2c5a32176",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify_connect/README.md",
+   "line": 73,
+   "explanation": "This README still says a seek asks the player to drop its queued audio and that AirPlay supports it. AirPlay now lets the queued audio of Spotify Connect play out and only moves the position, so the PR makes this text wrong, and AGENTS.md asks for such a README to be updated in the same PR.",
+   "fix": "Describe the seek re-sync as playing on at the new position, with AirPlay playing out its short queue first. Update the docstrings of PlayerProtocol.resync_live_source and _resync_player, which make the same promise."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/live_feed.py",
+   "line": 325,
+   "explanation": "A lead that grows is taken at once, but one that shrinks is only steered back by at most 30 ms a minute unless the source goes silent. When a member with a 1500 ms buffer depth leaves a group, the remaining speaker keeps over a second of extra delay for more than half an hour of continuous audio, while the README says the lead follows the members of the moment.",
+   "fix": "Bring the reserve back once when the lead drops by a large step, or state this limit in the README."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new input_burst parameter defaults to LIVE_SOURCE_INPUT_BURST along the whole chain, so callers that don't pass it, such as the HTTP route and live HLS, keep the half second head start.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2266
+  },
+  {
+   "fact": "Only a consumer whose protocol sets keeps_live_source_reserve loses the head start. The base class returns False and only AirPlay overrides it, so Snapcast, Sendspin, universal groups and the MSX bridge are unchanged.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 338
+  },
+  {
+   "fact": "resync_live_source has two callers: Spotify Connect, which gives no play times and now gets only a position move, and the timed feed, which still flushes and re-anchors.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 431
+  },
+  {
+   "fact": "Live sources play without a queue item, so the AirPlay session format is picked without stream details and falls back to float32, which the resampler of the untimed feed needs.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6863
+  },
+  {
+   "fact": "Queue music and radio never get a live feed, because it is only created for AUDIO_SOURCE media with a live source session.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1144
+  }
+ ],
+ "unread": [],
+ "summary": "One problem and one minor point: the Spotify Connect README still describes the old seek behavior, and the delay stays high for a long time after a member with a deep buffer leaves. No functional bug found in the shared streaming changes, and no schema bump is needed.",
+ "request_id": "server-9420-issue-8078601274",
+ "seconds": 292.110733407,
+ "credits": 205.20976
+}
