@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e696b093108e002a4d68b7e4c3956941710dfd15",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 66,
+   "explanation": "Every non-active word gets `opacity-45` in every row, and this multiplies with the row's own opacity (0.35, or 0.15 for far rows). Upcoming lines therefore drop to about 0.16 and 0.07 in word mode, much dimmer than line-synced or untimed rows in the same sheet, so singers can barely read ahead; dim words only in the active row.",
+   "principle": "New UI must stay consistent with equivalent existing views, not introduce one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 530,
+   "explanation": "Word mode removes the highlight lead here, but `noteProgressState` still subtracts `highlightLeadTime` from the break duration. With `highlightAhead` on (the default), the break notes fill up 0.5 s before the next line activates; use the same mode-dependent lead in both places.",
+   "principle": "New UI must stay consistent with equivalent existing views, including animations and interaction patterns.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1564#issuecomment-4045693528"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 32,
+   "explanation": "`hasWordTimings` only checks that words exist, not that any has a `start`, although `start` is optional in the new interface. A document with untimed words can enable word mode, and if its lines are untimed too, `buildWordLyricsLines` drops every row and the viewer shows \"no lyrics\" even when LRC or plain lyrics are available; check `word.start != null`.",
+   "principle": "UI must guard against empty or missing state and handle it in code.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is just an alias of `accurateTime` that no production code reads; only its test does. The comment saying the elapsed-time composable reads it is wrong, since `LyricsViewer` passes its own `wordMode`, and the docstring's claim that `LyricsViewer` shares this check is also inaccurate; drop the alias and correct the comments.",
+   "principle": "Prefer not introducing an abstraction without a real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "frontend-3677-push-e696b093108e",
+ "seconds": 94.91058693300002,
+ "credits": 89.184
+}
