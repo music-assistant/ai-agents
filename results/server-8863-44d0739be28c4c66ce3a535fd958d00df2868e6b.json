@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "44d0739be28c4c66ce3a535fd958d00df2868e6b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 139,
+   "explanation": "Discovery converts every JWKS failure into KEYS_UNAVAILABLE, including timeouts and HTTP 5xx responses already classified as UNREACHABLE. Preserve the original reason so callers can distinguish a provider outage from an invalid key set."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 338,
+   "explanation": "When a key rotation requires a forced refresh and the JWKS endpoint is down, returning the old keys causes verification to report ID_TOKEN instead of the provider outage. Retain the cached keys for other sign-ins but propagate the refresh failure when they cannot verify the current token."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 473,
+   "explanation": "An empty or null preferred_username triggers the UserInfo request at line 290, but this membership check prevents the returned username from replacing it. Use consistent missing-value checks so the fallback actually supplies a usable username."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/helpers/test_oidc.py",
+   "line": 78,
+   "explanation": "IdentityProvider.authorize is never called, so the fake provider relies on preset nonce, redirect URI and PKCE values instead of receiving them from the generated authorization URL. Exercise it in a complete sign-in test or remove the unused helper."
+  }
+ ],
+ "request_id": "server-8863-push-44d0739be28c",
+ "seconds": 23.20617649399999,
+ "credits": 51.9218
+}
