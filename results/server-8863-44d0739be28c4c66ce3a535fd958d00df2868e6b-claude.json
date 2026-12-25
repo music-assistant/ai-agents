@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "44d0739be28c4c66ce3a535fd958d00df2868e6b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 473,
+   "explanation": "An ID token with an empty or null `preferred_username` triggers a UserInfo request, but this check only fills claims whose name is absent. The UserInfo value is therefore dropped and the caller still gets no username.",
+   "fix": "Also fill `preferred_username` when the ID token's value is empty, for example by removing an empty value from `claims` before the loop, and add a test."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/oidc.py",
+   "line": 483,
+   "explanation": "The private module functions from here down have multi-line docstrings with parameter lists, while the review guidelines ask for one-line docstrings on private functions.",
+   "fix": "Shorten the docstrings of the private functions to one line each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR only adds two new files, and the only import of the new module in the repository is in its own tests, so no existing caller changes behavior.",
+   "file": "tests/helpers/test_oidc.py",
+   "line": 23
+  }
+ ],
+ "unread": [],
+ "summary": "The OpenID Connect client is sound, and the earlier points about issuer validation and PS/ES sign-in tests are addressed in the current code. Two minor points remain: an empty username isn't filled from UserInfo, and private docstrings are longer than the guidelines ask for.",
+ "request_id": "server-8863-push-44d0739be28c",
+ "seconds": 75.82938626400001,
+ "credits": 51.97114
+}
