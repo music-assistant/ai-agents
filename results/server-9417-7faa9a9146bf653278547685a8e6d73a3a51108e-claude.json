@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7faa9a9146bf653278547685a8e6d73a3a51108e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/setup_flow.py",
+   "line": 85,
+   "explanation": "The sign-in link moved from the `auth_link` label into the existing key `setup_flow.authenticate.description`, but the translated files (nl.json line 1804, also de, sv_SE, ru_RU and others) still hold the old text for that key, without `{0}`. Until those are retranslated, users in these languages are told to open the sign-in page without a link to it, and only the copy text still carries the address.",
+   "fix": "Use a new step id (for example `sign_in`) with its own title and description, so untranslated languages fall back to the English text with the link, and update the step id in the test."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared descriptions of username, password, email and client_id were removed. No strings.json in the merged code still references them, so those fields only lose their help text.",
+   "file": "music_assistant/strings.json",
+   "line": 3
+  },
+  {
+   "fact": "The shared cloud setup form now always shows the hosted callback address. Its only two callers, Google Drive and OneDrive, both authorize through hosted_bounce_redirect, which returns that same address.",
+   "file": "music_assistant/helpers/oauth.py",
+   "line": 33
+  },
+  {
+   "fact": "The new client_secret_saved key is only used when a secret is stored. Both providers that use the shared cloud form define it, and its label resolves through references.json.",
+   "file": "music_assistant/providers/filesystem_cloud/base.py",
+   "line": 148
+  },
+  {
+   "fact": "Yoto now reports an empty client ID with the shared error `required`, which exists in the common strings. Nothing else in the code uses the old missing_client_id slug.",
+   "file": "music_assistant/strings.json",
+   "line": 1423
+  },
+  {
+   "fact": "The removed label entries (audiobookshelf, teddycloud, bbc_sounds, yoto, audible) were display-only. The engine skips UI-only entries when it parses a submit, so no stored value depended on them.",
+   "file": "music_assistant/models/setup_flow.py",
+   "line": 463
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the Audible sign-in step loses its link in languages that already have a translation of the old text. The other setup flow changes are consistent with the code they describe.",
+ "request_id": "server-9417-issue-8076654310",
+ "seconds": 126.28444842899998,
+ "credits": 147.81808
+}
