@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8c1708304367df4355c2f017787aeb034998f545",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 361,
+   "explanation": "A Home Assistant link always counts as another way in, but without its auth provider it only works through Ingress, which exists only on the add-on. On another install where the Home Assistant provider was removed, a user without a password can unlink their identity provider account and lock themselves out.",
+   "fix": "Return True for a Home Assistant link only when `mass.running_as_hass_addon` is set or its auth provider is loaded. Add a test for a non-add-on install without that provider, and update the README line that says a Home Assistant account always counts."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The guest helper is the only internal caller of unlink_provider. The method body is unchanged, so removing a guest password still works.",
+   "file": "music_assistant/helpers/guest_access.py",
+   "line": 170
+  },
+  {
+   "fact": "The alias flag makes the API docs generator skip the two old commands; they stay registered with the same handlers, so older clients can still call them.",
+   "file": "music_assistant/controllers/webserver/api_docs.py",
+   "line": 559
+  },
+  {
+   "fact": "The list of users that members can share a source with is converted to UserSummary, so the email address now held by User does not reach other members there.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 476
+  },
+  {
+   "fact": "The subscriber to withdrawn user access reads only user_id, so passing a fully built User on disable and delete is safe.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 2319
+  },
+  {
+   "fact": "API_SCHEMA_VERSION goes from 142 to 143, which covers the new commands and the email field.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the check that protects a user's last way to sign in still counts a Home Assistant link that can no longer be used on installs other than the add-on. The new commands, permission checks and schema bump otherwise look sound.",
+ "request_id": "server-9416-issue-8075677259",
+ "seconds": 70.30538579200004,
+ "credits": 128.5577
+}
