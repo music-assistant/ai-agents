@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cad930c2e7a7cfeb8fcead3ec69e85e2b9ef6a85",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 800,
+   "explanation": "Any word document counts as available lyrics, but `buildWordLyricsLines` skips every line without a start time. If a track's only lyrics are an untimed word document, the lyrics button is enabled but the panel says no lyrics are available, while the track details page does show the text.",
+   "fix": "When the document has no timings and there is no other text, show its line texts as plain, unsynced lyrics."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only an alias of `accurateTime`, and only the tests read it. The comment above it is also wrong: `LyricsViewer` passes its own `wordMode` to the elapsed-time composable.",
+   "fix": "Remove the alias and its comment, return only `accurateTime`, and drop the matching test assertions."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 9,
+   "explanation": "The header still says the position comes from the active queue, but it now comes from the player's own clock when `usePlayerClock` is on. The new parameter isn't described either.",
+   "fix": "Add a sentence saying that `usePlayerClock` prefers the player's clock and falls back to the queue position."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`LyricsViewer` now runs its own clock when no `position` is passed. Its only users are `PlayerFullscreen` and the two layouts in `PartyDashboardView`, and all three pass `active` instead of `position`.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 226
+  },
+  {
+   "fact": "`LyricsViewer` is the only remaining caller of `useLyricsElapsedTime`, and the player clock is used only in word mode, so line-synced lyrics keep the queue position.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 227
+  },
+  {
+   "fact": "The third `getTrackLyrics` value is safe for existing callers: both views and `loadTrackLyrics` read it, and the party view's prefetch ignores the result.",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 994
+  },
+  {
+   "fact": "Queue updates don't reset the lyrics sheet through the new `wordLyrics` watcher, because the views pass a local copy that is only reloaded when the track changes or the fullscreen player opens.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 784
+  },
+  {
+   "fact": "`resolveQueueElapsedTime` is unchanged, so its other callers, `PlayerTimeline` and the transcript sync toggle, behave as before.",
+   "file": "src/helpers/activeElapsedTime.ts",
+   "line": 142
+  }
+ ],
+ "unread": [],
+ "summary": "Three minor points and nothing blocking: untimed word lyrics open an empty panel, and there is an unused alias and an outdated header comment. The track details page now falls back to word-level lyrics, as asked in the last review.",
+ "request_id": "frontend-3677-push-cad930c2e7a7",
+ "seconds": 148.255570851,
+ "credits": 128.75324
+}
