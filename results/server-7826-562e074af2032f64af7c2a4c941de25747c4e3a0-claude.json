@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "562e074af2032f64af7c2a4c941de25747c4e3a0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1060,
+   "explanation": "Pending sign-ins are stored under the provider id the client sends, which is `sign_in_method_id`, but unload drops them by `instance_id`. A provider that overrides the id, as planned for Home Assistant with `homeassistant`, keeps its pending sign-ins after an unload or reload, so they can still be completed after a reload with other settings.",
+   "fix": "Pass the provider (or its `sign_in_method_id`) to `on_auth_provider_changed` and drop by that id, and test the unload with `RelabelledAuthProvider`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/README.md",
+   "line": 610,
+   "explanation": "The guide for adding an authentication provider still only describes `LoginProvider` and `_setup_login_providers()`, and the README doesn't mention `AuthProvider`, `ExternalIdentity` or that unloading a provider drops its pending sign-ins. The project standards ask for a README that a change makes incomplete to be updated in the same PR.",
+   "fix": "Add a short section on the `AuthProvider` base class, when it loads (also in safe mode) and what happens on unload, and say that sign-in itself still uses `LoginProvider`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/mass.py",
+   "line": 486,
+   "explanation": "The web server already answers before this step (`webserver.setup` runs earlier in `start()`), so awaiting the auth providers doesn't guarantee a complete login page. It does hold back all music and player providers while an auth provider waits on a slow or unreachable identity provider, up to 300 seconds for its async init alone.",
+   "fix": "Put a short limit on this wait and let slow auth providers finish in the background, or document that `handle_async_init` of an auth provider must not wait on the identity provider."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/auth_provider.py",
+   "line": 47,
+   "explanation": "Nothing reads `uses_nonce` and `PendingLogin` has no field for a nonce, yet it defaults to True and its docstring says a nonce is sent and checked. A provider author could rely on a check that doesn't exist; the question about this in the PR comments is also still unanswered.",
+   "fix": "Remove it until the nonce is wired up, like `uses_pkce`, or add the nonce to `PendingLogin` and fill it in `PendingLoginStore.start`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Regular loading now skips only configs of type AUTH, which `_load_auth_providers` loads instead, so every other provider type loads as before.",
+   "file": "music_assistant/mass.py",
+   "line": 1735
+  },
+  {
+   "fact": "Refusing UNKNOWN in the provider link lookup and in linking is safe: all other callers pass BUILTIN or HOME_ASSISTANT, and the only client-supplied type is checked here first.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 388
+  },
+  {
+   "fact": "The new unload hook only runs for providers of type AUTH, so unloading any other provider is unchanged.",
+   "file": "music_assistant/mass.py",
+   "line": 1507
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: pending sign-ins are dropped by a different id than they are stored under, and the webserver README doesn't cover the new base class. Two minor points concern the startup wait and the unused nonce property.",
+ "request_id": "server-7826-push-562e074af203",
+ "seconds": 118.03444420099999,
+ "credits": 125.23388
+}
