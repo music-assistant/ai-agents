@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "adb6f412d9a45337a237a880e9261537594b154d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/helpers/login_flow.py",
+   "line": 82,
+   "explanation": "The docstring calls `message` an \"Optional message for the log\", but `auth/authorization_url`, `/auth/authorize` and the callback page now show it to the user. An auth provider author who follows it could expose internal details on the login page, and leaving it out shows the raw translation key.",
+   "fix": "Describe `message` as the English text shown to the user, and say that details belong in the log, as the README does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 454,
+   "explanation": "`LoginProvider.allow_self_registration` has no use left: its only override went with the in-core Home Assistant provider, and `hass_auth` reads the config value itself.",
+   "fix": "Remove the property."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The remaining lookups in `login_providers` outside the generic credentials login and the listing only ask for `builtin`, which is still registered at setup, so removing the `homeassistant` entry breaks none of them.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2373
+  },
+  {
+   "fact": "Both callers of `get_authorization_url` handle the new `LoginFlowError`: the websocket command returns it as `error`, and the HTTP route answers with a 400.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1493
+  },
+  {
+   "fact": "The new sort of dependents only moves auth providers to the front. Python's sort is stable, so the other dependents keep their order.",
+   "file": "music_assistant/mass.py",
+   "line": 1325
+  },
+  {
+   "fact": "Unloading a provider first unloads its dependents, so `hass_auth` and its pending sign-ins go away with `hass`.",
+   "file": "music_assistant/mass.py",
+   "line": 1493
+  },
+  {
+   "fact": "Pending sign-ins store the provider's instance id, and both the callback and the app exchange compare against that same id.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1281
+  }
+ ],
+ "unread": [],
+ "summary": "The Home Assistant sign-in moves into `hass_auth` with its checks and callback flow intact, and no blocking issues were found. Two optional cleanups remain: an outdated docstring and an unused property.",
+ "request_id": "server-7872-issue-8058081852",
+ "seconds": 79.31949231499999,
+ "credits": 106.80794
+}
