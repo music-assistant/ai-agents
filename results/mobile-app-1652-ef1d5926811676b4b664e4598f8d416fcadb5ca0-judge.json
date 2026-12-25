@@ -10,9 +10,9 @@
      "B1",
      "C1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "RpcEngine passes an answer with an error_code on as Result.success, so onFailure only runs on transport errors and a refused write leaves the heart in the new state, although the KDoc promises a rollback. Not critical: it needs a server refusal, the gap was there before this PR, and the server's error details are normally sent to the app's error bus.",
+    "reason": "RpcEngine passes an error_code answer on as Result.success, so onFailure only runs when no answer arrives. A refused favorite write keeps the optimistic heart, although the KDoc promises a rollback. This was already raised as a problem on this same head, so it keeps that severity.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
     "line": 1072
    },
@@ -23,7 +23,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Lines 190 and 221 still describe removal as removeFavorite with the item's own id and media type; a provider item on an older server now goes through a library lookup first. Documentation only.",
+    "reason": "Lines 190 and 221 still describe removal as removeFavorite with the item's own id and media type. On an older server a provider item now goes through a library lookup first. This is internal documentation only.",
     "file": ".claude/carplay.md",
     "line": 190
    },
@@ -33,7 +33,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Other tests in this repository also put small private helpers above the test methods, such as LocalCommandQueueTest, so this follows local practice. The cited ordering is a check in the server's own pre-commit config.",
+    "reason": "The ordering check comes from the server repository. Existing tests in this repository, such as RemoteCommandMappingTest and UserPreferencesTest, also put small private helpers before the tests, so this follows local practice.",
     "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/data/FavoriteClearTest.kt",
     "line": 26
    }
@@ -41,7 +41,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Add a test for the four cases of choosing the clear request: 2.11, 2.10 with a library item, 2.10 with a provider item, and 2.10 with no match.",
+    "point": "Add a test for the four cases of clearing a favorite: 2.11, 2.10 with a library item, 2.10 with a provider item, and 2.10 with no match.",
     "raised_by": [
      "issue-8049488025"
     ],
@@ -49,7 +49,7 @@
     "status": "open"
    },
    {
-    "point": "On 2.10, when the library no longer holds the item, clear the heart override; a failed lookup should not clear it.",
+    "point": "On 2.10, turn the heart off when the library no longer holds the item, but leave it alone when the lookup fails.",
     "raised_by": [
      "issue-8049488025"
     ],
@@ -57,7 +57,7 @@
     "status": "open"
    },
    {
-    "point": "Update the setFavorite KDoc in KmpHelper.kt and the header in SiriIntentHandler.swift, which still say removal works by id and media type.",
+    "point": "Update the comments in KmpHelper.kt and SiriIntentHandler.swift that still say removal works by id and media type.",
     "raised_by": [
      "issue-8049488025"
     ],
@@ -65,7 +65,7 @@
     "status": "open"
    },
    {
-    "point": "The iOS check needs a green re-run before merge, since no iOS code was compiled.",
+    "point": "The iOS check failed while setting up Java and needs a green re-run before merge, since no iOS code was compiled.",
     "raised_by": [
      "issue-8049488025"
     ],
@@ -73,9 +73,18 @@
     "status": "open"
    },
    {
-    "point": "Is it intended that on server 2.11 clearing a favorite by a builtin URI seems to do nothing and report no error, while the app clears the heart?",
+    "point": "Is it intended that clearing a favorite by a builtin URI on server 2.11 does nothing and reports no error?",
     "raised_by": [
      "issue-8049488025"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Restore the heart's previous state when the server refuses a favorite change, not only when the request gets no reply.",
+    "raised_by": [
+     "pullreview-6511049630",
+     "review-5057739088"
     ],
     "settled_by": [],
     "status": "open"
@@ -87,15 +96,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The fix looks good on both server versions. There's one change we'd like to see in how the app handles a rejected request.\n\n**Requested changes**\n\n1. [PROBLEM] The heart still shows the new state when the server refuses to change a favorite (see the comment on `MainDataSource.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
-    "line": 1072,
-    "body": "[PROBLEM] When someone taps the heart and the server rejects the change, the app treats the reply as a success and leaves the heart in its new state. Restore the previous state both when the server replies with an error and when the request fails to get a reply.",
-    "suggestion": "            val answer = apiClient.sendRequest(request ?: return@launch).getOrNull()\n            if (answer == null || answer.isError) setFavoriteOverride(item, item.favorite)"
-   }
-  ],
+  "review": "Thanks @marcelveldt! Removing favorites for items outside the library now works on both server versions. We have no new changes to request.\n\nThe previous request is still open: when the server rejects a favorite change, the heart stays in its new state. Please restore its previous state in `MainDataSource.kt` at line 1072, just as you do when the server doesn't reply.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -108,9 +110,9 @@
     "draft": null
    }
   },
-  "summary": "The favorite removal fix is sound, with one problem: a write the server refuses doesn't roll the heart back. A maintainer's earlier points still await their confirmation."
+  "summary": "The favorite fix works on both server versions, with no new changes to request. The earlier request to restore the heart when the server refuses a change is still open."
  },
- "request_id": "mobile-app-1652-push-ef1d59268116",
- "seconds": 91.87795985899999,
- "credits": 53.12328
+ "request_id": "mobile-app-1652-refresh-ef1d59268116-2612252348",
+ "seconds": 52.36622589599999,
+ "credits": 39.79542
 }
