@@ -6,83 +6,83 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The output channels setting has requires_reload set, so saving it while a queue plays stops that queue and resumes it with the new layout. The save awaits the stop before it sends the config event that clears the reason, so the old 5.1 stream does not play on while comparisons are allowed.",
+    "reason": "The output channels setting has requires_reload set, so saving it while a queue plays stops that queue and then resumes it on a new stream. The config event that refreshes the unavailable reason is only sent after that stop. The old 5.1 stream therefore does not keep playing once the reason is cleared, and the resumed stream is stereo and plays the correction.",
     "file": "music_assistant/controllers/players/config_changes.py",
     "line": 276
    }
   ],
   "spec": [
    {
-    "requirement": "A player that can take surround gets 5.1 and 7.1 as output channel choices, and then gets every stream in that layout with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "requirement": "A player that can take surround gets 5.1 and 7.1 as choices in its output channel setting and gets every stream in that layout.",
     "status": "not-applicable",
-    "evidence": "The PR only covers how room correction behaves on a 5.1 or 7.1 output; it does not change the choices or the streams."
+    "evidence": "The PR only covers how room correction behaves on such an output; it does not change the choices or the streams."
    },
    {
-    "requirement": "Surround works for local files, media servers, URLs and live sources, while streaming services stay stereo.",
+    "requirement": "Surround works for own files, media servers, URLs and live sources; streaming services stay stereo.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's stated scope; no source handling is changed."
+    "evidence": "The PR does not change how sources are handled."
    },
    {
     "requirement": "A stereo source plays on the front speakers, with an upmixer as a choice per player.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's stated scope; stereo source handling is not changed."
+    "evidence": "The PR does not change how stereo sources are placed."
    },
    {
     "requirement": "A player that cannot play surround keeps getting the stereo mix, also next to a surround player in the same group.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's stated scope; the choice of stream layout is not changed."
+    "evidence": "The PR does not change the stream layout or grouping."
    },
    {
     "requirement": "Sendspin speakers can be combined into one surround player.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's stated scope; no Sendspin code is changed."
+    "evidence": "The PR does not change the Sendspin provider."
    },
    {
     "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
     "status": "met",
-    "evidence": "music_assistant/models/player_protocol.py:737 reports a layout only when more than two channels are requested; the stereo cases of test_a_protocol_plays_music_in_the_layout_of_its_setting_whoever_it_plays_with in tests/controllers/streams/test_stream_channel_count.py cover it."
+    "evidence": "music_assistant/models/player_protocol.py:729 returns None for stereo, so no reason is reported and nothing is refused; tests/controllers/streams/test_stream_channel_count.py covers the stereo cases."
    }
   ],
   "human_points": [
    {
     "point": "Switching to 5.1 or 7.1 during a preview or blind comparison should end it, keep the measured result and be covered by a test.",
     "raised_by": [
-     "pullreview-6501560360",
-     "review-5050598226"
+     "review-5050598226",
+     "pullreview-6501560360"
     ],
-    "settled_by": [
-     "pullreview-6501723505"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8075253228"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Music Assistant clearly explains why room correction is unavailable on 5.1 or 7.1 output, and saved corrections work again when the player returns to stereo.\n\nThe earlier issue is fixed: switching to surround now ends a running preview or blind comparison, explains why and keeps the measured result. A test covers both cases.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Users get a clear explanation of why room correction is unavailable on 5.1 or 7.1 output, and saved corrections work again when they switch back to stereo.\n\nThe earlier issue is fixed: switching to surround during a preview or blind comparison now ends it, explains why and keeps the measured result. A test covers both cases.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "surround sound card or AV receiver set to 5.1 or 7.1 output",
+   "device": "surround player with 5.1 or 7.1 output",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Room correction on players set to 5.1 or 7.1: measuring, adjusting, previewing and comparing are refused with a clear reason, and a saved correction is kept for stereo output.",
+    "covers": "Covers room correction on players set to 5.1 or 7.1 output: it is refused with a clear reason, and saved corrections are kept for stereo. The rest of the multi-channel audio item is outside this PR.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: the one finding is rejected because saving the output setting restarts queue playback, and the earlier preview issue is fixed. A test on real hardware is not confirmed yet."
+  "summary": "No requested changes, and the earlier preview issue is fixed. The author ran this build on two real Sendspin devices in stereo; the 5.1 and 7.1 refusal itself is covered by tests only, as no lab device offers those outputs."
  },
- "request_id": "server-9380-push-49c6d7bae93f",
- "seconds": 53.519471538000005,
- "credits": 63.6703
+ "request_id": "server-9380-issue-8075255227",
+ "seconds": 47.37924067,
+ "credits": 59.09328
 }
