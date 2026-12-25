@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d1b290451ac6df18fdf937d914f81405b96612ad",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 961,
+   "explanation": "Number variants run as an unanchored substring search on the space-stripped name, and any hit is returned without a similarity check. \"The One\" becomes \"the1\", which matches \"The 1975\" (and, through the artist fallback, that artist's albums and tracks), and these rank above provider results unless a provider has a near-exact match; require the digits to end at a number boundary or score the variant hits like the fuzzy ones.",
+   "principle": "Review for correctness and bugs: the tolerant search must not return unrelated items as the top library match (the README added here says the matching favours precision because a play-by-name request takes the first result).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3842,
+   "explanation": "Moving the library list to the end does not make its items follow the provider results, because zip_longest still interleaves the lists. With provider results [other, near-exact match], the first approximate library item lands between them, ahead of the closer match that triggered the demotion; append the library items after the interleaved provider items, or correct the comment and README.",
+   "principle": "A README that the change makes wrong or incomplete must be corrected in the same PR; it states that these library items follow the results of the providers.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8874-push-d1b290451ac6",
+ "seconds": 124.75391471600001,
+ "credits": 106.34848
+}
