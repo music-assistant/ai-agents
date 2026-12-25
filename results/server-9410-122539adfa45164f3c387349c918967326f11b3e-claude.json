@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "122539adfa45164f3c387349c918967326f11b3e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `player_channels` parameter defaults to None, which keeps every stored speaker distance, so the AirPlay, Snapcast and universal group callers of `get_player_output_plan` are unaffected.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1662
+  },
+  {
+   "fact": "The Sendspin session is the only production caller that passes `channels` to `get_player_output_plan`, so the new side-by-side plan for a speaker on the LFE and other channels reaches no other provider.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2973
+  },
+  {
+   "fact": "`speaker_output` now returns a `SpeakerOutput` instead of a tuple. Every production caller is in the Sendspin provider and reads its named fields; none still indexes or unpacks a tuple.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 1488
+  },
+  {
+   "fact": "`pull_channel_count` now takes layouts instead of channel counts. Both of its callers pass layouts, from `speaker_layout()` and `_streamed_layouts()`.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1926
+  },
+  {
+   "fact": "The only production caller of `write_group` passes the new required `layout` argument.",
+   "file": "music_assistant/providers/sendspin/multi_channel.py",
+   "line": 1556
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found by reading the full diff. The new home theater layouts are handled consistently in setup, playback, restarts and group reports, and both earlier requests remain fixed.",
+ "request_id": "server-9410-issue-8070813270",
+ "seconds": 156.23637533,
+ "credits": 240.27046
+}
