@@ -1,0 +1,295 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7d1bfde150568b7c1ae061fe3be23a3237980831",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Traced by reading: for `piano concerto 5` the window is 18 symbols. On `Piano Concerto Number 9` the best window ends inside `Number`, before the `#`, so `all()` runs over nothing and returns True. The name still scores about 93 against a cutoff of 85, so the wrong concerto matches. The tests only cover the shorter `No`. It needs the literal search to find nothing, and the right number ranks first when the library has it, so it counts as a problem, like the earlier `The One` / `The 1975` point.",
+    "file": "music_assistant/controllers/music/library_search.py",
+    "line": 275
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loop does run on the event loop, but it only builds small tuples from rows already in memory, for at most 25 artists and 25,000 items, and usually far fewer. The expensive scoring already runs in a thread. A noticeable stall is not plausible in normal use.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3318
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Each source is asked for at most `limit` items per type (25 by default), so the lists are short. `compare_strings` returns early when the lengths differ by more than 4, so few names reach SequenceMatcher. Nothing shows this holding the loop for the few hundred milliseconds the standard is about.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3829
+   },
+   {
+    "ids": [
+     "A4",
+     "A5",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods in controller.py and media/base.py have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3758
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "`tolerant` is a new parameter on `music/search` and API_SCHEMA_VERSION stays at 139. Under the rule one-api-schema-bump-per-release, a bump is only needed when 139 is not already above the latest release, nightlies included. The files don't show that release's number, so a missing bump is not established.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 761
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as the example in the PR template's comment. This PR changes the server's library search and links discussion 5186."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend item, linked only through the PR template's example text."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend item, linked only through the PR template's example text."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend item, linked only through the PR template's example text."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Run the approximate search only when the normal search leaves a gap.",
+    "raised_by": [
+     "review-4870277522"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Rank and cap the candidates, so the right item isn't cut off and a large library isn't loaded on the event loop.",
+    "raised_by": [
+     "review-4870277574",
+     "review-4872080778",
+     "review-4911111579",
+     "review-4911969064"
+    ],
+    "settled_by": [
+     "issue-7586997854",
+     "issue-7696286600",
+     "issue-7702984092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Put the matching in the shared library search instead of the local files provider.",
+    "raised_by": [
+     "review-4870277587"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't add core dependencies that only one provider uses.",
+    "raised_by": [
+     "review-4870277606"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Load the approximate matches in one query instead of one query each.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [
+     "issue-7694385051"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An \"artist - title\" search must not return another artist's item with the same title.",
+    "raised_by": [
+     "review-4873465949",
+     "review-4875440359",
+     "review-4978104760"
+    ],
+    "settled_by": [
+     "issue-7618831867",
+     "pullreview-6412882927"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Read number phrases correctly and without a crash, such as \"two forty thousand\", \"nineteen eighty four\" and \"two thousand seventeen\".",
+    "raised_by": [
+     "review-4873465924",
+     "review-4974371859",
+     "review-4976771230"
+    ],
+    "settled_by": [
+     "issue-7592136811",
+     "pullreview-6409671015",
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Replace the copied helper file with real tests.",
+    "raised_by": [
+     "review-4875440346"
+    ],
+    "settled_by": [
+     "issue-7612864741"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Describe the library search in the controller README as it works.",
+    "raised_by": [
+     "pullreview-6294206976",
+     "review-4974371873",
+     "review-4976771246"
+    ],
+    "settled_by": [
+     "issue-7612864741",
+     "pullreview-6411351924"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Find titles of one or two digits, such as \"21\", by their spoken form. The maintainer's rework leaves these out on purpose, as the README and a test now state.",
+    "raised_by": [
+     "review-4909791912"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A plain title search must not pull in the items of a loosely matching artist, such as Yellowcard for \"Yellow\".",
+    "raised_by": [
+     "review-4915395555"
+    ],
+    "settled_by": [
+     "review-4937101633",
+     "review-4937143167"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the radio artwork lookup on exact matches.",
+    "raised_by": [
+     "review-5051885690"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Put the closer artist match ahead of a library track by a similarly named artist, also with a misspelled artist and a limit of one.",
+    "raised_by": [
+     "review-5051885696",
+     "review-5054252366"
+    ],
+    "settled_by": [
+     "pullreview-6503726733",
+     "issue-8065506404"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Find a misspelled title for artists with very short names, such as U2.",
+    "raised_by": [
+     "review-5051885702"
+    ],
+    "settled_by": [
+     "pullreview-6503726733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A search for \"The One\" must not find \"The 1975\".",
+    "raised_by": [
+     "review-5054858922"
+    ],
+    "settled_by": [
+     "pullreview-6507919039"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use exact matches when looking up the track that plays on a radio station.",
+    "raised_by": [
+     "review-5055729069"
+    ],
+    "settled_by": [
+     "issue-8070607243"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @WeZyBugFix! The tolerant search is nicely contained and well tested, with one gap left in how it checks numbers. Since the last review, radio track lookups now use exact library matches only, with a test covering two similarly named artists.\n\n**Requested changes**\n\n1. [PROBLEM] A voice request can play the wrong concerto when a word like \u201cNumber\u201d comes before its number in the title (see the comment on `library_search.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/library_search.py",
+    "line": 275,
+    "body": "[PROBLEM] If the normal search finds nothing and the library doesn't have the requested concerto, asking for `Piano Concerto 5` can play `Piano Concerto Number 9`. The comparison stops partway through `Number`, so the title passes without anyone checking the 9 against the 5. Compare the number after the extra word too, and add this example to `test_no_fuzzy_match` alongside the shorter `No` case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem is left: a search can match a name with another number when a longer word such as \"Number\" stands before it. Before merging, a maintainer should check that API_SCHEMA_VERSION 139 is already above the latest release (nightlies included), because `music/search` gets a new parameter."
+ },
+ "request_id": "server-8874-push-7d1bfde15056",
+ "seconds": 160.927014503,
+ "credits": 103.88598
+}
