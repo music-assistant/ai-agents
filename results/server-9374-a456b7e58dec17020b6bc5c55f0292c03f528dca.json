@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a456b7e58dec17020b6bc5c55f0292c03f528dca",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/live_timeline.py",
+   "line": 254,
+   "explanation": "The resampler is cached solely by channel ID, but `_sync_member_pipeline` preserves that ID when a transformed player's output layout changes. Switching between stereo DSP and multichannel output during timed playback therefore feeds the new channel count into the old soxr stream, causing playback to fail; recreate the resampler when the channel count changes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2126,
+   "explanation": "When soxr buffers an entire short first chunk, the timeline never records its anchor, so the next chunk receives another explicit anchor and resets the resampler, discarding the buffered audio. Preserve the pending anchor and accumulated input until the resampler produces output, including when several short chunks arrive consecutively."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2432,
+   "explanation": "The added parameter list expands an already lengthy private-method docstring, contrary to the review guidelines. Keep the docstring to one line and move any necessary implementation explanation into inline comments."
+  }
+ ],
+ "request_id": "server-9374-issue-8059405394",
+ "seconds": 29.61235118000002,
+ "credits": 59.44604
+}
