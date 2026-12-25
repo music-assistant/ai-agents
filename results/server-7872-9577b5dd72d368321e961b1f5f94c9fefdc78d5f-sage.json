@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9577b5dd72d368321e961b1f5f94c9fefdc78d5f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/hass_auth/manifest.json",
+   "line": 6,
+   "explanation": "The new provider has no `strings.json` next to its manifest, so this description never reaches `translations/en.json` and can not be translated. Add `music_assistant/providers/hass_auth/strings.json` with the text under `manifest.description` and regenerate the English source, as the other providers do.",
+   "principle": "Prior project decision: a provider ships a strings.json next to its manifest with the description under manifest.description, so it can be translated.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6630#discussion_r4152196392"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/hass_auth/__init__.py",
+   "line": 122,
+   "explanation": "\"Home Assistant is not reachable\" is now shown to users as the reason a sign-in can not start, but it is hardcoded English under the generic `authentication_failed` key, whose text says the credentials are invalid. `auth/authorization_url` and `/auth/authorize` return `str(err)`, so it is never localized; add a dedicated key to `strings.json` and resolve it where the error is returned.",
+   "principle": "User-facing labels, descriptions and typed error messages go through strings.json / a translation_key, never hardcoded display text.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 454,
+   "explanation": "Removing `HomeAssistantOAuthProvider` leaves `LoginProvider.allow_self_registration` without any override or reader, since `hass_auth` reads the config value directly. Remove the unused property along with the class it served.",
+   "principle": "Prior project decision: remove unused methods.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2210#discussion_r2161912211"
+  }
+ ],
+ "request_id": "server-7872-issue-8057792560",
+ "seconds": 120.002312842,
+ "credits": 146.14504
+}
