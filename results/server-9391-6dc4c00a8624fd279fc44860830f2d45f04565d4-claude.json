@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6dc4c00a8624fd279fc44860830f2d45f04565d4",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The longest wait for the background share grows from 10 to 40 seconds (Last.fm, miss cost 5 at 4x). That is still below MAX_WAIT_TIME of 60 seconds, so wait_for_background_share and throttle_with_retries still sit out each such wait instead of giving up on its length.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 77
+  },
+  {
+   "fact": "The higher price applies only to background work: a request with any other priority returns 0 points before the price is calculated, so user requests and playback are neither held back nor counted.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 450
+  },
+  {
+   "fact": "An identity stored before this change has no registered_at. It is read as None and pays the normal price, so existing installs keep their key and registration without a migration.",
+   "file": "music_assistant/controllers/provider_proxy/client.py",
+   "line": 318
+  },
+  {
+   "fact": "An aggregate held back by the share returns None without waiting. Its only caller, the MusicBrainz client, then looks the item up itself, so stricter limits for a new key fail no lookup.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 270
+  },
+  {
+   "fact": "Last.fm recommendation rows are served from folders built in memory by a background job, so a 40 second wait for the share does not run into the 30 second limit on fetching a row's items.",
+   "file": "music_assistant/providers/lastfm_recommendations/__init__.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: the new key's price is applied consistently when points are taken and given back, and the README and tests cover it. The supplied spec describes an unrelated onboarding wizard, so the change was reviewed against its own description; the proxy's actual prices and rollout date can't be checked from this repository.",
+ "request_id": "server-9391-issue-8051869250",
+ "seconds": 94.968881691,
+ "credits": 110.12392
+}
