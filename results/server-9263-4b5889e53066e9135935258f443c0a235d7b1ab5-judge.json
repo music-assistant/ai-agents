@@ -1,0 +1,371 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4b5889e53066e9135935258f443c0a235d7b1ab5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "With no fraction in the tag, decimals stays 0 and the shifted time is rounded to whole seconds. [00:12] with [offset:500] becomes 11.5 and is written back as [00:12], while the word document uses 11.5. It only affects whole-second tags with a sub-second offset, so it is not critical.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 215
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "When a line's word tags hold no text, _parse_lrc_words returns an empty list and the raw body, tags included, becomes the line text. In a file with other word-timed lines, word mode shows the literal tag, while line mode strips it.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 134
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Timestamped lines without text are skipped in the word document but kept in the line lyrics. The effect is limited to how long the previous line stays highlighted.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 136
+   },
+   {
+    "ids": [
+     "A2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The pattern accepts only lowercase [offset:N] without spaces, while other spellings are dropped as ID tags. The FeiNiu parser accepts both. Line and word mode still agree with each other, so the impact is small.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 34
+   },
+   {
+    "ids": [
+     "A3",
+     "B4",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring says only the first line timestamp is kept, but the code creates a copy for every timestamp.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 103
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring calls the three-item list old, but this PR introduces the third item.",
+    "file": "tests/helpers/test_lyrics.py",
+    "line": 339
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test uses the standard library's json rather than the server's json_dumps, so it does not exercise the real serialization path. The server's fallback already handles tuples, so this is only a weaker test.",
+    "file": "tests/helpers/test_lyrics.py",
+    "line": 341
+   },
+   {
+    "ids": [
+     "A5",
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The import is only reflowed onto several lines, with no name added or removed.",
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 32
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Nothing in the code or the PR shows that LRCLIB sets hasWordSync without including the document in the same response. If it did, the provider would still return the line-synced lyrics, and a second request would add load on a free service.",
+    "file": "music_assistant/providers/lrclib/__init__.py",
+    "line": 128
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The later copies are shifted from the clamped start, so they can be late by up to the offset. This needs a repeated word-timed line whose first occurrence falls within the offset of the start of the song, which is rare.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 160
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a document whose words value is a bare nonzero number. Missing, null and empty values are handled, and nothing suggests LRCLIB produces such a file in normal use.",
+    "file": "music_assistant/providers/lrclib/lyricsfile.py",
+    "line": 71
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The caller parses the document only when LRCLIB reports hasWordSync, so a document without any timed words would contradict the service's own flag.",
+    "file": "music_assistant/providers/lrclib/__init__.py",
+    "line": 128
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Clear old word lyrics when a forced refresh finds different plain or line-synced lyrics.",
+    "raised_by": [
+     "review-5020362100"
+    ],
+    "settled_by": [
+     "review-5020620323",
+     "review-5021056184"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep lines without word timings in the word-level document.",
+    "raised_by": [
+     "review-5020362111"
+    ],
+    "settled_by": [
+     "review-5020620900",
+     "review-5021056603"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Do not send extra LRCLIB requests for tracks that already have synced lyrics.",
+    "raised_by": [
+     "review-5020362122"
+    ],
+    "settled_by": [
+     "review-5020621477",
+     "review-5021056937"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Bump API_SCHEMA_VERSION for the new lyrics format.",
+    "raised_by": [
+     "review-5020362130"
+    ],
+    "settled_by": [
+     "review-5020621990",
+     "review-5021057332"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Declare PyYAML in the LRCLIB manifest.",
+    "raised_by": [
+     "review-5020362141"
+    ],
+    "settled_by": [
+     "review-5020622493",
+     "review-5021057756"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Subtract a positive LRC offset so lyrics appear sooner.",
+    "raised_by": [
+     "review-5021212645"
+    ],
+    "settled_by": [
+     "review-5021507055",
+     "review-5022753085"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Give each timestamp of a repeated line its own word-timed line.",
+    "raised_by": [
+     "review-5021212681"
+    ],
+    "settled_by": [
+     "review-5021507599",
+     "review-5022753467"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Parse the LRCLIB file off the event loop.",
+    "raised_by": [
+     "review-5021212689"
+    ],
+    "settled_by": [
+     "review-5021508156",
+     "review-5022753799"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Start opening text without its own tag at the line's timestamp.",
+    "raised_by": [
+     "review-5022159165"
+    ],
+    "settled_by": [
+     "review-5022590880",
+     "review-5023514297"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the space between a closing timestamp and the next word.",
+    "raised_by": [
+     "review-5022159174"
+    ],
+    "settled_by": [
+     "review-5022591344",
+     "review-5023514511"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Explain why all Sendspin players qualify for ACCURATE_TIME.",
+    "raised_by": [
+     "review-5022159198"
+    ],
+    "settled_by": [
+     "review-5022591779",
+     "review-5023514816"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Test the change on a real Sendspin player.",
+    "raised_by": [
+     "issue-7966316056"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Make the generated API docs describe and link the three-item TrackLyrics response correctly.",
+    "raised_by": [
+     "review-5054871227",
+     "review-5055854047",
+     "review-5056131501",
+     "pullreview-6509203720"
+    ],
+    "settled_by": [
+     "review-5055907681"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Log why an LRCLIB lyrics file was rejected.",
+    "raised_by": [
+     "review-5054871228"
+    ],
+    "settled_by": [
+     "review-5055843361",
+     "review-5055854148"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add OpenSubsonic provider tests for word timings and choosing the main lyrics.",
+    "raised_by": [
+     "review-5054871229"
+    ],
+    "settled_by": [
+     "review-5055843529",
+     "review-5055862229"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Avoid double spaces around word timestamps.",
+    "raised_by": [
+     "review-5055883710"
+    ],
+    "settled_by": [
+     "review-5055907844",
+     "review-5056131585"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a Local files test for word timings from enhanced .lrc files.",
+    "raised_by": [
+     "review-5055883715"
+    ],
+    "settled_by": [
+     "review-5055907978",
+     "review-5056131672"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Document enhanced .lrc word timings in the Local files README.",
+    "raised_by": [
+     "review-5055883720"
+    ],
+    "settled_by": [
+     "review-5055908113",
+     "review-5056131781"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @Schnurzel700! The lyrics parsing, storage and provider support look sound overall, with two cases left to fix in enhanced LRC files. The earlier API docs issue is fixed: the generated docs now include and link to the `TrackLyrics` schema, and the test checks both the generated commands and schemas.\n\n**Requested changes**\n\n1. [PROBLEM] With whole-second timestamps, an offset of less than a second can put line highlighting out of sync with word highlighting (see the comment on `lyrics.py:215`).\n2. [PROBLEM] Word mode can display a timestamp instead of a blank line during an instrumental break (see the comment on `lyrics.py:134`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 215,
+    "body": "[PROBLEM] When the original timestamp has no decimal places, line mode rounds the adjusted time back to whole seconds. For example, `[00:12]` with `[offset:500]` still starts at 12 seconds in line mode but at 11.5 seconds in word mode. Keep at least two decimal places when applying an offset and add a test with whole-second timestamps.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 134,
+    "body": "[PROBLEM] When a line contains only timestamps, such as `[00:20.00]<00:20.00>`, word mode shows `<00:20.00>` as lyrics while line mode leaves the line blank. Strip the word timestamps before using the remaining text as lyrics, and add a test with an empty timed line in a file that also has words with timestamps.",
+    "suggestion": "            text = _LRC_WORD_TAG_RE.sub(\"\", body).strip()"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain in enhanced LRC parsing: sub-second offsets on whole-second timestamps, and literal tags shown for empty timed lines. The earlier API docs request is fixed, and a test on a physical Sendspin player is not confirmed."
+ },
+ "request_id": "server-9263-push-4b5889e53066",
+ "seconds": 109.32671564199995,
+ "credits": 94.8638
+}
