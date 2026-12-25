@@ -8,39 +8,39 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The choice is recomputed on each session update, so an open dialog can turn into an automatic open when the measurement finishes or ends elsewhere. By then no running measurement is stopped, an unsaved result stays on the server, and the link page still asks before it starts or joins a measurement. The window is short and nothing is lost.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/FollowRoomCorrectionLinks.kt",
-    "line": 36
-   },
-   {
-    "ids": [
-     "C1"
-    ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already decided on an earlier head: the stale player list after a reconnect was raised, a wait of up to three seconds was added, and that was accepted as the fix. Tests cover a speaker that appears in the refreshed list and one that stays missing. A slower refresh shows an error that opening the link again recovers from.",
+    "reason": "Already raised and settled on this PR: the link now waits up to three seconds for a missing speaker after the first list arrives, and this was confirmed fixed with no later change to that decision. Tests cover a speaker that appears in the refreshed list and one that stays missing. A slower refresh ends in an error that opening the link again clears.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionLinkViewModel.kt",
     "line": 139
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "UNKNOWN only occurs when the server reports a state this app version doesn't know, and the page then only tells the user to update the app. Closing that page also cancels the session without asking, because the close button checks the same measuring flag, so the link behaves the same as the existing exit.",
+    "reason": "An unknown state only comes from a server newer than the app, and the page then only tells the user to update the app. The back and close actions on that page also leave without asking, so a link behaves the same as every other way out.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
-    "line": 125
+    "line": 115
    },
    {
     "ids": [
-     "C3"
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The choice is recomputed on each session update, so an open dialog can turn into opening the link when the measurement ends. This needs the measurement to end while the dialog shows, and nothing is lost: no measurement is stopped, a new result stays on the server as unsaved, and the link page asks before it starts or joins a measurement.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/FollowRoomCorrectionLinks.kt",
+    "line": 36
+   },
+   {
+    "ids": [
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private viewModel helper sits above the public test methods, while the other private helpers are at the end of the class. This is only a matter of ordering.",
+    "reason": "The private viewModel helper sits above the public test methods, while the review guidelines ask for private methods below public ones. It is only a matter of ordering.",
     "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionLinkViewModelTest.kt",
     "line": 44
    }
@@ -56,10 +56,10 @@
     "status": "open"
    },
    {
-    "point": "Opening the same link again while its error page is still open should check the speaker again.",
+    "point": "Opening the same link again while its error page is still open must check the speaker again.",
     "raised_by": [
-     "pullreview-6488465470",
-     "review-5039878439"
+     "review-5039878439",
+     "pullreview-6488465470"
     ],
     "settled_by": [
      "review-5046690938",
@@ -68,10 +68,10 @@
     "status": "addressed"
    },
    {
-    "point": "After a reconnect, wait a limited time for a newly added or unhidden speaker before reporting that it isn't listed.",
+    "point": "After a reconnect, wait a limited time for a newly added or unhidden speaker before showing that it isn't listed.",
     "raised_by": [
-     "pullreview-6490850569",
-     "review-5041925182"
+     "review-5041925182",
+     "pullreview-6490850569"
     ],
     "settled_by": [
      "review-5046691363",
@@ -88,7 +88,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good, and both earlier issues are fixed. Reopening the same link checks the speaker again without having to close the error page first, and after reconnecting the app waits up to three seconds for a missing speaker to appear before showing an error.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good, and both earlier issues are fixed. Reopening the same link checks the speaker again even if the error page is still open, and after reconnecting the app waits up to three seconds for a missing speaker to appear before showing an error.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -98,13 +98,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the part of #1618 that opens room correction links from the web app's QR code, to measure a player or to use the phone as the microphone of a running measurement.",
+    "covers": "Part of #1618: the app opens room correction links from the web app's QR code, to start a measurement for a player or to use the phone as the microphone of a running one.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: two minor points remain, and both earlier requested changes are fixed. The author confirmed a test on a real Android phone and iPhone."
+  "summary": "No requested changes: two minor points remain, and both earlier requested changes are fixed. The author confirmed a test on an Android phone and an iPhone."
  },
- "request_id": "mobile-app-1635-push-de99d470523b",
- "seconds": 76.59337019200001,
- "credits": 67.93742
+ "request_id": "mobile-app-1635-refresh-de99d470523b-2612242240",
+ "seconds": 48.563866338000025,
+ "credits": 57.32302
 }
