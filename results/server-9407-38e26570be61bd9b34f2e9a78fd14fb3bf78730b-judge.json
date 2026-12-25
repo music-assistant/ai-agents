@@ -7,108 +7,116 @@
    {
     "ids": [
      "A1",
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method `_layout_filter` has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. It is style only and does not affect behaviour.",
+    "reason": "The new private method `_layout_filter` has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. Style only, with no effect on behaviour.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 6243
    }
   ],
   "spec": [
    {
+    "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each: the preparation in this PR, a continuous stream built in the layout of the set.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/controller.py:1300 takes the layout and music_assistant/controllers/streams/audio.py:6236 brings each item into it; covered by test_every_item_of_a_continuous_stream_plays_in_the_layout in tests/controllers/streams/test_flow_layout_routes.py:229"
+   },
+   {
+    "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each: letting such a set play.",
+    "status": "not-applicable",
+    "evidence": "The description says nothing asks for such a stream yet and that this comes in a later step."
+   },
+   {
     "requirement": "The group carries the layout of its widest player; every member gets its own version.",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9365; this PR only prepares the continuous stream."
+    "evidence": "Already done in music-assistant/server#9365; not part of this PR."
    },
    {
     "requirement": "A stereo member gets the stereo mix.",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9365; not part of this PR."
+    "evidence": "Already done in music-assistant/server#9365; not part of this PR."
    },
    {
-    "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
+    "requirement": "When a speaker is away the others keep their own channel; the subwoofer gets the bass of every main speaker plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
     "status": "not-applicable",
-    "evidence": "The PR covers only a preparation step: a continuous stream can be built in the layout of a set (music_assistant/controllers/streams/controller.py:1300). The description says the step that lets these sets play comes later."
-   },
-   {
-    "requirement": "Decided: what the others play when a speaker is away, and how the subwoofer channel and the crossover combine.",
-    "status": "not-applicable",
-    "evidence": "This PR does not change the behaviour for a missing speaker or the bass management code."
+    "evidence": "This PR doesn't change the output plan; it only documents the subwoofer levels for a continuous stream in music_assistant/controllers/streams/README.md."
    },
    {
     "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9387; this PR only documents the measured levels for a continuous stream."
+    "evidence": "Already done in music-assistant/server#9387; not part of this PR."
    },
    {
     "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR says it covers."
+    "evidence": "Not covered by this preparation step."
    },
    {
-    "requirement": "Decided: a set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
-    "status": "not-applicable",
-    "evidence": "Which layouts a set can have is not decided in this PR. It takes a layout and checks the channel count of its stream (music_assistant/controllers/streams/controller.py:1353)."
+    "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/ffmpeg.py:108-124 defines all seven layouts, and the continuous stream accepts them through the layout check in music_assistant/controllers/streams/controller.py; the new tests run 3.1, 4.0, 5.1 and 7.1"
    },
    {
     "requirement": "The universal group follows the same rule.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR says it covers."
+    "evidence": "Not covered by this preparation step."
    },
    {
     "requirement": "More channels in the dialog that combines speakers.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR says it covers."
+    "evidence": "Not covered by this preparation step."
    },
    {
     "requirement": "Lab test: a tone per channel, each found at its own speaker.",
     "status": "not-applicable",
-    "evidence": "Nothing asks for a stream in the layout of a set yet, so this belongs to a later step."
+    "evidence": "Needs a set that can play, which comes in a later step."
    },
    {
     "requirement": "Combining speakers stays a Sendspin feature; other players do not get it.",
     "status": "met",
-    "evidence": "music_assistant/controllers/streams/controller.py:1300: the new argument defaults to None and no provider passes it."
+    "evidence": "music_assistant/controllers/streams/controller.py:1300: the layout is optional and defaults to None, and no provider passes one"
    }
   ],
   "human_points": [
    {
-    "point": "Correct the 0.2 dB limit on subwoofer level changes in the streams README, which contradicted the figures in the bass management section.",
+    "point": "The stated 0.2 dB limit on subwoofer level differences contradicted the figures earlier in the streams README.",
     "raised_by": [
-     "pullreview-6506828807",
-     "review-5054500903"
+     "review-5054500903",
+     "pullreview-6506828807"
     ],
     "settled_by": [
-     "pullreview-6506998465"
+     "pullreview-6506998465",
+     "pullreview-6507513865"
     ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8067920881"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Existing players keep their filters, and the new tests cover the speaker layouts, how far ahead playback reads during a crossfade, and recovery when a crossfade fails.\n\nThe earlier documentation issue is fixed: `music_assistant/controllers/streams/README.md` now gives the measured subwoofer level differences at each frequency instead of a blanket 0.2 dB limit.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Existing players keep their filters, and the new tests cover the speaker layouts for continuous playback, crossfades and recovery after a failed crossfade.\n\nThe earlier documentation issue is fixed: `music_assistant/controllers/streams/README.md` now reports the measured subwoofer level differences at each frequency instead of giving a single 0.2 dB limit.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "5.1 or 7.1 player",
+   "device": "Sendspin speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Preparation for combined surround sets (backlog#566): a continuous stream can be built in the layout of a set. Playing on such sets comes in a later step.",
+    "covers": "Preparation for surround sets in backlog#566: a continuous stream can be built in the layout of a set (3.0 up to 7.1). Letting such sets play comes in a later step.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the only finding is a minor docstring style point, and the earlier README issue is fixed. No test on real hardware is confirmed on the PR yet."
+  "summary": "One minor docstring point and no requested changes. The preparation step for backlog#566 is met, and the author ran this commit on real Sendspin speakers."
  },
- "request_id": "server-9407-issue-8065771933",
- "seconds": 42.68707101800001,
- "credits": 43.40074
+ "request_id": "server-9407-issue-8067920881",
+ "seconds": 41.27260823900001,
+ "credits": 42.97836
 }
