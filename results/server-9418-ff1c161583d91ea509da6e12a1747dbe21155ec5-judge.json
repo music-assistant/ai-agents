@@ -6,42 +6,42 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Not a regression: the old form also sent the hidden legacy token back empty and so cleared it on every reconfigure. Replacing it is deliberate and tested, the field is shown as required, the form text tells users on servers before 2.26 to enter their user token, and a failed attempt restores the saved data. The only cost is entering a token once.",
-    "file": "music_assistant/providers/audiobookshelf/setup_flow.py",
-    "line": 72
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Audiobookshelf has no scheme check of its own, but this was already so before the PR. A failed connection returns the user to the form with an error and the entered values, and the field shows full http:// and https:// examples. The description's line on refused addresses follows the OpenSubsonic address change, where it is implemented. A field-level message would be a nice extra.",
-    "file": "music_assistant/providers/audiobookshelf/setup_flow.py",
-    "line": 94
-   },
-   {
-    "ids": [
-     "A3"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Secrets are stripped by the shared setup session for every secure field, not by this provider. Real-session tests with a saved password still cover that, for example in the Pandora and iHeartRadio setup tests, and the new OpenSubsonic tests cover keeping the saved secret for both sign-in methods.",
-    "file": "tests/providers/pandora/test_setup_flow.py",
-    "line": 118
+    "reason": "Asking for a replacement is deliberate: the API key field is required when only an old token is saved, the form explains what to enter on servers before 2.26, and a test covers it. Nothing is lost unless the user submits a new key that works, because a failed reload restores the saved data. The previous form also sent the hidden old token back empty, so this is not a regression.",
+    "file": "tests/providers/audiobookshelf/test_setup_flow.py",
+    "line": 91
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR description promises the address check only for OpenSubsonic. Audiobookshelf had no such check before either, its address field shows full example addresses, and a failed setup returns to the form with an error and the entered values.",
+    "file": "music_assistant/providers/audiobookshelf/setup_flow.py",
+    "line": 104
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Secrets are stripped by the shared setup session for every provider, not by this flow, and this PR doesn't change that code. Real-session tests still cover it, such as the BookOrbit reconfigure tests for a saved password and a saved API key. The new tests cover keeping the saved secret when the field is empty for both sign-in methods.",
+    "file": "music_assistant/models/setup_flow.py",
+    "line": 643
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Reconfiguring OpenSubsonic with a saved address that ends in a slash could put the port in the path; strip the slash and add a test.",
+    "point": "Reconfiguring OpenSubsonic with a saved address that ends in a slash could put the port in the path.",
     "raised_by": [
-     "review-5057240171",
-     "pullreview-6510475530"
+     "pullreview-6510475530",
+     "review-5057240171"
     ],
     "settled_by": [
      "pullreview-6510652276"
@@ -55,7 +55,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The sign-in forms look good. It's clear which details users need for each sign-in method, and leaving a password or API key blank keeps the saved one.\n\nThe earlier OpenSubsonic issue is fixed: reconfiguring now keeps the port and path even when the saved address ends in a slash. A test covers that case too.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The sign-in choices and separate forms for OpenSubsonic and Audiobookshelf look good. It's clear which details users need for each sign-in method.\n\nThe earlier OpenSubsonic issue is fixed: reconfiguring now keeps the port and path even when the saved address ends in a slash. A test covers that case too.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,9 +69,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested; two minor points on the Audiobookshelf form remain optional. The PR also touches the setup of a player provider, and no test on a real device is confirmed."
+  "summary": "No changes are needed, and the earlier OpenSubsonic address issue is fixed. The PR also changes the setup form of the Yandex Station player provider, and no test on a real device is confirmed."
  },
- "request_id": "server-9418-issue-8079037955",
- "seconds": 80.605289911,
- "credits": 80.23974
+ "request_id": "server-9418-issue-8079424747",
+ "seconds": 81.897950926,
+ "credits": 79.74516
 }
