@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a480c425649092dce27949823bafae22276775f5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/library_search.py",
+   "line": 57,
+   "explanation": "Number matching is asymmetric above 99: searching for `blink 182` cannot find a library artist named `Blink One Eighty Two`, although the reverse works. Generate equivalent spoken forms for larger numbers or normalize both sides to digits before comparing."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 919,
+   "explanation": "The combined search now runs fuzzy ranking on every result from every provider before applying the limit, synchronously on the audio event loop. Move this CPU-intensive ranking, including the repeated `SequenceMatcher` comparisons, to a worker thread."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3318,
+   "explanation": "This comprehension processes up to 25,000 artist items without suspending on the event loop, contrary to the repository's cooperative listing rule. Move candidate conversion into the worker that scores them."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3217,
+   "explanation": "The new private search methods use multiline docstrings with parameter lists. Keep these private-method docstrings to one line, including `_fuzzy_match_item_ids`, `_artist_items` and `_searchable_item_conditions`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3767,
+   "explanation": "The private `_combine_search_results` method has a multiline docstring with a parameter list; a single-line description is sufficient."
+  }
+ ],
+ "request_id": "server-8874-push-a480c4256490",
+ "seconds": 25.097867550000004,
+ "credits": 51.84344
+}
