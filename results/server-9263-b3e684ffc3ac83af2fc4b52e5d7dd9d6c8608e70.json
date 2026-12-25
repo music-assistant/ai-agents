@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b3e684ffc3ac83af2fc4b52e5d7dd9d6c8608e70",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 216,
+   "explanation": "Rounding shifted timestamps to the original precision loses fractional offsets. For example, `[offset:+500]` with `[00:12]` produces `[00:12]` instead of `[00:11.50]`, leaving the line-synced fallback out of sync with the word document."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 153,
+   "explanation": "Repeated lines shift timestamps after the initial offset has already been clamped to zero. With `[offset:+500]` and `[00:00.00][00:10.00]<00:00.00>Hello`, the second occurrence starts at 10 seconds instead of 9.5; apply the offset and clamp independently for each occurrence."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 72,
+   "explanation": "The parser returns a word-level document even when no line contains timed words. This makes a line-only or malformed Lyricsfile count as synchronized word lyrics and prevents further lookups; require at least one timed word, as the other new parsers do."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 60,
+   "explanation": "A non-list `words` value such as a number raises TypeError during iteration, discarding even valid `syncedLyrics` from the same response. Validate the collection before iterating and retain the line without words when it is malformed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says only the first timestamp is retained, but the implementation and new repeat test expand every timestamp. Document the actual repeat behavior."
+  }
+ ],
+ "request_id": "server-9263-push-b3e684ffc3ac",
+ "seconds": 26.304833589999987,
+ "credits": 53.0344
+}
