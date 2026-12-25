@@ -1,0 +1,265 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "928d11cb9af1f72cde8e438cb407f00d02142df9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Still open from the last review, where it was raised as a problem. With a typo in the artist and an exact title, the library items are moved behind the provider's, but sort_search_result then gives the library track 1 point and the provider's closer match 0, because its artist bonus needs an exact name. The library track by the wrong artist comes first again, and limit=1 cuts off the right one. The new test only misspells the title, so neither track is scored and the case is missed.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3853
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "25,000 rows is only a cap. The query covers the items of at most 25 closely matching artists and runs only when the literal search found nothing. The comprehension just builds small tuples from rows already fetched, which should stay far below the few hundred milliseconds the project standard warns about, and the scoring already runs in a thread.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 3325
+   },
+   {
+    "ids": [
+     "A3",
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods in controller.py and media/base.py have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3768
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "The PR description only holds this number as an example in the template's comment. This is a frontend page, and the PR changes the server's library search."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from an item the PR doesn't really link; the number only appears in the template's example comment."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from an item the PR doesn't really link; the number only appears in the template's example comment."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work from an item the PR doesn't really link; the number only appears in the template's example comment."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "With a misspelled artist and an exact title, a library track by another artist goes before the provider's closer match; fix the order and add a test.",
+    "raised_by": [
+     "review-5054252366"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep radio artwork lookups exact, so a similar artist name doesn't give the wrong picture.",
+    "raised_by": [
+     "review-5051885690"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Give an exact artist match more weight than the library bonus in the final sort, and test it.",
+    "raised_by": [
+     "review-5051885696"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Look up artist names shorter than three characters exactly, so a typo in the title can still match.",
+    "raised_by": [
+     "review-5051885702"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't let loose partial artist matches (\"Cold\" for \"Coldplay\") into an \"artist - title\" search.",
+    "raised_by": [
+     "review-4978104760"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Spoken numbers with hundred or thousand give the wrong value (\"two thousand seventeen\").",
+    "raised_by": [
+     "review-4976771230"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The README describes search passes and conditions that don't match the code.",
+    "raised_by": [
+     "review-4974371873",
+     "review-4976771246"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Spoken years such as \"nineteen eighty four\" are added up instead of read as 1984.",
+    "raised_by": [
+     "review-4974371859"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The fuzzy artist pass fills album and track results with the catalogues of loosely matching artists.",
+    "raised_by": [
+     "review-4915395555"
+    ],
+    "settled_by": [
+     "review-4937101633"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The lookup for short numeric terms has no cap.",
+    "raised_by": [
+     "review-4911969064"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The candidate limit can cut the right track before the artist filter runs.",
+    "raised_by": [
+     "review-4911111579"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Titles of one or two digits, such as \"21\", can't be found by their spoken form. The maintainer's rework leaves these out on purpose, as the README and tests state.",
+    "raised_by": [
+     "review-4909791912"
+    ],
+    "settled_by": [
+     "issue-8053161739"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Load the fuzzy matches with one query instead of one query per match.",
+    "raised_by": [
+     "pullreview-6314028134"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Describe the new library search in the music controller's README.",
+    "raised_by": [
+     "pullreview-6294206976"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "An \"artist - title\" search for a track or album can match another artist's item with the same title.",
+    "raised_by": [
+     "review-4873465949",
+     "review-4875440359"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The test file is a copy of the helpers and holds no tests.",
+    "raised_by": [
+     "review-4875440346"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A phrase such as \"two forty thousand\" raises a KeyError and fails the whole search.",
+    "raised_by": [
+     "review-4873465924"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The fuzzy candidate query is uncapped, or capped without ranking, so it can load too much or miss the right item.",
+    "raised_by": [
+     "review-4870277574",
+     "review-4872080778"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The fuzzy pass runs on every search, even when the exact search filled the limit.",
+    "raised_by": [
+     "review-4870277522"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The tolerant search belongs in the shared library search, not in the local files provider.",
+    "raised_by": [
+     "review-4870277587"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Dependencies used only by the local files provider don't belong in the core dependencies.",
+    "raised_by": [
+     "review-4870277606"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @WeZyBugFix! The search changes are well contained and well tested, and the more tolerant search only runs for media types where the normal search finds nothing. One requested change from the last review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] A request for `The Killerz - Mr. Brightside` can still play the wrong version because the final sort puts the library track by The Killers Tribute Band ahead of the streaming provider\u2019s track by The Killers. In `music_assistant/controllers/music/controller.py:3853`, keep the closer artist match first and add a test with a misspelled artist and an exact title, including when only one result is requested. The current test only misspells the title.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem from the last review is still open: with a misspelled artist and an exact title, the final sort puts the wrong artist's library track before the provider's closer match. The linked backlog item comes from the PR template's example and doesn't apply."
+ },
+ "request_id": "server-8874-push-928d11cb9af1",
+ "seconds": 121.39522811,
+ "credits": 93.64682
+}
