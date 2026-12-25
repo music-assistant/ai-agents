@@ -8,9 +8,9 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "No plausible way to go wrong in normal use. With the current layouts (stereo, 2.1 and 1.1), removing two speakers never leaves a valid layout, so remove_speakers refuses it before anything is stored and this loop only ever handles one speaker. A command also runs in its own task that a client disconnect does not cancel, nothing shows ungroup raising here, and the ownership map is rebuilt from the stored config at startup.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The order is as described, and release_multi_channel_player does clear ownership of all speakers first. But going wrong needs ungroup() to raise or the task to be cancelled between the two speakers, and nothing in the code shows that in normal use: websocket commands run in their own task, which a disconnect doesn't cancel. With today's layouts (stereo, 2.1, 1.1) every two-speaker removal is refused before this loop, and ownership is rebuilt from the stored config at a restart. Reordering is optional hardening.",
     "file": "music_assistant/providers/sendspin/provider.py",
     "line": 1366
    },
@@ -22,7 +22,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method _get_multi_channel_speakers has a multi-line docstring with parameter and exception lists, while the review guidelines ask for one line on private methods. Style only.",
+    "reason": "The new private helper _get_multi_channel_speakers has a multi-line docstring with parameter and exception lists, while the review guidelines ask for one line on private methods. Style only.",
     "file": "music_assistant/controllers/players/multi_channel.py",
     "line": 179
    },
@@ -32,41 +32,46 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The stored group holds only the group id, the name and the speaker's own channels, none of which a removal changes, and write_group and _send_group skip a group already reported or sent. The call therefore normally sends nothing. It is harmless and the description names it as intended, so this is optional simplification.",
+    "reason": "The stored group holds only the group id, the name and the speaker's own channels, none of which a removal changes, and write_group/_send_group skip a group already reported or sent. The call normally sends nothing, and the new test confirms the remaining speakers get no second command. It is harmless and described in the PR as intended.",
     "file": "music_assistant/providers/sendspin/provider.py",
     "line": 1368
    }
   ],
   "spec": [
    {
-    "requirement": "Surround and rear speakers are added to a set as a pair (preparation: two speakers are added or removed in one request, both or none).",
+    "requirement": "Surround and rear speakers are added as a pair, while a centre and a subwoofer are added one at a time.",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/multi_channel.py:70 and music_assistant/providers/sendspin/provider.py:1302; covered by test_two_speakers_go_in_and_out_of_a_set_together and the two refusal tests in tests/providers/sendspin/test_multi_channel.py"
-   },
-   {
-    "requirement": "A centre and a subwoofer are added one at a time (preparation: a request for one speaker keeps working as before).",
-    "status": "met",
-    "evidence": "music_assistant/controllers/players/multi_channel.py:75: the second speaker and its channel default to None; covered by test_a_speaker_goes_in_and_out_of_a_set_by_the_ids_of_its_protocols"
+    "evidence": "This PR prepares the commands for it: music_assistant/controllers/players/multi_channel.py:70 takes an optional second speaker, and one speaker still works alone. Covered by test_two_speakers_go_in_and_out_of_a_set_together in tests/providers/sendspin/test_multi_channel.py."
    },
    {
     "requirement": "Combining speakers stays a Sendspin feature; other players do not get it.",
     "status": "met",
-    "evidence": "music_assistant/controllers/players/multi_channel.py: _get_multi_channel_provider still refuses a provider without CREATE_MULTI_CHANNEL_PLAYER"
+    "evidence": "music_assistant/providers/sendspin/provider.py:1302 is the only implementation of the renamed provider methods; the base class in music_assistant/models/player_provider.py still raises NotImplementedError."
    },
    {
-    "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each, in the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
+    "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each.",
     "status": "not-applicable",
-    "evidence": "The PR is preparation only and leaves the layouts at stereo, 2.1 and 1.1 (music_assistant/providers/sendspin/multi_channel.py:83)."
+    "evidence": "The PR says it is only preparation; the layouts at music_assistant/providers/sendspin/multi_channel.py:83 stay stereo, 2.1 and 1.1."
    },
    {
-    "requirement": "The group carries the layout of its widest player, and a stereo member gets the stereo mix.",
+    "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
+    "status": "not-applicable",
+    "evidence": "The PR says nothing changes for users with the layouts of today; new layouts are left for later."
+   },
+   {
+    "requirement": "The group carries the layout of its widest player; every member gets its own version.",
     "status": "not-applicable",
     "evidence": "Done in music-assistant/server#9365; not part of this PR."
    },
    {
-    "requirement": "What the others play when a speaker is away, and how the subwoofer channel and the crossover combine.",
+    "requirement": "A stereo member gets the stereo mix.",
     "status": "not-applicable",
-    "evidence": "Not part of this preparation PR, which changes only how speakers are added and removed."
+    "evidence": "Done in music-assistant/server#9365; not part of this PR."
+   },
+   {
+    "requirement": "The other speakers keep their own channel and play on when one is away, and the subwoofer gets the bass of every main speaker plus the subwoofer channel at +10 dB with a limiter; a stereo pair and 2.1 keep today's rule.",
+    "status": "not-applicable",
+    "evidence": "The PR changes only adding and removing speakers, not playback with a speaker away or bass management."
    },
    {
     "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover.",
@@ -76,22 +81,22 @@
    {
     "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
     "status": "not-applicable",
-    "evidence": "Not part of this preparation PR."
+    "evidence": "Outside the scope the PR describes."
    },
    {
     "requirement": "The universal group follows the same rule.",
     "status": "not-applicable",
-    "evidence": "Not part of this preparation PR."
+    "evidence": "Outside the scope the PR describes."
    },
    {
     "requirement": "More channels in the dialog that combines speakers.",
     "status": "not-applicable",
-    "evidence": "Not part of this preparation PR, which has no frontend change."
+    "evidence": "Frontend work, outside this server PR."
    },
    {
     "requirement": "Lab test: a tone per channel, each found at its own speaker.",
     "status": "not-applicable",
-    "evidence": "Not part of this preparation PR."
+    "evidence": "Needs the later layouts; outside the scope the PR describes."
    }
   ],
   "human_points": [],
@@ -103,7 +108,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Checking the whole layout before saving keeps speaker pairs together without changing how single speakers are added or removed.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Checking the full layout before saving keeps speaker pairs together without changing how users add or remove a single speaker.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -113,13 +118,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Preparation for surround sets in music-assistant/backlog#566: two speakers of a multi-channel player can be added or removed in one request. The surround layouts themselves are not included.",
+    "covers": "Preparation for music-assistant/backlog#566: the commands that add and remove a speaker of a multi-channel player can name two at once, checked as a whole. The surround layouts themselves are not included.",
     "draft": null
    }
   },
-  "summary": "No changes requested: only two optional minor points remain, and the preparation part of the backlog item is met. The change ran on real Sendspin speakers, but adding and removing speakers of a multi-channel player is covered by tests only."
+  "summary": "No critical findings or problems; three minor points remain and are left out of the review. The preparation this PR describes for the linked backlog item is in place."
  },
- "request_id": "server-9388-issue-8054499538",
- "seconds": 63.86308251400001,
- "credits": 64.66454
+ "request_id": "server-9388-refresh-ca7f9deb1373-2612250320",
+ "seconds": 61.952112768000006,
+ "credits": 59.08768
 }
