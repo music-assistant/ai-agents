@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7a2cbcbc566928f2a9d84b106464d40ecaad3f3d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2400,
+   "explanation": "get_track_by_name uses the global search, so it now gets approximate library hits. If a station plays a song by Johnny Nash and the library only has that title by Johnny Cash, the tolerant search returns the Cash track and the loose artist check accepts it (ratio about 0.91), so the currently playing lookup in players/playback.py can show or favorite the wrong track. The README says other lookups by name stay literal.",
+   "fix": "Let search() callers turn off the tolerant pass and do so in get_track_by_name, with a test for two similar artist names that share a title."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Provider searches are skipped only on literal library results: the covered media types are computed before the approximate results are added.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 850
+  },
+  {
+   "fact": "The radio artwork lookups call the per-type library search, which stays literal, so approximate names do not reach them.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 594
+  },
+  {
+   "fact": "sort_search_result moved out of helpers.py, and its only production caller is the global search, which imports it from the new module.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3822
+  },
+  {
+   "fact": "The limit is now applied after sorting, so a close match from a later source is no longer cut off before it is ranked.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3822
+  },
+  {
+   "fact": "The track albums listing uses the global search but still checks the title and artists of every hit, so an approximate hit is not accepted on search rank alone.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 724
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: resolving the currently playing track by name now also accepts approximate library hits. The rest of the tolerant search is capped, respects what the user may see and is well tested.",
+ "request_id": "server-8874-push-7a2cbcbc5669",
+ "seconds": 135.175794909,
+ "credits": 141.59332
+}
