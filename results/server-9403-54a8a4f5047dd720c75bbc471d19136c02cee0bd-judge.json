@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with parameter and return lists; the team's guidelines ask for one line on private methods. Style only.",
+    "reason": "The new private method `_get_channel_selection_params` has a multi-line docstring with a parameter and return list; the review guidelines ask for one line on private methods. Style only.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 6609
    },
@@ -20,9 +20,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The change adds a paragraph on how the filters work and another parameter entry to a private method's docstring, against the one-line guideline. Style only.",
+    "reason": "The PR adds a paragraph on internals and another parameter to the docstring of the private method `_get_crossover_params`, where the guidelines ask for one line. Style only.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 6653
+    "line": 6654
    },
    {
     "ids": [
@@ -30,9 +30,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private function has a multi-line docstring with a parameter list, against the one-line guideline. Style only.",
+    "reason": "The new private function `_stereo_source_fragment` has a multi-line docstring with a parameter list, where the guidelines ask for one line. Style only.",
     "file": "music_assistant/helpers/ffmpeg.py",
-    "line": 1207
+    "line": 1212
    },
    {
     "ids": [
@@ -40,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The same constant with the same coefficients is defined in tests/helpers/test_dsp_bass_management.py:249, and this file already imports LOW_PASS_80 from there. Test tidiness only.",
+    "reason": "The same constant with the same coefficients is defined in tests/helpers/test_dsp_bass_management.py:249, a module this test already imports `LOW_PASS_80` from. Harmless duplication in tests.",
     "file": "tests/controllers/streams/test_multi_channel_speaker_plan.py",
     "line": 70
    }
@@ -49,77 +49,77 @@
    {
     "requirement": "Speakers combined into a set with centre, surround and side speakers, a channel each: the audio groundwork this PR covers.",
     "status": "met",
-    "evidence": "speaker_pick_filter in music_assistant/helpers/dsp.py and get_player_output_plan in music_assistant/controllers/streams/audio.py; covered by test_the_plan_of_a_main_speaker_in_a_5_1_or_7_1_stream_is_these_filters and test_a_main_speaker_plays_its_channel_of_the_stream_sample_for_sample"
+    "evidence": "music_assistant/helpers/dsp.py:696 picks the channels of a speaker and music_assistant/controllers/streams/audio.py:1819 uses it in the output plan; covered by tests/helpers/test_dsp_speaker_pick.py:54 and tests/controllers/streams/test_multi_channel_speaker_plan.py:799"
    },
    {
     "requirement": "Speakers combined into a set with centre, surround and side speakers: making such a set.",
     "status": "not-applicable",
-    "evidence": "The PR description says no set of that kind can be made yet and that this comes in a next step."
-   },
-   {
-    "requirement": "The subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB, with a limiter on the subwoofer only.",
-    "status": "met",
-    "evidence": "test_the_subwoofer_plays_the_lfe_of_the_audio_and_the_bass_of_the_main_speakers and test_the_subwoofer_is_sent_nothing_above_full_scale in tests/controllers/streams/test_multi_channel_speaker_plan.py"
-   },
-   {
-    "requirement": "When a speaker is away, the others keep their own channel and play on.",
-    "status": "not-applicable",
-    "evidence": "Part of making and playing such a set, which the PR leaves to a next step."
-   },
-   {
-    "requirement": "A stereo pair and 2.1 keep today's rule.",
-    "status": "met",
-    "evidence": "test_the_plan_of_a_speaker_in_a_stereo_stream_is_these_filters in tests/controllers/streams/test_multi_channel_speaker_plan.py checks the stereo and 2.1 filters to the character"
+    "evidence": "The description says no set of that kind can be made yet and that this comes in a next step."
    },
    {
     "requirement": "A set can have the layouts 3.0, 3.1, 4.0, 4.1, 5.0, 5.1 and 7.1.",
     "status": "met",
-    "evidence": "_SPEAKER_LAYOUTS in music_assistant/helpers/ffmpeg.py names all seven for the audio; test_the_stream_of_a_layout in tests/helpers/test_layout_filter.py:331"
+    "evidence": "music_assistant/helpers/ffmpeg.py:107 defines how audio is brought into each of the seven; covered by tests/helpers/test_layout_filter.py:126"
    },
    {
     "requirement": "A centre and a subwoofer are added one at a time, surround and rear speakers as a pair.",
     "status": "not-applicable",
-    "evidence": "Part of combining speakers, which the PR leaves to a next step."
+    "evidence": "This is about combining speakers, which the description leaves to a next step."
    },
    {
-    "requirement": "Bass management for a single 5.1 or 7.1 player stays as it is.",
+    "requirement": "The subwoofer gets the bass of every main speaker below the crossover plus the subwoofer channel at +10 dB.",
     "status": "met",
-    "evidence": "test_the_bass_of_the_main_speakers_is_this_graph in tests/helpers/test_dsp_bass_management.py"
+    "evidence": "music_assistant/helpers/dsp.py:71 sets the bass gain to 0.5 and the LFE gain to 1.58, which is 10 dB apart; covered by tests/controllers/streams/test_multi_channel_speaker_plan.py:678"
    },
    {
-    "requirement": "The group carries the layout of its widest player; every member gets its own version.",
-    "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9365; outside this PR."
+    "requirement": "A limiter on the subwoofer only.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:1820 adds the limiter only for the LFE channel; covered by tests/controllers/streams/test_multi_channel_speaker_plan.py:757"
    },
    {
-    "requirement": "A stereo member gets the stereo mix.",
+    "requirement": "When a speaker is away, the others keep their own channel and play on.",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9365; outside this PR."
+    "evidence": "No set with more than two main speakers can be made yet, so this belongs to the next step."
+   },
+   {
+    "requirement": "A stereo pair and 2.1 keep today's rule.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:1827 keeps the stereo channel selection and crossover for stereo streams; covered by tests/controllers/streams/test_multi_channel_speaker_plan.py:289"
+   },
+   {
+    "requirement": "The group carries the layout of its widest player and a stereo member gets the stereo mix.",
+    "status": "not-applicable",
+    "evidence": "Already built in music-assistant/server#9365."
+   },
+   {
+    "requirement": "Bass management for a single 5.1 or 7.1 player, on the same crossover, stays as it is.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:6599 calls the bass filter without the new arguments, and their defaults at music_assistant/helpers/dsp.py:626 keep the old gains and sections"
    },
    {
     "requirement": "A speaker that plays more than two channels, such as a 5.1 player with separate rear speakers.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't claim to deliver this item."
+    "evidence": "The description doesn't cover this item."
    },
    {
     "requirement": "The universal group follows the same rule.",
     "status": "not-applicable",
-    "evidence": "Outside the audio groundwork this PR covers."
+    "evidence": "The description doesn't cover this item."
    },
    {
     "requirement": "More channels in the dialog that combines speakers.",
     "status": "not-applicable",
-    "evidence": "Outside the audio groundwork this PR covers."
+    "evidence": "The description leaves making these sets to a next step."
    },
    {
     "requirement": "Lab test: a tone per channel, each found at its own speaker.",
     "status": "not-applicable",
-    "evidence": "Such a set can't be made yet, so this belongs to a later step."
+    "evidence": "No set with a centre or surround speakers can be made yet."
    },
    {
     "requirement": "Combining speakers stays a Sendspin feature; other players do not get it.",
     "status": "met",
-    "evidence": "music_assistant/providers/sendspin/playback.py:2899 is the only provider call changed, and no other provider is touched"
+    "evidence": "music_assistant/providers/sendspin/playback.py:2899 is the only caller that passes speaker channels to the output plan"
    }
   ],
   "human_points": [
@@ -130,18 +130,21 @@
      "review-5053235821"
     ],
     "settled_by": [
-     "pullreview-6506821739"
+     "pullreview-6506821739",
+     "pullreview-6507026135"
     ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8065125837"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the audio requirements for 3.0 to 7.1 sets in music-assistant/backlog#566. The filters for stereo pairs and 2.1 sets stay unchanged.\n\nThe earlier subwoofer level issue is fixed. With stereo music, the subwoofer now gets just the front pair, keeping it at the 2.1 level even with all channel stereo and its own crossover enabled. The tests now cover that comparison.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. It meets the audio requirements for 3.0 to 7.1 sets in music-assistant/backlog#566 without changing the filters for stereo pairs or 2.1 sets.\n\nThe earlier subwoofer issue is fixed. With stereo music, the subwoofer now gets only the front pair, so its signal stays at the 2.1 level even with all channel stereo and its own crossover enabled. The tests cover that comparison too.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -151,13 +154,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The audio groundwork for sets with centre, surround and rear speakers (3.0 to 7.1) from music-assistant/backlog#566. Making such a set comes in a next step.",
+    "covers": "Audio groundwork of music-assistant/backlog#566 for sets with centre, surround or rear speakers (3.0 to 7.1): a channel per speaker, and the subwoofer mix with its limiter. Making such a set comes in a next step.",
     "draft": null
    }
   },
-  "summary": "Only minor style and test-tidiness points were found, and the part of the spec this PR covers is met. No test on real hardware is confirmed yet."
+  "summary": "No requested changes: four minor style points only, the covered part of the spec is met, and the earlier subwoofer level problem is fixed. The author ran this commit on real Sendspin speakers; sets with a centre or surround speakers can't be made yet, so those ran only in tests and measurements."
  },
- "request_id": "server-9403-issue-8064477513",
- "seconds": 47.496355946999984,
- "credits": 55.6077
+ "request_id": "server-9403-issue-8065125837",
+ "seconds": 57.093527704999985,
+ "credits": 52.97112
 }
