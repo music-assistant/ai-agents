@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6891de15a7149dd8cda0c8ac1c44ed14f650dcc4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "public/sw.js",
+   "line": 207,
+   "explanation": "Over Remote Access, `ProviderDetails.vue:258` plays the preview URL exactly as the server returns it, so if that URL is absolute (the server's own address), this return skips the WebRTC proxy that used to match it on `/preview` and the clip can't load. The server code isn't in this repository, so I couldn't confirm whether the URL is absolute or relative.",
+   "fix": "Confirm that `music/tracks/preview` returns a relative URL. If it can be absolute, reduce it to its path and query in remote mode before setting `audio.src`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Remote connections are initialized with a transport and no base URL, so `api.baseUrl` is an empty string in remote mode.",
+   "file": "src/plugins/api/index.ts",
+   "line": 309
+  },
+  {
+   "fact": "Proxied artwork URLs are built as `${api.baseUrl}/imageproxy/...`, so in remote mode they are same-origin and still go through the service worker.",
+   "file": "src/helpers/utils.ts",
+   "line": 453
+  },
+  {
+   "fact": "Server-supplied image proxy URLs passed to `getMediaImageUrl` are rebuilt on `api.baseUrl`, so they are also same-origin in remote mode.",
+   "file": "src/helpers/utils.ts",
+   "line": 321
+  },
+  {
+   "fact": "Outside remote mode the worker only passed these requests to `fetch(event.request)`, without using the proxy cache, so leaving cross-origin ones to the browser loses no caching by the worker.",
+   "file": "public/sw.js",
+   "line": 228
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is small and keeps album art working over Remote Access. One minor point: confirm that track previews over Remote Access use a relative URL, because absolute ones would no longer be proxied.",
+ "request_id": "frontend-3775-issue-8065416030",
+ "seconds": 45.976496727,
+ "credits": 40.72534
+}
