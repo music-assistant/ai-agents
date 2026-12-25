@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f2a6c2de551f1cebade2cc32feb43f966ce7a395",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 46,
+   "explanation": "The weak-key registry retains every server indefinitely because its values strongly reference their keys through `PtpDaemon.mass`. Store the daemon on the server itself or use weak values so discarded server instances can be collected."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 153,
+   "explanation": "The effective trace setting is frozen at acquisition, but a log-level-only change does not reload the AirPlay provider. Unlike the previous implementation, even subsequent timeline or crash restarts will use the stale verbosity decision; retain the requested setting and reevaluate the current logger level when starting."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 171,
+   "explanation": "A non-verbose receiver acquiring compatibility after a verbose sender replaces the daemon's logger with its own. The daemon still enables per-packet tracing for the sender, but the receiver's logger filters those messages out; route trace output through a holder that requested it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 187,
+   "explanation": "Releasing the only holder that requested tracing leaves the daemon running with `--debug 10` while another holder remains, potentially generating per-packet logs indefinitely without an active opt-in. Reconcile the effective trace setting on release as well as acquisition."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/ptp_daemon.py",
+   "line": 256,
+   "explanation": "The private methods `_start`, `_reset_warn_budget` and `_warn_line` have multiline docstrings with implementation details or parameter lists. Keep their docstrings to one line and move necessary rationale into concise inline comments."
+  }
+ ],
+ "request_id": "server-9370-push-f2a6c2de551f",
+ "seconds": 27.293908447000007,
+ "credits": 107.78624
+}
