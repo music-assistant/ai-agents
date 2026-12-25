@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7d31d875b7f4e3fbf498f288e25cb68c26575d5b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 188,
+   "explanation": "An existing identity still signs its user in after an administrator changes the account to guest or service. Check `can_have_identities(user)` alongside the enabled check so role changes cannot leave a prohibited sign-in method active."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 232,
+   "explanation": "Explicit linking checks whether the subject belongs to another user, but not whether this user already has a different subject from the same issuer. Enforce the one-account-per-issuer rule here and in `can_link_identity`, not just during email matching."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/oidc/setup_flow.py",
+   "line": 293,
+   "explanation": "`session.finish()` publishes success before the requested identity link is stored, and a subsequent linking failure is only logged. Complete the link before reporting success or explicitly report partial failure so administrators know their new sign-in is not usable."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/oidc/provisioning.py",
+   "line": 109,
+   "explanation": "Role names are resolved afresh on every sign-in, so deleting or renaming a custom role and reusing its name silently redirects the existing group mapping to a different role. Persist the resolved role ID when saving the mapping so a removed role remains unavailable rather than assigning unintended permissions."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1622,
+   "explanation": "`auth/user/create` still requires a password even when an email is supplied, leaving the passwordless account creation requirement of backlog #186 unimplemented. Allow an email-only account without registering a built-in password."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2854,
+   "explanation": "Checking only for an `@` accepts malformed addresses such as `@`, `alice@` and `alice@@example.com`. Validate both parts of the address before storing it as an account-matching identifier."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2665,
+   "explanation": "The new private methods `_complete_sign_in_test`, `_get_redirect_uri` and `_build_authorization_url` have lengthy docstrings with parameter lists. Reduce them to one-line descriptions following the private-method convention."
+  }
+ ],
+ "request_id": "server-9366-issue-8071066489",
+ "seconds": 31.81515406899996,
+ "credits": 91.57916
+}
