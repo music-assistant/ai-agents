@@ -10,9 +10,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The restart helper only resumes a playing queue, so a live audio source keeps its current stream until it is started again. The new options do apply to the next stream, and the finish step tells the user to play again what went wrong. The same helper already works this way for every other setting that needs a new stream, so nothing is broken; only the hint about an automatic restart is too broad for live sources.",
+    "reason": "True that the shared restart helper only restarts a playing queue, so a live source keeps its current stream. That is how the helper already works for every other changed setting. The new options apply as soon as the source is started again, and the finish step tells the user to play again what went wrong. This is a short manual step in a temporary, maintainer-guided test, not broken functionality.",
     "file": "music_assistant/controllers/players/config_changes.py",
-    "line": 211
+    "line": 320
    },
    {
     "ids": [
@@ -20,9 +20,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "An override belongs to one protocol and has no effect on what the player plays through another one. When the player plays through the first protocol again, the troubleshooter looks at that protocol and offers \"Stop trying\" again. A server restart also ends it.",
-    "file": "music_assistant/controllers/config/troubleshoot/player.py",
-    "line": 447
+    "reason": "The override only affects the protocol it was set on, so it does nothing while the player uses another output. Once the player plays through that protocol again, get_playback_protocol returns it and the troubleshooter offers \"Stop trying\" again. A server restart also ends it.",
+    "file": "music_assistant/controllers/players/outputs.py",
+    "line": 69
    },
    {
     "ids": [
@@ -31,36 +31,36 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line. This is style only and matches the other private helpers in the file.",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
     "file": "music_assistant/controllers/config/troubleshoot/player.py",
     "line": 851
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's comment; the description says \"related issue n/a\"."
+    "evidence": "backlog#123 appears only in the example text of the PR template; the description says \"related issue n/a\", and this PR changes the server's player troubleshooter."
    },
    {
-    "requirement": "The onboarding page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item; it changes the player troubleshooter in the server."
+    "evidence": "Frontend onboarding work from an item this PR does not link; it is only the example in the PR template."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item; it changes the player troubleshooter in the server."
+    "evidence": "Frontend onboarding work from an item this PR does not link; it is only the example in the PR template."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item and has no frontend code."
+    "evidence": "Frontend onboarding work from an item this PR does not link; it is only the example in the PR template."
    }
   ],
   "human_points": [
    {
-    "point": "The troubleshooter can say \"Back to normal\" without trying the selected options on the group leader.",
+    "point": "\"Back to normal\" could be shown without trying the selected options on the group leader.",
     "raised_by": [
      "review-5056812057"
     ],
@@ -70,7 +70,7 @@
     "status": "addressed"
    },
    {
-    "point": "The problem report can leave out delivery options switched on or off on the group leader.",
+    "point": "The problem report could leave out delivery options switched on or off on the group leader.",
     "raised_by": [
      "review-5056812064"
     ],
@@ -80,7 +80,7 @@
     "status": "addressed"
    },
    {
-    "point": "After a group change, \"Stop trying\" can leave the original leader on the test options.",
+    "point": "After a group change, \"Stop trying\" could leave the original leader on the test options.",
     "raised_by": [
      "review-5056924656"
     ],
@@ -90,12 +90,22 @@
     "status": "addressed"
    },
    {
-    "point": "\"Stop trying\" on a synced player interrupts playback for the whole group.",
+    "point": "\"Stop trying\" on a synced player interrupted playback for the whole group.",
     "raised_by": [
      "review-5057045571"
     ],
     "settled_by": [
      "pullreview-6510325347"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm a test on a real speaker that streams over HTTP, such as Sonos or DLNA.",
+    "raised_by": [
+     "issue-8075541989"
+    ],
+    "settled_by": [
+     "issue-8078604734"
     ],
     "status": "addressed"
    }
@@ -108,7 +118,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The troubleshooter keeps the delivery options temporary without saving them, and either \u201cStop trying\u201d or a server restart ends the test.\n\nAll four earlier requests are fixed. \u201cBack to normal\u201d now reflects the player's actual settings, and the problem report includes the options tried on the group leader. Each test applies to just one player, so changing groups doesn't leave test options active on another player. Choosing \u201cStop trying\u201d on a synced player no longer interrupts the group's music.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The test leaves the player's saved settings untouched and ends when the user selects \u201cStop trying\u201d or restarts Music Assistant.\n\nAll four earlier requests are fixed. \u201cBack to normal\u201d now reflects the player's own usual delivery options, and the problem report lists the options tried on the group leader. Each test applies to one player, so changing groups no longer leaves test options active on another player. Choosing \u201cStop trying\u201d on a synced player also leaves the group's music playing without interruption.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -122,9 +132,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: the remaining points are minor, all earlier requested changes are fixed, and the author tested this commit on real speakers."
+  "summary": "No requested changes: the temporary delivery options work as described, all four earlier requests are fixed, and the author confirmed tests on real speakers. Only minor points remain."
  },
- "request_id": "server-9414-issue-8078604734",
- "seconds": 56.69725641599999,
- "credits": 61.12234
+ "request_id": "server-9414-refresh-b1c3e75f7699-2612252305",
+ "seconds": 47.588025983999984,
+ "credits": 55.5466
 }
