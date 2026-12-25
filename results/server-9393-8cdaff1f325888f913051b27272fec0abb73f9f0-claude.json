@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8cdaff1f325888f913051b27272fec0abb73f9f0",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new hook returns True by default and only AirPlay overrides it, so every other mDNS provider still gets its removals without an extra wait.",
+   "file": "music_assistant/models/provider.py",
+   "line": 260
+  },
+  {
+   "fact": "The wait for a silent device runs before the provider's lock is taken, so several speakers that leave together are asked at the same time and new devices are not held up.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 485
+  },
+  {
+   "fact": "A removal is now dropped for every provider when the service is back in the cache by its turn. The providers that act on a removal (AirPlay, Sonos, Yandex Station, Hue) only use it to mark a device as gone, so skipping it for a service that is back is safe.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 492
+  },
+  {
+   "fact": "AirPlay is the only caller of async_confirm_mdns_service, and it now calls it from the hook outside the lock, so the longer 5 second wait affects no other provider.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 480
+  },
+  {
+   "fact": "The replay of cached services still uses the 1.5 second MDNS_CONFIRM_TIMEOUT, so loading a provider does not get slower.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 580
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Each speaker is now waited for outside the shared lock, and a removal is dropped when the service is back before its turn, which settles the earlier point about several speakers going offline together.",
+ "request_id": "server-9393-issue-8052517859",
+ "seconds": 85.486143208,
+ "credits": 80.57106
+}
