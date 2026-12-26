@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7b105cae173446d550f867fa30cda4398fefa5e7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/settings/sign-in/SignInPolicyCard.vue",
+   "line": 283,
+   "explanation": "Outside Remote Access and Ingress this always uses the page's own origin, but the app can also run on a non-web origin: `canReturnToThisPage()` guards against this, and its tests use `tauri://localhost`. There the card shows and copies `tauri://localhost/?local=1` as the address that always shows the login page, which no browser can open; use the connected server's address (`api.baseUrl`) when the origin is not a web URL.",
+   "principle": "Guard UI actions against missing or invalid state, and never add a silent fallback that hides the problem.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/settings/useSignInPolicy.ts",
+   "line": 85,
+   "explanation": "Every load failure is treated as a missing permission: global errors are suppressed and the catch only logs a warning. If either request fails for an administrator because of a timeout or server error, the whole card disappears with no message or retry; stay quiet only for the expected permission error and report the rest with `toast.error`.",
+   "principle": "Surface API-call failures to the user via the shared vue-sonner toast instead of swallowing them.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
+  }
+ ],
+ "request_id": "frontend-3802-issue-8103971978",
+ "seconds": 100.604126092,
+ "credits": 83.4514
+}
