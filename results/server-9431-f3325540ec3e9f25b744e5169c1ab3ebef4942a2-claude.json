@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f3325540ec3e9f25b744e5169c1ab3ebef4942a2",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed _drop_pending_step has no callers left. The players controller now uses _in_place_of_step in select_source, the group power-on path and cmd_stop. It ends the queue's transition when the command that took over starts nothing.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3256
+  },
+  {
+   "fact": "_cancel_pending_playback no longer clears the transition itself. The stop path clears it directly or through _end_dropped_step, player detach clears it explicitly, a queue swap resets it with the other moved fields, and a player removal discards the queue record.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2937
+  },
+  {
+   "fact": "A cancelled start cannot clear the transition of the step that replaced it: _play_index only clears it when the queue's step is still the one that start began with.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3864
+  },
+  {
+   "fact": "A step that gives up before it starts, such as on a busy player, now ends its transition, so the queue follows its player again. A scenario test covers this both with and without a stop behind it.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3731
+  },
+  {
+   "fact": "The MusicCast end-of-track advance still avoids powering on group members: it calls next inside without_member_power_on, and the move itself also plays its item inside that context.",
+   "file": "music_assistant/providers/musiccast/player.py",
+   "line": 1043
+  }
+ ],
+ "unread": [],
+ "summary": "No new issues found. The earlier point about a busy player leaving the queue stuck after Next or Previous is fixed and covered by a test.",
+ "request_id": "server-9431-issue-8082428428",
+ "seconds": 251.653019454,
+ "credits": 175.88986
+}
