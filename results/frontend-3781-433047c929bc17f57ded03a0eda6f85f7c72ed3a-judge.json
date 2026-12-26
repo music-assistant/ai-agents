@@ -6,59 +6,39 @@
   "decisions": [],
   "spec": [
    {
-    "requirement": "backlog#187: Home Assistant uses the same one-time code path as the other sign-in methods on a direct connection.",
+    "requirement": "backlog#187: Home Assistant on the same path as the other sign-in methods, on a direct connection, with PKCE, a one-time code and hand-back with state.",
     "status": "met",
-    "evidence": "src/composables/useExternalSignIn.ts:321; tests/composables/useExternalSignIn.test.ts, 'returns to this page with a one-time code for $provider_id'"
+    "evidence": "src/composables/useExternalSignIn.ts:321; tests/views/Login.test.ts:1714 covers the start, the code exchange and the return to the original page"
    },
    {
-    "requirement": "backlog#187: External sign-ins use PKCE and a one-time code (Home Assistant on a direct connection).",
+    "requirement": "backlog#187: the one-time code on a plain http address too, so a sign-in works there the same way.",
     "status": "met",
-    "evidence": "src/composables/useExternalSignIn.ts:84; tests/views/Login.test.ts:1714 checks that the exchanged verifier matches the challenge that was sent"
+    "evidence": "tests/composables/useExternalSignIn.test.ts:280 now covers Home Assistant as well"
    },
    {
-    "requirement": "backlog#187: Hand-back with state (Home Assistant on a direct connection), returning to the page the sign-in was started on.",
+    "requirement": "backlog#187: tests.",
     "status": "met",
-    "evidence": "tests/views/Login.test.ts:1714"
+    "evidence": "For the part in this PR: tests/composables/useExternalSignIn.test.ts:256, 280 and 317; tests/views/Login.test.ts:1714 and 1739"
    },
    {
-    "requirement": "backlog#187: The one-time code works on a plain http address too.",
-    "status": "met",
-    "evidence": "tests/composables/useExternalSignIn.test.ts, 'returns with a one-time code for $provider_id to a plain http page, which has no crypto.subtle'"
-   },
-   {
-    "requirement": "backlog#187: Error states for a refused Home Assistant sign-in.",
-    "status": "met",
-    "evidence": "tests/views/Login.test.ts:1739"
-   },
-   {
-    "requirement": "backlog#187: Tests, for the part this PR covers.",
-    "status": "met",
-    "evidence": "tests/composables/useExternalSignIn.test.ts and tests/views/Login.test.ts:1714"
-   },
-   {
-    "requirement": "backlog#187: The remote Home Assistant button follows the server's supports_remote_app instead of the frontend#2951 rule.",
+    "requirement": "backlog#187: the remote button follows supports_remote_app, length-8 rule removed, ?local=1, password form hidden by policy, auto-launch with an escape hatch, and error states.",
     "status": "not-applicable",
-    "evidence": "The PR covers direct connections only and says Remote Access works as before."
+    "evidence": "This PR covers only Home Assistant on a direct connection; the item lists frontend#3788 and frontend#3803 for the failed sign-in reason, the password policy, ?local=1 and auto-launch"
    },
    {
-    "requirement": "backlog#187: The length-8 rule is removed.",
+    "requirement": "backlog#187: login logic in useConnectFlow, the shadcn template, the PKCE and pending sign-in helpers, and a button for every sign-in method.",
     "status": "not-applicable",
-    "evidence": "Outside this PR's stated scope; the rule is still at src/composables/login/useAutoConnect.ts:262."
+    "evidence": "Ticked in the backlog item as done in earlier PRs; this PR reuses the helpers"
    },
    {
-    "requirement": "backlog#187: The password form can be hidden by policy, with /?local=1 and auto-launch with an escape hatch.",
-    "status": "not-applicable",
-    "evidence": "The backlog item assigns this to frontend#3803."
+    "requirement": "backlog#187: the three emits towards App.vue stay as they are.",
+    "status": "met",
+    "evidence": "The only source change is in src/composables/useExternalSignIn.ts:321; no emit is changed"
    },
    {
-    "requirement": "backlog#187: The login page is rebuilt with shadcn and shows a button for every sign-in method the server offers.",
+    "requirement": "backlog#123: wizard page at /onboarding (all checklist items).",
     "status": "not-applicable",
-    "evidence": "The backlog item lists this as done in frontend#3772, frontend#3774, frontend#3797 and frontend#3801."
-   },
-   {
-    "requirement": "backlog#123: Wizard page at /onboarding.",
-    "status": "not-applicable",
-    "evidence": "The number appears only in the example text of the PR template; the PR doesn't work on this item."
+    "evidence": "The PR description names this item only in the template's example comment, not as a related issue"
    }
   ],
   "human_points": [],
@@ -68,7 +48,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover starting Home Assistant sign-in, returning to the original page, handling a refused sign-in and using a one-time code over plain HTTP. They also confirm that Remote Access still works without redirecting back to the remote app.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover Home Assistant sign-in from start to finish, including returning to the original page, handling a refused sign-in and using a one-time code over plain HTTP. They also confirm that Remote Access still works without sending users back to the remote app.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -78,13 +58,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the Home Assistant part of music-assistant/backlog#187 on a direct connection: sign-in with a one-time code and return to the page it was started on.",
+    "covers": "backlog#187: Home Assistant sign-in on a direct connection uses PKCE and a one-time code, and returns to the page it was started on.",
     "draft": null
    }
   },
-  "summary": "No findings to check and no changes requested. The part of backlog#187 this PR covers, Home Assistant sign-in on a direct connection, is met and tested."
+  "summary": "No findings to raise. Home Assistant sign-in on a direct connection now uses the one-time code path, and the part of backlog#187 this PR covers is met and tested."
  },
- "request_id": "frontend-3781-issue-8103479234",
- "seconds": 30.09907855200001,
- "credits": 30.63212
+ "request_id": "frontend-3781-push-433047c929bc",
+ "seconds": 34.442032835000006,
+ "credits": 36.91032
 }
