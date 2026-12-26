@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2e0043520e5ee0376bfcaab04dba268531606e29",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "aioslimproto/client.py",
+   "line": 519,
+   "explanation": "A stop can still be lost in the gapless case the new test covers: after STMd starts the next stream, STMu sets the state to STOPPED, so a stop before STMs returns here without sending `q` or setting `_stream_stopped`. The next track then starts and plays on despite the stop. This early return was there before the PR.",
+   "fix": "Don't return early while a stream that was sent has not started yet; send `q` and set `_stream_stopped` in that case too."
+  },
+  {
+   "severity": "minor",
+   "file": "aioslimproto/client.py",
+   "line": 1500,
+   "explanation": "The same race remains for streams started without autostart: an STMl that arrives just after a stop still sets the state to BUFFER_READY and sends PLAYER_BUFFER_READY, so a stopped player no longer reports stopped. This was there before the PR, but the new flag could cover it.",
+   "fix": "Also return early in `_process_stat_stml` when `_stream_stopped` is set."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every new stream, including enqueued tracks, next() and redirects, is sent by play_url, which clears `_stream_stopped` right before the strm-s, so the start of a stream sent after a completed stop still counts.",
+   "file": "aioslimproto/client.py",
+   "line": 843
+  },
+  {
+   "fact": "Only stop() sets the flag. The STMu handler sets STOPPED without it, so a gapless track that starts just after the previous one ended is still reported as playing.",
+   "file": "aioslimproto/client.py",
+   "line": 522
+  }
+ ],
+ "unread": [],
+ "summary": "The change does what it describes, and the late-start case is tested. Two minor points: related stop races that existed before this PR remain for a gapless handoff and for streams without autostart.",
+ "request_id": "aioslimproto-651-issue-8085241222",
+ "seconds": 56.858944382000004,
+ "credits": 58.65244
+}
