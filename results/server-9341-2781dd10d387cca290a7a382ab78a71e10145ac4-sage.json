@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2781dd10d387cca290a7a382ab78a71e10145ac4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 756,
+   "explanation": "This backport to `stable` includes a new data migration: it marks every music provider's stored config, and the music controller then rewrites the persisted sync schedules from 12 to 24 hours. Leave the migration (#9346) out of the patch release and ship it with the next feature release.",
+   "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "Removing the ListenBrainz top tracks removed the only caller of `can_look_up_recordings()`, so the method is now dead code. `store_listed_external_item()` in `media/base.py` is likewise only called from tests now, so nothing in production fills the cache that `get_listed_external_item()` reads; remove what is no longer used.",
+   "principle": "Prior project decision: remove unused methods.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2210#discussion_r2161912211"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1034,
+   "explanation": "The check runs before a default option is resolved, so a request without an `option` still cancels a pending next/previous when the user's configured default enqueue option is add, next or replace next. The skip is then lost, although the README now says that media that is only enqueued leaves the step in place; resolve the default first, here and at the `_drop_pending_step` call in `play_media`.",
+   "principle": "A change that leaves part of the reported problem unaddressed should be flagged; fix the problem at its root cause.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9341-push-2781dd10d387",
+ "seconds": 185.169190816,
+ "credits": 340.74614
+}
