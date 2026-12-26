@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1113630d1e8f0e8ee8bd9bdcf7a838d31f80ec5b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wled_audio_sync/bridge.py",
+   "line": 157,
+   "explanation": "When frames stop, silence now goes out as a single UDP multicast packet and nothing follows it until a new frame is due. If that packet is lost, which can happen with multicast over Wi-Fi, the lights can stay on the last values, the symptom this PR fixes.",
+   "fix": "Send the silent packet on a few consecutive render ticks before going quiet."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The render loop keeps rescheduling while the stream is active, even when _render returns without sending, so frames that come again after the timeout are still picked up and sent.",
+   "file": "music_assistant/providers/sendspin_lights/base.py",
+   "line": 176
+  }
+ ],
+ "unread": [],
+ "summary": "The timeout silences the zone and stops its packets when frames stop coming, and sending resumes with new frames. One minor point: the silence relies on a single UDP packet arriving.",
+ "request_id": "server-9405-push-1113630d1e8f",
+ "seconds": 64.60728039000003,
+ "credits": 52.82838
+}
