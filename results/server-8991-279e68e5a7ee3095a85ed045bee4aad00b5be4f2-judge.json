@@ -6,11 +6,41 @@
   "decisions": [
    {
     "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The removal does match on provider domain and item ID only, but it needs two separate servers of one provider that reuse an ID on the same track. The library lookup already falls back to domain plus item ID, so a sibling mapping left behind would lead the retagged file back to the old track. Treating these entries as one file was asked for earlier on this PR. The same point is already raised in the conversation.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1055
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When one mapping remains, the kept file is requested a second time and the album check runs. This only happens when a file is actually split off, and a failed second fetch is handled. It is a small optimisation, not a wrong result.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1056
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The overwrite does replace the stored metadata, including images from other sources. The existing rebuild after a mapping is removed does the same when one source is left, and the stored details can come from the retagged song. The overwrite also clears the refresh timestamp, so provider metadata can be collected again. Only a rare split of a track with extra artwork is affected.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2115
+   },
+   {
+    "ids": [
      "B1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Already raised on this same head and not yet decided by a maintainer, so that decision stands. The overwrite only inserts or replaces the kept file's album link, so the old track stays on the retagged file's album. The description lists this as an accepted limit.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A maintainer accepted the leftover album link as a known limit on this same code (review-5060683258), and the description lists it.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1066
    },
@@ -20,78 +50,59 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The sequence is real: once the first copy is split off, the second is alone on the old track and keeps the stale id. It needs copies retagged in separate rounds with a sync in between. Fixing it means joining tracks again, which a maintainer agreed to cut from this PR.",
+    "reason": "This can happen, but only when two copies of one recording on the same provider are retagged to the same new ID with a sync in between. Joining a late copy to the other track was part of the code removed when a maintainer agreed to cut the PR back to the small fix.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1052
    },
    {
     "ids": [
-     "A1",
-     "B3"
+     "B3",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "When no file has the old id anymore, the method returns False without storing anything, so each later sync force-refreshes the sibling files again. The load is limited to the few copies on such a track and goes to the user's own server.",
+    "reason": "When every file on a track has a new ID, the stored ID stays the same and each later sync fetches the other copies again. This is limited to the few tracks in that state and goes to the user's own server.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1042
    },
    {
     "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The filesystem provider has its own sync and never calls the new method. For a changed file it only carries the other files along when they still match, so 'in every other case the files stay together' is too broad.",
-    "file": "music_assistant/controllers/music/README.md",
-    "line": 29
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "RECORDING_C is only defined, and get_track_calls is only set and increased, never checked.",
-    "file": "tests/controllers/music/test_track_retag_split.py",
-    "line": 35
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The removal does match on domain and item id only, but it needs two independent servers that use the same id for a file on the same library track. The library lookup already treats a non-unique id as shared within a domain, and the other server's next sync maps its file again, though its progress is lost. A person already raised this on the PR.",
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1060
-   },
-   {
-    "ids": [
      "C2"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "Without remaining_item, the removal can look up the kept file again and check the mappings of linked albums. This only happens once per split, not on every sync, and the result is still correct.",
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1061
+    "reason": "The filesystem provider handles changed files in its own code and only carries the other files along when they still match, so the README sentence is too broad.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 3466
    },
    {
     "ids": [
      "C3"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The overwrite does replace the stored metadata, including images from other sources. The existing rebuild after a manual split does the same when one source is left, custom image upload exists only for genres, and the cleared refresh stamp lets the next metadata refresh collect other sources' images again.",
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1068
+    "reason": "RECORDING_C is only defined, and get_track_calls is increased but never checked.",
+    "file": "tests/controllers/music/test_track_retag_split.py",
+    "line": 35
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Explain in your own words what went wrong in your library, whether the PR needs to do more than fix that, and whether an autonomous agent is working on it.",
+    "point": "Explain in your own words what went wrong in your library, and whether the PR needs to do more than fix that.",
     "raised_by": [
      "issue-8083292977",
+     "issue-8084009048"
+    ],
+    "settled_by": [
+     "issue-8087209892",
+     "issue-8087587813"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Say whether an autonomous agent is being used on this PR.",
+    "raised_by": [
      "issue-8083756876",
      "issue-8084009048"
     ],
@@ -102,7 +113,7 @@
     "status": "addressed"
    },
    {
-    "point": "Cut the PR back to the small fix and look carefully at the design of the solution.",
+    "point": "Cut the PR back to the small fix and look carefully at the design. The author says this is done, but the maintainer who asked hasn't come back to it.",
     "raised_by": [
      "issue-8087587813"
     ],
@@ -110,7 +121,7 @@
     "status": "open"
    },
    {
-    "point": "Limit the mapping removal to the current instance unless both accounts are known to share a server, and add a test with two separate servers of the same provider.",
+    "point": "Limit the mapping removal to the current instance unless both accounts are known to share a server, and add a test with separate servers of the same provider.",
     "raised_by": [
      "review-5060667034",
      "pullreview-6514631602"
@@ -119,7 +130,7 @@
     "status": "open"
    },
    {
-    "point": "Keep the retagged file available when adding it again fails after the detach, and test both the failed sync and the retry.",
+    "point": "Keep the retagged file available when adding it again fails after the detach, and test the failed sync and the retry.",
     "raised_by": [
      "review-5060667040",
      "pullreview-6514631602"
@@ -128,36 +139,22 @@
     "status": "open"
    },
    {
-    "point": "After a split, remove the old track from the retagged file's album when no remaining source belongs there.",
+    "point": "The original track stays linked to the retagged file's album when the files are on different albums.",
     "raised_by": [
-     "pullreview-6513570854",
      "review-4992420805",
-     "review-5039042919"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "When all copies get the same new recording ID, avoid fetching them from the provider again on every later sync.",
-    "raised_by": [
-     "review-5038430084"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Split two files that both got different new recording IDs before the next sync.",
-    "raised_by": [
-     "review-5038430064"
+     "review-5039042919",
+     "pullreview-6513570854"
     ],
     "settled_by": [
-     "issue-8087587813"
+     "review-5060683258"
     ],
     "status": "waived"
    },
    {
-    "point": "Join a lone retagged file to the track that already has its new recording ID, also when that track's files report no ID.",
+    "point": "Cases outside the small fix: files that all get new recording IDs stay together and are fetched again on later syncs, and a lone retagged file does not join another track.",
     "raised_by": [
+     "review-5038430064",
+     "review-5038430084",
      "review-5056914941",
      "review-5058113995"
     ],
@@ -167,22 +164,29 @@
     "status": "waived"
    },
    {
-    "point": "Do not count streaming matches as other files.",
+    "point": "Do not count streaming matches as other files, and do not let them block the split or cause needless requests.",
     "raised_by": [
-     "review-4907295004"
+     "review-4907295004",
+     "review-5056914936",
+     "review-5058587029"
     ],
     "settled_by": [
-     "review-4992373640"
+     "review-4992373640",
+     "issue-8089354011"
     ],
     "status": "addressed"
    },
    {
-    "point": "Restore the kept file's album position after the split.",
+    "point": "Give the original track its own details and album position back after the split.",
     "raised_by": [
-     "review-4907295008"
+     "review-4907295008",
+     "review-5056683622",
+     "review-5058359330"
     ],
     "settled_by": [
-     "review-4992373731"
+     "review-4992373731",
+     "review-5057640069",
+     "review-5058556281"
     ],
     "status": "addressed"
    },
@@ -197,7 +201,7 @@
     "status": "addressed"
    },
    {
-    "point": "Keep copies that all got the same new recording ID on one track.",
+    "point": "Do not split copies that all got the same new recording ID.",
     "raised_by": [
      "review-4992420801"
     ],
@@ -207,7 +211,7 @@
     "status": "addressed"
    },
    {
-    "point": "Fetch the remaining file before removing the retagged one.",
+    "point": "Read the remaining file before removing the retagged one.",
     "raised_by": [
      "review-4992420802"
     ],
@@ -237,47 +241,23 @@
     "status": "addressed"
    },
    {
-    "point": "Rebuild the original track's artists, title and duration from a remaining source.",
+    "point": "Swapping two recording IDs must not move a favorite or play count to the other song through a merge.",
     "raised_by": [
-     "review-5056683622",
-     "review-5058359330"
+     "review-5057856672"
     ],
     "settled_by": [
-     "review-5057640069",
+     "review-5058520966",
      "issue-8089354011"
     ],
     "status": "addressed"
    },
    {
-    "point": "Do not let streaming matches block the split or cause needless lookups.",
+    "point": "The test for a lone file with a streaming match passed without a successful sync.",
     "raised_by": [
-     "review-5056914936",
-     "review-5058587029"
-    ],
-    "settled_by": [
-     "issue-8089354011"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Avoid moving favorites between songs when two files swap recording IDs, and fix the test for a lone file with a streaming match.",
-    "raised_by": [
-     "review-5057856672",
      "review-5057856676"
     ],
     "settled_by": [
-     "issue-8089354011"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Describe in the PR description what happens to a track with only one file.",
-    "raised_by": [
-     "pullreview-6511185898",
-     "pullreview-6511528996",
-     "pullreview-6511841734"
-    ],
-    "settled_by": [
+     "review-5058521080",
      "issue-8089354011"
     ],
     "status": "addressed"
@@ -289,7 +269,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @pcc0x! The narrower fix looks good for the case you reported, and the tests cover it well. We have no new changes to request.\n\nThe earlier request about the original track still appearing on the retagged file's album (`music_assistant/controllers/music/media/tracks.py:1066`) remains open. You've documented that limitation and explained why you'd prefer a separate fix. A maintainer will take it from here and decide whether to accept that limitation in this PR.\n\nPlease also reply to @jthrilly's two inline comments about separate servers using the same file IDs and what happens if sync can't add the retagged file back after removing it.",
+  "review": "Thanks @pcc0x! The narrower fix looks good, and the tests cover the case you ran into well. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -303,9 +283,9 @@
     "draft": null
    }
   },
-  "summary": "No new requested changes: the reduced fix works for its main case. The documented album link limit needs a maintainer's decision, and two inline comments from a contributor still need a reply."
+  "summary": "No critical or problem findings remain; the leftover album link was accepted by a maintainer as a known limit. Two points from another reviewer, on separate servers and on a failed re-add, are still unanswered."
  },
- "request_id": "server-8991-refresh-279e68e5a7ee-2612261309",
- "seconds": 139.89196685299999,
- "credits": 110.86966
+ "request_id": "server-8991-refresh-279e68e5a7ee-2612261315",
+ "seconds": 132.99699762799997,
+ "credits": 104.49556
 }
