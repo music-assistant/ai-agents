@@ -1,0 +1,88 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "020ffbb153b9cf2b1d8ca69e2a4b1eca9432878d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The helper does accept a loaded but unavailable instance, but this causes no harm: the mapping comes from the MusicBrainz URL, is valid once the service is back, and an available instance is preferred. An item mapped this way needs no later recheck. Only Apple Music albums are verified with the service; if that fails, the lookup falls within the outage and is retried when the service returns.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 428
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Extending the earlier outage does include lookups made while the service was healthy in between, but only if a new outage starts before the catch-up is done. A recheck normally moves the lookup time past the outage, so the backlog drains. The extra work stays within the 50-item batches and can reuse cached MusicBrainz answers. The merge is a deliberate, commented simplification; separate intervals would add complexity for little gain.",
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 997
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The two-hour margin is deliberate and documented: runs are an hour apart and one can be skipped during a sync, so the exact start of an outage is unknown. The overlap is limited to the few batches of at most 50 items looked up in that window, and a shorter margin could miss items.",
+    "file": "music_assistant/controllers/metadata/constants.py",
+    "line": 110
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring that explains how the stored state is seeded and kept, while the team prefers a one-line docstring with internals in inline comments.",
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 946
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Hourly runs and slow service startups could still make the server forget a service and recheck the whole library; the protection should cover every link run.",
+    "raised_by": [
+     "pullreview-6513307563",
+     "review-5059575918"
+    ],
+    "settled_by": [
+     "review-5059719440",
+     "review-5059729220"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @OzGav! This looks good. The earlier issue is fixed: even if an hourly run starts while a service is still loading, Music Assistant remembers it and no longer rechecks the whole library when it becomes available.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the earlier point about hourly runs and slow startups is fixed, and only two minor remarks remain."
+ },
+ "request_id": "server-9442-push-020ffbb153b9",
+ "seconds": 65.66720256600001,
+ "credits": 58.98332
+}
