@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The path exists: deleting a playlist drops it from _rules_store without cancelling its description task, so unload misses that task and it can still write the old rules. It only does harm when a playlist is deleted while its description is pending, the provider is then reloaded, and rules are edited before that one call finishes. That is too unlikely in normal use to be more than an optional hardening.",
+    "reason": "The gap is real: deleting a playlist drops it from the rules store without cancelling its description task, so unload misses that task and it can still write the old rules. It only does harm when a playlist is deleted while its description is pending, the provider reloads within that same short wait, and rules are then changed before the old task finishes. That is too unlikely in normal use for more than a minor.",
     "file": "music_assistant/providers/smart_playlist/__init__.py",
     "line": 706
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The loop only does a dictionary pop and a cancel for each smart playlist the user made, so it can't hold the event loop noticeably. The cooperative iteration rule is about listings that can grow large, such as a library or podcast episodes.",
+    "reason": "The loop only does a dictionary pop and a task cancel per smart playlist a user made, already in memory. That is far too little work to hold the event loop, and this is not a listing that grows like a library. Yielding between items would also let pending descriptions run on during the unload.",
     "file": "music_assistant/providers/smart_playlist/__init__.py",
     "line": 290
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private _ask_engine has a multi-line docstring with a parameter list, and this PR adds a parameter to it. The review guidelines ask for a single line on private methods. This is style only.",
+    "reason": "The private helper has a multi-line docstring with a parameter list, and the PR adds a line to it. The team's docstring style asks for one line on private methods. This is style only.",
     "file": "music_assistant/controllers/config/troubleshoot/ai.py",
     "line": 349
    }
@@ -38,26 +38,26 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Refused prompts and empty replies for one playlist should not pause descriptions and covers for all playlists using that engine.",
+    "point": "A refused prompt or empty reply for one playlist, reported as InvalidDataError, should not pause descriptions and covers for all playlists.",
     "raised_by": [
-     "review-5060883641",
      "pullreview-6514887830",
+     "review-5060883641",
      "pullreview-6514971600"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Cancel pending smart playlist descriptions when the provider unloads, so an old instance can't overwrite newer rules.",
+    "point": "Cancel pending smart playlist description tasks when the provider unloads, so the old instance cannot overwrite newer rules.",
     "raised_by": [
-     "review-5060954319",
-     "pullreview-6514971600"
+     "pullreview-6514971600",
+     "review-5060954319"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Turn Home Assistant's FailedCommand into InvalidDataError so a refused prompt doesn't count as an engine failure.",
+    "point": "Turn Home Assistant's FailedCommand into InvalidDataError so refused prompts do not count as an engine failure.",
     "raised_by": [
      "pullreview-6515624588"
     ],
@@ -75,7 +75,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. All text features now share the same approach without letting one engine's limits or pauses affect another.\n\nBoth earlier fixes are in place. Refused prompts and empty replies reported as `InvalidDataError` no longer delay descriptions or covers for other playlists. The smart playlist provider now cancels pending descriptions for its saved playlists when it unloads.\n\nAs agreed, we've dropped the request to change how Home Assistant's `FailedCommand` is handled. It still counts as an engine failure because it can also mean a rate limit or an outage.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. All text features now share the same approach while keeping each engine's request limits and pauses separate.\n\nBoth earlier fixes are in place. Refused prompts and empty replies reported as `InvalidDataError` no longer delay descriptions or covers for other playlists. The smart playlist provider cancels pending descriptions for its saved playlists when it unloads.\n\nAs agreed, we've dropped the request to change how Home Assistant's `FailedCommand` is handled. It still counts as an engine failure because it can also indicate a rate limit or an outage.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -89,9 +89,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems remain, only two optional minor points. The earlier requested changes are fixed or waived."
+  "summary": "No requested changes: two minor points remain and one finding was rejected. Both earlier fixes are in place, and the FailedCommand point was waived by a maintainer."
  },
- "request_id": "server-9449-issue-8100293218",
- "seconds": 53.81477878700001,
- "credits": 51.07172
+ "request_id": "server-9449-refresh-252d738c09c6-2612261838",
+ "seconds": 70.29555772900001,
+ "credits": 60.76998
 }
