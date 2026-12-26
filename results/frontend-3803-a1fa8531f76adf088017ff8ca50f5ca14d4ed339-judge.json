@@ -1,0 +1,143 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a1fa8531f76adf088017ff8ca50f5ca14d4ed339",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The guest menu calls authManager.leaveGuestSession() directly, so the preventAutoLaunch() in logout() never runs. Leaving clears the guest context and reloads the page. Without a saved regular session, nothing in getMethodToOpen() then stops the configured method from opening by itself, although the PR says this doesn't happen after signing out.",
+    "file": "src/layouts/GuestLayout.vue",
+    "line": 157
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The redirect can't happen this way: cancelling calls api.disconnect(), which rejects the pending request, and fetchAuthProviders() then clears the method to open. The sign-in form can still replace the server selection after a cancel, but only within one short request, and the old code set the login step after the same await.",
+    "file": "src/composables/useExternalSignIn.ts",
+    "line": 194
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "After a rejected stored token the AUTH_REQUIRED watcher sets the login step before the policy has loaded, and passwordEnabled starts as true. The password form can therefore show briefly. It lasts one request and corrects itself.",
+    "file": "src/composables/useConnectFlow.ts",
+    "line": 447
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#187: The password form can be hidden by policy.",
+    "status": "met",
+    "evidence": "src/composables/login/useSignInStep.ts:57; tests/views/Login.test.ts:2235"
+   },
+   {
+    "requirement": "backlog#187: The password form always comes back with /?local=1.",
+    "status": "met",
+    "evidence": "src/helpers/login_page.ts:12; tests/views/Login.test.ts:2244"
+   },
+   {
+    "requirement": "backlog#187: Auto-launch with an escape hatch.",
+    "status": "met",
+    "evidence": "src/composables/login/useSignInStep.ts:85; tests/views/Login.test.ts:2297 and 2326"
+   },
+   {
+    "requirement": "backlog#187: Tests, for the part this PR covers.",
+    "status": "met",
+    "evidence": "tests/views/Login.test.ts:2235, src/helpers/login_page.test.ts and tests/composables/useExternalSignIn.test.ts"
+   },
+   {
+    "requirement": "backlog#187: The three emits towards App.vue stay as they are.",
+    "status": "met",
+    "evidence": "src/App.vue:20-22 still handles connected, authenticated and local-connect; the PR doesn't change them."
+   },
+   {
+    "requirement": "backlog#187: The login page is rebuilt with shadcn (parity PRs 1 and 2).",
+    "status": "not-applicable",
+    "evidence": "Tracked in frontend#3797 and frontend#3801."
+   },
+   {
+    "requirement": "backlog#187: PKCE and one-time code helpers, API wrappers and types, also on a plain http address.",
+    "status": "not-applicable",
+    "evidence": "Tracked in frontend#3780 and frontend#3795."
+   },
+   {
+    "requirement": "backlog#187: A button for every sign-in method the server offers, on a direct connection.",
+    "status": "not-applicable",
+    "evidence": "Tracked in frontend#3772 and frontend#3774."
+   },
+   {
+    "requirement": "backlog#187: Home Assistant on the same path, hand-back with state, length-8 rule removed, and error states.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR's part of the item; the backlog lists frontend#3781 and frontend#3788 for Home Assistant on a direct connection and the reason of a failed sign-in."
+   },
+   {
+    "requirement": "backlog#187: Land or close frontend#2896, frontend#2617 and frontend#2898 before the parity PRs.",
+    "status": "not-applicable",
+    "evidence": "A planning step for the parity PRs, not part of this change."
+   },
+   {
+    "requirement": "backlog#123: Admin-only onboarding route at /onboarding, with the App.vue trigger pointing to it.",
+    "status": "not-applicable",
+    "evidence": "The PR links backlog#187 and doesn't cover the onboarding wizard."
+   },
+   {
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip, progress and ?step= deep links.",
+    "status": "not-applicable",
+    "evidence": "The PR links backlog#187 and doesn't cover the onboarding wizard."
+   },
+   {
+    "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "The PR links backlog#187 and doesn't cover the onboarding wizard."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "The PR links backlog#187 and doesn't cover the onboarding wizard."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The login page follows the sign-in policy and meets the requirements for this part of backlog#187. There's one change needed before this is ready.\n\n**Requested changes**\n\n1. [PROBLEM] Guests who leave a party or quiz can be sent straight to an external sign-in page (see the comment on `src/plugins/auth.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/plugins/auth.ts",
+    "line": 295,
+    "body": "[PROBLEM] The guest menu at `src/layouts/GuestLayout.vue:157` ends the guest session directly, skipping the step here that stops sign-in from starting automatically. If the guest has no saved regular session, the external sign-in page can open as soon as they leave. Call `preventAutoLaunch()` in `leaveGuestSession()` as well so both ways of signing out prevent this.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The sign-in policy part of backlog#187: the password form hidden by policy, ?local=1 for the complete login page, and auto-launch with a way out.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: leaving a guest session skips the auto-launch suppression, so the identity provider can open right after. The part of backlog#187 this PR covers is met."
+ },
+ "request_id": "frontend-3803-issue-8100827135",
+ "seconds": 86.48085593000002,
+ "credits": 85.83602
+}
