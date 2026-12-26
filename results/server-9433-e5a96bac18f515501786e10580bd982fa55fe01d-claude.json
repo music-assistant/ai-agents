@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e5a96bac18f515501786e10580bd982fa55fe01d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/state_updates.py",
+   "line": 241,
+   "explanation": "If a speaker is changed on the device within 2 seconds of a volume command, `_group_volume_nudge_base` still returns the commanded level, so the source is told the old volume. Nothing notifies it again when that target expires, so the Spotify slider stays out of step until the group volume next changes.",
+   "fix": "When the level passed differs from the published group volume, check again once the volume targets have expired and tell the source the settled level."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
+   "line": 430,
+   "explanation": "The demo provider still says group volume changes fire once at the group level. The hook now also fires when a single member changes the group volume, and can pass the same volume more than once, so authors who copy this template may not handle repeats.",
+   "fix": "Update the comment to match the new `on_volume_change` docstring in `media_capabilities.py`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Spotify Connect skips a volume equal to the last one sent or received, so the extra notification after a group command does not cause a second push or a feedback loop.",
+   "file": "music_assistant/providers/spotify_connect/provider.py",
+   "line": 731
+  },
+  {
+   "fact": "Yandex Ynison skips a level it last sent or applied, so repeated group notifications are harmless there too.",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 740
+  },
+  {
+   "fact": "The notification does nothing unless the group player itself holds a live source session, so groups playing a normal queue are unaffected.",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 474
+  },
+  {
+   "fact": "Each member's target is recorded before waiting for its volume lock, so while members follow a group command within the 2 second window, the source gets the commanded level and not one in between.",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 473
+  }
+ ],
+ "unread": [],
+ "summary": "The change keeps a live source in step with the group volume in the normal cases, and both providers that use the hook handle repeated levels. Two minor points remain: a device change shortly after a command can leave the source with an old level, and a demo provider comment is outdated.",
+ "request_id": "server-9433-issue-8080522473",
+ "seconds": 121.32347885600001,
+ "credits": 69.0917
+}
