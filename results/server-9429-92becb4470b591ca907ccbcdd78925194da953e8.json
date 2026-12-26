@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "92becb4470b591ca907ccbcdd78925194da953e8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1102,
+   "explanation": "Two idle groups sharing a speaker have no common lock because this removes the members themselves from the owner set. If both announcements start before either group captures the speaker, they can interrupt each other instead of playing sequentially; reserve shared members across preparation, playback and restoration."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1128,
+   "explanation": "Checking whether each member can leave independently does not establish that they can all leave together. If a universal group has two playing members and a third idle member, an announcement taking both playing members passes this check because each sees the other playing, leaving nobody to keep the stream alive; stop and restore the whole group when no playing member remains outside the announcement."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/scenarios/test_announcements.py",
+   "line": 640,
+   "explanation": "The overlapping-announcements test checks command completion and final music state, but never verifies that both clips played or that their playback did not overlap. Record clip starts and stops and assert their order, including when both groups start idle."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 482,
+   "explanation": "The new private helpers use multiline docstrings with parameter lists throughout this file. Keep private-method docstrings to one line and put necessary implementation details beside the relevant code."
+  }
+ ],
+ "request_id": "server-9429-issue-8081367115",
+ "seconds": 25.41240153000001,
+ "credits": 203.28856
+}
