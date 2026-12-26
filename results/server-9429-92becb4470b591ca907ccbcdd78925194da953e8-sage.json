@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "92becb4470b591ca907ccbcdd78925194da953e8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 431,
+   "explanation": "`_other_owner_ids` is read once, before this group captures its members, and it leaves out members that own their own playback. If an automation announces to two idle groups that share a speaker at the same moment, neither group sees an outside owner, so they take no common lock and the second group can take the shared speaker mid-clip. This contradicts the PR description and the README (\"Announcements to two groups that share a member play after each other\"), and the new test only covers a group that already plays, with the announcements a second apart; serialize on the shared members as well, or re-check the owners once the locks are held, and add a test with both groups idle.",
+   "principle": "Review for correctness and bugs, test coverage, and docs the change makes wrong: a README in the touched folder that the change makes wrong or incomplete is a problem.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9429-issue-8081367115",
+ "seconds": 171.863563786,
+ "credits": 129.9931
+}
