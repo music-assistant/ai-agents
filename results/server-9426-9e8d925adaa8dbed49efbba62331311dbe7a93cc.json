@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9e8d925adaa8dbed49efbba62331311dbe7a93cc",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/audiomuse_ai/provider.py",
+   "line": 100,
+   "explanation": "Interpolating `err` copies the HTTP response body or the aiohttp exception representation into the setup error, and the new warning logs the response body verbatim. These can contain login details; use only the HTTP status or exception type instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiomuse_ai/provider.py",
+   "line": 101,
+   "explanation": "The client raises `AudioMuseError` without a cause for every non-200 response, so a health endpoint returning 401, 403 or 429 is incorrectly reported as an unexpected server answer. Check `err.status` first and report login failure or rate limiting as appropriate."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 1067,
+   "explanation": "A generic wrapper such as `SetupFailedError` or `ProviderUnavailableError` takes precedence over an underlying HTTP 429, hiding the rate limit behind a generic failure. Preserve explicit provider translations, but let the HTTP status override generic defaults."
+  }
+ ],
+ "request_id": "server-9426-issue-8080722619",
+ "seconds": 24.67609163200001,
+ "credits": 207.02704
+}
