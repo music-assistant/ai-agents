@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The members are freed one after another, and each stop waits at least 0.4 seconds, so the delay is real. It only affects an idle group with several members playing separately, where it usually adds about a second or less. The 3-second cap applies only to inputs that never report a stop. The clip still plays and the music is restored, so running this concurrently is an optional optimization.",
+    "reason": "The loop does free members one at a time, each waiting at least 0.4 seconds and at most 3 seconds for the stop. This only delays the clip when several members of an idle group each play something of their own; the clip still plays and the music is restored. MEMBER_STOP_TIMEOUT deliberately bounds inputs that never report a stop. Freeing them concurrently is an optional speed-up that would need care with the per-task playback locks.",
     "file": "music_assistant/controllers/players/announcements.py",
     "line": 1172
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "New private helpers such as _release_announced_player have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. Behavior is not affected.",
+    "reason": "New private helpers such as _release_announced_player and _free_members_for_announcement have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. The surrounding private methods use the same style.",
     "file": "music_assistant/controllers/players/announcements.py",
     "line": 485
    }
@@ -28,13 +28,11 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Restore a member's music when the user has access to the group but not to the speaker.",
+    "point": "Restore the members' music when the user has access to the group but not to the speaker.",
     "raised_by": [
      "review-5057974456"
     ],
-    "settled_by": [
-     "pullreview-6511504974"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -42,29 +40,23 @@
     "raised_by": [
      "review-5057974459"
     ],
-    "settled_by": [
-     "pullreview-6511504974"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Add a scenario for a member of an idle Google Cast group that resumes its own music.",
+    "point": "Add a scenario for a member of an idle Google Cast group that plays its own music.",
     "raised_by": [
      "review-5057974466"
     ],
-    "settled_by": [
-     "pullreview-6511504974"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Resume a dynamic sync group after an announcement to an idle group takes all its speakers.",
+    "point": "Resume a dynamic sync group when an announcement to an idle group takes all its speakers.",
     "raised_by": [
      "review-5058094358"
     ],
-    "settled_by": [
-     "pullreview-6511624472"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -72,39 +64,31 @@
     "raised_by": [
      "review-5058094360"
     ],
-    "settled_by": [
-     "pullreview-6511624472"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Make announcements to two idle groups that share a speaker wait for each other.",
+    "point": "Lock shared speakers so announcements to two idle groups play after each other.",
     "raised_by": [
      "review-5058190406"
     ],
-    "settled_by": [
-     "pullreview-6511785395"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Restore a universal group when the announcement takes all its playing speakers and leaves only an idle one.",
+    "point": "Stop and restore a universal group as a whole when no playing speaker remains outside the announcement.",
     "raised_by": [
      "review-5058190409"
     ],
-    "settled_by": [
-     "pullreview-6511785395"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Check that overlapping announcements play in full, one after the other, also when both groups are idle.",
+    "point": "Check that overlapping announcements both play in full, one after the other, also when both groups are idle.",
     "raised_by": [
      "review-5058190412"
     ],
-    "settled_by": [
-     "pullreview-6511785395"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -112,9 +96,7 @@
     "raised_by": [
      "review-5058315447"
     ],
-    "settled_by": [
-     "pullreview-6511836973"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -136,12 +118,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. After an announcement to an idle group, speakers now pick up where they left off, whether they were playing on their own, together with other speakers or in another group.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. After an announcement to an idle group, speakers return to what they were playing, whether on their own, with other speakers, in another group or from a live source like a TV input.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker group without native announcement support",
+   "device": "speaker group",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -150,9 +132,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes; only two minor points remain. Earlier requests are fixed or waived, and the author tested sync and universal groups on real speakers at this commit."
+  "summary": "No blocking findings: two minor points remain, on stopping members one at a time and on private docstrings. The earlier requests are fixed or waived, and the author tested this commit on real speakers."
  },
- "request_id": "server-9429-issue-8082759121",
- "seconds": 51.796356816000014,
- "credits": 59.52496
+ "request_id": "server-9429-refresh-6d4b08b1e1bd-2612260245",
+ "seconds": 51.10943363199999,
+ "credits": 53.82974
 }
