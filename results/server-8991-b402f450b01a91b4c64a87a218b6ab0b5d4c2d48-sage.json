@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b402f450b01a91b4c64a87a218b6ab0b5d4c2d48",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1090,
+   "explanation": "The PR description says a file is only detached when its track also holds other files, and that the sync then takes the normal add path. This branch also handles lone files: it replaces the track's recording ids or merges the whole track (favorites, playlists, play count) into another one and drops its left-behind mappings, none of which the description mentions, so it should be updated to match.",
+   "principle": "The PR description must be short and specific about what actually changed and the concrete problem it resolves.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1014,
+   "explanation": "The reported problem is splitting one retagged file off a shared track, but this adds about 240 lines: a method of over 100 lines that tracks saved sources, copies, kept albums and unread domains, plus six helpers and a separate whole-track merge path. Reduce it to the detach-and-re-add case, and move the lone-file and join-another-track behavior to its own PR if it is needed.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep it simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1065,
+   "explanation": "For every retagged file, this loop also calls get_track on each streaming match of the track before it is known whether anything will be detached or merged. When no other track has the new id, the method only replaces the recording ids and never uses those results, so a bulk retag can cost a streaming request per track for nothing; read the own files first and fetch streaming matches only on the paths that need them.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1); batch or reuse already-fetched data, and never turn it into a burst against a rate-limited provider API.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2373,
+   "explanation": "The new private helpers `_has_file_with_same_item_id`, `_get_recording_holder` and `_join_recording_holder` have multi-line docstrings with full parameter lists that mostly restate the argument names. A one-line docstring is enough for each.",
+   "principle": "Keep docstrings to what a caller needs; for simple functions a single-line docstring is fine.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8991-push-b402f450b01a",
+ "seconds": 129.293666389,
+ "credits": 107.72916
+}
