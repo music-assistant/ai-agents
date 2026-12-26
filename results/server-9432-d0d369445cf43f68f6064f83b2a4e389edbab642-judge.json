@@ -6,61 +6,61 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A leader or group update triggers a state update of each member, and a member mirrors the parent's current media. Track changes, seeks and normal play or pause changes therefore raise the member's own PLAYER_UPDATED event, which releases the poll. Only changes that don't alter the member's state, such as shuffle or repeat set on the leader's queue, wait for the hold time: 1 second while playing, 10 seconds otherwise.",
+    "reason": "A leader or group update is forwarded to its members, and a synced or grouped player mirrors the parent's media, so track changes, and play state for a synced player, normally raise PLAYER_UPDATED for the player itself and release the poll. What can lag is a change the player does not mirror, such as shuffle or repeat on the leader's queue. That delay is at most 1 second during playback and 10 seconds otherwise, and the event filter itself is not new in this PR.",
     "file": "music_assistant/controllers/players/state_updates.py",
-    "line": 450
+    "line": 256
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The dictionary holds one small integer per controller identifier, or per remote address without one. A home has a handful of controllers that reuse their identifier, and the dictionary goes away with the server instance, so it doesn't grow in a way that matters in normal use.",
+    "reason": "The dictionary holds one integer per controller identifier, or per remote address when there is none, for one player's server. A home has only a few controllers, and the dictionary goes away with the server object, so growth that matters is not plausible in normal use.",
     "file": "music_assistant/providers/plex_connect/timeline.py",
     "line": 294
    },
    {
     "ids": [
-     "A1",
-     "C3"
+     "B3",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private method spans several lines and has a parameter list, while the review guidelines ask for one line on private methods.",
+    "reason": "The private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. This is style only.",
     "file": "music_assistant/providers/plex_connect/timeline.py",
     "line": 274
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears in the PR description only as the example in the template comment. This is a frontend item, and the PR only changes the Plex Connect provider."
+    "evidence": "backlog#123 only appears as an example in the PR template's comment. This PR is a server bugfix for support issue 7672."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend item, linked only through the template's example; the PR only changes the Plex Connect provider."
+    "evidence": "Frontend item that this PR does not claim to cover; backlog#123 is only the PR template's example."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend item, linked only through the template's example; the PR only changes the Plex Connect provider."
+    "evidence": "Frontend item that this PR does not claim to cover; backlog#123 is only the PR template's example."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend item, linked only through the template's example; the PR only changes the Plex Connect provider."
+    "evidence": "Frontend item that this PR does not claim to cover; backlog#123 is only the PR template's example."
    }
   ],
   "human_points": [
    {
-    "point": "Mock `_signal_timeline_change` in the queue creation tests and check that it gets called.",
+    "point": "The queue creation tests passed although the call that signals a timeline change failed in them; mock that method and check that it is called.",
     "raised_by": [
      "pullreview-6511368906",
      "review-5057991595"
@@ -75,7 +75,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Waiting for a playback change or a short timeout before replying should stop the rapid polling that drains the phone battery.\n\nThe earlier test gap is fixed: both queue creation tests now check that Music Assistant sends the update notification to Plexamp. As you noted, you tested the fix with an HTTP client rather than Plexamp itself.\n\nWe have no further changes to request. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Waiting for the player or its queue to change, or for a short timeout, should stop the rapid polling that drains the phone battery.\n\nThe earlier test gap is fixed: both queue creation tests now check that Music Assistant signals an update for Plexamp. As you noted, you tested the fix with an HTTP client rather than Plexamp itself.\n\nWe have no further changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -89,9 +89,9 @@
     "draft": null
    }
   },
-  "summary": "The long-poll fix holds up against the code, and the earlier test gap is closed. Only two minor points remain, so no changes are requested."
+  "summary": "No requested changes: holding the long polls should fix the rapid polling, and the earlier test gap is closed. Only minor points remain; the author tested with an HTTP client, not with Plexamp itself."
  },
- "request_id": "server-9432-issue-8093775728",
- "seconds": 61.96696973000002,
- "credits": 59.20004
+ "request_id": "server-9432-issue-8093988392",
+ "seconds": 64.286824546,
+ "credits": 58.98726
 }
