@@ -1,0 +1,118 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4b28e3dd807ea02bcf00614769356b3731780f8e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Linking happens in the profile card, not on the login page. A failed link shows its translated reason in a toast there, as the project's standard for failed user actions asks. Nothing is hidden or untranslated; only the PR description's wording is broader than the code.",
+    "file": "src/composables/useLinkSignIn.ts",
+    "line": 122
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The one-line comment labels a template section like the ones around it, and says that the alert is only for the sign-in methods below, not for the password form above it.",
+    "file": "src/views/Login.vue",
+    "line": 229
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#187: error states on the login page (with screenshots), for a failed sign-in with an identity provider.",
+    "status": "met",
+    "evidence": "src/views/Login.vue:230 shows the reason in an alert above the sign-in methods; tests/views/Login.test.ts covers failed starts, refused sign-ins and wrong passwords; screenshots are in the PR description."
+   },
+   {
+    "requirement": "backlog#187: tests, for the part this PR covers.",
+    "status": "met",
+    "evidence": "src/helpers/sign_in_errors.test.ts, src/helpers/external_login.test.ts, tests/composables/useExternalSignIn.test.ts, tests/composables/useLinkSignIn.test.ts and tests/views/Login.test.ts"
+   },
+   {
+    "requirement": "backlog#187: the three emits towards App.vue stay as they are.",
+    "status": "met",
+    "evidence": "The diff changes no emit; src/views/Login.vue:648 still emits authenticated with the same credentials."
+   },
+   {
+    "requirement": "backlog#187: the login page is rebuilt with shadcn, shows every sign-in method, uses PKCE with a one-time code, and has a password form that policy can hide and /?local=1 brings back.",
+    "status": "not-applicable",
+    "evidence": "This PR only covers how a failed identity provider sign-in or link is reported."
+   },
+   {
+    "requirement": "backlog#187: parity PR 1, the login logic moves into useConnectFlow.",
+    "status": "not-applicable",
+    "evidence": "Outside the scope the PR describes."
+   },
+   {
+    "requirement": "backlog#187: parity PR 2, the template in shadcn with the same features as today.",
+    "status": "not-applicable",
+    "evidence": "Outside the scope the PR describes."
+   },
+   {
+    "requirement": "backlog#187: PKCE and pending sign-in helpers, API wrappers and types, and finishing with the one-time code on a direct connection.",
+    "status": "not-applicable",
+    "evidence": "Already delivered in frontend#3780 according to the backlog item."
+   },
+   {
+    "requirement": "backlog#187: a button for every sign-in method the server offers, on a direct connection.",
+    "status": "not-applicable",
+    "evidence": "Already delivered in frontend#3772 and frontend#3774 according to the backlog item."
+   },
+   {
+    "requirement": "backlog#187: Home Assistant on the same path, hand-back with state, length-8 rule removed, ?local=1 and auto-launch with an escape hatch.",
+    "status": "not-applicable",
+    "evidence": "Outside the scope the PR describes; it only covers the error states of this checklist item."
+   },
+   {
+    "requirement": "backlog#123: the onboarding route, wizard page, provider dialogs and shadcn-only UI.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 only appears as an example link in the PR template's comment; this PR doesn't touch onboarding."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Translate the reason when the final code exchange of a sign-in or link fails, and add the server's keys, including sign_in_expired, to en.json.",
+    "raised_by": [
+     "pullreview-6511196246",
+     "review-5057865477"
+    ],
+    "settled_by": [
+     "pullreview-6511365772"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The separate alert makes it clear when a sign-in fails for reasons other than a wrong password. The earlier translation gap is fixed too: users now see a translated reason when the final step of signing in or linking an account fails, including when the sign-in expires.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the error states of a failed identity provider sign-in from backlog#187, with translated reasons for signing in and linking. The login page rebuild and the other open items remain.",
+    "draft": null
+   }
+  },
+  "summary": "No changes needed: identity provider errors are separate from password errors and translated, and the earlier translation gap is fixed. The covered part of backlog#187 is met."
+ },
+ "request_id": "frontend-3788-issue-8093980170",
+ "seconds": 51.039674778000006,
+ "credits": 44.70904
+}
