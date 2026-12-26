@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1ce43e9b3a8973416e69336e2a299151429c28aa",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/ytmusic/helpers.py",
+   "line": 651,
+   "explanation": "The first request trusts a slot acquired before dispatching work to the thread pool. If another request establishes a cooldown while this worker is queued, it still sends its first request during that cooldown; acquire or revalidate the slot immediately before sending."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2393,
+   "explanation": "An unchanged checksum keeps the original Spotify pages cached for their default 30-day lifetime, even during the promised weekly full sync. Changes invisible to the first-item ETag, such as replacements further down the listing, can therefore remain undetected for a month; expire or refresh all pages at the weekly boundary."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 236,
+   "explanation": "Applying the generic-name filter to secrets excludes every four-digit PIN and passwords such as `admin` from exact-value redaction. Apply the generic-name exclusions only to names, not credentials."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 549,
+   "explanation": "The new cache-hit path can rank and parse an entire podcast archive without suspending, because yielding an episode does not itself yield control to the event loop. Add a cooperative suspension per episode as required by the server's event-loop standards."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 457,
+   "explanation": "The cached album listing can parse and yield the entire library without a suspending await, unlike the updated track listing. Add `await asyncio.sleep(0)` per item, preferably in the shared pagination generator so saved shows are covered too."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1984,
+   "explanation": "The new private migration helper has a multiline docstring explaining implementation details. Keep its docstring to one line and move the necessary migration rationale into an inline comment."
+  }
+ ],
+ "request_id": "server-9341-push-1ce43e9b3a89",
+ "seconds": 31.580719439999996,
+ "credits": 242.0258
+}
