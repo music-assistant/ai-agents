@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0b27ab05c3b56205e0a63a341ef2854fbebb1dd7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/room_correction.ts",
+   "line": 184,
+   "explanation": "The check covers every multi-channel player, but a set the device delivers itself (such as a Sonos pair) has this type too, and EditPlayerDsp.vue takes the layout of such a set from its output channel setting. If one is set to 5.1 or 7.1, it now reads that it has a center, surround or rear speaker and no longer gets the advice to switch to stereo; whether the server offers 5.1 or 7.1 on such a set can't be settled from this repository.",
+   "fix": "Also require canCombineSpeakers(player.provider), as useWideLayoutChannels does, or confirm that these sets never have a 5.1 or 7.1 output setting."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The key only changes for multi_channel_output with a known player id of type MULTI_CHANNEL, so every other error code and every caller that passes no player id keeps its text.",
+   "file": "src/helpers/room_correction.ts",
+   "line": 182
+  },
+  {
+   "fact": "The wizard passes its whole session, so it now supplies player_id as well; the adjust texts still depend only on profile_id, and multi_channel_output has no adjust variant to lose.",
+   "file": "src/components/room-correction/RoomCorrectionWizard.vue",
+   "line": 343
+  },
+  {
+   "fact": "The bar's idle_closed message also passes a whole session, and that code is not affected by the new player check.",
+   "file": "src/composables/room-correction/useMinimizedSession.ts",
+   "line": 52
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: sets delivered by the device itself also get the new text, which may not fit them. The rest of the change is small, consistent with its callers and covered by tests.",
+ "request_id": "frontend-3789-issue-8081540529",
+ "seconds": 99.62417114,
+ "credits": 114.13472
+}
