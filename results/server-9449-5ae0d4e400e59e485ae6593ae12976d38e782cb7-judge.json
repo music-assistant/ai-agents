@@ -10,39 +10,39 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on this head and waived by a maintainer in issue-8097407289: Home Assistant reports refusals, rate limits and outages alike as FailedCommand, so mapping it to InvalidDataError would switch off the back off for real outages. The code is unchanged since.",
-    "file": "music_assistant/providers/hass/__init__.py",
-    "line": 717
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The slots are taken before the engine is resolved again, but this only matters if the plugin is unloaded while background calls are queued and then comes back within that short window. The effect is a short extra wait for descriptions nobody waits for, the background share is capped at 5 of the 10 calls, and it clears by itself within minutes.",
+    "reason": "Only background calls queued for an engine whose plugin has just been unloaded are affected. No person waits for them, the limits are per engine so other engines are untouched, and background calls use at most 5 of the 10 slots, so calls a person waits for keep room. The worst case is that calls to an engine that is gone fail later.",
     "file": "music_assistant/controllers/ai/controller.py",
     "line": 145
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The loop runs once at unload over the user's own smart playlists, a small set, and each round is only a dictionary pop and at most a task cancel. It can't realistically hold the event loop for hundreds of milliseconds, and it isn't the large listing the rule is about.",
+    "reason": "The loop runs once at unload over the smart playlists users made themselves, and each round is only a dict pop and at most a task cancel. That can't hold the event loop for a noticeable time in normal use; the cooperative iteration rule is about listings that can grow large, such as a library or podcast episodes.",
     "file": "music_assistant/providers/smart_playlist/__init__.py",
     "line": 290
    },
    {
     "ids": [
-     "B1",
-     "C3",
-     "C4"
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this same commit and waived by a maintainer in issue-8097407289: Home Assistant reports refusals, rate limits and outages as the same FailedCommand, so mapping it to InvalidDataError would switch off the back off for real outages. It is not a critical bug or a security issue, so the waiver stands.",
+    "file": "music_assistant/providers/hass/__init__.py",
+    "line": 717
+   },
+   {
+    "ids": [
+     "A3",
+     "A4",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both private methods, _write_description and _concept, had a one-line docstring that the PR expands with a parameter list, which the review guidelines list as a minor finding.",
+    "reason": "The PR expands the one-line docstrings of the private methods _write_description and _concept into multi-line blocks with parameter lists, which the team's review guidelines flag as minor.",
     "file": "music_assistant/providers/playlist_metadata/ai.py",
     "line": 1250
    }
@@ -50,7 +50,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A refused prompt or an empty reply reported as InvalidDataError should not pause descriptions and covers for all playlists on that engine.",
+    "point": "A rejected prompt or an empty reply for one playlist should not pause descriptions and covers for all playlists on that engine.",
     "raised_by": [
      "review-5060883641",
      "pullreview-6514887830",
@@ -60,7 +60,7 @@
     "status": "addressed"
    },
    {
-    "point": "Cancel pending smart playlist description tasks when the provider unloads, so they can't overwrite newer edits.",
+    "point": "Cancel pending smart playlist description tasks when the provider unloads, so they can't overwrite newer rules.",
     "raised_by": [
      "review-5060954319",
      "pullreview-6514971600"
@@ -69,7 +69,7 @@
     "status": "addressed"
    },
    {
-    "point": "Turn Home Assistant's FailedCommand into InvalidDataError in ai_query, so refused prompts don't count as an engine failure.",
+    "point": "Turn Home Assistant's FailedCommand into InvalidDataError in ai_query, so refused prompts don't count as engine failures.",
     "raised_by": [
      "pullreview-6515624588"
     ],
@@ -87,7 +87,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The shared timeouts, per-engine limits and pauses after repeated failures make sense across the AI features.\n\nBoth earlier fixes are in place: refusals and empty replies reported as invalid data no longer pause descriptions and covers for other playlists, and pending smart playlist descriptions are cancelled when the provider unloads. A maintainer waived the remaining request about Home Assistant because it reports refusals, rate limits and outages the same way.\n\nNo requested changes remain. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. All AI text features now share the same timeout, request limits and pauses when an engine keeps failing.\n\nBoth earlier fixes are in place. Empty replies and refusals reported as `InvalidDataError` no longer hold up descriptions and covers for other playlists using the same engine. Pending smart playlist descriptions are cancelled when the provider unloads, so they can't overwrite newer edits.\n\nThe earlier request about `FailedCommand` is waived, as Home Assistant reports refusals, rate limits and outages the same way.\n\nNo requested changes remain. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -101,9 +101,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes remain: the earlier points are fixed or waived, and only a minor docstring remark was confirmed."
+  "summary": "No requested changes remain: the earlier points are fixed or waived by a maintainer. Only a minor docstring style point was confirmed."
  },
- "request_id": "server-9449-issue-8099986935",
- "seconds": 42.863908214999995,
- "credits": 44.42756
+ "request_id": "server-9449-refresh-5ae0d4e400e5-2612261820",
+ "seconds": 56.237312839,
+ "credits": 46.24062
 }
