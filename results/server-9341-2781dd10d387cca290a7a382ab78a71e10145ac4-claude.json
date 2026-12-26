@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2781dd10d387cca290a7a382ab78a71e10145ac4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "With the ListenBrainz top tracks removed, `can_look_up_recordings` has no caller left, and `store_listed_external_item` in `media/base.py` is only called by tests. The lookup in `queue_loader.py` (line 1468) can then only find forms stored before the upgrade, which expire after 30 days.",
+   "fix": "Remove the unused helpers in a follow-up on dev, or keep them if another listing will use them soon."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`sync_library` can now raise NothingToSync for any provider with a sync marker, and the music controller that runs the sync already catches it.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3880
+  },
+  {
+   "fact": "`get_recent_exceptions` became async, and its only caller outside the tests awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "The `?round=` query on Sonos playlist urls is safe for the HLS check because it only looks at the path of the url.",
+   "file": "music_assistant/controllers/streams/hls_stream.py",
+   "line": 149
+  },
+  {
+   "fact": "The cached ARD episode listing can leave out the audio files because playback requests the episode again and reads `audioList` from that answer.",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 601
+  },
+  {
+   "fact": "With plexapi's automatic reload off, search results still have their details because they are loaded in full before they are parsed.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1738
+  },
+  {
+   "fact": "The search term is brought to one spelling before the cache key is built, so the key and the provider request always use the same text.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3643
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: helpers left unused after the ListenBrainz top tracks were removed. The library sync schedule migration stays in, as a maintainer decided.",
+ "request_id": "server-9341-push-2781dd10d387",
+ "seconds": 191.18991179100004,
+ "credits": 331.92948
+}
