@@ -7,60 +7,60 @@
    {
     "ids": [
      "A1",
-     "B2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The gap is real: the checksum holds only the snapshot id and the total, so a reorder or a one-for-one swap made in the Spotify app can still match old pages until the snapshot id updates. It needs such an edit followed by a removal in Music Assistant within about a minute, with the old pages still kept. The base branch had the same gap with the snapshot id alone, and the common cases, songs added or removed elsewhere, are now handled and tested.",
+    "reason": "The checksum catches adds and removals, but a reorder or one-for-one swap in the Spotify app keeps the total, so old pages can be reused while the snapshot id lags (up to about a minute). It needs an external edit of that kind followed by a removal here in that window, with the pages already kept. The position check this replaces relied on the same pages, and the outdated-pages point was already settled on this head with the total in the checksum.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2052
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "In the example given, position 2 is equally far from the copies at 1 and 3, and the tie goes to the lower one, which is the right one. A wrong pick needs at least two removals missing from the adjustment, two copies close together and a client still on the listing from before the first batch, although every batch announces the playlist so clients can reload. The proposed cumulative shift would be wrong for clients that did reload.",
+    "reason": "Only the running batch is subtracted, but each batch ends with a MEDIA_ITEM_UPDATED event so clients can reload, and positions from a reloaded list are then right. Going wrong needs a duplicated song, consecutive batches and a client still on the original list. In the example given, position 2 is equally far from both copies and the tie picks the first, which is the right one. Subtracting all earlier batches would break clients that did reload.",
     "file": "music_assistant/controllers/music/media/playlists.py",
     "line": 2495
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Finished entries do stay, but there is at most one per playlist and user, and the next removal replaces it. The status check keeps an ended task from being joined, so the only effect is a small, bounded amount of memory.",
+    "reason": "Only the latest entry per playlist and user is kept and the next removal replaces it, so growth is bounded by playlists times users. The item set is emptied on success, and a finished or cancelled task is never joined because its status is checked first.",
     "file": "music_assistant/controllers/music/media/playlists.py",
     "line": 585
    },
    {
     "ids": [
-     "B4"
+     "C4"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The loop over the full listing suspends on every item. The second loop only covers the user's selection, with a dictionary lookup and a scan of that song's own copies, so it is short in normal use. It is only quadratic when one song is in the playlist a very large number of times.",
+    "reason": "The loop goes over the items the user picked, not the playlist listing, and does little work for each. The loop that reads the whole playlist yields on every item. The repeated scan only grows with copies of the same song, so a noticeable stall is not plausible in normal use.",
     "file": "music_assistant/controllers/music/media/playlists.py",
     "line": 2515
    },
    {
     "ids": [
      "A2",
-     "B5"
+     "C5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private removal helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
     "file": "music_assistant/controllers/music/media/playlists.py",
-    "line": 2438
+    "line": 2454
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A playlist page that fails to load must stop the removal instead of making songs count as gone.",
+    "point": "A page that fails to load must stop the removal, so songs on it are not taken for gone.",
     "raised_by": [
      "review-5061672430"
     ],
@@ -70,7 +70,7 @@
     "status": "addressed"
    },
    {
-    "point": "Scanning a very long playlist must give other work a turn on every item.",
+    "point": "The loops that scan the whole playlist must give other work a turn on every item.",
     "raised_by": [
      "review-5061672438"
     ],
@@ -90,12 +90,13 @@
     "status": "addressed"
    },
    {
-    "point": "Outdated Spotify pages can make a removal take the wrong song right after a song is added in the Spotify app.",
+    "point": "Outdated Spotify pages can make a removal take the wrong song right after a song was added in the Spotify app.",
     "raised_by": [
      "review-5061766301"
     ],
     "settled_by": [
-     "review-5062177692"
+     "review-5062177692",
+     "review-5062190383"
     ],
     "status": "addressed"
    }
@@ -108,7 +109,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. All four earlier requested changes are fixed.\n\nMusic Assistant now checks the song count before reusing saved Spotify playlist pages, so it picks up songs added or removed in the Spotify app right away. Tests cover both cases.\n\nA failed page load stops the removal, song positions account for earlier removals while a request was waiting, and scanning the playlist gives other work a turn after each song.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. All four earlier requests are now addressed.\n\nA failed playlist page load stops the removal, and Music Assistant accounts for songs removed while a request was waiting when choosing between copies of the same song. Scanning the playlist gives other work a turn after each song. Music Assistant also checks the song count before reusing saved Spotify playlist pages, so it picks up additions and removals right away.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -122,9 +123,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking findings: the earlier requested changes are fixed and only minor points remain. The author tested the change in the lab on a real Spotify account."
+  "summary": "No critical or problem findings remain; only minor points were left. All four earlier requested changes are fixed, and there is no linked spec."
  },
- "request_id": "server-9454-issue-8100297444",
- "seconds": 99.45034423600003,
- "credits": 77.05138
+ "request_id": "server-9454-issue-8100493643",
+ "seconds": 88.31299836999995,
+ "credits": 64.25292
 }
