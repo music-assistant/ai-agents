@@ -6,60 +6,110 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The changed docstring of the private test helper _get_login_page still has a parameter list, which the review guidelines flag as minor. It has no effect on behaviour.",
+    "reason": "The changed docstring of the private test helper `_get_login_page` still has a parameter list, while the review guidelines ask for one line on private helpers. This is style only and matches the other helpers in the file.",
     "file": "tests/controllers/webserver/test_sign_in_page.py",
-    "line": 267
+    "line": 271
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#185: `/login` without a return URL opens the app.",
+    "requirement": "backlog#185: `/login` without a return URL opens the app (the one-time code for `POST /auth/login` and `POST /setup` is explicitly not built).",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/controller.py:1384-1389; covered by test_the_page_opens_the_web_app_when_no_client_waits_for_the_sign_in in tests/controllers/webserver/test_sign_in_page.py"
+    "evidence": "music_assistant/controllers/webserver/controller.py:1384; covered by test_the_page_opens_the_web_app_when_no_client_waits_for_the_sign_in in tests/controllers/webserver/test_sign_in_page.py"
    },
    {
-    "requirement": "backlog#185: `/setup` and `/auth/login` follow the code rule.",
+    "requirement": "backlog#185: What we build: sign-in methods become providers, a hardened redirect sign-in flow, and the Home Assistant login in its own provider.",
     "status": "not-applicable",
-    "evidence": "The PR description limits this change to `/login` without a return_url; this part of the item stays open."
+    "evidence": "This PR covers only the `/login` item; the other parts are tracked in their own checklist items or moved to #299."
    },
    {
-    "requirement": "backlog#185: a sign-in asks before it returns to another address on the local network, on the sign-in page too (existing behaviour).",
-    "status": "met",
-    "evidence": "music_assistant/controllers/webserver/controller.py:1390-1395; covered by test_the_page_carries_the_question_for_another_address"
-   },
-   {
-    "requirement": "backlog#185: the other checklist items, already ticked (auth providers, login flow, callback, code exchange, hass_auth, server sign-in pages and login flow tests).",
+    "requirement": "backlog#185: `AuthProvider` base class, loaded before the server runs; an unload drops its pending logins.",
     "status": "not-applicable",
-    "evidence": "Delivered in earlier PRs named in the item; this PR doesn't change that code."
+    "evidence": "Ticked in the backlog as done in server#7826; not part of this PR."
    },
    {
-    "requirement": "backlog#185: the work moved to #299 (Home Assistant over Remote Access).",
+    "requirement": "backlog#185: the auth manager lists sign-in methods from loaded auth providers and signs in through them.",
     "status": "not-applicable",
-    "evidence": "The item places this work in #299."
+    "evidence": "Ticked in the backlog as done in server#7872; not part of this PR."
+   },
+   {
+    "requirement": "backlog#185: `login_flow.py` with pending logins, one-time codes, PKCE helpers, `ExternalIdentity` and `AuthTransport`.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog; not part of this PR."
+   },
+   {
+    "requirement": "backlog#185: callback base per transport and one fixed `/auth/callback`.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog as done in server#7873; not part of this PR."
+   },
+   {
+    "requirement": "backlog#185: `auth/authorization_url` with `code_challenge`, `redirect_target` and `purpose`; return URL validated on the websocket path too.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog as done in server#9366 and server#9411; not part of this PR."
+   },
+   {
+    "requirement": "backlog#185: `/auth/callback` one-time code hand-back when the client sent a challenge, today's behaviour otherwise.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog as done in server#9411; this PR doesn't change the callback."
+   },
+   {
+    "requirement": "backlog#185: `auth/exchange`, including completion over the remote data channel; `code_verifier` hidden in the API log.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog as done in server#9411; not part of this PR."
+   },
+   {
+    "requirement": "backlog#185: `hass_auth` provider replaces the in-core Home Assistant login.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog as done in server#7872; not part of this PR."
+   },
+   {
+    "requirement": "backlog#185: `hass_auth` uses the app origin as `client_id` on remote sessions and PKCE towards Home Assistant.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog as done in server#7872; not part of this PR."
+   },
+   {
+    "requirement": "backlog#185: the server's own sign-in pages look like the other server pages and say what to do next.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog as done in server#9428; not part of this PR."
+   },
+   {
+    "requirement": "backlog#185: a sign-in asks before it returns to another address on the local network, on the sign-in page too.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog as done in server#9425; the check is kept for a non-empty return_url at music_assistant/controllers/webserver/controller.py:1392."
+   },
+   {
+    "requirement": "backlog#185: tests in `tests/controllers/webserver/test_login_flow.py`.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog; this PR's own tests are in tests/controllers/webserver/test_sign_in_page.py."
+   },
+   {
+    "requirement": "backlog#185: the legacy `?code=<jwt>` hand-back stays for clients that send no challenge.",
+    "status": "not-applicable",
+    "evidence": "This PR doesn't change the hand-back; its diff only touches the `/login` page handler, the README and tests."
    },
    {
     "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "Frontend work; the PR description only links backlog#185."
+    "evidence": "Frontend work; #123 is only an example number in the PR template's comment, and this PR links #185."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work; the PR description only links backlog#185."
+    "evidence": "Frontend work, not linked by this PR beyond the template's example."
    },
    {
-    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog on top of the page.",
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`; at most one dialog is open.",
     "status": "not-applicable",
-    "evidence": "Frontend work; the PR description only links backlog#185."
+    "evidence": "Frontend work, not linked by this PR beyond the template's example."
    },
    {
     "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work; the PR description only links backlog#185."
+    "evidence": "Frontend work, not linked by this PR beyond the template's example."
    }
   ],
   "human_points": [],
@@ -69,7 +119,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The new tests cover the redirect with and without a join code, as well as an empty return address, and sign-ins that need to return to another app still work as before.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The redirect keeps join codes intact, and sign-ins that need to return to another app still work as before.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -79,13 +129,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the part of backlog#185 that makes `/login` without a return URL open the web app; `/setup` and `/auth/login` following the code rule is not part of this PR.",
+    "covers": "Covers the backlog#185 item that `/login` without a return URL opens the app; the other items are handled in other PRs.",
     "draft": null
    }
   },
-  "summary": "The redirect does what the linked backlog item asks for `/login` and is covered by tests. The only finding is a minor docstring style point, so no changes are requested."
+  "summary": "No changes are needed: only a minor docstring style point was confirmed. The PR meets the `/login` item of backlog#185."
  },
- "request_id": "server-9470-issue-8105696829",
- "seconds": 32.63379491800001,
- "credits": 32.86446
+ "request_id": "server-9470-issue-8105880695",
+ "seconds": 38.54913761200001,
+ "credits": 30.5213
 }
