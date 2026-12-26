@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "244e95a39cf13d21dbe8dee367e5bcec19177827",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3550,
+   "explanation": "A source that is not loaded (Plex unreachable at startup, or a disabled source) is missing from `mass._providers`, so its mapping is not counted. If Plex stored 4.5 on a track whose file says 3.0, any later edit to that file makes the count 1 and `replace_from_provider` clears the user's like. The old check on `provider_domain` also still counted a second local source that was not loaded.",
+   "fix": "Treat a mapping whose provider can't be resolved as one that may give ratings, so the track only fills in a state. Add a test with the other source not loaded."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2635,
+   "explanation": "When two sources rate the same library item differently (Plex 5 stars, Navidrome 3), each sync sees the other's rating as a change. Every sync of either source then rewrites the item, and the stored rating depends on which one synced last, although nobody changed a rating.",
+   "fix": "Compare with the rating this source last gave, or define which source wins when several rate an item."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new required `rating` field on the sync details is safe: all four production constructors (base, tracks, audiobooks, podcasts) pass it, and the shared query selects it for every media type.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1159
+  },
+  {
+   "fact": "The new rating comparison never triggers an update for a provider that sets no rating, because None is excluded. Only Plex, OpenSubsonic and Local files set `metadata.rating`.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2635
+  },
+  {
+   "fact": "`provides_ratings` defaults to False, so other music providers are not counted as rating sources. The cloud sources and WebDAV also return False, through `_READS_RATINGS`.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 633
+  },
+  {
+   "fact": "Reading `userRating` for artists causes no extra Plex requests, because plexapi's automatic reload of missing attributes is turned off.",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 164
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a like set by the user can be lost when another rating source is not loaded. One minor point about sources that rate the same item differently.",
+ "request_id": "server-9463-issue-8106525466",
+ "seconds": 111.857651787,
+ "credits": 106.2588
+}
