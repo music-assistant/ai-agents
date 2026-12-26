@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f281d55b0c95107462d9e16f10a766ac2c0ea5a0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 1114,
+   "explanation": "Any setup value starting with http(s):// marks the failed request as going to the user's own server, even when the URL is a public one or belongs to another host. With the Podcast RSS Feed provider, a public feed that times out or returns a 5xx (ProviderUnavailableError caused by a ClientError/TimeoutError) now tells the user \"Your server did not respond... make sure the server is running\", instead of the accurate provider-unavailable text; compare the failing host where it is known and let providers for public URLs opt out.",
+   "principle": "Fix a problem at its root cause and correct owning location, not with a change to a broadly-shared helper with wide blast radius.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiomuse_ai/provider.py",
+   "line": 103,
+   "explanation": "This new warning logs the user-entered base_url and up to 200 characters of the response body without redaction, so an address such as http://user:pass@host writes the password to the log. Pass the message through redact_url_credentials, as the new shared setup error logging in flows.py does.",
+   "principle": "Handle secrets carefully: never write credentials to logs.",
+   "citation_url": "https://github.com/music-assistant/support/issues/2583#issuecomment-2213501294"
+  }
+ ],
+ "request_id": "server-9426-push-f281d55b0c95",
+ "seconds": 121.572032418,
+ "credits": 102.75972
+}
