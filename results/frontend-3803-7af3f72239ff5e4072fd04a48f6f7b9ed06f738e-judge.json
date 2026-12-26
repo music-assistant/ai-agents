@@ -1,0 +1,136 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7af3f72239ff5e4072fd04a48f6f7b9ed06f738e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The automatic redirect can't happen: cancelling calls api.disconnect(), which rejects the pending command, so fetchAuthProviders() clears the methods and the auto-launch provider. What remains is that the login form can replace the server selection if the user cancels within that one round trip. The old code did the same, setting the login step right after the same await.",
+    "file": "src/composables/login/useSignInStep.ts",
+    "line": 86
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comment doesn't restate the condition. It explains why this step uses the status message as its title and shows no separate message.",
+    "file": "src/components/login/LoginProgress.vue",
+    "line": 50
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "After a rejected join code, tryPendingGuestAuth clears the pending code and guest session, and the join parameter is already gone from the address. A later connect or reload in that tab therefore no longer counts as a guest and can auto-launch. It takes a rejected code plus a retry or reload, and the page shows a way out first, so it stays minor.",
+    "file": "src/composables/login/useGuestJoin.ts",
+    "line": 129
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#187: the password form can be hidden by policy.",
+    "status": "met",
+    "evidence": "src/composables/login/useSignInStep.ts:57; tests/views/Login.test.ts, 'shows only the buttons of the methods'"
+   },
+   {
+    "requirement": "backlog#187: the password form always comes back with ?local=1.",
+    "status": "met",
+    "evidence": "src/helpers/login_page.ts:12; tests/views/Login.test.ts, 'shows the form for ?local=1, which stays in the address'"
+   },
+   {
+    "requirement": "backlog#187: auto-launch with an escape hatch.",
+    "status": "met",
+    "evidence": "src/composables/login/useSignInStep.ts:85 and :103; tests/views/Login.test.ts, 'stops on request and shows the normal page'"
+   },
+   {
+    "requirement": "backlog#187: the login page shows every sign-in method the server offers.",
+    "status": "met",
+    "evidence": "src/composables/useExternalSignIn.ts:184 loads the methods and keeps the available ones; tests/composables/useExternalSignIn.test.ts, 'follows the sign-in policy, with the methods that are available'"
+   },
+   {
+    "requirement": "backlog#187: tests, for the part this PR covers.",
+    "status": "met",
+    "evidence": "tests/views/Login.test.ts, 'the sign-in policy of the server'; src/helpers/login_page.test.ts; tests/composables/useExternalSignIn.test.ts"
+   },
+   {
+    "requirement": "backlog#187: the three emits towards App.vue stay as they are.",
+    "status": "met",
+    "evidence": "src/composables/useConnectFlow.ts still emits connected, local-connect and authenticated; the diff doesn't change them."
+   },
+   {
+    "requirement": "backlog#187: Home Assistant on the same path, hand-back with state, the length-8 rule removed, and the remaining error states.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns only the hidden password form, ?local=1 and auto-launch to this PR; it lists separate PRs for Home Assistant on a direct connection and the reason of a failed sign-in."
+   },
+   {
+    "requirement": "backlog#187: the parity PRs, the PKCE and one-time code helpers, the method buttons and the one-time code on plain http.",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item and delivered by other PRs."
+   },
+   {
+    "requirement": "backlog#123: route onboarding at /onboarding, requiresAdmin, with the trigger in App.vue.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR is for backlog#187."
+   },
+   {
+    "requirement": "backlog#123: the wizard page renders the current step inline, with navigation, progress and ?step= links.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Leaving a guest session from the guest menu should also stop a sign-in method from opening by itself.",
+    "raised_by": [
+     "review-5062380252",
+     "pullreview-6516596825"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and meets the requirements for this part of backlog#187. The earlier issue is fixed: leaving a party or quiz from the guest menu no longer opens an external sign-in page automatically.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "backlog#187: the password form hidden by policy, the complete login page with ?local=1, and a sign-in method that opens by itself with a way out, including tests.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed: the earlier guest sign-out problem is fixed and this PR's part of backlog#187 is met. Only two minor points remain."
+ },
+ "request_id": "frontend-3803-issue-8101692641",
+ "seconds": 66.10420578600002,
+ "credits": 66.58858
+}
