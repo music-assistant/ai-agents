@@ -6,111 +6,113 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The commands are also planned for the mobile app, so a bump could be needed, but the rule one-api-schema-bump-per-release says to compare with the latest release first. That number isn't in the files here, so a missing bump can't be shown. A maintainer can check whether the latest release, nightlies included, already has 143.",
-    "file": "music_assistant/constants.py",
-    "line": 75
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The overwrite is real: a later generic error sets 60 seconds over a longer requested wait. It needs two overlapping calls that fail differently, with the long wait arriving first. The effect is an early call to the user's own AI engine, still under the 10 calls per minute ceiling, and another rate limit reply sets the wait again. Keeping the later of the two deadlines would be a small improvement.",
+    "reason": "The overwrite is real, but it needs two users' calls in flight within the 8 second deadline, where one gets a retry delay over 60 seconds and the other then fails with a different error or a shorter delay. The engine is still left alone for at least 60 seconds after the last failure, so the effect is an early retry, not broken functionality. Keeping the later of the two deadlines would be a small improvement.",
     "file": "music_assistant/controllers/ai/controller.py",
     "line": 148
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Both plugins that offer text engines return them from memory or config without any I/O, so the lookup can't hang and nothing yields between the two lookups for the default to change. The second lookup is cheap and keeps query_text_engine usable on its own.",
+    "reason": "Both plugins that offer text engines return them from memory or stored config without waiting on anything, so the lookup can't stall a search and the default can't realistically change between the two lookups. The second lookup costs almost nothing, and the shared method resolves the default itself for any caller.",
     "file": "music_assistant/helpers/plugin_engines.py",
-    "line": 449
+    "line": 473
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The backlog item plans these commands for the separately shipped mobile app, so they are something a client could gate on. Under the rule one-api-schema-bump-per-release, a bump is only needed if the latest release, nightlies included, already has 143. The files here don't show that release's number, so a missing bump isn't established. A maintainer can compare it with the latest release tag.",
+    "file": "music_assistant/constants.py",
+    "line": 75
    }
   ],
   "spec": [
    {
     "requirement": "backlog#775: server: one command that turns a text into at most three searches, with a deadline and limits",
     "status": "met",
-    "evidence": "music_assistant/controllers/ai/controller.py:94 (command), music_assistant/controllers/ai/search.py:192 (8 second deadline) and the per-user and server-wide call limits; covered by tests/controllers/ai/test_search.py:307 and :509 and tests/controllers/ai/test_text_engine.py:51 and :187"
+    "evidence": "music_assistant/controllers/ai/controller.py:94 adds the command and music_assistant/controllers/ai/search.py:192 passes the 8 second deadline. Tests: tests/controllers/ai/test_search.py:307 (at most three), tests/controllers/ai/test_search.py:509 (per-user limit), and test_deadline and test_ceiling_for_the_whole_server in tests/controllers/ai/test_text_engine.py."
    },
    {
     "requirement": "backlog#775: the AI turns the typed text into a concrete search (title and artist)",
     "status": "met",
-    "evidence": "music_assistant/controllers/ai/search.py build_search_query; tests/controllers/ai/test_search.py:80 and :333"
+    "evidence": "build_search_query in music_assistant/controllers/ai/search.py; tests/controllers/ai/test_search.py:333 and tests/controllers/ai/test_search.py:375"
    },
    {
     "requirement": "backlog#775: frontend: the button, the line below few results and the \"AI searched for\" line",
     "status": "not-applicable",
-    "evidence": "The PR covers the server part only; its description says the button follows in a frontend PR."
+    "evidence": "The description says the button follows in a frontend PR."
    },
    {
     "requirement": "backlog#775: docs",
     "status": "not-applicable",
-    "evidence": "The PR is part of the item and covers the server; user documentation is a separate step."
+    "evidence": "The PR covers only the server part of the item. It does add a developer README at music_assistant/controllers/ai/README.md."
    },
    {
     "requirement": "backlog#775: the same in the mobile app",
     "status": "not-applicable",
-    "evidence": "The PR covers the server part only."
+    "evidence": "The PR covers only the server part of the item."
    },
    {
     "requirement": "backlog#775: on request only, so no setting",
     "status": "met",
-    "evidence": "music_assistant/controllers/ai/controller.py:94: the engine is only asked through the new command, and no config entry is added"
+    "evidence": "The engine is only asked through the ai/search/suggestions command at music_assistant/controllers/ai/controller.py:94, and no config entry is added."
    },
    {
     "requirement": "backlog#775: only the typed text goes to the AI",
     "status": "met",
-    "evidence": "music_assistant/controllers/ai/search.py _build_prompt sends the fixed prompt, the media types to choose from and the typed text; tests/controllers/ai/test_search.py:80"
+    "evidence": "_build_prompt in music_assistant/controllers/ai/search.py sends fixed instructions, the media types to choose from and the typed text, with no library, history or user data."
    },
    {
     "requirement": "backlog#775: nothing is played, and the search itself and play by name stay without AI",
     "status": "met",
-    "evidence": "music_assistant/controllers/ai/search.py only returns search texts, and the diff changes no search or playback code"
+    "evidence": "The command only returns suggestions. The only production caller of query_text_engine is music_assistant/controllers/ai/search.py:192, and the diff changes no search or playback code."
    },
    {
     "requirement": "backlog#775: guests have no access",
     "status": "met",
-    "evidence": "music_assistant/controllers/ai/search.py _get_allowed_user; tests/controllers/ai/test_search.py:156 and :165"
+    "evidence": "_get_allowed_user in music_assistant/controllers/ai/search.py refuses guests and service accounts; tests/controllers/ai/test_search.py:156 and tests/controllers/ai/test_search.py:165"
    },
    {
-    "requirement": "backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here",
+    "requirement": "backlog#123: route onboarding at /onboarding, requiresAdmin for now, with the trigger in App.vue routing there",
     "status": "not-applicable",
-    "evidence": "Unrelated frontend item; its number only appears as an example in the PR template."
+    "evidence": "The PR doesn't cover this item; its number only appears as an example in the description's template comment."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress; `?step=` deep-links a step",
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and ?step= deep-links a step",
     "status": "not-applicable",
-    "evidence": "Unrelated frontend item; its number only appears as an example in the PR template."
+    "evidence": "Frontend work of an item this PR doesn't cover."
    },
    {
-    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`; at most one dialog is open on top of the page",
+    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open on top of the page",
     "status": "not-applicable",
-    "evidence": "Unrelated frontend item; its number only appears as an example in the PR template."
+    "evidence": "Frontend work of an item this PR doesn't cover."
    },
    {
-    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify",
+    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify",
     "status": "not-applicable",
-    "evidence": "Unrelated frontend item; its number only appears as an example in the PR template."
+    "evidence": "Frontend work of an item this PR doesn't cover."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8080713393"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the server requirements for music-assistant/backlog#775. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets all the server requirements for music-assistant/backlog#775. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -120,13 +122,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server part of backlog#775: one command that turns a text into at most three searches, with a deadline and limits. The frontend, docs and mobile app parts are still to come.",
+    "covers": "The server part of music-assistant/backlog#775: a command that turns a typed text into at most three searches, with a deadline and limits. The frontend, docs and mobile app parts are not covered.",
     "draft": null
    }
   },
-  "summary": "No blocking findings, and the server part of backlog#775 is met. A maintainer may want to check that the latest release, nightlies included, doesn't already have API schema version 143, because the mobile app will use the new commands."
+  "summary": "No requested changes; the server part of the spec is met. Two minor points remain: overlapping engine failures can shorten a requested wait, and a maintainer can check whether API schema version 143 is already in the latest release."
  },
- "request_id": "server-9421-issue-8080420739",
- "seconds": 74.59005127699999,
- "credits": 62.54056
+ "request_id": "server-9421-issue-8080713924",
+ "seconds": 68.93771951800001,
+ "credits": 56.49672
 }
