@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e94f8917b742bee6d010cfc4d6a71f1fbe5f1c6a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 359,
+   "explanation": "The start window opens only after `await self.stop()` returns, and `stop()` itself resets it to 0, so a STOPPED event handled while the Stop request is still in flight is published as IDLE. The optimistic PLAYING state is not pushed until the `update_state()` at the end of `play_media`, so the queue can still show as stopped during the handover; keep the window open across this internal stop (e.g. split the device stop from the user-facing `stop()`) and test a stop reported from within `async_stop`.",
+   "principle": "Review for correctness and bugs, and check that a change fully resolves the reported problem: a DLNA speaker should keep showing as playing while it starts a new track.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9440-issue-8086504868",
+ "seconds": 59.945692599,
+ "credits": 59.43268
+}
