@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7e9e4714c9d19dfb889284c69ae5bc1175bd3f56",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3813,
+   "explanation": "When `_drop_pending_step` cancels a step that is still starting, it sets `step` to None, so this `finally` leaves `transitioning` True and relies on the replacing action to clear it. If that action fails before it reaches `_play_index` (e.g. a `seek` right after Next that raises InvalidCommand because the new item has no duration or the position is past its end), nothing clears the flag: the new track never starts and the queue ignores its player's updates until another play, pause or stop. Clear the transition when the replacing action fails, or validate the seek before dropping the step.",
+   "principle": "Background asyncio tasks must be managed: track and cancel them, and run teardown in a `finally` so a cancelled or failed action does not leave stale state behind.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4879#discussion_r3622539212"
+  }
+ ],
+ "request_id": "server-9431-issue-8080971749",
+ "seconds": 93.074018767,
+ "credits": 85.48508
+}
