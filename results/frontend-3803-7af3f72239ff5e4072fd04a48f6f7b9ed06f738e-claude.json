@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7af3f72239ff5e4072fd04a48f6f7b9ed06f738e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/login/useSignInStep.ts",
+   "line": 117,
+   "explanation": "A guest whose party or quiz code is rejected can still be sent to the external sign-in page: `tryPendingGuestAuth` clears the pending code and guest session, and the join code is already gone from the address, so this check no longer sees a guest. Pressing retry and connecting again, or reloading the tab, then opens the automatic method.",
+   "fix": "Call `preventAutoLaunch()` when a join code is taken from the address, or when `tryPendingGuestAuth` fails."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Leaving from the guest menu goes through `leaveGuestSession()`, which calls `returnToFullApp()`. That now prevents the automatic sign-in before the reload, so this way out is covered as well as `logout()`.",
+   "file": "src/plugins/auth.ts",
+   "line": 233
+  },
+  {
+   "fact": "The other caller of `openIdentityProvider` passes no `signal`, so the new abort check never triggers for linking an account and its behavior is unchanged.",
+   "file": "src/composables/useLinkSignIn.ts",
+   "line": 51
+  },
+  {
+   "fact": "The profile page loads its link methods through `api.getAuthProviders()`, which still uses `auth/providers`, so moving the login page to `auth/signin_methods` doesn't affect it.",
+   "file": "src/composables/useLinkSignIn.ts",
+   "line": 74
+  },
+  {
+   "fact": "The page address is now restored after `onAuthenticated`, or before `onRefused`. App.vue publishes a token sign-in without awaiting, and its state watcher runs after the synchronous restore, so `?local=1` is still removed after a successful sign-in.",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 296
+  }
+ ],
+ "unread": [],
+ "summary": "The login page follows the sign-in policy, and leaving a guest session no longer triggers the automatic sign-in. One minor point remains: a guest whose join code was rejected can still be sent to the external sign-in page.",
+ "request_id": "frontend-3803-issue-8101692641",
+ "seconds": 105.66535762199999,
+ "credits": 91.87282
+}
