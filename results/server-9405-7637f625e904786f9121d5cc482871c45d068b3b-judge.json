@@ -7,45 +7,48 @@
    {
     "ids": [
      "A1",
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The description says the missing stream end is unexplained. The timeout only resets the cached values: _is_streaming stays true, so _render_tick keeps rescheduling and sends silent packets at 40 Hz until a stream end or plugin stop. The visible symptom is fixed, but the cause is not, while the PR closes the issue. The project standard asks for a root-cause fix.",
+    "reason": "Already raised on this same head, and the code hasn't changed. The timeout only resets the cached features; `_is_streaming` stays true and the render loop keeps sending silent packets at 40 Hz. The author's trace says the stream end does arrive at switch-off and that something restarts the stream about 20 seconds later. That restart is still unexplained, so the cause is not fixed.",
     "file": "music_assistant/providers/wled_audio_sync/bridge.py",
     "line": 157
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment restates the frame injection and assertion right below it. Removing it is optional.",
+    "reason": "The comment only restates the frame injection and packet assertion that follow it.",
     "file": "tests/providers/wled_audio_sync/test_bridge.py",
     "line": 151
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The timeout clears the last frame but leaves the stream active, so silent packets keep going out. Find and fix the underlying cause; the timeout can stay as a safety net.",
+    "raised_by": [
+     "pullreview-6505507331",
+     "review-5053462493"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @Rustam751! The timeout stops the lights from repeating the last frame, and the new tests cover that behavior. We still need to address why the WLED bridge never hears that playback has ended.\n\n**Requested changes**\n\n1. [PROBLEM] The zone keeps sending packets after the grouped TV is switched off (see the comment on `bridge.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/wled_audio_sync/bridge.py",
-    "line": 157,
-    "body": "[PROBLEM] The timeout clears the last frame but leaves the stream active, so the zone keeps sending 40 silent packets a second until the bridge receives a stream end or the plugin stops. Please trace why the stream end never reaches the WLED bridge when the grouped TV is switched off and [fix the underlying cause](https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615). The timeout can stay as a safety net.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @Rustam751! The timeout stops the lights from repeating the last frame, and the new tests cover that behavior. Your trace confirms that the bridge does receive the stream end when the TV switches off, but the earlier request to fix the underlying cause is still open.\n\n**Requested changes**\n\n1. [PROBLEM] The timeout at `music_assistant/providers/wled_audio_sync/bridge.py:157` leaves the stream active, so the zone keeps sending 40 silent packets a second until the stream ends or the plugin stops. Please trace what restarts the zone\u2019s stream about 20 seconds after the TV switches off and [fix the underlying cause](https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615); the timeout can stay as a safety net.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": false,
+   "author_says_untested": true,
    "device": "WLED light with audio sync",
    "bugfix": true,
    "breaking": false,
@@ -55,9 +58,9 @@
     "draft": null
    }
   },
-  "summary": "The timeout fixes the visible symptom and is tested, but the missing stream end behind it is still unexplained. No test on a real WLED device is confirmed yet."
+  "summary": "The timeout works as a safety net, but the earlier request to fix the underlying cause is still open: what restarts the zone's stream is unknown. The author says the change has not been tested on a real WLED light."
  },
- "request_id": "server-9405-push-7637f625e904",
- "seconds": 46.149240561,
- "credits": 51.94804
+ "request_id": "server-9405-refresh-7637f625e904-2612260650",
+ "seconds": 33.45832197700001,
+ "credits": 31.412
 }
