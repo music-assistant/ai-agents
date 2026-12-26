@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fe175d2da53853fc2438d6d34b38311c44dd9573",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 756,
+   "explanation": "This backport to `stable` ships a stored-data migration: it marks every music provider config, and the music controller then rewrites the saved library sync schedules from 12 to 24 hours. Leave #9346 out of 2.11.3, or at least its migration, and let it go out with the next release from `dev`.",
+   "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1034,
+   "explanation": "The check runs while `option` can still be None, before `_default_enqueue_option` resolves it further down, so a request without an option whose configured default is add or next still cancels the pending next/previous step. `play_media` has the same gap where it calls `_drop_pending_step`; resolve the default before deciding to drop the step, otherwise the skip is still lost and the README's claim that enqueued media leaves the step in place is wrong.",
+   "principle": "Fix a problem at its root cause and correct owning location.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "Removing the ListenBrainz top tracks took away the only caller of `can_look_up_recordings`, so the method is now dead code. `store_listed_external_item` in `base.py` also has only test callers left, so nothing in production stores the listed form that `get_listed_external_item` reads; remove what is no longer needed.",
+   "principle": "Prior project decision: remove unused methods.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2210#discussion_r2161912211"
+  }
+ ],
+ "request_id": "server-9341-push-fe175d2da538",
+ "seconds": 198.85796523,
+ "credits": 336.55262
+}
