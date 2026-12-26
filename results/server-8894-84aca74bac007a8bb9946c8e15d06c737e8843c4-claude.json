@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "84aca74bac007a8bb9946c8e15d06c737e8843c4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/podcastfeed/helpers.py",
+   "line": 89,
+   "explanation": "Any host in the episode's redirect chain that answers 401 with a Basic challenge is sent the user's login, even over plain `http`, so a tracker or someone on the network can collect it. A maintainer asked for explicit rules on which hosts may receive the login, and the code still has none.",
+   "fix": "Agree on the host rule with the maintainers and enforce it before setting `login_sent`. At the least, never send the login to a URL that isn't `https`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 850,
+   "explanation": "When a feed redirects to another origin that answers with a Basic challenge, the login is sent there without checking the host or scheme. A redirect from `https` to a plain `http` address therefore exposes the username and password.",
+   "fix": "Apply the same host rule here as for episodes, and refuse to resend the login when `moved_url` isn't `https`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 62,
+   "explanation": "The private helpers `_apply_submitted_values` and `_validate_setup_data`, and `_get_stream_source` in `__init__.py`, have multi-line docstrings with parameter lists, while the team keeps private docstrings to one line.",
+   "fix": "Shorten them to one line and keep any needed reasoning in a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`authorization` defaults to None, and that branch makes the same request as before, so the gpodder, iTunes Podcasts and Overcast callers, which don't pass it, keep their behavior.",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 124
+  },
+  {
+   "fact": "Without a feed login the enclosure URL is returned unchanged with no extra ffmpeg arguments, so feeds without a login play as before.",
+   "file": "music_assistant/providers/podcastfeed/__init__.py",
+   "line": 319
+  }
+ ],
+ "unread": [],
+ "summary": "The feed login works for feed loading, refreshes and playback, and has good tests. Two problems remain around which hosts can receive the login and sending it over plain HTTP, plus one minor docstring point.",
+ "request_id": "server-8894-push-84aca74bac00",
+ "seconds": 80.149422152,
+ "credits": 74.45688
+}
