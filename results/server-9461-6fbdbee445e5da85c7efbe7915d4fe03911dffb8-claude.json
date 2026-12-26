@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6fbdbee445e5da85c7efbe7915d4fe03911dffb8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1301,
+   "explanation": "`auto_launch_provider_id` has no default, but the API parser turns a missing nullable argument into None instead of refusing it. A client that sends only `password_login_enabled` therefore silently clears the saved sign-in method.",
+   "fix": "Refuse a call that leaves the argument out, or keep the stored choice in that case and clear it only on an explicit null."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "With the default policy, the new check in the password sign-in returns True straight away, so existing servers keep accepting passwords for every user.",
+   "file": "music_assistant/controllers/webserver/sign_in_policy.py",
+   "line": 110
+  },
+  {
+   "fact": "Both the auth/login command and the HTTP login route sign in through authenticate_with_credentials and the built-in provider, so the policy check covers both. Administrators skip it.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 593
+  },
+  {
+   "fact": "The unlink guard now counts a password only for an administrator or while the policy accepts passwords, so a user can't remove their last usable sign-in.",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 409
+  },
+  {
+   "fact": "auth/providers uses the extracted list with the same sort order and still skips unavailable providers, so the order that the mobile apps rely on is unchanged.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1116
+  },
+  {
+   "fact": "_get_auth_provider was only renamed to get_auth_provider. No reference to the old name is left in the repository.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1148
+  }
+ ],
+ "unread": [],
+ "summary": "The sign-in policy meets the requirements for this part of backlog#186, with one minor point about a missing argument clearing the saved sign-in method. The PR description says the models pin still has to be bumped before the checks can pass.",
+ "request_id": "server-9461-issue-8099958521",
+ "seconds": 86.81660023299999,
+ "credits": 118.62208
+}
