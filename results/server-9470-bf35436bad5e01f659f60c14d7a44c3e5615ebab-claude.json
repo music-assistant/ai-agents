@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bf35436bad5e01f659f60c14d7a44c3e5615ebab",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only server code that links to /login is the failed sign-in page, and it always adds a non-empty return_url, so its way back still opens the sign-in page.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1761
+  },
+  {
+   "fact": "The join links the server makes open the web app at its root with ?join=, not /login, so guest links don't depend on the removed behavior.",
+   "file": "music_assistant/helpers/guest_access.py",
+   "line": 106
+  },
+  {
+   "fact": "The redirect is relative (./) and keeps the raw query, so it stays under a path prefix such as Ingress or a reverse proxy, and it can't lead to another host.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1388
+  },
+  {
+   "fact": "A server without users still redirects to /setup before the new check, so first-time setup is unchanged.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1374
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Without a return_url, /login now opens the web app with its query kept; sign-ins with a return_url and first-time setup are unchanged, and the README and tests cover the new rule.",
+ "request_id": "server-9470-issue-8105696829",
+ "seconds": 47.15888191000002,
+ "credits": 68.68938
+}
