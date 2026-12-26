@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "10e4f0ae0e2b72a317b0d3a165cbf1859927a1ae",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/login/LoginQrScanner.vue",
+   "line": 5,
+   "explanation": "The dialog has no maximum height or scrolling, and its square camera view makes it roughly 500px tall. On a phone in landscape (about 390px high) the centred dialog runs off the top, taking the close button with it, and Escape and outside taps are blocked, so the user can't close it without rotating or reloading.",
+   "fix": "Add `max-h-[calc(100dvh-2rem)] overflow-y-auto` to the DialogContent, as other dialogs do, and limit the camera view's height so the close button stays in reach."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/login/LoginTextField.vue",
+   "line": 8,
+   "explanation": "Without color-mix() support, Tailwind's alpha utilities fall back to the opaque colour, and style.css only corrects the plain `bg-foreground/5` and `/10` classes. In such older browsers `bg-foreground/3` and `dark:bg-foreground/5` would give the field the same colour as its text, making typed text unreadable.",
+   "fix": "Use a background with a covered fallback, or add these two classes to the `@supports not` block in style.css."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/login/LoginSignIn.vue",
+   "line": 27,
+   "explanation": "The Enter listener wraps the show-password button too. With both fields filled in, a keyboard user who presses Enter on that button to check the password also submits the sign-in.",
+   "fix": "Put `@keyup.enter` on the password LoginTextField, which passes it to the input only."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Login still exposes handleAuthenticationError and handleConnectionError, the two methods App.vue calls through its ref, and still passes the same emit to useConnectFlow.",
+   "file": "src/views/Login.vue",
+   "line": 149
+  },
+  {
+   "fact": "App.vue hides Login with v-show during the first run. The new root element carries no display utility, so the inline display:none still takes effect.",
+   "file": "src/components/login/LoginShell.vue",
+   "line": 5
+  }
+ ],
+ "unread": [],
+ "summary": "The rebuild keeps the connection and sign-in wiring intact. One problem: the QR scanner dialog can't be closed on short screens; there are also two minor points about the text fields.",
+ "request_id": "frontend-3801-issue-8100089349",
+ "seconds": 117.87536593799999,
+ "credits": 100.36512
+}
