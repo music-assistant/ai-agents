@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "54fb010bb641354476be4186c11639845375e664",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2405,
+   "explanation": "The holder is picked by its stored recording id, without checking that its own files still carry it. If the user corrects two swapped ids (file 1 A to B, file 2 B to A), syncing file 1 merges its track into file 2's track; file 2 is then split off as a new track, so its favorite, playlist entries and play count end up on file 1's song.",
+   "fix": "Before joining, re-read the holder's own files and only accept it if one still reports the new recording id; otherwise let the track take on the new id. Add a test that swaps the ids of two files and checks that each keeps its track and favorite."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2396,
+   "explanation": "The new private helpers `_has_file_with_same_item_id`, `_get_recording_holder` and `_join_recording_holder` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten each to a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared track sync is the only caller of detach_retagged_file, and it clears sync_details when the file was detached, so the file then takes the normal add path.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2410
+  },
+  {
+   "fact": "Tracks synced from streaming providers keep their old behavior, because the method returns False unless every mapping of the synced item is on a provider that serves the user's own files.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1047
+  },
+  {
+   "fact": "The new recording_ids field has an empty default, so code that builds TrackSyncDetails without it still works, and an empty value never detaches a file.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 275
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: correcting swapped recording ids can move a song's favorite, playlist entries and play count to another song. There is also one minor docstring point.",
+ "request_id": "server-8991-push-54fb010bb641",
+ "seconds": 151.95280673900004,
+ "credits": 132.81392
+}
