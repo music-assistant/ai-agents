@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a1e262dd0660a22d107ef620646020c1ca98c67f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 578,
+   "explanation": "This README still says the queue releases its audio whenever the protocol that rendered it is detached. That is no longer true when the provider unloads while the device still fetches the stream, so the players README now contradicts the player_queues README.",
+   "fix": "Add the exception here: the audio is kept while the provider unloads and the device still has a request open for the stream."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2033,
+   "explanation": "The audio processing session is cleared even when the audio is kept. An open flow stream does not start that session again, so its later updates are dropped and the audio details stay empty for the tracks it plays on, also after the player is back.",
+   "fix": "Only clear the audio processing details when the audio is released too."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production caller of on_player_detached passes provider_unloading explicitly, and the default of False keeps the old release for any other call.",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 760
+  },
+  {
+   "fact": "unload_provider sets provider.unloading before it unloads dependent providers and detaches the protocols, so the flag is already set when _unbind reads it.",
+   "file": "music_assistant/mass.py",
+   "line": 1479
+  },
+  {
+   "fact": "Only GET requests of the current session whose connection is still open count as fetching, so a device that closed its connection does not keep the audio.",
+   "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+   "line": 514
+  },
+  {
+   "fact": "Kept audio that nobody reads is still released by the buffer's own inactivity monitor, so a stream slot is not held forever.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1215
+  }
+ ],
+ "unread": [],
+ "summary": "One problem and one minor point: the players README still describes the old release on every detach, and the audio details are cleared for a stream that plays on. Keeping the audio itself looks sound.",
+ "request_id": "server-9445-issue-8093741345",
+ "seconds": 111.75916306,
+ "credits": 117.25692
+}
