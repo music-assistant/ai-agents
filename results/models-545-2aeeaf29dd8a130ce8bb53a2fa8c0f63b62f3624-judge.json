@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2aeeaf29dd8a130ce8bb53a2fa8c0f63b62f3624",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "update() overwrites an existing scalar only for popularity, last_refresh and last_musicbrainz_lookup. A changed rating is therefore dropped whenever metadata is merged, and no test covers this. A maintainer asked on the companion server PR that a new rating in the file comes through.",
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 263
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The new field is backwards compatible. There's just one small change needed in how metadata updates are handled.\n\n**Requested changes**\n\n1. [PROBLEM] Music Assistant keeps the old star rating when a file's rating changes (see the comment on `metadata.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant_models/media_items/metadata.py",
+    "line": 263,
+    "body": "[PROBLEM] If you change a file's rating from 3 to 5 stars, Music Assistant still shows 3 stars after merging the updated metadata. Add `rating` next to `popularity` in the list of fields that can overwrite existing values on line 317. Please add a short test that checks the new rating replaces the old one.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a changed rating is dropped when metadata is merged through update(). The new field is otherwise fine, and no backlog item is linked."
+ },
+ "request_id": "models-545-issue-8080575425",
+ "seconds": 30.667660966,
+ "credits": 24.21986
+}
