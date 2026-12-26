@@ -1,0 +1,111 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f3325540ec3e9f25b744e5169c1ab3ebef4942a2",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A clear during a play_index only schedules a stop, which waits for the playback lock while _load_item is still awaiting stream details or the buffer. _make_start_item_current then sets the removed item as current without checking that it is still queued, and the item is still sent to the player. The new check after play_media only skips a second assignment. An idle queue keeps its current item, and update_items does not resync because the clear reset index_in_buffer. The new clear test only slows play_media, so it misses this.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3858
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers, such as _step, have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. It has no functional effect.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 2993
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Play right after a single Next on a paused player must start the selected track instead of resuming the old one, with a test.",
+    "raised_by": [
+     "review-5058004383"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Pausing or stopping before a Next or Previous starts its track must reset the saved position, so Play starts at the beginning.",
+    "raised_by": [
+     "review-5058004384"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Switching to a live source or having a seek refused right after Next must end the transition, so the queue follows its player again.",
+    "raised_by": [
+     "review-5058122286"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Powering off a group while Next waits for its speakers must not leave the previous track's saved position on the new track.",
+    "raised_by": [
+     "review-5058122296"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Stop must still reach a stopped speaker that already accepted the first track of two quick Nexts.",
+    "raised_by": [
+     "review-5058122305"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A Next or Previous that gives up on a busy player must end its transition, with a test.",
+    "raised_by": [
+     "review-5058365913"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! All six earlier requests are fixed, including the case where Next or Previous gives up waiting for a busy player, which now has a test. The tests cover interrupted track changes well, with one gap left when clearing the queue.\n\n**Requested changes**\n\n1. [PROBLEM] Clearing the queue while a track is loading can leave the empty queue showing the removed track (see the comment on `controller.py` at line 3858).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3858,
+    "body": "[PROBLEM] This check only covers clearing the queue while the player is starting the track. If someone clears the queue earlier, while the track is still loading, Music Assistant marks the removed track as current and sends it to the player, so the empty queue still shows it after playback stops. Check that the track is still in the queue as soon as it finishes loading, before making it current or sending it to the player, and add a test that clears the queue during loading.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "network speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: clearing the queue while a track is still loading puts the removed track back as the current item. All earlier requested changes are fixed."
+ },
+ "request_id": "server-9431-issue-8082428428",
+ "seconds": 73.93441135800003,
+ "credits": 88.96816
+}
