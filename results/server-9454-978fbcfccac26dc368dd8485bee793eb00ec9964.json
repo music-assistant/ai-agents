@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "978fbcfccac26dc368dd8485bee793eb00ec9964",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2495,
+   "explanation": "Only the latest batch's removals are subtracted from newly queued positions. If the original listing is [x, y, a, b, a], removing x, then y, then the first a during the second batch leaves the requested position at 2 instead of 1; with other shifts this can delete the wrong duplicate. Track cumulative position changes for requests from the original listing."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2052,
+   "explanation": "The checksum still matches stale pages when Spotify reorders tracks or replaces one song with another before its snapshot ID updates. The controller then resolves a stale position and Spotify's uncached removal lookup deletes whichever song now occupies it; verify the selected identity against fresh data before deleting."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 585,
+   "explanation": "The controller retains the latest background task for every playlist/user pair indefinitely, including the pending item sets of failed or cancelled removals. Remove completed entries, including tasks cancelled before their handler starts, without discarding a newer task for the same key."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2515,
+   "explanation": "The loop over an arbitrarily large selection never suspends, and scanning and removing candidates repeatedly is quadratic for repeated URIs. Yield cooperatively on every iteration and avoid repeatedly scanning large duplicate groups."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2438,
+   "explanation": "The new private removal helpers use multiline docstrings with parameter lists and implementation details. Keep private-method docstrings to one line and put necessary implementation explanations beside the relevant code."
+  }
+ ],
+ "request_id": "server-9454-issue-8100297444",
+ "seconds": 30.84718073900001,
+ "credits": 39.59372
+}
