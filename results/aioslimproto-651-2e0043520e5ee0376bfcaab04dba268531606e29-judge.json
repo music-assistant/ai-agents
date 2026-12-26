@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2e0043520e5ee0376bfcaab04dba268531606e29",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The path is real. While a gapless stream is pending, STMu sets the state to STOPPED. A stop before that stream's STMs then returns early, without sending `q` or setting `_stream_stopped`, so the track plays on. It is not critical: the early return predates this PR, the window only exists when the next track starts late, the reported state matches what the player does, and a second stop works.",
+    "file": "aioslimproto/client.py",
+    "line": 519
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_process_stat_stml` only checks for PAUSED and `_start_held`, so an STMl that arrives just after a stop sets BUFFER_READY. This predates the PR, and only affects streams started without autostart in a short race.",
+    "file": "aioslimproto/client.py",
+    "line": 1500
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The fix handles late start reports correctly once the stop reaches the player, and the tests cover both that case and normal gapless playback. There's one more case where a stop can get lost.\n\n**Requested changes**\n\n1. [PROBLEM] If someone presses Stop between tracks during gapless playback, the next track can play anyway (see the comment on `aioslimproto/client.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "aioslimproto/client.py",
+    "line": 519,
+    "body": "[PROBLEM] When the previous track ends, the client already considers the player stopped, even if it has requested the next track and is still waiting for it to start. Pressing Stop at that point does nothing, so the next track plays anyway. Please still send the stop command and mark the stream as stopped while a start is pending, and add a test for a stop between the end report (`STMu`) and the next start report (`STMs`).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Squeezebox or Squeezelite player",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The fix works for a stop sent while a track is starting. One problem remains: a stop between the end of one track and the start of a pending gapless track is still lost."
+ },
+ "request_id": "aioslimproto-651-issue-8085241222",
+ "seconds": 33.88076968199999,
+ "credits": 28.40302
+}
