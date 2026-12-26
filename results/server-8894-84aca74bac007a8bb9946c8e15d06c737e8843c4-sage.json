@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "84aca74bac007a8bb9946c8e15d06c737e8843c4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 95,
+   "explanation": "The guard that keeps a login out of the podcast id and cache key only runs for new setups and only checks `.password`. A new feed such as `https://token@host/feed` passes, and so does reconfiguring a plain feed to `https://user:pass@host/feed`, so the credential ends up in `podcast_id` and the library. Check `username or password`, and on reconfigure only exempt a feed URL that is unchanged from the stored one.",
+   "principle": "MUST handle secrets carefully: mask secure config values in serialization and never write credentials to logs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4882#discussion_r3634243924"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 79,
+   "explanation": "If the user enters a password but leaves the username empty, the password is silently discarded and setup continues without a login, so a protected feed then fails with a generic unavailable error. Return a form error asking for the username instead.",
+   "principle": "MUST never silently swallow errors or anomalous data; let it propagate or raise.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 63,
+   "explanation": "The private helper `_apply_submitted_values` has a multi-paragraph docstring with a parameter list, as do `_validate_setup_data` and `_get_stream_source` in `__init__.py`. Reduce each to one line and keep any needed rationale in a short inline comment.",
+   "principle": "Docstrings should be brief and tell the caller what the method does; a single-line docstring is fine for simple functions, and inner workings belong in inline comments.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8894-push-84aca74bac00",
+ "seconds": 151.329367193,
+ "credits": 95.9547
+}
