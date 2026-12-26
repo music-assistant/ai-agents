@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "864e3297eb9ad9df7205e018f9108d2abc5584c2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/settings/sign-in/SignInPolicyCard.vue",
+   "line": 205,
+   "explanation": "The \"always shows the login page\" address is built from the current page's origin and path. Over Home Assistant Ingress this gives a `/hassio_ingress/<token>/?local=1` URL, and over Remote Access it gives `https://app.music-assistant.io/?local=1` with no `remote_id`, so an administrator may copy an address that does not open this server's login page; use the server's `external_url`/`internal_url` in those sessions, or hide the address.",
+   "principle": "The policy card must provide a working escape-hatch URL for the login page",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/190"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/settings/useSignInPolicy.ts",
+   "line": 86,
+   "explanation": "Every load failure, including timeouts and server errors, is only logged with `console.warn` while the global error toast is suppressed, so on a failed first load the whole policy card disappears without explanation. Keep only the expected no-permission case quiet, and show a toast or error state for other failures.",
+   "principle": "Surface API-call failures to the user via the shared vue-sonner toast instead of swallowing them",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
+  }
+ ],
+ "request_id": "frontend-3802-issue-8101693595",
+ "seconds": 56.342413408,
+ "credits": 61.46228
+}
