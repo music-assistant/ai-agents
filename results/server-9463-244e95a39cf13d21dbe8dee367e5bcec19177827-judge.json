@@ -1,0 +1,71 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "244e95a39cf13d21dbe8dee367e5bcec19177827",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "A source that is disabled or failed to load is not in mass._providers, so get_provider returns None even with return_unavailable=True and its mapping is not counted. The count can drop to 1, and a changed file then replaces or clears a like the user set, based on a rating the media server stored. The old provider_domain check still counted a second local source that was not loaded. It is not critical because it needs the off-by-default ratings-as-likes setting, an unloaded source and a changed file together.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 3550
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Only one rating is stored per library item, and each source compares its own rating with it. Plex and OpenSubsonic set no date_added and the merge takes the new rating, so two sources that rate an item differently each rewrite it on every sync. The stored rating is then that of whichever synced last. The new tests only cover a single source.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2635
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach looks sound, and the tests cover ratings from a single source. Two cases need attention when the same library item comes from more than one source.\n\n**Requested changes**\n\n1. [PROBLEM] A changed local file can overwrite or clear a user's like when another source isn't loaded (see the comment on `filesystem_local/__init__.py`).\n2. [PROBLEM] When two sources disagree on a rating, the stored rating keeps switching to whichever source synced last (see the comment on `music_provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 3550,
+    "body": "[PROBLEM] This check skips a source that's disabled or failed to load, so the local file can appear to be the only source of ratings. If the user has turned on ratings as likes, a change to that file can then overwrite or clear a like they set themselves. Treat any source that can't be found as one that may supply ratings, and add a test with the other source not loaded.",
+    "suggestion": "        return provider is None or (\n            isinstance(provider, MusicProvider) and provider.provides_ratings\n        )"
+   },
+   {
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2635,
+    "body": "[PROBLEM] If a track has different ratings in Plex and Navidrome, each sync treats the other server's rating as a change. That rewrites the library item every time and leaves the last server's rating in place, even though the user hasn't changed either rating. Compare each source's rating with the last one it supplied, or set a consistent rule for which source takes precedence, and add a test with two sources.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems, both with more than one source on an item: an unloaded source is not counted as giving ratings, and differing ratings make every sync rewrite the item. No backlog item is linked and no hardware test is needed."
+ },
+ "request_id": "server-9463-issue-8106525466",
+ "seconds": 65.04181126100002,
+ "credits": 59.05736
+}
