@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e21e192fb477e0fa7b8c87fd33cfdabecbb2ef12",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The gap is real: DLNA play_media sets PLAYING optimistically and publishes it when it returns, so the check after the body passes and the wait ends before the device confirms. A STOPPED event handled after that is published as idle with transitioning already cleared. It is not critical: it needs a late event, the skipped wait existed before this PR, the effect is a brief wrong queue state, and the PR fixes the case where the stop arrives during the command.",
+    "file": "music_assistant/controllers/players/state_updates.py",
+    "line": 359
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only in the PR template's example comment in the description; this PR changes server playback waiting, not the frontend."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only in the PR template's example comment; this PR has no frontend page."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only in the PR template's example comment; this PR has no dialogs."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only in the PR template's example comment; this PR has no UI code."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This fixes the case where the speaker reports a stop while the play command is still running. There's one timing issue left.\n\n**Requested changes**\n\n1. [PROBLEM] The queue can still briefly show playback as stopped if the speaker reports a stop just after the play command returns (see the comment on `state_updates.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/players/state_updates.py",
+    "line": 359,
+    "body": "[PROBLEM] The DLNA provider marks the speaker as playing before the speaker confirms it, so this check can end the wait too soon. When switching tracks, a stop reported just after the play command returns can then briefly show up on the queue. Wait for the speaker itself to confirm playback and add a test where the stop arrives after the command returns.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "DLNA speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a DLNA stop reported just after the play command returns can still show on the queue. The linked backlog item comes from the PR template and does not apply, and no test of this change on a real DLNA speaker is confirmed yet."
+ },
+ "request_id": "server-9440-issue-8085696242",
+ "seconds": 87.58156235300001,
+ "credits": 60.73604
+}
