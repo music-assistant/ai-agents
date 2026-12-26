@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c1dbb07cb161859e7e0e35dbdfb115835aaf9a3f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/login/LoginTextField.vue",
+   "line": 9,
+   "explanation": "On older TV and Android runtimes without `color-mix()`, `bg-foreground/3` and `dark:bg-foreground/5` fall back to the opaque text colour, so typed text is black on black or white on white. The fallback in `style.css` only covers the plain `bg-foreground/5` and `/10` classes; the old page used plain rgba colours.",
+   "fix": "Use plain rgba values for both field backgrounds, such as `bg-[rgb(0_0_0/3%)]` and `dark:bg-[rgb(255_255_255/5%)]`, or extend the fallback in `style.css`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 2115,
+   "explanation": "Removing `getSubtitle` from `Login.vue` drops the last use of `login.subtitle`, `login.auto_connecting`, `login.sign_in_to_continue` and `login.establishing_connection`. The four strings stay in `en.json` and keep being sent for translation.",
+   "fix": "Remove these four keys from `en.json`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Login still exposes handleAuthenticationError and handleConnectionError, the only two methods App.vue calls on it.",
+   "file": "src/views/Login.vue",
+   "line": 149
+  },
+  {
+   "fact": "App.vue hides Login with v-show during the first run. The new root element has no display utility, so the inline display: none still works.",
+   "file": "src/components/login/LoginShell.vue",
+   "line": 5
+  },
+  {
+   "fact": "App.vue applies the theme preference when it mounts, before sign-in, so the page's theme colours don't depend on the removed v-app wrapper.",
+   "file": "src/App.vue",
+   "line": 536
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: field backgrounds that turn opaque on older TV and Android runtimes, and four translation strings that are no longer used. The QR scanner dialog now scrolls within the screen height, and Enter on the show/hide password button no longer submits the form.",
+ "request_id": "frontend-3801-issue-8100403523",
+ "seconds": 100.429509079,
+ "credits": 98.41338
+}
