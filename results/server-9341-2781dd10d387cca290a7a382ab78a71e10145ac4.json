@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "2781dd10d387cca290a7a382ab78a71e10145ac4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2393,
+   "explanation": "An unchanged checksum leaves the original Spotify pages cached for their default 30 days, even when the weekly full sync runs. Changes invisible to the marker, such as a replacement of an older track, therefore remain undetected well beyond the promised week; expire original pages at the full-read interval too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2473,
+   "explanation": "Rebuilding a large library loops over every cached page without a guaranteed suspension, so memory-cache hits can block the audio event loop. Add a cooperative yield on each iteration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 457,
+   "explanation": "The album listing still parses and yields an unbounded number of cached items without suspending, unlike the track listing. Add a cooperative yield per item here and in the saved-show listing."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 290,
+   "explanation": "The new revision dictionary retains every controller identifier indefinitely, including controllers that unsubscribe or disappear. Bound the dictionary or expire inactive entries so a long-running server does not accumulate obsolete polling state."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1984,
+   "explanation": "The new private helper's multiline docstring explains migration internals rather than its caller-facing contract. Keep it to one line and move the necessary rationale into inline comments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2437,
+   "explanation": "The new private page-rebuilding helper has an extensive parameter-list docstring, contrary to the project's one-line convention for private methods."
+  }
+ ],
+ "request_id": "server-9341-push-2781dd10d387",
+ "seconds": 30.27156670299999,
+ "credits": 272.4156
+}
