@@ -1,0 +1,193 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2781dd10d387cca290a7a382ab78a71e10145ac4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The removed ListenBrainz top tracks code was the only production caller of can_look_up_recordings and store_listed_external_item. This is harmless leftover code that can be cleaned up on dev.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 809
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on an earlier head and waived by a maintainer, who decided to keep #9346 in 2.11.3 (review-5054238971).",
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 756
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The default option is only resolved at line 1121, after this check, so a request without an option still drops a pending step when the default only enqueues. It needs a non-default setting and a request within the one-second debounce, and the step was always dropped before this PR.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1034
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Originally requested pages do keep the default 30-day expiry while the ETag is unchanged, so the weekly full sync can read them from the cache. The pages were already cached this way before this PR, and a newly saved item or a changed item count alters the ETag, so only rare changes deeper in the list are seen late.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2371
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "There is no in-memory cache hit here: every cache read awaits the database, and every cache write also awaits a worker thread, so each iteration that stores a page suspends.",
+    "file": "music_assistant/controllers/cache/controller.py",
+    "line": 299
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The library sync that consumes these listings already yields to the event loop in its per-item loops for albums and podcasts, and the other consumer collects them cooperatively. The per-item parsing in these listings is not new in this PR.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2117
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The dictionary holds one integer per controller identifier or address, and repeat polls reuse the same entry. A home has few Plex controllers, so growth is negligible in normal use.",
+    "file": "music_assistant/providers/plex_connect/timeline.py",
+    "line": 290
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring that explains migration internals, while the team's convention is one line for private methods.",
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 1984
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a docstring with a full parameter list, while the team's convention is one line for private methods.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2437
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; this PR is a server backport and does not claim to cover it."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; this PR is a server backport and does not claim to cover it."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; this PR is a server backport and does not claim to cover it."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; this PR is a server backport and does not claim to cover it."
+   },
+   {
+    "requirement": "backlog#721: the proxy service, hosted by the Open Home Foundation.",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item and not part of the commits listed in this PR."
+   },
+   {
+    "requirement": "backlog#721: Music Assistant can send catalog and metadata requests through the proxy.",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item and not part of the commits listed in this PR."
+   },
+   {
+    "requirement": "backlog#721: the MusicBrainz lookups for one item combined into a single request.",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item and not part of the commits listed in this PR."
+   },
+   {
+    "requirement": "backlog#721: switch the proxy on in the 2.12 beta.",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item; it concerns the beta, not this stable release."
+   },
+   {
+    "requirement": "backlog#721: explain the proxy in the docs.",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item; the work is in the documentation repository."
+   },
+   {
+    "requirement": "backlog#721: switch the proxy on in the stable release.",
+    "status": "not-applicable",
+    "evidence": "None of the commits listed in this PR claims to do this."
+   },
+   {
+    "requirement": "backlog#721: remove the API keys that are built into Music Assistant.",
+    "status": "not-applicable",
+    "evidence": "None of the commits listed in this PR claims to do this."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Leave the library sync schedule migration (#9346) out of the 2.11.3 stable release.",
+    "raised_by": [
+     "review-5054220804"
+    ],
+    "settled_by": [
+     "review-5054238971"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @github-actions[bot]! The backport looks good for the 2.11.3 stable release. Our earlier request to leave out the library sync schedule change (#9346) remains withdrawn following a maintainer\u2019s decision to keep it in this release.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker, AirPlay speaker and WiiM speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The stable backport has no critical issues or problems, only a few minor points. The earlier migration point stays waived by a maintainer, and no test on real hardware has been reported yet."
+ },
+ "request_id": "server-9341-push-2781dd10d387",
+ "seconds": 86.302803687,
+ "credits": 85.69926
+}
