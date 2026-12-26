@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c641307447bf4c1d2b566518fd2f210bc209df57",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/login/LoginSignIn.vue",
+   "line": 85,
+   "explanation": "The login page gets a new visible status line, but the PR has no screenshot or video. The project requires one for every UI change (https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327).",
+   "fix": "Add before and after screenshots of the login page, including at phone width."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useConnectFlow.ts",
+   "line": 266,
+   "explanation": "Only goBack ends the sign-in in the browser. If the user submits a password while it is open and presses Cancel on the connecting screen, cancelConnection returns to the server choice with the listener still running, so a later browser return reconnects the app, or sends the code to another server chosen meanwhile.",
+   "fix": "Call cancelExternalLogin() in cancelConnection too, and in retry, which also returns to the server choice."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/companion.ts",
+   "line": 279,
+   "explanation": "A failed wait_for_sign_in_return is only logged and becomes null, the same as a timeout. The \"Complete sign-in in your browser\" line then disappears without a reason, even if the user finishes in the browser; the project's standards say never to swallow errors.",
+   "fix": "Let the wait reject and show the failure in loginError, unless the sign-in was cancelled."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useLinkSignIn.ts",
+   "line": 51,
+   "explanation": "Linking an account still calls openIdentityProvider, which navigates the desktop app's own window. Identity providers that refuse embedded browsers, the reason for backlog#193, can therefore be used to sign in but still not to link an account.",
+   "fix": "Use the system browser for linking too, or record it as a follow-up in backlog#193."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": null,
+   "explanation": "The PR is ticked as \"Maintenance / chore\", but it changes how desktop users sign in. That box sets the label and the release notes section, so users would not find the change under features or enhancements.",
+   "fix": "Tick \"New feature\" or \"Enhancement\" instead."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only other caller of openIdentityProvider passes no abort signal, so moving window.stop() into an abort listener does not change account linking.",
+   "file": "src/composables/useLinkSignIn.ts",
+   "line": 51
+  },
+  {
+   "fact": "stopAutoLaunch still aborts through cancelExternalLogin, and window.stop() is registered before the page navigates, so stopping an automatic sign-in in a normal browser still works.",
+   "file": "src/composables/login/useSignInStep.ts",
+   "line": 104
+  },
+  {
+   "fact": "Completing a sign-in on a page that is still connected is safe, because handleLocalConnect returns early unless the API is disconnected.",
+   "file": "src/App.vue",
+   "line": 285
+  },
+  {
+   "fact": "takeExternalLoginReturn still removes the callback parameters from the address and passes the same values on to takeExternalLogin, so its caller in useAutoConnect gets the same result.",
+   "file": "src/helpers/external_login.ts",
+   "line": 97
+  }
+ ],
+ "unread": [],
+ "summary": "One problem, the missing screenshots, and four minor points, mainly a cancel path that leaves the browser sign-in running and a listener failure that is not shown. The description says the round trip in the desktop app with a real browser has not been tried yet.",
+ "request_id": "frontend-3806-issue-8104147963",
+ "seconds": 115.36426324999996,
+ "credits": 79.28412
+}
