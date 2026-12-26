@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f281d55b0c95107462d9e16f10a766ac2c0ea5a0",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/audiomuse_ai/provider.py",
+   "line": 103,
+   "explanation": "This warning logs the unredacted base URL and up to 200 characters of the server's response body, potentially exposing embedded credentials or tokens. Redact the URL and log the HTTP status instead of the response body."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiomuse_ai/provider.py",
+   "line": 101,
+   "explanation": "AudioMuseClient raises AudioMuseError without a cause for every non-200 response, so HTTP 401, 403 and 429 all become `server_unexpected_answer`. Check `err.status` first to report rejected credentials and rate limits correctly."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 1068,
+   "explanation": "A generic wrapper such as SetupFailedError or ProviderUnavailableError overrides the specific login or rate-limit translation detected from the HTTP response. Preserve explicit provider translations, but let the HTTP status take precedence over generic defaults so users know whether to check credentials or wait."
+  }
+ ],
+ "request_id": "server-9426-push-f281d55b0c95",
+ "seconds": 25.09683939700001,
+ "credits": 207.77788
+}
