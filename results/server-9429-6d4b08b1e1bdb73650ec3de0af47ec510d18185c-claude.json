@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6d4b08b1e1bdb73650ec3de0af47ec510d18185c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The live source is now kept only while the player's announcement flag is set. The queue's own play media returns early while that flag is set, so ordinary playback still releases the source.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 854
+  },
+  {
+   "fact": "The new for_group behavior of _free_for_announcement (short stop timeout, no held queue on the player) is used only when freeing members of an idle group. An announcement on the player itself goes through _prepare_for_announcement, which keeps the default.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1064
+  },
+  {
+   "fact": "The announcement locks are taken in sorted id order and before any playback lock, and no other command takes them, so announcements that share a speaker can't wait for each other in a circle.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1110
+  },
+  {
+   "fact": "A freed player's announcement flag is cleared in a finally block, also when the clip or the restore fails, so its queue doesn't keep ignoring player updates.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 903
+  },
+  {
+   "fact": "Lock cleanup on unregistering a player loops over every PlayerLockPurpose, so the new announcement lock is removed too.",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 877
+  }
+ ],
+ "unread": [],
+ "summary": "No open findings. The README now documents that a member interrupted by an announcement to its idle group shows as stopped, and the maintainer settled the remaining universal group point as existing behavior.",
+ "request_id": "server-9429-issue-8082174450",
+ "seconds": 133.78850960100002,
+ "credits": 120.24602
+}
