@@ -1,0 +1,185 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "344a48c08e5cee25a8f2ec8e1511553dfecc93b0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "An ordinary search for the same text only calls dismissLine, which leaves contextId unchanged, so the pending AI answer passes the check at line 99 and replaces the text and results. This can happen while a slow AI service is answering, but the user asked for the AI search and can return with one click, so it is not critical.",
+    "file": "src/composables/useAiSearch.ts",
+    "line": 76
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The component was already far over the 300 to 400 line guideline, and the AI line adds markup and label logic that could be its own component. The stateful part is already in a composable, so this is optional.",
+    "file": "src/components/CommandCenter.vue",
+    "line": 172
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The role=\"status\" element is inside the v-if block, so it is inserted together with its text, which some screen readers do not announce. The text itself stays readable.",
+    "file": "src/components/CommandCenter.vue",
+    "line": 179
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The button only shows when the server returns AI search info for the current user, and null hides it. Party guests are also skipped locally, and music quiz guests are limited to the quiz view. Leaving the decision on other guest accounts to the server is the intended boundary, and nothing here shows that it lets them in.",
+    "file": "src/composables/useAiSearch.ts",
+    "line": 139
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Availability is checked again on every open. The old name could only show for the short time that request takes, and only after the engine was changed, so this is not a realistic problem in normal use.",
+    "file": "src/composables/useAiSearch.ts",
+    "line": 144
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs the user to type the AI's exact search text by hand later. Only the extra hint is then hidden, while the main Search with AI button stays available.",
+    "file": "src/composables/useAiSearch.ts",
+    "line": 69
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comments on isOpen and query mostly repeat the property names. This is a small, optional cleanup.",
+    "file": "src/composables/useAiSearch.ts",
+    "line": 24
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#775: server: one command that turns a text into at most three searches, with a deadline and limits",
+    "status": "not-applicable",
+    "evidence": "Server work, in the related backend PR music-assistant/server#9421; this PR only calls the command."
+   },
+   {
+    "requirement": "backlog#775: frontend: the button next to the media type selection, for anyone who connected an AI service",
+    "status": "met",
+    "evidence": "src/components/CommandCenter.vue:110; tests/components/CommandCenter.test.ts, \"names the AI service on the button and needs a searchable text\""
+   },
+   {
+    "requirement": "backlog#775: frontend: the line below few or no results that offers the same search",
+    "status": "met",
+    "evidence": "src/components/CommandCenter.vue:378 and :905; tests/components/CommandCenter.test.ts, \"offers the AI below fewer than three results\""
+   },
+   {
+    "requirement": "backlog#775: frontend: the suggestion runs as an ordinary search, with an \"AI searched for\" line and the other guesses as buttons",
+    "status": "met",
+    "evidence": "src/components/CommandCenter.vue:172; tests/components/CommandCenter.test.ts, \"searches for the first suggestion and offers the others\""
+   },
+   {
+    "requirement": "backlog#775: docs",
+    "status": "not-applicable",
+    "evidence": "This PR covers only the frontend part of the item."
+   },
+   {
+    "requirement": "backlog#775: the same in the mobile app",
+    "status": "not-applicable",
+    "evidence": "This PR covers only the frontend part of the item."
+   },
+   {
+    "requirement": "backlog#775: on request only, so no setting",
+    "status": "met",
+    "evidence": "src/composables/useAiSearch.ts:79 is only called from the two buttons, and no setting is added; tests/components/CommandCenter.test.ts checks that typing alone sends nothing."
+   },
+   {
+    "requirement": "backlog#775: only the typed text goes to the AI",
+    "status": "met",
+    "evidence": "src/composables/useAiSearch.ts:87 sends the typed text, plus the selected media types as a filter for the server."
+   },
+   {
+    "requirement": "backlog#775: nothing is played, and the search itself and play by name stay without AI",
+    "status": "met",
+    "evidence": "src/components/CommandCenter.vue:645 keeps the ordinary search without AI; tests/components/CommandCenter.test.ts checks that nothing is played."
+   },
+   {
+    "requirement": "backlog#775: guests have no access",
+    "status": "met",
+    "evidence": "src/composables/useAiSearch.ts:139 skips party guests, and the button stays hidden when the server returns no AI search for the user; tests/composables/useAiSearch.test.ts, \"asks nothing for a party guest\""
+   },
+   {
+    "requirement": "backlog#123: route onboarding at /onboarding, requiresAdmin for now, with the trigger in App.vue routing there",
+    "status": "not-applicable",
+    "evidence": "The PR does not cover this item; its number only appears in the example text of the PR template."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and ?step= deep-links a step",
+    "status": "not-applicable",
+    "evidence": "The PR does not cover this item; its number only appears in the example text of the PR template."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog on top of the page",
+    "status": "not-applicable",
+    "evidence": "The PR does not cover this item; its number only appears in the example text of the PR template."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui only, no new Vuetify",
+    "status": "not-applicable",
+    "evidence": "The PR does not cover this item; its number only appears in the example text of the PR template."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This covers the frontend requirements for music-assistant/backlog#775. There's one issue to fix before it's ready.\n\n**Requested changes**\n\n1. [PROBLEM] A late AI response can overwrite a regular search the user ran in the meantime (see the comment on `useAiSearch.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/useAiSearch.ts",
+    "line": 76,
+    "body": "[PROBLEM] If someone starts a regular search for the same text while waiting for an AI response, the response still replaces their search text and results when it arrives. Make sure clearing the AI line also tells Music Assistant to ignore the pending response, and add a test for this sequence.",
+    "suggestion": "    contextId += 1;\n    line.value = undefined;"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The frontend part of music-assistant/backlog#775: the Search with AI button, the offer below few results and the \"AI searched for\" line. Server, docs and mobile app are not part of it.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a late AI answer can replace an ordinary search the user ran in the meantime. The frontend part of the spec is met."
+ },
+ "request_id": "frontend-3786-issue-8080421096",
+ "seconds": 88.87657515199999,
+ "credits": 72.6256
+}
