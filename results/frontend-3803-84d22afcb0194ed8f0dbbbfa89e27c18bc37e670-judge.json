@@ -1,0 +1,156 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "84d22afcb0194ed8f0dbbbfa89e27c18bc37e670",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The mismatch is real: the check leaves out the portal origin that canReturnToRemoteApp also requires. It needs a remote connection outside app.music-assistant.io, which the code describes as testing/development (?remote=1), plus Home Assistant set to open by itself and an External URL. On the portal both checks agree, and the case without supports_remote_app is tested.",
+    "file": "src/composables/login/useSignInStep.ts",
+    "line": 121
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The delay is a deliberate choice, and its comment already accounts for the fade-in. The 300 ms visibility delay runs from mount, so it overlaps with connecting and loading the methods. The way out keeps working while the sign-in is being started, it opens once per tab, and ?local=1 avoids it. A longer delay is an optional improvement.",
+    "file": "src/composables/login/useSignInStep.ts",
+    "line": 18
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comment does not restate the condition: it explains why this step uses the status message as its title and shows no separate message.",
+    "file": "src/components/login/LoginProgress.vue",
+    "line": 50
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "SignInPolicyCard.vue hardcodes ?local=1 while the login page reads FULL_LOGIN_PARAM. They match today, so this is only a maintainability improvement.",
+    "file": "src/components/settings/sign-in/SignInPolicyCard.vue",
+    "line": 198
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#187: The password form can be hidden by policy.",
+    "status": "met",
+    "evidence": "src/composables/login/useSignInStep.ts:54; tests/views/Login.test.ts, \"shows only the buttons of the methods\""
+   },
+   {
+    "requirement": "backlog#187: The password form always comes back with /?local=1.",
+    "status": "met",
+    "evidence": "src/helpers/login_page.ts:12; tests/views/Login.test.ts, \"shows the form for ?local=1, which stays in the address\""
+   },
+   {
+    "requirement": "backlog#187: Auto-launch with an escape hatch.",
+    "status": "met",
+    "evidence": "src/composables/login/useSignInStep.ts:81; tests/views/Login.test.ts, \"says where it goes and starts the sign-in after a moment\" and \"stops on request and shows the normal page\""
+   },
+   {
+    "requirement": "backlog#187: Tests, for the part this PR covers.",
+    "status": "met",
+    "evidence": "tests/views/Login.test.ts, \"the sign-in policy of the server\"; tests/composables/useExternalSignIn.test.ts; src/helpers/login_page.test.ts"
+   },
+   {
+    "requirement": "backlog#187: The three emits towards App.vue stay as they are.",
+    "status": "met",
+    "evidence": "src/composables/useConnectFlow.ts still emits connected, local-connect and authenticated; the diff changes none of them"
+   },
+   {
+    "requirement": "backlog#187: The login page shows every sign-in method the server offers.",
+    "status": "not-applicable",
+    "evidence": "Delivered by frontend#3772 and frontend#3774 according to the backlog item"
+   },
+   {
+    "requirement": "backlog#187: External sign-ins use PKCE and a one-time code, also on a plain http address.",
+    "status": "not-applicable",
+    "evidence": "Delivered by frontend#3780 and frontend#3795 according to the backlog item"
+   },
+   {
+    "requirement": "backlog#187: Parity PR 1, the login logic moves into useConnectFlow.",
+    "status": "not-applicable",
+    "evidence": "Delivered by frontend#3797 according to the backlog item"
+   },
+   {
+    "requirement": "backlog#187: Parity PR 2, the login template is rebuilt in shadcn.",
+    "status": "not-applicable",
+    "evidence": "Assigned to frontend#3801 in the backlog item"
+   },
+   {
+    "requirement": "backlog#187: Home Assistant on the same path, including the remote button rule, hand-back with state and removal of the length-8 rule.",
+    "status": "not-applicable",
+    "evidence": "Outside the part the backlog item assigns to this PR; Home Assistant on a direct connection is assigned to frontend#3781"
+   },
+   {
+    "requirement": "backlog#187: Error states next to the sign-in button.",
+    "status": "not-applicable",
+    "evidence": "Assigned to frontend#3788 in the backlog item"
+   },
+   {
+    "requirement": "backlog#187: Land or close frontend#2896, frontend#2617 and frontend#2898 before the parity PRs.",
+    "status": "not-applicable",
+    "evidence": "Concerns the order of other PRs, not this change"
+   },
+   {
+    "requirement": "backlog#123: Route onboarding at /onboarding, with the trigger in App.vue.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears in the PR description only as the template's example link"
+   },
+   {
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress, and ?step= deep links.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears in the PR description only as the template's example link"
+   },
+   {
+    "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears in the PR description only as the template's example link"
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears in the PR description only as the template's example link"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The sign-in policy works as intended, and users still have a clear way to choose another sign-in method. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the part of backlog#187 that hides the password form by policy, brings it back with ?local=1, and opens a sign-in method by itself with a way out.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes; three optional minor points remain and the part of backlog#187 this PR covers is met. The description says it merges after music-assistant/server#9461 and is stacked on #3802."
+ },
+ "request_id": "frontend-3803-issue-8100827135",
+ "seconds": 65.755358479,
+ "credits": 72.05514
+}
