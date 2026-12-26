@@ -1,157 +1,177 @@
 {
  "status": "ok",
- "model": "claude-opus-5.5",
+ "model": "claude-opus-5.6",
  "head_sha": "fdafd8f4ff987ba216e4fa8e3baca05c9bafb8a2",
  "answer": {
   "decisions": [
    {
     "ids": [
      "A1",
-     "B3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Both docstrings say a provider domain is accepted, but strict resolution only accepts an exact instance ID. The candidate results already carry the instance ID in their provider mappings, and a domain fails with a clear error, so nothing is written wrongly. This is a documentation fix.",
-    "file": "music_assistant/controllers/statistics/history.py",
-    "line": 308
-   },
-   {
-    "ids": [
-     "B1",
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This was settled on an earlier head. The fallback grows with the user's own history, not with a service's catalogue. It only searches distinct unmatched pairs on providers whose results may be capped, stays within the 200-track and five-artist limit, runs at most three providers at once with one request each, goes through the search cache and throttler, and stops on a rate limit. That code is unchanged since then.",
+    "reason": "Already decided on this PR, and the code is unchanged since. The title searches were accepted because they grow with the user's own history, not the service's catalogue. They cover only distinct unmatched pairs on capped providers, within 200 tracks and five artists per call, and a rate limit stops the batch.",
     "file": "music_assistant/controllers/statistics/history.py",
-    "line": 464
+    "line": 466
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
-    "severity": "minor",
-    "reason": "When a provider track is imported, the mapping check is skipped because library_id is None. The same-name and same-artist check still catches the usual case, though. A miss needs an earlier play with exactly the same timestamp under a differently written title, which is unlikely in normal imports.",
+    "severity": "problem",
+    "reason": "The gap is real: library_id is None for a provider candidate, so an earlier play stored under the matching library track is found only when the names are exactly equal. The docstring promises that provider mappings are checked. It needs the same timestamp and a differing title or artist credit, and causes one extra history row, so it is not critical.",
     "file": "music_assistant/controllers/statistics/history.py",
     "line": 372
    },
    {
     "ids": [
-     "B4"
+     "A3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Both docstrings accept a provider domain, but strict resolution requires the exact instance ID. An MCP client that follows the parameter description with a domain that is not itself an instance ID gets a 'not available' error.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 308
+   },
+   {
+    "ids": [
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The MCP description says other duplicates can't be detected, but the controller also flags plays with the same title, artist and timestamp.",
+    "reason": "The MCP description says other duplicates cannot be detected, but the query also flags plays with the same title, artist and timestamp from another provider.",
     "file": "music_assistant/providers/mcp_server/tools.py",
     "line": 303
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The short-lived store holds candidates the user just searched for, so an import makes no extra provider request. It is not a cache in front of a provider API. Going through the track controller would add a provider call for every imported play. The earlier review accepted this approach, and that code is unchanged since then.",
+    "reason": "Already decided on this PR, and the code is unchanged since: the user-scoped temporary candidate store was accepted as the fix for imports that repeated searches. Provider searches still go through the shared search path; this store only records which candidates a user was shown.",
     "file": "music_assistant/controllers/statistics/history.py",
     "line": 58
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Each part of the search was added to fix a concrete gap raised in earlier rounds: capped artist searches, smaller provider caps, and staying bounded under rate limits. The earlier review accepted it, and the code is tested and unchanged since then.",
+    "reason": "The capped-result check and per-track fallback were added to meet earlier review requests and were accepted on this same code. The finding names no concrete fault or simpler equivalent.",
     "file": "music_assistant/controllers/statistics/history.py",
-    "line": 464
+    "line": 433
    },
    {
     "ids": [
-     "C4"
+     "B4"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The docstrings mention the fallback search and how the cache expires. Callers do need to know candidates expire, but the wording could be shorter and focused on the caller.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "These details affect the caller: titles may be sent to providers, results may be incomplete, and an expired candidate must be searched again before import.",
     "file": "music_assistant/controllers/statistics/history.py",
-    "line": 80
+    "line": 76
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The candidate search queries by artist only, capped at 50, so tracks outside an artist's top results get no candidate and can't be imported.",
+    "point": "Are skipped play counts tracked?",
+    "raised_by": [
+     "issue-8101413625"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A maintainer should decide whether a whole Last.fm history may be searched and imported unattended.",
+    "raised_by": [
+     "review-4892572299",
+     "review-4892849554",
+     "pullreview-6306189323",
+     "pullreview-6422233531",
+     "pullreview-6422529258",
+     "pullreview-6422821635",
+     "pullreview-6423077748"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Artist-only searches capped at 50 results leave many tracks without a candidate.",
     "raised_by": [
      "pullreview-6304308562",
-     "review-4892146961"
+     "review-4892146961",
+     "review-4892299374"
     ],
     "settled_by": [
+     "review-4892810126",
      "review-4892849554"
     ],
     "status": "addressed"
    },
    {
-    "point": "The description claimed unmatched plays could be imported as non-playable history, but no code did that.",
+    "point": "The description claims unmatched plays can be added as non-playable history, but no code does that.",
     "raised_by": [
      "pullreview-6304308562"
     ],
     "settled_by": [
+     "review-4892262087",
      "review-4892299374"
     ],
     "status": "addressed"
    },
    {
-    "point": "The capped-results threshold of 50 missed Spotify's cap of 20 and Apple Music's cap of 25.",
+    "point": "The capped-search check misses providers with limits below 50, such as Spotify and Apple Music.",
     "raised_by": [
      "pullreview-6305270995",
      "review-4892941190"
     ],
     "settled_by": [
+     "review-4893005625",
      "review-4893038401"
     ],
     "status": "addressed"
    },
    {
-    "point": "MCP candidate search returned full track details, which made responses very large.",
+    "point": "The MCP candidate search returns full track details and can make the response very large.",
     "raised_by": [
      "pullreview-6422233531",
      "review-4986755419"
     ],
     "settled_by": [
+     "review-4986964082",
      "review-4986975117"
     ],
     "status": "addressed"
    },
    {
-    "point": "The import repeated the original search and could reject a candidate found only by the title fallback; look up the track by ID and provider instead.",
+    "point": "The import can reject a track that the candidate search just found.",
     "raised_by": [
      "pullreview-6422529258",
      "review-4986999076"
     ],
     "settled_by": [
+     "review-4987072811",
      "review-4987105693"
     ],
     "status": "addressed"
    },
    {
-    "point": "Play-history events listed album, artist and playlist starts as completed plays by default.",
+    "point": "The event history reports starts of albums, artists and playlists as completed plays by default.",
     "raised_by": [
      "pullreview-6422821635",
      "review-4987249569"
     ],
     "settled_by": [
+     "review-4987366247",
      "review-4987392583"
     ],
     "status": "addressed"
-   },
-   {
-    "point": "A maintainer has to decide whether a whole Last.fm history may be searched and imported unattended.",
-    "raised_by": [
-     "review-4892572299",
-     "pullreview-6306189323"
-    ],
-    "settled_by": [],
-    "status": "open"
    }
   ],
   "hardware": {
@@ -160,8 +180,27 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This looks good. All the earlier requested changes are fixed, and we found no new issues.\n\nThe search now handles capped artist results, including providers with lower limits, and the description makes clear that only matched plays can be imported. MCP returns more compact results, imports use the selected track\u2019s ID instead of repeating the search, and the default history filters now match the statistics trends.\n\nA maintainer will take it from here, including deciding whether Music Assistant can search and import an entire Last.fm history unattended.",
-  "inline": [],
+  "review": "Thanks @dmoo500! The earlier requested changes are all fixed, and the overall approach is sound. Two issues remain with the import.\n\n**Requested changes**\n\n1. [PROBLEM] Importing a provider track can add a play already recorded in the library without warning (see the comment on `history.py`).\n2. [PROBLEM] The import API and MCP tool both tell callers they can use a provider domain that the import may reject (see the comments on `history.py` and `tools.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 372,
+    "body": "[PROBLEM] When importing a provider track, the duplicate check misses a play recorded under the matching library track at the same time if the title or artist credit differs. Look up the provider track's library ID and check for plays recorded under that ID too. Please add a test that records the library play first and then imports the provider track.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 308,
+    "body": "[PROBLEM] Passing a provider domain such as `spotify` can give a \u201cnot available\u201d error because the import looks for an exact provider instance ID. Document that callers need the instance ID or `library` for a library track.",
+    "suggestion": "        :param provider: Provider instance ID, or ``library`` for a library track."
+   },
+   {
+    "file": "music_assistant/providers/mcp_server/tools.py",
+    "line": 310,
+    "body": "[PROBLEM] An MCP client following this description can send a provider domain and have the import fail even when the provider is available. Tell clients to use the exact provider instance ID or `library` for a library track.",
+    "suggestion": "    :param provider: Provider instance ID, or ``library`` for a library track."
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -174,9 +213,9 @@
     "draft": null
    }
   },
-  "summary": "No confirmed critical or problem findings. Two load and design points were already settled on earlier rounds, the rest are minor, and a maintainer still has to decide on unattended full-history imports."
+  "summary": "Two problems remain: provider imports can miss an earlier play of the matching library track, and the documentation wrongly says a provider domain is accepted. The earlier requested changes are fixed."
  },
- "request_id": "server-8786-push-fdafd8f4ff98",
- "seconds": 104.56593599300004,
- "credits": 51.4262
+ "request_id": "server-8786-refresh-fdafd8f4ff98-2612261939",
+ "seconds": 90.891193813,
+ "credits": 66.98532
 }
