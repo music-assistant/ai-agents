@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d333bfd142dd32da3fdee52bfe4c64f2f182e2b8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3056,
+   "explanation": "A step moves the current item but leaves `queue.ended` set until the item has loaded. If a queue played to its end and the user presses Previous, then Play (or Stop and Play) before the track loads, `resume` still sees an ended queue and starts the first track instead of the one shown.",
+   "fix": "Set `queue.ended = False` in `_handle_step` when the queue moves to the new item, and add a test for Previous followed by Play on an ended queue."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_cancel_pending_playback` no longer ends the transition itself. A stop ends it once the player has stopped, or at once when no step was dropped.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2937
+  },
+  {
+   "fact": "A detached player ends the transition explicitly after `_cancel_pending_playback`, so its queue does not keep ignoring updates.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2029
+  },
+  {
+   "fact": "A queue swap resets `transitioning`, `step`, `last_step_time` and `start_sent_at`, so a dropped step does not follow a queue to another player.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 477
+  },
+  {
+   "fact": "Every start, seek or source change that used `_drop_pending_step` now uses `_in_place_of_step`, which lets the queue follow its player again when nothing starts.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3273
+  },
+  {
+   "fact": "A start that is broken off only ends the transition when its own step is still the current one, so it can't clear the state of the press that replaced it.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3856
+  },
+  {
+   "fact": "Each step resets the resume position and the last played position when it moves the queue, so a stop, pause or power off before the track plays can't make Play start it partway through.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3058
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: Play right after Previous on a queue that has ended can start the first track instead of the selected one. The playback problems raised in the earlier reviews are fixed and have tests.",
+ "request_id": "server-9431-issue-8082158704",
+ "seconds": 250.488621362,
+ "credits": 169.79482
+}
