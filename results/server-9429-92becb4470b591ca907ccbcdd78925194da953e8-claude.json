@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "92becb4470b591ca907ccbcdd78925194da953e8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1104,
+   "explanation": "Members that own their own playback are left out of the locks, so announcements sent at the same moment to two idle groups that share a speaker each lock only their own group. Both then prepare and play at once and compete for the shared speaker, so it can miss one of the clips, although the PR and the README say they play one after the other.",
+   "fix": "Hold the locks of the group's members too from before the clip until the restore is done, and add a scenario with simultaneous announcements to two idle groups that share a speaker."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Live sources are only kept for non-announcement media while the player itself is marked as announcing. That mark is cleared for every freed member once the restore ends, so normal playback still releases the source.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 854
+  },
+  {
+   "fact": "Splitting up the preparation step keeps the old behavior for a directly announced player: it calls the new helper with for_group left at False, which keeps the held queue and the 10 second stop timeout.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1061
+  },
+  {
+   "fact": "Members are only freed when the announced player is a group whose own playback is not restored, so announcements to single players and to playing groups skip the new path.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 845
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: simultaneous announcements to two idle groups that share a speaker are not played one after the other. The earlier points about a group that loses all its speakers and about the resume position test are resolved.",
+ "request_id": "server-9429-issue-8081367115",
+ "seconds": 186.65120953399997,
+ "credits": 135.96756
+}
