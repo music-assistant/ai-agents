@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8a1d56e85990cb7a942cd493e6651411f6967e53",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/radio_playlist/__init__.py",
+   "line": 370,
+   "explanation": "The background lookup inherits the current user's context, so Last.fm results are resolved only on music sources that user may see, but they are cached under a key without the user. In a home where users have different sources, another user's mix of the same track gets the first user's list, which `visible_items` can narrow to nothing for up to 14 days; key the cache and `task_id` by the user or their visible sources, or run the lookup without a user.",
+   "principle": "Prior project decision: a cached list whose contents depend on the asking user is cached per user.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6482#discussion_r4115092885"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/radio_playlist/__init__.py",
+   "line": 406,
+   "explanation": "Any non-empty result is cached for 14 days, but the Last.fm resolver silently skips tracks whose provider search failed or was rate limited. A lookup that resolved only one or two tracks for that reason therefore keeps the mix repetitive for two weeks; use the short expiration when fewer than `SIMILAR_TRACKS_TOP_UP_SIZE` tracks come back.",
+   "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/radio_playlist/__init__.py",
+   "line": 387,
+   "explanation": "`log_exceptions=False` is documented for callers that await the task and report its failures themselves, but nothing awaits this one. An unexpected error in the lookup or cache write is then only visible at debug level while every refill retries it; keep the default logging, or catch the expected errors in `_cache_top_up_tracks` and log them there.",
+   "principle": "MUST manage background asyncio tasks and give them a done-callback so failures surface.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+  }
+ ],
+ "request_id": "server-9460-issue-8099673152",
+ "seconds": 96.441970278,
+ "credits": 101.09436
+}
