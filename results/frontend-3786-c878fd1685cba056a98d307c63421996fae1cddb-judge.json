@@ -6,120 +6,115 @@
   "decisions": [
    {
     "ids": [
-     "A3",
-     "B1",
+     "A1",
+     "B3",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "CommandCenter.vue is 1,348 lines, against the project's limit of 300 to 400. This PR adds the AI line's markup, suggestion filtering, label formatting and status text to it. That block is self-contained and can move to its own component.",
+    "reason": "CommandCenter.vue is 1,348 lines, against the project's limit of 300 to 400, and the PR adds the AI line's markup, suggestion filtering, labels and status text to it. This was already requested as a problem on this same head commit, so that decision stands.",
     "file": "src/components/CommandCenter.vue",
     "line": 172
    },
    {
     "ids": [
-     "A1"
+     "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The remembered description is reused only when the box holds exactly the AI's last suggestion. The text sent is one the user already chose to send with this button, so nothing new is disclosed. Reuse is deliberate and tested, also after the line is gone. Retyping the exact suggestion and wanting a different AI answer is a rare case.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs the user to clear the box and later type the AI's exact suggestion by hand, then press the AI button, which is not plausible in normal use. The text sent is a description the user already chose to send, and only on a button press. Reusing the description is the intended fix for an earlier request and is tested.",
     "file": "src/composables/useAiSearch.ts",
     "line": 85
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Availability is checked again on every open, and a null answer or an error clears the old value. The old name can only show until that one small request returns. Going wrong needs an AI service change plus a click within that moment, or answers to two opens arriving out of order, which isn't realistic in normal use.",
+    "reason": "Availability is checked again on every open, so the old name can only show for the short server round trip after an AI service was changed. Answers arriving out of order would also need quick reopening around that change. This is not a realistic problem in normal use.",
     "file": "src/composables/useAiSearch.ts",
-    "line": 150
+    "line": 155
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there",
     "status": "not-applicable",
-    "evidence": "The description links only backlog#775. #123 appears only as the example in the PR template's comment."
+    "evidence": "The PR covers backlog#775; #123 appears only in the PR template's example text."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item; #123 is only the PR template's example."
+    "evidence": "The PR covers backlog#775; #123 appears only in the PR template's example text."
    },
    {
-    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog on top of the page.",
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item; #123 is only the PR template's example."
+    "evidence": "The PR covers backlog#775; #123 appears only in the PR template's example text."
    },
    {
-    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify",
     "status": "not-applicable",
-    "evidence": "The PR doesn't link this item; #123 is only the PR template's example."
+    "evidence": "The PR covers backlog#775; #123 appears only in the PR template's example text."
    },
    {
-    "requirement": "backlog#775: server command that turns a text into at most three searches, with a deadline and limits.",
+    "requirement": "backlog#775: server command that turns a text into at most three searches, with a deadline and limits",
     "status": "not-applicable",
-    "evidence": "Server work, already ticked in the backlog item. The description links music-assistant/server#9421."
+    "evidence": "Server work, in the related backend PR music-assistant/server#9421."
    },
    {
-    "requirement": "backlog#775: a \"Search with AI\" button next to the media type selection, for anyone who connected an AI service.",
+    "requirement": "backlog#775: a \"Search with AI\" button next to the media type selection, for anyone who connected an AI service",
     "status": "met",
-    "evidence": "src/components/CommandCenter.vue:110; tests in tests/components/CommandCenter.test.ts: \"names the AI service on the button and needs a searchable text\" and \"shows nothing about AI when there is no AI service\"."
+    "evidence": "src/components/CommandCenter.vue:110; tests/components/CommandCenter.test.ts:2130"
    },
    {
-    "requirement": "backlog#775: the AI's concrete search runs as an ordinary search, with a line that says what was searched for and the other guesses as buttons.",
+    "requirement": "backlog#775: the suggestion runs as an ordinary search, with a line that says what was searched for and the other guesses as buttons",
     "status": "met",
-    "evidence": "src/components/CommandCenter.vue:172; test \"searches for the first suggestion and offers the others\" in tests/components/CommandCenter.test.ts."
+    "evidence": "src/composables/useAiSearch.ts:128; src/components/CommandCenter.vue:172; tests/components/CommandCenter.test.ts:2190"
    },
    {
-    "requirement": "backlog#775: below few or no results, \"Not what you were looking for? Search with AI\" does the same.",
+    "requirement": "backlog#775: below few or no results, a line \"Not what you were looking for? Search with AI\" does the same",
     "status": "met",
-    "evidence": "src/components/CommandCenter.vue:385; tests \"offers the AI below fewer than three results\" and \"asks the AI from the button below few results\" in tests/components/CommandCenter.test.ts."
+    "evidence": "src/components/CommandCenter.vue:905; tests/components/CommandCenter.test.ts:2471 and 2496"
    },
    {
-    "requirement": "backlog#775: docs.",
+    "requirement": "backlog#775: docs",
     "status": "not-applicable",
     "evidence": "A separate checklist item; this PR covers the frontend part."
    },
    {
-    "requirement": "backlog#775: the same in the mobile app.",
+    "requirement": "backlog#775: the same in the mobile app",
     "status": "not-applicable",
-    "evidence": "A separate checklist item; this PR covers the web frontend."
+    "evidence": "A separate checklist item; this PR covers the frontend part."
    },
    {
-    "requirement": "backlog#775: on request only, so no setting.",
+    "requirement": "backlog#775: on request only, so no setting",
     "status": "met",
-    "evidence": "The only call that sends text is in searchWithAi, src/composables/useAiSearch.ts:92, reached only from the two AI buttons. No setting is added."
+    "evidence": "src/composables/useAiSearch.ts:83 is the only place that asks for suggestions, and it is called only from the two AI buttons; no setting is added."
    },
    {
-    "requirement": "backlog#775: only the typed text goes to the AI.",
+    "requirement": "backlog#775: only the typed text goes to the AI",
     "status": "met",
-    "evidence": "src/composables/useAiSearch.ts:92 sends the typed text, plus the selected media types as a filter for the server command."
+    "evidence": "src/composables/useAiSearch.ts:92 passes the typed text, with only the selected media types as a filter for the server."
    },
    {
-    "requirement": "backlog#775: nothing is played.",
+    "requirement": "backlog#775: nothing is played, and the search itself stays without AI",
     "status": "met",
-    "evidence": "The AI search only fills the search box and runs the ordinary search. The test \"searches for the first suggestion and offers the others\" checks that no play action runs."
+    "evidence": "src/components/CommandCenter.vue:645 runs the ordinary search without AI; src/composables/useAiSearch.ts:128 only fills the search box and runs that search."
    },
    {
-    "requirement": "backlog#775: the search itself and play by name stay without AI.",
+    "requirement": "backlog#775: guests have no access",
     "status": "met",
-    "evidence": "src/components/CommandCenter.vue:645 still runs the ordinary search without the AI service, and the PR doesn't change play by name."
-   },
-   {
-    "requirement": "backlog#775: guests have no access.",
-    "status": "met",
-    "evidence": "checkAvailability in src/composables/useAiSearch.ts skips party guests, covered by the test \"asks nothing for a party guest\". Music quiz guests only have the quiz view."
+    "evidence": "src/composables/useAiSearch.ts:144; tests/composables/useAiSearch.test.ts:155"
    }
   ],
   "human_points": [
    {
-    "point": "A late AI response can overwrite a regular search the user ran in the meantime.",
+    "point": "A late AI response can overwrite a regular search for the same text.",
     "raised_by": [
-     "pullreview-6511357693",
-     "review-5057982874"
+     "review-5057982874",
+     "pullreview-6511357693"
     ],
     "settled_by": [
      "issue-8080761729"
@@ -127,13 +122,22 @@
     "status": "addressed"
    },
    {
-    "point": "Pressing \"Search with AI\" again leaves the user with no way back to their original description.",
+    "point": "Pressing \"Search with AI\" again loses the user's original description.",
     "raised_by": [
-     "pullreview-6511884366",
-     "review-5058395355"
+     "review-5058395355",
+     "pullreview-6511884366"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Move the AI result line, its logic and its chip styles out of the oversized CommandCenter.vue into its own component.",
+    "raised_by": [
+     "review-5058473734",
+     "pullreview-6511975826"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -142,15 +146,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! AI search works as described and meets the frontend requirements for music-assistant/backlog#775. There's one change left to make to keep the code manageable.\n\n**Requested changes**\n\n1. [PROBLEM] The new AI result line makes an already oversized component harder to maintain (see the comment on `CommandCenter.vue`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "src/components/CommandCenter.vue",
-    "line": 172,
-    "body": "[PROBLEM] At 1,348 lines, this component is already well over the [project's 300\u2013400 line limit](https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md). Move the line above the search results into its own component, along with the code that filters suggestions, formats their labels and builds the status text, using typed props and events. Bring the `command-center-chip` styles over too, since they only apply inside this file and the suggestion buttons would otherwise lose their styling.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! AI search works as described and meets the frontend requirements for music-assistant/backlog#775. One change from the last review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] The AI result line adds more code to `src/components/CommandCenter.vue`, which at 1,348 lines is already well over the [project's 300\u2013400 line limit](https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md). Move the line above the results at line 172 into its own component, along with the code that filters suggestions, formats labels and builds the status text, and the styles for the suggestion buttons.\n\nBoth earlier search issues are fixed: a late AI response no longer overwrites a regular search, and pressing \u201cSearch with AI\u201d again reuses the user's original description. Tests cover both fixes.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -159,13 +156,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The frontend part of music-assistant/backlog#775: the \"Search with AI\" button, the offer below few results and the \"AI searched for\" line. Docs and the mobile app are not included.",
+    "covers": "The frontend part of music-assistant/backlog#775: the \"Search with AI\" button, the offer below few results and the \"AI searched for\" line. Docs and the mobile app are not covered.",
     "draft": null
    }
   },
-  "summary": "The frontend part of the AI search item is met and both earlier requested changes are fixed. One problem is left: the AI result line should move out of the oversized CommandCenter.vue."
+  "summary": "The frontend part of the spec is met and two earlier requested changes are fixed. One maintainability problem is still open: the AI result line should move out of the oversized CommandCenter.vue."
  },
- "request_id": "frontend-3786-issue-8082738372",
- "seconds": 79.971692372,
- "credits": 60.0864
+ "request_id": "frontend-3786-issue-8082604040",
+ "seconds": 60.19165467799999,
+ "credits": 50.93028
 }
