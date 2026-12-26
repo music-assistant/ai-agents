@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "296c0700d9b2f765040cb2c837ffa146f9be9a78",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 625,
+   "explanation": "Only the sync trigger is delayed: the hourly schedule resumes from its saved last run, so a restart just under an hour after that run can still start a link run while services are loading. `_refresh_musicbrainz_linked_domains` then drops the missing services and the next run treats them as new, which is the long recheck this PR wants to prevent.",
+   "fix": "Put the guard in `_link_library_to_musicbrainz`, so it covers every trigger: return before refreshing the linked domains until `mass.state` is `CoreState.RUNNING`, which is set after the first load attempt of all providers."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/integration/test_no_change_resync.py",
+   "line": 32,
+   "explanation": "This test's fixture and comments say it waits for the link run a sync queues, but `_wait_until_idle` only sees pending or running tasks, not the new 90-second timer. The link run is no longer covered, and on a slow run it could start during the measured re-sync and trip the no-write checks.",
+   "fix": "Patch `MUSICBRAINZ_LINK_SYNC_DELAY` to 0 in the fixture as well."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Repeated syncs still give one run: `call_later` cancels the existing timer with the same task id before it sets a new one.",
+   "file": "music_assistant/mass.py",
+   "line": 1147
+  },
+  {
+   "fact": "A delayed trigger that fires during a link run does not queue a second one, because `_queue_task` returns early for a running task.",
+   "file": "music_assistant/controllers/tasks/controller.py",
+   "line": 708
+  },
+  {
+   "fact": "A pending delayed trigger does not outlive a shutdown, because `stop` cancels all tracked timers before it closes the tasks controller.",
+   "file": "music_assistant/mass.py",
+   "line": 522
+  }
+ ],
+ "unread": [],
+ "summary": "The delay works for runs started by a library sync, but the hourly schedule can still start a run before the services have loaded. There is also one minor point about an integration test that no longer waits for the link run.",
+ "request_id": "server-9442-push-296c0700d9b2",
+ "seconds": 83.809413593,
+ "credits": 92.19922
+}
