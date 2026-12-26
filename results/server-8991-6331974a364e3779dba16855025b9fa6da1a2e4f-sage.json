@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6331974a364e3779dba16855025b9fa6da1a2e4f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1065,
+   "explanation": "This loop fetches every streaming match from its service before it is known whether anything will be split. A lone retagged file whose track simply takes on the new id never uses the result, so retagging a large library sends one needless streaming request per matched track on a cache miss. Fetch streaming matches only in the branch that prunes album links, and skip them when there are no other own files.",
+   "principle": "MUST never make a per-item API call inside a loop over a listing (N+1); batch or reuse already-fetched data, and never burst requests at a rate-limited provider API.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1014,
+   "explanation": "The PR description no longer matches the code. It says a file's mapping is removed only when the track holds other files, but this method also merges whole tracks (including lone-file tracks) into another one, replaces stored recording ids, rebuilds track details from another file and removes album links. Update the description so these changes to user library data are visible to reviewers.",
+   "principle": "MUST keep the PR description short and specific, stating what actually changed.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1014,
+   "explanation": "`detach_retagged_file` is one method of about 125 lines that handles detaching, merging, id takeover, detail rebuilding and album pruning. It also changes the track's recording ids while returning False, which its name does not suggest. Reduce it to the reported split case, or separate the decision from clearly named actions and move the merge handling to its own PR.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2372,
+   "explanation": "The new private helpers `_has_file_with_same_item_id`, `_get_recording_holder` and `_join_recording_holder` have multi-line docstrings with parameter lists that mostly restate the argument names. A one-line docstring is enough for each.",
+   "principle": "Docstrings should give the caller clarity on what the method does; for simple functions a single-line docstring is fine.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8991-push-6331974a364e",
+ "seconds": 157.68352160999999,
+ "credits": 101.82606
+}
