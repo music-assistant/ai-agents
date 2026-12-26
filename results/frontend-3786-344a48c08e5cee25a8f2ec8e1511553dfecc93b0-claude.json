@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "344a48c08e5cee25a8f2ec8e1511553dfecc93b0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/useAiSearch.ts",
+   "line": 99,
+   "explanation": "Running an ordinary search for the same text while the AI is still being asked doesn't cancel the AI request: `runSearch` only calls `dismissLine`, which leaves `contextId` unchanged. The late answer then passes this check and replaces the text and the results the user is already looking at.",
+   "fix": "Also bump `contextId` when the user runs an ordinary search, for example in `dismissLine`, and add a test for it."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/CommandCenter.vue",
+   "line": 172,
+   "explanation": "This component is already far over the 300 to 400 line limit in the project's standards (about 1,350 lines), and the AI line adds more markup, label helpers and computed properties to it.",
+   "fix": "Move the AI line, with `aiLineText`, `suggestionLabel` and `otherAiSuggestions`, into its own small component that emits the chosen action."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`runSearch` keeps its guard (not in the pages scope, at least two characters) and still searches the trimmed text. The only addition is dismissing the AI line, so the search button, enter, recent searches and seeded opens search as before.",
+   "file": "src/components/CommandCenter.vue",
+   "line": 645
+  },
+  {
+   "fact": "The watcher that resets the revealed results still reacts to the text and to the same four filters, now through `filterKey`, so paging resets at the same moments as before.",
+   "file": "src/components/CommandCenter.vue",
+   "line": 1178
+  },
+  {
+   "fact": "The API client only gains two new methods, and `useAiSearch` is their only caller, so existing callers are unaffected.",
+   "file": "src/plugins/api/index.ts",
+   "line": 4272
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: a late AI answer can replace an ordinary search the user has since run, and the AI line would fit better in its own component. No critical issues or problems found.",
+ "request_id": "frontend-3786-issue-8080421096",
+ "seconds": 102.20041631400002,
+ "credits": 81.08604
+}
