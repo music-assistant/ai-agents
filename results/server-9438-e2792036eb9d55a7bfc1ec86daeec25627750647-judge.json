@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A rejected START sets the event, but start() then raises at once and its callers handle that as a failed start; a late joiner, the case this PR is about, is stopped right away. That leaves only a brief teardown window for a prevent-playback message, on a member that is already leaving. The old check on `connected` accepted the message there too, so this is no regression.",
+    "reason": "A rejected START does set the event, but start() then raises at once and its callers handle the failure: a late joiner is stopped, a failed group start stops the session, and the Sendspin bridge stops the stream or restarts it cold. No playing group member is left in that state, so only the brief moment before teardown remains, for a stream that already failed. The property's docstring also says 'answered', which matches.",
     "file": "music_assistant/providers/airplay/stream_session.py",
     "line": 887
    }
@@ -19,32 +19,34 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 only appears as the example link in the PR template's comment. The PR says it has no related issue and changes only the AirPlay provider."
+    "evidence": "backlog#123 appears only as the example in the PR template's comment; the description says there is no related issue, and this PR changes only the AirPlay provider."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; this PR changes only the AirPlay provider."
+    "evidence": "Frontend work from the PR template's example link; not part of this AirPlay change."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; this PR changes only the AirPlay provider."
+    "evidence": "Frontend work from the PR template's example link; not part of this AirPlay change."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link; this PR changes only the AirPlay provider."
+    "evidence": "Frontend work from the PR template's example link; not part of this AirPlay change."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8083245186"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The fix keeps a reconnecting Sonos Port in its AirPlay group, and the tests and README cover the new behavior.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Your tests on the Sonos Port confirm it rejoins the group after an outage, and the AirPlay README makes the brief window for missed source changes clear.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -58,9 +60,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: the prevent-playback check now waits until the stream has started, with tests and README updated. A test on real hardware is not confirmed yet."
+  "summary": "No changes needed: the one reported point doesn't hold, because a rejected start is torn down by its callers. The author confirmed the change on a real Sonos Port."
  },
- "request_id": "server-9438-issue-8083130963",
- "seconds": 46.77810281800001,
- "credits": 41.4961
+ "request_id": "server-9438-issue-8093515631",
+ "seconds": 42.853503734,
+ "credits": 44.10612
 }
