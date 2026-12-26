@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9f4fc9f587ac95ca2e70a0527f2520dd83535b7a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3208,
+   "explanation": "`_call_off_step` resets only `elapsed_time`, so Play can start the item midway. If you press Previous 60 s into a track and pause before it reloads, `resume()` takes the old 60 s from `prev_state` via `_last_played_position`. A Next on a paused or stopped queue that is stopped while the step still waits also keeps the old `resume_pos`, which then applies to the new track.",
+   "fix": "In `_call_off_step`, also set `queue_data.queue.resume_pos = 0` and call `self._move_position_in_item(queue_data, 0)`. Add test cases for a Previous that restarts the current track and for a Next on a paused queue."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3188,
+   "explanation": "The new private methods `_step`, `_call_off_step` and `_play_step` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten them to one line each and keep any needed reasoning in a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A next or previous skips the playback lock only while the step before it is starting its item. In every other case it still goes through the locked play action, so callers such as the party and MusicCast providers keep waiting for other commands.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2986
+  },
+  {
+   "fact": "A start that fails inside the step's own task calls stop(), but that task is recognized as the current one, so the step does not cancel itself.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3202
+  },
+  {
+   "fact": "A cancelled start leaves the transition on when a further step took its place, so player updates stay ignored until the new item plays.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3812
+  },
+  {
+   "fact": "The new step fields are reset when a queue moves to another player, so a pending step or burst timing does not carry over.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 473
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a step that is called off can leave an old position behind, so Play does not start the track from its beginning as described. There is also one minor docstring point.",
+ "request_id": "server-9431-issue-8080458402",
+ "seconds": 276.925094674,
+ "credits": 167.18072
+}
