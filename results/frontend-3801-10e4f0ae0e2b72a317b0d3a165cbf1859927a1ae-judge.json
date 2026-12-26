@@ -1,0 +1,162 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "10e4f0ae0e2b72a317b0d3a165cbf1859927a1ae",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The dialog is centred with no max height or scrolling, and the shared DialogContent adds neither. With a camera view of about 350px plus header and padding, it is taller than a phone in landscape, so the close button at the top lands offscreen, and Escape and outside taps are blocked. Rotating the phone or scanning a valid code still gets the user out, so it isn't critical.",
+    "file": "src/components/login/LoginQrScanner.vue",
+    "line": 5
+   },
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The keyup.enter listener is on the div around the whole password field, and the show/hide button is a focusable button inside it. Enter on that button toggles the password and the keyup bubbles up to emit login. The comment on line 26 shows this is deliberate, but it still sends the credentials when the user only asked to see the password. LoginTextField already passes listeners to the input only, and no test covers Enter on the button.",
+    "file": "src/components/login/LoginSignIn.vue",
+    "line": 27
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The device-inset padding and the plain aspect-ratio can both be written as Tailwind utilities, which the project's styling standard asks for first. It has no effect on behaviour.",
+    "file": "src/components/login/LoginShell.vue",
+    "line": 71
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Section labels such as 'Sign In Button' and 'Back button' only repeat the markup below them.",
+    "file": "src/components/login/LoginSignIn.vue",
+    "line": 62
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The fallback block in style.css covers bg-foreground/5 and /10 but not bg-foreground/3 or the dark: variant used here. It only matters in old browsers without color-mix(), so the impact is small.",
+    "file": "src/components/login/LoginTextField.vue",
+    "line": 8
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#187: parity PR 2: the template in shadcn with the same features as today (screenshots)",
+    "status": "met",
+    "evidence": "src/views/Login.vue:2 renders every step through the new components in src/components/login/, with no Vuetify components left; the PR description has the screenshots."
+   },
+   {
+    "requirement": "backlog#187: the three emits towards App.vue stay as they are",
+    "status": "met",
+    "evidence": "src/composables/login/useConnectState.ts:17 still defines connected, authenticated and local-connect, and src/views/Login.vue passes the same emit to useConnectFlow."
+   },
+   {
+    "requirement": "backlog#187: tests",
+    "status": "met",
+    "evidence": "For the part this PR covers: new tests in tests/components/login/ for the step components, and tests/views/Login.test.ts now runs against the real components."
+   },
+   {
+    "requirement": "backlog#187: parity PR 1: the login logic moves into useConnectFlow, no visual change",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item, done in frontend#3797."
+   },
+   {
+    "requirement": "backlog#187: PKCE and external login helpers, API wrappers and types, with the one-time code on a direct connection",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item, done in frontend#3780."
+   },
+   {
+    "requirement": "backlog#187: a button for every sign-in method the server offers, on a direct connection",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item, done in frontend#3772 and frontend#3774; the buttons are kept in src/components/login/LoginSignIn.vue:85."
+   },
+   {
+    "requirement": "backlog#187: the one-time code on a plain http address too",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item, done in frontend#3795."
+   },
+   {
+    "requirement": "backlog#187: Home Assistant on the same path, hand-back with state, length-8 rule removed, ?local=1, auto-launch with an escape hatch, error states",
+    "status": "not-applicable",
+    "evidence": "The PR only rebuilds the template and says the connection and sign-in logic is untouched; this is separate work in the backlog item."
+   },
+   {
+    "requirement": "backlog#123: route onboarding at /onboarding, requiresAdmin for now; the trigger in App.vue routes here",
+    "status": "not-applicable",
+    "evidence": "The PR links only backlog#187 and doesn't touch onboarding."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress; ?step= deep-links a step",
+    "status": "not-applicable",
+    "evidence": "The PR links only backlog#187 and doesn't touch onboarding."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog; at most one dialog is open on top of the page",
+    "status": "not-applicable",
+    "evidence": "The PR links only backlog#187 and doesn't touch onboarding."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui/* only, no new Vuetify",
+    "status": "not-applicable",
+    "evidence": "This is about the onboarding page, which the PR doesn't touch."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This covers the login page work planned for backlog#187. There are two usability issues to fix before merging.\n\n**Requested changes**\n\n1. [PROBLEM] The QR scanner's close button can end up offscreen on a phone in landscape (see the comment on `LoginQrScanner.vue`).\n2. [PROBLEM] Pressing Enter on the show/hide password button also submits the sign-in form (see the comment on `LoginSignIn.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/login/LoginQrScanner.vue",
+    "line": 5,
+    "body": "[PROBLEM] On a phone in landscape, the scanner can be taller than the screen, leaving the close button out of reach with no way to scroll to it. Escape and tapping outside the dialog won't close it either. Limit the dialog's height and allow vertical scrolling, as `CatalogEntryDialog.vue` does with `max-h-[calc(100dvh-2rem)]` and `overflow-y-auto`, and check that the close button stays within reach.",
+    "suggestion": null
+   },
+   {
+    "file": "src/components/login/LoginSignIn.vue",
+    "line": 27,
+    "body": "[PROBLEM] With both fields filled in, pressing Enter on the show/hide password button submits the form even when the user only wants to check their password. Move `@keyup.enter` to the password `LoginTextField` so it only handles Enter in the input itself, and remove the wrapper and its comment.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Parity PR 2 of backlog#187: the login page template rebuilt in shadcn with the same features as today, with tests and screenshots.",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: the QR scanner's close button can end up offscreen on a phone in landscape, and Enter on the show-password button also submits the sign-in. The part of backlog#187 this PR covers is met."
+ },
+ "request_id": "frontend-3801-issue-8100089349",
+ "seconds": 94.07518419000002,
+ "credits": 61.65428
+}
