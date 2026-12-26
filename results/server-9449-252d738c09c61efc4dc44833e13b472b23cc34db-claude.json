@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "252d738c09c61efc4dc44833e13b472b23cc34db",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "This is the only place that still calls ai_query on a plugin's text engine. Every feature goes through query_text_engine, so the limits and the back off apply to all of them.",
+   "file": "music_assistant/controllers/ai/controller.py",
+   "line": 155
+  },
+  {
+   "fact": "AI search passes neither engine nor background, so it still asks the default engine and is refused at once when there is no room. It gives the user's call back on ResourceBusyError, which is only raised before the engine is called.",
+   "file": "music_assistant/controllers/ai/search.py",
+   "line": 192
+  },
+  {
+   "fact": "The door turns every engine exception into a MusicAssistantError, so the narrower except clauses in the quiz, smart playlists, playlist metadata and the troubleshooter still catch every engine failure.",
+   "file": "music_assistant/controllers/ai/controller.py",
+   "line": 177
+  },
+  {
+   "fact": "An empty Home Assistant reply now raises InvalidDataError, which the door does not count as an engine failure. Callers only see the door's own error, so none depends on the old exception type.",
+   "file": "music_assistant/providers/hass/__init__.py",
+   "line": 732
+  },
+  {
+   "fact": "Unloading cancels the pending description task of every stored playlist, using the same task id the refresh is scheduled under, so a waiting background call cannot write over newer rules after a reload.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 291
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: all text engine calls go through the shared call, and the callers handle its errors. The earlier points about playlist pauses and smart playlist unloading are fixed, and the one about FailedCommand was waived by the maintainer.",
+ "request_id": "server-9449-push-252d738c09c6",
+ "seconds": 80.66873878999999,
+ "credits": 110.22994
+}
