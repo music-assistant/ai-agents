@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8a7bfbdf4623554fef8f535590a4c6299f6875f3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1970,
+   "explanation": "A position jump of more than a second from the old track still reaches the queue during a Next or Previous, because `on_player_elapsed_time_corrected` doesn't check `transitioning`. The new track then gets the old track's position, so Play after a stop or pause can start it partway through and a further Previous can restart it; in flow mode the queue can also jump back to the old track.",
+   "fix": "Return early in `on_player_elapsed_time_corrected` while the queue is transitioning, and add a test where the speaker reports a position jump between Next and Stop, followed by Play."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_cancel_pending_playback` no longer ends the transition itself. Its callers cover this: a stop ends it directly or once the player has stopped, a detach clears it explicitly, a removal drops the queue record, and a queue swap resets the field.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3174
+  },
+  {
+   "fact": "Every former caller of `_drop_pending_step` now uses `_in_place_of_step` or `_drop_step`; no reference to the old name is left in the server code.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3261
+  },
+  {
+   "fact": "A further step can cancel a start that is still running. The old start only ends the transition when the step is still its own, so it can't clear the transition of the step that replaced it.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3869
+  },
+  {
+   "fact": "Cancelling a group start midway doesn't leave a content takeover open: the group change aborts it on any exception, including a cancellation.",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 145
+  },
+  {
+   "fact": "The new step fields don't travel with a queue that moves to another player: they are in the group of fields that a move resets.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 477
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a position jump from the old track during a Next or Previous can still give the new track the wrong position. The points from the earlier reviews are fixed in the current code.",
+ "request_id": "server-9431-issue-8083048438",
+ "seconds": 638.554368306,
+ "credits": 333.932
+}
