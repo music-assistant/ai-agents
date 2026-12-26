@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7c400fa9f969236e58f75ada5b0b6cacab6d1e0f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify_connect/provider.py",
+   "line": 513,
+   "explanation": "A first stream request can still resume Spotify after PAUSED if `pause_audio_source()` is waiting for the playback lock, because `session.paused` is only set after acquiring that lock. Record the paused playback session synchronously when handling PAUSED so a late Cast request cannot race ahead of the pause."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1722,
+   "explanation": "During a warm replacement, this timeout raises `PlayerCommandFailed`, which `replace()` catches and converts to a cold restart, opening the stalled source again and potentially waiting another 25 seconds. Propagate the source timeout after cleanup rather than retrying it as a receiver failure, and cover the warm-start case."
+  }
+ ],
+ "request_id": "server-9435-issue-8085665972",
+ "seconds": 24.951020373999995,
+ "credits": 259.1976
+}
