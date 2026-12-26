@@ -1,0 +1,140 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "17b9a580f571a4c12b5f3d78568bd77f443c2700",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The file stubs sessionStorage with a Map-backed StorageMock whose only own enumerable property is `values`, so Object.keys never returns a stored key. Both assertions that switched from sessionStorage.length to pendingSignIns() therefore pass even when a pending sign-in is saved.",
+    "file": "tests/views/Login.test.ts",
+    "line": 239
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "tryPendingGuestAuth clears the pending code when it is refused and doesn't call preventAutoLaunch, so a later reload or retry and connect can reach the automatic sign-in. It needs a refused code plus a further step by the guest, and the page still shows a way out first.",
+    "file": "src/composables/login/useGuestJoin.ts",
+    "line": 120
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#187: The password form can be hidden by policy.",
+    "status": "met",
+    "evidence": "src/composables/login/useSignInStep.ts:57; tests/views/Login.test.ts, 'shows only the buttons of the methods'"
+   },
+   {
+    "requirement": "backlog#187: The password form always comes back with ?local=1.",
+    "status": "met",
+    "evidence": "src/helpers/login_page.ts:12 and src/composables/login/useSignInStep.ts:76; tests/views/Login.test.ts, 'shows the form for ?local=1, which stays in the address'"
+   },
+   {
+    "requirement": "backlog#187: Auto-launch with an escape hatch.",
+    "status": "met",
+    "evidence": "src/composables/login/useSignInStep.ts:84 and :103; tests/views/Login.test.ts, 'stops on request and shows the normal page'"
+   },
+   {
+    "requirement": "backlog#187: Error states of a failed sign-in stay visible (screenshots).",
+    "status": "met",
+    "evidence": "tests/views/Login.test.ts, 'shows why it could not be started' and 'shows why a sign-in was refused instead of opening it again'; screenshots are in the PR description"
+   },
+   {
+    "requirement": "backlog#187: The login page shows every sign-in method the server offers.",
+    "status": "met",
+    "evidence": "src/composables/useExternalSignIn.ts:184 loads the methods and keeps the available ones; tests/composables/useExternalSignIn.test.ts, 'follows the sign-in policy, with the methods that are available'"
+   },
+   {
+    "requirement": "backlog#187: External sign-ins use PKCE and a one-time code.",
+    "status": "met",
+    "evidence": "Unchanged by this PR: src/composables/useExternalSignIn.ts, openIdentityProvider and completeExternalLogin"
+   },
+   {
+    "requirement": "backlog#187: The three emits towards App.vue stay as they are.",
+    "status": "met",
+    "evidence": "src/composables/login/useConnectState.ts: the diff only adds a value to the Step type"
+   },
+   {
+    "requirement": "backlog#187: Home Assistant on the same path, hand-back with state, and the length-8 rule removed.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns only the hidden password form, ?local=1 and auto-launch with its way out to this PR"
+   },
+   {
+    "requirement": "backlog#187: Tests.",
+    "status": "met",
+    "evidence": "For this PR's part: src/helpers/login_page.test.ts and tests/views/Login.test.ts, 'the sign-in policy of the server'"
+   },
+   {
+    "requirement": "backlog#123: The onboarding route at /onboarding, for administrators, with the trigger in App.vue.",
+    "status": "not-applicable",
+    "evidence": "The PR only names backlog#123 as an example in the template comment of its description"
+   },
+   {
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress, and ?step= deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "The PR only names backlog#123 as an example in the template comment of its description"
+   },
+   {
+    "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "The PR only names backlog#123 as an example in the template comment of its description"
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "The PR only names backlog#123 as an example in the template comment of its description"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Leaving a party or quiz from the guest menu must not open an external sign-in page automatically.",
+    "raised_by": [
+     "review-5062380252",
+     "pullreview-6516596825"
+    ],
+    "settled_by": [
+     "pullreview-6516734111"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The login page follows the sign-in policy and meets the requirements for this part of backlog#187, with one test fix needed. The earlier issue is fixed: leaving a party or quiz from the guest menu no longer opens an external sign-in page automatically.\n\n**Requested changes**\n\n1. [PROBLEM] Two tests pass even if the login page saves a pending sign-in when it shouldn't (see the comment on `tests/views/Login.test.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "tests/views/Login.test.ts",
+    "line": 239,
+    "body": "[PROBLEM] In these tests, `Object.keys(sessionStorage)` only sees the mock's `values` property, not the entries stored inside it. That means both checks always report no pending sign-ins, even when the login page has saved one. Use `sessionStorage.length` and `sessionStorage.key(index)` to read the stored keys instead.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the part of backlog#187 where the policy can hide the password form, ?local=1 brings it back, and a sign-in method can open by itself with a way out.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a test helper that always returns an empty list, so two assertions can't fail. This PR's part of backlog#187 is met and the earlier requested change is fixed."
+ },
+ "request_id": "frontend-3803-issue-8103972322",
+ "seconds": 60.88991088000003,
+ "credits": 64.35164
+}
