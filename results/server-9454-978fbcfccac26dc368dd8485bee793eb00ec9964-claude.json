@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "978fbcfccac26dc368dd8485bee793eb00ec9964",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2052,
+   "explanation": "The checksum only changes when the snapshot id or the total does, so a song moved in the Spotify app (or one added and one removed) can still get the old kept pages for up to a minute. A removal in that time finds the picked song at its old position, and remove_playlist_tracks then looks up that position live and removes whichever song is there now.",
+   "fix": "Before deleting, check that the songs looked up at those positions are still the ones that were picked, or read the pages fresh for a removal. Add a test for a reorder with an unchanged snapshot id and total."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2454,
+   "explanation": "The new private helpers _remove_listed_items, _current_positions and _uris_at_positions have multi-line docstrings with parameter lists, while the team's review guidelines ask for one line on private methods.",
+   "fix": "Shorten them to one line each and keep only the non-obvious parts as short inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only other in-repo caller of the controller's remove_playlist_tracks passes one uri per position, so it gets the new waiting behavior and doesn't rely on the old refusal when the playlist changed.",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 349
+  },
+  {
+   "fact": "Callers that send only positions are still refused while a move or removal is under way, because that path goes through _moving_order, which calls _ensure_order_idle first.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2574
+  },
+  {
+   "fact": "A removal can't join a task that has already finished its work: the task runner sets the final status right after the handler returns, with no await in between.",
+   "file": "music_assistant/controllers/tasks/controller.py",
+   "line": 785
+  },
+  {
+   "fact": "The changed Spotify checksum has a single caller, which only uses it as the page cache checksum, so pages kept under the old format are simply fetched again.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2021
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: a removal shortly after a reorder in the Spotify app can still take the wrong song, and some private docstrings are longer than the guidelines ask for. Queued removals, failed page loads and shifted positions are handled and tested.",
+ "request_id": "server-9454-issue-8100297444",
+ "seconds": 167.952127934,
+ "credits": 108.73086
+}
