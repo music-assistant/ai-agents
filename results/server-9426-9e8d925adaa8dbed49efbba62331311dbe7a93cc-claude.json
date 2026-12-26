@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9e8d925adaa8dbed49efbba62331311dbe7a93cc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiomuse_ai/provider.py",
+   "line": 100,
+   "explanation": "If the address returns a 200 page that isn't JSON (another web app or a proxy login page), `resp.json()` raises a `ContentTypeError`. The client formats it with `{err!r}`, which includes the request headers and so the `Authorization: Bearer` API token; this message now carries that into the `SetupFailedError`, which `load_provider` in `mass.py` writes to the log at startup or on a retry and which is stored as the provider's last error.",
+   "fix": "In `_request` in `client.py`, use `{type(err).__name__}: {err}` instead of `{err!r}`, and add a test with a token and a `ContentTypeError` that checks the token isn't in the error."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the two provider finish handlers use the new error mapping; player setup and the troubleshooter still call `_setup_flow_error`, which is unchanged.",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 683
+  },
+  {
+   "fact": "An error with its own translation owner, or a key that differs from its class default, is returned unchanged, so providers with their own text keep it.",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 1054
+  },
+  {
+   "fact": "The only setup flow that branches on a caught error's translation key checks it against its own render errors, raised by its own validation before `finish()`, so the new keys don't affect it.",
+   "file": "music_assistant/providers/openai_tts/setup_flow.py",
+   "line": 123
+  },
+  {
+   "fact": "`health()` still returns a bool and turns every `AudioMuseError` into False, so its remaining caller, the status command, behaves as before.",
+   "file": "music_assistant/providers/audiomuse_ai/provider.py",
+   "line": 487
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the new AudioMuse-AI setup error can write the API token to the log when another web server answers. The shared setup error handling looks sound, and the earlier requested changes are in place.",
+ "request_id": "server-9426-issue-8080722619",
+ "seconds": 127.977979671,
+ "credits": 96.40996
+}
