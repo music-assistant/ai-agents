@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "77a7b5a08e2eaf9fe041103cfc04f8280722cceb",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 356,
+   "explanation": "The startup guard is armed only after `await self.stop()` returns, so a renderer that sends its STOPPED event before acknowledging Stop still makes the queue show idle. Arm the guard before sending the preparatory Stop and distinguish it from an explicit user stop."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 357,
+   "explanation": "Both refreshes are scheduled before resolving the stream URL and waiting up to 10 seconds for the renderer to accept Play. A slow handover can exhaust both refreshes before playback is even requested, showing idle during startup and leaving an eventless renderer without a post-play state check."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 914,
+   "explanation": "`_get_playback_state()` maps TRANSITIONING to PLAYING, so a TRANSITIONING event clears the startup guard even though playback has not started. A subsequent STOPPED report during loading will show idle again; retain the guard until the renderer confirms actual playback or pause."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 908,
+   "explanation": "Use a one-line docstring without a parameter list for this private helper, as required by the review guidelines."
+  }
+ ],
+ "request_id": "server-9440-issue-8086268804",
+ "seconds": 20.154650551000003,
+ "credits": 41.20028
+}
