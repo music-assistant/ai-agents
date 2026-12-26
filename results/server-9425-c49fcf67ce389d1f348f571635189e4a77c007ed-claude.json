@@ -1,0 +1,62 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c49fcf67ce389d1f348f571635189e4a77c007ed",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/resources/login.html",
+   "line": 182,
+   "explanation": "A client on another local address that opens `/login?return_url=http://192.168.1.20:3000/` now gets a plain-text 400 from `/auth/login` after a correct password. The page parses that as JSON, fails and shows \"Network error. Please try again.\", so the user never learns that the return address was refused.",
+   "fix": "Show the response text when the answer is not JSON, as `initiateOAuth` already does, or return the refusal as JSON with an `error`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Starting a redirect sign-in over HTTP only checks that the return URL is valid, not that it is trusted, so other local addresses can still start one.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1525
+  },
+  {
+   "fact": "The websocket command that starts a sign-in also ignores the category, so it still accepts other local addresses.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1264
+  },
+  {
+   "fact": "The callback without a one-time code turns the \"external\" category into the consent page, so a local address is asked about instead of refused.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1618
+  },
+  {
+   "fact": "The callback with a one-time code redirects only to a trusted URL and shows the consent page for any other valid one.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1668
+  },
+  {
+   "fact": "A failed sign-in with an untrusted local return URL now gets the server's error page. The maintainer confirmed that treating these addresses as unknown is intended.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1704
+  },
+  {
+   "fact": "The password login has no consent step and refuses any return URL that is not trusted, which the PR description states as intended for local addresses.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1437
+  },
+  {
+   "fact": "The setup page refuses an untrusted return URL before the account form is shown, as the PR description states.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1723
+  },
+  {
+   "fact": "Posting the setup form with an untrusted return URL still creates the admin and only leaves out the redirect, so setup itself does not break.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1828
+  }
+ ],
+ "unread": [],
+ "summary": "The stricter return address check works as described, and the updated tests now cover a client on an address other than the base URL. One minor point: the login page shows a misleading network error when it refuses a local return address.",
+ "request_id": "server-9425-issue-8080481047",
+ "seconds": 62.053168459999995,
+ "credits": 76.47622
+}
