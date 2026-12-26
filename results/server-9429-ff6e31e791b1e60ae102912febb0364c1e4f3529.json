@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ff6e31e791b1e60ae102912febb0364c1e4f3529",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1248,
+   "explanation": "A user with access to the group but not its individual speakers can stop a member's queue through the internal `_handle_stop`, but restoration calls `player_queues.resume`, which checks the user's permission on that speaker and fails. Restore the interrupted playback through an authorized internal path and add a restricted-user scenario."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1245,
+   "explanation": "`followed_player_id` prioritizes the sync leader over its enclosing group, so restoring a follower of another fixed sync group locks the leader but not the group whose `take_back_after_announcement` is invoked. Acquire the actual playback owner's lock first to serialize restoration with concurrent changes to that group."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/scenarios/test_announcements.py",
+   "line": 309,
+   "explanation": "The new scenarios cover only sync and universal groups, despite the PR explicitly claiming Google Cast group support. Add a Cast group scenario that verifies independently playing members resume after the clip, since device-managed groups derive member playback state differently from virtual groups."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 478,
+   "explanation": "The new private helpers `_release_announced_player`, `_free_for_announcement`, `_free_members_for_announcement` and `_restore_members_after_announcement` use multiline docstrings with parameter lists. Replace them with single-line descriptions following the private-method review convention."
+  }
+ ],
+ "request_id": "server-9429-issue-8080331782",
+ "seconds": 26.870392050999996,
+ "credits": 178.60544
+}
