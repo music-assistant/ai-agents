@@ -1,0 +1,154 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "da890023a8fc6da257daef5fad16956964446e45",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The transfer passes the running clock instead of `_item_position`, so the wait of a second quick Next can count as played while the target leaves its group. It takes a transfer within that one second, and the cost is at most a few seconds of the track.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1714
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The transition only ends here after play_media returned, so the player already accepted the new track and a later pause or stop is sent after it. The queue is already on the new item, and stream URLs of the superseded session are ignored, so a late report of the old track does not move it back. Skipping the wait on a player that already plays is existing behaviour this PR does not change.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 691
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers have multi-line docstrings, several with parameter lists, where the team's review guidelines ask for one line. This is style only.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 2996
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Play right after a single Next on a paused player must start the selected track, with the test for it restored.",
+    "raised_by": [
+     "pullreview-6511385561",
+     "review-5058004383"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Pausing or stopping before a track starts must let Play start it from the beginning.",
+    "raised_by": [
+     "pullreview-6511385561",
+     "review-5058004384"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Switching to a live source or input, or a refused seek, must not leave the queue ignoring player updates.",
+    "raised_by": [
+     "pullreview-6511539073",
+     "review-5058122286"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Powering off a group while Next waits for its speakers must not make Play start the new track partway through.",
+    "raised_by": [
+     "pullreview-6511539073",
+     "review-5058122296"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Stop after two quick Nexts must still reach a speaker that already accepted the first track.",
+    "raised_by": [
+     "pullreview-6511539073",
+     "review-5058122305"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A Next or Previous that gives up on a busy player must end the track change.",
+    "raised_by": [
+     "pullreview-6511849520",
+     "review-5058365913"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Clearing the queue while a track loads must not leave the removed track showing.",
+    "raised_by": [
+     "pullreview-6511905147",
+     "review-5058412817"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Play or Resume while a slow speaker starts a track must not count the wait as time played.",
+    "raised_by": [
+     "pullreview-6511964135"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Interrupting Previous on a finished queue must not make Play start the first track.",
+    "raised_by": [
+     "pullreview-6511964135",
+     "review-5058463543"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Position jumps reported for the old track must be ignored while the queue changes tracks.",
+    "raised_by": [
+     "pullreview-6512070144"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good, and all earlier requests are now fixed. The queue now ignores position jumps reported for the old track while switching tracks, with a test confirming that Play after Pause or Stop starts the selected track from the beginning.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: all earlier points are fixed and only two minor findings remain. A test on real hardware is not confirmed yet."
+ },
+ "request_id": "server-9431-issue-8083455195",
+ "seconds": 70.27546940100001,
+ "credits": 89.1387
+}
