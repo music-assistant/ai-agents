@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f2785811638ee83bcabce8795f8b8f292d93b454",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1983,
+   "explanation": "This backport brings a new data migration to stable: it marks every stored music provider config, and the music controller then rewrites the persisted 12-hour sync schedules to 24 hours. Leave commit c1dd350 (the daily sync default and its migration) out of the 2.11.3 backport and let it ship with the next release.",
+   "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1034,
+   "explanation": "A request without an option reaches this check as `None`, so the pending next/previous is still cancelled when the configured default enqueue option resolves to add, next or replace next further down. The skip is then lost for exactly the enqueue-only case this change fixes; resolve the default before deciding, here and in the same check in `play_media`.",
+   "principle": "Fix a problem at its root cause and correct owning location, so the fix covers every path that leads to it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "Removing the ListenBrainz top tracks removed the only caller of `can_look_up_recordings`, so it is now dead code. `store_listed_external_item` in `media/base.py` is likewise only called from tests now, which leaves its reader `get_listed_external_item` with nothing newly stored to return.",
+   "principle": "Prior project decision: remove unused methods.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2210#discussion_r2161912211"
+  }
+ ],
+ "request_id": "server-9341-push-f2785811638e",
+ "seconds": 300.568023669,
+ "credits": 240.87276
+}
