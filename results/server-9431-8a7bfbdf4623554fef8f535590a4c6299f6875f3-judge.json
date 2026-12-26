@@ -1,0 +1,148 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8a7bfbdf4623554fef8f535590a4c6299f6875f3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "on_player_update returns early while the queue is transitioning, but on_player_elapsed_time_corrected has no such check. A position jump of more than a second on the old track writes that position to the queue after Next or Previous reset it to 0. A stop leaves resume_pos at 0, so resume falls back to queue.elapsed_time and starts the new track partway through. _item_position also reads this value for a further Previous. In flow mode the current index can move back to the old track. The late-report test sends a position that matches the running clock, so it never triggers a jump.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1970
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap exists only for a native player that is idle and takes more than 5 seconds to report playback, because a player with an active output protocol still gets a stop while idle. The README documents this limit, and it is the same timeout every start uses. The skip for idle players in _handle_cmd_stop is not changed by this PR. This is a narrow remaining limit, not a critical bug.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3258
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_handle_play_media drops the step and clears the transition before it resolves the media, so the queue can follow its player back to the old track during a slow lookup. The README says the queue stays in the transition until the replacement starts something. The mismatch is one sentence and lasts only for the lookup.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1037
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several new private helpers have multi-line docstrings, most with parameter lists. The team's review guidelines list this as a minor style point.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 2993
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Play right after a single Next on a paused player must start the selected track, with a test for it.",
+    "raised_by": [
+     "review-5058004383"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Pausing or stopping before a Next or Previous starts its track must not make Play start partway through; reset the saved positions.",
+    "raised_by": [
+     "review-5058004384"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Switching to a live source or input, or a refused seek, must not leave the queue ignoring player updates.",
+    "raised_by": [
+     "review-5058122286"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Powering off a group while Next waits for its speakers must not make Play start the new track partway through.",
+    "raised_by": [
+     "review-5058122296"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Stop must still reach a slow speaker that was sent the first track of two quick Nexts.",
+    "raised_by": [
+     "review-5058122305"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A Next or Previous that gives up on a busy player must end the track change so the queue follows the player again.",
+    "raised_by": [
+     "review-5058365913"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Clearing the queue while a track is loading must not leave the removed track showing or send it to the player.",
+    "raised_by": [
+     "review-5058412817"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Play or Resume while a slow speaker starts a track after Next or Previous must not count the wait as time played.",
+    "raised_by": [
+     "pullreview-6511964135"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Interrupting Previous on a finished queue must not make Play start the first track.",
+    "raised_by": [
+     "review-5058463543"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! All earlier requests are fixed, including Play or Resume while a slow speaker starts a track and Previous after the queue has finished. The tests cover interrupted track changes well, with one case left to fix.\n\n**Requested changes**\n\n1. [PROBLEM] If a speaker reports a position jump of more than a second on the old track while Next or Previous is still switching tracks, the queue applies that position to the new track: Play after Stop or Pause can start partway through, another Previous can restart the track instead of going back, and in flow mode the queue can jump back to the old track. In `controller.py` at line 1970, ignore position corrections while the queue is changing tracks, just as you do for other player updates, and add a test where the speaker reports a position jump between Next and Stop and then Play starts the selected track from the beginning.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "network speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: a position jump on the old track can still overwrite the queue's position during a Next or Previous. All earlier requested changes are fixed, and no test on a real device is confirmed yet."
+ },
+ "request_id": "server-9431-issue-8083048438",
+ "seconds": 79.96464854399994,
+ "credits": 89.64294
+}
