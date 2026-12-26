@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "132fc2a9b95539bc38c829ad5b739dc5f38fc97e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/players.ts",
+   "line": 239,
+   "explanation": "`inPlayerFilter` is private to this file but has a multi-line docstring that also explains backend behavior. The review guidelines ask for one line on private helpers.",
+   "fix": "Shorten it to one line, such as `/** Check if the player filter of the user, if any, includes the player. */`, and keep the note about admins as a short comment in the body."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`playerVisible` behaves as before: the extracted check still lets everything through without a user or with an empty filter, and still matches on `player_id` or `legacy_ids`.",
+   "file": "src/helpers/players.ts",
+   "line": 246
+  },
+  {
+   "fact": "The group members list starts from the current members and only runs `canAddGroupMember` on other players, so a member outside the filter stays listed and can be removed.",
+   "file": "src/components/PlayerGroupMembers.vue",
+   "line": 80
+  },
+  {
+   "fact": "The filter options in the player bar accept current members before calling `canAddGroupMember`, so the kind of a member outside the filter is still offered.",
+   "file": "src/layouts/default/PlayerOSD/PlayerBarGroupControl.vue",
+   "line": 184
+  },
+  {
+   "fact": "The join offer passes the selected player as the candidate, so it is no longer offered when that player is outside the filter, as the description says. The player of this device is still accepted.",
+   "file": "src/composables/useMoveOrJoinOffer.ts",
+   "line": 79
+  },
+  {
+   "fact": "The member candidates for a new group use `groupSettingsMemberVisible`, which this PR doesn't change, so that dialog still lists players outside the filter.",
+   "file": "src/helpers/player_group.ts",
+   "line": 124
+  }
+ ],
+ "unread": [],
+ "summary": "The fix applies the admin's player filter to the group controls and the join offer, while current members and the player of this device stay available. There is one minor docstring point.",
+ "request_id": "frontend-3799-push-132fc2a9b955",
+ "seconds": 37.515864527000005,
+ "credits": 43.10364
+}
