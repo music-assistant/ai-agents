@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ff6e31e791b1e60ae102912febb0364c1e4f3529",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1248,
+   "explanation": "The restore runs as the user who sent the announcement, but resuming a member goes through `player_queues.resume` or `select_source`, which check that user's access to the member. A user whose `player_filter` holds only the group can stop a member's music through the permission-free `_handle_stop`, but the resume then raises `InsufficientPermissions`, which is only logged, so the music never comes back; run the member free and restore steps under `user_auth_context(None)`.",
+   "principle": "Review for correctness and bugs: a change must actually resolve the reported problem, here that a member's own music continues after an announcement to its idle group.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1247,
+   "explanation": "`followed_player_id` prefers `synced_to`, so for a member that was playing in another active dynamic sync group this locks only the sync leader. `cmd_set_members` on that leader is then redirected to the group player and waits for the group's lock while holding the leader's, which can deadlock with a concurrent command on that group until the 120s timeout; lock the leader's playback owner (`_playback_owner_id`) first, as the free step does through `get_group_and_player_lock`.",
+   "principle": "The owner before the player: a command that needs the playback lock of a player and that of its owner must take the owner's first, and never waits for the owner's lock while it holds the player's.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/players/README.md"
+  }
+ ],
+ "request_id": "server-9429-issue-8080331782",
+ "seconds": 175.195179551,
+ "credits": 137.6686
+}
