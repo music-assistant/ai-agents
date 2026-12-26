@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f3325540ec3e9f25b744e5169c1ab3ebef4942a2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3858,
+   "explanation": "This guard only covers a clear that lands while `play_media` runs. If the queue is cleared while `_load_start_item` is still awaiting stream details or the audio buffer during a `play_index`, `_make_start_item_current` has already put the removed item back as `current_index`/`current_item`, and this check does not undo it, so the empty queue keeps showing the cleared track and later added items do not get a current index of 0. Check that the item is still queued right after the load, before making it current and sending it to the player; the new clear test only slows `play_media`, so it misses this case.",
+   "principle": "Fix a problem at its root cause and correct owning location",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  }
+ ],
+ "request_id": "server-9431-issue-8082428428",
+ "seconds": 342.04559417400003,
+ "credits": 206.85412
+}
