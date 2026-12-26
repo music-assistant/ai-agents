@@ -1,0 +1,130 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f281d55b0c95107462d9e16f10a766ac2c0ea5a0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The new warning logs the entered base_url as is, so a password in an address like http://user:pass@host reaches the log, against the project's standard and the PR's own promise. It is not critical: it needs login details inside the address, while the provider has a separate token field. The success log at line 107 already prints the same address. A token in the health reply's body is unlikely.",
+    "file": "music_assistant/providers/audiomuse_ai/provider.py",
+    "line": 103
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The podcast feed case is real: get_podcastparser_dict raises ProviderUnavailableError from the request error, and the feed URL starts with http. Only the words 'your server' are off. The user did enter that address, and checking it is useful advice compared with 'The provider is currently unavailable'.",
+    "file": "music_assistant/controllers/config/flows.py",
+    "line": 1114
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The health probe only checks that AudioMuse-AI answers. A rejected token is checked right after it by check_auth, which raises LoginFailed on 401 and 403. A refusal on the health path itself points to another server or a proxy, so checking the address is reasonable advice, and nothing shows this endpoint rate limiting.",
+    "file": "music_assistant/providers/audiomuse_ai/client.py",
+    "line": 77
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Keeping the provider's own error type is deliberate and tested ('no access, raised as another error'), and follows the earlier request to keep the provider's translated message. Jellyfin, Emby and BookOrbit already turn a refused login into their own login or permission errors, and no affected provider was shown.",
+    "file": "music_assistant/controllers/config/flows.py",
+    "line": 1067
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A plain TimeoutError has no host, so a bare hostname or IP address is not matched and the generic text stays. This needs a host that silently drops packets. Refused connections and failed name lookups are connector errors that carry the host and are handled.",
+    "file": "music_assistant/controllers/config/flows.py",
+    "line": 1112
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A connection timeout can write OpenSubsonic login details to the log.",
+    "raised_by": [
+     "pullreview-6511252629",
+     "review-5057906303"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A 401, 403 or 429 response without a provider message shows the raw error with login details on the setup screen.",
+    "raised_by": [
+     "pullreview-6511252629",
+     "review-5057906304"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "An unreachable AmpliPi controller entered as a bare hostname or IP address only gives a generic setup error.",
+    "raised_by": [
+     "pullreview-6511252629",
+     "review-5057906308"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "AudioMuse-AI says the server didn't respond even when the wrong server answered.",
+    "raised_by": [
+     "pullreview-6511252629",
+     "review-5057906314"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The shared setup errors give users clear advice, and there's just one small change left.\n\nAll four earlier requests are fixed. Connection timeouts no longer log login details, refused requests no longer expose them on the setup screen, unreachable AmpliPi controllers entered by hostname get a useful error, and AudioMuse-AI now distinguishes an unexpected reply from no reply.\n\n**Requested changes**\n\n1. [PROBLEM] The new AudioMuse-AI warning can write a password from the server address to the log (see the comment on `provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/audiomuse_ai/provider.py",
+    "line": 103,
+    "body": "[PROBLEM] If someone enters a server address that includes a password, this warning writes the password to the log when setup fails. Pass the warning through `redact_url_credentials` from `helpers/diagnostics.py`, just as the shared setup error handling does.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the new AudioMuse-AI warning can write a password from the server address to the log. The four earlier requested changes are fixed."
+ },
+ "request_id": "server-9426-push-f281d55b0c95",
+ "seconds": 120.822172352,
+ "credits": 80.61604
+}
