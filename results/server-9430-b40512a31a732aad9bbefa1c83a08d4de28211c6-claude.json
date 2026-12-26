@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b40512a31a732aad9bbefa1c83a08d4de28211c6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1522,
+   "explanation": "The kept position always counts on with wall time, also when the player was paused as its protocol detached. If a paused player comes back paused without a position and is then unpaused in the same session, the queue jumps ahead by the whole time it was paused, possibly into a later track, so Next again skips from the wrong one.",
+   "fix": "Leave paused time out of the kept position: store whether the player was playing at the detach, and start counting again from the position in the stream once it plays."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 604,
+   "explanation": "The docstrings of the private `_keep_detached_position` and `_flow_stream_elapsed_time` span several lines and have parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Reduce both to a single-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A position the player reports always wins: the kept position is only read when `corrected_elapsed_time` is None, so players that report a position behave as before.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1516
+  },
+  {
+   "fact": "A kept position only applies to the stream session it was taken in, and every new playback gets a new session id, so it can't leak into a later stream started by the queue.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3768
+  },
+  {
+   "fact": "`on_player_detached` is called right after the protocol is removed and before the player's state is recalculated, so the player still holds its last position when it is kept.",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 760
+  },
+  {
+   "fact": "The new field is reset when a queue moves to another player, together with the session id and the flow stream log it belongs to.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 471
+  }
+ ],
+ "unread": [],
+ "summary": "The fix keeps the queue on the playing track when a player comes back without a position; two minor points remain, on paused players and docstrings. The supplied spec describes an onboarding page and doesn't apply to this PR, and the text of the linked issue wasn't available to check against.",
+ "request_id": "server-9430-issue-8080446639",
+ "seconds": 128.163355394,
+ "credits": 109.54734
+}
