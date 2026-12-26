@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "12aecdd497038d24810b92d602f5d805bdb52570",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1159,
+   "explanation": "A speaker added to a playing dynamic universal group stays silent when the announcement takes every speaker playing in that group. The whole group is stopped here, which resets its members to the configured list (`_release_members`), and the resume rebuilds from that list too (`_capture_members`). For example, if Upstairs is configured with Kitchen and Office was joined to it later, only Kitchen plays on after an announcement to an idle group of both.",
+   "fix": "Remember the members of the group before it is stopped, add the missing ones back after it resumes, and cover a member that was added while the group played in the scenario for GROUP-105."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The announcement lock is only taken here, before any playback lock and in sorted id order, so two announcements that share a speaker take turns and can't wait for each other.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1110
+  },
+  {
+   "fact": "The live source is now also kept for non-announcement media while the player's announcement flag is set. That flag is set only by the announcement code, on the announced player and on the players it stops for the clip, and is cleared once the restore is done.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 854
+  },
+  {
+   "fact": "The restore point still uses lets_out_for_announcement only for members in static_group_members, so a dynamic group still removes and re-adds its member through set_members.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 926
+  },
+  {
+   "fact": "The new steps that stop and restore members run only for a group player that has no playback of its own to restore, so announcements to single players and to playing groups keep their earlier stop and restore path.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 847
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a speaker added to a playing dynamic universal group can stay silent after the announcement. The three points of the last review are addressed: shared speakers are locked, a universal group with an idle member plays on, and the overlap test checks that both clips play in full.",
+ "request_id": "server-9429-issue-8081944490",
+ "seconds": 198.96369278999998,
+ "credits": 138.80716
+}
