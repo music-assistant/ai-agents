@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3321e4aad862a905c3fc7ce6f562b5c7147acf84",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 1074,
+   "explanation": "Changing only the translation key leaves the original exception text, including OpenSubsonic credentials, in the setup error. SetupSession copies that text into form errors and abort reasons, so callers without translation resolution still receive it; replace the fallback message with credential-free text as well."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 1067,
+   "explanation": "A generic wrapper such as SetupFailedError or ProviderUnavailableError overrides the more specific HTTP 401, 403 or 429 diagnosis. Preserve explicit provider messages, but let these HTTP statuses replace generic defaults so users know whether to correct credentials or wait."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiomuse_ai/provider.py",
+   "line": 101,
+   "explanation": "AudioMuseClient raises AudioMuseError without a cause for every non-200 response, including 401, 403 and 429. Check err.status before classifying these as an unexpected server answer, otherwise rejected credentials and rate limits incorrectly prompt users to change the address and port."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/audiomuse_ai/provider.py",
+   "line": 103,
+   "explanation": "The new warning logs the complete AudioMuseError message, which includes the first 200 characters of a non-200 response body. A server or authentication proxy that echoes login details can therefore put them in the log; log only the HTTP status and a fixed diagnostic instead."
+  }
+ ],
+ "request_id": "server-9426-issue-8080975719",
+ "seconds": 26.053786735000017,
+ "credits": 206.02652
+}
