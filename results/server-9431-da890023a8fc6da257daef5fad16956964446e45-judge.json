@@ -6,135 +6,115 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The step only ends after play_media returned, so the player already accepted the new track and a later pause or stop follows it. Once the step ends, a late report that names the old session's stream URL is ignored, and Sonos drops the old item ID before it loads. The skipped wait on an already playing speaker is not new in this PR. On a real Sonos speaker, a stop 0.1 s and 0.5 s after Next and a pause after 0.1 s kept the new track. The later pause problem seen there also happens on dev, and the maintainer already raised it for separate follow-up.",
+    "reason": "The wait does return early on a player that already plays, but it did so before this PR too, and the selection is not lost. The new item is made current before the player gets it, and a stream URL from the superseded session is ignored, so a late report on the old track leaves the queue where it is. Sonos also clears the old item id at the start of a load. The author's stop and pause tests shortly after Next on a real Sonos speaker kept the new track.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
-    "line": 693
+    "line": 691
    },
    {
     "ids": [
-     "A2"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers have multi-line docstrings, several with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 2996
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The transfer reads the running clock while a step can still be waiting, unlike snapshot, which uses _item_position. It only matters when a playing queue is moved within a second of a quick second Next and the target is slow to leave its group. The effect is a start a few seconds in, and this line is not changed by the PR.",
+    "reason": "The transfer passes the raw playback clock, while snapshot uses _item_position, which holds still during a pending step. It only matters when a playing queue is transferred within the one-second debounce of a second quick press and the target first has to leave its group. The effect is a start a few seconds in.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 1714
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The named private helpers have multi-line docstrings, several with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 2996
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Play right after a single Next on a paused player resumed the old track instead of starting the selected one.",
+    "point": "Play right after a single Next on a paused player must start the selected track instead of resuming the old one, with a test.",
     "raised_by": [
      "review-5058004383"
     ],
-    "settled_by": [
-     "pullreview-6511539073"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Pausing or stopping before Next or Previous starts its track could make Play start partway through.",
+    "point": "Pausing or stopping before Next or Previous starts its track must reset the saved position, so Play starts at the beginning.",
     "raised_by": [
      "review-5058004384"
     ],
-    "settled_by": [
-     "pullreview-6511539073"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Switching to a live source or a refused seek right after Next left the queue ignoring player updates.",
+    "point": "Switching to a live source or input, or a refused seek, must not leave the queue ignoring player updates.",
     "raised_by": [
      "review-5058122286"
     ],
-    "settled_by": [
-     "pullreview-6511849520"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Powering off a group while Next waits for its speakers kept the previous track's saved position.",
+    "point": "Powering off a group while Next waits for its speakers must not keep the previous track's position.",
     "raised_by": [
      "review-5058122296"
     ],
-    "settled_by": [
-     "pullreview-6511849520"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "After two quick Nexts on a stopped speaker, Stop could miss the first track that was already sent.",
+    "point": "Stop must reach a slow speaker that already accepted the first track after two quick presses of Next.",
     "raised_by": [
      "review-5058122305"
     ],
-    "settled_by": [
-     "pullreview-6511849520"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A Next or Previous that gave up on a busy player left the queue stuck on a track that never started.",
+    "point": "The track change must end when the player stays busy too long for Next or Previous to start.",
     "raised_by": [
      "review-5058365913"
     ],
-    "settled_by": [
-     "pullreview-6511905147"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Clearing the queue while a track loads could leave the empty queue showing the removed track.",
+    "point": "Clearing the queue while a track is loading must not leave the removed track showing or send it to the player.",
     "raised_by": [
      "review-5058412817"
     ],
-    "settled_by": [
-     "pullreview-6511964135"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Play or Resume while a slow speaker starts a track counted the wait as time played.",
+    "point": "Play or Resume while a slow speaker starts a track must not count the wait as time played.",
     "raised_by": [
      "pullreview-6511964135"
     ],
-    "settled_by": [
-     "pullreview-6512070144"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Interrupting Previous on a finished queue could make Play start the first track instead of the selected one.",
+    "point": "Interrupting Previous after the queue has finished must not make Play start from the first track.",
     "raised_by": [
      "review-5058463543"
     ],
-    "settled_by": [
-     "pullreview-6512070144"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A position jump reported for the old track during a track change was applied to the new track.",
+    "point": "Position jumps reported for the old track must be ignored while the queue is changing tracks.",
     "raised_by": [
      "pullreview-6512070144"
     ],
-    "settled_by": [
-     "pullreview-6512135748"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -146,7 +126,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. All earlier requests are fixed, and the new tests cover what happens when someone interrupts a track change.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. All earlier requests are fixed, and the new tests cover interrupted track changes well.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -160,9 +140,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking findings: two minor points remain and one critical claim was rejected after checking the code. All earlier requested changes are fixed, and the author tested this commit on a real Sonos speaker."
+  "summary": "No critical issues or problems remain; two minor points were confirmed and one reported critical was rejected. All earlier requested changes are fixed, and the author tested this commit on a real Sonos speaker."
  },
- "request_id": "server-9431-issue-8084984828",
- "seconds": 87.81302599499998,
- "credits": 103.23928
+ "request_id": "server-9431-refresh-da890023a8fc-2612260455",
+ "seconds": 84.05647844600001,
+ "credits": 82.7024
 }
