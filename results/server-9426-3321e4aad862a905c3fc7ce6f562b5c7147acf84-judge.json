@@ -1,0 +1,140 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3321e4aad862a905c3fc7ce6f562b5c7147acf84",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Every key set here exists in the shared strings, and API results and events are serialized with a translation resolver that falls back to English. The localized text replaces the raw reason or form error, so clients don't receive the original exception text.",
+    "file": "music_assistant/controllers/webserver/helpers/api_output.py",
+    "line": 44
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Keeping what the provider made of a 401, 403 or 429 is a deliberate choice with its own test. It also follows the earlier review request to keep the provider's translated message when there is one.",
+    "file": "music_assistant/controllers/config/flows.py",
+    "line": 1067
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A 401, 403 or 429 from the health probe does get the address and port text. But a rejected API token is checked separately by check_auth, which raises LoginFailed, so this mostly needs a proxy that refuses the health probe itself. The HTTP status is still in the log.",
+    "file": "music_assistant/providers/audiomuse_ai/provider.py",
+    "line": 101
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The logged text is the path, the HTTP status and the first 200 characters of the reply, not the request headers or address. A leak needs a server that echoes the caller's token in its error page, which isn't plausible in normal use.",
+    "file": "music_assistant/providers/audiomuse_ai/client.py",
+    "line": 170
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The load step does chain its own TimeoutError, so an expired load limit can read as a server that didn't respond. But the limits are 120 and 300 seconds, set so a slow host doesn't reach them, and the import step has no limit. For a provider with a server address, a hanging server is also a likely cause, so the wrong advice is a rare case.",
+    "file": "music_assistant/mass.py",
+    "line": 262
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A connection timeout can write OpenSubsonic login details to the log.",
+    "raised_by": [
+     "pullreview-6511252629",
+     "review-5057906303"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A 401, 403 or 429 without a provider message shows the requested URL with login details on the setup screen.",
+    "raised_by": [
+     "pullreview-6511252629",
+     "review-5057906304"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "An unreachable AmpliPi controller entered as a bare hostname still gives a generic setup error.",
+    "raised_by": [
+     "pullreview-6511252629",
+     "review-5057906308"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "AudioMuse-AI says the server didn't respond even when the wrong server answered.",
+    "raised_by": [
+     "pullreview-6511252629",
+     "review-5057906314"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The AudioMuse-AI warning can write a password from the server address to the log.",
+    "raised_by": [
+     "pullreview-6511384579",
+     "review-5058003629"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "An AudioMuse-AI error for a non-JSON reply can expose the API token in the log and the saved provider error.",
+    "raised_by": [
+     "pullreview-6511465542",
+     "review-5058061695"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The setup messages give users clear advice when they can't reach their server.\n\nAll six earlier requests are fixed. The latest fix keeps the AudioMuse-AI API token out of the log and the saved provider error when the server returns something other than JSON. A test covers that case too.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: two findings are minor, three are rejected, and all six earlier requested changes are fixed."
+ },
+ "request_id": "server-9426-issue-8080975719",
+ "seconds": 124.62380319600004,
+ "credits": 88.07432
+}
