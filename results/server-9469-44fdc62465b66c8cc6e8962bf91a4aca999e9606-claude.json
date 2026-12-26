@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "44fdc62465b66c8cc6e8962bf91a4aca999e9606",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1158,
+   "explanation": "A Trivia round has no duration, so its answer window can be up to 300 seconds and outlast the song now playing under the question. Autoplay is on by default, so the queue then moves on to a track it picked itself. That track is shown unhidden, is not from the chosen music and could even be the song in question.",
+   "fix": "Keep Autoplay from continuing the queue during a Trivia game, for example by repeating the current song and restoring the queue's setting afterwards."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only Trivia overrides plays_track_on_reveal; the base returns False. Not stopping the music between rounds therefore leaves the other quiz types unchanged.",
+   "file": "music_assistant/providers/music_quiz/quiz_types/base.py",
+   "line": 160
+  },
+  {
+   "fact": "The end of a game still cancels a song that is starting and stops playback for every quiz type that uses audio, before the venue queue is restored.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1171
+  },
+  {
+   "fact": "The base pick_opening_tracks returns an empty list, so only Trivia starts an extra song under the first question.",
+   "file": "music_assistant/providers/music_quiz/quiz_types/base.py",
+   "line": 264
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: with a long answer time, the song under a question can end and Autoplay then continues with an unhidden track of its own. Starting, replacing and stopping the music otherwise look consistent.",
+ "request_id": "server-9469-issue-8106636886",
+ "seconds": 149.075679443,
+ "credits": 122.47752
+}
