@@ -1,0 +1,156 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2a2f6b53ffaa0b68bec1f0847966166fe5cca3c8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "get_auth_callback_base returns the base URL (or External URL), never another address the client used, and the README says so. With a base URL on a hostname or other IP, a client opened on the server's LAN IP was trusted through the private-IP branch. It now gets the consent page, and a failed one-time-code sign-in ends on the error page. This contradicts the description. The sign-in can still be completed after consent, so it is not critical.",
+    "file": "music_assistant/helpers/redirect_validation.py",
+    "line": 107
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The helper always sets the callback Host to that of TRUSTED_RETURN_URL, regardless of the redirect URI the server chose. The host_of_the_request case patches the base URL to 192.168.1.10:8095 but receives the callback on 192.168.1.50:8095, which the server would not choose. The edited helper hides the changed behaviour for clients on another address of the server.",
+    "file": "tests/controllers/webserver/test_auth_provider.py",
+    "line": 1544
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The plain-text 400 reaches response.json() in login.html, so the user sees a network error instead of the reason. The response format already existed for other untrusted URLs; this change only makes it reachable for private addresses.",
+    "file": "music_assistant/controllers/webserver/controller.py",
+    "line": 1441
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; #123 only appears as an example in the PR template's comment."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; #123 only appears as an example in the PR template's comment."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; #123 only appears as an example in the PR template's comment."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend work; #123 only appears as an example in the PR template's comment."
+   },
+   {
+    "requirement": "backlog#185: `AuthProvider` base class, loaded before the server runs; an unload drops its pending logins.",
+    "status": "not-applicable",
+    "evidence": "Ticked as delivered in server#7826; not touched by this PR."
+   },
+   {
+    "requirement": "backlog#185: the auth manager lists sign-in methods from loaded auth providers and signs in through them.",
+    "status": "not-applicable",
+    "evidence": "Ticked as delivered in server#7872; not touched by this PR."
+   },
+   {
+    "requirement": "backlog#185: `login_flow.py` with pending logins, one-time codes, PKCE helpers, `ExternalIdentity` and `AuthTransport`.",
+    "status": "not-applicable",
+    "evidence": "Ticked as delivered earlier; not touched by this PR."
+   },
+   {
+    "requirement": "backlog#185: callback base per transport and one fixed `/auth/callback`.",
+    "status": "met",
+    "evidence": "Unchanged by this PR: music_assistant/controllers/webserver/controller.py:335"
+   },
+   {
+    "requirement": "backlog#185: `auth/authorization_url` additions, with the return URL validated on the websocket path too.",
+    "status": "met",
+    "evidence": "Validation is still in place: music_assistant/controllers/webserver/auth.py:1264"
+   },
+   {
+    "requirement": "backlog#185: `/auth/callback` hands back a one-time code when the client sent a challenge; errors are handed back with the state.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/controller.py:1667 and :1704; errors go only to trusted return URLs, as the webserver README documents. The narrower trusted list is covered by a requested change."
+   },
+   {
+    "requirement": "backlog#185: `auth/exchange`, including completion over the remote data channel; `code_verifier` hidden in the API log.",
+    "status": "not-applicable",
+    "evidence": "Ticked as delivered in server#9411; not touched by this PR."
+   },
+   {
+    "requirement": "backlog#185: `hass_auth` provider replaces the in-core Home Assistant login.",
+    "status": "not-applicable",
+    "evidence": "Ticked as delivered in server#7872; not touched by this PR."
+   },
+   {
+    "requirement": "backlog#185: `hass_auth` uses the app origin as `client_id` on remote sessions, and PKCE towards Home Assistant on every sign-in.",
+    "status": "not-applicable",
+    "evidence": "Ticked as delivered in server#7872; not touched by this PR."
+   },
+   {
+    "requirement": "backlog#185: `/login` without a return URL opens the app; `/setup` and `/auth/login` follow the code rule.",
+    "status": "not-applicable",
+    "evidence": "Still open on the backlog item. This PR describes only which return addresses are trusted and does not claim this item."
+   },
+   {
+    "requirement": "backlog#185: tests in `tests/controllers/webserver/test_login_flow.py`.",
+    "status": "not-applicable",
+    "evidence": "Ticked as delivered earlier; not touched by this PR."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The stricter check works for unknown local addresses, but it also catches some of the server's own addresses.\n\n**Requested changes**\n\n1. [PROBLEM] Users can still be asked for confirmation when returning to the address they used to open Music Assistant (see the comment on `redirect_validation.py`).\n2. [PROBLEM] The sign-in tests hide this change in behaviour when the app is open on an address other than the base URL (see the comment on `test_auth_provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/redirect_validation.py",
+    "line": 107,
+    "body": "[PROBLEM] The callback goes to the base URL or External URL, so someone who opens Music Assistant at the server's local IP instead can now be asked for confirmation. If a one-time-code sign-in fails, they see the server's error page instead of getting the reason back in the app. Either trust the server's known published addresses on the published port too, or update the PR description if asking is intentional; don't rely on the Host sent at the start of sign-in alone, as it can be forged.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/controllers/webserver/test_auth_provider.py",
+    "line": 1544,
+    "body": "[PROBLEM] The test helper always uses the trusted return address as the callback's Host, even when the server chose a different callback address. That hides what happens when someone opens the app at the server's local IP but the base URL uses a hostname. Take the Host from the pending sign-in's `redirect_uri` and add a test where the app's address differs from the base URL.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of the sign-in hardening in music-assistant/backlog#185: a sign-in that returns to a local network address that is not the server's own now asks first, and the login and setup pages refuse such an address.",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: clients on another of the server's own addresses are now asked first, contrary to the description, and the edited test helper hides this. No linked requirement is unmet within the PR's scope."
+ },
+ "request_id": "server-9425-issue-8079834186",
+ "seconds": 73.84674928099997,
+ "credits": 53.39366
+}
