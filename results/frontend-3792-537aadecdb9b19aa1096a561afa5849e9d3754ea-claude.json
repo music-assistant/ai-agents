@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "537aadecdb9b19aa1096a561afa5849e9d3754ea",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/users.ts",
+   "line": 15,
+   "explanation": "`?? true` treats a missing `has_password` as \"has a password\", and backlog#186 still lists that field as open on the server. Until it lands, an account without a password sees \"Change password\" and can't submit until it fills in a current password it doesn't have, while today it can just set one. The repository's standards also rule out older-server fallbacks and defaults that hide a missing wire field.",
+   "fix": "Merge this together with the server change that sends `has_password`, make the field required in `User`, and drop the `?? true` for a loaded user."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`changePassword` now rejects on failure and returns the user instead of a boolean. Its only caller in `src/` awaits it inside a try/catch that shows the error at the field or as a toast.",
+   "file": "src/components/profile/PasswordSettings.vue",
+   "line": 168
+  },
+  {
+   "fact": "`createPasswordSchema` now has `currentPassword` and a minimum length of 8. Its only user is the password card, whose default values include the new field.",
+   "file": "src/components/profile/PasswordSettings.vue",
+   "line": 116
+  },
+  {
+   "fact": "Removing your own password field from the user management leaves a way to change it, because the profile's security page always shows the password card.",
+   "file": "src/views/profile/SecuritySettings.vue",
+   "line": 4
+  },
+  {
+   "fact": "Replacing the signed-in user with the reply can't undo a preference write, because the request and the replacement run in one turn of the preference queue.",
+   "file": "src/composables/userPreferences.ts",
+   "line": 59
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: until the server sends `has_password`, accounts without a password are asked for a current one they don't have. The rest of the change reads correctly, and its callers handle the new behavior.",
+ "request_id": "frontend-3792-issue-8094109315",
+ "seconds": 63.41802478300008,
+ "credits": 61.34652
+}
