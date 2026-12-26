@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9f4fc9f587ac95ca2e70a0527f2520dd83535b7a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3233,
+   "explanation": "On a paused player, a Play that arrives while a Next is still loading its item cancels that start, and clearing `step` here lets the cancelled `_play_index` clear `transitioning` while its new `session_id` stays set. `has_lost_paused_stream` then returns False, so `_handle_play` unpauses the old track instead of starting the new one. A single Next now starts at once, so this window opens right after the press, and the existing test for Play right after a single Next was rewritten to a second Next in a burst, so it no longer covers this case.",
+   "principle": "Correctness: a change must not introduce bugs or broken functionality; a play that takes the place of a pending next must start the item the queue moved to.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3208,
+   "explanation": "`_call_off_step` resets `elapsed_time` but not `queue.resume_pos`, and `_handle_stop` only overwrites that while the queue is PLAYING. If a group stopped or paused at 60s gets a Next that waits for its switched-off members and is then stopped or paused, the next Play starts the new track at 60s instead of its beginning; reset `resume_pos` to 0 here and add a test that starts from a halted queue.",
+   "principle": "Correctness: the code must do what the change and its documentation promise (the queue halts at the start of the item it stepped to), with test coverage for that behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9431-issue-8080458402",
+ "seconds": 214.48133076300002,
+ "credits": 143.04332
+}
