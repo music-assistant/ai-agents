@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The loop reads every streaming match before the recording holder is known. When no remaining file has the old id and no other track has the new one, the method only replaces the recording ids and returns, so those reads are never used. This is the normal path for a lone retagged file with a streaming match. The reads are throttled and may be cached, but an uncached match still costs a needless service request per retagged track.",
+    "reason": "The loop reads streaming matches before the check for a matching file and for another track with the new recording ID. When neither exists, the track only takes on the new ID and those results are never used. Caching and throttling limit the cost but don't remove the needless requests. This was already raised on this same head and the code is unchanged.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1067
    },
@@ -20,29 +20,31 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The method does detach, take over the new id, whole-track join and rebuild in one long body. That is a maintainability point, not a defect, and a maintainer has already asked on the PR whether it needs to do more than fix the reported problem.",
+    "reason": "The method does handle splitting, joining, replacing IDs and rebuilding in about 130 lines. This is a maintainability concern, not a fault, and a maintainer has already asked on the PR whether it needs to do this much.",
     "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1014
+    "line": 1009
    },
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Mappings are reduced to one per domain and item id, so a not-found from the one account that is read drops the source even if another account still has it saved. It needs two accounts on one service, a track missing for only one of them, and a join into another track, so it stays minor.",
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1064
-   },
-   {
-    "ids": [
+     "B1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The code does read only one mapping per domain and item id. For this to go wrong, two servers of one provider must use the same item id for files on the same library track, next to a separately retagged file, and report different recording ids. That is very unlikely in normal use.",
+    "reason": "Kept mappings are reduced to one per provider domain and item ID, so only one account or server is asked. Going wrong needs the same item ID on several accounts or servers of one track, different answers from them, and a retag of another file on that track at the same time. That is too unlikely in normal use to require a change.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 1064
+   },
+   {
+    "ids": [
+     "B2",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The four new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2374
    },
    {
     "ids": [
@@ -50,9 +52,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The cooldown is not lost by catching the error here. The shared throttler sets it on the provider when a call is rate limited, and later calls wait for it or fail before sending a request. Spotify, Tidal, Qobuz, Apple Music and Deezer all use this retry helper.",
+    "reason": "The cooldown is kept by the provider's shared throttler, not by this loop. A rate limit arms it for all callers, and later calls wait or fail at the gate without sending a request, so catching the error here doesn't lose the backoff.",
     "file": "music_assistant/helpers/throttle_retry.py",
-    "line": 388
+    "line": 376
    },
    {
     "ids": [
@@ -60,7 +62,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The described alternation does not happen. Once the track takes on B, the sync of the second server finds that the first one still reports B, so this check returns True and the track is left alone. The next sync of the first server matches B and changes nothing. Two servers sharing an item id and being retagged to different recordings is also not a realistic case.",
+    "reason": "The track doesn't alternate. After the first server's sync the track holds B. When the second server reports C, the first server is read again and still reports B, which matches the track, so the method returns False and the track stays on B.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 2392
    },
@@ -70,26 +72,15 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The refresh in remove_provider_mapping does not bypass the cache, and the forced read just before it stores its result there. OpenSubsonic, Plex, Jellyfin and Emby all cache get_track for at least 15 minutes, so the second read is normally served from the cache and not from the provider.",
+    "reason": "The kept file was just read with a forced refresh, which also stores the result in the cache. The refresh in remove_provider_mapping reads without forcing, so it can use that entry: get_track is cached on OpenSubsonic, Plex, Jellyfin and Emby. Passing remaining_item would also skip the cleanup of album mappings after a removal.",
     "file": "music_assistant/controllers/music/media/base.py",
-    "line": 4799
-   },
-   {
-    "ids": [
-     "B2",
-     "C5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The four new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 2374
+    "line": 1914
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Explain in your own words, without AI, what went wrong in your own library that made you start this, and whether this PR needs to do more than fix that.",
+    "point": "Explain in your own words, without AI, what went wrong in your own library that started this, and whether the PR needs to do more than fix that.",
     "raised_by": [
      "issue-8083292977"
     ],
@@ -97,7 +88,16 @@
     "status": "open"
    },
    {
-    "point": "Do not count streaming matches as other files of the track.",
+    "point": "Look up streaming matches only once a split or merge is needed.",
+    "raised_by": [
+     "review-5058587029",
+     "pullreview-6512107220"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Don't count streaming matches as other files on the track.",
     "raised_by": [
      "review-4907295004"
     ],
@@ -107,7 +107,7 @@
     "status": "addressed"
    },
    {
-    "point": "Restore the album position of the remaining file after the split.",
+    "point": "Restore the kept file's album position after the split.",
     "raised_by": [
      "review-4907295008"
     ],
@@ -117,7 +117,7 @@
     "status": "addressed"
    },
    {
-    "point": "Force the item index in the recording id query.",
+    "point": "Force the item index in the recording ID query.",
     "raised_by": [
      "review-4907295011"
     ],
@@ -127,7 +127,7 @@
     "status": "addressed"
    },
    {
-    "point": "Keep copies that all got the same new recording id on one track.",
+    "point": "Keep copies that all got the same new recording ID on one track.",
     "raised_by": [
      "review-4992420801"
     ],
@@ -137,7 +137,7 @@
     "status": "addressed"
    },
    {
-    "point": "Read the remaining files before removing the retagged one.",
+    "point": "Read the remaining file before removing the retagged one.",
     "raised_by": [
      "review-4992420802"
     ],
@@ -147,7 +147,7 @@
     "status": "addressed"
    },
    {
-    "point": "Remove outdated album links after a split, also when a streaming match is left.",
+    "point": "Remove the outdated album link after a split, also when a streaming match is left.",
     "raised_by": [
      "review-4992420805",
      "review-5039042919"
@@ -159,7 +159,7 @@
     "status": "addressed"
    },
    {
-    "point": "Normalize stored recording ids before comparing them.",
+    "point": "Normalize stored recording IDs before comparing them.",
     "raised_by": [
      "pullreview-6429562084"
     ],
@@ -169,7 +169,7 @@
     "status": "addressed"
    },
    {
-    "point": "Split files that were all retagged to different new recording ids.",
+    "point": "Split files that both got different new recording IDs.",
     "raised_by": [
      "review-5038430064"
     ],
@@ -179,7 +179,7 @@
     "status": "addressed"
    },
    {
-    "point": "Detach a retagged file for every account on the same server.",
+    "point": "Detach a file for every account on the same server together.",
     "raised_by": [
      "review-5038430072"
     ],
@@ -189,7 +189,7 @@
     "status": "addressed"
    },
    {
-    "point": "Save the new recording id so later syncs do not repeat the requests.",
+    "point": "Save the new recording ID once all copies agree, to avoid repeated requests on later syncs.",
     "raised_by": [
      "review-5038430084"
     ],
@@ -199,17 +199,19 @@
     "status": "addressed"
    },
    {
-    "point": "Rebuild the original track from the matching file when several sources remain.",
+    "point": "Rebuild the original track's artists, title and duration when several sources remain.",
     "raised_by": [
-     "review-5056683622"
+     "review-5056683622",
+     "review-5058359330"
     ],
     "settled_by": [
-     "review-5057640069"
+     "review-5057640069",
+     "review-5058556281"
     ],
     "status": "addressed"
    },
    {
-    "point": "Do not let an unavailable streaming account block the split.",
+    "point": "Let the split continue when a streaming match can't be read.",
     "raised_by": [
      "review-5056914936"
     ],
@@ -219,7 +221,7 @@
     "status": "addressed"
    },
    {
-    "point": "Let a lone file join the track that has its new recording id, or update the id of its own track.",
+    "point": "Update the recording ID of a lone file, or join it to the track that already has that ID.",
     "raised_by": [
      "review-5056914941"
     ],
@@ -229,7 +231,7 @@
     "status": "addressed"
    },
    {
-    "point": "Read the files of the other track again before merging, so that swapped ids keep their tracks and favorites.",
+    "point": "Read the other track's files again before merging, so swapped recording IDs keep their own tracks and favorites.",
     "raised_by": [
      "review-5057856672"
     ],
@@ -239,7 +241,7 @@
     "status": "addressed"
    },
    {
-    "point": "Make the test for a lone file with a streaming match check a successful retag.",
+    "point": "Make the lone file test with a streaming match check a successful retag.",
     "raised_by": [
      "review-5057856676"
     ],
@@ -249,7 +251,7 @@
     "status": "addressed"
    },
    {
-    "point": "Accept the stored recording id when the files of the matching track report none.",
+    "point": "Accept the stored recording ID when the matching track's file reports none.",
     "raised_by": [
      "review-5058113995"
     ],
@@ -259,21 +261,15 @@
     "status": "addressed"
    },
    {
-    "point": "Rebuild the original track from a remaining source when no remaining file has the old recording id.",
-    "raised_by": [
-     "review-5058359330"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
     "point": "Explain in the PR description what happens to a track with only one file.",
     "raised_by": [
      "pullreview-6511185898",
      "pullreview-6511528996",
      "pullreview-6511841734"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6512107220"
+    ],
     "status": "addressed"
    }
   ],
@@ -283,15 +279,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @pcc0x! The split and merge work well and have good test coverage. Both requests from the last review are fixed: when a retagged file moves to another track, the original track gets its artists, title and duration from a remaining source, and the PR description now explains what happens to a track with only one file.\n\n**Requested changes**\n\n1. [PROBLEM] Retagging many files can trigger a needless streaming service request for each track with an uncached match (see the comment on `tracks.py:1067`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1067,
-    "body": "[PROBLEM] Sync looks up every streaming match before it knows whether to split or merge tracks. If no remaining file has the old recording ID and no other track has the new one, sync just updates the ID and never uses those results. Check the user's own files first and look up streaming matches only once a split or merge is needed.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @pcc0x! Splitting and merging retagged files works well in the cases covered by the tests. All but one of the earlier requests are fixed, and we have no new ones.\n\n**Requested changes**\n\n1. [PROBLEM] Still open from the last review: retagging many files can trigger [unnecessary requests to streaming services](https://github.com/music-assistant/server/pull/3171#discussion_r2813508549) even when sync only needs to update each track's recording ID. In `music_assistant/controllers/music/media/tracks.py:1067`, check the user's own files first and look up streaming matches only when a split or merge is needed.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -304,9 +293,9 @@
     "draft": null
    }
   },
-  "summary": "One problem is left: streaming matches are read before a split or join is certain. Both requests from the last review are fixed, and a maintainer's question about the PR's origin and scope is still open."
+  "summary": "One problem, already raised on this head, is still open: needless streaming lookups before a split or merge is certain. A maintainer's question about the PR's origin and scope also awaits an answer."
  },
- "request_id": "server-8991-push-be904fb72af3",
- "seconds": 173.86540707199998,
- "credits": 115.92898
+ "request_id": "server-8991-refresh-be904fb72af3-2612260327",
+ "seconds": 170.722919049,
+ "credits": 114.29034
 }
