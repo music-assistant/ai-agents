@@ -34,20 +34,6 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
   </details>
 
-- [support#7430 Merged tracks never separate after the shared MusicBrainz recording is split and the file is retagged](https://github.com/music-assistant/support/issues/7430) · held, CONFIRMED_FROM_CODE · 14 days · The workaround works but loses play history. The cause is confirmed in base.py (the provider-mapping match skips the candidate check). A maintainer needs to decide whether to accept the reporter's PR that splits the files.
-
-  <details><summary>The held draft</summary>
-
-  Thanks for testing that, pcc0x. Removing the track and syncing again does separate the files, as you saw. It also deletes their play history, though, so it's only a workaround, and a retag on its own still leaves the files together.
-
-  The code matches what you describe. In `_get_library_item_by_match` (`music_assistant/controllers/music/media/base.py`), when a library item already holds the incoming file, the provider-mapping lookup returns that item straight away. It never runs the `_confirm_library_candidate` check that the external-ID and name lookups use. So when a sync runs without overwrite, as the OpenSubsonic one does, the old match stays even after the recording ID changes.
-
-  Whether to give a file its own track when its recording ID changes is a matching-policy decision, so a maintainer will decide on that direction before a PR is the next step.
-
-  **Why it was held:** It confirms the wrong path. An OpenSubsonic full sync of an already-mapped file uses get_library_item_sync_details and updates without overwrite; it never calls _get_library_item_by_match. No log is attached, so this cannot be CONFIRMED_FROM_CODE. Phrase the cause as likely.
-
-  </details>
-
 - [support#7453 Apple Music: removing a favorite sets the song to "Suggest Less" (rating -1) and does not clear the favorite on the library copy](https://github.com/music-assistant/support/issues/7453) · NOTHING_TO_SAY · 12 days · Maintainer took over and said 2.11 fixes this. Reporter suspects from the rc9 code that library-copy favorites stay and will test on 2.11. No reply posted; flagged for the team.
 - [support#7491 SiriusXM Xtra channels stop after the first track: next tracks return HTTP 404](https://github.com/music-assistant/support/issues/7491) · held, NEEDS_REPORTER_INFO · 9 days · The Bob Seger content played fine, but it's unclear what kind it was. Asked whether it was an artist station, an Xtra channel or a live channel before narrowing the Xtra 404 cause.
 
@@ -108,6 +94,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 - [support#7687 Track-based Endless Mix stops after seed song with Apple Music](https://github.com/music-assistant/support/issues/7687) · NEEDS_DECISION · today · The reporter reproduced the failure with an apparently unplayed recommendation, weakening the recency hypothesis. Escalated the single-track mix generation and refill gap for maintainer investigation.
 - [support#7689 AirPlay 2 uses stale mDNS port after Samsung Music Studio 7 power cycle, dropping it from Sendspin group](https://github.com/music-assistant/support/issues/7689) · NEEDS_DECISION · today · Retest confirms manual rejoin works after a port change without an AirPlay reload. Maintainers need to decide whether rediscovery should trigger another retry while respecting source takeover.
 - [support#7690 Search window appears as grey line and not the usual search window in browser and desktop companion app](https://github.com/music-assistant/support/issues/7690) · NEEDS_DECISION · today · Reporter isolated the WebKit search popup collapse to the command panel's h-full class. Removing it restores visibility but not normal sizing; frontend maintainer review needed.
+- [support#7692 Mobile menu is too low to Access](https://github.com/music-assistant/support/issues/7692) · NEEDS_DECISION · today · Reporter isolated the clipped mobile navigation to Home Assistant's embedded view. Acknowledged the working standalone workaround and flagged the layout issue for frontend review.
 
 ## Hardware hand-offs
 
@@ -118,7 +105,6 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 ## Waiting on reporters
 
 - [support#7576 Problem creating lists of favorite playlists](https://github.com/music-assistant/support/issues/7576) · LIKELY_CAUSE · 6 days · Corrected local playlist test establishes that the action sees no favorite state before filtering. Explained null and disabled Plex entries; asked whether the favorite persists after reloading Music Assistant.
-- [support#7643 QQMusic reports error while fetching recommendation items](https://github.com/music-assistant/support/issues/7643) · NEEDS_REPORTER_INFO · 3 days · QQ Music recommendations are empty on 2.11.1. Requested a Music controller debug traceback because the diagnostics only captured unrelated ListenBrainz exceptions.
 - [support#7653 Spotify Connect:](https://github.com/music-assistant/support/issues/7653) · LIKELY_CAUSE · 2 days · Explained the difference between Spotify Connect and the Spotify music provider and asked whether the latter is configured.
 - [support#7658 HA restart: the queue of a Home Assistant media player jumps to the stream's first track at 0:00 while the device plays on](https://github.com/music-assistant/support/issues/7658) · LIKELY_CAUSE · 2 days · Repeated HA reattachments reset the flow queue while audio continues. The missing-time fallback fits the symptoms; requested timing values across a reload to confirm.
 - [support#7659 play_media with option "add" cancels a pending Next/Previous (1 s debounce): the skip is lost](https://github.com/music-assistant/support/issues/7659) · LIKELY_CAUSE · 2 days · A queue add appears to cancel the one-second Next/Previous timer. Asked for a delayed-add control test to isolate the timing dependency.
@@ -129,6 +115,8 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
 ## Answered today
 
+- [support#7692 Mobile menu is too low to Access](https://github.com/music-assistant/support/issues/7692) · NEEDS_DECISION · today · Reporter isolated the clipped mobile navigation to Home Assistant's embedded view. Acknowledged the working standalone workaround and flagged the layout issue for frontend review.
+- [support#7692 Mobile menu is too low to Access](https://github.com/music-assistant/support/issues/7692) · NEEDS_REPORTER_INFO · today · Bottom navigation is barely accessible on a Pixel 8a in Chrome and Firefox. Asked whether Music Assistant is embedded in Home Assistant or opened directly.
 - [support#7690 Search window appears as grey line and not the usual search window in browser and desktop companion app](https://github.com/music-assistant/support/issues/7690) · NEEDS_DECISION · today · Reporter isolated the WebKit search popup collapse to the command panel's h-full class. Removing it restores visibility but not normal sizing; frontend maintainer review needed.
 - [support#7690 Search window appears as grey line and not the usual search window in browser and desktop companion app](https://github.com/music-assistant/support/issues/7690) · LIKELY_CAUSE · today · Reporter confirmed that disabling the shared height rule restores the WebKit search dialog. Asked for an element-specific test to isolate the sizing regression.
 - [support#7690 Search window appears as grey line and not the usual search window in browser and desktop companion app](https://github.com/music-assistant/support/issues/7690) · LIKELY_CAUSE · today · Reporter confirmed the affected nightly is 2.12.0.dev2026122603. Asked whether disabling the search panel’s 100% height in Safari restores the dialog.
