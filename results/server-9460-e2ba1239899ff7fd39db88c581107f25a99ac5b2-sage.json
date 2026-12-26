@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e2ba1239899ff7fd39db88c581107f25a99ac5b2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/radio_playlist/__init__.py",
+   "line": 370,
+   "explanation": "The background lookup runs in the context of the user who triggered it, and Last.fm results are resolved only on that user's visible music sources (`mass.music.providers` filters on the current user), yet the result is cached under a key without the user for up to 14 days. If a second user has different sources, `visible_items` can narrow the cached list to few or no tracks and no new lookup is started, so their mix keeps repeating; include the user's visible sources in the cache key and task_id.",
+   "principle": "Work that outlives a command keeps the calling user's context, so a user-scoped result must not be stored as if it were valid for every user.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/webserver/README.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/radio_playlist/__init__.py",
+   "line": 387,
+   "explanation": "`log_exceptions=False` is meant for callers that await the task and report its failures themselves, but nothing awaits this one. A persistent failure such as a rejected Last.fm API key is therefore only logged at debug level while the lookup is retried on later refills; keep the default logging or catch the expected errors in `_cache_top_up_tracks` and log a warning.",
+   "principle": "Background asyncio tasks must be managed so that their failures surface instead of being silently lost.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+  }
+ ],
+ "request_id": "server-9460-issue-8099726144",
+ "seconds": 81.49377709200002,
+ "credits": 105.0669
+}
