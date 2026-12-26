@@ -7,52 +7,57 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Only the sync trigger is delayed. The hourly run is rescheduled from its saved last run, so it can fire while services are still loading, and neither the task nor the link run checks for that. A service that needs several load retries (after 10, 30, 60, then 120 seconds) can also miss the 90 seconds. In both cases the refresh drops the missing domain, and a later run stores it as new and rechecks the items not mapped to it.",
-    "file": "music_assistant/controllers/metadata/controller.py",
-    "line": 625
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This was already raised on this head, and a maintainer decided it needs no separate check. The code supports that: an overdue hourly run is rescheduled a full hour ahead, so it only matters when the run comes due in the short window while services load. A service that needs several failed retries can still pass 90 seconds, but the slowest load the maintainer measured was 47 seconds.",
+    "file": "music_assistant/controllers/tasks/helpers.py",
+    "line": 127
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_wait_until_idle only sees pending and running tasks, not the 90-second timer, so the test no longer waits for the link run that its fixture and comments describe.",
+    "reason": "_wait_until_idle only looks at pending or running tasks, so it no longer waits for the link run behind the 90-second timer. The fixture and its comments still say it does. The run could only disturb the measured re-sync when the test is very slow.",
     "file": "tests/integration/test_no_change_resync.py",
     "line": 32
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The blocked handler does let the running-task check hide a missing debounce. But the debounce is existing call_later behaviour, used here with a fixed task_id, and the test still covers the single run, so a stricter assertion is optional.",
+    "reason": "The blocked handler does hide whether the first timer was cancelled, so this test alone doesn't prove debouncing. The risk is small: call_later cancels an existing timer with the same task_id, and the other new test reads the task_id passed to it, so dropping that argument would fail there.",
     "file": "tests/controllers/metadata/test_musicbrainz_link.py",
     "line": 788
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "The hourly run or a slow service startup can still start a link run before all services are loaded, which triggers the long recheck.",
+    "raised_by": [
+     "pullreview-6513307563",
+     "review-5059575918"
+    ],
+    "settled_by": [
+     "review-5059575281"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! The delay fixes the common case where the first library sync finishes too soon after a restart, but it doesn't cover every way the long MusicBrainz recheck can start.\n\n**Requested changes**\n\n1. [PROBLEM] The hourly run or a slow service startup can still trigger hours of unnecessary lookups after a restart (see the comment on `music_assistant/controllers/metadata/controller.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/metadata/controller.py",
-    "line": 625,
-    "body": "[PROBLEM] The delay applies only after a sync, so the hourly run can still start while services are loading, and a service that needs several retries can take longer than 90 seconds to load. Either way, Music Assistant forgets that service and later treats it as new, rechecking every library item without a link to it. Put the check in the MusicBrainz linking step so it covers every run: skip linking until the server has finished starting up, and keep any service that Music Assistant is still trying to load.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @OzGav! This looks good. The 90-second delay gives music services time to load after a restart, and syncs close together still trigger just one MusicBrainz run.\n\nYour explanation settles our earlier concern about the hourly run and slow startup. No separate check is needed.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -65,9 +70,9 @@
     "draft": null
    }
   },
-  "summary": "The delay fixes the common restart case, but the hourly run and slow service retries can still trigger the long recheck. One problem to fix; the two test remarks are minor."
+  "summary": "No requested changes remain: a maintainer settled the startup timing point, and the code supports that decision. Two minor test remarks are left out of the review."
  },
- "request_id": "server-9442-push-296c0700d9b2",
- "seconds": 65.645876278,
- "credits": 55.04882
+ "request_id": "server-9442-refresh-296c0700d9b2-2612260810",
+ "seconds": 59.460353715999986,
+ "credits": 46.46674
 }
