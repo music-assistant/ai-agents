@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c27ce65c2fb43797333233a49b7d24dabedd3d50",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "AVTransport now always encodes the request body as UTF-8, which matches the charset its Content-Type header announces. The body is passed as bytes, so its length is counted after encoding.",
+   "file": "music_assistant/helpers/upnp.py",
+   "line": 332
+  },
+  {
+   "fact": "Bose SoundTouch was the only caller that passed the removed encoding argument, and it no longer does.",
+   "file": "music_assistant/providers/bose_soundtouch/player.py",
+   "line": 350
+  },
+  {
+   "fact": "The only other place that creates an AVTransport, MusicCast, never passed an encoding and already used the UTF-8 default.",
+   "file": "music_assistant/providers/musiccast/player.py",
+   "line": 186
+  },
+  {
+   "fact": "MusicCast recognises its own stream by the CurrentURI in the media info, not by the title or other metadata text, so the changed escaping doesn't affect that check.",
+   "file": "music_assistant/providers/musiccast/player.py",
+   "line": 369
+  },
+  {
+   "fact": "STRING_ENCODING is only dropped from the package exports. The SoundTouch client imports it directly from its const module, so its own HTTP and websocket handling is unchanged.",
+   "file": "music_assistant/providers/bose_soundtouch/client/client/__init__.py",
+   "line": 19
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: titles, artists and albums now go out as plain, XML-escaped UTF-8, and no caller in the repository relies on the removed numeric codes or encoding option. The supplied spec describes an unrelated onboarding page, so the change was checked against the PR description instead.",
+ "request_id": "server-9427-issue-8080161757",
+ "seconds": 60.79264344800001,
+ "credits": 56.37452
+}
