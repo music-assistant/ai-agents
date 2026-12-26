@@ -1,0 +1,111 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "07f3e15a059566ebb9d1fd096e5fe63e3e96fa36",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Real: QUEUE_UPDATED releases the poll with the old playQueueID, then _create_plex_playqueue_from_ma sets the new id after network calls and nothing wakes the next poll. The shuffle paths have the same gap. It is a problem rather than critical because the controller catches up on the next event or after 30 seconds at most.",
+    "file": "music_assistant/providers/plex_connect/queue_sync.py",
+    "line": 516
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_wake_pollers sets the event and replaces it at once, and each poll waits on the event that is current when it arrives. A change between an answer and the next poll is therefore missed, and steady playback sends no regular event that would hide this.",
+    "file": "music_assistant/providers/plex_connect/server.py",
+    "line": 275
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The test would not pass on the original code: it patches POLL_WAIT_TIMEOUT, which did not exist there, so the patch raises. That a wait=1 poll stays pending is already asserted in test_long_poll_waits_for_a_change_of_the_timeline.",
+    "file": "tests/providers/plex_connect/test_timeline_poll.py",
+    "line": 56
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring that describes its stand-ins; the review guidelines ask for one line on private helpers.",
+    "file": "tests/providers/plex_connect/test_timeline_poll.py",
+    "line": 19
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "When only the elapsed time changed, QUEUE_TIME_UPDATED is sent only for a jump of more than 2 seconds, so the description's claim of about one answer a second is wrong. Whether Plexamp's progress bar suffers can't be settled from the code.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 442
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The timeline uses get_active_queue, which follows the sync leader or group, while the event filter only matches the player's own id and its own queue. A shuffle or repeat change on the leader's queue can stay unseen until the timeout.",
+    "file": "music_assistant/providers/plex_connect/queue_sync.py",
+    "line": 463
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @Rustam751! Waiting for the timeline to change fixes the rapid polling loop, but two gaps can leave Plexamp showing outdated information for up to 30 seconds.\n\n**Requested changes**\n\n1. [PROBLEM] Plexamp can miss the new Plex play queue after a queue edit or shuffle change (see the comment on `queue_sync.py`).\n2. [PROBLEM] Plexamp can miss a change that happens between two polls (see the comment on `server.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/plex_connect/queue_sync.py",
+    "line": 470,
+    "body": "[PROBLEM] When someone edits the queue, the waiting poll gets an answer with the old queue ID before Plex finishes creating the new queue. Plexamp can then wait up to 30 seconds to learn about the new one. Also wake waiting polls as soon as `_create_plex_playqueue_from_ma` has updated the queue and item IDs, so this works for shuffle changes that skip the broadcast here too.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/plex_connect/server.py",
+    "line": 275,
+    "body": "[PROBLEM] Each poll waits for a new change, so if someone adjusts the volume several times quickly and the last adjustment falls between polls, Plexamp can show the wrong volume for up to 30 seconds. Track a timeline revision and the last revision sent to each client, and answer immediately if the timeline has changed since that client's last answer. Please add a test for a change between two polls.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "phone with Plexamp",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The long poll stops the request loop, but new play queues and changes between two polls can be missed for up to 30 seconds. It has not been tried with Plexamp on a real phone."
+ },
+ "request_id": "server-9441-push-07f3e15a0595",
+ "seconds": 81.835899756,
+ "credits": 58.74262
+}
