@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ff6e31e791b1e60ae102912febb0364c1e4f3529",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1248,
+   "explanation": "The restore runs as the user who sent the announcement. If their player filter holds the group but not the member, the member's queue is stopped without an access check, but `player_queues.resume` (or `select_source` for a live source or input) raises InsufficientPermissions, which is only logged, so the music never comes back.",
+   "fix": "Free and restore the members inside `system_auth_context()`, as access to the group was already checked, and add a test with a user limited to the group."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1247,
+   "explanation": "For a member synced to a leader that plays in another, dynamic sync group, `followed_player_id` is that leader, so its lock is taken first and `cmd_set_members` then passes the change on to that group and waits for the group's lock. This breaks the owner-before-player rule: a command that holds that group and needs its leader at that moment blocks both until the 120 second timeout, and the member may not be joined back.",
+   "fix": "Use `get_group_and_player_lock(owner_id)` here, so the group that holds the leader is locked before the leader."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new announcement check in `_handle_play_media` keeps a live source only while the player itself is marked as announcing. Queue play requests are already ignored in that state, so normal playback still releases the source.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1044
+  },
+  {
+   "fact": "`_free_for_announcement` keeps the old behavior for an announcement to a single player: `for_group` defaults to False, and `_prepare_for_announcement` calls it without that argument.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1060
+  },
+  {
+   "fact": "A universal group hands its members the clip as a FLOW_STREAM, not as an ANNOUNCEMENT, so the media type check alone would release a member's live source. The added check on the player prevents that.",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 627
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems, both in restoring the members: the music does not return when the user has access to the group but not to the member, and the restore can take a leader's lock before that of its group.",
+ "request_id": "server-9429-issue-8080331782",
+ "seconds": 214.322117713,
+ "credits": 150.82136
+}
