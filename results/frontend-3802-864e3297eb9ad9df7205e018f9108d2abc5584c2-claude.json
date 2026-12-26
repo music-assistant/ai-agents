@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "864e3297eb9ad9df7205e018f9108d2abc5584c2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/settings/sign-in/SignInPolicyCard.vue",
+   "line": 206,
+   "explanation": "The address that \"always shows the login page\" is built from the current browser location. An administrator in the Home Assistant app gets a `/hassio_ingress/<token>/?local=1` address, which signs in through Home Assistant instead of showing the login page, and over Remote Access it is `https://app.music-assistant.io/?local=1`, which doesn't name the server.",
+   "fix": "In an ingress or Remote Access session, build the address from the server's `external_url` or `internal_url`, or hide it when there is no usable address."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/settings/useSignInPolicy.ts",
+   "line": 23,
+   "explanation": "The choices are filtered on `requires_redirect` only, so a method the server reports with `available: false` looks like a working choice. An administrator can pick it and see \"Settings saved\", while the login page won't open it because the server returns no auto-launch method while the chosen one can't be used.",
+   "fix": "Mark methods with `available: false` as not available right now in the list, and keep an already chosen one visible."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/settings/useSignInPolicy.ts",
+   "line": 86,
+   "explanation": "Every load failure is only logged, not just a missing permission. If the first load fails on a timeout or server error, the whole card disappears without an explanation, while the project standards say errors are never swallowed.",
+   "fix": "Stay silent only when the user may not read the policy, and show an error for other failures."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The sign-in methods route no longer passes a `type` prop, which is safe because the new page passes `ProviderType.AUTH` to ProviderListSettings itself.",
+   "file": "src/views/settings/SignInMethodsSettings.vue",
+   "line": 2
+  },
+  {
+   "fact": "The route keeps its name `authproviders`, so the settings menu entry that links to it still resolves.",
+   "file": "src/helpers/settings_sections.ts",
+   "line": 304
+  },
+  {
+   "fact": "The password note was only shown for the auth type, so the player and plugin pages that share ProviderListSettings render as before with an empty slot.",
+   "file": "src/views/settings/ProviderListSettings.vue",
+   "line": 6
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the login page address is wrong when the settings are opened through Home Assistant or Remote Access. Two minor points cover unavailable sign-in methods and silent load failures.",
+ "request_id": "frontend-3802-issue-8101693595",
+ "seconds": 82.67602565600001,
+ "credits": 71.52742
+}
