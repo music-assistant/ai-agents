@@ -6,26 +6,26 @@
   "decisions": [
    {
     "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The bare Mock transport's is_closing() is truthy, so _send_silence() returns before resetting features. The test would still pass without the queued-frame guard. This was already requested on this same head and is still open.",
+    "file": "tests/providers/wled_audio_sync/test_bridge.py",
+    "line": 165
+   },
+   {
+    "ids": [
      "A1",
      "B1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The code does send one silent packet and then stop, so losing it on Wi-Fi could leave the last values showing. But it takes the loss of that one packet, the existing stream-end path already relies on a single silent packet, and a maintainer deliberately made the zone stop sending once silent. A short burst would be optional hardening.",
+    "reason": "The single silent packet is real, but it only matters if that one packet is lost. The stream-end and plugin-stop paths already rely on one silent packet too, and a maintainer deliberately made the zone stop sending once silent. Repeating the packet a few times would be optional hardening.",
     "file": "music_assistant/providers/wled_audio_sync/bridge.py",
     "line": 157
-   },
-   {
-    "ids": [
-     "B2",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The bare Mock transport makes is_closing() truthy, so _send_silence() returns before resetting the features. The test's assertions would still pass if the queued-frame guard in _render() were removed.",
-    "file": "tests/providers/wled_audio_sync/test_bridge.py",
-    "line": 165
    },
    {
     "ids": [
@@ -33,7 +33,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on this PR, and a maintainer accepted the timeout as a safety net and left the missing stream end to a follow-up once there is a debug log.",
+    "reason": "This was already raised on an earlier head, and a maintainer accepted the timeout as a safety net and deferred the missing stream end to a follow-up once there is a debug log. The render loop still ticks, but it no longer sends packets once silent.",
     "file": "music_assistant/providers/wled_audio_sync/bridge.py",
     "line": 150
    }
@@ -41,7 +41,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The zone keeps sending silent packets after the grouped TV is switched off.",
+    "point": "Trace why the stream end doesn't reach the WLED bridge when the grouped TV is switched off, and stop the endless silent packets.",
     "raised_by": [
      "pullreview-6505507331",
      "review-5053462493"
@@ -49,19 +49,16 @@
     "settled_by": [
      "issue-8093867788"
     ],
-    "status": "addressed"
+    "status": "waived"
    },
    {
-    "point": "Find and fix why the stream stays active or restarts after the grouped TV is switched off.",
+    "point": "Make the mock connection in the queued-frame test report that it is open, so the test catches a missing queued-frame check.",
     "raised_by": [
-     "pullreview-6505507331",
-     "review-5053462493",
-     "issue-8086991005"
+     "pullreview-6514676942",
+     "review-5060703672"
     ],
-    "settled_by": [
-     "issue-8093867788"
-    ],
-    "status": "waived"
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -70,15 +67,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @Rustam751! The timeout works as intended, and the earlier issue with endless silent packets is fixed: the zone now sends one silent packet and stops until the next frame is due. One new test needs a small adjustment.\n\nWe'll follow up on the missing stream end once we have a debug log.\n\n**Requested changes**\n\n1. [PROBLEM] The queued-frame test would still pass if the bridge stopped checking for queued frames (see the comment on `test_bridge.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "tests/providers/wled_audio_sync/test_bridge.py",
-    "line": 165,
-    "body": "[PROBLEM] The mock connection behaves as if it's closing, so the bridge skips resetting the lights to silence. That means the test would still pass even if the lights went silent while waiting for a queued frame during playback. Set the mock connection to report that it's open so the test catches that regression.",
-    "suggestion": "    transport = Mock()\n    transport.is_closing.return_value = False\n    bridge._transport = transport"
-   }
-  ],
+  "review": "Thanks @Rustam751! The timeout works as intended, and the repeated silent packets are fixed: the zone sends one silent packet, then waits until the next frame is due. One test change from the previous review is still open.\n\nWe'll follow up on the missing stream end once we have a debug log.\n\n**Requested changes**\n\n1. [PROBLEM] The mock connection in the queued-frame test reports that it's closing, so the bridge skips the reset to silence and the test would pass even without the check for queued frames. At `tests/providers/wled_audio_sync/test_bridge.py:165`, set `transport.is_closing.return_value = False` so the test catches that regression.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
@@ -91,9 +81,9 @@
     "draft": null
    }
   },
-  "summary": "The fix works as intended; one new test needs a small change so it really covers the queued-frame check. A test on a real WLED device is still missing."
+  "summary": "The stale-frame timeout works and the endless silent packets are fixed. One earlier requested test fix is still open, and a test on real hardware is still missing."
  },
- "request_id": "server-9405-push-1113630d1e8f",
- "seconds": 55.139239705999955,
- "credits": 38.44546
+ "request_id": "server-9405-issue-8093947348",
+ "seconds": 34.909152334,
+ "credits": 28.04406
 }
