@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "da6d132d1906e37456446b37c442c5b31dd0fa09",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/CommandCenter.vue",
+   "line": 172,
+   "explanation": "The AI line, its label logic and the few-results hint are added inline to a component that is already well over 1,000 lines, while CLAUDE.md asks for components under 300 to 400 lines, split into focused sub-components when they grow.",
+   "fix": "Move the AI line, with its text and suggestion labels, into its own component that emits the chosen suggestion or the return to the typed text."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every ordinary search goes through runSearch, which dismisses the AI line and invalidates a pending answer before searching, so a late answer can't replace a newer search.",
+   "file": "src/components/CommandCenter.vue",
+   "line": 647
+  },
+  {
+   "fact": "The reset of the revealed results still watches the query and every filter that the old joined key held, so paging resets as before.",
+   "file": "src/components/CommandCenter.vue",
+   "line": 1178
+  },
+  {
+   "fact": "The API client only gains two new methods, and both suppress the global error toast because the search window handles their failures itself.",
+   "file": "src/plugins/api/index.ts",
+   "line": 4303
+  }
+ ],
+ "unread": [],
+ "summary": "The AI search meets the frontend requirements, and a regular search now invalidates a pending AI answer. One optional point remains about the size of the search window component.",
+ "request_id": "frontend-3786-issue-8082271821",
+ "seconds": 58.43168987899999,
+ "credits": 66.21786
+}
