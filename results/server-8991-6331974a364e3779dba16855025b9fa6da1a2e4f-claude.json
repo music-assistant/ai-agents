@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6331974a364e3779dba16855025b9fa6da1a2e4f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2414,
+   "explanation": "A file that reports no recording id counts here as retagged away, so a track whose stored id came from enrichment (Plex files, which only report a release track id, or untagged files) is never accepted as the holder. When a lone file is retagged to that track's id, its own track takes on the same id instead of joining, which leaves the song in the library twice.",
+   "fix": "Only reject a candidate when its files report other recording ids: accept it with `any(not x or x & prov_ids for x in current_ids)`, and add a test where the holder's file has no recording id."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1090,
+   "explanation": "Still open from the last review: the PR description says a file is only handled when its track also holds other files. It doesn't mention that a whole track, also one with a single file, can merge into the track that already has the new recording id, or take on that id itself.",
+   "fix": "Add a short paragraph on both cases to the PR description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2373,
+   "explanation": "The new private helpers `_has_file_with_same_item_id`, `_get_recording_holder` and `_join_recording_holder` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten each to a single line and move any reasoning that is needed to an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `recording_ids` field has an empty default, so existing code that builds `TrackSyncDetails` without it keeps working, and an empty set makes `detach_retagged_file` return False.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 275
+  },
+  {
+   "fact": "The shared track sync is the only caller of `detach_retagged_file`; the album track import and podcast sync paths don't call it.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2410
+  },
+  {
+   "fact": "Streaming providers keep their old sync behavior, because a file is only detached or merged when all its mappings on the track are from providers that serve the user's own files.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1047
+  },
+  {
+   "fact": "The extra sync-details column forces the item id index, so it looks up only the ids of the one track being synced.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2611
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems and one minor point: a retagged lone file can still end up as a duplicate when the other track's recording id came from enrichment, and the PR description still leaves out the whole-track merge. The recording id swap and the streaming match test from the last review are fixed.",
+ "request_id": "server-8991-push-6331974a364e",
+ "seconds": 222.44772870499997,
+ "credits": 142.74806
+}
