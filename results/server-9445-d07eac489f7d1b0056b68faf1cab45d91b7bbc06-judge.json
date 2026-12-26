@@ -6,40 +6,40 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper `_start_flow` has a multi-line docstring with parameter descriptions, where the team's style asks for one line. Its place above the tests matches the neighbouring test files, so only the docstring part holds. Style only.",
+    "reason": "The private helper `_start_flow` sits above the public tests and has a multi-line docstring with parameter descriptions, while the project's standard puts private helpers at the bottom of the file. This is style only and has no effect on behaviour.",
     "file": "tests/controllers/player_queues/test_detached_player_audio.py",
     "line": 35
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's comment. This server bugfix is for support issue 7657."
+    "evidence": "The backlog number appears only in the PR template's example comment; this server bugfix is unrelated to the onboarding wizard."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR changes no frontend code."
+    "evidence": "The backlog number appears only in the PR template's example comment; the PR changes no frontend code."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR changes no frontend code."
+    "evidence": "The backlog number appears only in the PR template's example comment; the PR changes no frontend code."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR changes no frontend code."
+    "evidence": "The backlog number appears only in the PR template's example comment; the PR changes no frontend code."
    }
   ],
   "human_points": [
    {
-    "point": "The check for a device that still fetches its stream misses HLS playback.",
+    "point": "The check for a device that still fetches audio misses HLS streams between requests.",
     "raised_by": [
      "review-5060705501"
     ],
@@ -49,7 +49,7 @@
     "status": "waived"
    },
    {
-    "point": "The players README should say when the queue keeps its audio.",
+    "point": "The players README should explain when the queue keeps its audio after the playback protocol disconnects.",
     "raised_by": [
      "review-5060705506"
     ],
@@ -59,7 +59,7 @@
     "status": "addressed"
    },
    {
-    "point": "Audio processing details are cleared before the decision to keep the stream.",
+    "point": "Audio processing details should stay with a stream that is kept.",
     "raised_by": [
      "review-5061086026"
     ],
@@ -69,7 +69,7 @@
     "status": "addressed"
    },
    {
-    "point": "HLS playlist and segment requests still fail while the provider is away.",
+    "point": "HLS playlist and segment requests still fail while the playback protocol is disconnected.",
     "raised_by": [
      "review-5061086030"
     ],
@@ -79,7 +79,7 @@
     "status": "waived"
    },
    {
-    "point": "The test for audio processing details should be listed under AWAY-37 in SCENARIOS.md.",
+    "point": "The new test for audio processing details should be listed under scenario AWAY-37.",
     "raised_by": [
      "review-5061517869"
     ],
@@ -91,16 +91,18 @@
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8101671586"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. When a provider unloads, the track can play to the end if the speaker is still fetching audio, and the queue releases the stream right away otherwise.\n\nThe earlier requests are all addressed: the players README explains when the queue keeps its audio, the audio processing details stay with the stream, and the scenario list includes the new test. HLS support is left for later, as agreed.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. When the provider unloads, the queue keeps the audio and its processing details while the speaker is still fetching the stream, and releases both right away otherwise.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker connected through Home Assistant",
+   "device": "Home Assistant media player",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -109,9 +111,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: the queue keeps its audio only while the provider unloads and the speaker still fetches the stream. A test on a real speaker isn't confirmed yet."
+  "summary": "The fix holds up against the code and no changes are requested. One minor test style point was confirmed, and the earlier points are fixed or waived."
  },
- "request_id": "server-9445-issue-8098640477",
- "seconds": 47.27810960400001,
- "credits": 43.08982
+ "request_id": "server-9445-issue-8101672319",
+ "seconds": 31.475846445000002,
+ "credits": 35.47248
 }
