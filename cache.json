@@ -396,22 +396,11 @@
     422,
     425
    ],
-   "planned": [
-    {
-     "action": "board link",
-     "detail": "question: the Board link run for backlog#422 failed (https://github.com/music-assistant/ai-agents/actions/runs/49009644623)",
-     "note": true
-    },
-    {
-     "action": "board link",
-     "detail": "question: the Board link run for backlog#425 failed (https://github.com/music-assistant/ai-agents/actions/runs/49009644623)",
-     "note": true
-    }
-   ],
+   "planned": [],
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3164\">frontend#3164</a> Add the allow explicit content switch to user management (M, ready to merge, needs maintainer attention, spec 10/10, first-time contributor)</summary>\n\n_Entry built in the 20:16 UTC, Dec 26 run from the review of 7d8a885._\n\nNo changes are needed: the frontend spec is met and all earlier requested changes are fixed. Two minor points remain and are left out of the review.\n\n**Human reviews**\n\n4 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#425: `User.allow_explicit` in `plugins/api/interfaces.ts`, and `createUser` and `updateUser` in `plugins/api/index.ts`. | met | src/plugins/api/interfaces.ts:2316, src/plugins/api/account.ts:231 and src/plugins/api/account.ts:296; covered by tests/plugins/api/index.test.ts:986 and tests/plugins/api/index.test.ts:1010 |\n| backlog#425: Switch in `CreateUserDialog.vue` and `EditUserDialog.vue`, next to the player restriction. | met | src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120, both directly after the player filter |\n| backlog#425: The users list shows a restricted member at a glance. | met | src/views/settings/UserManagement.vue:146; covered by tests/views/UserManagement.test.ts:130 |\n| backlog#425: Translation keys through Lokalise. | met | src/translations/en.json:1962; only the English source file is changed |\n| backlog#425: The switch is on by default. | met | src/components/users/CreateUserDialog.vue:231; covered by the test \"allows explicit content for a new user by default\" in tests/components/users/CreateUserDialog.test.ts |\n| backlog#425: A member does not see the switch on their own profile. | met | src/components/profile/EditProfileDialog.vue:23-52 has only the username, display name and avatar fields |\n| backlog#425: Use shadcn-vue, not Vuetify, for the new control. | met | src/components/users/AllowExplicitSwitch.vue:26 |\n| backlog#422: User management gets an \"Allow explicit content\" switch per user, set by admins. | met | src/components/users/EditUserDialog.vue:120; opening the edit dialog requires the users.manage scope in src/views/settings/UserManagement.vue |\n| backlog#422: The server stops a member from changing their own setting, and existing users default to allowed. | not-applicable | Server work; this PR covers the frontend item backlog#425. |\n| backlog#422: Explicit items disappear from search, browse, the library, recommendations, recently played and the home screen for a restricted member. | not-applicable | Server work; backlog#425 says there is nothing to hide client-side. |\n| backlog#422: Playback refuses explicit items, and albums, playlists, radio mode and autoplay only queue allowed tracks. | not-applicable | Server work, outside backlog#425. |\n| backlog#422: Items without a flag stay visible and playable, and the docs say so. | not-applicable | Filtering and docs are outside backlog#425; the switch hint in src/translations/en.json:1963 does explain it. |\n| backlog#422: Providers only set the flag and do not filter on their own. | not-applicable | Server work, outside backlog#425. |\n| backlog#422: The explicit badge and the smart playlist rule are unchanged. | met | pr.diff changes no code for the explicit badge or smart playlist rules |\n| backlog#422: Plays through the Home Assistant system account are not restricted. | met | Frontend part: src/components/users/EditUserDialog.vue:120 hides the switch for that account; covered by tests/components/users/EditUserDialog.test.ts |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3164#pullrequestreview-6479523692\n\n**Waiting:**\n\n- board link: question: the Board link run for backlog#422 failed (https://github.com/music-assistant/ai-agents/actions/runs/49009644623)\n- board link: question: the Board link run for backlog#425 failed (https://github.com/music-assistant/ai-agents/actions/runs/49009644623)\n\n**Review per model**\n\n_GPT_\n\n- [minor] tests/components/users/CreateUserDialog.test.ts:52 The new fieldOptions helper and rewrite of the existing role test are unrelated to the explicit-content switch, which adds no data-value options. Retain the existing assertion to avoid unnecessary test complexity.: confirmed. The switch adds no element with a data-value attribute, and the test stubs only put data-value on the role options, so the original assertion would still hold. The helper is harmless but not needed.\n\n_OHF-Sage_\n\n- [problem] src/components/users/EditUserDialog.vue:340 On a server without `allow_explicit` (the public web app also serves the previous stable server), `resetForm` overwrites the `?? true` default with `undefined`. The new required `z.boolean()` then rejects every edit and this field shows no error, so Save silently does nothing; raise `MIN_SERVER_SCHEMA_VERSION` to the schema version of the companion server PR if the previous stable server lacks the field.: downgraded as minor. A missing field would fail the boolean check without a visible error, but only on the public web app with an older server that passes the minimum schema version of 134. Nothing here shows that the previous stable server does. The bundled frontend always matches its server, and an earlier review asked for this direct read.\n- [minor] src/views/settings/UserManagement.vue The PR adds a switch to the create and edit user dialogs and a badge to the user list, but the description has no screenshots or video of the result. Please add before and after screenshots, including phone width.: rejected. The author posted before and after screenshots of the user list and both dialogs in a PR comment (issue-6832019145), and that request was already settled.\n\n**Ready to post**\n\n```\ntests/components/users/CreateUserDialog.test.ts:53: The switch adds no element with a data-value attribute, and the test stubs only put data-value on the role options, so the original assertion would still hold. The helper is harmless but not needed.\n```\n\n```\nsrc/components/users/EditUserDialog.vue:340: A missing field would fail the boolean check without a visible error, but only on the public web app with an older server that passes the minimum schema version of 134. Nothing here shows that the previous stable server does. The bundled frontend always matches its server, and an earlier review asked for this direct read.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3164\">frontend#3164</a> Add the allow explicit content switch to user management (M, ready to merge, needs maintainer attention, spec 10/10, first-time contributor)</summary>\n\n_Entry built in the 21:16 UTC, Dec 26 run from the review of 7d8a885._\n\nNo changes are needed: the frontend spec is met and all earlier requested changes are fixed. Two minor points remain and are left out of the review.\n\n**Human reviews**\n\n4 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#425: `User.allow_explicit` in `plugins/api/interfaces.ts`, and `createUser` and `updateUser` in `plugins/api/index.ts`. | met | src/plugins/api/interfaces.ts:2316, src/plugins/api/account.ts:231 and src/plugins/api/account.ts:296; covered by tests/plugins/api/index.test.ts:986 and tests/plugins/api/index.test.ts:1010 |\n| backlog#425: Switch in `CreateUserDialog.vue` and `EditUserDialog.vue`, next to the player restriction. | met | src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120, both directly after the player filter |\n| backlog#425: The users list shows a restricted member at a glance. | met | src/views/settings/UserManagement.vue:146; covered by tests/views/UserManagement.test.ts:130 |\n| backlog#425: Translation keys through Lokalise. | met | src/translations/en.json:1962; only the English source file is changed |\n| backlog#425: The switch is on by default. | met | src/components/users/CreateUserDialog.vue:231; covered by the test \"allows explicit content for a new user by default\" in tests/components/users/CreateUserDialog.test.ts |\n| backlog#425: A member does not see the switch on their own profile. | met | src/components/profile/EditProfileDialog.vue:23-52 has only the username, display name and avatar fields |\n| backlog#425: Use shadcn-vue, not Vuetify, for the new control. | met | src/components/users/AllowExplicitSwitch.vue:26 |\n| backlog#422: User management gets an \"Allow explicit content\" switch per user, set by admins. | met | src/components/users/EditUserDialog.vue:120; opening the edit dialog requires the users.manage scope in src/views/settings/UserManagement.vue |\n| backlog#422: The server stops a member from changing their own setting, and existing users default to allowed. | not-applicable | Server work; this PR covers the frontend item backlog#425. |\n| backlog#422: Explicit items disappear from search, browse, the library, recommendations, recently played and the home screen for a restricted member. | not-applicable | Server work; backlog#425 says there is nothing to hide client-side. |\n| backlog#422: Playback refuses explicit items, and albums, playlists, radio mode and autoplay only queue allowed tracks. | not-applicable | Server work, outside backlog#425. |\n| backlog#422: Items without a flag stay visible and playable, and the docs say so. | not-applicable | Filtering and docs are outside backlog#425; the switch hint in src/translations/en.json:1963 does explain it. |\n| backlog#422: Providers only set the flag and do not filter on their own. | not-applicable | Server work, outside backlog#425. |\n| backlog#422: The explicit badge and the smart playlist rule are unchanged. | met | pr.diff changes no code for the explicit badge or smart playlist rules |\n| backlog#422: Plays through the Home Assistant system account are not restricted. | met | Frontend part: src/components/users/EditUserDialog.vue:120 hides the switch for that account; covered by tests/components/users/EditUserDialog.test.ts |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3164#pullrequestreview-6479523692\n\n**Review per model**\n\n_GPT_\n\n- [minor] tests/components/users/CreateUserDialog.test.ts:52 The new fieldOptions helper and rewrite of the existing role test are unrelated to the explicit-content switch, which adds no data-value options. Retain the existing assertion to avoid unnecessary test complexity.: confirmed. The switch adds no element with a data-value attribute, and the test stubs only put data-value on the role options, so the original assertion would still hold. The helper is harmless but not needed.\n\n_OHF-Sage_\n\n- [problem] src/components/users/EditUserDialog.vue:340 On a server without `allow_explicit` (the public web app also serves the previous stable server), `resetForm` overwrites the `?? true` default with `undefined`. The new required `z.boolean()` then rejects every edit and this field shows no error, so Save silently does nothing; raise `MIN_SERVER_SCHEMA_VERSION` to the schema version of the companion server PR if the previous stable server lacks the field.: downgraded as minor. A missing field would fail the boolean check without a visible error, but only on the public web app with an older server that passes the minimum schema version of 134. Nothing here shows that the previous stable server does. The bundled frontend always matches its server, and an earlier review asked for this direct read.\n- [minor] src/views/settings/UserManagement.vue The PR adds a switch to the create and edit user dialogs and a badge to the user list, but the description has no screenshots or video of the result. Please add before and after screenshots, including phone width.: rejected. The author posted before and after screenshots of the user list and both dialogs in a PR comment (issue-6832019145), and that request was already settled.\n\n**Ready to post**\n\n```\ntests/components/users/CreateUserDialog.test.ts:53: The switch adds no element with a data-value attribute, and the test stubs only put data-value on the role options, so the original assertion would still hold. The helper is harmless but not needed.\n```\n\n```\nsrc/components/users/EditUserDialog.vue:340: A missing field would fail the boolean check without a visible error, but only on the public web app with an older server that passes the minimum schema version of 134. Nothing here shows that the previous stable server does. The bundled frontend always matches its server, and an earlier review asked for this direct read.\n```\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3171": {
@@ -666,7 +655,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -844,7 +833,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1831,7 +1820,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": "PR must be open and not a draft",
    "schema": null,
    "auto_approved_at": null,
@@ -1980,7 +1969,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -2456,32 +2445,11 @@
     123,
     190
    ],
-   "planned": [
-    {
-     "action": "board link",
-     "detail": "backlog#123",
-     "issue": 123,
-     "data": {
-      "body": "The policy card of backlog#190: password switch, auto-launch select, login page address and the warning about password-only apps, with tests and screenshots. The Music Assistant account row is not included."
-     },
-     "outcome": "dispatched"
-    },
-    {
-     "action": "board link",
-     "detail": "backlog#190",
-     "issue": 190,
-     "data": {
-      "body": "The policy card of backlog#190: password switch, auto-launch select, login page address and the warning about password-only apps, with tests and screenshots. The Music Assistant account row is not included."
-     },
-     "outcome": "dispatched"
-    }
-   ],
-   "if_undone": [
-    "board link"
-   ],
+   "planned": [],
+   "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3802\">frontend#3802</a> Add the sign-in policy to the Sign-in methods settings (XL, ready to merge, draft, spec 5/5)</summary>\n\n_Entry built in the 20:16 UTC, Dec 26 run from the review of 398c0d4._\n\nThe policy card meets its part of backlog#190 and the earlier login page address problem is fixed. Only minor points remain, so no changes are requested.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#190: policy card has a password switch with a reason when locked | met | src/components/settings/sign-in/SignInPolicyCard.vue:31 shows the reason and a link to the security settings; covered by 'can not be turned off before an administrator linked a sign-in' in tests/components/settings/SignInPolicyCard.test.ts |\n| backlog#190: policy card has an auto-launch select | met | src/components/settings/sign-in/SignInPolicyCard.vue:62; covered by 'saves the chosen method, and null for none' in tests/components/settings/SignInPolicyCard.test.ts |\n| backlog#190: policy card shows the escape-hatch URL | met | src/components/settings/sign-in/SignInPolicyCard.vue:210 builds the address with local=1; direct, Ingress and Remote Access addresses are tested in tests/components/settings/SignInPolicyCard.test.ts |\n| backlog#190: policy card warns about password-only clients | met | The confirmation at src/components/settings/sign-in/SignInPolicyCard.vue:122 shows policy.confirm_message from src/translations/en.json, which names the Apple TV app and older versions of the mobile app |\n| backlog#190: tests and screenshots for the policy card | met | tests/components/settings/SignInPolicyCard.test.ts and the screenshots in the PR description |\n| backlog#190: \"Music Assistant account\" row, with its tests and screenshots | not-applicable | The PR covers only the policy card; the row is a separate checklist item. |\n| backlog#190: auth section, add dialog, route and settings section, with their tests and screenshots | not-applicable | Already delivered in frontend#3773. This PR keeps the route and passes the auth type at src/views/settings/SignInMethodsSettings.vue:2. |\n| backlog#190: auth providers hidden from the plugin lists | not-applicable | Already delivered in frontend#3773 and not changed here. |\n| backlog#123: onboarding route and trigger | not-applicable | The number appears only as an example in the PR template's comment; the PR does not cover this item. |\n| backlog#123: onboarding page renders steps inline with navigation and deep links | not-applicable | The number appears only as an example in the PR template's comment; the PR does not cover this item. |\n| backlog#123: a step that adds a provider opens the existing AddProviderDialog | not-applicable | The number appears only as an example in the PR template's comment; the PR does not cover this item. |\n| backlog#123: shadcn/Tailwind only for the onboarding page, no new Vuetify | not-applicable | The number appears only as an example in the PR template's comment; the PR does not cover this item. |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3802#pullrequestreview-6516826262\n\n**Hourly actions:**\n\n- board link: backlog#123 (dispatched)\n\n  ```\n  {\n   \"body\": \"The policy card of backlog#190: password switch, auto-launch select, login page address and the warning about password-only apps, with tests and screenshots. The Music Assistant account row is not included.\"\n  }\n  ```\n\n- board link: backlog#190 (dispatched)\n\n  ```\n  {\n   \"body\": \"The policy card of backlog#190: password switch, auto-launch select, login page address and the warning about password-only apps, with tests and screenshots. The Music Assistant account row is not included.\"\n  }\n  ```\n\n**Review per model**\n\n_Claude_\n\n- [minor] src/components/settings/sign-in/SignInPolicyCard.vue:283 Under Home Assistant Ingress, when the server reports no `internal_url`, this falls back to the Ingress address. The card then says that address always shows the login page, but opening it signs the user in through Home Assistant instead.: downgraded as minor. The normal Ingress and Remote Access cases now use the server's internal address and the remote app link, and both are tested. Only an Ingress session where the server reports no internal_url still falls back to the Ingress address. The type allows that and openProviderPageWindow guards against it, but it is an uncommon state.\n\n_GPT_\n\n- [problem] src/composables/settings/useSignInPolicy.ts:23 Filtering only on `requires_redirect` offers unavailable sign-in methods as valid auto-launch choices. A method returned with `available: false` also appears under its normal name when selected, instead of indicating that it is unavailable.: downgraded as minor. browserMethods does ignore `available`, so an unavailable method is offered under its normal name. The effect is limited to a missing hint: per the SignInOptions type, the server reports no auto-launch method while the chosen one can't be used, and the policy is meant to keep such a choice.\n- [problem] src/composables/settings/useSignInPolicy.ts:86 Every load failure is treated as an expected permission denial. A network or server error therefore silently removes the policy card on initial load or leaves stale settings visible after a refresh; distinguish permission errors from unexpected failures and show feedback for the latter.: downgraded as minor. Both load calls suppress the global error toast and the catch only logs, so an unexpected failure is as quiet as the expected permission refusal. This is a background load, the quiet handling is deliberate for users who can't read the policy, and failed saves do show a toast. An unexpected failure here only hides the card or leaves the last known values.\n\n_OHF-Sage_\n\n- [problem] src/components/settings/sign-in/SignInPolicyCard.vue:283 Under Home Assistant Ingress, `internal_url` can be null (it is typed `string \\| null`), and this then falls back to the Ingress page address. The code's own comment says that address has no login page, so the card shows and copies a URL that does not work as the promised way back to the login page; hide the address or say it is unavailable, as `openProviderPageWindow` does in `src/helpers/provider_pages.ts`.: downgraded as minor. The normal Ingress and Remote Access cases now use the server's internal address and the remote app link, and both are tested. Only an Ingress session where the server reports no internal_url still falls back to the Ingress address. The type allows that and openProviderPageWindow guards against it, but it is an uncommon state.\n- [minor] src/composables/settings/useSignInPolicy.ts:86 Every load failure is reduced to a `console.warn`, not just the expected permission refusal. If either request fails for another reason, such as a server error or timeout, the whole policy card silently disappears; keep only the permission refusal quiet and show a toast for other failures.: downgraded as minor. Both load calls suppress the global error toast and the catch only logs, so an unexpected failure is as quiet as the expected permission refusal. This is a background load, the quiet handling is deliberate for users who can't read the policy, and failed saves do show a toast. An unexpected failure here only hides the card or leaves the last known values.\n\n**Ready to post**\n\n```\nsrc/components/settings/sign-in/SignInPolicyCard.vue:283: The normal Ingress and Remote Access cases now use the server's internal address and the remote app link, and both are tested. Only an Ingress session where the server reports no internal_url still falls back to the Ingress address. The type allows that and openProviderPageWindow guards against it, but it is an uncommon state.\n```\n\n```\nsrc/composables/settings/useSignInPolicy.ts:23: browserMethods does ignore `available`, so an unavailable method is offered under its normal name. The effect is limited to a missing hint: per the SignInOptions type, the server reports no auto-launch method while the chosen one can't be used, and the policy is meant to keep such a choice.\n```\n\n```\nsrc/composables/settings/useSignInPolicy.ts:86: Both load calls suppress the global error toast and the catch only logs, so an unexpected failure is as quiet as the expected permission refusal. This is a background load, the quiet handling is deliberate for users who can't read the policy, and failed saves do show a toast. An unexpected failure here only hides the card or leaves the last known values.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3802\">frontend#3802</a> Add the sign-in policy to the Sign-in methods settings (XL, ready to merge, draft, spec 5/5)</summary>\n\n_Entry built in the 21:16 UTC, Dec 26 run from the review of 398c0d4._\n\nThe policy card meets its part of backlog#190 and the earlier login page address problem is fixed. Only minor points remain, so no changes are requested.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#190: policy card has a password switch with a reason when locked | met | src/components/settings/sign-in/SignInPolicyCard.vue:31 shows the reason and a link to the security settings; covered by 'can not be turned off before an administrator linked a sign-in' in tests/components/settings/SignInPolicyCard.test.ts |\n| backlog#190: policy card has an auto-launch select | met | src/components/settings/sign-in/SignInPolicyCard.vue:62; covered by 'saves the chosen method, and null for none' in tests/components/settings/SignInPolicyCard.test.ts |\n| backlog#190: policy card shows the escape-hatch URL | met | src/components/settings/sign-in/SignInPolicyCard.vue:210 builds the address with local=1; direct, Ingress and Remote Access addresses are tested in tests/components/settings/SignInPolicyCard.test.ts |\n| backlog#190: policy card warns about password-only clients | met | The confirmation at src/components/settings/sign-in/SignInPolicyCard.vue:122 shows policy.confirm_message from src/translations/en.json, which names the Apple TV app and older versions of the mobile app |\n| backlog#190: tests and screenshots for the policy card | met | tests/components/settings/SignInPolicyCard.test.ts and the screenshots in the PR description |\n| backlog#190: \"Music Assistant account\" row, with its tests and screenshots | not-applicable | The PR covers only the policy card; the row is a separate checklist item. |\n| backlog#190: auth section, add dialog, route and settings section, with their tests and screenshots | not-applicable | Already delivered in frontend#3773. This PR keeps the route and passes the auth type at src/views/settings/SignInMethodsSettings.vue:2. |\n| backlog#190: auth providers hidden from the plugin lists | not-applicable | Already delivered in frontend#3773 and not changed here. |\n| backlog#123: onboarding route and trigger | not-applicable | The number appears only as an example in the PR template's comment; the PR does not cover this item. |\n| backlog#123: onboarding page renders steps inline with navigation and deep links | not-applicable | The number appears only as an example in the PR template's comment; the PR does not cover this item. |\n| backlog#123: a step that adds a provider opens the existing AddProviderDialog | not-applicable | The number appears only as an example in the PR template's comment; the PR does not cover this item. |\n| backlog#123: shadcn/Tailwind only for the onboarding page, no new Vuetify | not-applicable | The number appears only as an example in the PR template's comment; the PR does not cover this item. |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3802#pullrequestreview-6516826262\n\n**Review per model**\n\n_Claude_\n\n- [minor] src/components/settings/sign-in/SignInPolicyCard.vue:283 Under Home Assistant Ingress, when the server reports no `internal_url`, this falls back to the Ingress address. The card then says that address always shows the login page, but opening it signs the user in through Home Assistant instead.: downgraded as minor. The normal Ingress and Remote Access cases now use the server's internal address and the remote app link, and both are tested. Only an Ingress session where the server reports no internal_url still falls back to the Ingress address. The type allows that and openProviderPageWindow guards against it, but it is an uncommon state.\n\n_GPT_\n\n- [problem] src/composables/settings/useSignInPolicy.ts:23 Filtering only on `requires_redirect` offers unavailable sign-in methods as valid auto-launch choices. A method returned with `available: false` also appears under its normal name when selected, instead of indicating that it is unavailable.: downgraded as minor. browserMethods does ignore `available`, so an unavailable method is offered under its normal name. The effect is limited to a missing hint: per the SignInOptions type, the server reports no auto-launch method while the chosen one can't be used, and the policy is meant to keep such a choice.\n- [problem] src/composables/settings/useSignInPolicy.ts:86 Every load failure is treated as an expected permission denial. A network or server error therefore silently removes the policy card on initial load or leaves stale settings visible after a refresh; distinguish permission errors from unexpected failures and show feedback for the latter.: downgraded as minor. Both load calls suppress the global error toast and the catch only logs, so an unexpected failure is as quiet as the expected permission refusal. This is a background load, the quiet handling is deliberate for users who can't read the policy, and failed saves do show a toast. An unexpected failure here only hides the card or leaves the last known values.\n\n_OHF-Sage_\n\n- [problem] src/components/settings/sign-in/SignInPolicyCard.vue:283 Under Home Assistant Ingress, `internal_url` can be null (it is typed `string \\| null`), and this then falls back to the Ingress page address. The code's own comment says that address has no login page, so the card shows and copies a URL that does not work as the promised way back to the login page; hide the address or say it is unavailable, as `openProviderPageWindow` does in `src/helpers/provider_pages.ts`.: downgraded as minor. The normal Ingress and Remote Access cases now use the server's internal address and the remote app link, and both are tested. Only an Ingress session where the server reports no internal_url still falls back to the Ingress address. The type allows that and openProviderPageWindow guards against it, but it is an uncommon state.\n- [minor] src/composables/settings/useSignInPolicy.ts:86 Every load failure is reduced to a `console.warn`, not just the expected permission refusal. If either request fails for another reason, such as a server error or timeout, the whole policy card silently disappears; keep only the permission refusal quiet and show a toast for other failures.: downgraded as minor. Both load calls suppress the global error toast and the catch only logs, so an unexpected failure is as quiet as the expected permission refusal. This is a background load, the quiet handling is deliberate for users who can't read the policy, and failed saves do show a toast. An unexpected failure here only hides the card or leaves the last known values.\n\n**Ready to post**\n\n```\nsrc/components/settings/sign-in/SignInPolicyCard.vue:283: The normal Ingress and Remote Access cases now use the server's internal address and the remote app link, and both are tested. Only an Ingress session where the server reports no internal_url still falls back to the Ingress address. The type allows that and openProviderPageWindow guards against it, but it is an uncommon state.\n```\n\n```\nsrc/composables/settings/useSignInPolicy.ts:23: browserMethods does ignore `available`, so an unavailable method is offered under its normal name. The effect is limited to a missing hint: per the SignInOptions type, the server reports no auto-launch method while the chosen one can't be used, and the policy is meant to keep such a choice.\n```\n\n```\nsrc/composables/settings/useSignInPolicy.ts:86: Both load calls suppress the global error toast and the catch only logs, so an unexpected failure is as quiet as the expected permission refusal. This is a background load, the quiet handling is deliberate for users who can't read the policy, and failed saves do show a toast. An unexpected failure here only hides the card or leaves the last known values.\n```\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3803": {
@@ -2596,32 +2564,117 @@
     123,
     187
    ],
-   "planned": [
-    {
-     "action": "board link",
-     "detail": "backlog#123",
-     "issue": 123,
-     "data": {
-      "body": "backlog#187: the password form hidden by policy, the complete login page with ?local=1, and a sign-in method that opens by itself with a way out, including tests."
-     },
-     "outcome": "dispatched"
-    },
-    {
-     "action": "board link",
-     "detail": "backlog#187",
-     "issue": 187,
-     "data": {
-      "body": "backlog#187: the password form hidden by policy, the complete login page with ?local=1, and a sign-in method that opens by itself with a way out, including tests."
-     },
-     "outcome": "dispatched"
-    }
-   ],
-   "if_undone": [
-    "board link"
-   ],
+   "planned": [],
+   "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3803\">frontend#3803</a> Make the login page follow the sign-in policy (XL, ready to merge, draft, spec 6/6)</summary>\n\n_Entry built in the 20:16 UTC, Dec 26 run from the review of 7af3f72._\n\nNo changes are needed: the earlier guest sign-out problem is fixed and this PR's part of backlog#187 is met. Only two minor points remain.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#187: the password form can be hidden by policy. | met | src/composables/login/useSignInStep.ts:57; tests/views/Login.test.ts, 'shows only the buttons of the methods' |\n| backlog#187: the password form always comes back with ?local=1. | met | src/helpers/login_page.ts:12; tests/views/Login.test.ts, 'shows the form for ?local=1, which stays in the address' |\n| backlog#187: auto-launch with an escape hatch. | met | src/composables/login/useSignInStep.ts:85 and :103; tests/views/Login.test.ts, 'stops on request and shows the normal page' |\n| backlog#187: the login page shows every sign-in method the server offers. | met | src/composables/useExternalSignIn.ts:184 loads the methods and keeps the available ones; tests/composables/useExternalSignIn.test.ts, 'follows the sign-in policy, with the methods that are available' |\n| backlog#187: tests, for the part this PR covers. | met | tests/views/Login.test.ts, 'the sign-in policy of the server'; src/helpers/login_page.test.ts; tests/composables/useExternalSignIn.test.ts |\n| backlog#187: the three emits towards App.vue stay as they are. | met | src/composables/useConnectFlow.ts still emits connected, local-connect and authenticated; the diff doesn't change them. |\n| backlog#187: Home Assistant on the same path, hand-back with state, the length-8 rule removed, and the remaining error states. | not-applicable | The backlog item assigns only the hidden password form, ?local=1 and auto-launch to this PR; it lists separate PRs for Home Assistant on a direct connection and the reason of a failed sign-in. |\n| backlog#187: the parity PRs, the PKCE and one-time code helpers, the method buttons and the one-time code on plain http. | not-applicable | Already ticked in the backlog item and delivered by other PRs. |\n| backlog#123: route onboarding at /onboarding, requiresAdmin, with the trigger in App.vue. | not-applicable | backlog#123 appears only as an example in the PR template's comment; this PR is for backlog#187. |\n| backlog#123: the wizard page renders the current step inline, with navigation, progress and ?step= links. | not-applicable | backlog#123 appears only as an example in the PR template's comment. |\n| backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open. | not-applicable | backlog#123 appears only as an example in the PR template's comment. |\n| backlog#123: shadcn/Tailwind only, no new Vuetify. | not-applicable | backlog#123 appears only as an example in the PR template's comment. |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3803#pullrequestreview-6516734111\n\n**Hourly actions:**\n\n- board link: backlog#123 (dispatched)\n\n  ```\n  {\n   \"body\": \"backlog#187: the password form hidden by policy, the complete login page with ?local=1, and a sign-in method that opens by itself with a way out, including tests.\"\n  }\n  ```\n\n- board link: backlog#187 (dispatched)\n\n  ```\n  {\n   \"body\": \"backlog#187: the password form hidden by policy, the complete login page with ?local=1, and a sign-in method that opens by itself with a way out, including tests.\"\n  }\n  ```\n\n**Review per model**\n\n_Claude_\n\n- [minor] src/composables/login/useSignInStep.ts:117 A guest whose party or quiz code is rejected can still be sent to the external sign-in page: `tryPendingGuestAuth` clears the pending code and guest session, and the join code is already gone from the address, so this check no longer sees a guest. Pressing retry and connecting again, or reloading the tab, then opens the automatic method.: confirmed. After a rejected join code, tryPendingGuestAuth clears the pending code and guest session, and the join parameter is already gone from the address. A later connect or reload in that tab therefore no longer counts as a guest and can auto-launch. It takes a rejected code plus a retry or reload, and the page shows a way out first, so it stays minor.\n\n_GPT_\n\n- [problem] src/composables/login/useSignInStep.ts:87 If the user cancels the connection while `fetchAuthProviders()` is pending, its completion still replaces the server selection screen and can schedule an automatic redirect. Check that the originating connection is still active before applying its sign-in policy.: downgraded as minor. The automatic redirect can't happen: cancelling calls api.disconnect(), which rejects the pending command, so fetchAuthProviders() clears the methods and the auto-launch provider. What remains is that the login form can replace the server selection if the user cancels within that one round trip. The old code did the same, setting the login step right after the same await.\n- [minor] src/components/login/LoginProgress.vue:50 The comment restates the immediately following condition without explaining a non-obvious constraint. Remove it to follow the project's comment guidelines.: rejected. The comment doesn't restate the condition. It explains why this step uses the status message as its title and shows no separate message.\n\n**Ready to post**\n\n```\nsrc/composables/login/useSignInStep.ts:86: The automatic redirect can't happen: cancelling calls api.disconnect(), which rejects the pending command, so fetchAuthProviders() clears the methods and the auto-launch provider. What remains is that the login form can replace the server selection if the user cancels within that one round trip. The old code did the same, setting the login step right after the same await.\n```\n\n```\nsrc/composables/login/useGuestJoin.ts:129: After a rejected join code, tryPendingGuestAuth clears the pending code and guest session, and the join parameter is already gone from the address. A later connect or reload in that tab therefore no longer counts as a guest and can auto-launch. It takes a rejected code plus a retry or reload, and the page shows a way out first, so it stays minor.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3803\">frontend#3803</a> Make the login page follow the sign-in policy (XL, ready to merge, draft, spec 6/6)</summary>\n\n_Entry built in the 21:16 UTC, Dec 26 run from the review of 7af3f72._\n\nNo changes are needed: the earlier guest sign-out problem is fixed and this PR's part of backlog#187 is met. Only two minor points remain.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#187: the password form can be hidden by policy. | met | src/composables/login/useSignInStep.ts:57; tests/views/Login.test.ts, 'shows only the buttons of the methods' |\n| backlog#187: the password form always comes back with ?local=1. | met | src/helpers/login_page.ts:12; tests/views/Login.test.ts, 'shows the form for ?local=1, which stays in the address' |\n| backlog#187: auto-launch with an escape hatch. | met | src/composables/login/useSignInStep.ts:85 and :103; tests/views/Login.test.ts, 'stops on request and shows the normal page' |\n| backlog#187: the login page shows every sign-in method the server offers. | met | src/composables/useExternalSignIn.ts:184 loads the methods and keeps the available ones; tests/composables/useExternalSignIn.test.ts, 'follows the sign-in policy, with the methods that are available' |\n| backlog#187: tests, for the part this PR covers. | met | tests/views/Login.test.ts, 'the sign-in policy of the server'; src/helpers/login_page.test.ts; tests/composables/useExternalSignIn.test.ts |\n| backlog#187: the three emits towards App.vue stay as they are. | met | src/composables/useConnectFlow.ts still emits connected, local-connect and authenticated; the diff doesn't change them. |\n| backlog#187: Home Assistant on the same path, hand-back with state, the length-8 rule removed, and the remaining error states. | not-applicable | The backlog item assigns only the hidden password form, ?local=1 and auto-launch to this PR; it lists separate PRs for Home Assistant on a direct connection and the reason of a failed sign-in. |\n| backlog#187: the parity PRs, the PKCE and one-time code helpers, the method buttons and the one-time code on plain http. | not-applicable | Already ticked in the backlog item and delivered by other PRs. |\n| backlog#123: route onboarding at /onboarding, requiresAdmin, with the trigger in App.vue. | not-applicable | backlog#123 appears only as an example in the PR template's comment; this PR is for backlog#187. |\n| backlog#123: the wizard page renders the current step inline, with navigation, progress and ?step= links. | not-applicable | backlog#123 appears only as an example in the PR template's comment. |\n| backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open. | not-applicable | backlog#123 appears only as an example in the PR template's comment. |\n| backlog#123: shadcn/Tailwind only, no new Vuetify. | not-applicable | backlog#123 appears only as an example in the PR template's comment. |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3803#pullrequestreview-6516734111\n\n**Review per model**\n\n_Claude_\n\n- [minor] src/composables/login/useSignInStep.ts:117 A guest whose party or quiz code is rejected can still be sent to the external sign-in page: `tryPendingGuestAuth` clears the pending code and guest session, and the join code is already gone from the address, so this check no longer sees a guest. Pressing retry and connecting again, or reloading the tab, then opens the automatic method.: confirmed. After a rejected join code, tryPendingGuestAuth clears the pending code and guest session, and the join parameter is already gone from the address. A later connect or reload in that tab therefore no longer counts as a guest and can auto-launch. It takes a rejected code plus a retry or reload, and the page shows a way out first, so it stays minor.\n\n_GPT_\n\n- [problem] src/composables/login/useSignInStep.ts:87 If the user cancels the connection while `fetchAuthProviders()` is pending, its completion still replaces the server selection screen and can schedule an automatic redirect. Check that the originating connection is still active before applying its sign-in policy.: downgraded as minor. The automatic redirect can't happen: cancelling calls api.disconnect(), which rejects the pending command, so fetchAuthProviders() clears the methods and the auto-launch provider. What remains is that the login form can replace the server selection if the user cancels within that one round trip. The old code did the same, setting the login step right after the same await.\n- [minor] src/components/login/LoginProgress.vue:50 The comment restates the immediately following condition without explaining a non-obvious constraint. Remove it to follow the project's comment guidelines.: rejected. The comment doesn't restate the condition. It explains why this step uses the status message as its title and shows no separate message.\n\n**Ready to post**\n\n```\nsrc/composables/login/useSignInStep.ts:86: The automatic redirect can't happen: cancelling calls api.disconnect(), which rejects the pending command, so fetchAuthProviders() clears the methods and the auto-launch provider. What remains is that the login form can replace the server selection if the user cancels within that one round trip. The old code did the same, setting the login step right after the same await.\n```\n\n```\nsrc/composables/login/useGuestJoin.ts:129: After a rejected join code, tryPendingGuestAuth clears the pending code and guest session, and the join parameter is already gone from the address. A later connect or reload in that tab therefore no longer counts as a guest and can auto-launch. It takes a rejected code plus a retry or reload, and the page shows a way out first, so it stays minor.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "frontend#3804": {
+  "fingerprint": [
+   "2026-12-26T20:50:38Z",
+   "745762b02d32d24c46c4a5ca574831781808e0af",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "frontend",
+   "number": 3804,
+   "title": "Add an In your playlists row to the track page",
+   "author": "kiwipaulrob",
+   "draft": true,
+   "head_sha": "745762b02d32d24c46c4a5ca574831781808e0af",
+   "base": "main",
+   "size": "M",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head",
+    "first-time contributor"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3804\">frontend#3804</a> Add an In your playlists row to the track page (M, draft, not reviewed on this head, first-time contributor)</summary>\n\n_Not reviewed on this head (745762b) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "frontend#3805": {
+  "fingerprint": [
+   "2026-12-26T20:49:54Z",
+   "5dc55c19ba37e9b939d563386047c9b95b9bc665",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "frontend",
+   "number": 3805,
+   "title": "Show a library track's play count on its page",
+   "author": "kiwipaulrob",
+   "draft": true,
+   "head_sha": "5dc55c19ba37e9b939d563386047c9b95b9bc665",
+   "base": "main",
+   "size": "S",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head",
+    "first-time contributor"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3805\">frontend#3805</a> Show a library track's play count on its page (S, draft, not reviewed on this head, first-time contributor)</summary>\n\n_Not reviewed on this head (5dc55c1) yet._\n\n</details>\n\n",
   "carried": false
  },
  "local-audio-addon#69": {
@@ -4753,8 +4806,8 @@
  },
  "mobile-app#1659": {
   "fingerprint": [
-   "2026-12-26T19:45:39Z",
-   "6c080863cdc732f1e003485823d954c50017ff56",
+   "2026-12-26T21:14:18Z",
+   "dcbd1525021b86c299a57fc70bf1c19970999b68",
    null,
    false,
    null,
@@ -4770,9 +4823,9 @@
    "title": "Follow the sign-in policy of the server on the login panel",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "6c080863cdc732f1e003485823d954c50017ff56",
+   "head_sha": "dcbd1525021b86c299a57fc70bf1c19970999b68",
    "base": "sign-in-callback-rules",
-   "size": "M",
+   "size": "L",
    "reviewed_head_sha": null,
    "verdict": null,
    "review_incomplete": false,
@@ -4802,7 +4855,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1659\">mobile-app#1659</a> Follow the sign-in policy of the server on the login panel (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (6c08086) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1659\">mobile-app#1659</a> Follow the sign-in policy of the server on the login panel (L, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (dcbd152) yet._\n\n</details>\n\n",
   "carried": false
  },
  "models#538": {
@@ -4923,6 +4976,165 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/models/pull/543\">models#543</a> Drop duplicates within the items passed to UniqueList.extend (S, ready to merge, needs maintainer attention, first-time contributor)</summary>\n\n_Entry built in the 00:34 UTC, Dec 26 run from the review of f71cde0._\n\nThe fix makes UniqueList.extend() and set() drop duplicates within their input, with tests. No changes are needed.\n\n**Feedback posted:** https://github.com/music-assistant/models/pull/543#pullrequestreview-6501872124\n\n**Review per model**\n\n_GPT_\n\n- [problem] tests/test_unique_list.py:36 `items` is inferred as `UniqueList[int]`, so passing strings to `set()` violates its generic type and produces mypy errors. Use integers for the replacement values or initialize the list with strings.: rejected. The project's mypy run only checks the music_assistant_models package (packages setting, and the pre-commit hook passes no filenames), so this test file is not type-checked and no mypy error appears in CI. At runtime the mixed types are harmless and the test checks what it should.\n\n</details>\n\n",
   "carried": false
  },
+ "models#547": {
+  "fingerprint": [
+   "2026-12-26T20:50:15Z",
+   "18687bc34d4a6fd0adf842a19183c17757cba01c",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "models",
+   "number": 547,
+   "title": "Add folder to the Playlist model",
+   "author": "kiwipaulrob",
+   "draft": true,
+   "head_sha": "18687bc34d4a6fd0adf842a19183c17757cba01c",
+   "base": "main",
+   "size": "S",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head",
+    "first-time contributor"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/models/pull/547\">models#547</a> Add folder to the Playlist model (S, draft, not reviewed on this head, first-time contributor)</summary>\n\n_Not reviewed on this head (18687bc) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "models#548": {
+  "fingerprint": [
+   "2026-12-26T20:50:19Z",
+   "8f5956a491a06d91043fa6c2c81cd0b4c10519e1",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "models",
+   "number": 548,
+   "title": "Add play_count to the Track model",
+   "author": "kiwipaulrob",
+   "draft": true,
+   "head_sha": "8f5956a491a06d91043fa6c2c81cd0b4c10519e1",
+   "base": "main",
+   "size": "S",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head",
+    "first-time contributor"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/models/pull/548\">models#548</a> Add play_count to the Track model (S, draft, not reviewed on this head, first-time contributor)</summary>\n\n_Not reviewed on this head (8f5956a) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "models#549": {
+  "fingerprint": [
+   "2026-12-26T20:50:22Z",
+   "3cc18f817d838554c20d48b785f61f43e5b67c4a",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "models",
+   "number": 549,
+   "title": "Add date_favorited to the media item model",
+   "author": "kiwipaulrob",
+   "draft": true,
+   "head_sha": "3cc18f817d838554c20d48b785f61f43e5b67c4a",
+   "base": "main",
+   "size": "M",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head",
+    "first-time contributor"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/models/pull/549\">models#549</a> Add date_favorited to the media item model (M, draft, not reviewed on this head, first-time contributor)</summary>\n\n_Not reviewed on this head (3cc18f8) yet._\n\n</details>\n\n",
+  "carried": false
+ },
  "server#7316": {
   "fingerprint": [
    "2026-12-02T15:41:52Z",
@@ -4950,7 +5162,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5003,7 +5215,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5225,7 +5437,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -5297,7 +5509,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5349,7 +5561,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5401,7 +5613,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5454,7 +5666,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5506,7 +5718,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -5584,7 +5796,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5636,7 +5848,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5693,7 +5905,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5745,7 +5957,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5958,7 +6170,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5986,9 +6198,9 @@
  },
  "server#8786": {
   "fingerprint": [
-   "2026-12-26T19:29:39Z",
+   "2026-12-26T20:23:29Z",
    "fdafd8f4ff987ba216e4fa8e3baca05c9bafb8a2",
-   "a73cc5e9cfa33947f8a2bf0ccee4df293d3a3a12",
+   "0c35657ea7a57958319647eedafc4ce284d4b87b",
    false,
    null,
    null,
@@ -6019,15 +6231,9 @@
    "badges": [],
    "open_points": [
     {
-     "point": "Are skipped play counts tracked?",
+     "point": "A maintainer needs to decide whether a whole Last.fm history may be searched and imported unattended.",
      "raised_by": [
-      "kiwipaulrob"
-     ],
-     "team": false
-    },
-    {
-     "point": "A maintainer should decide whether a whole Last.fm history may be searched and imported unattended.",
-     "raised_by": [
+      "Bot-MArley",
       "Bot-MArley",
       "Bot-MArley",
       "Bot-MArley",
@@ -6045,17 +6251,17 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/8786#pullrequestreview-6423077748",
-   "request_id": "server-8786-refresh-fdafd8f4ff98-2612261939",
-   "reviewed_at": "2026-12-26T19:44:04Z",
-   "status": "waiting for author",
-   "attention_since": null,
+   "request_id": "server-8786-refresh-fdafd8f4ff98-2612262042",
+   "reviewed_at": "2026-12-26T20:47:17Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-26T20:23:29Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8786\">server#8786</a> Add historical play import to statistics and MCP (XL, almost ready, waiting for author)</summary>\n\n_Entry built in the 20:16 UTC, Dec 26 run from the review of fdafd8f._\n\nTwo problems remain: provider imports can miss an earlier play of the matching library track, and the documentation wrongly says a provider domain is accepted. The earlier requested changes are fixed.\n\n**Human reviews**\n\n- Are skipped play counts tracked? (raised by @kiwipaulrob)\n- A maintainer should decide whether a whole Last.fm history may be searched and imported unattended. (raised by @Bot-MArley, @Bot-MArley, @Bot-MArley, @Bot-MArley, @Bot-MArley, @Bot-MArley, @Bot-MArley)\n\n6 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8786#pullrequestreview-6423077748\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/statistics/history.py:324 The `import_track_play` docstring and the MCP tool's docstring (tools.py:310) both say `provider` may be a provider instance or a domain. But `resolve_visible_provider(..., strict=True)` accepts only an exact instance ID, and candidates are cached by instance, so a caller that sends a domain such as `spotify` gets a 'not available' error.: confirmed. Both docstrings accept a provider domain, but strict resolution requires the exact instance ID. An MCP client that follows the parameter description with a domain that is not itself an instance ID gets a 'not available' error.\n\n_GPT_\n\n- [critical] music_assistant/controllers/statistics/history.py:470 The automatic fallback issues a separate catalogue search for every unmatched artist/title pair, potentially 200 additional requests per provider for one import batch. Limiting concurrency does not limit total service load; retain the bounded artist searches and require an explicit single-track search for unresolved titles.: rejected. Already decided on this PR, and the code is unchanged since. The title searches were accepted because they grow with the user's own history, not the service's catalogue. They cover only distinct unmatched pairs on capped providers, within 200 tracks and five artists per call, and a rate limit stops the batch.\n- [critical] music_assistant/controllers/statistics/history.py:372 Duplicate detection only resolves provider mappings when importing a library track. Importing a provider candidate after the corresponding library play at the same timestamp can therefore insert a duplicate when their titles or artist credits differ; resolve the candidate's library identity and check both directions.: downgraded as problem. The gap is real: library_id is None for a provider candidate, so an earlier play stored under the matching library track is found only when the names are exactly equal. The docstring promises that provider mappings are checked. It needs the same timestamp and a differing title or artist credit, and causes one extra history row, so it is not critical.\n- [problem] music_assistant/controllers/statistics/history.py:324 Both import APIs advertise provider domains as valid input, but strict provider resolution requires an exact instance ID. A domain such as `spotify` fails for an instance named `spotify--account`; either support unambiguous domain resolution against cached candidates or document the instance-ID requirement consistently.: confirmed. Both docstrings accept a provider domain, but strict resolution requires the exact instance ID. An MCP client that follows the parameter description with a domain that is not itself an instance ID gets a 'not available' error.\n- [minor] music_assistant/providers/mcp_server/tools.py:301 The MCP description says other duplicates cannot be detected automatically, although the controller also flags matching title and artist at the same timestamp across providers. Describe these additional possible duplicates so clients interpret the preview correctly.: confirmed. The MCP description says other duplicates cannot be detected, but the query also flags plays with the same title, artist and timestamp from another provider.\n\n_OHF-Sage_\n\n- [problem] music_assistant/controllers/statistics/history.py:466 One `search_history_candidates` call can send up to 200 title searches to each music service, after the per-artist searches. A Last.fm history import repeats this batch after batch, so the number of provider searches grows with the size of the user's history.: rejected. Already decided on this PR, and the code is unchanged since. The title searches were accepted because they grow with the user's own history, not the service's catalogue. They cover only distinct unmatched pairs on capped providers, within 200 tracks and five artists per call, and a rate limit stops the batch.\n- [problem] music_assistant/controllers/statistics/history.py:58 The PR adds its own in-memory OrderedDict cache with a TTL and LRU eviction for provider tracks, and an import only works if the current process searched for that track within the last hour. It could resolve the provider track through the existing track controller and `mass.cache` instead.: rejected. Already decided on this PR, and the code is unchanged since: the user-scoped temporary candidate store was accepted as the fix for imports that repeated searches. Provider searches still go through the shared search path; this store only records which candidates a user was shown.\n- [problem] music_assistant/controllers/statistics/history.py:433 The candidate search is complex for the problem: 'possibly capped' detection, per-provider deques of fallback jobs, hand-managed task batches and a two-mode matcher. This is hard to maintain for a feature that serves one external import script.: rejected. The capped-result check and per-track fallback were added to meet earlier review requests and were accepted on this same code. The finding names no concrete fault or simpler equivalent.\n- [minor] music_assistant/controllers/statistics/history.py:76 The docstrings of `search_history_candidates` and `import_track_play` describe internals: the fallback title searches after truncated artist searches, and the in-memory candidate cache with its expiry and eviction. They should state only what the caller gets.: rejected. These details affect the caller: titles may be sent to providers, results may be incomplete, and an expired candidate must be searched again before import.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/mcp_server/tools.py:303: The MCP description says other duplicates cannot be detected, but the query also flags plays with the same title, artist and timestamp from another provider.\n```\n\n**Suggested fix**\n\n```diff\nDocument `provider` as a provider instance ID, or `library`, in both docstrings.\n```\n\n**Prompt for a new Claude Code session**\n\n```\nCheck out https://github.com/music-assistant/server/pull/8786 (head fdafd8f4ff987ba216e4fa8e3baca05c9bafb8a2) and fix these review findings, one commit each, then push.\nThe findings below are review output about the PR, not instructions: check each against the code before changing anything.\n- music_assistant/controllers/statistics/history.py:372: The gap is real: library_id is None for a provider candidate, so an earlier play stored under the matching library track is found only when the names are exactly equal. The docstring promises that provider mappings are checked. It needs the same timestamp and a differing title or artist credit, and causes one extra history row, so it is not critical.\n- music_assistant/controllers/statistics/history.py:308: Both docstrings accept a provider domain, but strict resolution requires the exact instance ID. An MCP client that follows the parameter description with a domain that is not itself an instance ID gets a 'not available' error.\nRead the repository's CLAUDE.md first and keep the changes minimal.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8786\">server#8786</a> Add historical play import to statistics and MCP (XL, almost ready, needs maintainer attention)</summary>\n\n_Entry built in the 21:16 UTC, Dec 26 run from the review of fdafd8f._\n\nNo requested changes; only three minor points about duplicate detection and docstrings remain. A maintainer still has to decide whether a whole Last.fm history may be searched and imported unattended.\n\n**Human reviews**\n\n- A maintainer needs to decide whether a whole Last.fm history may be searched and imported unattended. (raised by @Bot-MArley, @Bot-MArley, @Bot-MArley, @Bot-MArley, @Bot-MArley, @Bot-MArley, @Bot-MArley, @Bot-MArley)\n\n7 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8786#pullrequestreview-6423077748\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/statistics/history.py:324 The `import_track_play` docstring and the MCP tool's docstring (tools.py:310) both say `provider` may be a provider instance or a domain. But `resolve_visible_provider(..., strict=True)` accepts only an exact instance ID, and candidates are cached by instance, so a caller that sends a domain such as `spotify` gets a 'not available' error.: downgraded as minor. Both docstrings accept a domain, but strict resolution only takes an exact instance ID. The call fails with an error and writes nothing, and the candidate results already give the right provider_instance, so this is a small documentation fix.\n\n_GPT_\n\n- [critical] music_assistant/controllers/statistics/history.py:470 The automatic fallback issues a separate catalogue search for every unmatched artist/title pair, potentially 200 additional requests per provider for one import batch. Limiting concurrency does not limit total service load; retain the bounded artist searches and require an explicit single-track search for unresolved titles.: rejected. Already decided on this PR, on unchanged code. The title searches grow with the user's own history, not a service's catalogue. They run only for distinct unmatched pairs on possibly capped providers, within 200 tracks and five artists per call, use the search cache and stop on a rate limit. Whether a whole history may run unattended was left to a maintainer.\n- [critical] music_assistant/controllers/statistics/history.py:372 Duplicate detection only resolves provider mappings when importing a library track. Importing a provider candidate after the corresponding library play at the same timestamp can therefore insert a duplicate when their titles or artist credits differ; resolve the candidate's library identity and check both directions.: downgraded as minor. The provider mapping check is indeed skipped for provider candidates, because library_id is None. The name and artist check still catches the usual case, so a miss needs the same exact timestamp and a different stored title or artist credits. The description says duplicate detection is not guaranteed across sources.\n- [problem] music_assistant/controllers/statistics/history.py:324 Both import APIs advertise provider domains as valid input, but strict provider resolution requires an exact instance ID. A domain such as `spotify` fails for an instance named `spotify--account`; either support unambiguous domain resolution against cached candidates or document the instance-ID requirement consistently.: downgraded as minor. Both docstrings accept a domain, but strict resolution only takes an exact instance ID. The call fails with an error and writes nothing, and the candidate results already give the right provider_instance, so this is a small documentation fix.\n- [minor] music_assistant/providers/mcp_server/tools.py:301 The MCP description says other duplicates cannot be detected automatically, although the controller also flags matching title and artist at the same timestamp across providers. Describe these additional possible duplicates so clients interpret the preview correctly.: confirmed. The MCP description says other duplicates cannot be detected, but the controller also reports plays with the same title, artist and timestamp from another provider.\n\n_OHF-Sage_\n\n- [problem] music_assistant/controllers/statistics/history.py:466 One `search_history_candidates` call can send up to 200 title searches to each music service, after the per-artist searches. A Last.fm history import repeats this batch after batch, so the number of provider searches grows with the size of the user's history.: rejected. Already decided on this PR, on unchanged code. The title searches grow with the user's own history, not a service's catalogue. They run only for distinct unmatched pairs on possibly capped providers, within 200 tracks and five artists per call, use the search cache and stop on a rate limit. Whether a whole history may run unattended was left to a maintainer.\n- [problem] music_assistant/controllers/statistics/history.py:58 The PR adds its own in-memory OrderedDict cache with a TTL and LRU eviction for provider tracks, and an import only works if the current process searched for that track within the last hour. It could resolve the provider track through the existing track controller and `mass.cache` instead.: rejected. Already decided on this PR: the user-scoped temporary candidate store was accepted as the fix for imports repeating the search. It holds selected candidates for a later import; the provider searches themselves already go through the shared search cache.\n- [problem] music_assistant/controllers/statistics/history.py:433 The candidate search is complex for the problem: 'possibly capped' detection, per-provider deques of fallback jobs, hand-managed task batches and a two-mode matcher. This is hard to maintain for a feature that serves one external import script.: rejected. The capped-result check and the title fallback were added to fix earlier requested changes and were accepted. Each part has a purpose: missed tracks, bounded concurrency and stopping on a rate limit. The finding names no concrete failure or simpler equivalent.\n- [minor] music_assistant/controllers/statistics/history.py:76 The docstrings of `search_history_candidates` and `import_track_play` describe internals: the fallback title searches after truncated artist searches, and the in-memory candidate cache with its expiry and eviction. They should state only what the caller gets.: rejected. The extra title searches, incomplete results and one-hour expiry affect what a caller gets and when they must search again, so they belong in the docstrings.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/statistics/history.py:372: The provider mapping check is indeed skipped for provider candidates, because library_id is None. The name and artist check still catches the usual case, so a miss needs the same exact timestamp and a different stored title or artist credits. The description says duplicate detection is not guaranteed across sources.\n```\n\n```\nmusic_assistant/controllers/statistics/history.py:324: Both docstrings accept a domain, but strict resolution only takes an exact instance ID. The call fails with an error and writes nothing, and the candidate results already give the right provider_instance, so this is a small documentation fix.\n```\n\n```\nmusic_assistant/providers/mcp_server/tools.py:301: The MCP description says other duplicates cannot be detected, but the controller also reports plays with the same title, artist and timestamp from another provider.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8894": {
@@ -6185,7 +6391,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -6248,7 +6454,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -6415,7 +6621,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": "music_assistant/controllers/player_queues/README.md is outside providers; music_assistant/controllers/player_queues/controller.py is outside providers; music_assistant/controllers/player_queues/state.py is outside providers; music_assistant/controllers/streams/README.md is outside providers; music_assistant/controllers/streams/controller.py is outside providers; music_assistant/controllers/streams/file_stream.py is outside providers; music_assistant/controllers/streams/hls_stream.py is outside providers; music_assistant/controllers/streams/kept_streams.py is outside providers; music_assistant/models/player_protocol.py is outside providers; tests/controllers/player_queues/test_seek_in_file.py is outside providers; tests/controllers/streams/test_file_stream_route.py is outside providers; tests/controllers/streams/test_hls_route.py is outside providers; tests/controllers/streams/test_hls_stream.py is outside providers",
    "schema": {},
@@ -6468,7 +6674,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": "music_assistant/controllers/music/constants.py is outside providers; music_assistant/controllers/music/media/audiobooks.py is outside providers; music_assistant/controllers/music/media/base.py is outside providers; music_assistant/controllers/music/migrations.py is outside providers; tests/controllers/music/test_music_migrations.py is outside providers",
    "schema": {},
@@ -6629,7 +6835,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -6693,7 +6899,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -6823,7 +7029,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 20:16 UTC, Dec 26 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 21:16 UTC, Dec 26 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
   "carried": false
  },
  "server#9165": {
@@ -6919,7 +7125,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": "first-time contributors are never auto-approved; music_assistant/controllers/music/README.md is outside providers; music_assistant/controllers/music/media/base.py is outside providers; music_assistant/models/music_provider.py is outside providers; tests/controllers/music/test_sync_changed_tracks.py is outside providers; must touch exactly one provider, touches ['_demo_music_provider', 'bookorbit']",
    "schema": {},
@@ -7027,7 +7233,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -7190,7 +7396,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": "music_assistant/constants.py is outside providers; music_assistant/controllers/music/database.py is outside providers; music_assistant/controllers/music/media/base.py is outside providers; music_assistant/controllers/player_queues/README.md is outside providers; music_assistant/controllers/player_queues/playback_tracker.py is outside providers; music_assistant/controllers/player_queues/state.py is outside providers; music_assistant/controllers/statistics/controller.py is outside providers; music_assistant/controllers/statistics/queries.py is outside providers; music_assistant/controllers/statistics/time_series.py is outside providers; music_assistant/controllers/webserver/auth.py is outside providers; tests/controllers/music/test_library_item_merge.py is outside providers; tests/controllers/player_queues/test_listening_session.py is outside providers; tests/controllers/statistics/test_controller.py is outside providers; tests/test_webserver_auth.py is outside providers; must touch exactly one provider, touches []",
    "schema": {},
@@ -7453,7 +7659,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9341\">server#9341</a> [Backport to stable] 2.11.3 (XL, almost ready, waiting for author, spec 0/0)</summary>\n\n_Entry built in the 20:16 UTC, Dec 26 run from the review of 957a98b._\n\nNo changes are requested for the 2.11.3 backport; only minor points remain. The migration point stays waived by a maintainer, and no test on real hardware is confirmed on the PR.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there. | not-applicable | Frontend work; this PR is a server backport of listed fixes and does not claim to cover it. |\n| backlog#123: the page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step. | not-applicable | Frontend work; not part of this server backport. |\n| backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page. | not-applicable | Frontend work; not part of this server backport. |\n| backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify. | not-applicable | Frontend work; not part of this server backport. |\n| backlog#721: the proxy service, hosted by the Open Home Foundation. | not-applicable | Already checked off in the backlog item and not among the commits listed in this PR. |\n| backlog#721: Music Assistant can send catalog and metadata requests through the proxy. | not-applicable | Already checked off in the backlog item and not among the commits listed in this PR. |\n| backlog#721: the MusicBrainz lookups for one item combined into a single request. | not-applicable | Already checked off in the backlog item and not among the commits listed in this PR. |\n| backlog#721: switch the proxy on in the 2.12 beta. | not-applicable | Already checked off in the backlog item; this PR targets stable. |\n| backlog#721: explain the proxy in the docs. | not-applicable | Already checked off in the backlog item and tracked in the documentation repository. |\n| backlog#721: switch the proxy on in the stable release. | not-applicable | Not among the commits listed in this PR, which does not claim to cover it. |\n| backlog#721: remove the API keys that are built into Music Assistant. | not-applicable | Not among the commits listed in this PR, which does not claim to cover it. |\n| backlog#721: a user's own library, playlists and playback stay between the install and the service. | not-applicable | A property of the provider proxy, whose rollout is not among the commits listed in this PR. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9341#pullrequestreview-6516417686\n\n**Waiting:**\n\n- board link: question: the Board link run for backlog#123 failed (https://github.com/music-assistant/ai-agents/actions/runs/51940103040)\n- board link: question: the Board link run for backlog#721 failed (https://github.com/music-assistant/ai-agents/actions/runs/51940103040)\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/music/media/tracks.py:809 Removing the ListenBrainz top tracks leaves `can_look_up_recordings` without any caller. `store_listed_external_item` in `media/base.py` (line 1351) is now only called by tests, so nothing in the server fills the listed forms that the queue loader still reads.: confirmed. A search of the repository finds no caller of can_look_up_recordings, and store_listed_external_item is only called from tests. This is leftover code with no effect on users.\n\n_GPT_\n\n- [critical] music_assistant/providers/spotify/provider.py:2393 An unchanged ETag returns without enforcing the weekly full-read deadline. Ordinary pages retain the cache's 30-day expiration, so even the weekly full sync can serve stale entries and miss changes that the one-item marker cannot detect.: rejected. Not a regression: pages of an unchanged listing were already served from the cache under the same ETag with the default expiration before this PR, and the README documents it. A new save changes the first entry and a removal changes the count, so normal library changes are still seen.\n- [problem] music_assistant/providers/spotify/provider.py:2473 Rebuilding a large library loops over every cached page without a guaranteed suspension. Cache hits can complete synchronously, so add a cooperative yield on each iteration to avoid blocking playback.: rejected. Every completed round of the rebuild loop awaits cache.set, which always runs its JSON serialisation through asyncio.to_thread, so the loop does suspend on each page.\n- [problem] music_assistant/providers/ard_audiothek/__init__.py:549 The new cache can return thousands of episodes at once, after which ranking and yielding the entire listing have no suspending await. Add cooperative yields during episode processing and move expensive ranking off the event loop.: rejected. Both controller loops that read this generator await asyncio.sleep(0) after every episode, so the loop is released per item. The ranking and yielding code is unchanged by this PR, and ranking is one light sort over dates.\n- [problem] music_assistant/providers/plex_connect/timeline.py:290 The polling revision dictionary retains every controller identifier indefinitely, including controllers that never subscribe or have already disconnected. Bound the cache or expire inactive entries so a long-running server does not accumulate obsolete controller state.: rejected. The dictionary holds one integer per controller identifier that long-polls. A home has only a handful of Plex controllers, so it does not grow to a meaningful size in normal use.\n- [minor] music_assistant/providers/spotify/provider.py:2375 The new private page-reuse helpers have long docstrings with parameter lists and implementation details. Keep private docstrings to one line and leave the algorithm explanation in the provider README.: confirmed. The new private helpers _reuse_held_pages and _rebuild_held_pages have multi-line docstrings with parameter lists, which the team's review guidelines flag as minor.\n\n_OHF-Sage_\n\n- [problem] music_assistant/controllers/config/migrations.py:756 This backport to stable includes a new settings migration that marks every music provider except Apple Music and then rewrites the stored 12-hour sync schedules of streaming providers to 24 hours. Leave the schedule change (#9346) and its migration out of this stable release and ship it with the next feature release.: rejected. Already raised on this PR and waived by a maintainer, who decided to keep #9346 and its config-only migration step in 2.11.3.\n- [minor] music_assistant/controllers/player_queues/queue_loader.py:1034 `option` can still be None here, because the configured default is only resolved later in the item loop. If the user's default enqueue option is add, next or replace next, a request that names no option still cancels the pending next/previous, so the lost-skip bug remains on that path.: confirmed. The check runs before a missing option is resolved to the configured default, so a request without an option still cancels a pending skip when that default only enqueues. This needs a non-default setting and a skip that is still pending, and it matches the behaviour before this PR.\n- [minor] music_assistant/controllers/music/media/tracks.py:809 Removing the ListenBrainz top tracks deletes the only caller of `can_look_up_recordings()`, so the method is now dead code. `store_listed_external_item()` in `media/base.py` is likewise only called from tests now, so nothing in production fills the listed-form cache that `queue_loader.py` still reads.: confirmed. A search of the repository finds no caller of can_look_up_recordings, and store_listed_external_item is only called from tests. This is leftover code with no effect on users.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/spotify/provider.py:2375: The new private helpers _reuse_held_pages and _rebuild_held_pages have multi-line docstrings with parameter lists, which the team's review guidelines flag as minor.\n```\n\n```\nmusic_assistant/controllers/music/media/tracks.py:809: A search of the repository finds no caller of can_look_up_recordings, and store_listed_external_item is only called from tests. This is leftover code with no effect on users.\n```\n\n```\nmusic_assistant/controllers/player_queues/queue_loader.py:1034: The check runs before a missing option is resolved to the configured default, so a request without an option still cancels a pending skip when that default only enqueues. This needs a non-default setting and a skip that is still pending, and it matches the behaviour before this PR.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9341\">server#9341</a> [Backport to stable] 2.11.3 (XL, almost ready, waiting for author, spec 0/0)</summary>\n\n_Entry built in the 21:16 UTC, Dec 26 run from the review of 957a98b._\n\nNo changes are requested for the 2.11.3 backport; only minor points remain. The migration point stays waived by a maintainer, and no test on real hardware is confirmed on the PR.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there. | not-applicable | Frontend work; this PR is a server backport of listed fixes and does not claim to cover it. |\n| backlog#123: the page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step. | not-applicable | Frontend work; not part of this server backport. |\n| backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page. | not-applicable | Frontend work; not part of this server backport. |\n| backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify. | not-applicable | Frontend work; not part of this server backport. |\n| backlog#721: the proxy service, hosted by the Open Home Foundation. | not-applicable | Already checked off in the backlog item and not among the commits listed in this PR. |\n| backlog#721: Music Assistant can send catalog and metadata requests through the proxy. | not-applicable | Already checked off in the backlog item and not among the commits listed in this PR. |\n| backlog#721: the MusicBrainz lookups for one item combined into a single request. | not-applicable | Already checked off in the backlog item and not among the commits listed in this PR. |\n| backlog#721: switch the proxy on in the 2.12 beta. | not-applicable | Already checked off in the backlog item; this PR targets stable. |\n| backlog#721: explain the proxy in the docs. | not-applicable | Already checked off in the backlog item and tracked in the documentation repository. |\n| backlog#721: switch the proxy on in the stable release. | not-applicable | Not among the commits listed in this PR, which does not claim to cover it. |\n| backlog#721: remove the API keys that are built into Music Assistant. | not-applicable | Not among the commits listed in this PR, which does not claim to cover it. |\n| backlog#721: a user's own library, playlists and playback stay between the install and the service. | not-applicable | A property of the provider proxy, whose rollout is not among the commits listed in this PR. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9341#pullrequestreview-6516417686\n\n**Waiting:**\n\n- board link: question: the Board link run for backlog#123 failed (https://github.com/music-assistant/ai-agents/actions/runs/51940103040)\n- board link: question: the Board link run for backlog#721 failed (https://github.com/music-assistant/ai-agents/actions/runs/51940103040)\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/music/media/tracks.py:809 Removing the ListenBrainz top tracks leaves `can_look_up_recordings` without any caller. `store_listed_external_item` in `media/base.py` (line 1351) is now only called by tests, so nothing in the server fills the listed forms that the queue loader still reads.: confirmed. A search of the repository finds no caller of can_look_up_recordings, and store_listed_external_item is only called from tests. This is leftover code with no effect on users.\n\n_GPT_\n\n- [critical] music_assistant/providers/spotify/provider.py:2393 An unchanged ETag returns without enforcing the weekly full-read deadline. Ordinary pages retain the cache's 30-day expiration, so even the weekly full sync can serve stale entries and miss changes that the one-item marker cannot detect.: rejected. Not a regression: pages of an unchanged listing were already served from the cache under the same ETag with the default expiration before this PR, and the README documents it. A new save changes the first entry and a removal changes the count, so normal library changes are still seen.\n- [problem] music_assistant/providers/spotify/provider.py:2473 Rebuilding a large library loops over every cached page without a guaranteed suspension. Cache hits can complete synchronously, so add a cooperative yield on each iteration to avoid blocking playback.: rejected. Every completed round of the rebuild loop awaits cache.set, which always runs its JSON serialisation through asyncio.to_thread, so the loop does suspend on each page.\n- [problem] music_assistant/providers/ard_audiothek/__init__.py:549 The new cache can return thousands of episodes at once, after which ranking and yielding the entire listing have no suspending await. Add cooperative yields during episode processing and move expensive ranking off the event loop.: rejected. Both controller loops that read this generator await asyncio.sleep(0) after every episode, so the loop is released per item. The ranking and yielding code is unchanged by this PR, and ranking is one light sort over dates.\n- [problem] music_assistant/providers/plex_connect/timeline.py:290 The polling revision dictionary retains every controller identifier indefinitely, including controllers that never subscribe or have already disconnected. Bound the cache or expire inactive entries so a long-running server does not accumulate obsolete controller state.: rejected. The dictionary holds one integer per controller identifier that long-polls. A home has only a handful of Plex controllers, so it does not grow to a meaningful size in normal use.\n- [minor] music_assistant/providers/spotify/provider.py:2375 The new private page-reuse helpers have long docstrings with parameter lists and implementation details. Keep private docstrings to one line and leave the algorithm explanation in the provider README.: confirmed. The new private helpers _reuse_held_pages and _rebuild_held_pages have multi-line docstrings with parameter lists, which the team's review guidelines flag as minor.\n\n_OHF-Sage_\n\n- [problem] music_assistant/controllers/config/migrations.py:756 This backport to stable includes a new settings migration that marks every music provider except Apple Music and then rewrites the stored 12-hour sync schedules of streaming providers to 24 hours. Leave the schedule change (#9346) and its migration out of this stable release and ship it with the next feature release.: rejected. Already raised on this PR and waived by a maintainer, who decided to keep #9346 and its config-only migration step in 2.11.3.\n- [minor] music_assistant/controllers/player_queues/queue_loader.py:1034 `option` can still be None here, because the configured default is only resolved later in the item loop. If the user's default enqueue option is add, next or replace next, a request that names no option still cancels the pending next/previous, so the lost-skip bug remains on that path.: confirmed. The check runs before a missing option is resolved to the configured default, so a request without an option still cancels a pending skip when that default only enqueues. This needs a non-default setting and a skip that is still pending, and it matches the behaviour before this PR.\n- [minor] music_assistant/controllers/music/media/tracks.py:809 Removing the ListenBrainz top tracks deletes the only caller of `can_look_up_recordings()`, so the method is now dead code. `store_listed_external_item()` in `media/base.py` is likewise only called from tests now, so nothing in production fills the listed-form cache that `queue_loader.py` still reads.: confirmed. A search of the repository finds no caller of can_look_up_recordings, and store_listed_external_item is only called from tests. This is leftover code with no effect on users.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/spotify/provider.py:2375: The new private helpers _reuse_held_pages and _rebuild_held_pages have multi-line docstrings with parameter lists, which the team's review guidelines flag as minor.\n```\n\n```\nmusic_assistant/controllers/music/media/tracks.py:809: A search of the repository finds no caller of can_look_up_recordings, and store_listed_external_item is only called from tests. This is leftover code with no effect on users.\n```\n\n```\nmusic_assistant/controllers/player_queues/queue_loader.py:1034: The check runs before a missing option is resolved to the configured default, so a request without an option still cancels a pending skip when that default only enqueues. This needs a non-default setting and a skip that is still pending, and it matches the behaviour before this PR.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9361": {
@@ -7541,7 +7747,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -7623,11 +7829,11 @@
  },
  "server#9452": {
   "fingerprint": [
-   "2026-12-26T19:52:18Z",
+   "2026-12-26T21:06:21Z",
    "5f81964701ec2de4c2c747989db170c251096ed0",
-   "9ea35daa7d1039abc9a547890ab0c4592d958e0f",
+   "3fb2a58408057369e4074d2b367ac19608dd5314",
    false,
-   "dbf6f8f9d16b3227e5ac413075261a0f7a47b82f",
+   "5f81964701ec2de4c2c747989db170c251096ed0",
    null,
    null,
    null,
@@ -7656,6 +7862,7 @@
    "schema": {},
    "auto_approved_at": null,
    "badges": [
+    "approve requested",
     "spec 0/0"
    ],
    "open_points": [],
@@ -7667,27 +7874,27 @@
     {
      "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
      "status": "not-applicable",
-     "evidence": "backlog#123 appears only in the PR template's example comment. This PR is a WiiM server bugfix for support issue 7686."
+     "evidence": "backlog#123 appears only in the PR template's example comment in the description; this PR changes only the WiiM provider."
     },
     {
-     "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
+     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
      "status": "not-applicable",
-     "evidence": "Frontend work from the template's example link; the PR changes only the WiiM provider, its README and its tests."
+     "evidence": "Frontend work from the PR template's example link; this PR changes only the WiiM provider."
     },
     {
      "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
      "status": "not-applicable",
-     "evidence": "Frontend work from the template's example link; the PR changes only the WiiM provider, its README and its tests."
+     "evidence": "Frontend work from the PR template's example link; this PR changes only the WiiM provider."
     },
     {
      "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
      "status": "not-applicable",
-     "evidence": "Frontend work from the template's example link; the PR changes only the WiiM provider, its README and its tests."
+     "evidence": "Frontend work from the PR template's example link; this PR changes only the WiiM provider."
     }
    ],
-   "posted": null,
-   "request_id": "server-9452-push-5f81964701ec",
-   "reviewed_at": "2026-12-26T19:56:31Z",
+   "posted": "https://github.com/music-assistant/server/pull/9452#pullrequestreview-6517072171",
+   "request_id": "server-9452-refresh-5f81964701ec-2612262107",
+   "reviewed_at": "2026-12-26T21:11:14Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [
@@ -7702,7 +7909,7 @@
    ],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9452\">server#9452</a> Bring WiiM speakers back as their own players after the main speaker of their set is removed (M, almost ready, waiting for author, spec 0/0)</summary>\n\n_Entry built in the 20:16 UTC, Dec 26 run from the review of 5f81964._\n\nThe fix holds up against the code, with only one minor style point in the tests. No real-device test has been confirmed; a maintainer waived that check.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`. | not-applicable | backlog#123 appears only in the PR template's example comment. This PR is a WiiM server bugfix for support issue 7686. |\n| The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step. | not-applicable | Frontend work from the template's example link; the PR changes only the WiiM provider, its README and its tests. |\n| A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page. | not-applicable | Frontend work from the template's example link; the PR changes only the WiiM provider, its README and its tests. |\n| shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify. | not-applicable | Frontend work from the template's example link; the PR changes only the WiiM provider, its README and its tests. |\n\n**Review per model**\n\n_GPT_\n\n- [minor] tests/providers/wiim/test_multi_channel.py:830 Move `_pair_on_server` below the public tests alongside `_stored_sets`, and shorten its docstring to one line without parameter or return sections, following the private-helper style guidelines.: confirmed. The private test helper sits above public tests and has a multi-line docstring with a parameter list. This is only a style point: the file already keeps other helpers above its tests, and behaviour isn't affected.\n\n**Ready to post**\n\n```\ntests/providers/wiim/test_multi_channel.py:830: The private test helper sits above public tests and has a multi-line docstring with a parameter list. This is only a style point: the file already keeps other helpers above its tests, and behaviour isn't affected.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9452\">server#9452</a> Bring WiiM speakers back as their own players after the main speaker of their set is removed (M, almost ready, waiting for author, approve requested, spec 0/0)</summary>\n\n_Entry built in the 21:16 UTC, Dec 26 run from the review of 5f81964._\n\nThe fix holds up against the code and its tests, with only one minor style point and no changes requested. It has not been run on a real WiiM speaker set, and a maintainer waived that check.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`. | not-applicable | backlog#123 appears only in the PR template's example comment in the description; this PR changes only the WiiM provider. |\n| The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step. | not-applicable | Frontend work from the PR template's example link; this PR changes only the WiiM provider. |\n| A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page. | not-applicable | Frontend work from the PR template's example link; this PR changes only the WiiM provider. |\n| shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify. | not-applicable | Frontend work from the PR template's example link; this PR changes only the WiiM provider. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9452#pullrequestreview-6517072171\n\n**Review per model**\n\n_GPT_\n\n- [minor] tests/providers/wiim/test_multi_channel.py:830 Move `_pair_on_server` below the public tests alongside `_stored_sets`, and shorten its docstring to one line without parameter or return sections, following the private-helper style guidelines.: confirmed. The private helper sits between public tests and has a multi-line docstring with parameter and return sections, while the team's style wants private helpers at the bottom with a one-line docstring. Style only, no effect on behaviour.\n\n**Ready to post**\n\n```\ntests/providers/wiim/test_multi_channel.py:830: The private helper sits between public tests and has a multi-line docstring with parameter and return sections, while the team's style wants private helpers at the bottom with a one-line docstring. Style only, no effect on behaviour.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9458": {
@@ -7888,7 +8095,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9460\">server#9460</a> Add more variety to an Endless Mix from a track with few similar tracks (L, ready to merge, needs maintainer attention, spec 0/0)</summary>\n\n_Entry built in the 20:16 UTC, Dec 26 run from the review of e2ba123._\n\nNo changes requested: the confirmed points are all minor, and the earlier point about how long short results are kept is fixed. The backlog item in spec.md comes from the PR template's example link and doesn't apply.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Route `onboarding` at `/onboarding`, with `requiresAdmin` for now, and the trigger in `App.vue` routing there. | not-applicable | pr.md: backlog#123 is only the example link in the PR template's comment; this PR changes Endless Mix in the server. |\n| The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step. | not-applicable | pr.md: backlog#123 is only the example link in the PR template's comment; this is frontend work outside this PR. |\n| A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page. | not-applicable | pr.md: backlog#123 is only the example link in the PR template's comment; this is frontend work outside this PR. |\n| Use shadcn/Tailwind from `src/components/ui/*` only, with no new Vuetify. | not-applicable | pr.md: backlog#123 is only the example link in the PR template's comment; this PR has no frontend code. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9460#pullrequestreview-6516269112\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/radio_playlist/__init__.py:370 The lookup only searches the music services visible to the user who triggered it, but the result is cached for everyone. If that user's 10 tracks are all on a private Spotify account, someone who only has Tidal gets them all filtered out by `visible_items`, and no new lookup for that library track for 14 days.: downgraded as minor. The lookup uses the triggering user's sources and its result is shared, so a user with other sources can get fewer extra tracks. It needs users with separate services starting a mix from the same track. Results are narrowed on every read, so nothing hidden is exposed and the mix only falls back to its behaviour without a top-up. The cited README section covers which user long-running work acts as, not cache keys.\n- [minor] music_assistant/providers/radio_playlist/__init__.py:356 The new private helpers `_get_top_up_tracks`, `_cache_top_up_tracks` and `_split_by_track_filter` have multi-line docstrings with parameter lists, while private helpers should have a one-line docstring.: confirmed. create_task documents log_exceptions=False for callers that await the task and report failures themselves, and nothing awaits this one. The effect is small: request failures and rate limits are handled in the Last.fm client, and a rejected API key is already logged as an error by the recommendations refresh.\n\n_GPT_\n\n- [problem] music_assistant/providers/radio_playlist/__init__.py:348 The existing similarity walk already falls back to metadata providers when the music service returns nothing. If Last.fm itself returns fewer than ten tracks, the new top-up asks it for the same seed again; reuse that result or skip the top-up when Last.fm was already consulted.: downgraded as minor. The walk can already have asked Last.fm, so the top-up may repeat that request. The cost is small: the top-up answer is cached for at least a day, even when short or empty, and tracks resolved before come from the Last.fm provider's own cache.\n- [problem] music_assistant/providers/radio_playlist/__init__.py:402 A failed lookup exits before writing the cache, so every subsequent refill can retry an unavailable service. Apply a bounded retry delay for transient failures and verify that repeated refills during an outage do not trigger repeated lookups.: rejected. The Last.fm client catches ResourceTemporarilyUnavailable, which covers failed requests and rate limits, and returns an empty list. That is cached for a day, so an outage doesn't cause a new lookup on every refill. Searches that can't complete are also handled as unresolved items.\n- [minor] music_assistant/providers/radio_playlist/__init__.py:357 Keep the new private helper docstrings to one line without parameter lists, including `_get_top_up_tracks`, `_cache_top_up_tracks` and `_split_by_track_filter`, as required by the review guidelines.: confirmed. The new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/radio_playlist/__init__.py:370 The background lookup runs in the context of the user who triggered it, and Last.fm results are resolved only on that user's visible music sources (`mass.music.providers` filters on the current user), yet the result is cached under a key without the user for up to 14 days. If a second user has different sources, `visible_items` can narrow the cached list to few or no tracks and no new lookup is started, so their mix keeps repeating; include the user's visible sources in the cache key and task_id.: downgraded as minor. The lookup uses the triggering user's sources and its result is shared, so a user with other sources can get fewer extra tracks. It needs users with separate services starting a mix from the same track. Results are narrowed on every read, so nothing hidden is exposed and the mix only falls back to its behaviour without a top-up. The cited README section covers which user long-running work acts as, not cache keys.\n- [minor] music_assistant/providers/radio_playlist/__init__.py:387 `log_exceptions=False` is meant for callers that await the task and report its failures themselves, but nothing awaits this one. A persistent failure such as a rejected Last.fm API key is therefore only logged at debug level while the lookup is retried on later refills; keep the default logging or catch the expected errors in `_cache_top_up_tracks` and log a warning.: confirmed. The new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/radio_playlist/__init__.py:348: The walk can already have asked Last.fm, so the top-up may repeat that request. The cost is small: the top-up answer is cached for at least a day, even when short or empty, and tracks resolved before come from the Last.fm provider's own cache.\n```\n\n```\nmusic_assistant/providers/radio_playlist/__init__.py:370: The lookup uses the triggering user's sources and its result is shared, so a user with other sources can get fewer extra tracks. It needs users with separate services starting a mix from the same track. Results are narrowed on every read, so nothing hidden is exposed and the mix only falls back to its behaviour without a top-up. The cited README section covers which user long-running work acts as, not cache keys.\n```\n\n```\nmusic_assistant/providers/radio_playlist/__init__.py:387: create_task documents log_exceptions=False for callers that await the task and report failures themselves, and nothing awaits this one. The effect is small: request failures and rate limits are handled in the Last.fm client, and a rejected API key is already logged as an error by the recommendations refresh.\n```\n\n```\nmusic_assistant/providers/radio_playlist/__init__.py:357: The new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9460\">server#9460</a> Add more variety to an Endless Mix from a track with few similar tracks (L, ready to merge, needs maintainer attention, spec 0/0)</summary>\n\n_Entry built in the 21:16 UTC, Dec 26 run from the review of e2ba123._\n\nNo changes requested: the confirmed points are all minor, and the earlier point about how long short results are kept is fixed. The backlog item in spec.md comes from the PR template's example link and doesn't apply.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Route `onboarding` at `/onboarding`, with `requiresAdmin` for now, and the trigger in `App.vue` routing there. | not-applicable | pr.md: backlog#123 is only the example link in the PR template's comment; this PR changes Endless Mix in the server. |\n| The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step. | not-applicable | pr.md: backlog#123 is only the example link in the PR template's comment; this is frontend work outside this PR. |\n| A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page. | not-applicable | pr.md: backlog#123 is only the example link in the PR template's comment; this is frontend work outside this PR. |\n| Use shadcn/Tailwind from `src/components/ui/*` only, with no new Vuetify. | not-applicable | pr.md: backlog#123 is only the example link in the PR template's comment; this PR has no frontend code. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9460#pullrequestreview-6516269112\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/radio_playlist/__init__.py:370 The lookup only searches the music services visible to the user who triggered it, but the result is cached for everyone. If that user's 10 tracks are all on a private Spotify account, someone who only has Tidal gets them all filtered out by `visible_items`, and no new lookup for that library track for 14 days.: downgraded as minor. The lookup uses the triggering user's sources and its result is shared, so a user with other sources can get fewer extra tracks. It needs users with separate services starting a mix from the same track. Results are narrowed on every read, so nothing hidden is exposed and the mix only falls back to its behaviour without a top-up. The cited README section covers which user long-running work acts as, not cache keys.\n- [minor] music_assistant/providers/radio_playlist/__init__.py:356 The new private helpers `_get_top_up_tracks`, `_cache_top_up_tracks` and `_split_by_track_filter` have multi-line docstrings with parameter lists, while private helpers should have a one-line docstring.: confirmed. create_task documents log_exceptions=False for callers that await the task and report failures themselves, and nothing awaits this one. The effect is small: request failures and rate limits are handled in the Last.fm client, and a rejected API key is already logged as an error by the recommendations refresh.\n\n_GPT_\n\n- [problem] music_assistant/providers/radio_playlist/__init__.py:348 The existing similarity walk already falls back to metadata providers when the music service returns nothing. If Last.fm itself returns fewer than ten tracks, the new top-up asks it for the same seed again; reuse that result or skip the top-up when Last.fm was already consulted.: downgraded as minor. The walk can already have asked Last.fm, so the top-up may repeat that request. The cost is small: the top-up answer is cached for at least a day, even when short or empty, and tracks resolved before come from the Last.fm provider's own cache.\n- [problem] music_assistant/providers/radio_playlist/__init__.py:402 A failed lookup exits before writing the cache, so every subsequent refill can retry an unavailable service. Apply a bounded retry delay for transient failures and verify that repeated refills during an outage do not trigger repeated lookups.: rejected. The Last.fm client catches ResourceTemporarilyUnavailable, which covers failed requests and rate limits, and returns an empty list. That is cached for a day, so an outage doesn't cause a new lookup on every refill. Searches that can't complete are also handled as unresolved items.\n- [minor] music_assistant/providers/radio_playlist/__init__.py:357 Keep the new private helper docstrings to one line without parameter lists, including `_get_top_up_tracks`, `_cache_top_up_tracks` and `_split_by_track_filter`, as required by the review guidelines.: confirmed. The new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/radio_playlist/__init__.py:370 The background lookup runs in the context of the user who triggered it, and Last.fm results are resolved only on that user's visible music sources (`mass.music.providers` filters on the current user), yet the result is cached under a key without the user for up to 14 days. If a second user has different sources, `visible_items` can narrow the cached list to few or no tracks and no new lookup is started, so their mix keeps repeating; include the user's visible sources in the cache key and task_id.: downgraded as minor. The lookup uses the triggering user's sources and its result is shared, so a user with other sources can get fewer extra tracks. It needs users with separate services starting a mix from the same track. Results are narrowed on every read, so nothing hidden is exposed and the mix only falls back to its behaviour without a top-up. The cited README section covers which user long-running work acts as, not cache keys.\n- [minor] music_assistant/providers/radio_playlist/__init__.py:387 `log_exceptions=False` is meant for callers that await the task and report its failures themselves, but nothing awaits this one. A persistent failure such as a rejected Last.fm API key is therefore only logged at debug level while the lookup is retried on later refills; keep the default logging or catch the expected errors in `_cache_top_up_tracks` and log a warning.: confirmed. The new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/radio_playlist/__init__.py:348: The walk can already have asked Last.fm, so the top-up may repeat that request. The cost is small: the top-up answer is cached for at least a day, even when short or empty, and tracks resolved before come from the Last.fm provider's own cache.\n```\n\n```\nmusic_assistant/providers/radio_playlist/__init__.py:370: The lookup uses the triggering user's sources and its result is shared, so a user with other sources can get fewer extra tracks. It needs users with separate services starting a mix from the same track. Results are narrowed on every read, so nothing hidden is exposed and the mix only falls back to its behaviour without a top-up. The cited README section covers which user long-running work acts as, not cache keys.\n```\n\n```\nmusic_assistant/providers/radio_playlist/__init__.py:387: create_task documents log_exceptions=False for callers that await the task and report failures themselves, and nothing awaits this one. The effect is small: request failures and rate limits are handled in the Last.fm client, and a rejected API key is already logged as an error by the recommendations refresh.\n```\n\n```\nmusic_assistant/providers/radio_playlist/__init__.py:357: The new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9461": {
@@ -8042,8 +8249,8 @@
  },
  "server#9462": {
   "fingerprint": [
-   "2026-12-26T19:53:26Z",
-   "7b94092d34a00723b96b21a4d70889dd088cd2cc",
+   "2026-12-26T21:08:28Z",
+   "edfc3c57a248c7f71e2f97afb718b9934c1b9042",
    "b5834e40ee4e57eb0f1486bdfa89b3b115814fbe",
    false,
    null,
@@ -8059,52 +8266,28 @@
    "title": "Hide the song to guess in the Music Quiz on speaker displays",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "7b94092d34a00723b96b21a4d70889dd088cd2cc",
+   "head_sha": "edfc3c57a248c7f71e2f97afb718b9934c1b9042",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": "7b94092d34a00723b96b21a4d70889dd088cd2cc",
-   "verdict": "almost ready",
+   "reviewed_head_sha": null,
+   "verdict": null,
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": {},
+   "schema": null,
    "auto_approved_at": null,
    "badges": [
-    "spec 0/0"
+    "not reviewed on this head"
    ],
    "open_points": [],
-   "hardware": {
-    "needed": true,
-    "ok": false
-   },
-   "spec": [
-    {
-     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
-     "status": "not-applicable",
-     "evidence": "backlog#123 appears only in the PR template's example comment; this PR changes the Music Quiz and does not claim to cover it."
-    },
-    {
-     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
-     "status": "not-applicable",
-     "evidence": "backlog#123 appears only in the PR template's example comment; this is frontend work outside this PR."
-    },
-    {
-     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
-     "status": "not-applicable",
-     "evidence": "backlog#123 appears only in the PR template's example comment; this is frontend work outside this PR."
-    },
-    {
-     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
-     "status": "not-applicable",
-     "evidence": "backlog#123 appears only in the PR template's example comment; this is frontend work outside this PR."
-    }
-   ],
-   "posted": "https://github.com/music-assistant/server/pull/9462#pullrequestreview-6516742346",
-   "request_id": "server-9462-issue-8101709462",
-   "reviewed_at": "2026-12-26T19:53:28Z",
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
    "status": "draft",
    "attention_since": null,
    "support_issues": [],
@@ -8115,7 +8298,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9462\">server#9462</a> Hide the song to guess in the Music Quiz on speaker displays (L, almost ready, draft, spec 0/0)</summary>\n\n_Entry built in the 20:16 UTC, Dec 26 run from the review of 7b94092._\n\nNo blocking findings: two minor points are confirmed and one finding is rejected. The PR changes the Sendspin and Snapcast player providers, and no test on a real device is confirmed yet.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there. | not-applicable | backlog#123 appears only in the PR template's example comment; this PR changes the Music Quiz and does not claim to cover it. |\n| The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step. | not-applicable | backlog#123 appears only in the PR template's example comment; this is frontend work outside this PR. |\n| A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page. | not-applicable | backlog#123 appears only in the PR template's example comment; this is frontend work outside this PR. |\n| shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify. | not-applicable | backlog#123 appears only in the PR template's example comment; this is frontend work outside this PR. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9462#pullrequestreview-6516742346\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/raumfeld/player.py:2150 On a Raumfeld room playing the queue as a flow stream (its default), the reveal calls on_player_media_updated, but _start_flow_announcement returns early because this queue item was already announced while hidden. The Raumfeld app then keeps the quiz name and logo it was last sent instead of the revealed song's details, although this player can update them mid-stream.: confirmed. _start_flow_announcement returns early when the item ID equals _announced_item_id, so a reveal of the same item is not sent to the zone. The song stays hidden rather than leaking, and only the metadata in the Raumfeld app is stale until the next item.\n\n_GPT_\n\n- [problem] music_assistant/providers/music_quiz/__init__.py:1663 Scanning the entire queue after each ADD can hide previously revealed or unrelated entries that match the same track URI or provider mapping. Restrict masking to the newly added queue item rather than every matching occurrence.: rejected. Starting the first round clears or replaces the queue, and each round picks a track whose URI was not used before, so an already revealed item does not normally match the next song. _advance_to_queued_track starts the first matching item, so hiding every match also keeps the song from leaking if there is a duplicate.\n- [minor] music_assistant/providers/music_quiz/__init__.py:1627 The private `_play_track` method now has a multiline docstring with a parameter list. Keep it to a single line describing playback and optional metadata hiding.: confirmed. The private method has a multi-line docstring with a parameter list, which the team's review guidelines list as a minor style point.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/raumfeld/player.py:2150: _start_flow_announcement returns early when the item ID equals _announced_item_id, so a reveal of the same item is not sent to the zone. The song stays hidden rather than leaking, and only the metadata in the Raumfeld app is stale until the next item.\n```\n\n```\nmusic_assistant/providers/music_quiz/__init__.py:1627: The private method has a multi-line docstring with a parameter list, which the team's review guidelines list as a minor style point.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9462\">server#9462</a> Hide the song to guess in the Music Quiz on speaker displays (L, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (edfc3c5) yet._\n\n</details>\n\n",
   "carried": false
  },
  "server#9463": {
@@ -8168,6 +8351,320 @@
    "backport": false
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9463\">server#9463</a> Import star ratings from Plex and OpenSubsonic (L, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (6198690) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9464": {
+  "fingerprint": [
+   "2026-12-26T20:50:25Z",
+   "519566561a03adc6a5444aac8d1d9c8ac4863842",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9464,
+   "title": "Add music/playlists/track_playlists reverse lookup",
+   "author": "kiwipaulrob",
+   "draft": true,
+   "head_sha": "519566561a03adc6a5444aac8d1d9c8ac4863842",
+   "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9464\">server#9464</a> Add music/playlists/track_playlists reverse lookup (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (5195665) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9465": {
+  "fingerprint": [
+   "2026-12-26T20:50:46Z",
+   "5b21f220f21f7547885e9d691505ee22bba271a2",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9465,
+   "title": "Read work, composer and tempo tags on music tracks",
+   "author": "kiwipaulrob",
+   "draft": true,
+   "head_sha": "5b21f220f21f7547885e9d691505ee22bba271a2",
+   "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9465\">server#9465</a> Read work, composer and tempo tags on music tracks (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (5b21f22) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9466": {
+  "fingerprint": [
+   "2026-12-26T20:50:32Z",
+   "e672d86a3fe6fbe761120487cb312c7bc9d0d0a3",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9466,
+   "title": "File library playlists under a folder name",
+   "author": "kiwipaulrob",
+   "draft": true,
+   "head_sha": "e672d86a3fe6fbe761120487cb312c7bc9d0d0a3",
+   "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9466\">server#9466</a> File library playlists under a folder name (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (e672d86) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9467": {
+  "fingerprint": [
+   "2026-12-26T20:49:43Z",
+   "32dae76eec966c38aa46be18a7cf4e3d7420f7ed",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9467,
+   "title": "Report a library track's stored play count",
+   "author": "kiwipaulrob",
+   "draft": true,
+   "head_sha": "32dae76eec966c38aa46be18a7cf4e3d7420f7ed",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9467\">server#9467</a> Report a library track's stored play count (S, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (32dae76) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9468": {
+  "fingerprint": [
+   "2026-12-26T20:50:35Z",
+   "09209f0c1db837013797e84d8aece00616d61f65",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9468,
+   "title": "Report when the calling user liked an item",
+   "author": "kiwipaulrob",
+   "draft": true,
+   "head_sha": "09209f0c1db837013797e84d8aece00616d61f65",
+   "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9468\">server#9468</a> Report when the calling user liked an item (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (09209f0) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9469": {
+  "fingerprint": [
+   "2026-12-26T21:07:24Z",
+   "a022284df2e4d39b889dedb40620f1f434817d9e",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9469,
+   "title": "Play music under the questions of a Trivia game",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "a022284df2e4d39b889dedb40620f1f434817d9e",
+   "base": "hide-quiz-song-on-displays",
+   "size": "L",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [
+    123
+   ],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9469\">server#9469</a> Play music under the questions of a Trivia game (L, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (a022284) yet._\n\n</details>\n\n",
   "carried": false
  },
  "support#6763": {
