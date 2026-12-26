@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f01055be3b3aee0993fc313f6ecf9be28f96d430",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 198,
+   "explanation": "Only starting another external sign-in aborts the browser attempt. Submitting the password form leaves the listener active until successful authentication unmounts the page, so a browser callback can race the password attempt or sign the user in after a failed password attempt."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 314,
+   "explanation": "Disposal only cancels an attempt once isOpenInBrowser is true. If the login page unmounts while the listener, authorization request or browser launch is pending, the attempt can still open the browser and process its return after the page is gone."
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/companion.ts",
+   "line": 243,
+   "explanation": "Promise.race does not cancel the native listener startup. If the command returns an address after the three-second timeout, the frontend has already fallen back to in-app sign-in and never stops the newly created listener."
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/companion.ts",
+   "line": 274,
+   "explanation": "A failed wait command is converted into the same null result as cancellation or timeout. The login page consequently clears the pending attempt without telling the user that the browser sign-in failed, contrary to the repository's error-feedback standard."
+  }
+ ],
+ "request_id": "frontend-3806-issue-8104360827",
+ "seconds": 22.63158901,
+ "credits": 83.33832
+}
