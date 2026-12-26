@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "504ebc1621d21694a2856cf749208a727b745539",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "pyproject.toml",
+   "line": 10,
+   "explanation": "The models code isn't in this folder, so I couldn't confirm that the new `has_password` and `login_methods` fields on `User` have defaults. If they don't, `User.from_dict` in `auth.py` line 24 would fail on servers that don't send them yet. The bump also skips 1.1.275, whose changes the description doesn't list.",
+   "fix": "Confirm that both fields have defaults in models 1.1.276, and check the 1.1.275 release notes for breaking changes."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The client never constructs `User` directly. It only parses server responses with `User.from_dict`, so the two new fields can only break it if they are required.",
+   "file": "music_assistant_client/auth.py",
+   "line": 24
+  }
+ ],
+ "unread": [],
+ "summary": "The version bump is a clean one-line change with no other pin to update. One minor point: the defaults of the new user fields and the changes in the skipped 1.1.275 release couldn't be checked from the files here.",
+ "request_id": "client-406-push-504ebc1621d2",
+ "seconds": 23.034099854000004,
+ "credits": 13.82904
+}
