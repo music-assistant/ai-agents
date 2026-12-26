@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "017133b7349b6abe669906fe31bc1e76de8ba53d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The head start only shrinks for a consumer whose protocol sets keeps_live_source_reserve. The base protocol returns False and only AirPlay overrides it, so Snapcast, Sendspin, universal groups and the MSX bridge keep the half second.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 338
+  },
+  {
+   "fact": "The HTTP and HLS encode path calls get_audio_source_stream without input_burst, so it keeps the default LIVE_SOURCE_INPUT_BURST.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 474
+  },
+  {
+   "fact": "Every live source on AirPlay now goes through the float32 resampler. This is safe because a live source session has no queue item, so its stream details are unknown and the session format falls back to the internal float32 PCM format.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6863
+  },
+  {
+   "fact": "resync_live no longer flushes the members for a source without play times. The only plugin that calls it is Spotify Connect, which passes the current position and doesn't depend on queued audio being dropped.",
+   "file": "music_assistant/providers/spotify_connect/provider.py",
+   "line": 1605
+  },
+  {
+   "fact": "A source with play times still takes the flush and re-anchor path in resync_live, because the early return only applies when the live feed is not timed.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 431
+  },
+  {
+   "fact": "Queue music and radio don't get a live feed, because one is only created for MediaType.AUDIO_SOURCE with a live source session. Their start leads and write grace stay the same.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1144
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Live sources get a short, steady delay on AirPlay, other players keep their head start, and the Spotify Connect README now describes how a seek behaves.",
+ "request_id": "server-9420-issue-8080164708",
+ "seconds": 130.677343468,
+ "credits": 131.3981
+}
