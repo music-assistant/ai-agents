@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "77a7b5a08e2eaf9fe041103cfc04f8280722cceb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 356,
+   "explanation": "The 4s start window and the 1s/5s state reads begin before the stream URL is resolved, the URI is set and `async_wait_for_can_play(10)` runs, so a handover slower than 4s (e.g. a device with stale transport actions) uses them up before `async_play()` is sent. The 5s read then shows the player as idle mid-start, and the final `update_state()` keeps it idle until an event or the regular 30s poll; previously the pending reads were cancelled. Restart the window and call `_schedule_state_refresh()` again right after `async_play()`.",
+   "principle": "Reviews must cover correctness and bugs: the state shown has to stay correct for the whole handover, including the up to 10 seconds the code itself allows the device before play.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9440-issue-8086268804",
+ "seconds": 58.089755903,
+ "credits": 55.93674
+}
