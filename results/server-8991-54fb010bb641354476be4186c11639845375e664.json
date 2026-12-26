@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "54fb010bb641354476be4186c11639845375e664",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1097,
+   "explanation": "When a saved streaming track still has recording A and the file changes to B, this replaces A with B on the shared row if no B holder exists. The streaming track consequently becomes a playback source for the wrong recording; preserve the original row and detach the file when another saved source still identifies A."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1062,
+   "explanation": "Keying kept sources by domain and item ID collapses distinct files on different servers of the same provider, even when their mappings are instance-specific. If one still reports A and another reports B, only the last server is checked, potentially moving both files to B; check each instance before deciding which mappings can move."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2392,
+   "explanation": "The same-item-ID guard only checks whether the other server still reports the old recording, not whether it agrees with the incoming recording. If two servers change from A to different recordings B and C, the shared row can alternate between B and C on successive syncs; require positive agreement on the new recording before moving both mappings."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2444,
+   "explanation": "The automatic merge deletes the source track without redirecting playlist references to its library ID. TracksController inherits the no-op `_merge_library_item_references`, so playlists referencing the old library URI can lose the song despite the README promising preservation; transfer those references before deleting the source and cover this with a playlist regression test."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1116,
+   "explanation": "The retained file has already been fetched, but calling `remove_provider_mapping` without `remaining_item` fetches it again when one mapping remains, then this method rebuilds the same track again. Pass the fetched item through the existing parameter and avoid the redundant refresh and writes."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_track_retag_split.py",
+   "line": 281,
+   "explanation": "The Spotify stub has no `spotify-1` entry, so its `get_track` raises KeyError and the sync catches it as a failed item. The assertions pass because nothing changed, not because the lone-file retag succeeded; populate the stub and assert that the recording ID becomes B."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2373,
+   "explanation": "The new private helpers `_has_file_with_same_item_id`, `_get_recording_holder` and `_join_recording_holder` have multiline docstrings with parameter lists. Reduce them to one-line descriptions in accordance with the review guidelines."
+  }
+ ],
+ "request_id": "server-8991-push-54fb010bb641",
+ "seconds": 26.44730548000001,
+ "credits": 135.09392
+}
