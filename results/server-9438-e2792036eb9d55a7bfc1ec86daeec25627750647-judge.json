@@ -6,35 +6,35 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A rejected START does set the event, but start() then raises at once and its callers handle the failure: a late joiner is stopped, a failed group start stops the session, and the Sendspin bridge stops the stream or restarts it cold. No playing group member is left in that state, so only the brief moment before teardown remains, for a stream that already failed. The property's docstring also says 'answered', which matches.",
-    "file": "music_assistant/providers/airplay/stream_session.py",
-    "line": 887
+    "reason": "A rejected START does set the event, but start() then raises, and the callers stop the stream: a cold start stops the whole session, a late joiner is stopped, and a failed warm replace falls back to a cold restart. During play_media the _transitioning flag also makes the handler ignore the message. In the rare case of a failed live re-sync, which is retried once and then stops the player, the stream had already been playing. No member is left in a group wrongly acting on the report in normal use.",
+    "file": "music_assistant/providers/airplay/stream.py",
+    "line": 952
    }
   ],
   "spec": [
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example in the PR template's comment; the description says there is no related issue, and this PR changes only the AirPlay provider."
+    "evidence": "The PR links no backlog item: backlog#123 is only the example in the PR template's comment, and this is a frontend item."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example link; not part of this AirPlay change."
+    "evidence": "Frontend work from the template's example link; this PR only changes the AirPlay provider."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example link; not part of this AirPlay change."
+    "evidence": "Frontend work from the template's example link; this PR only changes the AirPlay provider."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the PR template's example link; not part of this AirPlay change."
+    "evidence": "Frontend work from the template's example link; this PR only changes the AirPlay provider."
    }
   ],
   "human_points": [],
@@ -46,12 +46,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Your tests on the Sonos Port confirm it rejoins the group after an outage, and the AirPlay README makes the brief window for missed source changes clear.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover the Sonos Port rejoining its AirPlay group after a network outage, and the AirPlay README explains when a source change might go unnoticed.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos Port",
+   "device": "Sonos Port in an AirPlay group",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -60,9 +60,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed: the one reported point doesn't hold, because a rejected start is torn down by its callers. The author confirmed the change on a real Sonos Port."
+  "summary": "No changes needed: the one reported problem doesn't hold, because a rejected start raises and its callers clean up the stream. The author confirmed the fix on a real Sonos Port."
  },
- "request_id": "server-9438-issue-8093515631",
- "seconds": 42.853503734,
- "credits": 44.10612
+ "request_id": "server-9438-refresh-e2792036eb9d-2612261255",
+ "seconds": 46.409423311,
+ "credits": 47.03628
 }
