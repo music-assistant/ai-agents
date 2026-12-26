@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f2785811638ee83bcabce8795f8b8f292d93b454",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "With the ListenBrainz top tracks removed, nothing calls `can_look_up_recordings` any more. `store_listed_external_item` in `media/base.py` (line 1351) is now only called from tests, so the lookup in `queue_loader.py` (line 1468) only finds forms stored before the upgrade.",
+   "fix": "Remove the unused helpers on dev in a follow-up, or keep them if another listing will use them soon."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The sync task handler catches NothingToSync, so a scheduled sync that the base class now skips ends as a normal, unchanged run.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3880
+  },
+  {
+   "fact": "get_library_sync_marker returns None by default, so providers that do not implement it still run every library sync in full.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1511
+  },
+  {
+   "fact": "The troubleshooter is the only production caller of get_recent_exceptions, and it awaits the method now that it is async.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "is_hls_url and stream_url_codec only look at the path of a url, so the round query on Sonos playlist urls does not change how they are recognised.",
+   "file": "music_assistant/controllers/streams/hls_stream.py",
+   "line": 149
+  },
+  {
+   "fact": "The other caller of declared_frames passes no start position and keeps the old behavior, because the new parameter falls back to the start of the stream details.",
+   "file": "music_assistant/controllers/streams/file_stream.py",
+   "line": 134
+  },
+  {
+   "fact": "Plex Connect reads the key and queue item id of play queue items with getattr and a None default, so turning off plexapi's auto reload for the whole process does not break those reads.",
+   "file": "music_assistant/providers/plex_connect/parsing.py",
+   "line": 23
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found in this backport. One minor point: helpers that are left unused after the ListenBrainz top tracks were removed.",
+ "request_id": "server-9341-push-f2785811638e",
+ "seconds": 167.040680017,
+ "credits": 241.45372
+}
