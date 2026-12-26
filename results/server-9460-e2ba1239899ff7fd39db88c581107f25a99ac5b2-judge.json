@@ -6,82 +6,82 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A1",
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The walk can already have asked Last.fm, so the top-up may repeat that request. The cost is small: the top-up answer is cached for at least a day, even when short or empty, and tracks resolved before come from the Last.fm provider's own cache.",
-    "file": "music_assistant/providers/radio_playlist/__init__.py",
-    "line": 348
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The Last.fm client catches ResourceTemporarilyUnavailable, which covers failed requests and rate limits, and returns an empty list. That is cached for a day, so an outage doesn't cause a new lookup on every refill. Searches that can't complete are also handled as unresolved items.",
-    "file": "music_assistant/providers/lastfm_recommendations/api_client.py",
-    "line": 163
-   },
-   {
-    "ids": [
-     "B1",
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The lookup uses the triggering user's sources and its result is shared, so a user with other sources can get fewer extra tracks. It needs users with separate services starting a mix from the same track. Results are narrowed on every read, so nothing hidden is exposed and the mix only falls back to its behaviour without a top-up. The cited README section covers which user long-running work acts as, not cache keys.",
+    "reason": "The gap is real but narrow. The list is resolved on the first user's sources and shared, and visible_items narrows it on every read, moving tracks to another account of the same service where possible. Only a user on a different service loses tracks, and their mix then behaves as it did before this PR. Sharing a list and narrowing it on read is also what the similar tracks listing does. A per-user key alone would not fix it, because Last.fm's cache of resolved tracks is shared too. The cited README section is about running outliving work as the server, not about cache keys.",
     "file": "music_assistant/providers/radio_playlist/__init__.py",
     "line": 370
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "create_task documents log_exceptions=False for callers that await the task and report failures themselves, and nothing awaits this one. The effect is small: request failures and rate limits are handled in the Last.fm client, and a rejected API key is already logged as an error by the recommendations refresh.",
+    "reason": "Nothing awaits this task, while create_task documents log_exceptions=False for callers that do. A rejected Last.fm key is therefore only logged at debug level here. The impact is small: the failure is still logged, the mix goes on, and a test asserts the quiet behaviour on purpose.",
     "file": "music_assistant/providers/radio_playlist/__init__.py",
     "line": 387
    },
    {
     "ids": [
-     "A3",
-     "C2"
+     "B2",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "reason": "The three new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
     "file": "music_assistant/providers/radio_playlist/__init__.py",
     "line": 357
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When the music service has nothing, the walk can already have asked Last.fm for the same seed, so the top-up can repeat that lookup. It runs in the background, its result is cached for 1 or 14 days, and tracks resolved before are reused, so the extra load is small and bounded.",
+    "file": "music_assistant/providers/radio_playlist/__init__.py",
+    "line": 348
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A Last.fm outage does not skip the cache write: the client turns timeouts, network errors and invalid answers into an empty list, which is cached for a day. During a rate limit, the client's cooldown refuses calls without sending a request. Failed searches on a music service are caught as well and lead to a short result that is cached for a day.",
+    "file": "music_assistant/providers/lastfm_recommendations/api_client.py",
+    "line": 163
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, with `requiresAdmin` for now, and the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "pr.md: backlog#123 is only the example link in the PR template's comment; this PR changes Endless Mix in the server."
+    "evidence": "backlog#123 only appears as an example link in the PR template's comment; this PR changes Endless Mix in the server."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The onboarding page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "pr.md: backlog#123 is only the example link in the PR template's comment; this is frontend work outside this PR."
+    "evidence": "Frontend work from the template's example link, unrelated to this PR."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "pr.md: backlog#123 is only the example link in the PR template's comment; this is frontend work outside this PR."
+    "evidence": "Frontend work from the template's example link, unrelated to this PR."
    },
    {
-    "requirement": "Use shadcn/Tailwind from `src/components/ui/*` only, with no new Vuetify.",
+    "requirement": "Only shadcn/Tailwind components from `src/components/ui/*`, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "pr.md: backlog#123 is only the example link in the PR template's comment; this PR has no frontend code."
+    "evidence": "Frontend work from the template's example link, unrelated to this PR."
    }
   ],
   "human_points": [
    {
-    "point": "Keep a lookup that returns fewer tracks than requested for the shorter time, so a brief outage doesn't leave a mix repetitive for two weeks.",
+    "point": "Keep a lookup that finds fewer tracks than requested for a shorter time than 14 days.",
     "raised_by": [
      "pullreview-6516030501",
      "review-5061878637"
@@ -94,11 +94,13 @@
   ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8104477405"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The earlier concern is fixed: when the lookup finds fewer tracks than requested, Music Assistant now keeps the result for one day instead of 14, and a test covers that case.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover the new behaviour, including the earlier fix to retry incomplete results after a day instead of two weeks.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -112,9 +114,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: the confirmed points are all minor, and the earlier point about how long short results are kept is fixed. The backlog item in spec.md comes from the PR template's example link and doesn't apply."
+  "summary": "No critical bugs or problems remain, only minor points. The earlier request about how long short results are kept is fixed."
  },
- "request_id": "server-9460-issue-8099673152",
- "seconds": 79.91062405999999,
- "credits": 68.3141
+ "request_id": "server-9460-issue-8104478126",
+ "seconds": 87.27902101,
+ "credits": 78.80768
 }
