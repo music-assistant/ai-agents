@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d8d7801473feb1f999b6cbbd670a1536eb83bb68",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 1044,
+   "explanation": "The second handover to a LinkPlay speaker doesn't ignore stop reports again. If the speaker already reported that it was loading the file, that protection has ended, so a stop reported during this handover would briefly show it as stopped; the code alone doesn't show whether these speakers report one here.",
+   "fix": "Set `_start_expected_until` to infinity before the second handover, limit it to `MEDIA_START_TIMEOUT` afterwards as `play_media` does, and schedule the state refresh again. Keep it at 0 if the player was stopped meanwhile."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 918,
+   "explanation": "This private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Use one line, such as `\"\"\"Return the state to show, which is playing while the device starts new media.\"\"\"`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "play_media now sends the stop directly instead of through stop(), but still catches UpnpError, so a speaker that refuses the stop still gets its new media.",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 362
+  },
+  {
+   "fact": "Pending state reads no longer need to be cancelled before new media: a stopped state they read during the handover is shown as playing.",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 926
+  },
+  {
+   "fact": "A stop from the user still shows, because stop() resets the start window to 0 and the min() at the end of play_media keeps it there.",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 391
+  },
+  {
+   "fact": "Both state reads are scheduled again after every handover, failed ones included, so a speaker that doesn't start shows as stopped at the five-second read.",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 394
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: stop reports are now ignored from the internal stop until the new track starts, and a test covers a stop reported while `async_stop` is running. Two minor points remain, on the second LinkPlay handover and a private docstring.",
+ "request_id": "server-9440-issue-8086732528",
+ "seconds": 128.29779728,
+ "credits": 87.06282
+}
