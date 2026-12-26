@@ -6,83 +6,82 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "When Spotify starts the playback, the start that holds the playback lock is the pending play task. The PAUSED handler cancels that task before it schedules the pause, so the lock is freed almost at once and session.paused is set as soon as the lock is taken, before the player is stopped. A late Cast request would have to land in the moment that cancellation takes. A maintainer also reports 15 of 15 late Chromecast requests turned away on a real device.",
+    "reason": "The PAUSED handler first cancels a start that is still running, which makes it let go of the playback lock, and only then dispatches the pause. When the start has already finished the lock is normally free, so the paused flag is set right away. No lasting window is left in normal use for a late Cast request to resume Spotify, and a pause during a request is covered by the was_active check. The maintainer's Chromecast Audio runs match this.",
     "file": "music_assistant/providers/spotify_connect/provider.py",
-    "line": 1367
+    "line": 1366
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The path is real: replace() turns the timeout into a cold restart, which can wait another 25 seconds. The start still ends in a proper failure, and falling back to a cold restart is what replace() documents for any failure. It is also rare, because the server inserts silence after 0.3 seconds for custom PCM sources, which counts as the source having opened. The cost is a slower failure, not wrong playback.",
+    "reason": "The path is real: replace() turns the timeout into one cold restart, which can wait another 25 seconds. It is rare, because the server inserts silence for custom sources without audio and named pipe sources must write their own, so only a source that hangs while it opens gets here. The retry happens once, then the start fails, and a source that ended without audio already took this same fallback.",
     "file": "music_assistant/providers/airplay/stream_session.py",
-    "line": 1722
+    "line": 388
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example in the PR template's comment. The PR states it has no related issue and is a follow-up to #9420."
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment. The PR says it has no related issue and changes only the AirPlay and Spotify Connect providers."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work from the PR template's example link; this PR only changes AirPlay and Spotify Connect playback in the server."
+    "evidence": "Frontend work from the template's example link, not part of this server PR."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work from the PR template's example link; this PR only changes AirPlay and Spotify Connect playback in the server."
+    "evidence": "Frontend work from the template's example link, not part of this server PR."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work from the PR template's example link; this PR changes no frontend code."
+    "evidence": "Frontend work from the template's example link, not part of this server PR."
    }
   ],
   "human_points": [
    {
     "point": "The Spotify Connect README should say that a player that was idle and has not started yet is only stopped, with the source still selected.",
     "raised_by": [
+     "pullreview-6511756257",
      "review-5058290733"
     ],
-    "settled_by": [
-     "pullreview-6512087098"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A pause while AirPlay restarts the whole session should cancel the new start and still clean up every player in the old session.",
+    "point": "A pause while AirPlay restarts the whole session should cancel the new start and still finish cleanup for every player in the old session.",
     "raised_by": [
+     "pullreview-6512087098",
      "review-5058569315"
     ],
-    "settled_by": [
-     "pullreview-6512127945"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
    "evidence": [
-    "issue-8085598771"
+    "issue-8085598771",
+    "issue-8086145636"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The fixes for quick pauses in Spotify, late requests for audio, stalled AirPlay live sources and the AirPlay playback position look good. Both earlier requests are now addressed.\n\nThe Spotify Connect README now explains that an idle player that hasn't started playing stays stopped with Spotify still selected. Pausing while AirPlay restarts a session now cancels the new start while still letting every player in the old session finish shutting down. A test covers that case too.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The fixes for quick pauses in Spotify and late requests for audio look good. The AirPlay fixes for cancelled starts, stalled live sources and playback position look sound too.\n\nBoth earlier requests are addressed. The Spotify Connect README now explains that an idle player stays stopped with Spotify selected if playback hasn't started yet. Pausing during a full AirPlay session restart now cancels the new start while still letting every player in the old session finish shutting down.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Chromecast or AirPlay speaker",
+   "device": "AirPlay speaker or Chromecast",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -91,9 +90,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: one finding was rejected and one downgraded to minor, and both earlier requested changes are fixed. The author's real-device test names commit 2d4fc27, which is older than the current head 7c400fa."
+  "summary": "No changes requested: one finding was rejected and one is minor. Both earlier requested changes are fixed, and the maintainer tested on a real Chromecast Audio and a Sonos Port over AirPlay."
  },
- "request_id": "server-9435-issue-8085665972",
- "seconds": 97.62124621800001,
- "credits": 90.76734
+ "request_id": "server-9435-issue-8086146291",
+ "seconds": 101.49978145999998,
+ "credits": 108.7458
 }
