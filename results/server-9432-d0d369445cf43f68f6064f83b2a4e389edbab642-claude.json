@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d0d369445cf43f68f6064f83b2a4e389edbab642",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 273,
+   "explanation": "The docstring of the private method `_wait_for_timeline_change` spans several lines and has a parameter list. The review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line, such as \"Wait until there is a timeline to answer the controller's long poll with.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only polls with wait=1 or wait=true are held. Plain polls are still answered at once.",
+   "file": "music_assistant/providers/plex_connect/server.py",
+   "line": 271
+  },
+  {
+   "fact": "Every broadcast signals the change before it sends to subscribers, so existing callers of `_broadcast_timeline` also release the held polls.",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 298
+  },
+  {
+   "fact": "A change that sends no event for this player or its own queue, such as a shuffle change on a group leader's queue, delays a held poll by at most the hold time: 1 second during playback, 10 seconds otherwise.",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 290
+  }
+ ],
+ "unread": [],
+ "summary": "Long polls are now held until a change or a timeout, and are released on shutdown. One minor docstring point; the earlier gap in the queue creation tests is closed.",
+ "request_id": "server-9432-issue-8093775728",
+ "seconds": 66.15158286500001,
+ "credits": 59.89826
+}
