@@ -1,0 +1,138 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "398c0d44c306299a829725261014832024f4dda0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The normal Ingress and Remote Access cases now use the server's internal address and the remote app link, and both are tested. Only an Ingress session where the server reports no internal_url still falls back to the Ingress address. The type allows that and openProviderPageWindow guards against it, but it is an uncommon state.",
+    "file": "src/components/settings/sign-in/SignInPolicyCard.vue",
+    "line": 283
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "browserMethods does ignore `available`, so an unavailable method is offered under its normal name. The effect is limited to a missing hint: per the SignInOptions type, the server reports no auto-launch method while the chosen one can't be used, and the policy is meant to keep such a choice.",
+    "file": "src/composables/settings/useSignInPolicy.ts",
+    "line": 23
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Both load calls suppress the global error toast and the catch only logs, so an unexpected failure is as quiet as the expected permission refusal. This is a background load, the quiet handling is deliberate for users who can't read the policy, and failed saves do show a toast. An unexpected failure here only hides the card or leaves the last known values.",
+    "file": "src/composables/settings/useSignInPolicy.ts",
+    "line": 86
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#190: policy card has a password switch with a reason when locked",
+    "status": "met",
+    "evidence": "src/components/settings/sign-in/SignInPolicyCard.vue:31 shows the reason and a link to the security settings; covered by 'can not be turned off before an administrator linked a sign-in' in tests/components/settings/SignInPolicyCard.test.ts"
+   },
+   {
+    "requirement": "backlog#190: policy card has an auto-launch select",
+    "status": "met",
+    "evidence": "src/components/settings/sign-in/SignInPolicyCard.vue:62; covered by 'saves the chosen method, and null for none' in tests/components/settings/SignInPolicyCard.test.ts"
+   },
+   {
+    "requirement": "backlog#190: policy card shows the escape-hatch URL",
+    "status": "met",
+    "evidence": "src/components/settings/sign-in/SignInPolicyCard.vue:210 builds the address with local=1; direct, Ingress and Remote Access addresses are tested in tests/components/settings/SignInPolicyCard.test.ts"
+   },
+   {
+    "requirement": "backlog#190: policy card warns about password-only clients",
+    "status": "met",
+    "evidence": "The confirmation at src/components/settings/sign-in/SignInPolicyCard.vue:122 shows policy.confirm_message from src/translations/en.json, which names the Apple TV app and older versions of the mobile app"
+   },
+   {
+    "requirement": "backlog#190: tests and screenshots for the policy card",
+    "status": "met",
+    "evidence": "tests/components/settings/SignInPolicyCard.test.ts and the screenshots in the PR description"
+   },
+   {
+    "requirement": "backlog#190: \"Music Assistant account\" row, with its tests and screenshots",
+    "status": "not-applicable",
+    "evidence": "The PR covers only the policy card; the row is a separate checklist item."
+   },
+   {
+    "requirement": "backlog#190: auth section, add dialog, route and settings section, with their tests and screenshots",
+    "status": "not-applicable",
+    "evidence": "Already delivered in frontend#3773. This PR keeps the route and passes the auth type at src/views/settings/SignInMethodsSettings.vue:2."
+   },
+   {
+    "requirement": "backlog#190: auth providers hidden from the plugin lists",
+    "status": "not-applicable",
+    "evidence": "Already delivered in frontend#3773 and not changed here."
+   },
+   {
+    "requirement": "backlog#123: onboarding route and trigger",
+    "status": "not-applicable",
+    "evidence": "The number appears only as an example in the PR template's comment; the PR does not cover this item."
+   },
+   {
+    "requirement": "backlog#123: onboarding page renders steps inline with navigation and deep links",
+    "status": "not-applicable",
+    "evidence": "The number appears only as an example in the PR template's comment; the PR does not cover this item."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog",
+    "status": "not-applicable",
+    "evidence": "The number appears only as an example in the PR template's comment; the PR does not cover this item."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind only for the onboarding page, no new Vuetify",
+    "status": "not-applicable",
+    "evidence": "The number appears only as an example in the PR template's comment; the PR does not cover this item."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The login page address didn't reliably lead to the login page through Home Assistant Ingress or Remote Access.",
+    "raised_by": [
+     "pullreview-6516732683",
+     "review-5062501059"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The sign-in policy card meets its part of backlog#190 and is well tested.\n\nThe login page address issue from the last review is fixed. The card now uses the server's internal address under Home Assistant Ingress and includes the server's remote ID in the app link over Remote Access.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The policy card of backlog#190: password switch, auto-launch select, login page address and the warning about password-only apps, with tests and screenshots. The Music Assistant account row is not included.",
+    "draft": null
+   }
+  },
+  "summary": "The policy card meets its part of backlog#190 and the earlier login page address problem is fixed. Only minor points remain, so no changes are requested."
+ },
+ "request_id": "frontend-3802-issue-8102015295",
+ "seconds": 92.62187574500001,
+ "credits": 67.34838
+}
