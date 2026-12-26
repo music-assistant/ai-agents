@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "be904fb72af3f0c929ca509a0075d528d574e58b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1067,
+   "explanation": "This loop also calls `get_provider_item` for every streaming match on the track before it is known whether a split or join is needed. When no other track has the new recording id (`holder_id is None`), the results are thrown away, so retagging a large library can cost one needless uncached streaming-service request per matched track; read only the user's own files first and fetch streaming matches once a rebuild or join is certain.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1); batch or reuse already-fetched data, and do not put avoidable load on rate-limited provider APIs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1014,
+   "explanation": "`detach_retagged_file` does more than detach: in one method of about 130 lines it also re-reads all sources, replaces the track's recording ids, merges whole tracks and rebuilds details and albums, with five new helpers behind it. Consider limiting this fix to splitting off the retagged file and moving the whole-track join into a separate change, or at least a separate method, so the sync path stays maintainable.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep it simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-8991-push-be904fb72af3",
+ "seconds": 182.514624969,
+ "credits": 123.32124
+}
