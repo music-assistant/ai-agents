@@ -6,138 +6,152 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The step only ends after play_media returned, so the player already accepted the new track and a later pause or stop follows it. Once the step ends, a late report that names the old session's stream URL is ignored, and Sonos drops the old item ID before it loads. The skipped wait on an already playing speaker is not new in this PR. On a real Sonos speaker, a stop 0.1 s and 0.5 s after Next and a pause after 0.1 s kept the new track. The later pause problem seen there also happens on dev, and the maintainer already raised it for separate follow-up.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 693
+   },
+   {
+    "ids": [
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The transfer passes the running clock instead of `_item_position`, so the wait of a second quick Next can count as played while the target leaves its group. It takes a transfer within that one second, and the cost is at most a few seconds of the track.",
+    "reason": "The new private helpers have multi-line docstrings, several with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 1714
+    "line": 2996
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The transition only ends here after play_media returned, so the player already accepted the new track and a later pause or stop is sent after it. The queue is already on the new item, and stream URLs of the superseded session are ignored, so a late report of the old track does not move it back. Skipping the wait on a player that already plays is existing behaviour this PR does not change.",
-    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
-    "line": 691
-   },
-   {
-    "ids": [
-     "C2"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers have multi-line docstrings, several with parameter lists, where the team's review guidelines ask for one line. This is style only.",
+    "reason": "The transfer reads the running clock while a step can still be waiting, unlike snapshot, which uses _item_position. It only matters when a playing queue is moved within a second of a quick second Next and the target is slow to leave its group. The effect is a start a few seconds in, and this line is not changed by the PR.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 2996
+    "line": 1714
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Play right after a single Next on a paused player must start the selected track, with the test for it restored.",
+    "point": "Play right after a single Next on a paused player resumed the old track instead of starting the selected one.",
     "raised_by": [
-     "pullreview-6511385561",
      "review-5058004383"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6511539073"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Pausing or stopping before a track starts must let Play start it from the beginning.",
+    "point": "Pausing or stopping before Next or Previous starts its track could make Play start partway through.",
     "raised_by": [
-     "pullreview-6511385561",
      "review-5058004384"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6511539073"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Switching to a live source or input, or a refused seek, must not leave the queue ignoring player updates.",
+    "point": "Switching to a live source or a refused seek right after Next left the queue ignoring player updates.",
     "raised_by": [
-     "pullreview-6511539073",
      "review-5058122286"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6511849520"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Powering off a group while Next waits for its speakers must not make Play start the new track partway through.",
+    "point": "Powering off a group while Next waits for its speakers kept the previous track's saved position.",
     "raised_by": [
-     "pullreview-6511539073",
      "review-5058122296"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6511849520"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Stop after two quick Nexts must still reach a speaker that already accepted the first track.",
+    "point": "After two quick Nexts on a stopped speaker, Stop could miss the first track that was already sent.",
     "raised_by": [
-     "pullreview-6511539073",
      "review-5058122305"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6511849520"
+    ],
     "status": "addressed"
    },
    {
-    "point": "A Next or Previous that gives up on a busy player must end the track change.",
+    "point": "A Next or Previous that gave up on a busy player left the queue stuck on a track that never started.",
     "raised_by": [
-     "pullreview-6511849520",
      "review-5058365913"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6511905147"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Clearing the queue while a track loads must not leave the removed track showing.",
+    "point": "Clearing the queue while a track loads could leave the empty queue showing the removed track.",
     "raised_by": [
-     "pullreview-6511905147",
      "review-5058412817"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6511964135"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Play or Resume while a slow speaker starts a track must not count the wait as time played.",
+    "point": "Play or Resume while a slow speaker starts a track counted the wait as time played.",
     "raised_by": [
      "pullreview-6511964135"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6512070144"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Interrupting Previous on a finished queue must not make Play start the first track.",
+    "point": "Interrupting Previous on a finished queue could make Play start the first track instead of the selected one.",
     "raised_by": [
-     "pullreview-6511964135",
      "review-5058463543"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6512070144"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Position jumps reported for the old track must be ignored while the queue changes tracks.",
+    "point": "A position jump reported for the old track during a track change was applied to the new track.",
     "raised_by": [
      "pullreview-6512070144"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6512135748"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8083923685"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good, and all earlier requests are now fixed. The queue now ignores position jumps reported for the old track while switching tracks, with a test confirming that Play after Pause or Stop starts the selected track from the beginning.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. All earlier requests are fixed, and the new tests cover what happens when someone interrupts a track change.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay speaker",
+   "device": "Sonos speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -146,9 +160,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: all earlier points are fixed and only two minor findings remain. A test on real hardware is not confirmed yet."
+  "summary": "No blocking findings: two minor points remain and one critical claim was rejected after checking the code. All earlier requested changes are fixed, and the author tested this commit on a real Sonos speaker."
  },
- "request_id": "server-9431-issue-8083455195",
- "seconds": 70.27546940100001,
- "credits": 89.1387
+ "request_id": "server-9431-issue-8084984828",
+ "seconds": 87.81302599499998,
+ "credits": 103.23928
 }
