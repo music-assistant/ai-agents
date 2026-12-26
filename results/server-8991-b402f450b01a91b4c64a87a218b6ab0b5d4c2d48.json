@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b402f450b01a91b4c64a87a218b6ab0b5d4c2d48",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1062,
+   "explanation": "Collapsing retained mappings by domain and item ID checks only one server when multiple Plex servers have the same item ID. If that server reports the new recording while another still has the old one, the entire track can be relabeled or merged incorrectly; check each non-streaming instance independently."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2390,
+   "explanation": "The same-item-ID guard only checks whether the other server still reports the old recording, not whether it agrees with the new one. If two servers change from A to B and C respectively, successive syncs can repeatedly replace the shared track's recording ID; require agreement on the new ID before moving it."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1115,
+   "explanation": "Removing every shared mapping also removes the retagged file from other accounts, but the subsequent add only restores the syncing account's mapping because non-streaming providers do not automatically expand sibling mappings. Users of the other accounts lose access until their own sync runs; preserve and transfer their verified mappings during the split."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1115,
+   "explanation": "When one mapping remains, remove_provider_mapping fetches that track again and rebuilds it, even though this method already fetched it and immediately rebuilds it again. Pass the already resolved remaining item and avoid the duplicate refresh."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2377,
+   "explanation": "The new private helpers _has_file_with_same_item_id, _get_recording_holder and _join_recording_holder have multiline docstrings with parameter lists; use single-line private-method docstrings."
+  }
+ ],
+ "request_id": "server-8991-push-b402f450b01a",
+ "seconds": 25.898491496000005,
+ "credits": 144.07276
+}
