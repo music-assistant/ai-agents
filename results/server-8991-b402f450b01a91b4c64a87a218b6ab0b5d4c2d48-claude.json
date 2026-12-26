@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b402f450b01a91b4c64a87a218b6ab0b5d4c2d48",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1128,
+   "explanation": "When only the retagged file moves to the track with its new recording and two or more mappings stay behind (such as a saved Spotify track on two accounts, or two files that both got another new id), this branch only restores the old recording id. `remove_provider_mapping` rebuilds a track only when one mapping is left, so the old track keeps the moved file's artists, and its title and duration if that file was synced first; later syncs see no change and don't correct it.",
+   "fix": "Rebuild the old track from one of the kept items already read in the loop, preferring a file, and keep its provider mappings and old recording id. Check the artists, title and duration in the \"saved in one of two accounts\" test."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1092,
+   "explanation": "Still open from the last review: the PR description says a file is only handled when its track also holds other files. The code also merges a track with a single file into the track that already has the new recording id, or lets it take on that id.",
+   "fix": "Add a short note on both single-file outcomes to the PR description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1062,
+   "explanation": "For a kept file seen by two accounts, this dict keeps only the mapping of the last instance by name. If that account is disabled and never had the retagged file, the kept file counts as an unreadable streaming match even though the other account can read it, so with no other track holding the new id, the shared track takes on that id and the two songs stay merged.",
+   "fix": "When several mappings share a domain and item id, prefer one whose provider is loaded and available."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `recording_ids` field has a default, so existing code that builds `TrackSyncDetails` without it keeps working, and an empty value makes `detach_retagged_file` return early.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 275
+  },
+  {
+   "fact": "`detach_retagged_file` has one caller, the shared track sync, and that caller clears `sync_details` when it returns True, so the file takes the normal add path.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2410
+  },
+  {
+   "fact": "Streaming providers keep their old sync behavior, because the method returns False unless every mapping of the synced item belongs to a provider that serves the user's own files.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1047
+  },
+  {
+   "fact": "A detached file can't rejoin its old track by ISRC or name, because `compare_track` returns the recording id result before it looks at either.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 464
+  }
+ ],
+ "unread": [],
+ "summary": "The split and merge logic handles the cases raised earlier, including the match with a file that has no recording id. Two problems remain, stale details on the old track when only the retagged file moves and an outdated PR description, plus one minor point about disabled accounts.",
+ "request_id": "server-8991-push-b402f450b01a",
+ "seconds": 218.044064225,
+ "credits": 157.33376
+}
