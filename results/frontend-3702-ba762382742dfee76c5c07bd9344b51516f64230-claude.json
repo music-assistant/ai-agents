@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ba762382742dfee76c5c07bd9344b51516f64230",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2952,
+   "explanation": "The query uses OR, so any screen at least 769px wide gets the sticky header however short it is. Most current phones in landscape (e.g. 844x390) therefore keep it, plus the 56px hero bar on detail pages, leaving little room for rows above the player, although the PR says headers scroll normally on very short mobile screens.",
+   "fix": "Match the landscape rule in isPhoneSizedScreen (height under 500px and width under 1100px), e.g. use (min-width: 1100px), (min-height: 500px)."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2954,
+   "explanation": "Sort, filters and search can now be used while scrolled far down, but nothing scrolls the listing back to its start. In a large library that isn't fully loaded, loadData keeps the old rows until the first page of the new results replaces them, so the user lands partway down or at the end of that page and misses the first results.",
+   "fix": "When the sort, filter or search changes while the toolbar is pinned, scroll the listing's start back to just below the toolbar."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ItemsListing.vue",
+   "line": 1094,
+   "explanation": "On pages with several sections, such as Genres, the collapse button is now reachable from the middle of a long section. Collapsing there removes the rows above the current position without adjusting the scroll, so the page can jump well past the collapsed header into a later section.",
+   "fix": "After collapsing a section whose header is pinned, scroll that section's header into view."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "useListingWindow has one caller in src, ItemsListing, whose rows carry data-listing-index and so get the scroll margin that scrollIntoView now relies on.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 1179
+  },
+  {
+   "fact": "useCurrentLetter has one caller in src, and its letter bar starts 56px below the top of the scroll area, level with the bottom of the sticky toolbar, so measuring from the bar's top matches where a jump lands.",
+   "file": "src/components/AlphabetIndexBar.vue",
+   "line": 183
+  },
+  {
+   "fact": "The 3.5rem listing inset matches the 56px (h-14) bar that phone detail pages pin at the top, so the listing toolbar sits directly below it.",
+   "file": "src/components/details/DetailHeroStickyBar.vue",
+   "line": 12
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: the sticky header stays on for most phones in landscape, and changing sort, filters or search while scrolled down doesn't return to the first results. One minor point about collapsing a section while its header is pinned.",
+ "request_id": "frontend-3702-push-ba762382742d",
+ "seconds": 129.726767864,
+ "credits": 110.20326
+}
