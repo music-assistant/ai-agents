@@ -11,80 +11,76 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The badge does need an email address, so a user with no password, linked sign-in or email shows no badge at all. This is a deliberate, tested choice (tests/views/UserManagement.test.ts expects no badge without an email address), and it only affects a label in the list: no sign-in or account action depends on it. The unlink dialog already warns when it is the last sign-in of a user without a password.",
+    "reason": "onlyFoundByEmail needs an email address, so a user with an empty login_methods list and no email gets no badge. This is a small gap in an informational label: sign-in itself is unaffected, the unlink dialog already warns when the last sign-in of a user without a password is removed, and a test in UserManagement.test.ts expects no badge here on purpose.",
     "file": "src/helpers/sign_in_methods.ts",
     "line": 62
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The AuthProvider interface documents that only the username and password method has no name or icon. That method is shown through its own password badge, so a listed identity provider always has a name and is not dropped.",
-    "file": "src/plugins/api/interfaces.ts",
-    "line": 2453
+    "reason": "The AuthProvider interface documents that only the username and password method has no name or icon. That method has its own badge, and Home Assistant has a fallback name, so a listed identity provider without a name is not expected in normal use.",
+    "file": "src/helpers/sign_in_methods.ts",
+    "line": 54
    }
   ],
   "spec": [
    {
     "requirement": "backlog#191: admin create dialog with e-mail and \"How will they sign in?\"",
     "status": "met",
-    "evidence": "src/components/users/CreateUserDialog.vue:314; covered by tests/components/users/CreateUserDialog.test.ts (creates a user without a password, requires the email address)"
+    "evidence": "src/components/users/CreateUserDialog.vue; tests/components/users/CreateUserDialog.test.ts:196 and :218"
    },
    {
     "requirement": "backlog#191: identities in the edit dialog",
     "status": "met",
-    "evidence": "src/components/users/EditUserDialog.vue shows LinkedSignInList for the edited user; covered by the \"EditUserDialog linked sign-ins\" tests in tests/components/users/EditUserDialog.test.ts"
+    "evidence": "src/components/users/EditUserDialog.vue uses LinkedSignInList; tests/components/users/EditUserDialog.test.ts:239, :253 and :278"
    },
    {
     "requirement": "backlog#191: e-mail and sign-in badges in the users table",
     "status": "met",
-    "evidence": "src/views/settings/UserManagement.vue and src/components/users/UserSignInBadges.vue; covered by the \"UserManagement sign-ins\" tests in tests/views/UserManagement.test.ts"
+    "evidence": "src/views/settings/UserManagement.vue and src/components/users/UserSignInBadges.vue; the \"UserManagement sign-ins\" tests in tests/views/UserManagement.test.ts"
    },
    {
     "requirement": "backlog#191: tests, screenshots",
     "status": "met",
-    "evidence": "Tests are added for the create and edit dialogs, the user list, the helpers and the account API; the PR description has desktop and phone screenshots"
+    "evidence": "Tests are added for the create and edit dialogs, the user list, the helpers and the API; the PR description has desktop and phone screenshots."
    },
    {
-    "requirement": "backlog#191: profile linked identities, \"Set a password\" and current password on change",
+    "requirement": "backlog#191: profile with linked identities, setting a password and the current password on change",
     "status": "not-applicable",
-    "evidence": "The item marks this as done in frontend#3782 and frontend#3792"
+    "evidence": "Already delivered by frontend#3782 and frontend#3792, according to the backlog item."
    },
    {
-    "requirement": "backlog#186: server accounts, linked identities and sign-in policy",
+    "requirement": "backlog#186: server accounts, linked identities, sign-in policy, sign-in methods, schema version and server tests",
     "status": "not-applicable",
-    "evidence": "Server work, handled in the server PRs the item lists; this PR is the frontend part"
+    "evidence": "Server work, tracked in the server PRs the item lists; this PR only changes the frontend."
    },
    {
     "requirement": "backlog#123: wizard page at /onboarding",
     "status": "not-applicable",
-    "evidence": "The number only appears as an example in the PR template; the PR does not cover this item"
+    "evidence": "The PR does not cover this item; its number only appears as an example in the PR template's comment."
    }
   ],
   "human_points": [
    {
-    "point": "The email error still blocks creating a user after switching back to a password.",
+    "point": "An email error still blocks Create after switching back to a password; clear it and add a test.",
     "raised_by": [
      "review-5060953106",
      "pullreview-6514970039"
     ],
-    "settled_by": [
-     "pullreview-6515077520"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The user list says \"Not signed in yet\" for a user whose linked sign-in provider is disabled.",
+    "point": "The user list wording is wrong for an account whose linked sign-in provider is disabled.",
     "raised_by": [
      "review-5060953113",
      "pullreview-6514970039",
      "pullreview-6515077520"
     ],
-    "settled_by": [
-     "pullreview-6515165041"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -94,7 +90,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and covers the admin requirements in music-assistant/backlog#191, with tests.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. It meets the admin requirements in music-assistant/backlog#191, with tests covering the new sign-in options and user management changes.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -104,13 +100,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The admin part of backlog#191: creating users with an email address and no password, linked sign-ins in the edit dialog, and email and sign-in badges in the user list. It is the frontend side of the accounts work in backlog#186.",
+    "covers": "The admin part of backlog#191: creating users without a password, linked sign-ins in the edit dialog, and email and sign-in badges in the user list. It uses the server work of backlog#186.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: the admin requirements of backlog#191 are met and tested. The one remaining point, a missing badge for users without an email address, is minor."
+  "summary": "No changes requested: the admin requirements of backlog#191 are met with tests. One minor gap remains in when the \"No active sign-in\" badge shows."
  },
- "request_id": "frontend-3793-issue-8099621958",
- "seconds": 42.865647411,
- "credits": 50.0382
+ "request_id": "frontend-3793-push-473e7cb501d9",
+ "seconds": 44.947929921,
+ "credits": 50.67012
 }
