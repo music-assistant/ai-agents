@@ -10,36 +10,36 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper `_start_flow` sits above the public tests and has a multi-line docstring with parameter descriptions, while the project's standard puts private helpers at the bottom of the file. This is style only and has no effect on behaviour.",
+    "reason": "The private helper `_start_flow` sits above the public tests and has a multi-line docstring with a parameter list, which the team's style treats as a minor point. It has no effect on behaviour.",
     "file": "tests/controllers/player_queues/test_detached_player_audio.py",
     "line": 35
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "The backlog number appears only in the PR template's example comment; this server bugfix is unrelated to the onboarding wizard."
+    "evidence": "backlog#123 is a frontend wizard page. This server bugfix links only support issue 7657 and doesn't claim to cover that item."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "The backlog number appears only in the PR template's example comment; the PR changes no frontend code."
+    "evidence": "Frontend work outside this PR, which only changes the server's queue and player controllers, their docs and tests."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "The backlog number appears only in the PR template's example comment; the PR changes no frontend code."
+    "evidence": "Frontend work outside this PR, which only changes the server's queue and player controllers, their docs and tests."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "The backlog number appears only in the PR template's example comment; the PR changes no frontend code."
+    "evidence": "Frontend work outside this PR, which changes no frontend code."
    }
   ],
   "human_points": [
    {
-    "point": "The check for a device that still fetches audio misses HLS streams between requests.",
+    "point": "Count HLS streams that are still in use between requests when deciding whether to keep the audio.",
     "raised_by": [
      "review-5060705501"
     ],
@@ -49,27 +49,23 @@
     "status": "waived"
    },
    {
-    "point": "The players README should explain when the queue keeps its audio after the playback protocol disconnects.",
+    "point": "Update the players README to say when the queue keeps its audio.",
     "raised_by": [
      "review-5060705506"
     ],
-    "settled_by": [
-     "pullreview-6515132940"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Audio processing details should stay with a stream that is kept.",
+    "point": "Decide whether to keep the stream before clearing its audio processing details.",
     "raised_by": [
      "review-5061086026"
     ],
-    "settled_by": [
-     "pullreview-6515619649"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "HLS playlist and segment requests still fail while the playback protocol is disconnected.",
+    "point": "HLS playlist and segment requests still fail while the playback protocol is disconnected, so playback can stop during a longer reload.",
     "raised_by": [
      "review-5061086030"
     ],
@@ -79,13 +75,11 @@
     "status": "waived"
    },
    {
-    "point": "The new test for audio processing details should be listed under scenario AWAY-37.",
+    "point": "List the audio processing details test under scenario AWAY-37.",
     "raised_by": [
      "review-5061517869"
     ],
-    "settled_by": [
-     "pullreview-6515880898"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -97,12 +91,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. When the provider unloads, the queue keeps the audio and its processing details while the speaker is still fetching the stream, and releases both right away otherwise.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. When a provider unloads, the queue keeps the audio and its processing details so the track can finish if the speaker still has a stream request open. Otherwise, it releases both right away.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Home Assistant media player",
+   "device": "speaker controlled through Home Assistant",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -111,9 +105,9 @@
     "draft": null
    }
   },
-  "summary": "The fix holds up against the code and no changes are requested. One minor test style point was confirmed, and the earlier points are fixed or waived."
+  "summary": "No requested changes; one minor test style point is confirmed. The earlier points are fixed or waived, and the lab run passed on this commit."
  },
- "request_id": "server-9445-issue-8101672319",
- "seconds": 31.475846445000002,
- "credits": 35.47248
+ "request_id": "server-9445-refresh-d07eac489f7d-2612261943",
+ "seconds": 33.62713169400001,
+ "credits": 35.04238
 }
