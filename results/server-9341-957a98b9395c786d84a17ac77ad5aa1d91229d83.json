@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "957a98b9395c786d84a17ac77ad5aa1d91229d83",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2393,
+   "explanation": "An unchanged ETag returns without enforcing the weekly full-read deadline. Ordinary pages retain the cache's 30-day expiration, so even the weekly full sync can serve stale entries and miss changes that the one-item marker cannot detect."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2473,
+   "explanation": "Rebuilding a large library loops over every cached page without a guaranteed suspension. Cache hits can complete synchronously, so add a cooperative yield on each iteration to avoid blocking playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "line": 549,
+   "explanation": "The new cache can return thousands of episodes at once, after which ranking and yielding the entire listing have no suspending await. Add cooperative yields during episode processing and move expensive ranking off the event loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 290,
+   "explanation": "The polling revision dictionary retains every controller identifier indefinitely, including controllers that never subscribe or have already disconnected. Bound the cache or expire inactive entries so a long-running server does not accumulate obsolete controller state."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2375,
+   "explanation": "The new private page-reuse helpers have long docstrings with parameter lists and implementation details. Keep private docstrings to one line and leave the algorithm explanation in the provider README."
+  }
+ ],
+ "request_id": "server-9341-push-957a98b9395c",
+ "seconds": 24.241968060999966,
+ "credits": 256.29064
+}
