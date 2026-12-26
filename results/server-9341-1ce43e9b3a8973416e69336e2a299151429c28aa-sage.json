@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1ce43e9b3a8973416e69336e2a299151429c28aa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 756,
+   "explanation": "This backport adds a new settings migration to a stable patch release: it marks every music provider except Apple Music, and the music controller then rewrites the stored 12-hour sync schedules of streaming providers to 24 hours. Leave the daily-sync commit (#9346) and its migration out of 2.11.3 and ship them with the next release.",
+   "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "Removing the ListenBrainz top tracks deletes the only caller of `can_look_up_recordings()`, so the method is now dead code. Remove it in the same change.",
+   "principle": "Prefer not keeping an abstraction (helper method) for logic without a real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-9341-push-1ce43e9b3a89",
+ "seconds": 281.23614850300004,
+ "credits": 358.2508
+}
