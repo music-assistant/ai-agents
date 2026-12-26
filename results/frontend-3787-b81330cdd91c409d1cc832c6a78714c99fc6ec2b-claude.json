@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b81330cdd91c409d1cc832c6a78714c99fc6ec2b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "canPlayTogether now takes the player id first. The only callers outside tests that pass one are useChannelSpeakers and MultiChannelAddDialog, and both use the new signature.",
+   "file": "src/composables/settings/players/useChannelSpeakers.ts",
+   "line": 93
+  },
+  {
+   "fact": "The add dialog now moves a speaker that can't play both channels of a pair. Add stays disabled until every channel has a listed speaker, so a row emptied by a move can't be submitted.",
+   "file": "src/components/MultiChannelAddDialog.vue",
+   "line": 153
+  },
+  {
+   "fact": "useCandidateSpeakers now takes its list from the keys of the channel counts. Only the two multi-channel dialogs use it, and a failed request still gives an empty list.",
+   "file": "src/composables/settings/players/useCandidateSpeakers.ts",
+   "line": 51
+  },
+  {
+   "fact": "getMultiChannelCandidates is unchanged, so useMultiChannelCandidates, which decides where the settings offer to combine speakers, still gets a list of ids.",
+   "file": "src/composables/settings/players/useMultiChannelCandidates.ts",
+   "line": 42
+  },
+  {
+   "fact": "getChannelsLabel only returns a layout name for three or more channels that match a named layout. Single channels and pairs keep their labels, and a title from the server still comes first.",
+   "file": "src/helpers/multi_channel.ts",
+   "line": 503
+  },
+  {
+   "fact": "The fixed limit of two channels is replaced by the counts of each speaker, capped below the size of the layout. A count the speaker can't play is a misfit, which keeps Create disabled.",
+   "file": "src/components/MultiChannelPlayerDialog.vue",
+   "line": 282
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. A speaker can now take as many channels as it plays, counts it can't play block creation with a clear message, and every caller of the changed helpers fits the new behavior.",
+ "request_id": "frontend-3787-push-b81330cdd91c",
+ "seconds": 57.89106967500001,
+ "credits": 67.60882
+}
