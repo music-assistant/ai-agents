@@ -1,0 +1,162 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7b105cae173446d550f867fa30cda4398fefa5e7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The server reports `available` and `unavailable_reason` for each method, but the filter only checks `requires_redirect`. An unavailable method is offered as a normal choice, and a saved one keeps its normal name instead of the existing 'Not available right now' label. The tests only cover a method that is missing from the list.",
+    "file": "src/composables/settings/useSignInPolicy.ts",
+    "line": 23
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Both requests suppress the global error and the catch only logs a warning, whatever the cause. For an administrator, a timeout or server error on first load leaves no card and no message, and a failed reload leaves old values on screen. Staying quiet is only justified for a user who may not read the policy.",
+    "file": "src/composables/settings/useSignInPolicy.ts",
+    "line": 85
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The Ingress address was raised earlier and settled as fixed on commit 398c0d4 by using internal_url. The type allows null, but nothing shows that a server running as a Home Assistant add-on lacks an internal address in normal use.",
+    "file": "src/components/settings/sign-in/SignInPolicyCard.vue",
+    "line": 280
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fallback does use the page origin without checking that it is a web address. But a tauri:// page appears only in tests here, and the hosting code describes a page not served by the server as development mode, so this is a small robustness gap rather than a shown problem in normal use.",
+    "file": "src/components/settings/sign-in/SignInPolicyCard.vue",
+    "line": 283
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The one-line comment says what the unnamed slot is for, which the markup alone does not show.",
+    "file": "src/views/settings/ProviderListSettings.vue",
+    "line": 5
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#190: policy card with a password switch and a reason when locked, auto-launch select, escape-hatch URL and a warning about password-only clients.",
+    "status": "met",
+    "evidence": "src/components/settings/sign-in/SignInPolicyCard.vue:22 (switch and locked reason), :55 (auto-launch select and login page address), :113 (confirmation with the warning about password-only apps)"
+   },
+   {
+    "requirement": "backlog#190: tests and screenshots for the policy card.",
+    "status": "met",
+    "evidence": "tests/components/settings/SignInPolicyCard.test.ts, tests/views/SignInMethodsSettings.test.ts and the screenshots in the PR description"
+   },
+   {
+    "requirement": "backlog#190: \"Music Assistant account\" row, with its tests and screenshots.",
+    "status": "not-applicable",
+    "evidence": "The backlog item links this PR to the policy card only; the account row is a separate open item."
+   },
+   {
+    "requirement": "backlog#190: `Providers.vue` section for type `auth`, add dialog limited to auth providers, route and settings section.",
+    "status": "not-applicable",
+    "evidence": "Delivered in frontend#3773. The route stays and still lists the auth providers through src/views/settings/SignInMethodsSettings.vue:2."
+   },
+   {
+    "requirement": "backlog#190: auth providers hidden from the plugin lists.",
+    "status": "not-applicable",
+    "evidence": "Delivered in frontend#3773 and not changed here."
+   },
+   {
+    "requirement": "backlog#190: tests, screenshots for the page and the add dialog.",
+    "status": "not-applicable",
+    "evidence": "Delivered in frontend#3773."
+   },
+   {
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "The PR covers the sign-in policy card; backlog#123 appears only in the description template's example."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "The onboarding wizard is not part of this PR."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "The onboarding wizard is not part of this PR."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "This requirement is for the onboarding wizard, which is not part of this PR."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The address shown for the login page doesn't reliably lead there through Home Assistant Ingress or Remote Access.",
+    "raised_by": [
+     "pullreview-6516732683",
+     "review-5062501059"
+    ],
+    "settled_by": [
+     "pullreview-6516826262"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The sign-in policy card meets its part of backlog#190 and is well tested. Two small changes are needed to how it lists sign-in methods and handles loading errors.\n\n**Requested changes**\n\n1. [PROBLEM] Unavailable sign-in methods still appear as normal choices to open automatically (see the comment on `useSignInPolicy.ts`).\n2. [PROBLEM] Administrators get no warning when the policy fails to load or refresh (see the comment on `useSignInPolicy.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/settings/useSignInPolicy.ts",
+    "line": 23,
+    "body": "[PROBLEM] Administrators can still choose a method the server says is unavailable, and a previously saved choice keeps its usual name if it becomes unavailable. Leave unavailable methods out of this list so the card can show \u201cNot available right now\u201d for a saved choice, as it already does for missing methods.",
+    "suggestion": "    methods.value.filter(\n      (method) => method.requires_redirect && method.available,\n    ),"
+   },
+   {
+    "file": "src/composables/settings/useSignInPolicy.ts",
+    "line": 85,
+    "body": "[PROBLEM] A timeout or server error leaves administrators with no card on first load or outdated settings after a failed refresh, without any warning. Stay silent only when the user doesn't have permission to read the policy, and show other errors with `toast.error` as [the project recommends](https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899). If a save has already shown an error, don't show a second one when the subsequent reload fails.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The policy card of backlog#190: the password switch, the sign-in method that opens automatically, the address that always shows the login page and the warning about password-only apps, with tests and screenshots.",
+    "draft": null
+   }
+  },
+  "summary": "The policy card meets its part of backlog#190. Two problems remain: unavailable sign-in methods are offered as normal choices, and failures to load the policy are hidden from administrators."
+ },
+ "request_id": "frontend-3802-issue-8103971978",
+ "seconds": 99.74747110200002,
+ "credits": 75.47176
+}
