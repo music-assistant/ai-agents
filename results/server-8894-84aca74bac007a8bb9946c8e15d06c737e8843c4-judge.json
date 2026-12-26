@@ -1,0 +1,211 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "84aca74bac007a8bb9946c8e15d06c737e8843c4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Any host in the episode's redirect chain that answers 401 with a Basic challenge gets the login, with no host or https check. The publisher picks these hosts, so this is a problem rather than critical. It matches the maintainer's open request for an explicit host rule, so it is not raised again.",
+    "file": "music_assistant/providers/podcastfeed/helpers.py",
+    "line": 89
+   },
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "After a cross-origin redirect and a Basic challenge, the login is sent to the new address without checking its host or scheme, so an https feed can hand it to a plain http address. It is the feed side of the same open maintainer request, so it is not raised again.",
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 850
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "A blank password always keeps the stored one, even when the feed URL moves to another host, and the feed request sends the login without waiting for a challenge. The form does not say so. It needs the user to change the URL and leave the prefilled username, so it is not critical.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 74
+   },
+   {
+    "ids": [
+     "A4",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The guard runs only for new setups and checks only the password part. A reconfigure to a URL holding a login passes, as does a new URL with a token as its username, and the podcast id and cache key are built from that URL. The exposure stays within the user's own server, so it is a problem rather than critical.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 95
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Error statuses are passed on to ffmpeg, but feeds without a login already open the URL there directly, and ffmpeg has its own handling for 5xx and 429. The cost is one extra request per play and a less specific error.",
+    "file": "music_assistant/helpers/ffmpeg.py",
+    "line": 972
+   },
+   {
+    "ids": [
+     "A6",
+     "A7",
+     "B3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The three private helpers have multi-line docstrings with parameter lists, which the team's review guidelines ask to keep to one line.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 63
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A password entered without a username is dropped without a message. A protected feed then fails later without pointing at the missing username.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 77
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The feed refresh added by #8962 must also send the login.",
+    "raised_by": [
+     "issue-7679160156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the optional authorization parameter on the shared feed retrieval and caching helpers.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Move resolve_login_protected_stream_url and its constants into the podcastfeed provider's helpers.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Separate the login and redirect handling from the user-agent fallback in get_podcastparser_dict.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Be explicit about which hosts may receive the login; a host asking for Basic authentication should not be trusted automatically.",
+    "raised_by": [
+     "issue-7800074156",
+     "pullreview-6423516021",
+     "pullreview-6463913939"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Changing or removing the login must force a fresh feed retrieval.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep percent-escapes in episode and redirect URLs intact by using encoded_request_url.",
+    "raised_by": [
+     "pullreview-6291614414",
+     "review-4882048149"
+    ],
+    "settled_by": [
+     "review-4882086967",
+     "review-4882124898"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A protected feed that redirects to another origin must not fail as a wrong login.",
+    "raised_by": [
+     "pullreview-6292658967",
+     "review-4882895359"
+    ],
+    "settled_by": [
+     "review-4884078518",
+     "review-4884098894"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep sending the login when an episode redirect stays on the same protected origin.",
+    "raised_by": [
+     "pullreview-6292658967",
+     "review-4882895368"
+    ],
+    "settled_by": [
+     "review-4884079178",
+     "review-4884099084"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @OzGav! Login works well for feeds, refreshes and episode playback, with good test coverage. The earlier issues with percent-encoded episode links, feeds that move to another host and episode redirects on the same protected host are fixed.\n\nWe still haven't agreed on which hosts may receive the login. For both feeds and episodes, the code currently sends it to any host that asks for Basic authentication, even over plain HTTP.\n\n**Requested changes**\n\n1. [PROBLEM] Login details entered in a feed URL can still end up in the podcast ID and cache key (see the comment on `setup_flow.py` at line 95).\n2. [PROBLEM] Changing the feed address can send the saved password to a different host without warning (see the comment on `setup_flow.py` at line 74).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 95,
+    "body": "[PROBLEM] The form skips this check when editing a feed and only checks for a password when adding one. That means a login in an edited URL, or a username alone in a new URL, becomes part of the podcast ID and cache key. Reject URLs containing a username or password unless the user is editing a feed and the URL matches the saved one exactly.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 74,
+    "body": "[PROBLEM] If someone changes the feed address to another host and leaves the password blank, Music Assistant sends the saved password to the new host without warning. If a username is still filled in, ask for the password again whenever the host, port or protocol changes.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems in the setup form can expose a feed's login. The maintainer's request for an explicit rule on which hosts may receive the login is also still open."
+ },
+ "request_id": "server-8894-push-84aca74bac00",
+ "seconds": 114.01550972199999,
+ "credits": 66.90502
+}
