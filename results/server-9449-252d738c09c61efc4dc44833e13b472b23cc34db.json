@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "252d738c09c61efc4dc44833e13b472b23cc34db",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 290,
+   "explanation": "Unloading only cancels description tasks for playlists still in `_rules_store`. If a playlist is deleted while its description waits for the new background limit, its task survives unloading and can subsequently flush the old provider's rules over changes made by the newly loaded instance; cancel the task on deletion as well."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 290,
+   "explanation": "The new unload loop walks every stored smart playlist without yielding to the event loop, contrary to the repository's cooperative iteration requirement. Iterate over a snapshot and yield with `await asyncio.sleep(0)` per item, or track and cancel only outstanding description tasks."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 349,
+   "explanation": "The updated private `_ask_engine` retains a multiline docstring with a parameter list. Replace it with a single-line description to follow the private-method documentation convention."
+  }
+ ],
+ "request_id": "server-9449-push-252d738c09c6",
+ "seconds": 22.64607880999999,
+ "credits": 45.6534
+}
