@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f3db33dfbaf56d0125681fea932a7e5a0bc8ab7e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/useAiSearch.ts",
+   "line": 159,
+   "explanation": "Choosing a filter such as Albums after an AI search, or closing and reopening the window, removes the AI line while the suggestion stays in the search box. The other guesses and the typed description are then gone, and the toolbar button is disabled for the suggested text, so the user has to retype the description.",
+   "fix": "Keep the line, or at least the way back to the typed text, while the box still holds the suggestion. Still drop pending answers when the filters or the open state change."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/CommandCenter.vue",
+   "line": 171,
+   "explanation": "This component is already far above the 300 to 400 line guideline, and the AI line adds more markup, labels and computed values to it.",
+   "fix": "Move the AI line with its label helpers into a small component, like the existing CommandCenterLiveSources."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every ordinary search from the button, the enter key, a recent search or a seeded open goes through runSearch. It keeps the same length and Pages checks, and now also dismisses the AI line and any pending answer.",
+   "file": "src/components/CommandCenter.vue",
+   "line": 645
+  },
+  {
+   "fact": "The reset of the revealed results still watches the query and the same four filters as before; the filters only moved into the shared filterKey.",
+   "file": "src/components/CommandCenter.vue",
+   "line": 1178
+  },
+  {
+   "fact": "The two new API methods are additions that only useAiSearch calls, so no existing caller of the API class is affected.",
+   "file": "src/plugins/api/index.ts",
+   "line": 4286
+  }
+ ],
+ "unread": [],
+ "summary": "The AI search meets the frontend requirements, and both earlier problems (a late answer replacing a regular search, and a repeat press losing the typed text) are fixed and tested. Two optional points remain.",
+ "request_id": "frontend-3786-issue-8082604040",
+ "seconds": 77.82969952999998,
+ "credits": 61.54112
+}
