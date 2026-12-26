@@ -1,0 +1,129 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c1048d452eae5f1f567241e1cb35533b581908c7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The queue ignores player reports during a step, so it can still read as playing. A play or resume that drops the step then takes the PLAYING branch before the transitioning one and starts at corrected_elapsed_time, which has been counting since the step or load. This is reachable through queue play, resume, or a player play when the speaker goes idle while changing tracks. The new test only covers a paused speaker.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1551
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The path is real: a step leaves queue.ended set until the item has loaded, a stop does not clear it, and resume() then picks the first item. It needs a Previous on a finished queue that is interrupted before loading completes, so it is a narrow case with a mild effect rather than a critical one.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3056
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several new private helpers have multi-line docstrings with parameter lists and internal details, which the team's review guidelines treat as a minor style point.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 2993
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Play after a single Next on a paused player must start the selected track, with a test.",
+    "raised_by": [
+     "review-5058004383"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Pausing or stopping before a step starts its track must let Play start that track from the beginning.",
+    "raised_by": [
+     "review-5058004384"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Selecting a live source or input, or a refused seek, must not leave the queue ignoring player updates.",
+    "raised_by": [
+     "review-5058122286"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Powering off a group while Next waits for its speakers must not keep the previous track's position.",
+    "raised_by": [
+     "review-5058122296"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Stop must still reach a speaker that accepted the first track after two quick presses of Next.",
+    "raised_by": [
+     "review-5058122305"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A Next or Previous that gives up on a busy player must end the track change.",
+    "raised_by": [
+     "review-5058365913"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Clearing the queue while a track loads must not make the removed track current or send it to the player.",
+    "raised_by": [
+     "review-5058412817"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! All seven earlier requests are fixed, including clearing the queue while a track is loading, which now has a test. The tests cover interrupted track changes well, with two cases left to address.\n\n**Requested changes**\n\n1. [PROBLEM] If you press Play or Resume while a slow speaker is still starting a track after Next or Previous, the queue can still show playback as active and count the wait as time played, skipping the first few seconds. In `controller.py` at line 1551, check for an ongoing or just-cancelled track change before using the playback clock, start the selected track at zero, and add a test with a speaker that was playing rather than paused.\n2. [PROBLEM] Interrupting Previous after the queue has finished can make Play start the first track instead of the selected one (see the comment on `controller.py` at line 3056).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3056,
+    "body": "[PROBLEM] After the queue has played to the end, Previous selects another track but leaves the queue marked as finished until that track loads. If you press Stop, Pause or Play before then, Music Assistant treats the queue as finished and starts playback from the first track. Clear the finished status when Previous selects a track so Play starts that track, and add a test for this sequence.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos or AirPlay speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two narrow playback problems remain when a track change is interrupted: Play can start the new track partway through, or start the first track after Previous on a finished queue. All earlier requested changes are fixed; no test on real hardware is confirmed yet."
+ },
+ "request_id": "server-9431-issue-8082701557",
+ "seconds": 91.85865444799998,
+ "credits": 85.4848
+}
