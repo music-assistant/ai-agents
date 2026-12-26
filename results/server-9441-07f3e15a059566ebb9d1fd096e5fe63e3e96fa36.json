@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "07f3e15a059566ebb9d1fd096e5fe63e3e96fa36",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/plex_connect/queue_sync.py",
+   "line": 470,
+   "explanation": "Waking pollers only in `_handle_state_event` misses timeline changes broadcast after asynchronous queue synchronization. When a paused queue is edited, the initial `QUEUE_UPDATED` can release a poll with the old Plex play queue ID, and the subsequent broadcast with the new ID leaves the next poll waiting up to 30 seconds. Wake pollers in the shared timeline broadcast path as well."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/plex_connect/test_timeline_poll.py",
+   "line": 71,
+   "explanation": "The timeout test only checks that a response arrives within one second, so it also passes against the original implementation that answered immediately. Assert that the poll remains pending before the configured timeout and completes afterward."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/plex_connect/test_timeline_poll.py",
+   "line": 18,
+   "explanation": "The private helper's multiline docstring describes its mock internals. Reduce it to a single line describing what it returns, in keeping with the project's docstring guidelines."
+  }
+ ],
+ "request_id": "server-9441-push-07f3e15a0595",
+ "seconds": 18.120843477999998,
+ "credits": 25.37264
+}
