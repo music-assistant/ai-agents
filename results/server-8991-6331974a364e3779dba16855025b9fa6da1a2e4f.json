@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "6331974a364e3779dba16855025b9fa6da1a2e4f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1062,
+   "explanation": "Deduplicating retained mappings by domain and item ID discards distinct files on different servers. If two Plex servers share an item ID and only one still reports the old recording, whichever instance sorts last determines whether both mappings are moved or retained; check each instance before deciding."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2390,
+   "explanation": "The same-item-ID guard only checks whether the other server still reports the old recording, not whether it agrees with the new one. If two servers change from A to different recordings B and C, the first sync can assign both files to B despite their disagreement, contrary to the documented behavior."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1096,
+   "explanation": "When no holder exists, replacing only the recording IDs leaves the old title, artist, duration and album links intact even if the file was completely retagged. The subsequent sync update check does not compare those fields, so a lone file can permanently display the old song under its new recording ID."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1115,
+   "explanation": "The retained file has already been fetched, but removing the mapping without `remaining_item` makes the base controller fetch the sole remaining source again and rebuild the track before this method rebuilds it a second time. Pass the already resolved remaining item where applicable to avoid redundant provider requests and database writes."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2378,
+   "explanation": "The new private helpers `_has_file_with_same_item_id`, `_get_recording_holder` and `_join_recording_holder` use multiline docstrings with parameter lists. Reduce each to a single-line description of its purpose."
+  }
+ ],
+ "request_id": "server-8991-push-6331974a364e",
+ "seconds": 24.510825684999986,
+ "credits": 142.90676
+}
