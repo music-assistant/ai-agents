@@ -6,13 +6,35 @@
   "decisions": [
    {
     "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The limits are kept per engine, so slots used after an engine disappears only delay other background calls to that same missing engine, which would fail anyway. Other engines are unaffected, and calls a person waits for keep their own room if the engine returns.",
+    "file": "music_assistant/controllers/ai/controller.py",
+    "line": 143
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The loop only does a dictionary pop and a possible task cancel for each playlist the user created, once at unload. That can't realistically hold the event loop for hundreds of milliseconds.",
+    "file": "music_assistant/providers/smart_playlist/__init__.py",
+    "line": 290
+   },
+   {
+    "ids": [
+     "A3",
+     "A4",
      "C1"
     ],
     "decision": "confirmed",
-    "severity": "problem",
-    "reason": "ai_query only raises InvalidDataError for a reply without data. A prompt that Home Assistant's AI task refuses comes out of send_command as FailedCommand, which the shared call counts as an engine error. Two in a row, such as the concept and the description of one playlist, start a back off, and playlist metadata then pauses the text engine for 15 minutes. Before this PR a FailedCommand was not a transient error there, so it stayed with its playlist. The new tests only use InvalidDataError and an empty reply. This is what remains of the earlier point about refused prompts.",
-    "file": "music_assistant/providers/hass/__init__.py",
-    "line": 717
+    "severity": "minor",
+    "reason": "The one-line docstrings of the private methods _write_description and _concept were expanded with parameter lists, which the review guidelines flag as minor.",
+    "file": "music_assistant/providers/playlist_metadata/ai.py",
+    "line": 1250
    },
    {
     "ids": [
@@ -20,62 +42,52 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The slots belong to the gate of that one engine, which is gone, so no other engine is held up. The calls still queued could only fail with 'no engine' anyway. The only effect is a wait of about a minute if the same engine comes back right away, and at most 5 of the 10 slots are used, so people can still call it.",
-    "file": "music_assistant/controllers/ai/controller.py",
-    "line": 145
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The loop runs once, at unload, over the smart playlists a user made, and each round is only a dictionary pop and a cancel in memory. That can't hold the event loop for a noticeable time, and this isn't a listing that grows large like a library or podcast episodes.",
-    "file": "music_assistant/providers/smart_playlist/__init__.py",
-    "line": 290
-   },
-   {
-    "ids": [
-     "A1",
-     "B3",
-     "B4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The one-line docstrings of the private methods _write_description and _concept became multi-line blocks with parameter lists, which the team's review guidelines flag as minor.",
-    "file": "music_assistant/providers/playlist_metadata/ai.py",
-    "line": 1250
+    "reason": "Already raised on this same head and waived by a maintainer in issue-8097407289: Home Assistant reports refusals, rate limits and outages as the same FailedCommand, so it keeps counting toward the back off.",
+    "file": "music_assistant/providers/hass/__init__.py",
+    "line": 717
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A prompt the engine refuses should stay with its playlist and not pause descriptions and covers for all playlists. Fixed for InvalidDataError and empty replies, but a prompt refused by Home Assistant still arrives as FailedCommand and counts as an engine failure.",
+    "point": "A single rejected prompt or empty reply, or a refusal of both the concept and the description of one playlist, should not pause the text engine for all playlists.",
     "raised_by": [
      "pullreview-6514887830",
      "review-5060883641",
      "pullreview-6514971600"
     ],
     "settled_by": [],
-    "status": "open"
+    "status": "addressed"
    },
    {
-    "point": "Cancel pending smart playlist description tasks when the provider unloads, so they can't overwrite newer playlist edits.",
+    "point": "Cancel pending smart playlist description tasks when the provider unloads, so they can't overwrite newer rules.",
     "raised_by": [
      "pullreview-6514971600",
      "review-5060954319"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Turn Home Assistant's FailedCommand into InvalidDataError in ai_query, so refused prompts don't count as engine failures.",
+    "raised_by": [
+     "pullreview-6515624588"
+    ],
+    "settled_by": [
+     "issue-8097407289"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8099985995"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The shared approach looks sound overall, with one part of the earlier request about refused prompts still open. The new tests cover both fixes so far: pending smart playlist descriptions are cancelled when the provider unloads, and empty replies or refusals reported as `InvalidDataError` no longer hold up the next playlist.\n\n**Requested changes**\n\n1. [PROBLEM] Home Assistant reports refused prompts as `FailedCommand`, which Music Assistant counts as an engine failure, so refusing both the cover concept and the description for one playlist pauses descriptions and covers that need a concept for all playlists using that engine for 15 minutes. In `music_assistant/providers/hass/__init__.py:717`, have `ai_query` turn `FailedCommand` into `InvalidDataError`, leave connection errors unchanged and add a test where `send_command` raises `FailedCommand` (the trade-off is that failures of the underlying AI service reported the same way won't trigger a pause either).\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @marcelveldt! The shared approach to timeouts, per-engine limits and pauses after repeated failures looks good. No requested changes remain, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -89,9 +101,9 @@
     "draft": null
    }
   },
-  "summary": "One problem remains: prompts refused by Home Assistant still count as engine failures and can pause playlist metadata for all playlists on that engine. The earlier unload issue is fixed, and there is no linked spec."
+  "summary": "No requested changes remain: both earlier code problems are fixed and covered by tests, and the FailedCommand point was waived by a maintainer. Only a minor docstring style point was confirmed."
  },
- "request_id": "server-9449-issue-8097212975",
- "seconds": 120.93127594100002,
- "credits": 90.78188
+ "request_id": "server-9449-refresh-5ae0d4e400e5-2612261817",
+ "seconds": 49.589118273999986,
+ "credits": 49.27312
 }
