@@ -1,0 +1,304 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6331974a364e3779dba16855025b9fa6da1a2e4f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A holder whose own files report no recording id gives a list of empty sets, so it is rejected and the lone track takes on the same id. Plex reports only a release track id and the AcoustID lookup stores recording ids on such tracks, so this can happen in normal use. The sync has no later step that merges the two tracks.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2414
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Still open from the last review. The description still says a file is only handled when its track also holds other files, while the code also merges whole tracks and replaces the recording id of a lone file's track.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1092
+   },
+   {
+    "ids": [
+     "A5",
+     "B3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The three private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor point.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2372
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The streaming result is unused when a lone file's track takes on the new id. The read only happens for a file whose recording id changed, does not force a refresh, and is not repeated once the new id is stored, so the extra load is small.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1062
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs two servers of one provider type that use the same item id for different files, both on the same library track, with only one retagged. Plex does not report recording ids at all, so the Plex example can not occur as described, and the rest is not plausible in normal use.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1062
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs an item id collision between two servers on one library track, and both files retagged to different recordings before the next sync. That is not a realistic case in normal use.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2390
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Not caused by this PR. The shared sync's update check only compares provider mappings and the added date, so a lone file's changed title or artist was already not picked up before this change.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2612
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The extra read happens once per split and only when a single source is left. Passing remaining_item would also skip the cleanup of album mappings that runs only when it is not given, so the proposed fix changes behavior.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 1914
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The merge, id takeover, rebuild and album cleanup were each added for a case requested in earlier reviews, and the docstring describes the id takeover. Cutting the method back to the simple split would bring those cases back.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1014
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Do not count streaming matches as other files when deciding whether to detach a file.",
+    "raised_by": [
+     "pullreview-6323461332",
+     "review-4907295004"
+    ],
+    "settled_by": [
+     "review-4992373640"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Restore the kept file's album position after the split and check both track numbers in the test.",
+    "raised_by": [
+     "pullreview-6323461332",
+     "review-4907295008"
+    ],
+    "settled_by": [
+     "review-4992373731"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Force the item id index in the recording_ids subquery.",
+    "raised_by": [
+     "pullreview-6323461332",
+     "review-4907295011"
+    ],
+    "settled_by": [
+     "review-4992373805"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep copies that all got the same new recording id on one track.",
+    "raised_by": [
+     "pullreview-6429562084",
+     "review-4992420801"
+    ],
+    "settled_by": [
+     "review-5039306484"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Read the remaining file before removing the retagged one, so a failed read does not drop it from the library.",
+    "raised_by": [
+     "pullreview-6429562084",
+     "review-4992420802"
+    ],
+    "settled_by": [
+     "review-5039306686"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Remove the original track from the retagged file's album after a split, also when a streaming match is left.",
+    "raised_by": [
+     "pullreview-6429562084",
+     "review-4992420805",
+     "pullreview-6487479941",
+     "review-5039042919",
+     "pullreview-6509833520"
+    ],
+    "settled_by": [
+     "review-5039306958",
+     "review-5057640168"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Normalize stored recording ids before comparing them.",
+    "raised_by": [
+     "pullreview-6429562084"
+    ],
+    "settled_by": [
+     "issue-8011074262"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Split two files that both got different new recording ids before the next sync.",
+    "raised_by": [
+     "pullreview-6486747998",
+     "review-5038430064"
+    ],
+    "settled_by": [
+     "review-5039307188"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Detach a retagged file for every account on the same server.",
+    "raised_by": [
+     "pullreview-6486747998",
+     "review-5038430072"
+    ],
+    "settled_by": [
+     "review-5039307405"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Store the new recording id once all copies agree, so later syncs do not repeat the provider requests.",
+    "raised_by": [
+     "pullreview-6486747998",
+     "review-5038430084"
+    ],
+    "settled_by": [
+     "review-5039307644"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Rebuild the original track's artists, title and duration when several sources are left after a split.",
+    "raised_by": [
+     "pullreview-6509833520",
+     "review-5056683622"
+    ],
+    "settled_by": [
+     "review-5057640069"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Let the split continue when a streaming match can not be read.",
+    "raised_by": [
+     "pullreview-6510100392",
+     "review-5056914936"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Join a lone file that reports the new recording id later to the track that already has it.",
+    "raised_by": [
+     "pullreview-6510100392",
+     "review-5056914941"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Check the other track's files before merging, so two files that swap recording ids keep their own track and favorite.",
+    "raised_by": [
+     "pullreview-6511185898",
+     "review-5057856672"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Make the test for a lone file with a streaming match go through a successful retag.",
+    "raised_by": [
+     "pullreview-6511185898",
+     "review-5057856676"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Explain in the PR description that a whole track, also one with a single file, can merge into another track or take on the new recording id.",
+    "raised_by": [
+     "pullreview-6511185898"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @pcc0x! The split and merge work well in the cases covered by the tests, but one case still leaves duplicate tracks. Two requests from the last review are fixed: files that swap recording IDs now keep their own tracks and favorites, and the test for a lone file with a streaming match now checks the new recording ID after a successful retag.\n\n**Requested changes**\n\n1. [PROBLEM] A retagged file can leave the same song in the library twice when the matching track's files report no recording ID (see the comment on `tracks.py:2414`).\n2. [PROBLEM] Still open from the last review: the PR description says sync only handles a retagged file if its track also holds other files. Please add a short note explaining that even a track with just one file can merge into a track that already has the new recording ID or take on that ID itself (`tracks.py:1092`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2414,
+    "body": "[PROBLEM] A Plex or untagged file can report no recording ID even though AcoustID has already identified the recording for its library track. If a lone file on another track is retagged with that same ID, sync rejects the match and leaves the song in the library twice. Accept the stored ID when the matching track's file reports none, and add a test for that case.",
+    "suggestion": "            if not current_ids or any(\n                not x or x & self._recording_ids(prov_track) for x in current_ids\n            ):"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One new problem: a retagged lone file can leave a duplicate track when the matching track's files report no recording id. The PR description update from the last review is still open; the other earlier requests are fixed."
+ },
+ "request_id": "server-8991-push-6331974a364e",
+ "seconds": 120.83333047499997,
+ "credits": 95.27234
+}
