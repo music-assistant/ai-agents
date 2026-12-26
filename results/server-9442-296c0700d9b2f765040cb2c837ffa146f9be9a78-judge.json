@@ -6,40 +6,40 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
+     "B1",
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This was already raised on this head, and a maintainer decided it needs no separate check. The code supports that: an overdue hourly run is rescheduled a full hour ahead, so it only matters when the run comes due in the short window while services load. A service that needs several failed retries can still pass 90 seconds, but the slowest load the maintainer measured was 47 seconds.",
+    "reason": "Already raised on this head, and a maintainer decided it needs no separate check. The code supports his reply: an overdue hourly run waits another hour, so it only hits startup when it falls due in the short window before the services load. A service that fails several loads in a row can still pass 90 seconds, but that is rare and falls under the same decision.",
     "file": "music_assistant/controllers/tasks/helpers.py",
-    "line": 127
+    "line": 142
    },
    {
     "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "_wait_until_idle only looks at pending or running tasks, so it no longer waits for the link run behind the 90-second timer. The fixture and its comments still say it does. The run could only disturb the measured re-sync when the test is very slow.",
-    "file": "tests/integration/test_no_change_resync.py",
-    "line": 32
-   },
-   {
-    "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The blocked handler does hide whether the first timer was cancelled, so this test alone doesn't prove debouncing. The risk is small: call_later cancels an existing timer with the same task_id, and the other new test reads the task_id passed to it, so dropping that argument would fail there.",
+    "reason": "The test would indeed pass without the shared timer id, because the task controller ignores a second trigger while the blocked handler runs. It still checks that close syncs give one run, call_later cancels the earlier timer with the same id, and an extra run would only be one normal bounded batch.",
     "file": "tests/controllers/metadata/test_musicbrainz_link.py",
     "line": 788
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_wait_until_idle only looks at pending and running tasks, so it no longer waits for the link run behind the 90-second timer, and the fixture's comment is out of date. The re-sync checks still work, and the run could only interfere if the test takes longer than 90 seconds between syncs.",
+    "file": "tests/integration/test_no_change_resync.py",
+    "line": 32
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The hourly run or a slow service startup can still start a link run before all services are loaded, which triggers the long recheck.",
+    "point": "The hourly run or a slow service startup can still start linking before all services are loaded, so guard the linking step itself.",
     "raised_by": [
      "pullreview-6513307563",
      "review-5059575918"
@@ -56,7 +56,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! This looks good. The 90-second delay gives music services time to load after a restart, and syncs close together still trigger just one MusicBrainz run.\n\nYour explanation settles our earlier concern about the hourly run and slow startup. No separate check is needed.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @OzGav! The delay looks good given the startup times you measured, and syncs close together still trigger just one MusicBrainz run. No changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -70,9 +70,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes remain: a maintainer settled the startup timing point, and the code supports that decision. Two minor test remarks are left out of the review."
+  "summary": "No requested changes: the startup concern was already raised and waived by a maintainer, and the two remaining test remarks are minor."
  },
- "request_id": "server-9442-refresh-296c0700d9b2-2612260810",
- "seconds": 59.460353715999986,
- "credits": 46.46674
+ "request_id": "server-9442-refresh-296c0700d9b2-2612260842",
+ "seconds": 57.74005472099998,
+ "credits": 52.60226
 }
