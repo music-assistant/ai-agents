@@ -1,0 +1,131 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f71badb67a30d72899076baaab92c3408b4b2442",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A refused auth/exchange throws the raw exchange.error in both completeExternalLogin (line 277) and completeLink (useLinkSignIn.ts:107). AuthExchangeResult declares a translation_key, and the login test shows sign_in_expired displayed as raw English. The PR translates the same error and key pair for a sign-in that can't be started, and says that reasons with a key are translated. An expired sign-in is plausible in normal use.",
+    "file": "src/composables/useExternalSignIn.ts",
+    "line": 277
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "mountForm repeats the connection steps of mountDirect (line 1390) and the provider mocking of mockMethods. Those helpers are local to another describe block, so reuse means moving them up; this is optional test cleanup.",
+    "file": "tests/views/Login.test.ts",
+    "line": 1542
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#187: error states on the login page (screenshots)",
+    "status": "met",
+    "evidence": "src/views/Login.vue:229 shows a failed identity provider sign-in in its own alert, and a wrong password stays at its field. Covered by \"a failed sign-in on the login form\" in tests/views/Login.test.ts; the description has screenshots."
+   },
+   {
+    "requirement": "backlog#187: tests",
+    "status": "met",
+    "evidence": "For this change: src/helpers/sign_in_errors.test.ts, src/helpers/external_login.test.ts, tests/composables/useExternalSignIn.test.ts, tests/composables/useLinkSignIn.test.ts and tests/views/Login.test.ts."
+   },
+   {
+    "requirement": "backlog#187: the three emits towards App.vue stay as they are",
+    "status": "met",
+    "evidence": "The diff changes no emits; src/views/Login.vue:2017 still emits authenticated with the same payload."
+   },
+   {
+    "requirement": "backlog#187: parity PR 1, the login logic moves into useConnectFlow",
+    "status": "not-applicable",
+    "evidence": "This PR only covers how failed sign-ins are shown."
+   },
+   {
+    "requirement": "backlog#187: parity PR 2, the template in shadcn with the same features",
+    "status": "not-applicable",
+    "evidence": "This PR only covers how failed sign-ins are shown."
+   },
+   {
+    "requirement": "backlog#187: PKCE and external login helpers, API wrappers and types, and the one-time code on a direct connection",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item, delivered by frontend#3780."
+   },
+   {
+    "requirement": "backlog#187: a button for every sign-in method the server offers, on a direct connection",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item, delivered by frontend#3772 and frontend#3774."
+   },
+   {
+    "requirement": "backlog#187: Home Assistant on the same path, hand-back with state, length-8 rule removed, ?local=1 and auto-launch with an escape hatch",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which only covers how failed sign-ins are shown."
+   },
+   {
+    "requirement": "backlog#187: the password form can be hidden by policy and always comes back with /?local=1",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which only covers how failed sign-ins are shown."
+   },
+   {
+    "requirement": "backlog#123: route onboarding at /onboarding, requiresAdmin, triggered from App.vue",
+    "status": "not-applicable",
+    "evidence": "The PR's related issue is backlog#187; #123 only appears as an example in the PR template."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and ?step= deep-links",
+    "status": "not-applicable",
+    "evidence": "The PR's related issue is backlog#187; #123 only appears as an example in the PR template."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens AddProviderDialog, with at most one dialog open",
+    "status": "not-applicable",
+    "evidence": "The PR's related issue is backlog#187; #123 only appears as an example in the PR template."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui only, no new Vuetify",
+    "status": "not-applicable",
+    "evidence": "The PR's related issue is backlog#187; #123 only appears as an example in the PR template."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The separate alert makes it clear when the password isn't the problem. There's one gap left in the translations.\n\n**Requested changes**\n\n1. [PROBLEM] Users still see an untranslated error when the final step of signing in or linking an account fails (see the comment on `useExternalSignIn.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/useExternalSignIn.ts",
+    "line": 264,
+    "body": "[PROBLEM] On line 277 below, if a sign-in expires before Music Assistant can exchange the code, users see the server's English message even when the server provides a translation key. Use `getSignInErrorText(exchange.translation_key, exchange.error)` here and in `src/composables/useLinkSignIn.ts:107`, keeping the existing fallback messages in both places. Add the keys the server sends for failed exchanges, including `sign_in_expired`, to `login.sign_in_errors` in `en.json`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The error states of the login page in backlog#187: why an identity provider sign-in or link failed, shown next to the sign-in buttons and translated.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: reasons from a failed code exchange are still shown untranslated, for both sign-in and linking. The part of backlog#187 this PR covers is met."
+ },
+ "request_id": "frontend-3788-issue-8079891001",
+ "seconds": 63.95084339199997,
+ "credits": 52.89392
+}
