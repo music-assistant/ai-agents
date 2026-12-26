@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b7553c66d993e02bf93b8d9149f95238a50a5414",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/ai/controller.py",
+   "line": 148,
+   "explanation": "Concurrent requests can shorten an engine's requested backoff: if one receives a 120-second retry delay and another already in flight then fails with a generic error, the latter overwrites it with 60 seconds. Preserve the maximum of the existing and newly calculated deadlines so the engine is never called before its requested wait expires."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/ai/search.py",
+   "line": 169,
+   "explanation": "The default engine is resolved here for the cache key and again in `query_text_engine` for the actual request, with neither lookup covered by the deadline. Resolve it once and pass that engine through the shared call path so the cached engine identity always matches the engine queried and plugin discovery cannot leave a search waiting indefinitely."
+  }
+ ],
+ "request_id": "server-9421-issue-8080420739",
+ "seconds": 22.056173819999998,
+ "credits": 38.44536
+}
