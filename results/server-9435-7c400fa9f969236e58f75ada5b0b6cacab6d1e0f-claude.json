@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7c400fa9f969236e58f75ada5b0b6cacab6d1e0f",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Selecting the source again clears the session's paused flag, so the new paused check in on_source_selected only turns away stream requests made during a pause, never a fresh play.",
+   "file": "music_assistant/controllers/players/audio_source_sessions.py",
+   "line": 430
+  },
+  {
+   "fact": "A repeated pause report stops the player only once, because set_playing clears both playing and buffering on the first one.",
+   "file": "music_assistant/providers/spotify_connect/provider.py",
+   "line": 228
+  },
+  {
+   "fact": "The cold path of play_media awaits the old session's stop() before it builds the new session, so a cancellation that stop() now lets through ends the start before the new source is opened.",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 949
+  },
+  {
+   "fact": "A cancelled stop() still removes every member, because the removal runs in a finally block.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 536
+  },
+  {
+   "fact": "_start_members is the only caller of _wait_live_source_opened, so the new failure after 25 seconds without audio only affects starts of live sources without play times.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1914
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. The pause handling while Spotify is loading, the cancelled AirPlay starts, the timeout for silent live sources and the position limit are consistent with their callers and covered by tests.",
+ "request_id": "server-9435-issue-8085665972",
+ "seconds": 110.31938931799999,
+ "credits": 110.15682
+}
