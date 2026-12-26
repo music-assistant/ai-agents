@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2a2f6b53ffaa0b68bec1f0847966166fe5cca3c8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/redirect_validation.py",
+   "line": 107,
+   "explanation": "The address the browser used is not always trusted, though the description says it is: `get_auth_callback_base` returns the callback to the base URL, so `request.host` is that host. With base URL `http://ma.local:8095` and the app open on `http://192.168.1.50:8095`, a sign-in used to return directly but now asks first, and a failed one-time-code sign-in shows the server's error page instead of returning its reason to the app.",
+   "fix": "Also trust the server's own known addresses, such as `publish_addresses` with the publish port, or correct the description if asking here is intended. Don't trust the Host header sent when the sign-in starts, as whoever starts it can forge it."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/webserver/test_auth_provider.py",
+   "line": 1544,
+   "explanation": "The helper now sets the callback's Host to the return URL's host, whatever callback address the server chose. This hides the extra question when the app is open on an address other than the base URL; the `host_of_the_request` case even patches the base URL to 192.168.1.10 while the callback arrives on 192.168.1.50.",
+   "fix": "Take the Host from the pending sign-in's `redirect_uri`, and add a case where the client's address differs from the base URL."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1441,
+   "explanation": "A client on another local address that uses `/login?return_url=...` now gets this plain-text 400 after a correct password. `login.html` parses every answer as JSON, so the user sees \"Network error. Please try again.\" instead of the reason.",
+   "fix": "Answer with JSON like the other login failures, for example `{\"success\": false, \"error\": \"Invalid return_url\"}` with status 400."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The HTTP route that starts a sign-in only checks whether the URL is valid, not its category, so other private addresses can still start one.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1525
+  },
+  {
+   "fact": "The `auth/authorization_url` command also ignores the category, so it still accepts other private addresses.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1264
+  },
+  {
+   "fact": "The setup page has no page that asks and requires a trusted URL, so it now refuses other private addresses, as the description intends.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1723
+  },
+  {
+   "fact": "After the first admin is created, an untrusted return URL is only ignored: setup still succeeds and returns the token without `redirect_to`.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1828
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a sign-in started on a local address other than the base URL now asks first, contrary to the description. Two minor points cover the test that hides this and a misleading login error.",
+ "request_id": "server-9425-issue-8079834186",
+ "seconds": 76.92118384599996,
+ "credits": 81.04858
+}
