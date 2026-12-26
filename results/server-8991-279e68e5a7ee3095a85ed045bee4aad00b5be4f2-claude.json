@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "279e68e5a7ee3095a85ed045bee4aad00b5be4f2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1042,
+   "explanation": "If every file on a shared track gets a new recording ID (A/A to B/B or B/C), nothing is split and the track keeps ID A. Every later sync then force-refreshes the other files again for each file, and the limits in the description don't mention this repeated load on the user's server.",
+   "fix": "Remember that no file has the old ID anymore so later syncs skip the lookup, or list this as an accepted limit in the description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/README.md",
+   "line": 29,
+   "explanation": "\"In every other case the files stay together\" isn't true for the local filesystem provider, which has its own sync. There a retagged file takes over the existing track, and `_add_track_to_library` drops the other files from it when they no longer match.",
+   "fix": "Say that this applies to providers that use the shared track sync, and that the filesystem provider handles changed files itself."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/music/test_track_retag_split.py",
+   "line": 35,
+   "explanation": "`RECORDING_C` is never used, and the stub's `get_track_calls` counter is increased but never checked. Both look like leftovers from the removed tests.",
+   "fix": "Remove `RECORDING_C` and `get_track_calls`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The split only runs for providers that serve the user's own files, and only when the file and the track both have recording IDs with none in common. Streaming providers and untagged files keep the old behavior.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1026
+  },
+  {
+   "fact": "`detach_retagged_file` has one caller, the shared track sync. Album track import and playlist track sync don't call it, so they behave as before.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2410
+  },
+  {
+   "fact": "The new `recording_ids` field defaults to an empty set, so code that builds `TrackSyncDetails` without it still works and never triggers a split.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 275
+  },
+  {
+   "fact": "The other file is fetched before any mapping is removed, so a provider error at that point leaves the shared track unchanged and the next sync tries again.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1042
+  }
+ ],
+ "unread": [],
+ "summary": "The reduced version fixes the reported case, and I found no blocking issues. Three minor points remain: repeated lookups when all files on a track are retagged, a README sentence that is too broad, and unused test leftovers.",
+ "request_id": "server-8991-push-279e68e5a7ee",
+ "seconds": 132.882646878,
+ "credits": 155.72982
+}
