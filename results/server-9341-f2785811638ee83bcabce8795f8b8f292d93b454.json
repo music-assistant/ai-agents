@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f2785811638ee83bcabce8795f8b8f292d93b454",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/ytmusic/helpers.py",
+   "line": 676,
+   "explanation": "The paced session returns HTTP responses without inspecting Retry-After, and the outer 429 handler discards the requested wait. YouTube Music can therefore receive further requests before its requested cooldown expires; propagate the response's backoff to the shared throttler."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2391,
+   "explanation": "The unchanged-listing shortcut compares only the ETag, although the new sync marker explicitly handles a changed total with an unchanged ETag. In that case the sync runs but reuses stale pages and then records the new marker, leaving additions or removals unapplied."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 457,
+   "explanation": "The album and saved-show listings can now traverse large cached libraries without suspending the event loop. Add a cooperative yield per item in the shared pagination generator, rather than only in get_library_tracks."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2473,
+   "explanation": "Rebuilding a large library processes every cached page before yielding the first item, without a guaranteed suspension because cache operations can complete immediately. Yield cooperatively between pages to avoid holding up playback."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1984,
+   "explanation": "The new private migration helper has a multi-line docstring explaining implementation details; keep its docstring to one line and move the migration rationale into an inline comment."
+  }
+ ],
+ "request_id": "server-9341-push-f2785811638e",
+ "seconds": 26.677452266000017,
+ "credits": 210.81072
+}
