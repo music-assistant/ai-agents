@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f01055be3b3aee0993fc313f6ecf9be28f96d430",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/plugins/companion.ts",
+   "line": 279,
+   "explanation": "If `wait_for_sign_in_return` fails, the error is only logged and null is returned, the same as for a cancellation or timeout. `completeFromSystemBrowser` then hides \"Complete sign-in in your browser\" without setting `loginError`, so the user isn't told that the sign-in failed.",
+   "fix": "Let the error reach `completeFromSystemBrowser`, clean up the pending sign-in there, and set `loginError` unless the sign-in was aborted."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`window.stop()` moved from `cancelExternalLogin` to an abort listener that is registered just before the page navigates away, so cancelling an in-app sign-in still stops that navigation.",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 115
+  },
+  {
+   "fact": "Account linking, the other caller of `openIdentityProvider`, passes no abort signal, so the new abort listener doesn't affect it and it keeps its in-app flow.",
+   "file": "src/composables/useLinkSignIn.ts",
+   "line": 51
+  },
+  {
+   "fact": "Completing a browser sign-in while the login page is still connected is safe, because `handleLocalConnect` returns early unless the API is disconnected.",
+   "file": "src/App.vue",
+   "line": 285
+  },
+  {
+   "fact": "The caller of `takeExternalLoginReturn` still gets the same result, because the function only hands the parsed query to the extracted `takeExternalLogin`.",
+   "file": "src/composables/login/useAutoConnect.ts",
+   "line": 111
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a failure while waiting for the browser to return is still hidden from the user. The screenshot requested earlier is now in the description.",
+ "request_id": "frontend-3806-issue-8104360827",
+ "seconds": 78.14262594299998,
+ "credits": 63.91686
+}
