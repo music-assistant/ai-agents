@@ -1,0 +1,140 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "537aadecdb9b19aa1096a561afa5849e9d3754ea",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A missing has_password silently becomes true, and the optional field, its comment and a test all cater for a server that leaves it out. The repository's standards rule out older-server fallbacks and defaults that mask a missing wire field. Until the server sends the field, an account without a password sees 'Change password' and has to fill in a current password it does not have.",
+    "file": "src/helpers/users.ts",
+    "line": 15
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The preference writers do check the account before sending, and this code only checks it before storing the reply. For harm, another account would have to sign in within the same page while the change still waits in the queue. A browser logout clears the user and reloads the page after about 100 ms, so this is not plausible in normal use. An early check would only be a small consistency gain.",
+    "file": "src/components/profile/PasswordSettings.vue",
+    "line": 168
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#186: a self password change asks the current password",
+    "status": "met",
+    "evidence": "Frontend part: src/components/profile/PasswordSettings.vue:25 asks for it and src/plugins/api/index.ts:4121 sends it; covered by tests/components/profile/PasswordSettings.test.ts. The PR leaves the server check to a follow-up."
+   },
+   {
+    "requirement": "backlog#186: accounts get an e-mail and linked identities, attached by issuer and subject, verified e-mail or an explicit link, never by username",
+    "status": "not-applicable",
+    "evidence": "Server work outside this PR, which covers only the password part."
+   },
+   {
+    "requirement": "backlog#186: admins can create an account without a password and switch password sign-in off once an admin has a linked identity",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which covers only changing or setting your own password."
+   },
+   {
+    "requirement": "backlog#186: auth.db v7 with users.email, user_identities and an idempotent migration",
+    "status": "not-applicable",
+    "evidence": "Server work, ticked as done in server#9366."
+   },
+   {
+    "requirement": "backlog#186: resolve_federated_user",
+    "status": "not-applicable",
+    "evidence": "Server work, ticked as done in server#9366."
+   },
+   {
+    "requirement": "backlog#186: auth/user/create without a password, has_password, login_methods on auth/users, e-mail editable by admins only",
+    "status": "not-applicable",
+    "evidence": "Server work that is still open; this PR only reads has_password."
+   },
+   {
+    "requirement": "backlog#186: auth/user/identities and auth/user/identity/unlink with the last-method guard",
+    "status": "not-applicable",
+    "evidence": "Server work, ticked as done in server#9416."
+   },
+   {
+    "requirement": "backlog#186: sign-in policy commands, guard, fail-open and admins-only break-glass",
+    "status": "not-applicable",
+    "evidence": "Server work outside this PR."
+   },
+   {
+    "requirement": "backlog#186: auth/signin_methods plus an update event; auth/providers gains name and icon",
+    "status": "not-applicable",
+    "evidence": "Server work outside this PR."
+   },
+   {
+    "requirement": "backlog#186: next free API_SCHEMA_VERSION",
+    "status": "not-applicable",
+    "evidence": "Server work outside this PR."
+   },
+   {
+    "requirement": "backlog#186: tests for the migration, linking matrix and policy",
+    "status": "not-applicable",
+    "evidence": "Server tests outside this PR."
+   },
+   {
+    "requirement": "backlog#123: route onboarding at /onboarding, opened by the trigger in App.vue",
+    "status": "not-applicable",
+    "evidence": "The description names backlog#123 only as an example in a template comment; this PR is not for it."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip, progress and ?step= deep links",
+    "status": "not-applicable",
+    "evidence": "This PR is not for backlog#123."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open",
+    "status": "not-applicable",
+    "evidence": "This PR is not for backlog#123."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui only, no new Vuetify",
+    "status": "not-applicable",
+    "evidence": "This PR is not for backlog#123."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This is well put together and tested, and covers the frontend part of music-assistant/backlog#186. There's one change to make before merging.\n\n**Requested changes**\n\n1. [PROBLEM] Users without a password can't set their first one if the server doesn't say whether they have one (see the comment on `src/helpers/users.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/helpers/users.ts",
+    "line": 15,
+    "body": "[PROBLEM] When the server leaves out `has_password`, the profile assumes the account has a password and shows \u201cChange password\u201d instead of \u201cSet a password\u201d. That leaves users without a password stuck at the required current password field. Since [we release the frontend and server together](https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399), make `has_password` required in `User`, remove the default for a loaded user and the test that expects it, and ship this with the server change that supplies the field.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The frontend part of music-assistant/backlog#186: the profile asks for the current password on a change, and lets an account without one set a password. The server check follows separately.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a missing has_password is silently treated as true, against the lockstep standard. The frontend part of the linked backlog item is met."
+ },
+ "request_id": "frontend-3792-issue-8094109315",
+ "seconds": 59.93236423400003,
+ "credits": 52.98114
+}
