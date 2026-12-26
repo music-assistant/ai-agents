@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "be904fb72af3f0c929ca509a0075d528d574e58b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1064,
+   "explanation": "Collapsing retained mappings by domain and item ID discards distinct files on different servers of the same provider. If one Plex server still reports the old recording and the selected server reports the new one, the merge can incorrectly move both files to the new recording; check each non-streaming instance separately."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1077,
+   "explanation": "This swallows streaming-service rate-limit errors without retaining the requested cooldown, so subsequent retagged tracks in the same sync can immediately query that service again. Track rate limits across the sync and skip requests until the service's backoff expires."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2392,
+   "explanation": "Checking only whether the other server still reports the old recording does not establish that it reports the new one. If two servers sharing an item ID change from A to B and C respectively, the track alternates between B and C on successive syncs instead of retaining A until both agree."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1119,
+   "explanation": "The common two-file split fetches the retained track again because remove_provider_mapping refreshes the last remaining mapping when remaining_item is omitted, and _rebuild_track then overwrites it again. Pass the already fetched retained track through remaining_item to avoid the redundant provider request."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2374,
+   "explanation": "The new private helpers _has_file_with_same_item_id, _get_recording_holder, _join_recording_holder and _rebuild_track have multiline docstrings with parameter lists; keep private-method docstrings to one line."
+  }
+ ],
+ "request_id": "server-8991-push-be904fb72af3",
+ "seconds": 27.891569183,
+ "credits": 143.8248
+}
