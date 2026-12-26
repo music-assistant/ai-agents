@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "30a3d0de4d7ef2594c163f55294ecd44c5e97068",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 287,
+   "explanation": "Long polls use the active queue, but `_handle_state_event` only accepts events for the player's own queue. For a sync child or group member, changes such as shuffle or repeat on the leader's paused queue can therefore leave Plexamp waiting 10 seconds for an update; match the active queue ID as well."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 294,
+   "explanation": "`_polled_revisions` retains every controller identifier indefinitely, even after controllers disconnect or unsubscribe. Bound the mapping or expire inactive entries so a long-running server does not accumulate stale controller state."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex_connect/queue_sync.py",
+   "line": 424,
+   "explanation": "The existing `_QueueHandler` in `test_created_play_queue_item_ids.py` does not implement `_signal_timeline_change`, so both queue creation tests now raise an `AttributeError` that the surrounding exception handler swallows after populating the IDs. Add a mock for the new method and assert that successful queue creation signals the timeline."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 274,
+   "explanation": "The new private method has a multiline docstring with a parameter list. Condense it to a single line describing when the poll waits or returns immediately."
+  }
+ ],
+ "request_id": "server-9432-issue-8080467800",
+ "seconds": 20.062399989,
+ "credits": 35.09836
+}
