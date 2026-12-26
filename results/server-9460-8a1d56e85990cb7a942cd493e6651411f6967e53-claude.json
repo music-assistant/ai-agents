@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8a1d56e85990cb7a942cd493e6651411f6967e53",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/radio_playlist/__init__.py",
+   "line": 406,
+   "explanation": "Last.fm titles whose search fails because the music service is down or rate limited are skipped, so the lookup can return only one or two tracks. Any non-empty result is still kept for 14 days, so the mix stays repetitive long after the service recovers.",
+   "fix": "Use `TOP_UP_CACHE_EXPIRATION` only when `len(tracks) >= SIMILAR_TRACKS_TOP_UP_SIZE`, and the shorter expiration otherwise."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/radio_playlist/__init__.py",
+   "line": 370,
+   "explanation": "The lookup searches only the music services visible to the user who triggered it, but the result is cached for all users. If another user starts a mix from the same library track and can't see those services, `visible_items` drops the tracks found there and no new lookup runs until the entry expires, up to 14 days later.",
+   "fix": null
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/radio_playlist/__init__.py",
+   "line": 391,
+   "explanation": "The new private helpers `_get_top_up_tracks`, `_cache_top_up_tracks` and `_split_by_track_filter` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten each of these docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `top_up_similar` option of `get_dynamic_tracks` defaults to False and only `get_playlist_tracks` turns it on, so the callers in the queue loader, smart playlists and music quiz keep their behavior.",
+   "file": "music_assistant/providers/radio_playlist/__init__.py",
+   "line": 143
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: incomplete Last.fm lookups are still cached for 14 days, as raised in the previous review. There are also two minor points, on sharing the cached result between users and on docstring length.",
+ "request_id": "server-9460-issue-8099673152",
+ "seconds": 70.028583473,
+ "credits": 79.57406
+}
