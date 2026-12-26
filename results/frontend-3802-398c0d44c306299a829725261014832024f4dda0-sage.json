@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "398c0d44c306299a829725261014832024f4dda0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/settings/sign-in/SignInPolicyCard.vue",
+   "line": 283,
+   "explanation": "Under Home Assistant Ingress, `internal_url` can be null (it is typed `string | null`), and this then falls back to the Ingress page address. The code's own comment says that address has no login page, so the card shows and copies a URL that does not work as the promised way back to the login page; hide the address or say it is unavailable, as `openProviderPageWindow` does in `src/helpers/provider_pages.ts`.",
+   "principle": "Guard UI actions against disconnected/empty/missing state and never add a silent fallback default that masks the missing value.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/settings/useSignInPolicy.ts",
+   "line": 86,
+   "explanation": "Every load failure is reduced to a `console.warn`, not just the expected permission refusal. If either request fails for another reason, such as a server error or timeout, the whole policy card silently disappears; keep only the permission refusal quiet and show a toast for other failures.",
+   "principle": "Surface API-call failures to the user via the shared vue-sonner toast (`toast.error`) instead of swallowing them.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
+  }
+ ],
+ "request_id": "frontend-3802-issue-8102015295",
+ "seconds": 73.54653036899998,
+ "credits": 66.80192
+}
