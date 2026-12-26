@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The afterEach only clears the body's HTML, and neither this file nor the shared test setup unmounts the components. LoginQrScanner.test.ts already uses enableAutoUnmount. This only affects test cleanup.",
+    "reason": "The cleanup only empties document.body, so the mounted components are never unmounted. LoginQrScanner.test.ts already uses enableAutoUnmount(afterEach). No test fails because of it.",
     "file": "tests/components/login/LoginSignIn.test.ts",
     "line": 52
    },
@@ -20,120 +20,119 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The 'Connect Button' comment only repeats what the button and its label show. The team's guidelines treat comments on obvious code as minor.",
+    "reason": "The comment only repeats what the button and its label already say. It was carried over from the old template and is harmless.",
     "file": "src/components/login/LoginServerSelect.vue",
     "line": 79
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The color-mix() fallback in style.css matches only the plain bg-foreground/5 and /10 classes, not bg-foreground/3 or the dark: variant used here. Only old browser engines are affected, and few people type a sign-in on those, so it stays minor.",
+    "reason": "The fallback in style.css covers only the plain bg-foreground/5 and /10 classes, not bg-foreground/3 or dark:bg-foreground/5, so the field background turns opaque without color-mix(). This only affects old runtimes, where typing a sign-in by hand is uncommon.",
     "file": "src/components/login/LoginTextField.vue",
     "line": 9
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The removed getSubtitle held the last uses of these four keys, and a search of src finds no other use. The leftover strings are harmless.",
+    "reason": "No source or test file uses these four keys once getSubtitle is gone. The old template never rendered getSubtitle either, so this is only leftover text with no effect on users.",
     "file": "src/translations/en.json",
     "line": 2115
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#187: parity PR 2: the template in shadcn with the same features as today (screenshots)",
+    "requirement": "backlog#187: parity PR 2, the template in shadcn with the same features as today (screenshots).",
     "status": "met",
-    "evidence": "src/views/Login.vue:1 composes the shadcn-based step components for every step of the old template; the PR description has before and after screenshots."
+    "evidence": "src/views/Login.vue:2 renders one component per step, and each step of the old template has a counterpart in src/components/login/. The description has the screenshots."
    },
    {
-    "requirement": "backlog#187: the login page is rebuilt with shadcn and shows every sign-in method the server offers",
+    "requirement": "backlog#187: the login page is rebuilt with shadcn and shows every sign-in method the server offers.",
     "status": "met",
-    "evidence": "src/components/login/LoginSignIn.vue renders a SignInMethodButton for each entry in signInMethods; tests/views/Login.test.ts covers the sign-in method buttons."
+    "evidence": "src/components/login/LoginSignIn.vue:84 lists every entry of signInMethods; tests/views/Login.test.ts covers the sign-in method buttons."
    },
    {
-    "requirement": "backlog#187: the three emits towards App.vue stay as they are",
+    "requirement": "backlog#187: the three emits towards App.vue stay as they are.",
     "status": "met",
-    "evidence": "src/views/Login.vue still uses the unchanged LoginEmit type from src/composables/login/useConnectState.ts:17, and src/App.vue:20 still listens for the same three events."
+    "evidence": "src/views/Login.vue still uses defineEmits<LoginEmit>() and passes emit to useConnectFlow; neither is changed by the diff."
    },
    {
-    "requirement": "backlog#187: tests",
+    "requirement": "backlog#187: tests.",
     "status": "met",
-    "evidence": "For the part this PR covers: new component tests in tests/components/login/ and the updated tests/views/Login.test.ts."
+    "evidence": "For this PR's part: new tests in tests/components/login/ and the updated tests/views/Login.test.ts."
    },
    {
-    "requirement": "backlog#187: parity PR 1: the login logic moves into useConnectFlow, no visual change",
+    "requirement": "backlog#187: parity PR 1, the login logic moves into useConnectFlow.",
     "status": "not-applicable",
-    "evidence": "Delivered in frontend#3797 according to the backlog item."
+    "evidence": "Done in frontend#3797, as the backlog item says."
    },
    {
-    "requirement": "backlog#187: PKCE and external login helpers, API wrappers and types, with the one-time code on a direct connection",
+    "requirement": "backlog#187: PKCE and external login helpers, API wrappers and types, with the one-time code on a direct connection.",
     "status": "not-applicable",
-    "evidence": "Delivered in frontend#3780 according to the backlog item."
+    "evidence": "Done in frontend#3780, as the backlog item says."
    },
    {
-    "requirement": "backlog#187: a button for every sign-in method the server offers, on a direct connection",
+    "requirement": "backlog#187: a button for every sign-in method the server offers, on a direct connection.",
     "status": "not-applicable",
-    "evidence": "Delivered in frontend#3772 and frontend#3774 according to the backlog item; this PR keeps the buttons."
+    "evidence": "Done in frontend#3772 and frontend#3774; this PR keeps the buttons at src/components/login/LoginSignIn.vue:84."
    },
    {
-    "requirement": "backlog#187: the one-time code on a plain http address too",
+    "requirement": "backlog#187: the one-time code on a plain http address too.",
     "status": "not-applicable",
-    "evidence": "Delivered in frontend#3795 according to the backlog item."
+    "evidence": "Done in frontend#3795, as the backlog item says."
    },
    {
-    "requirement": "backlog#187: Home Assistant on the same path, hand-back with state, length-8 rule removed, ?local=1, auto-launch with an escape hatch, error states",
+    "requirement": "backlog#187: Home Assistant on the same path, the password form hidden by policy, ?local=1, auto-launch with an escape hatch, and error states.",
     "status": "not-applicable",
-    "evidence": "Separate checklist item with its own PRs; this PR says the connection and sign-in logic is untouched."
+    "evidence": "The backlog item assigns this to frontend#3781, frontend#3788 and frontend#3803; this PR covers only the parity rebuild."
    },
    {
-    "requirement": "backlog#187: the password form can be hidden by policy and always comes back with /?local=1",
+    "requirement": "backlog#123: the onboarding route at /onboarding, requiresAdmin for now, with the trigger in App.vue.",
     "status": "not-applicable",
-    "evidence": "Part of the separate Home Assistant and ?local=1 checklist item; this PR only rebuilds the existing page."
+    "evidence": "The PR links only backlog#187 and doesn't cover the onboarding wizard."
    },
    {
-    "requirement": "backlog#123: route onboarding at /onboarding, with the trigger in App.vue routing there",
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and ?step= deep-links a step.",
     "status": "not-applicable",
-    "evidence": "The onboarding wizard is a different item; backlog#123 appears in the description only as the example in the PR template's comment."
+    "evidence": "The PR links only backlog#187 and doesn't cover the onboarding wizard."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and ?step= deep links",
+    "requirement": "backlog#123: a step that adds a provider opens AddProviderDialog, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Onboarding wizard work, outside this login page PR."
+    "evidence": "The PR links only backlog#187 and doesn't cover the onboarding wizard."
    },
    {
-    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open",
+    "requirement": "backlog#123: the onboarding page uses shadcn/Tailwind only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Onboarding wizard work, outside this login page PR."
-   },
-   {
-    "requirement": "backlog#123: shadcn/Tailwind only on the onboarding page, no new Vuetify",
-    "status": "not-applicable",
-    "evidence": "Onboarding wizard work, outside this login page PR."
+    "evidence": "The PR links only backlog#187 and doesn't cover the onboarding wizard."
    }
   ],
   "human_points": [
    {
-    "point": "The QR scanner's close button can end up offscreen on a phone in landscape; limit the dialog's height and let it scroll.",
+    "point": "Keep the QR scanner's close button within reach on a phone in landscape.",
     "raised_by": [
      "pullreview-6516347300",
      "review-5062161659"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6516429020"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Pressing Enter on the show/hide password button also submits the sign-in form; handle Enter only in the password input.",
+    "point": "Pressing Enter on the show/hide password button should not submit the sign-in form.",
     "raised_by": [
      "pullreview-6516347300",
      "review-5062161660"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6516429020"
+    ],
     "status": "addressed"
    }
   ],
@@ -143,7 +142,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and covers the login page work planned for music-assistant/backlog#187, with tests for the new components.\n\nBoth earlier requests are fixed. The QR scanner now scrolls so the close button stays within reach on a phone in landscape. Pressing Enter in the password field still signs you in, but pressing it on the show/hide password button no longer does. A new test covers that behavior.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. It keeps the existing login features and meets the requirements for this part of music-assistant/backlog#187, with tests for the new components.\n\nBoth earlier requests are fixed. The QR scanner now scrolls so the close button stays within reach on a phone in landscape. Pressing Enter in the password field still signs you in, but pressing it on the show/hide password button no longer does. A new test covers that behavior.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -153,13 +152,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Parity PR 2 of backlog#187: the login page template rebuilt in shadcn with the same features as today, plus component tests.",
+    "covers": "The parity rebuild of the login page in shadcn (parity PR 2 of music-assistant/backlog#187), with the same features as today and tests.",
     "draft": null
    }
   },
-  "summary": "No blocking issues: both earlier requested changes are fixed and the shadcn login page step of backlog#187 is met. Only four minor points remain."
+  "summary": "No changes needed: the rebuild keeps the old page's features and meets its part of backlog#187. Both earlier requests are fixed, and only four minor points remain."
  },
- "request_id": "frontend-3801-issue-8100403523",
- "seconds": 75.07084652200001,
- "credits": 60.529
+ "request_id": "frontend-3801-refresh-c1dbb07cb161-2612261939",
+ "seconds": 74.796379841,
+ "credits": 59.4884
 }
