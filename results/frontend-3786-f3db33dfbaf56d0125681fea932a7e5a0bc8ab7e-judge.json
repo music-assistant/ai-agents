@@ -1,0 +1,178 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f3db33dfbaf56d0125681fea932a7e5a0bc8ab7e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The component was already far above the 300 to 400 line guideline and the AI line adds markup and helpers to it. Splitting it out is a small optional refactor, as most of the size was there before.",
+    "file": "src/components/CommandCenter.vue",
+    "line": 173
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The availability check runs on every open and replaces the old value, or clears it on an error. The old name only shows during that one short request, so a user would have to change the AI service, reopen the window and press the button before it returns.",
+    "file": "src/composables/useAiSearch.ts",
+    "line": 148
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs the user to clear the box and then type the AI's exact suggestion by hand. That text is already a concrete search, so not offering AI for it costs next to nothing, and any other text enables the button again.",
+    "file": "src/composables/useAiSearch.ts",
+    "line": 72
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comments on isOpen and query only repeat what the names already say. This is a style point only.",
+    "file": "src/composables/useAiSearch.ts",
+    "line": 24
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The watcher dismisses the line on a filter or open-state change while the suggestion stays in the box and the button stays disabled for it. The user then has to retype the description, but the search itself keeps working and the tests show that removing the line is intended.",
+    "file": "src/composables/useAiSearch.ts",
+    "line": 159
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#775: a \"Search with AI\" button next to the media type selection, for anyone who connected an AI service.",
+    "status": "met",
+    "evidence": "src/components/CommandCenter.vue:110; shown only when the server returns AI search info, covered in tests/components/CommandCenter.test.ts"
+   },
+   {
+    "requirement": "backlog#775: the AI's concrete search runs as an ordinary search, with a line that says what was searched for and the other guesses as buttons.",
+    "status": "met",
+    "evidence": "src/components/CommandCenter.vue:173 and src/composables/useAiSearch.ts:135; test \"searches for the first suggestion and offers the others\""
+   },
+   {
+    "requirement": "backlog#775: below few or no results, a line \"Not what you were looking for? Search with AI\" does the same.",
+    "status": "met",
+    "evidence": "src/components/CommandCenter.vue:379; tests/components/CommandCenter.test.ts:2467"
+   },
+   {
+    "requirement": "backlog#775: on request only, without a setting, and only the typed text goes to the AI.",
+    "status": "met",
+    "evidence": "src/composables/useAiSearch.ts:91 sends the typed text with the selected media types as a scope, only from searchWithAi; the test \"names the AI service on the button and needs a searchable text\" checks that typing alone sends nothing"
+   },
+   {
+    "requirement": "backlog#775: nothing is played, and the search itself stays without AI.",
+    "status": "met",
+    "evidence": "src/components/CommandCenter.vue:645 keeps the ordinary search separate; the test \"searches for the first suggestion and offers the others\" checks that nothing plays"
+   },
+   {
+    "requirement": "backlog#775: guests have no access.",
+    "status": "met",
+    "evidence": "src/composables/useAiSearch.ts:143; tests/composables/useAiSearch.test.ts:155"
+   },
+   {
+    "requirement": "backlog#775: server command that turns a text into at most three searches, with a deadline and limits.",
+    "status": "not-applicable",
+    "evidence": "Server work, already ticked in the backlog item and linked as a separate backend PR."
+   },
+   {
+    "requirement": "backlog#775: play by name stays without AI.",
+    "status": "not-applicable",
+    "evidence": "Server behaviour that this frontend PR doesn't touch."
+   },
+   {
+    "requirement": "backlog#775: docs.",
+    "status": "not-applicable",
+    "evidence": "A separate checklist item; this PR covers the frontend item."
+   },
+   {
+    "requirement": "backlog#775: the same in the mobile app.",
+    "status": "not-applicable",
+    "evidence": "A separate checklist item outside this repository."
+   },
+   {
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "The PR only mentions #123 in the template's example comment; its related issue is backlog#775."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "The PR only mentions #123 in the template's example comment."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "The PR only mentions #123 in the template's example comment."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "The PR only mentions #123 in the template's example comment."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "A late AI response could overwrite a regular search the user ran in the meantime.",
+    "raised_by": [
+     "pullreview-6511357693",
+     "review-5057982874"
+    ],
+    "settled_by": [
+     "issue-8080761729"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Pressing \"Search with AI\" again left the user with no way back to their original description.",
+    "raised_by": [
+     "pullreview-6511884366",
+     "review-5058395355"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and meets the frontend requirements for music-assistant/backlog#775. Both earlier issues are fixed and covered by tests.\n\nA late AI response no longer replaces a regular search the user started in the meantime. \u201cSearch with AI\u201d is now disabled while the search box contains an AI suggestion, so pressing it again can't overwrite the user's original description.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The frontend item of music-assistant/backlog#775: the \"Search with AI\" button, the line below few results and the \"AI searched for\" line.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the frontend part of backlog#775 is met and both earlier requested changes are fixed. Only minor, optional points remain."
+ },
+ "request_id": "frontend-3786-issue-8082604040",
+ "seconds": 61.23520640899997,
+ "credits": 54.93136
+}
