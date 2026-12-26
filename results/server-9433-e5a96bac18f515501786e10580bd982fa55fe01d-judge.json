@@ -6,23 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The path is real: an unexpired target outranks the reported level and nothing notifies the source again when it expires. But it needs a change on the device itself within 2 seconds of a volume command to that same speaker. That window is a deliberate trade-off, documented at VOLUME_TARGET_EXPIRY and already used for volume steps. The only effect is an app slider that is off until the next group volume change.",
+    "reason": "The gap is real: a target is kept for 2 seconds even after the speaker confirms it, and its expiry triggers no new notification. It needs someone to change the loudest speaker on the device itself within 2 seconds of a volume command. The effect is limited to the app's slider being out of step until the next group volume change, so it is not broken core functionality.",
     "file": "music_assistant/controllers/players/state_updates.py",
     "line": 241
    },
    {
     "ids": [
-     "A2",
-     "B1"
+     "A1",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The demo comment still says group volume changes fire once at the group level, while the hook now also fires after a single member's change and can repeat a level. It is a small inaccuracy in a template comment; the docstring of the hook itself is updated and the existing plugins skip repeated levels.",
+    "reason": "The demo comment still says group volume changes fire once at the group level. It does not mention that a single member's change can trigger the hook or that the same volume can be passed more than once, as the updated on_volume_change docstring does. It is a comment only and breaks nothing.",
     "file": "music_assistant/providers/_demo_plugin_provider/__init__.py",
     "line": 430
    },
@@ -32,7 +32,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring where the team prefers one line. Its place above the tests matches the helpers in the neighbouring scenario tests, so only the docstring part holds.",
+    "reason": "The private helper stands above the public tests and has a multi-line docstring, which the review guidelines list as minor style points. Neighbouring scenario test files also place helpers before the tests that use them, so this is optional.",
     "file": "tests/scenarios/test_live_source_volume.py",
     "line": 15
    }
@@ -41,22 +41,22 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the example link in the PR template's comment. This PR is for support issue 7549 and changes server volume handling."
+    "evidence": "backlog#123 appears only as the example link in the PR template's hidden comment; this PR changes group volume notifications in the server."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend item, linked only through the PR template's example text."
+    "evidence": "backlog#123 is only the PR template's example link; this PR has no onboarding page."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend item, linked only through the PR template's example text."
+    "evidence": "backlog#123 is only the PR template's example link; this PR has no provider setup dialogs."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend item, linked only through the PR template's example text."
+    "evidence": "backlog#123 is only the PR template's example link; this PR has no frontend code."
    }
   ],
   "human_points": [],
@@ -66,7 +66,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover changes to a single speaker\u2019s volume both through Music Assistant and on the speaker itself. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover volume changes from Music Assistant and on the speaker itself, including when a speaker is slow to respond. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -80,9 +80,9 @@
     "draft": null
    }
   },
-  "summary": "The fix works as described and only minor points remain, so no changes are requested. The author tested it with fake speakers, not with a real Spotify session."
+  "summary": "No critical findings or problems remain; three minor points are left out of the review. A test on real speakers with a Spotify Connect session is not confirmed yet."
  },
- "request_id": "server-9433-issue-8093913148",
- "seconds": 42.84339605600002,
- "credits": 43.10682
+ "request_id": "server-9433-refresh-e5a96bac18f5-2612261315",
+ "seconds": 44.282440987,
+ "credits": 41.35084
 }
