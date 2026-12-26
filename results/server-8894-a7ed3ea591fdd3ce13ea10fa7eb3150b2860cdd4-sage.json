@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a7ed3ea591fdd3ce13ea10fa7eb3150b2860cdd4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/podcastfeed/helpers.py",
+   "line": 83,
+   "explanation": "Any host in the enclosure's redirect chain (tracker, CDN or a plain-http hop) that answers 401 with a Basic challenge is sent the user's feed username and password, with no check that it is related to the configured feed. Restrict the login to explicitly allowed hosts, such as the feed's own origin plus hosts the user approved, and refuse https-to-http downgrades.",
+   "principle": "Prior project decision: be explicit about which hosts may receive the configured credentials; a host requesting Basic authentication is not automatically trusted with them.",
+   "citation_url": "https://github.com/music-assistant/server/pull/8894#issuecomment-7800074156"
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 851,
+   "explanation": "When a feed redirects to another origin that answers with a Basic challenge, the Authorization header is deliberately re-sent there, undoing aiohttp's cross-origin credential stripping for any host or an http downgrade. Only retry with the login on an explicitly allowed origin; otherwise raise an error asking the user to update the feed URL.",
+   "principle": "Prior project decision: be explicit about which hosts may receive the configured credentials; a host requesting Basic authentication is not automatically trusted with them.",
+   "citation_url": "https://github.com/music-assistant/server/pull/8894#issuecomment-7800074156"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 63,
+   "explanation": "The private helper `_apply_submitted_values` has a multi-paragraph docstring with a parameter list that walks through its merge rules; `_validate_setup_data` and `_get_stream_source` also carry parameter lists. Reduce these to one line and keep any non-obvious reasoning in short inline comments.",
+   "principle": "Docstrings should tell the caller what a method does, not explain its internals; private-method docstrings stay to one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8894-push-a7ed3ea591fd",
+ "seconds": 109.28173128299998,
+ "credits": 85.6929
+}
