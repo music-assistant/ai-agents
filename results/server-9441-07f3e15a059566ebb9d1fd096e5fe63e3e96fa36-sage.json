@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "07f3e15a059566ebb9d1fd096e5fe63e3e96fa36",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex_connect/server.py",
+   "line": 275,
+   "explanation": "A poll only waits on the event that exists when it arrives, so a change that fires between the previous answer and the controller's next poll (e.g. the last step of a volume drag, or a player update right after a queue update) is lost and the controller shows stale state for up to 30 seconds. Regular playback does not cover this, because QUEUE_TIME_UPDATED is only sent on position jumps, not about once a second as the description says; keep a timeline revision per client and answer at once when it has moved since that client's last answer.",
+   "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex_connect/queue_sync.py",
+   "line": 470,
+   "explanation": "Pollers are woken only here, but `_handle_queue_items_updated` also changes the timeline: it creates a new Plex play queue (new playQueueID and item ids) after network calls and then only calls `_broadcast_timeline()`. The QUEUE_UPDATED sent with the items change has usually already answered the poll with the old playQueueID, so a polling controller can keep the outdated queue for up to 30 seconds; wake the pollers from `_broadcast_timeline()` so every timeline push also answers them.",
+   "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  }
+ ],
+ "request_id": "server-9441-push-07f3e15a0595",
+ "seconds": 82.734971814,
+ "credits": 74.41684
+}
