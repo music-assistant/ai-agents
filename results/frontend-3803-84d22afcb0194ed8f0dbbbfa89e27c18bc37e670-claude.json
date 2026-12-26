@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "84d22afcb0194ed8f0dbbbfa89e27c18bc37e670",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/login_page.ts",
+   "line": 6,
+   "explanation": "The name and value of this parameter are also hardcoded as `LOGIN_PAGE_QUERY = \"?local=1\"` in src/components/settings/sign-in/SignInPolicyCard.vue:198, which builds the address shown to administrators. If only one of them changes later, the settings page hands out an address that no longer brings back the password form.",
+   "fix": "Build the address in SignInPolicyCard.vue from `FULL_LOGIN_PARAM`, or export the complete query from this helper and use it there."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `signal` option of `openIdentityProvider` is optional and only checked with `signal?.aborted`, so linking an account, its other caller, passes none and behaves as before.",
+   "file": "src/composables/useLinkSignIn.ts",
+   "line": 51
+  },
+  {
+   "fact": "`canReturnToRemoteApp` now only asks for `supports_remote_app`, which the `AuthProvider` passed when linking an account still has.",
+   "file": "src/composables/useLinkSignIn.ts",
+   "line": 90
+  },
+  {
+   "fact": "Only the login page moves to `getSignInOptions`. `getAuthProviders` still sends `auth/providers` for the profile and account linking code.",
+   "file": "src/plugins/api/account.ts",
+   "line": 140
+  },
+  {
+   "fact": "The new required `showPasswordForm` prop of `LoginSignIn` is passed by Login.vue, the only place in `src/` that renders it.",
+   "file": "src/views/Login.vue",
+   "line": 41
+  },
+  {
+   "fact": "A refused sign-in now restores the address before `onRefused` runs, so `showLogin` reads the restored `?local=1` and keeps the password form.",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 299
+  },
+  {
+   "fact": "The countdown does nothing unless the step is still `auto-launch`, so taking the way out or losing the connection keeps it from starting a sign-in.",
+   "file": "src/composables/login/useSignInStep.ts",
+   "line": 62
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about a duplicated query parameter. By reading the code, the login page follows the sign-in policy, and the ways back to the password form hold up.",
+ "request_id": "frontend-3803-issue-8100827135",
+ "seconds": 268.52305311299995,
+ "credits": 140.11448
+}
