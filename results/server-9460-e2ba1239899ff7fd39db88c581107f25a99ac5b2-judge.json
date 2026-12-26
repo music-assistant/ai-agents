@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The overlap is real when the walk already fell back to Last.fm, but the top-up result is cached for a day or 14 days and resolved tracks are cached too. It costs about one extra throttled background request per seed per day, and the walk itself already asks Last.fm on each refill in that case.",
+    "reason": "The walk can already have asked Last.fm, so the top-up may repeat that request. The cost is small: the top-up answer is cached for at least a day, even when short or empty, and tracks resolved before come from the Last.fm provider's own cache.",
     "file": "music_assistant/providers/radio_playlist/__init__.py",
     "line": 348
    },
@@ -20,9 +20,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The Last.fm client turns a temporary failure into an empty list, so an outage is cached as a short result for a day and not retried on every refill. While a rate limit holds, the client also refuses to send requests. Only errors such as a rejected API key skip the cache, and those cost at most a throttled lookup per refill.",
+    "reason": "The Last.fm client catches ResourceTemporarilyUnavailable, which covers failed requests and rate limits, and returns an empty list. That is cached for a day, so an outage doesn't cause a new lookup on every refill. Searches that can't complete are also handled as unresolved items.",
     "file": "music_assistant/providers/lastfm_recommendations/api_client.py",
-    "line": 161
+    "line": 163
    },
    {
     "ids": [
@@ -31,24 +31,24 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The result can be resolved on one user's sources and then narrowed to little for another user, but this needs two users with different private services and the same seed. The second user then simply gets the mix as it was before this PR. Another account of the same streaming service is swapped in by visible_items. The suggested key would not fully fix it, because Last.fm's own cache of resolved tracks is also shared, and the existing similar tracks listing is shared and narrowed on read in the same way.",
+    "reason": "The lookup uses the triggering user's sources and its result is shared, so a user with other sources can get fewer extra tracks. It needs users with separate services starting a mix from the same track. Results are narrowed on every read, so nothing hidden is exposed and the mix only falls back to its behaviour without a top-up. The cited README section covers which user long-running work acts as, not cache keys.",
     "file": "music_assistant/providers/radio_playlist/__init__.py",
     "line": 370
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Nothing awaits this task, so a failure that is raised, such as a rejected API key, is only logged at debug level. It is not lost, the mix carries on without the extra tracks, and a test expects this silence, so it is optional.",
+    "reason": "create_task documents log_exceptions=False for callers that await the task and report failures themselves, and nothing awaits this one. The effect is small: request failures and rate limits are handled in the Last.fm client, and a rejected API key is already logged as an error by the recommendations refresh.",
     "file": "music_assistant/providers/radio_playlist/__init__.py",
     "line": 387
    },
    {
     "ids": [
      "A3",
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
@@ -59,34 +59,36 @@
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, admin only for now, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, with `requiresAdmin` for now, and the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as example text in the PR template comment; this PR changes the Endless Mix in the server."
+    "evidence": "pr.md: backlog#123 is only the example link in the PR template's comment; this PR changes Endless Mix in the server."
    },
    {
-    "requirement": "The onboarding page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link, unrelated to this PR."
+    "evidence": "pr.md: backlog#123 is only the example link in the PR template's comment; this is frontend work outside this PR."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link, unrelated to this PR."
+    "evidence": "pr.md: backlog#123 is only the example link in the PR template's comment; this is frontend work outside this PR."
    },
    {
-    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "requirement": "Use shadcn/Tailwind from `src/components/ui/*` only, with no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link, unrelated to this PR."
+    "evidence": "pr.md: backlog#123 is only the example link in the PR template's comment; this PR has no frontend code."
    }
   ],
   "human_points": [
    {
-    "point": "Use the shorter cache expiration whenever the lookup returns fewer tracks than requested, so a brief outage doesn't keep a mix repetitive for 14 days.",
+    "point": "Keep a lookup that returns fewer tracks than requested for the shorter time, so a brief outage doesn't leave a mix repetitive for two weeks.",
     "raised_by": [
      "pullreview-6516030501",
      "review-5061878637"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6516269112"
+    ],
     "status": "addressed"
    }
   ],
@@ -110,9 +112,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: the remaining points are minor, and the earlier point about how long short results are cached is fixed. The backlog item in the spec comes from the PR template's example text and doesn't apply."
+  "summary": "No changes requested: the confirmed points are all minor, and the earlier point about how long short results are kept is fixed. The backlog item in spec.md comes from the PR template's example link and doesn't apply."
  },
- "request_id": "server-9460-issue-8099726144",
- "seconds": 64.09630829299999,
- "credits": 67.67668
+ "request_id": "server-9460-issue-8099673152",
+ "seconds": 79.91062405999999,
+ "credits": 68.3141
 }
