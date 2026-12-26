@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c878fd1685cba056a98d307c63421996fae1cddb",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/CommandCenter.vue",
+   "line": 172,
+   "explanation": "The project standards ask for components under 300 to 400 lines, split into sub-components as they grow. This file is already well over 1,000 lines, and the AI line adds its own markup, label helpers and computed properties to it.",
+   "fix": "Move the AI line and its text and suggestion helpers into a small component such as `AiSearchLine.vue`, with typed props and emits for choosing a suggestion and going back to the typed text."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every ordinary search now dismisses the AI line and any pending answer through `runSearch`. AI searches keep their line because `showSuggestion` sets it after calling `search()`.",
+   "file": "src/composables/useAiSearch.ts",
+   "line": 141
+  },
+  {
+   "fact": "The watcher that resets the revealed result counts still reacts to the same inputs: the query, media types, artist type, Pages scope and sources. The filters only moved into `filterKey`.",
+   "file": "src/components/CommandCenter.vue",
+   "line": 564
+  },
+  {
+   "fact": "Both new API commands suppress the global error toast. A failed availability check only hides the AI button, and a failed suggestion request is shown in the AI line.",
+   "file": "src/plugins/api/index.ts",
+   "line": 4288
+  }
+ ],
+ "unread": [],
+ "summary": "The AI search meets the frontend requirements, and both issues raised earlier are fixed and covered by tests. One optional point remains: moving the AI line into its own component.",
+ "request_id": "frontend-3786-issue-8082738372",
+ "seconds": 80.77838310199999,
+ "credits": 66.70716
+}
