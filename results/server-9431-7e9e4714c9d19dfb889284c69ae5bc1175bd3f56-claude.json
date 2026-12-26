@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7e9e4714c9d19dfb889284c69ae5bc1175bd3f56",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3813,
+   "explanation": "If you press Next and select a live source or input while that track is still starting, `select_source` drops the step, so this check no longer matches and `transitioning` stays true with nothing left to clear it. The queue then ignores player updates and can keep showing as playing, so a later Play can resume the track at a position counted from the Next press.",
+   "fix": "End the transition and reset the position when a source takes the place of a step, while keeping the flag for a play or resume that follows. Add a test that selects a source while a Next is starting."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3687,
+   "explanation": "Powering off a stopped group while Next waits for its members ends the step here without resetting `resume_pos`, which still holds where the previous track was stopped. The next Play then starts the new track partway through; the updated test returns before checking this for the power-off case.",
+   "fix": "Reset `resume_pos`, the elapsed time and the last played position here, as `_call_off_step` does, and extend the power-off test case with a Play."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3182,
+   "explanation": "The new private methods `_step`, `_handle_step`, `_call_off_step` and `_play_step` have multi-line docstrings, most with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten them to one line and keep any needed reasoning in short inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A Play sent to the player while a paused speaker starts a Next resumes the queue instead of unpausing the old track, because a queue in transition counts as having lost its paused stream.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 639
+  },
+  {
+   "fact": "A Play sent to the queue is safe in the same case, because it only unpauses the player when the queue is not in transition.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3247
+  },
+  {
+   "fact": "MusicCast's automatic advance calls next only after checking that the player is idle on the expected item, so an immediate start suits it.",
+   "file": "music_assistant/providers/musiccast/player.py",
+   "line": 1044
+  },
+  {
+   "fact": "The party provider calls next once per successful skip vote and does not rely on the old one-second delay.",
+   "file": "music_assistant/providers/party/__init__.py",
+   "line": 897
+  },
+  {
+   "fact": "A further step cannot have its transition cleared by the start it cancels, because that start only clears the flag while the step state is still its own.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3813
+  },
+  {
+   "fact": "The new step fields are reset when a queue moves to another player, so a pending step does not carry over.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 473
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems remain when a starting Next is interrupted: selecting a source can leave the queue stuck in transition, and powering off a waiting group can make the new track start partway through. There is also one minor docstring point.",
+ "request_id": "server-9431-issue-8080971749",
+ "seconds": 318.432104008,
+ "credits": 178.59602
+}
