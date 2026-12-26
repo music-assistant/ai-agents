@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2aeeaf29dd8a130ce8bb53a2fa8c0f63b62f3624",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 317,
+   "explanation": "`update()` only fills `rating` when it is empty, because it isn't in the list of fields that may be overwritten. If a user changes a file's rating from 3 to 5 stars and the server merges the new metadata through `update()`, the item stays at 3; whether the server replaces the metadata instead can't be settled from this repository.",
+   "fix": "If ratings are refreshed through `update()`, add `\"rating\"` to the tuple next to `\"popularity\"` and add a short test like the one for `last_musicbrainz_lookup`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new field is keyword-only, optional and defaults to None, so existing constructor calls and stored metadata without a rating keep working.",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 263
+  },
+  {
+   "fact": "Summary items omit None-valued metadata fields, so listings of unrated items don't gain a key.",
+   "file": "music_assistant_models/media_items/summary.py",
+   "line": 41
+  }
+ ],
+ "unread": [],
+ "summary": "The new field is a safe, backwards compatible addition. One minor point: a changed rating isn't picked up when metadata is merged through `update()`.",
+ "request_id": "models-545-issue-8080575425",
+ "seconds": 24.208372252999993,
+ "credits": 18.27212
+}
