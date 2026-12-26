@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7b94092d34a00723b96b21a4d70889dd088cd2cc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/raumfeld/player.py",
+   "line": 2150,
+   "explanation": "On a Raumfeld room playing the queue as a flow stream (its default), the reveal calls on_player_media_updated, but _start_flow_announcement returns early because this queue item was already announced while hidden. The Raumfeld app then keeps the quiz name and logo it was last sent instead of the revealed song's details, although this player can update them mid-stream.",
+   "fix": "Remember the shown title (get_shown_as) with _announced_item_id, and announce the item again when it changes."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All new branches depend on get_shown_as, which returns None unless the item has the shown_as attribute, so items that were never hidden keep their old titles and artwork.",
+   "file": "music_assistant/helpers/player.py",
+   "line": 170
+  },
+  {
+   "fact": "Only the Music Quiz calls set_shown_as, so no other provider's queue items get hidden.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1829
+  },
+  {
+   "fact": "Plugins are awaited in on_queue_start before play_index runs, so a song started by the quiz is hidden before the player gets its media.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1914
+  },
+  {
+   "fact": "The next track is handed to the player through a timer of one second, and the media is built only then, so the quiz can hide a song right after adding it to the queue.",
+   "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+   "line": 341
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: Raumfeld flow playback doesn't refresh the song's details at the reveal. The linked spec describes an onboarding page unrelated to this PR, so the change was reviewed against its description and the project standards.",
+ "request_id": "server-9462-issue-8101709462",
+ "seconds": 220.294989404,
+ "credits": 172.94768
+}
