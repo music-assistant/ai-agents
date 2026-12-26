@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f14f2196616e8d1b88e8461e2dbc5b63237fe708",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 537,
+   "explanation": "The docstring of the private method `_with_title_to_show` spans several lines and has a parameter list. The team's review guidelines ask for one line on private methods.",
+   "fix": "Use one line: \"\"\"Return the media with the title the device gets to show.\"\"\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new title goes on a copy made with `replace`, so the media object of the caller keeps its plain title.",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 548
+  },
+  {
+   "fact": "With the setting off, which is the default, the media is returned unchanged, so existing players show the same title as before.",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 545
+  },
+  {
+   "fact": "The playback method entry is in the same block of protocol settings for every renderer that can play media, so the dependency of the new setting follows it to its prefixed key and keeps its value condition.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1811
+  },
+  {
+   "fact": "While a Music Assistant queue is active, the player state takes its title from the queue item and not from what the renderer reports, so the combined title doesn't show up there.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 1258
+  }
+ ],
+ "unread": [],
+ "summary": "The new setting is off by default, leaves existing players unchanged and is covered by tests for the current and the next track. One minor docstring point.",
+ "request_id": "server-9351-push-f14f2196616e",
+ "seconds": 60.55204620800001,
+ "credits": 64.17212
+}
