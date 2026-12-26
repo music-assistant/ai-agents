@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "957a98b9395c786d84a17ac77ad5aa1d91229d83",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 756,
+   "explanation": "This backport to stable includes a new settings migration that marks every music provider except Apple Music and then rewrites the stored 12-hour sync schedules of streaming providers to 24 hours. Leave the schedule change (#9346) and its migration out of this stable release and ship it with the next feature release.",
+   "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1034,
+   "explanation": "`option` can still be None here, because the configured default is only resolved later in the item loop. If the user's default enqueue option is add, next or replace next, a request that names no option still cancels the pending next/previous, so the lost-skip bug remains on that path.",
+   "principle": "Fix a problem at its root cause and correct owning location.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "Removing the ListenBrainz top tracks deletes the only caller of `can_look_up_recordings()`, so the method is now dead code. `store_listed_external_item()` in `media/base.py` is likewise only called from tests now, so nothing in production fills the listed-form cache that `queue_loader.py` still reads.",
+   "principle": "Prefer not keeping an abstraction or helper without a real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "server-9341-push-957a98b9395c",
+ "seconds": 141.85612275300002,
+ "credits": 297.30512
+}
