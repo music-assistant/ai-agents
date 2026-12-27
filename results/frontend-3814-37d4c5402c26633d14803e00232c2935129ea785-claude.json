@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "37d4c5402c26633d14803e00232c2935129ea785",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 1548,
+   "explanation": "The new field is optional, and its comment and a test case cover servers that don't send it. The frontend ships in lockstep with the server and the repository's CLAUDE.md rules out older-server fallbacks; the neighboring `supports_hide_played` is required.",
+   "fix": "Make the field a required boolean, drop the comment and the \"an older server\" test case, and add the field to the typed test fixtures that need it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "HomeWidgetRows is the only non-test caller of getRecommendationItems, and the new argument is optional and last, so existing calls keep their meaning.",
+   "file": "src/components/HomeWidgetRows.vue",
+   "line": 985
+  },
+  {
+   "fact": "The new request argument is only sent when the switch is on, so requests for all other rows are unchanged.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2222
+  },
+  {
+   "fact": "The filter suffix is only stripped from discover:// paths, through browsePathWithoutFilters, so the extended pattern doesn't affect other browse paths.",
+   "file": "src/helpers/browse_path.ts",
+   "line": 15
+  },
+  {
+   "fact": "FacetedFilter emits the toggle's id with its new state, so the shared handler can tell the two switches apart and hide_played still reaches its own preference.",
+   "file": "tests/components/FacetedFilter.test.ts",
+   "line": 214
+  }
+ ],
+ "unread": [],
+ "summary": "The switch is off by default, saved per user, and passed on to both the row's items and its \"View all\" link. One minor point about the older-server fallback in the types.",
+ "request_id": "frontend-3814-issue-8121663284",
+ "seconds": 58.404634637,
+ "credits": 56.54704
+}
