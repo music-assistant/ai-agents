@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "69eade5d9f6068caeedfc827f606b2e925619d96",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 908,
+   "explanation": "Playlist membership is checked only after fetching a limited random sample of the library. For example, previewing 20 tracks from a small playlist in a 50,000-track library samples just 60 candidates and will usually return nothing; resolve included playlists before sampling and use their matching library tracks as candidates."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 444,
+   "explanation": "Dynamic samples are still keyed by user only for favorites rules, although referenced playlists also have per-user access restrictions. Users with identical music sources but different playlist permissions can receive each other's results, and background refreshes run without the caller's identity; key playlist-filtered samples by user and restore that user during evaluation."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 325,
+   "explanation": "Playlist names and fallback URIs are included in shared descriptions and AI prompts even when the viewer cannot see the referenced playlist. The rules and listing APIs also return the new fields unfiltered because `_for_current_user` only hides folders; use counts in shared descriptions and redact inaccessible references and names from caller-facing rules while preserving them on save."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 325,
+   "explanation": "The summary joins playlist membership with the selected logic operator, so it can say 'Favorites only OR In playlist' while evaluation always requires playlist membership. Format mandatory membership and exclusion constraints separately from the OR-connected alternatives."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1038,
+   "explanation": "The new identity checks run synchronously for every candidate, including uncapped recursive folder results, without yielding to the event loop. Make this filtering cooperative or move the potentially large membership pass off the event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1085,
+   "explanation": "The new private playlist helpers and expanded `_apply_exclusions` docstring use multiline descriptions and parameter lists. Keep private-method docstrings to one line and put necessary implementation explanations beside the relevant code."
+  }
+ ],
+ "request_id": "server-9230-push-69eade5d9f60",
+ "seconds": 29.339211725999974,
+ "credits": 199.8102
+}
