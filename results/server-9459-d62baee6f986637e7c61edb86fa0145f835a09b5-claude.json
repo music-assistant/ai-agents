@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d62baee6f986637e7c61edb86fa0145f835a09b5",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The fade only runs for a hold. A plain stop goes through _stop_playback(hold=False) and still ends the stream at once.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2754
+  },
+  {
+   "fact": "The fake pause sets the paused state before it awaits hold(), so the player shows as paused while the longer hold() fades the music out.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1184
+  },
+  {
+   "fact": "A sync group awaits the hold of its session protocol, so a group pause also waits for the fade of its leader's session.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 543
+  },
+  {
+   "fact": "Resetting the session cancels a fade that is still in place, so it can't carry over into the next playback.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3960
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The fade is limited to pauses and falls back to a cut where it can't run, and the README now covers pausing near the end of the queue.",
+ "request_id": "server-9459-issue-8107469310",
+ "seconds": 108.051116934,
+ "credits": 127.75258
+}
