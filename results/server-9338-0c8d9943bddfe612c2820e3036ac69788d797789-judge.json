@@ -10,31 +10,31 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on this PR and answered by a maintainer: the cursor fetches 64 rows at a time from the database thread, so the loop suspends between batches. Rows are grouped into 15-minute buckets in SQL first, and the work per row is tiny, so a stall long enough to affect playback is not plausible. The existing statistics iterate the same way.",
-    "file": "music_assistant/controllers/statistics/time_series.py",
-    "line": 522
+    "reason": "Already raised on this line and answered by the maintainer. The rows come straight from the database cursor, which fetches them in batches from its own thread (64 rows by default in aiosqlite), so the loop suspends regularly. The work per row is one time conversion and one dict update, rows are already grouped per 15 minutes, and the existing statistics iterate the same way. A stall of a few hundred milliseconds is not plausible.",
+    "file": "music_assistant/helpers/database.py",
+    "line": 313
    }
   ],
   "spec": [
    {
-    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time.",
+    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (server#9337, frontend#3753).",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns this to music-assistant/server#9337, which this PR is stacked on."
+    "evidence": "Covered by music-assistant/server#9337, which this PR is stacked on."
    },
    {
-    "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
+    "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio (server#9338, frontend#3754).",
     "status": "met",
     "evidence": "Server part: music_assistant/controllers/statistics/time_series.py:168 and music_assistant/controllers/player_queues/playback_tracker.py:1055; covered by test_listening_time_activity_adds_track_lengths_and_sessions in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3754."
    },
    {
-    "requirement": "Top radio stations by listening time.",
+    "requirement": "Top radio stations by listening time (server#9338, frontend#3763).",
     "status": "met",
     "evidence": "Server part: music_assistant/controllers/statistics/time_series.py:285; covered by test_listening_time_groups_session_seconds_by_item in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3763."
    },
    {
-    "requirement": "Finished books, e.g. \"books finished this year\".",
+    "requirement": "Finished books, e.g. \"books finished this year\" (server#9491, frontend#3811).",
     "status": "not-applicable",
-    "evidence": "The backlog item says this is a separate PR that has not started."
+    "evidence": "Assigned to music-assistant/server#9491, not to this PR."
    }
   ],
   "human_points": [],
@@ -44,7 +44,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! This looks good and meets the server requirements in music-assistant/backlog#696 for listening time by weekday and hour, including radio, and for ranking radio stations by listening time. A maintainer will take it from here.",
+  "review": "Thanks @fmunkes! This looks good and meets the server requirements assigned to this PR in music-assistant/backlog#696. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -54,13 +54,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server side of music-assistant/backlog#696 for listening time by weekday and hour, including radio, and for top radio stations by listening time.",
+    "covers": "The server side of backlog#696 for listening time by weekday and hour, including radio, and for top radio stations by listening time.",
     "draft": null
    }
   },
-  "summary": "No changes are needed. The server requirements this PR covers are met, and the one reported event-loop concern was already answered on the PR."
+  "summary": "No changes are needed. The server parts of the backlog item assigned to this PR are met."
  },
- "request_id": "server-9338-push-0c8d9943bddf",
- "seconds": 34.33923287499999,
- "credits": 42.9788
+ "request_id": "server-9338-refresh-0c8d9943bddf-2612271352",
+ "seconds": 40.61493031699999,
+ "credits": 46.77522
 }
