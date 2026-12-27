@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8e6ac1961c4c44bd02025737b12ac184871a656a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 459,
+   "explanation": "`library_items` is registered as the public API command `music/tracks/library_items`, so `year_from`/`year_to` are new parameters on an existing client-facing command, but the PR leaves `API_SCHEMA_VERSION` at 145. Bump it so non-bundled clients can detect the filter, unless 145 is already higher than the version in the latest release (nightlies included), which could not be checked here.",
+   "principle": "MUST bump API_SCHEMA_VERSION for a new or changed parameter on an existing API command, so clients that are not bundled with the server can gate on it; one bump covers all client-visible changes since the last release.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 99,
+   "explanation": "`LIBRARY_PAGE_SIZE` is added but never used anywhere in the repository; the year filter runs in SQL and does no paging. Remove the constant.",
+   "principle": "Prefer the simplest solution that works; keep code simple and maintainable, without unused leftovers.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 354,
+   "explanation": "An open-ended range renders as `Track release year: 1950-` or `Track release year: -1959`, while the sibling `_format_year_range` writes `from 1950` / `to 1959`. This text appears in the playlist description and is fed to the AI description prompt, so reuse the sibling's wording, ideally through one shared range formatter.",
+   "principle": "Prefer reusing existing helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8133-push-8e6ac1961c4c",
+ "seconds": 57.116296713,
+ "credits": 73.35758
+}
