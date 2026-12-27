@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cea8a6b097bc439711ce428f735c830cf3e947e9",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A regular token with no recorded server still works on any direct connection, so existing local sessions and the token from first-run setup keep signing in. Over Remote Access such a token now leads to the sign-in form.",
+   "file": "src/plugins/auth.ts",
+   "line": 90
+  },
+  {
+   "fact": "bindPersistentToken no longer replaces a recorded server. Its only caller is completeInitialization, and every sign-in records its server through setToken before that runs.",
+   "file": "src/App.vue",
+   "line": 246
+  },
+  {
+   "fact": "The reconnect path compares the token with the live connection. The API sets its base URL and remote flag once per initialize, and a transport reconnect does not change them, so a session keeps its token when it reconnects to the same server.",
+   "file": "src/plugins/api/index.ts",
+   "line": 308
+  },
+  {
+   "fact": "Only the join and dashboard code flows call tryGuestCodeAuth. The guest token check accepts party guests, quiz guests and dashboard viewers, so all three session types still pass.",
+   "file": "src/views/Login.vue",
+   "line": 874
+  },
+  {
+   "fact": "A login token in the address is dropped only in remote-only mode when this tab has no recent sign-in recorded. Pages served by the server itself still accept it, as before.",
+   "file": "src/views/Login.vue",
+   "line": 1329
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. Saved sign-ins are now used only for the server they belong to, new remote servers get a confirmation step first, and the added tests cover both.",
+ "request_id": "frontend-3823-push-cea8a6b097bc",
+ "seconds": 135.49132547100004,
+ "credits": 105.43344
+}
