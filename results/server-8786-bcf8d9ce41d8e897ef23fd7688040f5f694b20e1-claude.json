@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bcf8d9ce41d8e897ef23fd7688040f5f694b20e1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 395,
+   "explanation": "Music Assistant stamps a completed play when it ends, but a scrobble from another client can carry the start time. After a full listen the two are one track length or slightly more apart, so this exclusive window can miss the duplicate and count the play twice. Whether a user's history holds such start-stamped scrobbles can't be settled from the code.",
+   "fix": "Extend the lower or upper bound by a small margin beyond the track duration to cover start-stamped scrobbles, and add a test for a play stamped one full duration after the scrobble."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 466,
+   "explanation": "The default search fails completely when any enabled music source visible to the user isn't loaded, even one that could never supply tracks, such as a podcast or radio source. One broken source then blocks every default search until the caller lists providers explicitly.",
+   "fix": "Only raise for unloaded sources that can search for tracks, or skip them and report the affected results as incomplete."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_play_history keeps its parameters, default media types, ordering and ItemMapping result; only its query moved into a shared helper, so existing callers see the same behavior.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 558
+  },
+  {
+   "fact": "The new HistoryMixin and WrapMixin constructors both call super().__init__(mass), and StatisticsController does too, so the state of both mixins is initialized.",
+   "file": "music_assistant/controllers/statistics/controller.py",
+   "line": 20
+  },
+  {
+   "fact": "Wrap invalidation drops every cached season and timezone of one user, because the user ID is the first argument in the cache key; a wrap still being computed during the drop is not stored.",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 102
+  },
+  {
+   "fact": "API_SCHEMA_VERSION goes from 145 to 146, which covers the three new API commands. The import only uses existing play_history columns, so no database migration is needed.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found; two minor points remain, on start-stamped scrobbles in the duplicate check and on unloaded sources blocking the default search. A maintainer still needs to decide whether a whole Last.fm history may be searched and imported unattended.",
+ "request_id": "server-8786-push-bcf8d9ce41d8",
+ "seconds": 96.52916004200002,
+ "credits": 123.36122
+}
