@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3ec822a734b92a81732f6b46f6572c3a8df88e15",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 409,
+   "explanation": "The last-sign-in guard uses the policy in force right now, which temporarily returns true while the identity provider is unreachable or not loaded yet. A non-admin with a password can then unlink their only identity, and once the provider recovers their password is refused again and they are locked out; for this guard, check the stored password_login_enabled setting instead of the fail-open result.",
+   "principle": "Review for correctness and bugs: the PR states that people keep their last linked sign-in while their password is switched off, so a temporary fail-open must not allow an irreversible unlink.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 592,
+   "explanation": "Non-admin passwords can now be refused here, but User.login_methods still lists \"password\" for every user who has one, while the README and the auth/user and auth/users docs describe it as the ways a user can sign in. Clients will show a sign-in method that does not work, so either apply the policy in fill_login_methods or document that \"password\" only means one is set.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9461-issue-8110914956",
+ "seconds": 58.03039963100002,
+ "credits": 108.41154
+}
