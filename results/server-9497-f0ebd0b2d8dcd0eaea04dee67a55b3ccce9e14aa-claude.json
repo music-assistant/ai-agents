@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f0ebd0b2d8dcd0eaea04dee67a55b3ccce9e14aa",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "encoder_args now takes the output format and a required segment length. Its only caller outside hls_stream.py passes both, and the FLAC arguments it returns are unchanged.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3273
+  },
+  {
+   "fact": "The codec only changes for a player that lists 5.1 or 7.1 in a codec whose stereo stream lacks that layout. Sonos lists every codec in stereo only, so its streams stay as they are.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 427
+  },
+  {
+   "fact": "Sendspin lists 5.1 and 7.1 formats without deliveries, so its items go out as a stream without a length. multi_channel_codec only picks a codec whose delivery is not STREAM, so Sendspin keeps its codec.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 314
+  },
+  {
+   "fact": "In flow mode queue_item_codec returns output_codec_for with source_is_lossy at its default of False, the same value the old expression gave, so flow streams keep their codec.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 972
+  },
+  {
+   "fact": "The codec of the item replaces the one in the url only for requests for a part of an HLS stream. Plain stream and file requests still use the codec their url names.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1667
+  },
+  {
+   "fact": "The stereo sources setting is left out only when a layout is listed and none of its codecs belongs to a playback quality or live source level. A player with only a stored layout keeps the setting.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 2178
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: the Dolby Digital Plus path is consistent from codec choice to HLS segments, and existing players keep their streams. The code, tests and documentation agree, and no schema bump is needed.",
+ "request_id": "server-9497-issue-8130017272",
+ "seconds": 114.144798186,
+ "credits": 135.94888
+}
