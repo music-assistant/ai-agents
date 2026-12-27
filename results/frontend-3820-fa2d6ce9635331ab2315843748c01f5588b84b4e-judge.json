@@ -6,55 +6,57 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Outside remote-only mode the page offers no remote ID field, so a remote sign-in normally starts there only after both the current host and the saved address failed to answer. One of them would have to come back during the short trip to Home Assistant. Even then the user only gets a sign-in form, and the returned token stays stored for its own server.",
+    "reason": "Not plausible in normal use. The hosted app and remote=1 pages stay in remote-only mode, where the sign-in's remote ID is used without trying a local address. Elsewhere the login page has no remote ID input, so a remote sign-in normally starts only after the current host and saved address failed to connect. One of them would have to come up during the authorization. Even then the token stays recorded for its own server and the user only sees a sign-in form. The local-first order also predates this PR.",
     "file": "src/views/Login.vue",
-    "line": 1661
+    "line": 1490
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Two existing fallback tests still expect an empty sessionStorage because the mocked API stays on a direct connection, while a real remote connection now saves the sign-in there. The new tests run the same fallbacks with a remote connection and check the full return, so the behaviour is covered and only the old assertions are outdated.",
+    "reason": "The two older fallback tests do run with isRemoteConnection false, so their empty sessionStorage assertions don't reflect a real remote connection. No behaviour is left untested: the new tests set the remote connection through visit() and cover the same sign-ins, with and without a challenge or state, including the return to the right server.",
     "file": "tests/views/Login.test.ts",
-    "line": 24
+    "line": 1557
    }
   ],
   "spec": [
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "The PR only mentions backlog#123 as the example in the description template's hidden comment; it changes saved sign-ins, not onboarding."
+    "evidence": "backlog#123 appears only as the example in the PR template's comment; this PR is a backport of #3817 about saved sign-ins."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the template's example link; this PR has no onboarding page."
+    "evidence": "backlog#123 appears only as the example in the PR template's comment; the PR doesn't touch onboarding."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the template's example link; this PR doesn't touch provider setup."
+    "evidence": "backlog#123 appears only as the example in the PR template's comment; the PR doesn't touch these dialogs."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the template's example link; this PR adds no UI."
+    "evidence": "This requirement is for the onboarding page of backlog#123, which this PR doesn't cover; the PR changes no templates."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8127023600"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This backport looks good. The new tests cover switching servers, completing a Remote Access sign-in in the original tab, and keeping guest and dashboard sessions working as before.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This backport looks good. Saved sign-ins stay with the right server, Remote Access sign-ins can only finish in the tab that started them, and guest and dashboard sessions work as before.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -68,9 +70,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: one finding was rejected as unrealistic and one was lowered to minor. The linked backlog item is only the description template's example, so its requirements don't apply."
+  "summary": "No changes requested: saved sign-ins are held to their own server and the new tests cover it. The only remaining point is a minor one about two older test assertions."
  },
- "request_id": "frontend-3820-issue-8125581380",
- "seconds": 69.04488245699997,
- "credits": 71.99856
+ "request_id": "frontend-3820-refresh-fa2d6ce96353-2612271809",
+ "seconds": 53.50993451900001,
+ "credits": 63.29946
 }
