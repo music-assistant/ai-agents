@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "df13351a0b388ed61e7c9c96e06594ead12477e1",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 535,
+   "explanation": "A capped artist search triggers a separate catalogue search for every unmatched title on every capped provider, potentially 200 additional searches per provider for one import batch. Limiting concurrency does not limit this request amplification; keep title searches explicit or impose a small fixed fallback budget."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 364,
+   "explanation": "The mapping lookup bypasses the shared-catalogue guard above: PROVIDER_MAPPING_JOIN falls back to a domain match even for local or account-specific IDs. Once such a track has a library mapping, an unrelated account's domain-stamped play can incorrectly block its import as a duplicate."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 310,
+   "explanation": "Both import APIs advertise provider domains as valid inputs, but strict provider resolution requires an exact instance ID. Passing a streaming domain such as `spotify` fails even when a matching candidate was cached; either resolve the domain unambiguously against cached visible candidates or document that an instance ID is required."
+  }
+ ],
+ "request_id": "server-8786-push-df13351a0b38",
+ "seconds": 38.65906726899999,
+ "credits": 126.9604
+}
