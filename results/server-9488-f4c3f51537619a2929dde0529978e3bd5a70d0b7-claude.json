@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f4c3f51537619a2929dde0529978e3bd5a70d0b7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/chromecast/player.py",
+   "line": 1357,
+   "explanation": "A group's FLAC delivery now follows its live member list, and every HLS part request checks it again. If an LG speaker joins an all-Google group mid-track, `item_delivery` returns STREAM despite the settled HLS choice, so `_serve_hls` (controller.py:2739) looks for a live stream that doesn't exist and answers the next segment with a 404, which can break off playback.",
+   "fix": "Keep serving an HLS stream that has already started for the rest of its session, for example by looking up the kept stream in `_serve_hls` before checking the delivery again. Add a test that changes the group's members between two segments."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 391,
+   "explanation": "This row still says Cast devices in general get FLAC tracks as HLS, but that now only holds for Google and Samsung devices and groups made up of those. Only the next row, about streams without a length, mentions the limit.",
+   "fix": "Name the Google and Samsung limit in this row too."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`short_segments` defaults to False and the only production code that creates an `HlsStream` passes the player's own trait, so players that don't set the trait keep their segment length.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2764
+  },
+  {
+   "fact": "`needs_short_hls_segments` is False in the base class and only the Cast player overrides it, so Sonos and Bluesound players keep ten-second segments for sources that are read ahead.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 584
+  },
+  {
+   "fact": "The number of kept segments is derived from the segment length, so two-second segments still keep 30 seconds of audio for a resume.",
+   "file": "music_assistant/controllers/streams/hls_stream.py",
+   "line": 304
+  },
+  {
+   "fact": "A universal group picks a codec its member takes as a plain stream, so Cast speakers of other brands can now get its shared stream in FLAC, while Google and Samsung ones still get it uncompressed.",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 427
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a Cast group whose members change mid-track can lose the HLS stream it is playing. One minor point about the README.",
+ "request_id": "server-9488-issue-8119353317",
+ "seconds": 136.841694239,
+ "credits": 118.36152
+}
