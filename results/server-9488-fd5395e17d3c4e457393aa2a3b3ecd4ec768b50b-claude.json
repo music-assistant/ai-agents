@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fd5395e17d3c4e457393aa2a3b3ecd4ec768b50b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/chromecast/player.py",
+   "line": 1356,
+   "explanation": "A Cast group's FLAC delivery now follows its live member list, so adding a speaker of another brand while a track plays as HLS flips it to a plain stream. `item_delivery` (delivery.py:104-109) then returns STREAM despite the settled HLS choice, `_serve_hls` falls through to `_serve_live_item`, and the next `<n>.m4s` request gets a 404 because no live stream exists, so playback breaks off.",
+   "fix": "Keep the answer fixed for the playback session, or let `_serve_hls` serve a kept HLS stream before it asks for the delivery again, as `serve_queue_flow_stream` does for a live flow stream."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`needs_short_hls_segments` defaults to False, and only the Chromecast protocol overrides it, so Sonos and Bluesound players keep ten second segments for sources that are read ahead.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 577
+  },
+  {
+   "fact": "The only production code that creates an `HlsStream` passes `short_segments` by keyword, and the new parameter defaults to False, so the changed signature breaks no caller.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2764
+  },
+  {
+   "fact": "The renamed `REALTIME_SEGMENT_SECONDS` has no references left in the repository, and a realtime source still gets two second segments.",
+   "file": "music_assistant/controllers/streams/hls_stream.py",
+   "line": 300
+  },
+  {
+   "fact": "A flow stream that already runs as live HLS is looked up before the delivery is worked out again, so a change in a group's members does not break it. Single items have no such lookup.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1171
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a Cast group whose members change during a track can lose its HLS stream. The supplied spec covers an unrelated onboarding page and the linked issue's text was not included, so the fix was checked against the PR description only.",
+ "request_id": "server-9488-issue-8119448032",
+ "seconds": 109.54818123799998,
+ "credits": 125.40458
+}
