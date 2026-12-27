@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6764d4fbf0e89acc22a6b9b3caef11b073c549d6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/Login.vue",
+   "line": 2115,
+   "explanation": "When a Home Assistant sign-in on a new server is cancelled or refused, the page has reloaded and `confirmedRemoteId` is lost, so the user gets the new-server step again. That step doesn't show `loginError`, so the reason stays hidden until they press Continue.",
+   "fix": "Show the login error on the new-server step too, or treat the server of a returned sign-in as already confirmed, since the user continued past this step to start it."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/login/LoginNewServer.vue",
+   "line": 40,
+   "explanation": "The main button is forced to uppercase with a copied `tracking-[0.0892857143em]` value, while the main Connect and Sign In buttons on the same screen use `text-none`. The label casing therefore changes between steps, and the unexplained number goes against the no-magic-numbers standard.",
+   "fix": "Drop `uppercase` and the custom tracking from the main button, and preferably from the second button too."
+  },
+  {
+   "severity": "minor",
+   "file": "docs/REMOTE_ACCESS.md",
+   "line": 243,
+   "explanation": "The \"Connect Remotely\" steps go straight from entering the Remote ID to entering the username and password, so they miss the new confirmation step on a first sign-in.",
+   "fix": "Add a step saying that a server that is new on this device first asks you to check its name and Remote ID."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new-server step needs a remote connection (`isRemoteConnection` or `api.isRemoteConnection`), so the direct-connection paths that now call `showSignIn` still go to the login form.",
+   "file": "src/views/Login.vue",
+   "line": 1893
+  },
+  {
+   "fact": "`connectRemote` sets `currentRemoteId` before it connects, and only `disconnect` clears it, so the ID is there when `showLogin` checks whether the server is known.",
+   "file": "src/plugins/remote/connection-manager.ts",
+   "line": 155
+  },
+  {
+   "fact": "Join and dashboard codes are both exchanged in `tryGuestCodeAuth`. The new token check accepts party guests, quiz guests and dashboard viewers, so all three existing code flows still pass.",
+   "file": "src/views/Login.vue",
+   "line": 874
+  },
+  {
+   "fact": "A stored session the server accepts still emits `authenticated` before any sign-in step is shown, so users with a valid session don't see the new step, and App.vue then remembers their server.",
+   "file": "src/App.vue",
+   "line": 273
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found: the new step covers the remote sign-in routes and leaves direct connections and guest joins alone. Three minor points: a hidden error after a failed Home Assistant sign-in, inconsistent button styling and a missing step in the docs.",
+ "request_id": "frontend-3821-issue-8126131903",
+ "seconds": 131.03135918399994,
+ "credits": 103.45662
+}
