@@ -1,0 +1,95 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3f0905f7b2005faef1102db6aa97d152700f754a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The only production caller of set_identifiers() is AcoustID's post_analysis(), and _start_analysis() declines any track that already has an ISRC or MusicBrainz recording id. Spotify, Tidal, Deezer, Qobuz and Apple Music parsers put the ISRC on the track, so those tracks never reach the lookup. AcoustID analysis of streaming tracks is also opt-in. The new tests call set_identifiers() directly, so they don't show this.",
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 392
+   },
+   {
+    "ids": [
+     "A2",
+     "B2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "suppress(Exception) around the lookup and the date assignment hides every error without a log line. The project's standards ask for specific, expected exception types, and _fetch_mb_extras() already catches and logs the expected MusicBrainz errors.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2758
+   },
+   {
+    "ids": [
+     "B3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The 'After a match' section lists what is written to the library track, and a match can now also store a release year. The repository's instructions require a README that a change makes incomplete to be updated in the same PR.",
+    "file": "music_assistant/providers/acoustid_lookup/README.md",
+    "line": null
+   },
+   {
+    "ids": [
+     "A3",
+     "B4",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list, where the team keeps these to one line. The set_identifiers() docstring also doesn't mention the release year.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2748
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! Looking up missing years in MusicBrainz makes sense, but the lookup runs in the wrong place to help most streaming tracks.\n\n**Requested changes**\n\n1. [CRITICAL] Streaming tracks that already have an ISRC still won't get a missing release year (see the comment on `tracks.py`).\n2. [PROBLEM] If the lookup fails, there's no record of what went wrong (see the comment on `tracks.py`).\n3. [PROBLEM] The \u201cAfter a match\u201d section of `music_assistant/providers/acoustid_lookup/README.md` doesn't mention that an AcoustID match can now save a release year. Add that detail, or leave the README unchanged if you move the lookup out of `set_identifiers()`.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 975,
+    "body": "[CRITICAL] Only AcoustID calls this code, and it skips tracks that already have an ISRC or a MusicBrainz recording ID. Services like Spotify and Tidal usually supply an ISRC, so their tracks can still be missing from playlists filtered by year. Move the lookup to the track metadata refresh in `music_assistant/controllers/metadata/enrichment.py` and test that refreshing a track that already has an ISRC fills in its missing year.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2758,
+    "body": "[PROBLEM] If the year stays blank, there's no way to tell from the logs whether MusicBrainz was unavailable or a bug prevented the year from being saved. Follow the AcoustID provider's [error-handling pattern](https://github.com/music-assistant/server/pull/3096#discussion_r2768368356): catch only expected lookup failures (`MusicAssistantError`, `aiohttp.ClientError`, `TimeoutError` and `json.JSONDecodeError`) and log them at debug level.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical and two problems: streaming tracks that already have an ISRC never reach the new year lookup, its errors are silently hidden, and the AcoustID README is incomplete."
+ },
+ "request_id": "server-9512-push-3f0905f7b200",
+ "seconds": 42.70140349600001,
+ "credits": 39.72508
+}
