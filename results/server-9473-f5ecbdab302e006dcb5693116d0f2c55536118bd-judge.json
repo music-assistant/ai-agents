@@ -10,46 +10,51 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "An admin signed in through Ingress already holds users.impersonate, and the API's impersonation check looks at that scope, not at how the caller signed in. The MCP server now follows the same rule, so this gives no new access. The user is only switched when the admin's own request names another linked user, and the tool's scopes are still checked for both accounts. A regular Ingress user still can't switch, which the existing test covers.",
-    "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
-    "line": 328
+    "reason": "The code path exists, but it has no plausible way to go wrong in normal use. Home Assistant sends this _meta key with a bearer token, not through a signed-in admin's Ingress session. An admin holds users.impersonate and can already act for another user through the API, so nothing is escalated. The tool's scopes are checked for both the authenticated and the impersonated user. A regular Ingress user still has _meta ignored, which the existing test covers.",
+    "file": "music_assistant/providers/mcp_server/auth.py",
+    "line": 63
    }
   ],
   "spec": [
    {
     "requirement": "backlog#778: Server: accept the Home Assistant user of a call from any token that may act for another user.",
     "status": "met",
-    "evidence": "music_assistant/providers/mcp_server/auth.py:63; tests/providers/mcp_server/test_mcp_server.py:434 covers admin, service and regular accounts, and an unlinked Home Assistant user"
+    "evidence": "music_assistant/providers/mcp_server/auth.py:63; covered by test_meta_impersonation_follows_the_scope_of_the_token in tests/providers/mcp_server/test_mcp_server.py for admin, service and regular user tokens"
    },
    {
-    "requirement": "backlog#778: Home Assistant core `mcp`: accept `url` and `token` from another integration, and send the user of a call for such a server.",
+    "requirement": "backlog#778, What we build: Home Assistant links the MCP server of a Music Assistant server that does not run as add-on, with the same card and one click.",
     "status": "not-applicable",
-    "evidence": "Work in Home Assistant core (home-assistant/core#200008), outside this server PR."
+    "evidence": "The linking is built in Home Assistant core; this PR covers only the server item of the checklist."
    },
    {
-    "requirement": "backlog#778: Home Assistant core `music_assistant`: offer the MCP server when the plugin is loaded, update the token after a new sign-in, skip a server that runs as add-on.",
+    "requirement": "backlog#778: Home Assistant core mcp: accept url and token from another integration, and send the user of a call for such a server.",
     "status": "not-applicable",
-    "evidence": "Work in Home Assistant core, outside this server PR."
+    "evidence": "Tracked in home-assistant/core#200008, outside this repository."
+   },
+   {
+    "requirement": "backlog#778: Home Assistant core music_assistant: offer the MCP server when the plugin is loaded, update the token after a new sign-in, skip a server that runs as add-on.",
+    "status": "not-applicable",
+    "evidence": "Work in Home Assistant core, outside this repository."
    },
    {
     "requirement": "backlog#778: Agree the hand-over with the Home Assistant team.",
     "status": "not-applicable",
-    "evidence": "Coordination between the teams, not part of the server code."
+    "evidence": "Coordination, not part of this code change."
    },
    {
     "requirement": "backlog#778: Lab run: a tool call as the linked user, and an assistant through Home Assistant's MCP server.",
-    "status": "met",
-    "evidence": "Ticked as done in backlog#778."
+    "status": "not-applicable",
+    "evidence": "Not a code requirement for this PR; the backlog item already has it ticked."
    },
    {
-    "requirement": "backlog#384: Docs page for the MCP server, with a token example per assistant and a pointer from the community plugin page.",
+    "requirement": "backlog#384: Docs page for the MCP server under the Home Assistant integration docs, a token example per assistant, and the community plugin page pointing at the built-in server.",
     "status": "not-applicable",
-    "evidence": "The PR description says the documentation follows separately with backlog#384."
+    "evidence": "The PR description says the documentation follows separately with this item."
    },
    {
     "requirement": "backlog#123: Wizard page at /onboarding.",
     "status": "not-applicable",
-    "evidence": "Frontend work that is only named in the example text of the PR template, not linked as the item for this PR."
+    "evidence": "Frontend work that is only named in the example text of the PR template."
    }
   ],
   "human_points": [],
@@ -59,7 +64,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the server requirement for music-assistant/backlog#778. The tests cover admin, service and regular accounts, as well as a Home Assistant user without a linked Music Assistant account.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the server requirement for music-assistant/backlog#778. The tests cover admin, service and regular accounts, confirming that only accounts with permission to act for another user can run calls as the linked Home Assistant user.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,13 +74,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server item of music-assistant/backlog#778: accept the Home Assistant user of an MCP call from any token that may act for another user.",
+    "covers": "The server item of music-assistant/backlog#778: accept the Home Assistant user of an MCP call from any token that may act for another user. The Home Assistant core work and the docs are separate.",
     "draft": null
    }
   },
-  "summary": "No changes are needed. The server requirement of backlog#778 is met and covered by tests."
+  "summary": "No changes needed. The server item of music-assistant/backlog#778 is met and covered by tests."
  },
- "request_id": "server-9473-refresh-f5ecbdab302e-2612270134",
- "seconds": 36.565681434,
- "credits": 31.38634
+ "request_id": "server-9473-refresh-f5ecbdab302e-2612270137",
+ "seconds": 36.78471007000002,
+ "credits": 39.7048
 }
