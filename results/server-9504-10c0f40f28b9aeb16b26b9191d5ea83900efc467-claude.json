@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "10c0f40f28b9aeb16b26b9191d5ea83900efc467",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/sign_in_policy.py",
+   "line": 190,
+   "explanation": "What is in force now follows the stored provider config, but `AUTH_SIGNIN_METHODS_UPDATED` is only sent when a loaded auth provider unloads. If an administrator disables or removes a provider that failed to load (or `hass` while it is not loaded), passwords work again but an open login page is not told until it fetches the methods again.",
+   "fix": "Also signal `AUTH_SIGNIN_METHODS_UPDATED` when the config of an auth provider, or of a provider it depends on, is disabled or removed while it is not loaded."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/sign_in_policy.py",
+   "line": 169,
+   "explanation": "The docstring of the private method `_can_disable_password_login` grew to several lines, while the team's review guidelines keep private-method docstrings to one line.",
+   "fix": "Keep the first line and move the difference between switching off and staying off to a short inline comment at the `if self._password_login_enabled` branch."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Administrators skip the policy check when they sign in with a password, so keeping passwords off during an outage does not lock out an administrator who has a password.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 593
+  },
+  {
+   "fact": "The last-way-in check reads only the stored password_login_enabled value, so the changed meaning of can_disable_password_login does not affect unlinking.",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 441
+  },
+  {
+   "fact": "get_provider_configs leaves out configs whose domain has no registered manifest, so the manifest lookup in _get_set_up_provider_ids does not raise for a provider that is gone.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 133
+  },
+  {
+   "fact": "Only music sources are hidden from a restricted caller, so the policy sees every auth provider config whoever asks.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 984
+  },
+  {
+   "fact": "Home Assistant links always carry the provider_id 'homeassistant', which is what the hass_auth config is mapped to.",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 341
+  }
+ ],
+ "unread": [],
+ "summary": "Password sign-in stays off during an outage as described, and administrators can still use their password. Two minor points: a missing update event for providers that are not loaded, and a docstring style point.",
+ "request_id": "server-9504-issue-8123216553",
+ "seconds": 78.113246169,
+ "credits": 90.05182
+}
