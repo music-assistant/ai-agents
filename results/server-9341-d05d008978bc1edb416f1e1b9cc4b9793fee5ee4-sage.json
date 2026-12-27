@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d05d008978bc1edb416f1e1b9cc4b9793fee5ee4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 756,
+   "explanation": "This backport to `stable` brings along a new one-time settings migration: it marks every music provider config, and the music controller then rewrites the stored sync schedules from 12 to 24 hours. Drop the schedule change and its migration (c1dd350) from this patch release and let it ship with the next release from `dev`.",
+   "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": null,
+   "explanation": "Removing `_most_listened_tracks` removed the only caller of `TracksController.can_look_up_recordings()` (tracks.py line 809), and the only non-test caller of `store_listed_external_item()` (base.py line 1351). Remove `can_look_up_recordings()`, and check whether the listed-form cache is still needed now that nothing in the server writes to it.",
+   "principle": "Prior project decision: remove unused methods.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2210#discussion_r2161912211"
+  }
+ ],
+ "request_id": "server-9341-push-d05d008978bc",
+ "seconds": 86.550674304,
+ "credits": 281.23308
+}
