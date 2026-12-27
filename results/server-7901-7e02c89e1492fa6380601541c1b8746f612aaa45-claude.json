@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7e02c89e1492fa6380601541c1b8746f612aaa45",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 108,
+   "explanation": "If the main zone's renderer already has its own player and reconnects before the headphone renderer after an upgrade, the merge into the speaker is refused because the old headphone link still holds the DLNA place. When the headphone renderer then leaves, only its new player is checked for duplicates, so the main renderer stays a separate player until it attaches again, for example after a restart.",
+   "fix": "When a stored link is dropped here and the old player is live, also call `_schedule_duplicate_merge(player_id)` for that player, and add a test for this order."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 305,
+   "explanation": "Step 1 still says only protocols attached to the player can rule out a stored link, but the stored zone of the player's own protocol now does so while it is away. The `attached_only` description in `_can_attach_to` has the same gap.",
+   "fix": "Mention the stored zone of the player's own protocol in step 1 and in the `attached_only` description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "With `attached_only`, an away protocol adds only its zone, and only if it is a native or control protocol with a stored zone. Other stored identifiers still can't break an existing link.",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 445
+  },
+  {
+   "fact": "A stored link is vetoed only on values both sides report, so protocols that report no zone, such as AirPlay, Cast and non-Sonos DLNA, keep their links.",
+   "file": "music_assistant/controllers/players/matching.py",
+   "line": 108
+  },
+  {
+   "fact": "The only other caller that passes `attached_only` checks the player a replaced protocol object was just attached to, using the same zone rule.",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 443
+  },
+  {
+   "fact": "The migration skips Sonos records that already have a zone, so running it at every startup is safe.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2942
+  }
+ ],
+ "unread": [],
+ "summary": "The one-off migration stores the missing Sonos zones, and the shared controller reads only saved zones, which settles the earlier requests. Two minor points remain: a delayed merge of the main zone's renderer in one upgrade order, and an incomplete README step.",
+ "request_id": "server-7901-issue-8130523528",
+ "seconds": 102.18559930300003,
+ "credits": 78.77496
+}
