@@ -10,43 +10,42 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "While the event loop stalls during the sleep, nothing reads the bridge either, so it still holds about its target (100, 200 or 1000 ms) when the loop resumes. The next read takes one 25 ms chunk of real audio, and the lateness check then runs before any further read. Silence needs a bridge that was already empty before the stall, which is an ordinary underrun. The existing tests cover the catch-up and the re-anchor.",
+    "reason": "A stall doesn't drain the bridge, because nothing reads from it while the loop is held up. On waking it still holds about its target (100, 200 or 1000 ms), so the first 25 ms read is real audio. The lateness check then runs before any further read and lets the delayed audio in. Silence would need a bridge that was already nearly empty before the stall, which isn't shown to happen in normal use.",
     "file": "music_assistant/providers/sendspin/sources.py",
-    "line": 589
+    "line": 596
    }
   ],
   "spec": [
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "The PR gives its related issue as n/a; backlog#123 is only the example in the PR template's comment, and this is frontend work."
+    "evidence": "backlog#123 appears only as the example in the description's template comment. The PR gives its related issue as n/a and changes only server audio code."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work, unrelated to this server PR, which doesn't link the item."
+    "evidence": "Frontend onboarding work from the template's example link, unrelated to this PR."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work, unrelated to this server PR, which doesn't link the item."
+    "evidence": "Frontend onboarding work from the template's example link, unrelated to this PR."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend onboarding work, unrelated to this server PR, which doesn't link the item."
+    "evidence": "Frontend onboarding work from the template's example link, unrelated to this PR."
    }
   ],
   "human_points": [
    {
-    "point": "The test for changing the delay during playback should keep the stream open and check that audio sent after the change reaches the new bridge.",
+    "point": "The test should keep the line-in stream open while the delay changes, and check that audio sent afterwards reaches the new bridge.",
     "raised_by": [
      "pullreview-6518651096",
      "review-5064011680"
     ],
     "settled_by": [
-     "pullreview-6518682445",
-     "pullreview-6519099843"
+     "pullreview-6518682445"
     ],
     "status": "addressed"
    }
@@ -59,12 +58,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The earlier test gap is fixed: the test now changes the delay while the line-in stream is still open and confirms that the new bridge receives audio sent after the change.\n\nNo requested changes remain. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The updated test addresses our earlier request by keeping the line-in stream open while the delay changes and checking that audio sent afterwards reaches the new bridge.\n\nNo requested changes remain. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin group with an AirPlay speaker",
+   "device": "Sendspin line-in device grouped with an AirPlay speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -73,9 +72,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the one finding doesn't hold up against the code, and the earlier test gap is fixed. The author tested this commit on a real Sonos Port and Apple TV 4K, with a simulated line-in."
+  "summary": "No requested changes remain and the earlier test gap is fixed. The author tested this commit on a Sonos Port and an Apple TV 4K, using a simulated line-in."
  },
- "request_id": "server-9476-issue-8112706888",
- "seconds": 47.854224278000004,
- "credits": 47.4007
+ "request_id": "server-9476-refresh-b3838e16c039-2612270519",
+ "seconds": 52.41196212400001,
+ "credits": 47.7817
 }
