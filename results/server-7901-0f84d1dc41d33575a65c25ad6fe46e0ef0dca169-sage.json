@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0f84d1dc41d33575a65c25ad6fe46e0ef0dca169",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 450,
+   "explanation": "The generic player controller now parses Sonos `RINCON_` UUIDs through `get_sonos_zone` to work out the zone of a record stored without one, so provider-specific knowledge sits in core linking and runs for every provider's records. Backfill the `ZONE` identifier into stored Sonos protocol records with a one-off, idempotent step in `controllers/config/migrations.py`, and let this code read only the generic `ZONE` value.",
+   "principle": "Keep provider-specific quirks inside the provider and don't special-case core controllers; prefer a one-off migration step over legacy-format handling inside the new code.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 305,
+   "explanation": "This step still says a protocol keeps its recorded player as long as none of the protocols attached to that player rules it out. With this PR, the stored zone of an own protocol that is away can also rule it out, so the step contradicts the new bullet at line 365 and should mention that exception.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-7901-issue-8129963282",
+ "seconds": 44.696732388000015,
+ "credits": 63.84914
+}
