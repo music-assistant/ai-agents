@@ -1,0 +1,269 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "06a246e5c759cd31d1ec8ed54840416b1c89948c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Apple Music and SoundCloud tracks carry the provider domain, and mark_item_played stores that value in play_history. The import compares only the instance ID. The mapping branch needs a library item, and the name fallback needs an exact timestamp. A nearby live play of a non-library track is therefore missed and counted twice. It is a problem rather than a critical because it is limited to those providers and non-library tracks.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 343
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_get_seasonal_wrap uses @use_cache() with the default 30 days and also caches None for too few plays. The import writes past timestamps and never drops that entry, so importing into an already requested finished season leaves the wrap missing or outdated.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 406
+   },
+   {
+    "ids": [
+     "A3",
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on an earlier head: the title fallback was accepted because it covers only distinct unmatched pairs on capped providers, stays within 200 tracks and five artists, uses the search cache and throttling, and stops on a rate limit. The requests grow with the user's own history, not with a service's catalogue.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 503
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The cited standard is about providers caching external API lookups, and those searches already go through the shared cache. This store holds short-lived, per-user candidates that may be imported, and that approach was accepted in an earlier review round.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 59
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Strict compare_strings does not ignore a retail suffix, so 'Title' and 'Title - EP' differ. The shared compare_album_name helper handles this, and Apple Music adds such suffixes. The title fallback applies the same album check, so it does not recover the match.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 591
+   },
+   {
+    "ids": [
+     "A6",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Any enabled, visible source that isn't loaded aborts the default search unless its streaming domain is already covered, even if it could never return tracks. A test shows the failure is deliberate, and passing providers explicitly avoids it.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 431
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loops do not suspend, but they only do cheap dictionary operations and the store is capped at 10,000 entries. A large eviction needs a nearly full store that expires all at once, and nothing shows that this would hold the event loop long enough to affect audio.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 455
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Are skipped play counts tracked?",
+    "raised_by": [
+     "issue-8101413625"
+    ],
+    "settled_by": [
+     "issue-8102450372"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Artist-only searches capped at 50 results miss tracks of well-known artists.",
+    "raised_by": [
+     "pullreview-6304308562",
+     "review-4892146961",
+     "review-4892299374"
+    ],
+    "settled_by": [
+     "review-4892810126",
+     "review-4892849554"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The description claimed unmatched plays can be added as non-playable history, which the code does not do.",
+    "raised_by": [
+     "pullreview-6304308562"
+    ],
+    "settled_by": [
+     "review-4892262087",
+     "review-4892299374"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The capped-search check does not cover providers that return at most 20 or 25 results.",
+    "raised_by": [
+     "pullreview-6305270995",
+     "review-4892941190"
+    ],
+    "settled_by": [
+     "review-4893005625",
+     "review-4893038401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The MCP candidate search returns full track details, which can make the response very large.",
+    "raised_by": [
+     "pullreview-6422233531",
+     "review-4986755419"
+    ],
+    "settled_by": [
+     "review-4986964082",
+     "review-4986975117"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The import can reject a track that the candidate search just found.",
+    "raised_by": [
+     "pullreview-6422529258",
+     "review-4986999076"
+    ],
+    "settled_by": [
+     "review-4987072811",
+     "review-4987105693"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The event history reports album, artist and playlist starts as completed plays by default.",
+    "raised_by": [
+     "pullreview-6422821635",
+     "review-4987249569"
+    ],
+    "settled_by": [
+     "review-4987366247",
+     "review-4987392583"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Plays of the same track with slightly different timestamps are not flagged as possible duplicates.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496569"
+    ],
+    "settled_by": [
+     "review-5067771140",
+     "review-5067784076"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Imported plays do not store the track duration, so they add no listening time.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496575"
+    ],
+    "settled_by": [
+     "review-5067771288",
+     "review-5067784175"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The default search queries every account on the same streaming service.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496562"
+    ],
+    "settled_by": [
+     "review-5067771290",
+     "review-5067784309"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The search misses tracks that providers list with a separate version, such as a remaster.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496580"
+    ],
+    "settled_by": [
+     "review-5067771292",
+     "review-5067784419"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A maintainer still needs to decide whether an entire Last.fm history may be searched and imported unattended.",
+    "raised_by": [
+     "review-4892572299",
+     "pullreview-6306189323",
+     "pullreview-6522655695"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! The preview-first approach is well structured, and you've addressed the earlier requested changes. Three issues remain with duplicate detection, seasonal wraps and album matching.\n\n**Requested changes**\n\n1. [PROBLEM] The import can still count Apple Music and SoundCloud plays twice for tracks outside the library (see the comment on `history.py` at line 343).\n2. [PROBLEM] A seasonal wrap can stay missing or out of date for up to a month after an import (see the comment on `history.py` at line 406).\n3. [PROBLEM] The search can miss a track when only one album title ends in \u201c- EP\u201d or \u201c- Single\u201d (see the comment on `history.py` at line 591).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 343,
+    "body": "[PROBLEM] Music Assistant records Apple Music and SoundCloud plays under the service's domain, but the import checks only the account's provider instance ID. For tracks outside the library, a small difference in timestamps can then cause the same play to count twice. Check both the instance ID and the domain, and add a test where the track carries the domain and the two timestamps differ slightly.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 406,
+    "body": "[PROBLEM] If someone has already requested a seasonal wrap, Music Assistant remembers the result for 30 days, even if there were too few plays to show one. Importing plays from that season can therefore leave the wrap missing or out of date. After a successful import, clear that user's cached wraps for all time zones.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 591,
+    "body": "[PROBLEM] Apple Music often adds \u201c- EP\u201d or \u201c- Single\u201d to an album title. Comparing the titles as plain text rules out the right track when the listening history leaves off that suffix. Use the shared `compare_album_name` helper from `music_assistant/helpers/compare.py` instead.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems remain: missed duplicates for providers whose plays are stored under their domain, a stale seasonal wrap after an import, and album titles that differ only by an EP or Single suffix. The earlier requested changes are fixed, and a maintainer still has to decide on unattended imports of a whole history."
+ },
+ "request_id": "server-8786-push-06a246e5c759",
+ "seconds": 111.99386413699995,
+ "credits": 98.48716
+}
