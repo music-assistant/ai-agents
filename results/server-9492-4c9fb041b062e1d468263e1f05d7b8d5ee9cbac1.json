@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4c9fb041b062e1d468263e1f05d7b8d5ee9cbac1",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 656,
+   "explanation": "When automatically advancing between audiobooks or podcast episodes, `load_next_queue_item` copies the current item's playback speed only after calculating the next item's resume position. At 2\u00d7 speed, a configured 30-second rewind therefore gives only 15 seconds of listening time; propagate the speed before calculating the rewind."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1574,
+   "explanation": "An explicit in-file seek while paused updates `queue.resume_pos` but leaves the original pause timestamp intact. If the player stays paused until its timeout, resuming rewinds from the user's chosen position, contrary to the explicit-position exemption."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/player_queues/test_rewind_on_resume.py",
+   "line": 126,
+   "explanation": "The new tests exercise audiobooks and tracks but never a podcast episode, despite separate resolution paths for individual episodes and podcasts. Add coverage for stored progress and explicit start positions on those paths."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 635,
+   "explanation": "The new private method has a multiline docstring with parameter descriptions; shorten it to a single-line summary."
+  }
+ ],
+ "request_id": "server-9492-issue-8121630740",
+ "seconds": 23.235503373,
+ "credits": 200.00008
+}
