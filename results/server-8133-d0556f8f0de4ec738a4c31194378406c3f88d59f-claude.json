@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d0556f8f0de4ec738a4c31194378406c3f88d59f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1411,
+   "explanation": "When few tracks match the year range, this loop reads the whole library in fully hydrated pages of 500, and each page's query filters and sorts all candidate tracks again. On a 50,000-track library that is about 100 heavy queries on the shared SQLite connection for one count, preview or refresh (repeated per active source rule in OR mode), which can slow down playback, browsing and sync.",
+   "fix": "Filter the year in SQL, like the explicit rule does in `_library_filter_parts` in `tracks.py`, using `json_extract(tracks.metadata, '$.release_date')`. One query with a limit is then enough and the paging loop can go."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 354,
+   "explanation": "A range with only one end set reads as \"Track release year: 1950-\" or \"Track release year: -1959\" in the playlist description and the AI prompt, while the album year rule says \"from 1950\" and \"to 1959\".",
+   "fix": "Use the same from/to wording as `_format_year_range`, ideally through one shared helper."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 384,
+   "explanation": "The error for a reversed year range no longer shows the submitted values, while the other range checks in this function still do.",
+   "fix": "Add the values to the message, for example `, got {start}>{end}`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Without a track year rule, `_get_library_tracks` makes the same single `library_items` call as before, so existing smart playlists keep their behavior.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1397
+  },
+  {
+   "fact": "Both new rule fields default to None and are read with `data.get`, so stored rules without them load unchanged and need no migration.",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 230
+  },
+  {
+   "fact": "The seeded random order is fixed by the seed and ends on the item id, so pages of an unchanged library don't skip or repeat tracks.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3708
+  }
+ ],
+ "unread": [],
+ "summary": "One problem (the year filter can page through the whole library instead of filtering in SQL) and two minor points. The maintainers' request to hold this until streaming tracks get a release year still stands: the ISRC lookup from draft PR #9512 is not part of this code, so most streaming tracks would still be filtered out.",
+ "request_id": "server-8133-push-d0556f8f0de4",
+ "seconds": 65.22266957000001,
+ "credits": 79.41264
+}
