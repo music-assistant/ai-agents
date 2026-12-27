@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c986f1890c243108ac3be643910b312f8bd0e8bd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 571,
+   "explanation": "`_wider_codecs` doesn't leave out codecs that a playback quality level picks, although the README and `PlayableFormat` limit this path to those that none picks. A player that lists 5.1 in WAV and fetches files, set to compressed quality, would get a 5.1 track as uncompressed WAV despite that setting; no current player with 5.1 is delivered to that way.",
+   "fix": "Skip the codecs in `player.playback_quality_codecs.values()`, as `_layouts_for_multi_channel_items_only` does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/hls_stream.py",
+   "line": 65,
+   "explanation": "After a seek past the delivered audio, a new run of a source at playback pace needs the one second run-in plus two segments of four seconds, so about 9 seconds before the source's opening time. That leaves almost nothing of the roughly 10 seconds a Sonos speaker waits, so a 5.1 item from such a source could fail on a seek; whether it does depends on how fast the source delivers, which can't be settled by reading.",
+   "fix": "Use shorter segments of whole frames (60 frames are 1.92 seconds), or answer the first Dolby Digital segment without waiting for the second."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/strings.json",
+   "line": 209,
+   "explanation": "The output channels description says stereo music plays \"as set in Stereo upmix\", but that setting is now hidden for a player that plays 5.1 only for multi-channel items. Its user is pointed to a setting that isn't there, and the bass management text (\"also with stereo music\") doesn't hold for it either.",
+   "fix": "Give these players their own description, which says stereo music stays in stereo."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/_demo_player_provider/player.py",
+   "line": 129,
+   "explanation": "The annotated template still says only FLAC, WAV and raw PCM carry a 5.1 or 7.1 layout. A provider author won't learn there that Dolby Digital Plus over HLS now carries 5.1 for multi-channel items.",
+   "fix": "Mention `ContentType.EAC3` with `Delivery.HLS` at 48 kHz in that comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`multi_channel_codec` only moves an item to a codec it goes out in as a file or HLS stream with its length, so a player that takes its 5.1 codecs only as a plain stream keeps its codec.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 314
+  },
+  {
+   "fact": "The Sonos provider lists FLAC, its HLS codec, without a 5.1 or 7.1 layout, so its streams keep their codec until the follow-up PR.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 431
+  },
+  {
+   "fact": "`encoder_args` still sets the same frame size and fragment length for FLAC, and its callers in the VOD, silence and live paths all pass the output format now.",
+   "file": "music_assistant/controllers/streams/hls_stream.py",
+   "line": 213
+  },
+  {
+   "fact": "The crossfade width check asks `queue_item_codec` for the next item, which uses the same codec choice as its stream url, so a 5.1 and a stereo item are not mixed.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3011
+  },
+  {
+   "fact": "The higher size estimate for E-AC-3 doesn't change the quality label of a source without a bit rate: the old estimate of 320 kbit/s and the new one of 1024 are both above the limit of 256.",
+   "file": "music_assistant/controllers/streams/audio_processing.py",
+   "line": 696
+  }
+ ],
+ "unread": [],
+ "summary": "No critical issues or problems found; existing players keep their codecs. Four minor points: a codec choice that is broader than documented, tight seek timing for sources at playback pace, and two texts that no longer fit.",
+ "request_id": "server-9497-issue-8121653129",
+ "seconds": 206.85415177000004,
+ "credits": 165.0029
+}
