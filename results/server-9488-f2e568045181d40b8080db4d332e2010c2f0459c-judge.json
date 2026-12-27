@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A registered Cast player has its manufacturer filled in over HTTP, and a device that names none gets the placeholder 'Unknown manufacturer', which is not treated as Google and gets the plain stream. The model-name fallback only applies to a member known from discovery alone, such as a disabled player, with a model that discovery doesn't recognise and a name that happens to contain one of these words. That is not a plausible case in normal use.",
-    "file": "music_assistant/providers/chromecast/helpers.py",
-    "line": 320
+    "reason": "The model-name fallback only runs when the manufacturer is empty. Before a player is registered, a missing manufacturer is looked up over HTTP, and an unnamed one gets a non-empty placeholder that counts as another brand. That leaves only a group member without a player of its own whose model name also matches, which is not a realistic case in normal use. The fallback itself is existing code.",
+    "file": "music_assistant/providers/chromecast/provider.py",
+    "line": 254
    },
    {
     "ids": [
@@ -20,36 +20,36 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on this PR as review-5066979625 and waived by a maintainer in review-5067010905, who leaves it for a follow-up because nothing signals that a group's member list is complete. The url is still resolved before the app is launched, as it was when the point was waived.",
+    "reason": "Already raised on this PR as comment 5066979625 and waived by a maintainer in review-5067010905, who leaves the first-play member list for a follow-up. The url is still resolved before the app is launched, as it was when the point was waived, so that decision stands.",
     "file": "music_assistant/providers/chromecast/player.py",
     "line": 356
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "Frontend item that only appears as an example link in the PR template's comment. This PR fixes Cast playback in the server."
+    "evidence": "backlog#123 appears only as an example link in the PR template's comment. This PR fixes support issue 7703 and changes server code for Cast playback only."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend item that only appears as an example link in the PR template's comment. This PR changes no frontend code."
+    "evidence": "Frontend work from the template's example link, unrelated to this PR."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend item that only appears as an example link in the PR template's comment. This PR changes no frontend code."
+    "evidence": "Frontend work from the template's example link, unrelated to this PR."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend item that only appears as an example link in the PR template's comment. This PR changes no frontend code."
+    "evidence": "Frontend work from the template's example link, unrelated to this PR."
    }
   ],
   "human_points": [
    {
-    "point": "A speaker of another brand that joins a Cast group mid-track switches it from HLS to a plain stream, so the next segment request fails and playback stops.",
+    "point": "A speaker of another brand that joins a Cast group mid-track switches the group from HLS to a continuous stream, so the next segment request fails and playback stops.",
     "raised_by": [
      "review-5066100317"
     ],
@@ -57,7 +57,7 @@
     "status": "addressed"
    },
    {
-    "point": "A speaker of another brand that is listed after the group fetched the HLS playlist, but before it first reports that it plays, keeps playback from starting.",
+    "point": "A speaker of another brand listed after the group was handed HLS, but before it first reports that it plays, can prevent playback from starting.",
     "raised_by": [
      "review-5066979629"
     ],
@@ -84,7 +84,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The fix for silent lossless playback on Cast speakers looks good. Both earlier issues with speakers joining a group are now fixed.\n\nOnce a group gets its HLS stream, discovering another speaker before the group reports that it's playing no longer prevents playback from starting. A new test covers that case. Adding a speaker from another brand mid-track no longer interrupts playback either.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The fix for silent lossless playback on Google Cast speakers looks good. Both earlier group playback issues are now fixed.\n\nAdding a speaker from another brand mid-track no longer cuts off the music. If Music Assistant discovers that speaker after the group gets its stream but before it reports that it's playing, playback now starts as expected. A new test covers that case.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -98,9 +98,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the earlier group playback problems are fixed, and the first-play stream choice was waived by a maintainer for a follow-up."
+  "summary": "No requested changes remain. Both earlier group playback problems are fixed, and a maintainer left the first-play member list for a follow-up."
  },
- "request_id": "server-9488-issue-8123929342",
- "seconds": 52.826195751,
- "credits": 49.19336
+ "request_id": "server-9488-issue-8123930183",
+ "seconds": 50.150978775,
+ "credits": 47.2709
 }
