@@ -10,71 +10,46 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "An admin signed in through Ingress already holds users.impersonate, and the HTTP and websocket API apply the same scope rule to Ingress users without asking for a bearer token. The caller has to put another user in _meta itself, and the tool's scopes are checked for both accounts, so nobody gains access. The existing Ingress test still covers a regular user, whose _meta stays ignored.",
-    "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
-    "line": 328
+    "reason": "An admin signed in through Ingress holds every scope and can already act for any user through the API's user argument, so this grants nothing new. The admin's own client would have to send the _meta key on purpose, and members and guests still run as themselves. The tool's scopes are also checked for both the caller and the linked user.",
+    "file": "music_assistant/providers/mcp_server/auth.py",
+    "line": 63
    }
   ],
   "spec": [
    {
     "requirement": "backlog#778: Server: accept the Home Assistant user of a call from any token that may act for another user",
     "status": "met",
-    "evidence": "music_assistant/providers/mcp_server/auth.py:63; covered by test_meta_impersonation_follows_the_scope_of_the_token in tests/providers/mcp_server/test_mcp_server.py:434"
+    "evidence": "music_assistant/providers/mcp_server/auth.py:63 checks the users.impersonate scope; covered by test_meta_impersonation_follows_the_scope_of_the_token in tests/providers/mcp_server/test_mcp_server.py:434"
    },
    {
-    "requirement": "backlog#778: Home Assistant core `mcp`: accept `url` and `token` from another integration, and send the user of a call for such a server",
+    "requirement": "backlog#778: Home Assistant core mcp: accept url and token from another integration, and send the user of a call for such a server",
     "status": "not-applicable",
-    "evidence": "Work in Home Assistant core, outside this repository."
+    "evidence": "Work in Home Assistant core, outside this server PR."
    },
    {
-    "requirement": "backlog#778: Home Assistant core `music_assistant`: offer the MCP server when the plugin is loaded, update the token after a new sign-in, skip a server that runs as add-on",
+    "requirement": "backlog#778: Home Assistant core music_assistant: offer the MCP server when the plugin is loaded, update the token after a new sign-in, skip a server that runs as add-on",
     "status": "not-applicable",
-    "evidence": "Work in Home Assistant core, outside this repository."
+    "evidence": "Work in Home Assistant core, outside this server PR."
    },
    {
-    "requirement": "backlog#778: agree the hand-over with the Home Assistant team",
+    "requirement": "backlog#778: Agree the hand-over with the Home Assistant team",
     "status": "not-applicable",
-    "evidence": "A coordination step, not part of this server change."
+    "evidence": "Coordination with the Home Assistant team, not part of this code change."
    },
    {
-    "requirement": "backlog#778: lab run: a tool call as the linked user, and an assistant through Home Assistant's MCP server",
+    "requirement": "backlog#778: Lab run: a tool call as the linked user, and an assistant through Home Assistant's MCP server",
     "status": "not-applicable",
-    "evidence": "An end-to-end step for the whole backlog item, which also needs the Home Assistant core parts."
+    "evidence": "An end-to-end check of the whole backlog item, which also needs the Home Assistant core parts."
    },
    {
-    "requirement": "backlog#384: page under the Home Assistant integration docs",
-    "status": "not-applicable",
-    "evidence": "The PR description says the documentation follows separately with backlog#384."
-   },
-   {
-    "requirement": "backlog#384: a token example per assistant",
+    "requirement": "backlog#384: Docs page on the MCP server in Home Assistant and in AI assistants, with a token example per assistant and a pointer from the community plugin page",
     "status": "not-applicable",
     "evidence": "The PR description says the documentation follows separately with backlog#384."
    },
    {
-    "requirement": "backlog#384: the community plugin page points at the built-in server for the standard setup",
+    "requirement": "backlog#123: Wizard page at /onboarding",
     "status": "not-applicable",
-    "evidence": "The PR description says the documentation follows separately with backlog#384."
-   },
-   {
-    "requirement": "backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there",
-    "status": "not-applicable",
-    "evidence": "Only named in the PR template's example text; frontend work unrelated to this PR."
-   },
-   {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step",
-    "status": "not-applicable",
-    "evidence": "Only named in the PR template's example text; frontend work unrelated to this PR."
-   },
-   {
-    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page",
-    "status": "not-applicable",
-    "evidence": "Only named in the PR template's example text; frontend work unrelated to this PR."
-   },
-   {
-    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify",
-    "status": "not-applicable",
-    "evidence": "Only named in the PR template's example text; frontend work unrelated to this PR."
+    "evidence": "Frontend work; the number appears only in the PR template's example comment."
    }
   ],
   "human_points": [],
@@ -84,7 +59,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. It meets the server requirements for music-assistant/backlog#778, with tests covering which admin, service and regular accounts can act on behalf of another user.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. It meets the server requirement for music-assistant/backlog#778, with tests covering when admin, service and regular accounts can act on behalf of another user.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -94,13 +69,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server part of music-assistant/backlog#778: the MCP server accepts the Home Assistant user of a call from any token that may act for another user.",
+    "covers": "The server part of music-assistant/backlog#778: accept the Home Assistant user of an MCP call from any token that may act for another user. The Home Assistant core parts and the lab run remain.",
     "draft": null
    }
   },
-  "summary": "No changes are needed. The server requirement of backlog#778 is met and tested; its remaining items are outside this PR."
+  "summary": "No changes needed. The server requirement of backlog#778 is met and tested; the rest of that item is outside this PR."
  },
- "request_id": "server-9473-issue-8108635204",
- "seconds": 43.81060504599998,
- "credits": 41.0747
+ "request_id": "server-9473-refresh-f5ecbdab302e-2612270127",
+ "seconds": 34.51589201799999,
+ "credits": 36.6965
 }
