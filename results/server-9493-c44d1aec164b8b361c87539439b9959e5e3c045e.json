@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c44d1aec164b8b361c87539439b9959e5e3c045e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 322,
+   "explanation": "`episodes()` deliberately returns partial results when a provider fails midway through a listing. If the selected episode is in that partial result, this command silently marks only some older episodes and reports success; require a complete listing before writing progress."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4534,
+   "explanation": "A pending background batch can overwrite a subsequent manual unplayed action when it eventually reports the episode as played to the provider. Serialize conflicting reports or discard superseded ones so the latest user action wins."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4467,
+   "explanation": "The resolution comprehension can process an entire podcast without yielding because `_resolve_playlog_item` returns immediately for full media items. Use a cooperative loop with `await asyncio.sleep(0)` per item as required by the event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 328,
+   "explanation": "The position lookup and filtering scan an unbounded episode listing synchronously. Use cooperative iteration so large podcasts do not monopolize the event loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4484,
+   "explanation": "The batch still executes an individual SQL upsert or delete for every item and user; `deferred_commit()` only batches commits. Use bulk database operations to avoid thousands of round trips on the shared library connection."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1302,
+   "explanation": "Unexpected provider exceptions are copied verbatim into logs and background-task failure messages, potentially including entire API responses. Reuse `describe_sync_error()` here and in the controller's batch error handler to bound the diagnostic detail."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4456,
+   "explanation": "The private `_mark_items` method has a multiline docstring with a parameter list; reduce it to a single-line description."
+  }
+ ],
+ "request_id": "server-9493-issue-8121641515",
+ "seconds": 33.68664348799999,
+ "credits": 273.34052
+}
