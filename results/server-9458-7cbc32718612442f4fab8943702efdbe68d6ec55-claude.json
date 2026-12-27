@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7cbc32718612442f4fab8943702efdbe68d6ec55",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 661,
+   "explanation": "A speaker's own play button runs without a current user, and `has_player_access` treats that as unrestricted, while the take-over check only needs the queue to have a stored user. If a user limited to certain players started that queue, pressing play on the speaker can therefore stop a player that user may not control, although the setting promises this never happens.",
+   "fix": "When there is no current user, check access for the user the queue plays for (`resolve_playback_user`) before taking over, and refuse if that user can't be found. Add a test that resumes a restricted user's queue without a current user."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 649,
+   "explanation": "The README says a player's own buttons take over, but preset buttons (`bose_soundtouch/player.py:502`, `squeezelite/player.py:605`) call `play_media` without a user. That counts as anonymous playback, so they are still refused with the setting on.",
+   "fix": "Say that only resuming a queue a user started takes over from a player's buttons, and that preset buttons are refused."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Music Quiz rounds no longer take over: they run without a user, starting or staging a round clears the queue's stored user, and a take-over needs one.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 653
+  },
+  {
+   "fact": "Preparing the next track passes `take_over_slots=False`, so it never stops another queue.",
+   "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+   "line": 111
+  },
+  {
+   "fact": "Take-over requires the queue's own play action, so a player fetching the stream of a following track can't stop another queue.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 598
+  },
+  {
+   "fact": "The new immediate refusal for full buffers only applies to providers with exactly one stream, so providers with a larger or no limit keep their behavior.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 565
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a speaker's play button can take over from a player that the queue's user may not control. One minor documentation point about preset buttons.",
+ "request_id": "server-9458-issue-8119360482",
+ "seconds": 206.69081093800003,
+ "credits": 179.22534
+}
