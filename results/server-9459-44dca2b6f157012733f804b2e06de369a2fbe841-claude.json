@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "44dca2b6f157012733f804b2e06de369a2fbe841",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/README.md",
+   "line": 362,
+   "explanation": "A pause near the end of the queue also cuts, but this list of exceptions leaves it out. `fade_out` needs `earliest_announcement_us`, which returns None once `_audio_ended` is set; in flow mode that happens when the last audio is queued, up to about 30 seconds before it is heard.",
+   "fix": "Let the fade also replace audio that was already sent after the source ended, or add this case to the list."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2756,
+   "explanation": "The group stream stays live during the fade and nothing publishes a paused position to the Sendspin clients, so a device with a display seems to count on until `group.stop(keep_progress=True)` freezes it up to about 3 seconds past the pause, and then jumps back on resume. The freeze itself is in aiosendspin, which isn't in the repository, so this is not confirmed.",
+   "fix": "Publish the paused position with playback speed 0 before the fade, and make sure the group stop keeps it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The players controller calls hold() on an output only from _handle_fake_pause, which stands in for a pause, so stops and track changes never wait for the fade.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1184
+  },
+  {
+   "fact": "A sync group forwards hold() to its active session protocol, so a group pause fades once, in the session of its leader.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 543
+  },
+  {
+   "fact": "The fade shares the _announcement slot, and mix_announcement refuses when that slot is taken, so an announcement cannot replace a running fade.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 839
+  },
+  {
+   "fact": "A session that ends clears the slot and cancels the overlay in it, so a cancelled playback also ends the wait for the fade.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3960
+  },
+  {
+   "fact": "A group change raises _play_generation and cancels the session, so a pause whose player moved during the fade returns without stopping the new group.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2611
+  }
+ ],
+ "unread": [],
+ "summary": "The fade is well contained and queue commands wait for it as intended. One problem: a pause near the end of the queue still cuts and the README doesn't say so; one minor point about the position shown on Sendspin displays.",
+ "request_id": "server-9459-issue-8107212391",
+ "seconds": 225.92282537300002,
+ "credits": 176.96614
+}
