@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "_to_float and _FULL_SCALE in controllers/streams/item_gain.py already unpack s16le, s24le and s32le and divide by full scale to get float32. The new helper does the same conversion, so there are now two copies to keep in sync.",
+    "reason": "Already raised on this same head commit, and the code is unchanged. `_to_float` and `_FULL_SCALE` in item_gain.py do the same s16/s24/s32 to float32 conversion as the new `pcm_to_float`, including the 24-bit unpacking and full-scale division.",
     "file": "music_assistant/helpers/audio.py",
     "line": 376
    },
@@ -21,9 +21,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The overview sentence no longer gives the full condition, as integer PCM to f32le differs in format but skips ffmpeg. It is a loose summary that links to the Live Sources section, which the PR did update, so it is a small wording fix.",
+    "reason": "The overview says a live source goes through ffmpeg only when the format differs and does not mention the new integer-to-float exception. It links to the Live Sources section, which is updated and correct, so this is a small imprecision.",
     "file": "music_assistant/controllers/streams/README.md",
     "line": 187
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring says ffmpeg is bypassed when only the sample encoding differs, but the check only allows integer to f32le. Integer-to-integer and float-to-integer still use ffmpeg.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 6199
    },
    {
     "ids": [
@@ -32,19 +42,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper _read_pcm_samples has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private functions.",
+    "reason": "The private helper `_read_pcm_samples` has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private functions.",
     "file": "music_assistant/helpers/audio.py",
     "line": 1157
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The docstring says ffmpeg is bypassed when only the sample encoding differs, but the check only allows integer to f32le. Integer to integer and float to integer still use ffmpeg.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 6199
    },
    {
     "ids": [
@@ -52,53 +52,56 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper now has a multi-line docstring where one line would do. Its place between the tests was already there before this PR, so only the docstring is new.",
+    "reason": "The private test helper's docstring is now multi-line with a return section, which the review guidelines flag as minor. Its position between the tests is not new: it replaces a helper that was already there.",
     "file": "tests/controllers/streams/test_pcm_passthrough_gate.py",
     "line": 86
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "The PR states no related issue (n/a); backlog#123 appears only as an example in the description template's comment."
+    "evidence": "The PR gives its related issue as n/a. backlog#123 appears only as the example in the description template, and this is a frontend item."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "The PR does not link this item; it only changes the server's live PCM path."
+    "evidence": "Frontend item that this PR does not link; the PR only changes live PCM streaming in the server."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "The PR does not link this item; it only changes the server's live PCM path."
+    "evidence": "Frontend item that this PR does not link; the PR only changes live PCM streaming in the server."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "The PR does not link this item and changes no frontend code."
+    "evidence": "Frontend item that this PR does not link; the PR only changes live PCM streaming in the server."
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Share one integer-to-float PCM conversion between `helpers/audio.py` and `GainStage` in `item_gain.py` instead of keeping two copies.",
+    "raised_by": [
+     "pullreview-6518566158",
+     "review-5063951674"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The approach is sound and well covered by tests. There's one change we'd like before merging.\n\n**Requested changes**\n\n1. [PROBLEM] We now have two copies of the same audio conversion to keep in sync (see the comment on `helpers/audio.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/helpers/audio.py",
-    "line": 376,
-    "body": "[PROBLEM] When playing a live source, this converts 16-, 24- and 32-bit integer samples to floating point just as the code that adjusts playback volume already does in `controllers/streams/item_gain.py`. That leaves us with two places to update if the conversion changes. Please share one conversion here and have `GainStage` use it too, keeping the writable float32 array it needs to adjust the volume.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! The approach is sound and the tests cover it well. The one change we requested earlier is still open, and we have no new requests.\n\n**Requested changes**\n\n1. [PROBLEM] The conversion from 16-, 24- and 32-bit integer samples to floating point in `helpers/audio.py:376` duplicates the one in `controllers/streams/item_gain.py`, leaving two copies to keep in sync. Please share one conversion between them, keeping the writable float32 array that `GainStage` needs to adjust the volume.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay or Sendspin speaker playing a line-in source",
+   "device": "Sendspin or AirPlay speaker playing a line-in source",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -107,9 +110,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: the new integer PCM to float conversion duplicates the one in the gain stage. The other findings are minor, and a test on a real speaker is not yet confirmed."
+  "summary": "One problem, already raised on this commit, is still open: the integer-to-float PCM conversion exists twice. The other findings are minor, and no test on real hardware is confirmed yet."
  },
- "request_id": "server-9475-issue-8108967962",
- "seconds": 38.73311631199999,
- "credits": 40.0607
+ "request_id": "server-9475-issue-8108844740",
+ "seconds": 41.58734765899999,
+ "credits": 38.64028
 }
