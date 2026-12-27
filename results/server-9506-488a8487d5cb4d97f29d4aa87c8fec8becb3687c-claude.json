@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "488a8487d5cb4d97f29d4aa87c8fec8becb3687c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3986,
+   "explanation": "The new private methods `_cancel_after_fade`, `_start_fade` and `_take_first_play_start_us` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten each docstring to one line and keep only the non-obvious reasons as inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`cancel()` only fades when `fade_out` is passed, and it defaults to False. Of its callers, only the track-change cancel in `play_media` passes it, so stop, regroup, close, restart and Cast launch cancels still cut at once.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 942
+  },
+  {
+   "fact": "`PauseFade` defaults to the 1 second fade without trailing silence, and `fade_out()` for a pause calls `_start_fade` with only its 2 second limit, so the pause fade keeps its length and conditions.",
+   "file": "music_assistant/providers/sendspin/pause_fade.py",
+   "line": 36
+  },
+  {
+   "fact": "The start time left by a skip fade is taken once, for the first commit only, and is dropped when it is no later than the normal scheduled lead, so an old value cannot delay a later playback.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 4077
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about docstring style. No functional problems found in the skip fade or in the callers of the changed code.",
+ "request_id": "server-9506-issue-8124311832",
+ "seconds": 149.94941635799998,
+ "credits": 114.73866
+}
