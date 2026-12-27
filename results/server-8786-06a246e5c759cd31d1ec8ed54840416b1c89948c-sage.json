@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "06a246e5c759cd31d1ec8ed54840416b1c89948c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 343,
+   "explanation": "`provider` is always the resolved instance ID here, but Apple Music and SoundCloud tracks carry the provider domain, and live plays store that value in play_history. For a track that isn't in the library, a live play within one track length is therefore missed and `would_import` is returned; match the provider domain as well as the instance ID.",
+   "principle": "Review for correctness and bugs: duplicate detection must recognise history rows stored under either the provider domain or the instance ID.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 406,
+   "explanation": "The import adds plays with past timestamps but never drops the cached `_get_seasonal_wrap` result, which `@use_cache()` keeps for 30 days, including a `None` for too few plays. Importing plays into a finished season after its wrap was requested leaves the wrap missing or wrong for up to a month; invalidate that user's wrap cache after a successful import.",
+   "principle": "Review for correctness and bugs: a write that changes finished periods must not leave cached statistics stale.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 503,
+   "explanation": "Any artist search returning 20 or more tracks triggers one extra provider search per unmatched title, so a single 200-track call can send up to 200 further searches to each provider. Cap the fallback searches per call at a small number and return the remaining tracks as incomplete, so the caller can retry selected ones with `search_by_title`.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1); batch, reuse already-fetched data, or keep the number of calls bounded.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 59,
+   "explanation": "This adds a hand-written in-memory cache with its own TTL, ordering and eviction, although the provider searches behind it are already cached through `mass.cache`. Store the per-user candidates in `mass.cache` with an expiration instead, which also removes the custom eviction code and keeps candidates across a restart.",
+   "principle": "Route external-API lookups through MA's cache (`mass.cache` / `@use_cache`) with a TTL rather than a hand-rolled cache layer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 591,
+   "explanation": "Album titles are compared with `compare_strings`, so a history entry for \"Blue Banisters\" is rejected when the provider lists \"Blue Banisters - EP\", and the track is reported as unmatched. Use the shared `compare_album_name` helper, which handles these retail suffixes.",
+   "principle": "Prior project decision: album identity is compared with `compare_album_name`, because a plain string comparison wrongly rejects titles that differ only by an EP/Single suffix.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5806#discussion_r3807083136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 431,
+   "explanation": "Any enabled music source that failed to load aborts the default search, even one that could never contribute, such as a radio-only or podcast-only provider without track search. One unrelated offline source then blocks matching on all working providers; search the loaded ones and mark the results as incomplete instead.",
+   "principle": "Review for correctness and bugs: an unrelated unavailable source should not break a search on the working providers.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-8786-push-06a246e5c759",
+ "seconds": 141.898975491,
+ "credits": 128.9621
+}
