@@ -6,53 +6,46 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The gap exists: the connection is only put on record after authentication and the internal connect. In normal use it lasts milliseconds. The long waits only occur while the Sendspin server is still starting, or for an Ingress client that sends no message for up to 10 seconds. A role change or token revocation would have to land in that moment, and the effect is limited to one player connection keeping its old access until it reconnects. Token sign-in on the API websocket has a similar short gap, because it also registers only after authenticating.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The gap exists but isn't plausible in normal use. After sign-in only a token lookup and a local connect remain, so an access change would have to land within that moment. The longer waits need a silent Ingress client or a Sendspin server that isn't up yet. A disabled user or revoked token can't sign in again, and the role is written before connections are closed, so later connections get the new access.",
     "file": "music_assistant/controllers/webserver/sendspin_proxy.py",
     "line": 144
    },
    {
     "ids": [
-     "A1",
      "A2",
+     "A3",
+     "A4",
      "B1",
-     "C2",
-     "C3"
+     "B2",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both private methods, _close_forwarded_sendspin_connections and _proxy_connection, have a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. This is style only.",
+    "reason": "The review guidelines ask for one-line docstrings without parameter lists on private methods. The new `_close_forwarded_sendspin_connections`, the expanded `_proxy_connection` and the test helper `_forwarded_ws` have multi-line ones. This is style only.",
     "file": "music_assistant/controllers/webserver/controller.py",
     "line": 2014
-   },
-   {
-    "ids": [
-     "C4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private test helper _forwarded_ws has a multi-line docstring with a parameter list where one line would do. This is style only.",
-    "file": "tests/controllers/webserver/test_disconnect_websockets.py",
-    "line": 166
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
-   "needed": false,
-   "evidence": []
+   "needed": true,
+   "evidence": [
+    "issue-8123494930"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover disconnecting players for a whole user or a single session, including connections through Ingress, and the webserver documentation is up to date.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover disconnecting players for all of a user's sessions or just one, including connections through Ingress, and the webserver documentation is up to date.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "",
+   "device": "phone or computer running the web player",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -61,9 +54,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: forwarded Sendspin connections are closed with the API connections of their user or token, and tests cover this. Only minor points remain: docstring style and a very short timing gap during sign-in."
+  "summary": "No blocking findings: only minor docstring style points remain. The reported timing gap during connection setup isn't plausible in normal use."
  },
- "request_id": "server-9501-issue-8122800055",
- "seconds": 51.080634519,
- "credits": 48.96458
+ "request_id": "server-9501-issue-8123495268",
+ "seconds": 44.040991254000005,
+ "credits": 43.2958
 }
