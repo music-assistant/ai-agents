@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ec831cc1e582bfca97a8f8941264a3444d8dada8",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The pinned aiosendspin 14.0.2 is newer than 11.0.0, the release backlog#586 names as the one that makes client_format public, so the property should be there without the removed fallback. The library's source isn't in the folder, so this rests on the pin, the issue and the new test, which reads the property on a real PlayerV1Role.",
+   "file": "music_assistant/providers/sendspin/manifest.json",
+   "line": 11
+  },
+  {
+   "fact": "_default_format is the only caller of _requested_format in the server code, and it still handles None by using the client's first listed format.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 3099
+  },
+  {
+   "fact": "Roles that are not a PlayerV1Role still return None before the property is read, so bridge roles outside that class don't need client_format.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 3111
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: the server now reads the requested format through the public client_format property, as backlog#586 asks, and the pinned aiosendspin is already past 11.0.0. The replaced tests covered only the private attribute and its removed fallback, and the new test checks that a requested format counts before the first listed one.",
+ "request_id": "server-9484-issue-8119175629",
+ "seconds": 31.048679990999986,
+ "credits": 66.39764
+}
