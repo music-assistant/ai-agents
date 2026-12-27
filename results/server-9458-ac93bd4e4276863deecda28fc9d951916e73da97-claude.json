@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ac93bd4e4276863deecda28fc9d951916e73da97",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 486,
+   "explanation": "When the leader leaves a playing group, this resume counts as a new play command and runs as the server without a user, so with take-over on it can stop another player that got the account once this queue's track was fully loaded, even one the user may not control. The restarts at `grouping.py:265`, `sonos/player.py:2299` and `raumfeld/player.py:1877` aren't marked as continued playback either.",
+   "fix": "Wrap these four restarts in `without_member_power_on()`, as the other automatic resumes are, and add a test for the leadership transfer."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1166,
+   "explanation": "This comment still says a play is refused early only when realtime playback holds every source, but a source whose buffer filled up now counts too, and take-over can let the play go ahead.",
+   "fix": "Say \"playback on another player that this start may not take over\" instead of \"realtime playback on another player\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new stop_playback argument defaults to False, so calls that leave it out keep the old rules for paused queues and for the account owner going first.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 249
+  },
+  {
+   "fact": "Take-over needs the starting queue's own play action and the provider's setting to be on, so a stream that moves on to its next track stops nobody.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 597
+  },
+  {
+   "fact": "Preparing the next track ahead of time passes take_over_slots=False, so it never stops another queue.",
+   "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+   "line": 111
+  },
+  {
+   "fact": "A buffer counts as paced by playback only once its source had to wait for room, so a track that fits in its buffer still gives its slot back as before.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1192
+  },
+  {
+   "fact": "A waiting start also watches each slot holder's filled_up event, so it checks again as soon as the other player's buffer is full.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1734
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: some automatic restarts after a group change can still stop another player when take-over is on. There is also one minor point about an outdated comment.",
+ "request_id": "server-9458-issue-8108676245",
+ "seconds": 164.07408061,
+ "credits": 157.36272
+}
