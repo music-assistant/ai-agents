@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "61a9ffc85b6415905c7186cb99eeb1fa47f81071",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2738,
+   "explanation": "The debounced re-form after a sync group's leader leaves resumes through `self.play()` -> `cmd_resume` without `without_member_power_on()`, so `continues_playback()` is False. With the take-over setting on, this automatic resume can stop another player that took the account's stream during the debounce, although the README and PR description say a regroup never does; wrap this call like the other regroup resumes.",
+   "principle": "A README that the change makes wrong or incomplete is a problem: the player_queues README states that playback the server continues by itself, including the resume after a regroup, never stops another queue.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5176,
+   "explanation": "When an item has two one-stream accounts that are both held, the final pass only tries the best-ranked one and raises here if its take-over setting is off, even if the other account has it on. `refuse_held_item` counts that other account as free, so the play passes the early check, replaces the queue and then fails instead of taking over the account that allows it.",
+   "principle": "Review for correctness and bugs: the per-account take-over setting should be honoured for every source of the item, consistently with the early check.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 142,
+   "explanation": "`without_member_power_on` now also decides whether a start may stop another player's stream, which its name does not say, so many of the new call sites need a comment explaining why a power helper is used. A name matching `continues_playback()` would make the intent clear and those repeated comments unnecessary.",
+   "principle": "Give functions, methods, variables and classes names that say what they do or hold, so a reader does not have to guess.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9458-issue-8109739325",
+ "seconds": 110.842972488,
+ "credits": 142.10408
+}
