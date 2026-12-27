@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3823246fec3b3856d12f1e7289d817039b6a531b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This path only uses a saved regular token that is bound to this same remote ID, and it only signs in when the server accepts it. The person therefore already signed in to this server with their own account on this device, so remembering it is correct. A session started by exchanging the join code is a guest session and is excluded.",
+    "file": "src/composables/login/useGuestJoin.ts",
+    "line": 216
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The confirmation is held in memory for one exact remote ID, so it only skips the step for a server the user already checked and accepted on this page. Any other remote ID still gets the step, a page load resets it, and no sign-in method opens by itself because the server is still not known.",
+    "file": "src/composables/login/useSignInStep.ts",
+    "line": 87
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The late continuation can put the sign-in form over the server picker, because disconnecting fails the pending request and showLogin then runs. It needs a refused stored session on a server that is not known yet, and a click on the back button during one short request. The sign-in form had the same race before this PR, and the user can go back again.",
+    "file": "src/composables/useConnectFlow.ts",
+    "line": 459
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, admin only for now, with the trigger in `App.vue` routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 only appears as an example in the PR template's comment. This PR is about the sign-in step for a new server."
+   },
+   {
+    "requirement": "The onboarding page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 only appears as an example in the PR template's comment. The PR does not touch the onboarding page."
+   },
+   {
+    "requirement": "An onboarding step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 only appears as an example in the PR template's comment. The PR does not touch adding providers."
+   },
+   {
+    "requirement": "The onboarding page uses shadcn/Tailwind from `src/components/ui/*` only, with no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 only appears as an example in the PR template's comment. The PR does not touch the onboarding page."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Personal accounts with the guest role should have their server remembered; only sessions started with a join or dashboard code should be excluded.",
+    "raised_by": [
+     "pullreview-6522388318",
+     "review-5067256812"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The earlier issue is fixed: the browser now remembers servers for personal accounts with the guest role, excluding only party, quiz and dashboard sessions.\n\nNo further changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes are requested, and the earlier point about accounts with the guest role is fixed. One minor timing issue remains and does not block the PR."
+ },
+ "request_id": "frontend-3819-issue-8124927540",
+ "seconds": 62.205095743000015,
+ "credits": 60.6648
+}
