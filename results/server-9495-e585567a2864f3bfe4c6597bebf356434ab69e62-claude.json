@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e585567a2864f3bfe4c6597bebf356434ab69e62",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 498,
+   "explanation": "The event fires on any change to the set of stored episodes, so adding or removing a podcast, or a provider dropping its newest episode, sends the same payload as a new episode. backlog#703 asks for an event when a library podcast gets a new episode, but a Home Assistant automation on this one would also notify when a user removes a podcast.",
+   "fix": "Signal new episodes separately, for a podcast that already had a stored episode and now has a newer one, and include the podcast and episode in the payload. Keep the row event for reloading the page."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 436,
+   "explanation": "run_task does nothing while the refresh is already running, so a sync that completes during a run is ignored. If that run had already read the podcast, for example when two providers finish syncing shortly after each other, its new episode can stay missing until the next sync or 6-hour refresh.",
+   "fix": "Remember that a sync completed during a run and run the refresh once more afterwards."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 436,
+   "explanation": "MUSIC_SYNC_COMPLETED also fires after syncs without podcasts, such as a music-only Plex sync after a library change, and each one rereads every library podcast on every provider. Pocket Casts does not cache its episode listing, so each of these runs costs at least one request per subscribed podcast.",
+   "fix": "Only run the refresh when a podcast sync was part of the completed batch."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new listener relies on library syncs suppressing per-item update events, so a sync does not also start one refresh per podcast.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3891
+  },
+  {
+   "fact": "The full and the single-podcast refresh both replace the stored row under the same lock, so neither can overwrite the other's result with an older list.",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 453
+  },
+  {
+   "fact": "The smart playlist provider sends the same event name without a row key, and this PR leaves that payload unchanged.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 458
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the event does not distinguish a new episode from other row changes, which backlog#703 needs. Two minor points concern the refresh after a library sync.",
+ "request_id": "server-9495-issue-8121645832",
+ "seconds": 192.394331325,
+ "credits": 125.78494
+}
