@@ -1,0 +1,154 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ac93bd4e4276863deecda28fc9d951916e73da97",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "A2",
+     "A3",
+     "A4",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "None of these four automatic restarts runs inside without_member_power_on(), so continues_playback() is False and each counts as a commanded start. The leadership transfer and the Sonos hand-over are the clearest cases: transfer_queue stops the queue and releases its buffers, so the restart opens a new source and can take the slot from another player. The leadership transfer also runs in system_auth_context(), where _may_control() passes for every player. The regroup and Raumfeld restarts often reuse their buffer, but they break the same documented rule.",
+    "file": "music_assistant/controllers/players/group_commands.py",
+    "line": 486
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "refuse_held_item lets the play through when any usable account allows take-over, but the final pass only checks the account that get_stream_details selects and raises if that one has the setting off. It needs two busy accounts with different settings and ends in a refusal, so it is not critical.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5164
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "On a final pass slot_to_take_over is always False. When a borrower's buffer fills up, the owner's wait ends, nothing is refused because the borrower gives way, and get_buffer then waits out the remaining budget. A single-source start is not on a final pass and works, so this only affects starts that first tried other sources, and a retry succeeds.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5144
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/player_queues/stream_slots.py",
+    "line": 618
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still mentions only realtime playback, while refuse_held_item now also counts full buffers and lets a permitted take-over through.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1166
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Mark the automatic resumes after an announcement and a room correction measurement as continued playback, and test the announcement case.",
+    "raised_by": [
+     "review-5061852213",
+     "pullreview-6516001735"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Make take-over work for services that load tracks ahead, or show the setting only where it works.",
+    "raised_by": [
+     "review-5061852215",
+     "pullreview-6516001735"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Describe in the streams README that a play command can stop another player as a last resort.",
+    "raised_by": [
+     "review-5061852219",
+     "pullreview-6516001735"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Mark the automatic resumes in Sendspin calibration, Snapcast, Samsung WAM and Yandex Station as continued playback, and test the Sendspin calibration case.",
+    "raised_by": [
+     "review-5063760185",
+     "pullreview-6518310480"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Wake a waiting play request as soon as the other player's buffer is full, and test a buffer that fills up during the wait.",
+    "raised_by": [
+     "review-5063760187",
+     "pullreview-6518310480"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! Keeping take-over off by default is a good safeguard, and the tests cover most cases well. Three gaps remain in how playback starts and resumes automatically.\n\nAll five earlier requests are fixed: the automatic resumes we flagged in both reviews, take-over for services that load tracks ahead, the streams README, and waking a waiting play request when the other player's buffer fills up.\n\n**Requested changes**\n\n1. [PROBLEM] Four automatic restarts can still stop another player, even one the user may not control (see the comment on `stream_slots.py`).\n2. [PROBLEM] When several accounts are busy, playback can be refused even though one of them allows take-over (see the comment on `audio.py` at line 5164).\n3. [PROBLEM] An account owner's play request can still time out if another listener's buffer fills up during the final attempt (see the comment on `audio.py` at line 5368).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/stream_slots.py",
+    "line": 649,
+    "body": "[PROBLEM] Music Assistant still treats four automatic restarts as new play commands: when a group leader leaves (`group_commands.py:486`), when regrouping switches the leader to another protocol (`grouping.py:265`), when someone moves a Sonos group outside Music Assistant (`sonos/player.py:2299`), and when a Raumfeld room joins (`raumfeld/player.py:1877`). With take-over on, these restarts can stop another player that started using the account in the meantime, and the first runs as the server, so it can even stop a player the user may not control. Wrap all four in `without_member_power_on()` as described in the [player guidelines](https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/players/README.md), and add a test for a leader leaving its group.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5164,
+    "body": "[PROBLEM] When all the accounts that can play a track are busy, the initial check lets playback proceed if any of them allows take-over. But this final attempt checks only the selected account, so playback is refused if that account has take-over off. Try the accounts that allow take-over before refusing playback, and add a test with different settings on two busy accounts.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5368,
+    "body": "[PROBLEM] If Music Assistant has already tried other sources and another listener's buffer fills up while the account owner waits, the owner's request wakes up but still times out. The `not final_pass` check at line 5144 prevents the other listener's queue from giving way on this last attempt. Allow the owner to reclaim the stream on the final attempt too, and add a test for this case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay or WiiM speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems remain: four automatic restarts can still stop another player, take-over checks only one of several busy accounts, and an owner's final attempt can time out instead of getting the account back. All five earlier requested changes are fixed."
+ },
+ "request_id": "server-9458-issue-8108676245",
+ "seconds": 175.748016381,
+ "credits": 116.57084
+}
