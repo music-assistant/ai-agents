@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "924609545b2a0df9a7a21d3274d1a9c7f891a92f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+   "line": 204,
+   "explanation": "A finished book now shows the section without any listening time, but the listening time card only checks that the series has points. The comment in statistics_time_series.ts says the server returns empty buckets too, so a book finished in another app would show \"1 min\" (formatTotalDuration never goes below one minute) above a flat chart; the new test misses this because it passes an empty series.",
+   "fix": "Show the listening time card only when totalSeconds is at least 60 or its request failed, and add zero-value points to the new test."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "latest_first is a new last parameter that defaults to false, so the existing getTopItems callers for tracks, albums, artists and the top items table compile unchanged and don't ask for the new order.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2217
+  },
+  {
+   "fact": "Every statistics/top_items request now sends latest_first, also when it is false. This relies on the related backend PR music-assistant/server#9491 accepting the argument, which can't be checked from this repository.",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 36
+  },
+  {
+   "fact": "useStatistics only requests the sections a view lists, so other users of the composable don't load the finished audiobooks and get an empty list for them.",
+   "file": "src/composables/useStatistics.ts",
+   "line": 140
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: when a book was finished without any measured listening, the listening time card can show \"1 min\" and an empty chart. The existing callers of the changed API method keep their behavior, provided the related backend PR is merged first.",
+ "request_id": "frontend-3811-issue-8121650235",
+ "seconds": 69.56731147400001,
+ "credits": 72.94174
+}
