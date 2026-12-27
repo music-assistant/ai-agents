@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d2ba171161591a7a0d9404bd6f63732285b9ef91",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/pulse_capture.py",
+   "line": 435,
+   "explanation": "Calling `_set_fifo_capacity` directly performs filesystem and pipe-resizing operations on the shared event loop. Use `await asyncio.to_thread(_set_fifo_capacity, fifo_path)` before the generation check, consistent with the existing FIFO drain and cleanup operations."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/helpers/test_pulse_capture.py",
+   "line": 268,
+   "explanation": "The test assumes Linux permits increasing an unprivileged pipe to 256 KiB, but hosts with a lower `pipe-max-size` or exhausted per-user pipe quotas return `EPERM` before the production code runs. Skip the test when the kernel refuses the setup resize, or simulate the larger capacity without depending on host limits."
+  }
+ ],
+ "request_id": "server-9480-issue-8110734367",
+ "seconds": 14.381528723999992,
+ "credits": 32.59004
+}
