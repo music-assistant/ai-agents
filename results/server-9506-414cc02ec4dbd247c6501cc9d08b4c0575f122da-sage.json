@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "414cc02ec4dbd247c6501cc9d08b4c0575f122da",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2058,
+   "explanation": "The cut keeps items that already played in `_item_starts`, so skipping A\u2192B\u2192A (Next, then Previous) leaves two entries for A. When A's first audio arrives, `on_flow_timeline_changed()` republishes via `item_start_us()`, which returns the old pass because the new start is still in the future; nothing republishes once A starts, so clients keep a progress position and beat schedule counted from A's first play. Resolve the start of the item skipped to from its newest pass (or drop its older entries), and add a test that skips back to an item already played.",
+   "principle": "Review for correctness and bugs: broken functionality must be fixed before merge.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9506-issue-8131588385",
+ "seconds": 166.136382615,
+ "credits": 142.84206
+}
