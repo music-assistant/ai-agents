@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ed2ca4389a4a8147deb3a8ff3541c8ddd646d161",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 1231,
+   "explanation": "Replacing the delivery without releasing the old one can leave `_hand_over` blocked forever on its full queue. The cushion is sized in chunks, not bytes, so small FIFO reads can fill it before the five-second timeout; mark the old delivery released and unblock it before replacing it so the capture reader can drain and resume."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 1205,
+   "explanation": "If the engine ignores the seek while loading, reports `buffering` at zero and takes another five seconds to start playing, `_played_from_start()` returns `None` and startup succeeds without verifying the position. A subsequent `playing` report at Spotify's resume point is then ignored, reproducing the original bug; keep the position check armed until playback is confirmed or fail startup explicitly."
+  }
+ ],
+ "request_id": "server-9503-issue-8124239529",
+ "seconds": 19.580164553000003,
+ "credits": 73.31032
+}
