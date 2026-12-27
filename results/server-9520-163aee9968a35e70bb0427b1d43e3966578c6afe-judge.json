@@ -8,9 +8,9 @@
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A state-only idle update does skip _update_attributes, so the provider keeps its External source and media. But the core only uses a reported source while the player isn't idle; an idle player falls back to its Music Assistant queue, so the leftover isn't shown. play_media also clears the source. State-only idle updates already behaved this way before this PR.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A state-only idle update does leave the provider's own external source set, but it isn't shown. The core ignores a reported source while the player is idle and falls back to the player's own queue, and current media then comes from that queue. Starting Music Assistant playback also clears the source. The usual case, idle together with removed attributes, is cleared and tested.",
     "file": "music_assistant/models/player_state.py",
     "line": 952
    },
@@ -25,7 +25,28 @@
     "line": 32
    }
   ],
-  "spec": [],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment. This PR changes only the Home Assistant players provider and its tests."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "This is frontend work from an item the PR doesn't actually link."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "This is frontend work from an item the PR doesn't actually link."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "This is frontend work from an item the PR doesn't actually link."
+   }
+  ],
   "human_points": [],
   "hardware": {
    "needed": true,
@@ -33,7 +54,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @luismanuel001! This looks good. The new tests cover both clearing outdated track details and keeping the content ID and title needed to recognize external playback.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @luismanuel001! This looks good. The fix clears the previous track\u2019s artist and album when Home Assistant removes them, while keeping the content ID and title needed to recognize external playback.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -47,9 +68,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are requested; the two remaining points are minor. A test on a real Home Assistant media player is still unconfirmed."
+  "summary": "The fix for stale external media details looks sound, and no changes are requested. A test on a real Home Assistant media player is not yet confirmed."
  },
- "request_id": "server-9520-push-163aee9968a3",
- "seconds": 82.85845051500002,
- "credits": 60.1662
+ "request_id": "server-9520-refresh-163aee9968a3-2612272049",
+ "seconds": 67.80760696599998,
+ "credits": 55.67256
 }
