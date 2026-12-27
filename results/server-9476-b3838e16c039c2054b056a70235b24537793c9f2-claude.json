@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b3838e16c039c2054b056a70235b24537793c9f2",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A line-in now gives play times but leaves gives_play_times False, and a native AirPlay session only uses the timed feed when that is True. It therefore still plays a line-in as it arrives.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1151
+  },
+  {
+   "fact": "The new delay for a source that hands its audio over late is max(0, players' lead + 150 ms - max_lead). The AirPlay Receiver, which has a max_lead of 1.0 to 1.5 s, keeps its play times unless the players need more lead than that leaves.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2162
+  },
+  {
+   "fact": "The one-second wait before latency is won back only applies while the timeline has a latency and a learned floor. The floor is only learned when a commit is moved later, so a timeline whose commits are never moved behaves as before.",
+   "file": "music_assistant/helpers/live_timeline.py",
+   "line": 127
+  },
+  {
+   "fact": "get_audio_stream of the Sendspin provider now returns the source's own generator. The streams controller passes that same object to on_audio_source_silence, so the lookup of its timing by stream matches.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6276
+  },
+  {
+   "fact": "The buffer depth handed to the AirPlay binary still comes from the stored setting, then from the device family table. It is now resolved in one player property that the Sendspin bridge reads too.",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 319
+  },
+  {
+   "fact": "The lower minimum buffer is a constant of the AirPlay bridge only. The Squeezelite bridge defines its own value of 2000 ms, so its timing doesn't change.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 158
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: the line-in timing, the new delay setting and the lower AirPlay buffer hold up against the code that uses them, and no schema bump is needed. The requirements in the spec describe an unrelated onboarding page, so the PR was checked against its own description and the project standards.",
+ "request_id": "server-9476-issue-8111383344",
+ "seconds": 128.277948182,
+ "credits": 121.72886
+}
