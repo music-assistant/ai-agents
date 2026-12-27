@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0f5dd6db17b2047d578a527ed5d370200b61f8fd",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the one-time code store raises RateLimited while a redirect sign-in is completed, and it is still caught there. The Home Assistant and OpenID Connect providers report their failures as LoginFlowError, so no longer catching RateLimited around complete_authorization is safe.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3100
+  },
+  {
+   "fact": "The only production reader of a redeemed one-time code handles both a user_id and an external identity, so renaming the field to signed_in and widening its type is safe.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3820
+  },
+  {
+   "fact": "The method passkey has requires_redirect true only on a direct connection. The policy checks for auto-launch and disabling passwords read the auth providers or the passkey id, not this flag, so they are unaffected.",
+   "file": "music_assistant/controllers/webserver/sign_in_policy.py",
+   "line": 146
+  },
+  {
+   "fact": "auth/passkey/login/verify calls the shared check without a state, so it keeps its throttling per client. Only the new page counts failed tries per pending sign-in.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1741
+  },
+  {
+   "fact": "The callback still handles sign-in tests before it calls the extracted answer code, so moving that code into a shared method keeps the behavior for identity providers.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1627
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Failed passkey tries are now counted per pending sign-in, and the auth/signin_methods documentation explains how clients on other addresses start a passkey sign-in, so both earlier review points are addressed.",
+ "request_id": "server-9502-issue-8123644497",
+ "seconds": 145.12176882200004,
+ "credits": 138.12606
+}
