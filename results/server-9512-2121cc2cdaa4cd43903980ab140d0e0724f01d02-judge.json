@@ -1,0 +1,203 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2121cc2cdaa4cd43903980ab140d0e0724f01d02",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "update_metadata only holds the cache bypass while it loads the item, and the call to _fill_year_from_isrc is not wrapped in handle_refresh(force_refresh), unlike the other MusicBrainz and provider lookups in this refresh. get_data caches answers for 30 days, so a manual refresh can reuse an old answer without a year.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 836
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Both smart playlist year filters read only t.album.year and keep tracks whose album has no year. Nothing in the smart playlist provider reads the track's release_date, so the stored year does not change a year-based playlist, which is the purpose the description states.",
+    "file": "music_assistant/providers/smart_playlist/__init__.py",
+    "line": 836
+   },
+   {
+    "ids": [
+     "A3",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment introducing the metadata provider step was removed. Its refresh condition is redundant after the early return, but the first line still described the block, and the project standards ask to keep existing comments.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 776
+   },
+   {
+    "ids": [
+     "B4",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method _fill_year_from_isrc has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 845
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example inside the PR template's comment in the description; this PR changes server metadata code, not the onboarding wizard."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work; the PR does not claim this item, which is only named in the PR template's example text."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work; the PR does not claim this item, which is only named in the PR template's example text."
+   },
+   {
+    "requirement": "Use shadcn/Tailwind from `src/components/ui/*` only, with no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend onboarding work; this PR changes no frontend code."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Move the year lookup to the track metadata refresh so tracks that already have an ISRC get a missing year.",
+    "raised_by": [
+     "pullreview-6522867209",
+     "review-5067685062"
+    ],
+    "settled_by": [
+     "review-5067742697",
+     "review-5067755811"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Catch only expected lookup failures and log them at debug level.",
+    "raised_by": [
+     "pullreview-6522867209",
+     "review-5067685065"
+    ],
+    "settled_by": [
+     "review-5067742863",
+     "review-5067755923"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Document the saved release year in the AcoustID README, or leave the README unchanged if the lookup moves out of `set_identifiers()`.",
+    "raised_by": [
+     "pullreview-6522867209"
+    ],
+    "settled_by": [
+     "pullreview-6523158124"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Test the missing year through the metadata refresh and reload the library track to verify it was saved.",
+    "raised_by": [
+     "review-5067755811"
+    ],
+    "settled_by": [
+     "review-5068018078",
+     "review-5068030092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Only look up missing years when online metadata is enabled.",
+    "raised_by": [
+     "pullreview-6523158124",
+     "review-5067944330"
+    ],
+    "settled_by": [
+     "review-5068018129",
+     "review-5068030215"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Retry sooner than 90 days after a temporary MusicBrainz failure, with a test.",
+    "raised_by": [
+     "pullreview-6523158124",
+     "review-5067944336"
+    ],
+    "settled_by": [
+     "review-5068018032",
+     "review-5068030024"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Sort and limit the ISRCs and use the earliest year found.",
+    "raised_by": [
+     "pullreview-6523158124",
+     "review-5067944340"
+    ],
+    "settled_by": [
+     "review-5068018078",
+     "review-5068030092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the PR description to say the lookup runs during the track metadata refresh.",
+    "raised_by": [
+     "pullreview-6523158124"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! You've addressed all our earlier requests, and the lookup now saves the missing year correctly. Two issues remain with playlist filtering and manual refreshes.\n\n**Requested changes**\n\n1. [PROBLEM] Smart playlists still ignore the newly saved track year when filtering by release year (see the comment on `enrichment.py`).\n2. [PROBLEM] A manual refresh can miss a release date recently added to MusicBrainz (see the comment on `enrichment.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 876,
+    "body": "[PROBLEM] Both year filters in `music_assistant/providers/smart_playlist/__init__.py` (lines 836 and 926) check only the album's year. If the album has no year, the track stays in the playlist even when the year saved here falls outside the requested range. Have both filters use the track's release year when the album has none and add a test for that case, or list the PR that does this as a dependency in the description.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 836,
+    "body": "[PROBLEM] A manual refresh can reuse a MusicBrainz response that's up to 30 days old, leaving the year blank even if MusicBrainz has since added it. Bypass the cache on a forced refresh, as the other lookups do, and add a test that starts with a cached response without a year and verifies that a forced refresh picks up the new date.",
+    "suggestion": "            async with self.mass.cache.handle_refresh(force_refresh):\n                retry_soon |= await self._fill_year_from_isrc(track)"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: year-based playlists do not read the stored track year, and a manual refresh can reuse a cached MusicBrainz answer. All earlier requested changes are fixed."
+ },
+ "request_id": "server-9512-push-2121cc2cdaa4",
+ "seconds": 60.538701454999995,
+ "credits": 58.27848
+}
