@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "8f6843cc43af853e478d83d8343db20da49a51ce",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1034,
+   "explanation": "An omitted enqueue option still cancels the pending skip before `_default_enqueue_option` resolves it at line 1121. Users whose configured default is ADD, NEXT or REPLACE_NEXT therefore still lose a skip when enqueuing immediately afterwards."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 236,
+   "explanation": "Applying `_is_generic` to secrets excludes every four-digit numeric PIN and passwords such as `admin` from exact-value redaction. These can consequently remain visible in diagnostics when an error includes the value without a recognized assignment; reserve the generic-name exclusion for names."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2473,
+   "explanation": "Rebuilding a large library loops over every cached page without an explicit suspension. Cache hits can complete synchronously, so add `await asyncio.sleep(0)` per iteration to avoid holding the audio event loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 290,
+   "explanation": "The new revision dictionary retains every controller identifier or remote address indefinitely, including after unsubscribe. Bound or expire these entries so a long-running server does not accumulate obsolete polling clients."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1984,
+   "explanation": "This private helper's multiline docstring explains the migration implementation rather than its contract. Keep it to one line and put the necessary rationale next to the relevant code."
+  }
+ ],
+ "request_id": "server-9341-push-8f6843cc43af",
+ "seconds": 27.766993733000007,
+ "credits": 274.03972
+}
