@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "762fc33178fd32250c5451b0b725c1dfb3c5dbd3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 393,
+   "explanation": "The history insert omits `duration`, so imported provider tracks without a library mapping contribute no listening time even when their duration is known. Store `track.duration` so listening-time statistics and seasonal wraps include these plays."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 372,
+   "explanation": "Duplicate detection only checks provider mappings when importing a library track. Importing a provider candidate for an existing library play at the same timestamp bypasses that check and can double-count the play when the provider and library titles differ; resolve the candidate's library identity locally before checking duplicates."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 310,
+   "explanation": "The tool advertises provider domains as valid import arguments, but `resolve_visible_provider(..., strict=True)` requires an exact instance ID. Direct callers to use the candidate's `provider_instance` instead, and correct the corresponding statistics API documentation."
+  }
+ ],
+ "request_id": "server-8786-push-762fc33178fd",
+ "seconds": 26.776374069000013,
+ "credits": 102.02112
+}
