@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ecfef5431379cc6ba342484f14c8288a4562965a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/useConnectFlow.ts",
+   "line": 253,
+   "explanation": "No test covers going back to the server choice while a sign-in is open in the system browser. Without this call, a later return from the browser would still sign the user in to the server they just left.",
+   "fix": "Add a case to the desktop app tests in tests/views/Login.test.ts: press \"Use different server\" while the browser is open, then check that the listener is stopped and a late answer signs nobody in."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Linking an account calls openIdentityProvider directly, without a signal, so it keeps the in-app redirect and the new abort handling does not affect it.",
+   "file": "src/composables/useLinkSignIn.ts",
+   "line": 51
+  },
+  {
+   "fact": "window.stop() moved from cancelExternalLogin to an abort listener that is added just before the page navigates. Cancelling an in-app redirect still stops it, and cancelling earlier is covered by the aborted check after the server answers.",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 115
+  },
+  {
+   "fact": "The way out of an automatically opened sign-in still goes through cancelExternalLogin, which aborts the signal and resets the page state.",
+   "file": "src/composables/login/useSignInStep.ts",
+   "line": 104
+  },
+  {
+   "fact": "Completing a sign-in from the system browser emits local-connect while the page is already connected. That is safe because the handler returns early unless the API is disconnected.",
+   "file": "src/App.vue",
+   "line": 285
+  },
+  {
+   "fact": "takeExternalLoginReturn still reads and clears the callback parameters itself and only hands the pending lookup to takeExternalLogin, so its one caller in the app gets the same result.",
+   "file": "src/composables/login/useAutoConnect.ts",
+   "line": 111
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found: the system browser sign-in is limited to direct connections in a desktop app that offers it, and the other sign-in flows keep their behavior. One minor point about a missing test.",
+ "request_id": "frontend-3806-issue-8112869891",
+ "seconds": 80.02506186999994,
+ "credits": 85.07122
+}
