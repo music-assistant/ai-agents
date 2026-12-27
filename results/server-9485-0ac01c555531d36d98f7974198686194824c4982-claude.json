@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0ac01c555531d36d98f7974198686194824c4982",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/hass/__init__.py",
+   "line": 1090,
+   "explanation": "Home Assistant entities used as volume controls still truncate here and at line 991, so an entity reporting 0.29 shows 28% on the player it controls. The description leaves this out on purpose, but it is the same bug.",
+   "fix": "Use round() in both places, here or in a follow-up."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only affects how a reported volume is converted: the Home Assistant volume command still sends volume_level / 100, so a whole percentage now survives the round trip.",
+   "file": "music_assistant/providers/hass_players/player.py",
+   "line": 236
+  },
+  {
+   "fact": "An unknown DLNA volume still stays None, because the None check is kept around the new rounding.",
+   "file": "music_assistant/providers/dlna/player.py",
+   "line": 245
+  }
+ ],
+ "unread": [],
+ "summary": "The rounding fix is correct for both players and covered by tests. One optional point: the same truncation remains in the Home Assistant volume controls.",
+ "request_id": "server-9485-push-0ac01c555531",
+ "seconds": 26.444395381000007,
+ "credits": 39.58474
+}
