@@ -1,0 +1,195 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7cbc32718612442f4fab8943702efdbe68d6ec55",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A resume from a speaker's own button has no current user, and has_player_access(None, ...) allows every player. The take-over only needs the queue's stored userid, so a restricted user's queue can stop a player outside their filter. It is a problem rather than a critical: it needs the opt-in setting, a restricted user's queue and a resume at the speaker.",
+    "file": "music_assistant/controllers/player_queues/stream_slots.py",
+    "line": 662
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The interrupted queue has no userid, so _takes_over_playback already returns False for anonymous playback. The test would still pass without the guard around the announcement restore.",
+    "file": "tests/controllers/player_queues/test_failed_start_on_grouped_player.py",
+    "line": 649
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The mocked transfer never gives the target queue a userid, so the resume is refused as anonymous playback whether or not the guard in _transfer_ad_hoc_leadership is there.",
+    "file": "tests/controllers/player_queues/test_failed_start_on_grouped_player.py",
+    "line": 711
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Preset buttons call play_media without a user, which makes the playback anonymous and unable to take over. The README lists a player's own buttons without that exception.",
+    "file": "music_assistant/controllers/player_queues/README.md",
+    "line": 649
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs the holder to stop, pause or finish in the short wait for its lock. The result is one refused start that works on the next try, which is too narrow for normal use.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5179
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/player_queues/stream_slots.py",
+    "line": 622
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Automatic resumes after an announcement and a room correction measurement should not take over another player.",
+    "raised_by": [
+     "review-5061852213"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The take-over setting should work for services that load tracks ahead, or be shown only where it works.",
+    "raised_by": [
+     "review-5061852215"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The streams README should describe take-over as the last resort.",
+    "raised_by": [
+     "review-5061852219"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Automatic resumes after Sendspin calibration, Snapcast and Samsung WAM announcements and a Yandex Station voice request should not take over another player.",
+    "raised_by": [
+     "review-5063760185"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A waiting play request should be answered as soon as the other player's buffer fills up.",
+    "raised_by": [
+     "review-5063760187"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Four automatic restarts after group changes should not count as new play commands.",
+    "raised_by": [
+     "review-5063909035"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "With several busy accounts, playback can be refused although one of them allows take-over.",
+    "raised_by": [
+     "review-5063909038"
+    ],
+    "settled_by": [
+     "review-5063917239"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "An account owner's request can time out when another listener's buffer fills up during the final attempt.",
+    "raised_by": [
+     "review-5063909042"
+    ],
+    "settled_by": [
+     "review-5063917302"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A Music Quiz round could stop a player the host may not control. Rounds now count as anonymous playback, which never takes over.",
+    "raised_by": [
+     "review-5064096903"
+    ],
+    "settled_by": [
+     "review-5065752229"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The opt-in take-over setting is well documented and the tests cover most cases. One permission gap remains, and two tests would pass even without the safeguards they're meant to check.\n\nThe earlier Music Quiz issue is fixed: rounds now count as anonymous playback and can no longer take over from another player.\n\n**Requested changes**\n\n1. [PROBLEM] Pressing play on a speaker can stop a player the user who started the queue isn't allowed to control (see the comment on `stream_slots.py`).\n2. [PROBLEM] The announcement test would still pass if resuming music after an announcement could stop another player (see the comment on `test_failed_start_on_grouped_player.py` at line 649).\n3. [PROBLEM] The group test would still pass if playback could stop another player when the group leader leaves (see the comment on `test_failed_start_on_grouped_player.py` at line 711).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/stream_slots.py",
+    "line": 662,
+    "body": "[PROBLEM] When someone resumes music with the speaker's own play button, there's no current user, so this check allows take-over from any player, even one the user who started the queue can't control. When there's no current user, check the permissions of the user saved on the queue and refuse take-over if that user can't be found. Add a test that resumes a restricted user's queue without a current user.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/controllers/player_queues/test_failed_start_on_grouped_player.py",
+    "line": 649,
+    "body": "[PROBLEM] The interrupted queue has no user, so Music Assistant already rules out take-over because playback is anonymous. Give the queue a user so the test would fail if resuming music after an announcement could interrupt another player.",
+    "suggestion": "        interrupted = setup.queues._queue_data[\"a\"]\n        interrupted.userid = \"listener\""
+   },
+   {
+    "file": "tests/controllers/player_queues/test_failed_start_on_grouped_player.py",
+    "line": 711,
+    "body": "[PROBLEM] The simulated transfer leaves the new leader's queue without a user, so anonymous playback rules already prevent take-over. Set a user on that queue so the test would fail if the new leader could interrupt another player when it resumes music.",
+    "suggestion": "            target.queue.current_item = item\n            target.userid = \"listener\""
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay or Sonos speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One permission gap remains when a restricted user's queue is resumed from a speaker's own button, and two tests would pass without the guard they are meant to check. The earlier requests are fixed or waived."
+ },
+ "request_id": "server-9458-issue-8119360482",
+ "seconds": 115.04216096900001,
+ "credits": 100.9928
+}
