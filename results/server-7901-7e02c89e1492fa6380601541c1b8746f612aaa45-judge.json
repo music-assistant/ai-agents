@@ -6,13 +6,33 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Dropping the stored link in _resolve_player_id schedules no duplicate check for the old player; _bind only schedules one for the player the renderer ends up on. It needs a separate main renderer player and one reconnect order after an upgrade, and a later attach or refresh checks again.",
+    "reason": "Dropping the stored link does not schedule a duplicate check for the old player, and a merge is refused while both players hold a DLNA protocol. It needs one specific reconnect order after an upgrade, and the check runs again when a protocol of either player attaches or refreshes.",
     "file": "music_assistant/controllers/players/protocol_linking.py",
     "line": 108
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Step 1 still names only attached protocols, while the stored zone of an away native or control protocol can now rule a link out too. The matching section of the same README does describe this.",
+    "file": "music_assistant/controllers/players/README.md",
+    "line": 305
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "_store_protocol always writes identifiers as a list of [type, value] pairs, and the migration appends a pair of the same shape. The half-written list exists only in a migration robustness test, and nothing shows it arising in normal use. Matching against other players already unpacked stored identifiers the same way before this change.",
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 655
    },
    {
     "ids": [
@@ -20,27 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Step 1 still says only attached protocols can rule out the stored player, while the stored zone of an away own protocol now does too. The new bullet under Device Identifier Matching does describe this, so it is only a small inconsistency.",
-    "file": "music_assistant/controllers/players/README.md",
-    "line": 305
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The controller's only writer of these identifiers, _store_protocol, always stores complete [type, value] pairs, so a half-written list does not occur in normal use. The malformed list in the migration test is a made-up robustness case, and the same unpacking already ran for ordinary matching before this PR.",
-    "file": "music_assistant/controllers/players/protocol_linking.py",
-    "line": 439
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helper has a multi-line docstring where the team's review guidelines ask for one line. This is style only, and neighbouring migration helpers do the same.",
+    "reason": "The team's guidelines ask for one-line docstrings on private functions, and this one has several lines. It is style only, and neighbouring migration helpers do the same.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 2923
    }
@@ -48,7 +48,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Check which port the headphone zone announces in its _sonos._tcp record, and which name the player info endpoint returns on that port.",
+    "point": "Check which port the headphone zone announces in its _sonos._tcp record, and which name the player info returns on that port.",
     "raised_by": [
      "issue-7060573008",
      "issue-7520133886"
@@ -61,47 +61,59 @@
     "raised_by": [
      "issue-7060573008"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7520426913"
+    ],
+    "status": "addressed"
    },
    {
-    "point": "An extra Sonos zone stored without a zone could lose its own DLNA renderer when that reconnects first after an upgrade.",
+    "point": "An extra Sonos zone stored without a zone identifier was treated as the main zone, so its own renderer could end up on a separate player.",
     "raised_by": [
      "review-5068338021"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6523671137"
+    ],
     "status": "addressed"
    },
    {
-    "point": "A secondary zone merged with a Home Assistant player could end up on a new player after a restart, because a missing zone was treated as the main zone.",
+    "point": "A zone merged with a Home Assistant player could get a new player after a restart, because a missing zone counted as the main zone.",
     "raised_by": [
      "review-5068338026"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6523671137"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Fill in missing Sonos zones with a one-off migration instead of interpreting Sonos UUIDs in the shared player controller.",
+    "point": "Fill in missing Sonos zones with a migration instead of Sonos-specific logic in the shared player controller.",
     "raised_by": [
      "review-5068400138"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6523799835"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Recover the zone from the protocol ID for Sonos records from the player split that have no saved identifiers, with a restart test.",
+    "point": "Recover the zone from the protocol ID for Sonos records without saved identifiers, and add a restart test.",
     "raised_by": [
      "review-5068400142"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6523799835"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Make the recovered zone available when searching for a new match too, so the main zone's renderer can't return to an extra zone's player.",
+    "point": "Use the recovered zone when searching for a new match too, and add a restart test for that discovery order.",
     "raised_by": [
      "review-5068400146"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6523799835"
+    ],
     "status": "addressed"
    }
   ],
@@ -113,12 +125,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @jrhubott! This looks good. All three changes we requested last time are now in place.\n\n- An upgrade step that\u2019s safe to run again fills in missing Sonos zones, so the shared player controller only needs to read the saved zone.\n- For older Sonos records without saved identifiers, Music Assistant recovers the zone from the protocol ID. A restart test confirms that the speaker keeps its player and settings when the headphone renderer reconnects first.\n- Music Assistant also checks the saved zone when looking for a new match. A restart test confirms that the main zone\u2019s renderer stays off the extra zone\u2019s player when it reconnects first.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @jrhubott! This looks good. The headphone zone stays separate from the speaker even when its DLNA renderer reconnects first after an upgrade.\n\nAll our earlier requests are addressed. The upgrade now fills in missing Sonos zones, using the protocol ID when no identifiers were saved. Music Assistant also checks the saved zone when looking for a new match. Extra zones keep their own DLNA renderers, and zones merged with a Home Assistant player keep their original player after a restart.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos speaker with a headphone zone",
+   "device": "Sonos Amp or soundbar with a headphone zone",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -127,9 +139,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are requested: the three points from the last review are fixed and tested, and only minor findings remain. A maintainer's question about the port and name of the headphone zone is still open."
+  "summary": "No changes requested: three minor findings are confirmed and one is rejected. A maintainer's question about the port and name the headphone zone announces is still open."
  },
- "request_id": "server-7901-issue-8130523528",
- "seconds": 78.73812726599999,
- "credits": 72.54556
+ "request_id": "server-7901-push-7e02c89e1492",
+ "seconds": 56.567183895000014,
+ "credits": 57.98362
 }
