@@ -6,7 +6,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
 - [support#6776 Migrate playlist skips tracks and chooses tracks from streaming provider when local matches](https://github.com/music-assistant/support/issues/6776) · FTBC_STILL_BROKEN · 71 days · Reporter confirmed the Qobuz playback fix but two tracks still fail to migrate and Qobuz remasters are selected over local originals. A maintainer is handling the retest; no reply posted.
 - [support#6974 HomePod mini (OS 27.2) goes silent during long radio stream – session, metadata and volume stay healthy, no errors (PTP and RAOP)](https://github.com/music-assistant/support/issues/6974) · NOTHING_TO_SAY · 53 days · Reporter says the 2.11.0 auto-resume works but reports silent, healthy-looking sessions on two HomePods. Asks about disabling artwork pushes, replaying announcements and detecting the silence. MarvinSchenkel took over, so no reply.
-- [support#7423 First track of album gets 9s preview stream from Apple Music (preload during launch burst) — track skipped](https://github.com/music-assistant/support/issues/7423) · held, NEEDS_REPORTER_INFO · 15 days · Apple Music album's first track gets a 9s source. The excerpt confirms a short buffer but not its origin; asked for the full debug log of one album start
+- [support#7423 First track of album gets 9s preview stream from Apple Music (preload during launch burst) — track skipped](https://github.com/music-assistant/support/issues/7423) · held, NEEDS_REPORTER_INFO · 16 days · Apple Music album's first track gets a 9s source. The excerpt confirms a short buffer but not its origin; asked for the full debug log of one album start
 
   <details><summary>The held draft</summary>
 
@@ -57,7 +57,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
   </details>
 
-- [support#7495 DLNA playback stutters after 2.11 update. Restoring from backup to 2.10.16 fixes it](https://github.com/music-assistant/support/issues/7495) · held, LIKELY_CAUSE · 9 days · DLNA stutters on 2.11 (rolled back to 2.10.16). Named the 2.11.0 default change to lossless uncompressed and the track-by-track change. Suggested testing Continuous stream and asked for the player model.
+- [support#7495 DLNA playback stutters after 2.11 update. Restoring from backup to 2.10.16 fixes it](https://github.com/music-assistant/support/issues/7495) · held, LIKELY_CAUSE · 10 days · DLNA stutters on 2.11 (rolled back to 2.10.16). Named the 2.11.0 default change to lossless uncompressed and the track-by-track change. Suggested testing Continuous stream and asked for the player model.
 
   <details><summary>The held draft</summary>
 
@@ -79,8 +79,8 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
 - [support#7525 Spotify Connect issue playing over DLNA to Cambridge Audio NP30](https://github.com/music-assistant/support/issues/7525) · NOTHING_TO_SAY · 8 days · The reporter completed the maintainer's alternative delivery test on pr-9361. All four combinations failed, and a fresh log is attached for maintainer review.
 - [support#7549 Spotify Connect volume slider goes out of sync on Sync Group Player member volume changes, potentially causing unintended volume jumps.](https://github.com/music-assistant/support/issues/7549) · NEEDS_DECISION · 8 days · Expanded diagnosis from HomePod-originated volume changes to missing Spotify Connect updates when individual group members change volume. Maintainer review needed for forwarding recalculated group volume.
-- [support#7553 Samsung Music Studio 7: severe crackling with 24-bit PCM over Google Cast](https://github.com/music-assistant/support/issues/7553) · NEEDS_DECISION · 7 days · Live signal path confirms 48 kHz/24-bit Cast PCM crackling without resampling on 2.11.2. Recommended retaining clean 16-bit playback pending maintainer review.
-- [support#7580 Explicit library album linked to the clean edition on Spotify, plays edited audio](https://github.com/music-assistant/support/issues/7580) · CONFIRMED_FROM_CODE · 6 days · Reporter supplied pre-reset database rows confirming the clean MusicBrainz and Spotify mappings. Explained the matching gap and distinguished the confirmed mismatch from the unverified lookup sequence. No further reporter information needed.
+- [support#7553 Samsung Music Studio 7: severe crackling with 24-bit PCM over Google Cast](https://github.com/music-assistant/support/issues/7553) · NEEDS_DECISION · 8 days · Live signal path confirms 48 kHz/24-bit Cast PCM crackling without resampling on 2.11.2. Recommended retaining clean 16-bit playback pending maintainer review.
+- [support#7580 Explicit library album linked to the clean edition on Spotify, plays edited audio](https://github.com/music-assistant/support/issues/7580) · CONFIRMED_FROM_CODE · 7 days · Reporter supplied pre-reset database rows confirming the clean MusicBrainz and Spotify mappings. Explained the matching gap and distinguished the confirmed mismatch from the unverified lookup sequence. No further reporter information needed.
 - [support#7606 Artists mixup ongoing...](https://github.com/music-assistant/support/issues/7606) · CONFIRMED_FROM_CODE · 5 days · The log and artist matcher confirm an ambiguous MusicBrainz mapping. OzGav submitted the correction and answered the reporter, who acknowledged it.
 - [support#7626 Using Airplay on a MacBook](https://github.com/music-assistant/support/issues/7626) · NEEDS_DECISION · 4 days · Reporter confirmed the AirPlay password is remembered but macOS approval is required on every new session. Explained the distinction and left persistent authorization for maintainer assessment.
 - [support#7635 HEOS: Continuous uncompressed playback stops reproducibly near 2 GiB (~2h 15m); lossless compressed workaround](https://github.com/music-assistant/support/issues/7635) · NEEDS_DECISION · 4 days · HEOS repeatedly disconnects near 2 GiB of continuous WAV playback. Acknowledged the verified compressed workaround and requested provider review of the default and recovery behavior.
@@ -98,7 +98,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 ## Hardware hand-offs
 
 - [support#7579 HomePod AirPlay playback still drops every few minutes on 2.11.1 (follow-up to #6323, possibly #6974)](https://github.com/music-assistant/support/issues/7579) · NEEDS_HARDWARE_TEST · 7 days · HomePod playback drops on both AirPlay modes on 2.11.1. Asked for a same-VLAN playback test before attributing the failures to an AirPlay bug.
-- [support#7661 Sonos: SYMFONISK Bookshelf (S21) drops every second FLAC HLS segment, then skips through the queue](https://github.com/music-assistant/support/issues/7661) · NEEDS_HARDWARE_TEST · 2 days · SYMFONISK S21 skips through albums on FLAC over HLS but plays uncompressed audio reliably. Asked the reporter to retest compressed playback on the offered Sonos firmware update.
+- [support#7661 Sonos: SYMFONISK Bookshelf (S21) drops every second FLAC HLS segment, then skips through the queue](https://github.com/music-assistant/support/issues/7661) · NEEDS_HARDWARE_TEST · 3 days · SYMFONISK S21 skips through albums on FLAC over HLS but plays uncompressed audio reliably. Asked the reporter to retest compressed playback on the offered Sonos firmware update.
 
 ## Waiting on reporters
 
