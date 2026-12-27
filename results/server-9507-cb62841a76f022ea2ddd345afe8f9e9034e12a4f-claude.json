@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cb62841a76f022ea2ddd345afe8f9e9034e12a4f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 795,
+   "explanation": "This section still says the core asks `pull_channel_count()` in two places only, to know the width of a pull. The new `_unfolded_level_offset()` is a third caller and uses it for another purpose: to leave pulled streams without the level offset.",
+   "fix": "Name the volume normalization offset as a third place here, and say it only checks whether the protocol pulls its audio."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`GainStage` takes the new `level_offset` as an optional last argument with default 0.0, so callers that don't pass it keep the same gain.",
+   "file": "music_assistant/controllers/streams/item_gain.py",
+   "line": 137
+  },
+  {
+   "fact": "`_prepare_volume_normalization()` has a new required argument, and its only caller, `get_queue_item_stream()`, passes it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2516
+  },
+  {
+   "fact": "The offset is 0 for mono and stereo sources and for stereo streams, so their gain and limiter do not change.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6379
+  },
+  {
+   "fact": "Protocols that pull their audio, such as Sendspin, return a channel count here and so get an offset of 0, which keeps their stereo mix at its earlier level.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6386
+  },
+  {
+   "fact": "`fold_pcm_to_stereo()` only accepts 6 or 8 channels, and for both `get_fold_scale(channels, 2)` equals the formula it replaces, so the analysis and Sendspin mixes are unchanged.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 364
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the streams README still says `pull_channel_count()` is asked in two places only. The gain, limiter and reported value follow the new offset consistently, and stereo and pulled streams keep their level.",
+ "request_id": "server-9507-issue-8124430578",
+ "seconds": 68.61615165200001,
+ "credits": 77.41708
+}
