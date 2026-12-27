@@ -10,76 +10,78 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The setup page answers 400 for any return_url that isn't trusted, so on a server without users a return to homeassistant.local on port 80 or 443 is now refused instead of opening the wizard. This is the existing, deliberate rule for every other home network address, because setup has no consent step. It only affects a first-time setup started from that exact address, so it is optional to mention in the description.",
+    "reason": "On a server without users, /login sends the return_url on to /setup, which answers 400 for any address that isn't trusted, now including homeassistant.local without a port. That matches every other home network address and is deliberate, as setup has no consent step. It only affects first-time setup with Home Assistant on port 80 or 443, so it is at most a gap in the description.",
     "file": "music_assistant/controllers/webserver/controller.py",
     "line": 1815
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
-    "status": "not-applicable",
-    "evidence": "Frontend work. The PR only names this item in the unfilled template comment of its description."
-   },
-   {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
-    "status": "not-applicable",
-    "evidence": "Frontend work, not part of this PR."
-   },
-   {
-    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
-    "status": "not-applicable",
-    "evidence": "Frontend work, not part of this PR."
-   },
-   {
-    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
-    "status": "not-applicable",
-    "evidence": "Frontend work, not part of this PR."
-   },
-   {
-    "requirement": "backlog#183: Password sign-in stays the default.",
-    "status": "met",
-    "evidence": "music_assistant/controllers/webserver/controller.py:1438 still defaults to the built-in provider; the PR doesn't change it."
-   },
-   {
     "requirement": "backlog#183: Sign in with your own provider, with presets for Authentik, Authelia, Keycloak, Pocket ID and Google.",
     "status": "not-applicable",
-    "evidence": "The PR only covers which return addresses skip the question."
+    "evidence": "The PR only changes which return addresses skip the question (music_assistant/helpers/redirect_validation.py:20)."
    },
    {
     "requirement": "backlog#183: Sign in with Apple or Google on every install, without registering anything.",
     "status": "not-applicable",
-    "evidence": "Not part of this PR's stated scope."
+    "evidence": "Outside the part this PR says it covers."
    },
    {
     "requirement": "backlog#183: Passkeys on the remote app and on installs with their own HTTPS domain.",
     "status": "not-applicable",
-    "evidence": "Not part of this PR's stated scope."
+    "evidence": "Outside the part this PR says it covers."
    },
    {
     "requirement": "backlog#183: Sign in with Home Assistant also works on the remote app.",
     "status": "not-applicable",
-    "evidence": "Not part of this PR's stated scope."
+    "evidence": "Outside the part this PR says it covers."
    },
    {
     "requirement": "backlog#183: New people get an account when the admin allows it, with a default role.",
     "status": "not-applicable",
-    "evidence": "Not part of this PR's stated scope."
+    "evidence": "Outside the part this PR says it covers."
    },
    {
     "requirement": "backlog#183: It works in the web app, the mobile app, the desktop app and the remote app.",
     "status": "not-applicable",
-    "evidence": "Not part of this PR's stated scope; the mobile app's address stays on the trusted list (music_assistant/helpers/redirect_validation.py:23)."
+    "evidence": "Outside the part this PR says it covers; the mobile app's address stays trusted (music_assistant/helpers/redirect_validation.py:23)."
+   },
+   {
+    "requirement": "backlog#183: Password sign-in stays the default.",
+    "status": "met",
+    "evidence": "The default provider is still builtin (music_assistant/controllers/webserver/controller.py, _handle_auth_login), and the PR doesn't change it."
+   },
+   {
+    "requirement": "backlog#123: Route onboarding at /onboarding, with the trigger in App.vue routing there.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the description's template comment; this is frontend work."
+   },
+   {
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the description's template comment; this is frontend work."
+   },
+   {
+    "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the description's template comment; this is frontend work."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the description's template comment; this is frontend work."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8122785441"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! Looks good. The confirmation prompt now treats `homeassistant.local` like other home network addresses, while `my.home-assistant.io` and the app's address stay trusted. The README and tests match the new behavior.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! Looks good. The sign-in prompt is now consistent across home network addresses, and the README and tests match the new behavior.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -89,13 +91,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "A small part of music-assistant/backlog#183: a sign-in that returns to homeassistant.local now asks for confirmation first.",
+    "covers": "A small hardening step for the sign-in work in backlog#183: a sign-in that returns to homeassistant.local now asks for confirmation first.",
     "draft": null
    }
   },
-  "summary": "No requested changes: a sign-in that returns to homeassistant.local now asks first, with matching tests and README. One optional minor point about first-time setup is left out of the review."
+  "summary": "No changes needed. One minor note: first-time setup now refuses homeassistant.local as a return address, as it does other home network addresses."
  },
- "request_id": "server-9500-issue-8121640928",
- "seconds": 36.285425632,
- "credits": 33.49812
+ "request_id": "server-9500-issue-8122786855",
+ "seconds": 28.634622902999993,
+ "credits": 30.42862
 }
