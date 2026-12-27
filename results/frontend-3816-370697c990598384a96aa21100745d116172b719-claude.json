@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "370697c990598384a96aa21100745d116172b719",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/settings/sign-in/SignInPolicyCard.vue",
+   "line": 64,
+   "explanation": "The skeleton shows whenever the policy is loading, but the card now only follows if a sign-in method can open by itself. On a server without one, a 160px placeholder appears above the list and then vanishes, so the list jumps up on every visit.",
+   "fix": "Drop the skeleton, or move the loading placeholder to the account row, which always shows."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Without a leading slot, the panel uses list.sections unchanged and adds nothing to the count, so the music, metadata, audio analysis, player and plugin lists keep their rows and counts.",
+   "file": "src/components/settings/providers/ProviderListPanel.vue",
+   "line": 199
+  },
+  {
+   "fact": "SignInPolicyCard now takes the policy through props and emits save. Its only user in src is this page, which passes every prop and handles save.",
+   "file": "src/views/settings/SignInMethodsSettings.vue",
+   "line": 3
+  },
+  {
+   "fact": "The card and the account row share the one useSignInPolicy instance created by the page, so a save from either merges into the same current policy and does not overwrite the other's setting with an old value.",
+   "file": "src/views/settings/SignInMethodsSettings.vue",
+   "line": 34
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the login page card's loading placeholder makes the page jump on servers where that card never shows. The password switch keeps its behavior in the new account row, and the other provider lists are unaffected.",
+ "request_id": "frontend-3816-issue-8123078127",
+ "seconds": 97.604050764,
+ "credits": 96.68808
+}
