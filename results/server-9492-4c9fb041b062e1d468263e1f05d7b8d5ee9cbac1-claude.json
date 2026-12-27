@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4c9fb041b062e1d468263e1f05d7b8d5ee9cbac1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1562,
+   "explanation": "A start that loads but never plays (the player refuses play_media, for example) rewinds again on the next press of play. The first try already moved elapsed_time and the last played position to the rewound point, but resume_position_timestamp is only cleared by a report that the item plays, so each retry goes back another full amount.",
+   "fix": "Clear the item's resume_position_timestamp once the start position is applied, for example in _make_start_item_current, and add a test with a refused start followed by a second resume."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1193,
+   "explanation": "Clearing the timestamp doesn't mark the items as changed, while setting it does, so the saved queue can keep the old pause time during playback. If the server restarts unexpectedly while a book plays, the next resume can count the pause from that old time and rewind after a gap of under a minute.",
+   "fix": "When the timestamp is not None, clear it and set queue_data.items_cache_dirty = True."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2590,
+   "explanation": "Some providers report progress without a time, such as Spotify episodes. When their position is further than the one Music Assistant recorded, the timestamp becomes None, so starting that episode from the library never rewinds, and the README doesn't mention this.",
+   "fix": "Fall back to the time of Music Assistant's own record when the chosen point has none, or document the limitation."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_resume_position still returns the same (fully_played, position) tuple, so callers that unpack or compare it, such as the Overcast sync, keep working. The only new effect is the timestamp set on the item passed in.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2590
+  },
+  {
+   "fact": "A resume of a queue that already plays uses its live position and never reaches the rewind, so callers that restart a playing queue are unaffected.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1553
+  },
+  {
+   "fact": "Anything other than an audiobook or podcast episode returns its position unchanged, so resuming music and radio behaves as before.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 634
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a start that fails after loading makes the next resume rewind again. Two minor points cover a stale saved pause time and providers that report progress without a time.",
+ "request_id": "server-9492-issue-8121630740",
+ "seconds": 170.64701076,
+ "credits": 114.75668
+}
