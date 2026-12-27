@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d62baee6f986637e7c61edb86fa0145f835a09b5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2756,
+   "explanation": "The fade is awaited before `group.stop(keep_progress=True)`, which snapshots the live position, so the progress sent to Sendspin clients keeps running during the fade and freezes up to a few seconds past the pause point. Music Assistant keeps the earlier position and resumes from there, so client displays are wrong while paused and jump back on resume; freeze or publish the paused position before awaiting the fade.",
+   "principle": "Review for correctness and bugs: a pause must leave clients showing the position where playback paused and will resume.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2424,
+   "explanation": "The \"Smooth transitions\" entry is added for every Sendspin player, including Squeezelite and Cast bridges, which take no timed clear and so can never fade in any group they belong to. Those users get an enabled toggle that does nothing; hide it when the player's role does not support timed clears, as the playback quality entry above is already hidden for bridges.",
+   "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+  }
+ ],
+ "request_id": "server-9459-issue-8107469310",
+ "seconds": 145.14123013199998,
+ "credits": 136.42056
+}
