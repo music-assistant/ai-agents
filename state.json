@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-12-27T10:17:27.438546+00:00",
+ "last_run_at": "2026-12-27T11:18:19.471606+00:00",
  "prs": {
   "frontend#2615": {
    "repo": "frontend",
@@ -132,7 +132,7 @@
    "schema": null,
    "auto_approved_at": null,
    "badges": [
-    "spec 9/9",
+    "spec 11/11",
     "first-time contributor"
    ],
    "open_points": [],
@@ -142,79 +142,84 @@
    },
    "spec": [
     {
-     "requirement": "backlog#425: `User.allow_explicit` in `plugins/api/interfaces.ts`, and `createUser` and `updateUser` in `plugins/api/index.ts`.",
+     "requirement": "backlog#425: Admins see an \"Allow explicit content\" switch when creating or editing a user.",
      "status": "met",
-     "evidence": "src/plugins/api/interfaces.ts:2393, src/plugins/api/index.ts:4218 and 4242, src/plugins/api/account.ts:247 and 312; covered by tests/plugins/api/index.test.ts:986 and 1010"
+     "evidence": "src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120; hidden only for the Home Assistant system account, which is never restricted."
     },
     {
-     "requirement": "backlog#425: a switch in `CreateUserDialog.vue` and `EditUserDialog.vue`, next to the player restriction.",
+     "requirement": "backlog#425: The switch is on by default.",
      "status": "met",
-     "evidence": "src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120, right after the player filter; covered by the tests of both dialogs"
+     "evidence": "src/components/users/CreateUserDialog.vue:231, covered by the test \"allows explicit content for a new user by default\" in tests/components/users/CreateUserDialog.test.ts."
     },
     {
-     "requirement": "backlog#425: the switch is on by default.",
+     "requirement": "backlog#425: A member does not see the switch on their own profile.",
      "status": "met",
-     "evidence": "src/components/users/CreateUserDialog.vue:231; tests/components/users/CreateUserDialog.test.ts, 'allows explicit content for a new user by default'"
+     "evidence": "AllowExplicitSwitch is used only in CreateUserDialog.vue and EditUserDialog.vue, not in a profile view."
     },
     {
-     "requirement": "backlog#425: a member does not see the switch on their own profile.",
+     "requirement": "backlog#425: `User.allow_explicit` in interfaces.ts, and `createUser` and `updateUser` in the API plugin.",
      "status": "met",
-     "evidence": "The switch is only used in the create and edit user dialogs; src/components/profile/EditProfileDialog.vue has no explicit content field."
+     "evidence": "src/plugins/api/interfaces.ts:2393, src/plugins/api/index.ts:4218 and 4242, src/plugins/api/account.ts:247 and 312; covered by tests/plugins/api/index.test.ts:986 and 1010."
     },
     {
-     "requirement": "backlog#425: the users list shows a restricted member at a glance (small badge or icon).",
+     "requirement": "backlog#425: Switch in CreateUserDialog.vue and EditUserDialog.vue, next to the player restriction.",
      "status": "met",
-     "evidence": "src/views/settings/UserManagement.vue:146; tests/views/UserManagement.test.ts, 'marks a user who may not get explicit content'"
+     "evidence": "The switch directly follows the player filter field: src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120."
     },
     {
-     "requirement": "backlog#425: translation keys through Lokalise.",
+     "requirement": "backlog#425: The users list shows a restricted member at a glance.",
      "status": "met",
-     "evidence": "The new strings are only in src/translations/en.json:2040; Lokalise syncs the other locales."
+     "evidence": "src/views/settings/UserManagement.vue:146, covered by the test \"marks a user who may not get explicit content\" in tests/views/UserManagement.test.ts."
+    },
+    {
+     "requirement": "backlog#425: Translation keys through Lokalise.",
+     "status": "met",
+     "evidence": "The strings are added to src/translations/en.json only (from line 2040); other locales are synced from Lokalise."
     },
     {
      "requirement": "backlog#425: shadcn-vue, not Vuetify, for the new control.",
      "status": "met",
-     "evidence": "src/components/users/AllowExplicitSwitch.vue uses Field and Switch from src/components/ui."
+     "evidence": "src/components/users/AllowExplicitSwitch.vue uses the Switch and Field components from src/components/ui."
     },
     {
-     "requirement": "backlog#422: the server stops a member from changing their own setting, and existing users default to allowed.",
-     "status": "not-applicable",
-     "evidence": "Server work; this PR covers the frontend item backlog#425."
-    },
-    {
-     "requirement": "backlog#422: explicit items disappear from search, browse, the library, recommendations, recently played and the home screen for a restricted member.",
-     "status": "not-applicable",
-     "evidence": "Server work; backlog#425 says there is nothing to hide client-side."
-    },
-    {
-     "requirement": "backlog#422: playback refuses explicit items for a restricted member, and albums, playlists, radio mode and autoplay only queue allowed tracks.",
-     "status": "not-applicable",
-     "evidence": "Server work, outside this PR."
-    },
-    {
-     "requirement": "backlog#422: items without a flag stay visible and playable, and the docs say filtering depends on the services' flags.",
-     "status": "not-applicable",
-     "evidence": "Filtering and docs are outside this PR; the switch's hint does say that content without the flag still shows (src/translations/en.json:2041)."
-    },
-    {
-     "requirement": "backlog#422: providers only set the flag and never filter on their own.",
-     "status": "not-applicable",
-     "evidence": "Server work, outside this PR."
-    },
-    {
-     "requirement": "backlog#422, what stays: the explicit badge and the smart playlist rule are unchanged.",
+     "requirement": "backlog#422: User management gets an \"Allow explicit content\" switch per user; admins set it, a member can not change their own, and existing and new users default to allowed.",
      "status": "met",
-     "evidence": "pr.diff touches neither the explicit badge nor the smart playlist code."
+     "evidence": "The frontend part is in CreateUserDialog.vue:102 and EditUserDialog.vue:120. Enforcing permissions and the default for existing users belongs to the server."
     },
     {
-     "requirement": "backlog#422, what stays: plays through the Home Assistant system account are not restricted.",
+     "requirement": "backlog#422: Explicit items disappear from search, browse, the library, recommendations, recently played and the home screen for a restricted member.",
+     "status": "not-applicable",
+     "evidence": "Server work; this PR implements only the frontend item, backlog#425."
+    },
+    {
+     "requirement": "backlog#422: Playback refuses explicit items for a restricted member, and albums, playlists, radio mode and autoplay add only allowed tracks.",
+     "status": "not-applicable",
+     "evidence": "Server work; this PR implements only the frontend item, backlog#425."
+    },
+    {
+     "requirement": "backlog#422: Items without a flag stay visible and playable, and the docs say that filtering depends on the services' flags.",
+     "status": "not-applicable",
+     "evidence": "Filtering and docs are outside this PR. The switch's hint does say that content without the flag still shows (src/translations/en.json:2041)."
+    },
+    {
+     "requirement": "backlog#422: Providers only set the flag; no provider filters on its own.",
+     "status": "not-applicable",
+     "evidence": "Server work; this PR changes no provider."
+    },
+    {
+     "requirement": "backlog#422: The explicit badge and the smart playlist rule are unchanged.",
      "status": "met",
-     "evidence": "For the frontend part, the switch is hidden for that account at src/components/users/EditUserDialog.vue:120; covered by tests/components/users/EditUserDialog.test.ts:95. Enforcement is server work."
+     "evidence": "The diff touches only user management, the user API, its form schemas, strings and tests."
+    },
+    {
+     "requirement": "backlog#422: Plays through the Home Assistant system account are not restricted.",
+     "status": "met",
+     "evidence": "For the frontend part, src/components/users/EditUserDialog.vue:120 hides the switch for that account, covered by tests/components/users/EditUserDialog.test.ts:95. Playback itself is server work."
     }
    ],
    "posted": "https://github.com/music-assistant/frontend/pull/3164#pullrequestreview-6479523692",
-   "request_id": "frontend-3164-refresh-7d8a8852854b-2612270134",
-   "reviewed_at": "2026-12-27T01:39:06Z",
+   "request_id": "frontend-3164-refresh-7d8a8852854b-2612271033",
+   "reviewed_at": "2026-12-27T10:37:09Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -751,7 +756,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -797,7 +802,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1175,7 +1180,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -1247,7 +1252,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1293,7 +1298,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1329,7 +1334,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1388,7 +1393,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1424,7 +1429,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -1518,7 +1523,7 @@
    "review_incomplete": true,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1618,7 +1623,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -1654,7 +1659,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2077,7 +2082,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2114,7 +2119,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -2322,7 +2327,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -2410,7 +2415,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -2649,7 +2654,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": "music_assistant/controllers/player_queues/README.md is outside providers; music_assistant/controllers/player_queues/controller.py is outside providers; music_assistant/controllers/player_queues/state.py is outside providers; music_assistant/controllers/streams/README.md is outside providers; music_assistant/controllers/streams/controller.py is outside providers; music_assistant/controllers/streams/file_stream.py is outside providers; music_assistant/controllers/streams/hls_stream.py is outside providers; music_assistant/controllers/streams/kept_streams.py is outside providers; music_assistant/models/player_protocol.py is outside providers; tests/controllers/player_queues/test_seek_in_file.py is outside providers; tests/controllers/streams/test_file_stream_route.py is outside providers; tests/controllers/streams/test_hls_route.py is outside providers; tests/controllers/streams/test_hls_stream.py is outside providers",
    "schema": {},
@@ -2704,7 +2709,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": "music_assistant/controllers/music/constants.py is outside providers; music_assistant/controllers/music/media/audiobooks.py is outside providers; music_assistant/controllers/music/media/base.py is outside providers; music_assistant/controllers/music/migrations.py is outside providers; tests/controllers/music/test_music_migrations.py is outside providers",
    "schema": {},
@@ -3002,7 +3007,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -3107,7 +3112,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3649,7 +3654,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": "first-time contributors are never auto-approved; music_assistant/controllers/music/README.md is outside providers; music_assistant/controllers/music/media/base.py is outside providers; music_assistant/models/music_provider.py is outside providers; tests/controllers/music/test_sync_changed_tracks.py is outside providers; must touch exactly one provider, touches ['_demo_music_provider', 'bookorbit']",
    "schema": {},
@@ -3843,26 +3848,28 @@
    "head_sha": "69eade5d9f6068caeedfc827f606b2e925619d96",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "69eade5d9f6068caeedfc827f606b2e925619d96",
+   "verdict": "not ready yet",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head",
     "first-time contributor"
    ],
    "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
+   "posted": "https://github.com/music-assistant/server/pull/9230#pullrequestreview-6520726700",
+   "request_id": "server-9230-push-69eade5d9f60",
+   "reviewed_at": "2026-12-27T10:36:25Z",
    "status": "draft",
    "attention_since": null,
    "support_issues": [],
@@ -4086,7 +4093,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -4123,7 +4130,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -5624,15 +5631,15 @@
    "title": "Add listening time statistics for audiobooks and podcasts",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "bd947db6fcaf451fd7e1da89a0c2580eae995cc4",
+   "head_sha": "70a39ded1fc42e1aa6b5291fea83c2791c92eb54",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": "bd947db6fcaf451fd7e1da89a0c2580eae995cc4",
+   "reviewed_head_sha": "70a39ded1fc42e1aa6b5291fea83c2791c92eb54",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": "music_assistant/constants.py is outside providers; music_assistant/controllers/music/database.py is outside providers; music_assistant/controllers/music/media/base.py is outside providers; music_assistant/controllers/player_queues/README.md is outside providers; music_assistant/controllers/player_queues/playback_tracker.py is outside providers; music_assistant/controllers/player_queues/state.py is outside providers; music_assistant/controllers/statistics/controller.py is outside providers; music_assistant/controllers/statistics/queries.py is outside providers; music_assistant/controllers/statistics/time_series.py is outside providers; music_assistant/controllers/webserver/auth.py is outside providers; tests/controllers/music/test_library_item_merge.py is outside providers; tests/controllers/player_queues/test_listening_session.py is outside providers; tests/controllers/statistics/test_controller.py is outside providers; tests/test_webserver_auth.py is outside providers; must touch exactly one provider, touches []",
    "schema": {},
@@ -5647,34 +5654,34 @@
    },
    "spec": [
     {
-     "requirement": "Measure how long someone actually listened, not only finished plays.",
+     "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (server side).",
      "status": "met",
-     "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:1010, covered by test_audiobook_playing_time_is_written_per_session"
+     "evidence": "music_assistant/controllers/statistics/time_series.py: get_listening_time groups by audiobook, podcast, author and narrator, and get_listening_time_over_time returns the time series. Covered by test_listening_time_groups_session_seconds_by_item and test_listening_time_over_time_sums_session_seconds in tests/controllers/statistics/test_controller.py."
     },
     {
-     "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (server part).",
+     "requirement": "Measures how long someone actually listened, not only finished plays.",
      "status": "met",
-     "evidence": "get_listening_time and get_listening_time_over_time in music_assistant/controllers/statistics/time_series.py, covered by test_listening_time_groups_session_seconds_by_item, test_listening_time_groups_library_audiobooks_by_author_and_narrator and test_listening_time_over_time_sums_session_seconds"
+     "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:1041, covered by tests/controllers/player_queues/test_listening_session.py"
     },
     {
      "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
      "status": "not-applicable",
-     "evidence": "The backlog item assigns this to music-assistant/server#9338."
+     "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3754."
     },
     {
      "requirement": "Top radio stations by listening time.",
      "status": "not-applicable",
-     "evidence": "The backlog item assigns this to music-assistant/server#9338."
+     "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3763."
     },
     {
      "requirement": "Finished books, e.g. \"books finished this year\".",
      "status": "not-applicable",
-     "evidence": "The backlog item says this is a separate PR that is not started."
+     "evidence": "The backlog item lists this as a separate PR that hasn't started."
     }
    ],
-   "posted": "https://github.com/music-assistant/server/pull/9337#pullrequestreview-6496701442",
-   "request_id": "server-9337-push-bd947db6fcaf",
-   "reviewed_at": "2026-12-24T13:19:02Z",
+   "posted": "https://github.com/music-assistant/server/pull/9337#pullrequestreview-6520851498",
+   "request_id": "server-9337-push-70a39ded1fc4",
+   "reviewed_at": "2026-12-27T11:01:05Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-24T12:09:56Z",
    "support_issues": [],
@@ -5694,10 +5701,10 @@
    "title": "Add listening time by weekday and hour, including radio",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "834a5324fab9ce806d748a8ace184b89078459ec",
+   "head_sha": "0c8d9943bddfe612c2820e3036ac69788d797789",
    "base": "audiobook-listening-time",
    "size": "M",
-   "reviewed_head_sha": "834a5324fab9ce806d748a8ace184b89078459ec",
+   "reviewed_head_sha": "0c8d9943bddfe612c2820e3036ac69788d797789",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -5719,17 +5726,17 @@
     {
      "requirement": "Statistics per audiobook, podcast, author and narrator, and over time.",
      "status": "not-applicable",
-     "evidence": "Covered by music-assistant/server#9337 and music-assistant/frontend#3753, not by this PR."
+     "evidence": "The backlog item assigns this to music-assistant/server#9337, which this PR is stacked on."
     },
     {
-     "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio (server part).",
+     "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
      "status": "met",
-     "evidence": "music_assistant/controllers/statistics/time_series.py:168 adds statistics/listening_time_activity; music_assistant/controllers/player_queues/playback_tracker.py:1024 records radio sessions. Covered by test_listening_time_activity_adds_track_lengths_and_sessions in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3754."
+     "evidence": "Server part: music_assistant/controllers/statistics/time_series.py:168 and music_assistant/controllers/player_queues/playback_tracker.py:1055; covered by test_listening_time_activity_adds_track_lengths_and_sessions in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3754."
     },
     {
-     "requirement": "Top radio stations by listening time (server part).",
+     "requirement": "Top radio stations by listening time.",
      "status": "met",
-     "evidence": "music_assistant/controllers/statistics/time_series.py:285 accepts group_by=\"radio\"; covered by test_listening_time_groups_session_seconds_by_item in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3763."
+     "evidence": "Server part: music_assistant/controllers/statistics/time_series.py:285; covered by test_listening_time_groups_session_seconds_by_item in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3763."
     },
     {
      "requirement": "Finished books, e.g. \"books finished this year\".",
@@ -5737,9 +5744,9 @@
      "evidence": "The backlog item says this is a separate PR that has not started."
     }
    ],
-   "posted": "https://github.com/music-assistant/server/pull/9338#pullrequestreview-6496684168",
-   "request_id": "server-9338-refresh-834a5324fab9-2612241733",
-   "reviewed_at": "2026-12-24T17:36:54Z",
+   "posted": null,
+   "request_id": "server-9338-push-0c8d9943bddf",
+   "reviewed_at": "2026-12-27T10:59:42Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-24T13:17:41Z",
    "support_issues": [],
@@ -5767,10 +5774,10 @@
    "title": "[Backport to stable] 2.11.3",
    "author": "github-actions[bot]",
    "draft": false,
-   "head_sha": "8f6843cc43af853e478d83d8343db20da49a51ce",
+   "head_sha": "e3506e02e6ebee878d23697af18820cd8747adba",
    "base": "stable",
    "size": "XL",
-   "reviewed_head_sha": "8f6843cc43af853e478d83d8343db20da49a51ce",
+   "reviewed_head_sha": "e3506e02e6ebee878d23697af18820cd8747adba",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -5790,69 +5797,64 @@
    },
    "spec": [
     {
-     "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+     "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there",
      "status": "not-applicable",
      "evidence": "Frontend work; this PR is a server backport of the commits listed in its description."
     },
     {
-     "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+     "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step",
      "status": "not-applicable",
-     "evidence": "Frontend work; not among the backported commits."
+     "evidence": "Frontend work; not part of this server backport."
     },
     {
-     "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open.",
+     "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open",
      "status": "not-applicable",
-     "evidence": "Frontend work; not among the backported commits."
+     "evidence": "Frontend work; not part of this server backport."
     },
     {
-     "requirement": "backlog#123: shadcn/Tailwind components only, no new Vuetify.",
+     "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify",
      "status": "not-applicable",
-     "evidence": "Frontend work; not among the backported commits."
+     "evidence": "Frontend work; not part of this server backport."
     },
     {
-     "requirement": "backlog#721: the proxy service, hosted by the Open Home Foundation.",
+     "requirement": "backlog#721: the proxy service, hosted by the Open Home Foundation",
      "status": "not-applicable",
-     "evidence": "Already ticked in the backlog item and built in another repository."
+     "evidence": "Already ticked in the backlog item; the service lives in another repository."
     },
     {
-     "requirement": "backlog#721: Music Assistant can send catalog and metadata requests through the proxy.",
+     "requirement": "backlog#721: Music Assistant can send catalog and metadata requests through the proxy",
      "status": "not-applicable",
-     "evidence": "Already ticked in the backlog item; not among the backported commits."
+     "evidence": "Already ticked in the backlog item; not among the commits this backport lists."
     },
     {
-     "requirement": "backlog#721: the MusicBrainz lookups for one item combined into a single request.",
+     "requirement": "backlog#721: the MusicBrainz lookups for one item combined into a single request",
      "status": "not-applicable",
-     "evidence": "Already ticked in the backlog item; not among the backported commits."
+     "evidence": "Already ticked in the backlog item; not among the commits this backport lists."
     },
     {
-     "requirement": "backlog#721: switch the proxy on in the 2.12 beta.",
+     "requirement": "backlog#721: switch the proxy on in the 2.12 beta",
      "status": "not-applicable",
-     "evidence": "Already ticked in the backlog item through #9238, which is not part of this backport."
+     "evidence": "Already ticked in the backlog item (server#9238); not among the commits this backport lists."
     },
     {
-     "requirement": "backlog#721: explain the proxy in the docs.",
+     "requirement": "backlog#721: explain the proxy in the docs",
      "status": "not-applicable",
-     "evidence": "Already ticked in the backlog item and done in the docs repository."
+     "evidence": "Already ticked in the backlog item; the docs live in another repository."
     },
     {
-     "requirement": "backlog#721: switch the proxy on in the stable release.",
+     "requirement": "backlog#721: switch the proxy on in the stable release",
      "status": "not-applicable",
-     "evidence": "The PR description does not list this among the backported commits."
+     "evidence": "Not among the commits this backport lists."
     },
     {
-     "requirement": "backlog#721: remove the API keys that are built into Music Assistant.",
+     "requirement": "backlog#721: remove the API keys that are built into Music Assistant",
      "status": "not-applicable",
-     "evidence": "The PR description does not list this among the backported commits."
-    },
-    {
-     "requirement": "backlog#721: a user's own library, playlists and playback stay between the install and the service.",
-     "status": "not-applicable",
-     "evidence": "The PR description lists no commit that changes what is sent through the proxy."
+     "evidence": "Not among the commits this backport lists."
     }
    ],
-   "posted": "https://github.com/music-assistant/server/pull/9341#pullrequestreview-6518514108",
-   "request_id": "server-9341-push-8f6843cc43af",
-   "reviewed_at": "2026-12-27T01:40:12Z",
+   "posted": "https://github.com/music-assistant/server/pull/9341#pullrequestreview-6520878812",
+   "request_id": "server-9341-push-e3506e02e6eb",
+   "reviewed_at": "2026-12-27T11:07:04Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -6686,7 +6688,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -7021,31 +7023,34 @@
    "number": 9459,
    "title": "Fade the music out when you pause a Sendspin player",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "head_sha": "e92d5c712afb9443ad91bd09bb9841ca74e49273",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "e92d5c712afb9443ad91bd09bb9841ca74e49273",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
+   "schema": {},
+   "auto_approved_at": "2026-12-27T10:37:20Z",
    "badges": [
-    "not reviewed on this head"
+    "approve requested"
    ],
    "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": true,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
+   "posted": "https://github.com/music-assistant/server/pull/9459#pullrequestreview-6520711652",
+   "request_id": "server-9459-issue-8117986567",
+   "reviewed_at": "2026-12-27T10:37:21Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-27T10:37:21Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -7450,107 +7455,6 @@
    "auto_approved_at": "2026-12-27T05:23:01Z",
    "closed": true
   },
-  "server#9477": {
-   "repo": "server",
-   "number": 9477,
-   "title": "Fix flaky Soloist stop test",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "22f7f73e0c91901d82c50a73b052eef451d5c721",
-   "base": "dev",
-   "size": "S",
-   "reviewed_head_sha": "22f7f73e0c91901d82c50a73b052eef451d5c721",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": "PR must be open and not a draft; provider spotify is excluded from auto-approval",
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [
-    "spec 0/0"
-   ],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [
-    {
-     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
-     "status": "not-applicable",
-     "evidence": "The PR only changes tests/providers/spotify/test_soloist_backend.py. backlog#123 appears only as an example in the PR template's comment, and the PR states 'related issue: none'."
-    },
-    {
-     "requirement": "The page renders the current step inline with back, next, skip and progress, following `MusicQuizSetupWizard.vue`; no `KeepAlive`; `?step=` deep-links a step.",
-     "status": "not-applicable",
-     "evidence": "Frontend work the PR doesn't link: backlog#123 is only the PR template's example."
-    },
-    {
-     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
-     "status": "not-applicable",
-     "evidence": "Frontend work the PR doesn't link: backlog#123 is only the PR template's example."
-    },
-    {
-     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
-     "status": "not-applicable",
-     "evidence": "Frontend work the PR doesn't link: backlog#123 is only the PR template's example."
-    }
-   ],
-   "posted": "https://github.com/music-assistant/server/pull/9477#pullrequestreview-6518607957",
-   "request_id": "server-9477-issue-8109170538",
-   "reviewed_at": "2026-12-27T02:00:39Z",
-   "status": "draft",
-   "attention_since": null,
-   "support_issues": [],
-   "backlog": [
-    123
-   ],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "server#9480": {
-   "repo": "server",
-   "number": 9480,
-   "title": "Fix a short dropout at the start of Spotify tracks on a Raspberry Pi 5",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "d2ba171161591a7a0d9404bd6f63732285b9ef91",
-   "base": "dev",
-   "size": "M",
-   "reviewed_head_sha": "d2ba171161591a7a0d9404bd6f63732285b9ef91",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": "PR must be open and not a draft; music_assistant/helpers/pulse_capture.py is outside providers; tests/helpers/test_pulse_capture.py is outside providers; provider spotify is excluded from auto-approval",
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9480#pullrequestreview-6518949237",
-   "request_id": "server-9480-issue-8110734367",
-   "reviewed_at": "2026-12-27T03:27:35Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-26T23:10:27Z",
-   "support_issues": [
-    7706
-   ],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
   "server#9481": {
    "repo": "server",
    "number": 9481,
@@ -7597,6 +7501,390 @@
    "size": "M",
    "auto_approved_at": "2026-12-27T07:00:54Z",
    "closed": true
+  },
+  "server#9483": {
+   "repo": "server",
+   "number": 9483,
+   "title": "Tidy up how the Sonos provider reads whether a source can be played or paused",
+   "author": "marcelveldt",
+   "draft": false,
+   "head_sha": "1f1f11cecfb3faf7a8ce697a9afa4acf120b59cc",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": "1f1f11cecfb3faf7a8ce697a9afa4acf120b59cc",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [
+    "spec 2/2"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
+   "spec": [
+    {
+     "requirement": "backlog#137: point both skip properties at the keys Sonos sends in aiosonos, and release.",
+     "status": "met",
+     "evidence": "music_assistant/providers/sonos/manifest.json:9 pins aiosonos 0.5.2; tests/providers/sonos/test_player.py:1499 covers skipping back with canSkipBack through the real PlaybackActions class."
+    },
+    {
+     "requirement": "backlog#137: use the skip properties in the Sonos provider instead of raw_data for the transient source entry.",
+     "status": "met",
+     "evidence": "music_assistant/providers/sonos/player.py:2095 uses can_skip and can_skip_to_previous, already in place before this PR; covered by tests/providers/sonos/test_player.py:1457."
+    },
+    {
+     "requirement": "backlog#123: route onboarding at /onboarding, requiresAdmin for now, with the trigger in App.vue routing there.",
+     "status": "not-applicable",
+     "evidence": "The PR only names backlog#123 as the example in the description template's comment; it is a frontend item this PR doesn't cover."
+    },
+    {
+     "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, without KeepAlive, and ?step= deep-links a step.",
+     "status": "not-applicable",
+     "evidence": "Frontend item, named only in the description template's comment."
+    },
+    {
+     "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open on top of the page.",
+     "status": "not-applicable",
+     "evidence": "Frontend item, named only in the description template's comment."
+    },
+    {
+     "requirement": "backlog#123: shadcn/Tailwind from src/components/ui/* only, no new Vuetify.",
+     "status": "not-applicable",
+     "evidence": "Frontend item, named only in the description template's comment."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9483#pullrequestreview-6520725886",
+   "request_id": "server-9483-issue-8118131068",
+   "reviewed_at": "2026-12-27T10:36:29Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [
+    123,
+    137
+   ],
+   "planned": [
+    {
+     "action": "ask hardware",
+     "detail": "waiting for the refresh after newer talk",
+     "note": true
+    },
+    {
+     "action": "board link",
+     "detail": "backlog#123",
+     "issue": 123,
+     "data": {
+      "body": "Closes backlog#137: the skip flags of the transient Sonos source entry already use the aiosonos properties; this PR does the same for its play and pause flags."
+     },
+     "outcome": "dispatched"
+    },
+    {
+     "action": "board link",
+     "detail": "backlog#137",
+     "issue": 137,
+     "data": {
+      "body": "Closes backlog#137: the skip flags of the transient Sonos source entry already use the aiosonos properties; this PR does the same for its play and pause flags."
+     },
+     "outcome": "dispatched"
+    }
+   ],
+   "if_undone": [
+    "ask hardware",
+    "board link"
+   ],
+   "backport": false,
+   "board_linked": [
+    123,
+    137
+   ]
+  },
+  "server#9484": {
+   "repo": "server",
+   "number": 9484,
+   "title": "Read the format a Sendspin player asks for through the library's public property",
+   "author": "marcelveldt",
+   "draft": false,
+   "head_sha": "b4927bc949e57b0f89d510f69707e2380a8cc1f8",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": "b4927bc949e57b0f89d510f69707e2380a8cc1f8",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [
+    "spec 2/2"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
+   "spec": [
+    {
+     "requirement": "backlog#586: read the format a Sendspin player client plays in through the public `client_format` property instead of the private `_client_format`.",
+     "status": "met",
+     "evidence": "music_assistant/providers/sendspin/player.py:3113 returns player_role.client_format, and no use of _client_format is left in the provider or its tests. Covered by test_requested_format_counts_before_the_first_choice in tests/providers/sendspin/test_session_sample_rate.py:587."
+    },
+    {
+     "requirement": "backlog#586: make the switch together with the bump to aiosendspin 11.0.0.",
+     "status": "met",
+     "evidence": "The base branch already pins a later version: music_assistant/providers/sendspin/manifest.json:11 and requirements_all.txt:16 have aiosendspin[server]==14.0.2."
+    },
+    {
+     "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+     "status": "not-applicable",
+     "evidence": "The PR description names backlog#123 only as an example in a template comment. This is a frontend item the PR doesn't cover."
+    },
+    {
+     "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+     "status": "not-applicable",
+     "evidence": "The PR description names backlog#123 only as an example in a template comment. This is a frontend item the PR doesn't cover."
+    },
+    {
+     "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+     "status": "not-applicable",
+     "evidence": "The PR description names backlog#123 only as an example in a template comment. This is a frontend item the PR doesn't cover."
+    },
+    {
+     "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+     "status": "not-applicable",
+     "evidence": "The PR description names backlog#123 only as an example in a template comment. This is a frontend item the PR doesn't cover."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9484#pullrequestreview-6520727791",
+   "request_id": "server-9484-issue-8118131606",
+   "reviewed_at": "2026-12-27T10:36:40Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [
+    123,
+    586
+   ],
+   "planned": [
+    {
+     "action": "ask hardware",
+     "detail": "waiting for the refresh after newer talk",
+     "note": true
+    },
+    {
+     "action": "board link",
+     "detail": "backlog#123",
+     "issue": 123,
+     "data": {
+      "body": "Covers backlog#586: the server reads the Sendspin player format through the public client_format property; the aiosendspin bump it mentions is already on the base branch."
+     },
+     "outcome": "dispatched"
+    },
+    {
+     "action": "board link",
+     "detail": "backlog#586",
+     "issue": 586,
+     "data": {
+      "body": "Covers backlog#586: the server reads the Sendspin player format through the public client_format property; the aiosendspin bump it mentions is already on the base branch."
+     },
+     "outcome": "dispatched"
+    }
+   ],
+   "if_undone": [
+    "ask hardware",
+    "board link"
+   ],
+   "backport": false,
+   "board_linked": [
+    123,
+    586
+   ]
+  },
+  "server#9485": {
+   "repo": "server",
+   "number": 9485,
+   "title": "Round volume reported by Home Assistant and DLNA players",
+   "author": "luismanuel001",
+   "draft": false,
+   "head_sha": "0ac01c555531d36d98f7974198686194824c4982",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": "0ac01c555531d36d98f7974198686194824c4982",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [
+    "first-time contributor"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/9485#pullrequestreview-6520757921",
+   "request_id": "server-9485-refresh-0ac01c555531-2612271054",
+   "reviewed_at": "2026-12-27T10:58:10Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [
+    {
+     "action": "draft",
+     "detail": "the author says it wasn't tested on real hardware",
+     "text": "@luismanuel001 Changes in this area must be tested on real hardware before they can be merged, so I'm marking this as a draft until someone can test it. If you have a DLNA speaker or Home Assistant media player, the Music Assistant DEV SERVER app is an easy way to try this PR with it: stop your Music Assistant app, install the DEV app, set its server_repo option to pr-9485 and start it (see [its README](https://github.com/music-assistant/home-assistant-addon/blob/main/music_assistant_dev/README.md)). Once it's been tested on a real DLNA speaker or Home Assistant media player, please say what you tested and mark it ready for review.",
+     "outcome": "posted https://github.com/music-assistant/server/pull/9485#issuecomment-8119068795"
+    }
+   ],
+   "if_undone": [
+    "draft"
+   ],
+   "backport": false,
+   "hardware_test": {
+    "value": "drafted",
+    "at": "2026-12-27T11:18:19.471606+00:00"
+   }
+  },
+  "server#9486": {
+   "repo": "server",
+   "number": 9486,
+   "title": "Keep a line-in on Sendspin groups without gaps while the server is briefly busy",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "df806ebf64b3df230de6ca8566eb4d8eeea7247f",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": "df806ebf64b3df230de6ca8566eb4d8eeea7247f",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [
+    "spec 0/0"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
+   "spec": [
+    {
+     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+     "status": "not-applicable",
+     "evidence": "backlog#123 appears only as an example in the PR template's comment. The PR gives its related issue as n/a, follow-up of #9476, and changes only Sendspin line-in timing."
+    },
+    {
+     "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
+     "status": "not-applicable",
+     "evidence": "Frontend work from an item this PR doesn't link; backlog#123 is only the template's example."
+    },
+    {
+     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+     "status": "not-applicable",
+     "evidence": "Frontend work from an item this PR doesn't link; backlog#123 is only the template's example."
+    },
+    {
+     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+     "status": "not-applicable",
+     "evidence": "Frontend work from an item this PR doesn't link; backlog#123 is only the template's example."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9486#pullrequestreview-6520791506",
+   "request_id": "server-9486-issue-8118376532",
+   "reviewed_at": "2026-12-27T10:51:00Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [
+    123
+   ],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "server#9487": {
+   "repo": "server",
+   "number": 9487,
+   "title": "Make the Spotify Soloist tests independent of runner speed",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "32fae00197cc3d66d228a1094f8eb9fe389db115",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": "32fae00197cc3d66d228a1094f8eb9fe389db115",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": "PR must be open and not a draft; provider spotify is excluded from auto-approval",
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [
+    "spec 0/0"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+     "status": "not-applicable",
+     "evidence": "backlog#123 appears only in the PR template's example comment; the PR states no related issue and changes only tests/providers/spotify/test_soloist_backend.py."
+    },
+    {
+     "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
+     "status": "not-applicable",
+     "evidence": "Frontend work from an item this PR doesn't link; it only changes Spotify Soloist tests."
+    },
+    {
+     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+     "status": "not-applicable",
+     "evidence": "Frontend work from an item this PR doesn't link; it only changes Spotify Soloist tests."
+    },
+    {
+     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+     "status": "not-applicable",
+     "evidence": "Frontend work from an item this PR doesn't link; it only changes Spotify Soloist tests."
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9487#pullrequestreview-6520933329",
+   "request_id": "server-9487-issue-8118964123",
+   "reviewed_at": "2026-12-27T11:19:31Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [
+    123
+   ],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
   }
  }
 }
