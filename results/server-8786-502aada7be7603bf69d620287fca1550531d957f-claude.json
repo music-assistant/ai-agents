@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "502aada7be7603bf69d620287fca1550531d957f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 393,
+   "explanation": "The import doesn't fill the `duration` column of `play_history`, which normal plays do store (`_record_completed_play` in `controllers/music/controller.py`). Listening time falls back to that column for tracks outside the library, so imported provider plays raise the play counts but usually add no time to `statistics/listening_time` or the seasonal wrap.",
+   "fix": "Add `duration` to the INSERT with `track.duration or None`, and test that an imported provider track counts in `get_listening_time`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 544,
+   "explanation": "Any track with a version is rejected, and the title is compared only with the bare track name. Spotify, Tidal and Apple Music split \"Song - 2011 Remaster\" into name and version, so a play with that title never gets a candidate, not even with `search_by_title`, and can't be imported from the provider.",
+   "fix": "Split the incoming title with `parse_title_and_version`, compare the name and version separately, and reject a candidate only when its version differs from the requested one."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 303,
+   "explanation": "The tool description says only an exact track and timestamp match is reported as a possible duplicate, but plays with the same title, artist and timestamp from another source are reported too. A model could then explain a `possible_duplicate` result wrongly to the user.",
+   "fix": "Mention the title, artist and timestamp match, as the docstring of `import_track_play` in `history.py` does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_play_history` keeps its parameters, its default media types and its result fields; only the row query moved into a shared helper, so its existing API clients see no change.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 216
+  },
+  {
+   "fact": "The new `HistoryMixin.__init__` runs because `StatisticsController.__init__` calls `super().__init__(mass)`, so the candidate cache exists before any command uses it.",
+   "file": "music_assistant/controllers/statistics/controller.py",
+   "line": 25
+  },
+  {
+   "fact": "The new API commands come with an `API_SCHEMA_VERSION` bump from 145 to 146, which is still in the merged code. The PR adds no database migration.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems and one minor point: imported provider plays are missing from listening time, and tracks with a version such as a remaster can't be matched. The earlier requested changes are still in place.",
+ "request_id": "server-8786-push-502aada7be76",
+ "seconds": 88.688923201,
+ "credits": 100.0524
+}
