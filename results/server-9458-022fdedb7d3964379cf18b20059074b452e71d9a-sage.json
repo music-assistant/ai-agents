@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "022fdedb7d3964379cf18b20059074b452e71d9a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 649,
+   "explanation": "Take-over is blocked only inside `without_member_power_on()`, but several server-initiated restores still call resume/play outside it: Snapcast `play_announcement` (`play_index`), Samsung WAM `play_announcement` (`player_queues.resume`) and the Sendspin calibration restore (`cmd_resume`). With the setting on, if another player takes the account during a clip or calibration, that restore counts as a command and stops the other player, which the PR says never happens; wrap these calls too.",
+   "principle": "Playback that a protocol restarts by itself, which is no command of a user, runs inside `with mass.players.without_member_power_on():`.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/players/README.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1192,
+   "explanation": "Setting `_waited_for_space` notifies no one, and `_stream_slot_undecided` only covers realtime sources, so a start that began waiting while a Tidal or Apple Music holder was still filling is never re-evaluated once that buffer fills. If the track is longer than the buffer (60s on minimal, 300s on balanced), the start waits out the 15s budget and fails with a generic limit error instead of taking over or returning the held error; wake the waiting start on this transition and re-check.",
+   "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  }
+ ],
+ "request_id": "server-9458-issue-8107817351",
+ "seconds": 144.521858442,
+ "credits": 152.49052
+}
