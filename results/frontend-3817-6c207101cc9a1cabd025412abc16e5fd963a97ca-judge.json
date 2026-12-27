@@ -1,0 +1,84 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6c207101cc9a1cabd025412abc16e5fd963a97ca",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Real: outside remote-only mode, auto-connect step 4 can connect to a stored remote ID, and a sign-in started there records that ID. The return branch ignores it and stores the token without a server, so getTokenFor refuses it on the remote connection and the sign-in form comes back. Not critical: it needs a frontend not served by the server, a stored remote ID and token, no reachable stored address and an External URL. The hosted app, remote=1 and password sign-in are unaffected.",
+    "file": "src/composables/login/useAutoConnect.ts",
+    "line": 284
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The record does stay behind after a sign-in that returns with a state, but it is limited to this tab, expires after ten minutes and is overwritten by the next remote sign-in. A token taken through it is bound to the server that sign-in was started on, so no normal flow breaks.",
+    "file": "src/composables/useExternalSignIn.ts",
+    "line": 469
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as the example in the PR template's comment; this PR is about saved sign-ins."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as the example in the PR template's comment; the PR adds no onboarding page."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as the example in the PR template's comment; the PR changes no provider dialogs."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as the example in the PR template's comment; the PR adds no UI components."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach is sound and well tested. There's one Remote Access sign-in case left to fix.\n\n**Requested changes**\n\n1. [PROBLEM] Outside remote-only mode, users can finish signing in over Remote Access only to see the sign-in form again (see the comment on `useAutoConnect.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/login/useAutoConnect.ts",
+    "line": 284,
+    "body": "[PROBLEM] Outside remote-only mode, the app can still connect over Remote Access, but when the user returns from signing in, it saves the sign-in without its server. The app then refuses to use it on that remote connection and shows the sign-in form again. Save it with the remote ID recorded when sign-in started, leave it without a server if no ID was recorded, and add a test for this return path.",
+    "suggestion": "        authManager.setToken(\n          authCode,\n          createRemoteConnectionIdentity(takeRemoteSignIn()),\n        );"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: outside remote-only mode, a sign-in that returns over Remote Access is stored without its server and is then refused. The linked backlog item is only the PR template's example, so no spec applies."
+ },
+ "request_id": "frontend-3817-issue-8123584887",
+ "seconds": 102.390768441,
+ "credits": 88.33856
+}
