@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e3506e02e6ebee878d23697af18820cd8747adba",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2393,
+   "explanation": "An unchanged checksum returns without checking whether the full read is overdue. Ordinary pages retain the cache's 30-day expiration, so even a weekly full sync can reuse stale pages and miss changes that the first-item ETag cannot detect."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/diagnostics/personal_data.py",
+   "line": 236,
+   "explanation": "Applying `_is_generic` to secrets excludes every four-digit PIN, as well as passwords such as `admin`. Known credentials should be redacted regardless of whether they would be generic as account names, otherwise their standalone values can appear in shared diagnostics."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/ytmusic/helpers.py",
+   "line": 651,
+   "explanation": "The first request uses a slot acquired before dispatching work to the executor, without checking whether another request established a cooldown in the meantime. A queued worker can therefore send during YouTube's requested wait; acquire the slot at request time instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 290,
+   "explanation": "The poll revision map retains every controller identifier indefinitely, including controllers that disconnect or unsubscribe. Expire inactive entries or bound the map so a long-running server does not accumulate obsolete controller state."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 457,
+   "explanation": "The album listing can yield an entire cached library without suspending the event loop. Add the same cooperative yield used by the changed track listing, and apply it to the saved-show listing as well."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2376,
+   "explanation": "The new private page-cache helpers have lengthy docstrings with parameter lists and implementation details. Keep their docstrings to one line and leave the algorithm explanation in the provider README."
+  }
+ ],
+ "request_id": "server-9341-push-e3506e02e6eb",
+ "seconds": 31.520887911999992,
+ "credits": 274.36924
+}
