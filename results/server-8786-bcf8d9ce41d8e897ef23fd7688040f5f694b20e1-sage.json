@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bcf8d9ce41d8e897ef23fd7688040f5f694b20e1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 535,
+   "explanation": "The fallback runs a separate provider search for every unmatched title, so one call with 200 titles can trigger up to 200 extra searches on each capped provider. Spotify pages search results in tens, which multiplies the requests against a shared, rate-limited budget; cap the fallback titles per call to a small number and return the rest as incomplete (null).",
+   "principle": "MUST never make a per-item API call inside a loop over a listing (N+1), and never turn an N+1 against a rate-limited provider API into a large burst of requests.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 466,
+   "explanation": "The default selection raises for any enabled music source that is not loaded, without knowing whether it supports track search. An offline radio or podcast source therefore blocks the whole history search even when every searchable service is working; skip sources that cannot search tracks, or search the available ones and mark the results incomplete.",
+   "principle": "Review for correctness and bugs: broken functionality must be fixed, and an unrelated unavailable source should not break a feature it does not take part in.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-8786-push-bcf8d9ce41d8",
+ "seconds": 87.56059511100001,
+ "credits": 114.19434
+}
