@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e585567a2864f3bfe4c6597bebf356434ab69e62",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 427,
+   "explanation": "The full refresh reads an unbounded library listing with an async comprehension instead of the required `collect_cooperatively` helper. Use the already imported helper and ensure the processing loop also yields when providers are unavailable."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 463,
+   "explanation": "Each podcast now scans the entire cached episode list to find its previous episodes, turning the full refresh from linear into quadratic work. Build the previous-episode lookup once per full refresh and reuse it across podcasts."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 445,
+   "explanation": "The debounced refresh survives provider unload because unsubscribing does not cancel timers or running tasks registered through `mass.call_later`. Track and cancel these refreshes on unload so an obsolete provider instance cannot emit events or overwrite the reloaded instance's cache."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 498,
+   "explanation": "The event cannot distinguish a new episode from a podcast removal, an initial cache population, or a provider mapping change, and its payload identifies neither the podcast nor the episode. Keep the row invalidation event for Discover, but also expose newly detected episodes so Home Assistant automations can react to actual releases without false notifications."
+  }
+ ],
+ "request_id": "server-9495-issue-8121645832",
+ "seconds": 24.930536579000005,
+ "credits": 28.97016
+}
