@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The helper makes one non-blocking open, one fcntl and one close on a FIFO, once per sink, and reads or writes no data. The FIFO is in the private runtime directory, normally on tmpfs. The Spotify reader already opens the same FIFO this way on the event loop, so no noticeable stall is plausible in normal use.",
+    "reason": "The FIFO is opened with O_NONBLOCK, so the open can't wait for a writer, and resizing a small, empty pipe is a brief in-memory call made once per sink. It can't plausibly hold the event loop long enough to affect playback. The Spotify backend already opens the same FIFO this way on the loop (soloist.py:1937).",
     "file": "music_assistant/helpers/pulse_capture.py",
     "line": 851
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The test asks for 256 KiB, well under Linux's default unprivileged pipe limit of 1 MiB. It only fails on a host with a lowered limit or an exhausted per-user pipe quota, which is not a normal development or CI setup.",
+    "reason": "The test asks for 256 KiB, well below Linux's default unprivileged limit of 1 MiB. It would only fail on a host with a deliberately lowered limit or an exhausted per-user pipe quota, which isn't a normal development or CI setup.",
     "file": "tests/helpers/test_pulse_capture.py",
     "line": 268
    }
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The fix covers both Spotify and Spotify Connect, keeps playback going if Linux refuses the new pipe size, and includes a test and updated documentation.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The fix covers both Spotify and Spotify Connect without preventing playback if Linux won't let Music Assistant set the audio pipe to 64 KB.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -47,9 +47,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed. The pipe capacity fix covers both Spotify and Spotify Connect, and has a test and updated documentation."
+  "summary": "The fix gives the capture pipe one capacity on every Linux host and includes a test. Neither reported finding holds up in normal use, so no changes are requested."
  },
- "request_id": "server-9480-refresh-d2ba17116159-2612271024",
- "seconds": 55.33306532,
- "credits": 47.0974
+ "request_id": "server-9480-issue-8117965866",
+ "seconds": 42.481352783999995,
+ "credits": 33.88128
 }
