@@ -1,0 +1,102 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cb62841a76f022ea2ddd345afe8f9e9034e12a4f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The README says the core asks pull_channel_count() in two places only, to know the width of a pull. The new _unfolded_level_offset() is a third core caller and uses it to skip the level offset for pulled streams. The PR updated other parts of this README but not this passage.",
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 795
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The scale does go by channel count alone, so a 2.1 source counts as 3.0 and gets an offset of -4.65 dB although its fold only drops the LFE. It only affects a 2.1 file played in a 5.1 or 7.1 stream with a gain based on loudness, which is rare for music, and the result is quieter playback, not a failure. The common 5.1 and 7.1 layouts are correct and tested.",
+    "file": "music_assistant/helpers/ffmpeg.py",
+    "line": 865
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper _load has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private helpers. This is style only.",
+    "file": "tests/controllers/streams/test_multi_channel_normalization.py",
+    "line": 95
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Volume normalisation works for a player that plays 5.1 or 7.1.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:6373 computes the offset and lines 4483-4500 apply it; covered by test_surround_plays_as_loud_as_its_stereo_mix in tests/controllers/streams/test_multi_channel_normalization.py:148. Pulled Sendspin streams are left out on purpose and listed as a known limit."
+   },
+   {
+    "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade and DSP.",
+    "status": "not-applicable",
+    "evidence": "The PR is part of the item and only changes the volume normalization level."
+   },
+   {
+    "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:6379 returns no offset for stereo streams and for mono or stereo sources; covered by test_other_streams_play_at_their_own_gain."
+   },
+   {
+    "requirement": "It works for your own files, media servers, URLs and live sources; streaming services stay stereo.",
+    "status": "not-applicable",
+    "evidence": "The PR does not change which sources can play as surround."
+   },
+   {
+    "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer chosen per player.",
+    "status": "not-applicable",
+    "evidence": "The PR does not change the placement or upmix of stereo sources."
+   },
+   {
+    "requirement": "A player without surround keeps its stereo mix, also in a group with a surround player.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:6379 leaves stereo streams alone and line 6386 leaves pulled streams alone; covered by test_a_pulled_stream_folds_to_the_level_of_the_stereo_mix."
+   },
+   {
+    "requirement": "Sendspin speakers can be combined into one surround player.",
+    "status": "not-applicable",
+    "evidence": "The PR does not change how Sendspin speakers are combined."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The volume adjustment for 5.1 and 7.1 looks right and is well tested, and stereo playback stays unchanged. Just one documentation fix remains.\n\n**Requested changes**\n\n1. [PROBLEM] The streams README still says Music Assistant checks `pull_channel_count()` in only two places, both to find out how many channels a player pulls. Please update `music_assistant/controllers/streams/README.md:795` in this PR to cover the third use: the volume adjustment also checks it so players that pull their audio keep their existing volume ([project guidelines](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md)).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "5.1 or 7.1 surround player that does not use Sendspin",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The volume normalisation part of music-assistant/backlog#494: 5.1 and 7.1 tracks play as loud as their stereo mix on players that stream surround. Sendspin is left as it is for now.",
+    "draft": null
+   }
+  },
+  "summary": "The surround level offset is correct for 5.1 and 7.1 and leaves stereo playback unchanged. One problem remains: a passage in the streams README is now out of date."
+ },
+ "request_id": "server-9507-issue-8124430578",
+ "seconds": 91.40378083899998,
+ "credits": 59.67704
+}
