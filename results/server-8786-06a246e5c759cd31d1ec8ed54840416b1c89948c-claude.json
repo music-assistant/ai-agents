@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "06a246e5c759cd31d1ec8ed54840416b1c89948c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 343,
+   "explanation": "Apple Music and SoundCloud tracks carry the provider domain, so a normal play is stored under `apple_music`, but the import compares and stores the instance ID (`apple_music--xxxx`). For a track outside the library, a play recorded a few seconds apart is therefore not flagged and gets counted twice, and the track's plays are split over two provider keys in the statistics.",
+   "fix": "Store `track.provider`, as normal plays do, and match history on both the instance ID and the provider domain. Add a test with a track that carries its domain, a non-library play and a slightly different timestamp."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 431,
+   "explanation": "The default search fails completely when any enabled music source is not loaded, even a radio or podcast source that could never return tracks. One broken radio source then blocks the history search until the caller lists the providers explicitly.",
+   "fix": "Search the loaded sources and report the unavailable ones, or mention in the error that `providers` can be passed to skip them."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_play_history keeps its signature, default media types, ordering, paging and result shape; only its row query moved into a helper shared with the new events command.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 199
+  },
+  {
+   "fact": "The new HistoryMixin constructor is reached through the cooperative super().__init__(mass) call in StatisticsController, and no other statistics mixin defines a constructor, so the candidate cache is always initialized.",
+   "file": "music_assistant/controllers/statistics/controller.py",
+   "line": 25
+  },
+  {
+   "fact": "API_SCHEMA_VERSION goes from 145 to 146 for the new API commands, and the import only writes columns that the play_history table already has, so no database migration is needed.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: imports of non-library Apple Music and SoundCloud tracks can miss nearby duplicates because normal plays are stored under the provider domain. One minor point concerns unloaded sources blocking the default search.",
+ "request_id": "server-8786-push-06a246e5c759",
+ "seconds": 112.18290866000007,
+ "credits": 121.22678
+}
