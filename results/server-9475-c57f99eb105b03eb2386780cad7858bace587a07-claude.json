@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c57f99eb105b03eb2386780cad7858bace587a07",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 1156,
+   "explanation": "The new private helper `_read_pcm_samples` has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line, such as \"Return the samples of PCM audio in whole samples, in the value range of its encoding.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new path needs an integer PCM source, an F32 consumer, and the same sample rate and channel count. Resampling, channel changes, codec sources and integer output still go through ffmpeg.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6212
+  },
+  {
+   "fact": "Partial frames are held back until the rest arrives, so a source that cuts its audio at any byte still gives whole float frames.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6228
+  },
+  {
+   "fact": "The direct path opens the source through the same generator as a custom source on the ffmpeg path, so the silence keepalive and the pacing of sources that need it still apply.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6252
+  },
+  {
+   "fact": "Sendspin derives each chunk's duration from its byte length, so it does not rely on the fixed 20 ms chunks of the ffmpeg path.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1683
+  },
+  {
+   "fact": "AirPlay's untimed live feed computes with the actual length of each chunk and treats the ffmpeg block size only as an allowance, so smaller and more even chunks are safe.",
+   "file": "music_assistant/providers/airplay/live_feed.py",
+   "line": 328
+  },
+  {
+   "fact": "`fold_pcm_to_stereo` still rejects unsupported channel counts itself and reads the same sample types through the shared helper, so its callers get the same mix. Only the error text for an unsupported encoding changed.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 351
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: the integer to float conversion is limited to matching rates and channel counts, and the Sendspin and AirPlay consumers handle the smaller chunks. One minor docstring style point.",
+ "request_id": "server-9475-issue-8108844740",
+ "seconds": 144.37210812900003,
+ "credits": 152.6436
+}
