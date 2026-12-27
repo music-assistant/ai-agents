@@ -10,142 +10,142 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Not a practical risk. Library pages were already cached for 30 days under the ETag, and saves and removals change the newest item or the item count, which that check covers. Rebuilt pages are capped at a week after the last full read.",
-    "file": "music_assistant/providers/spotify/provider.py",
-    "line": 2390
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The filter skips only common words and numbers under five digits. Replacing these everywhere would garble reports and could reveal the value. Secrets logged as key=value are still redacted by the general patterns, and the AirPlay pairing PINs are only used to pair, not stored.",
-    "file": "music_assistant/controllers/diagnostics/personal_data.py",
-    "line": 236
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The call passes the cooldown check and takes its slot right before the thread starts, as it did before this PR. Only a cooldown set during that short handover could be missed, and the default pool has 32 workers. Every later request now takes its own slot and respects the cooldown.",
-    "file": "music_assistant/providers/ytmusic/helpers.py",
-    "line": 651
-   },
-   {
-    "ids": [
-     "A4"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The map holds one integer per controller identifier, or per address when there is none. A home has only a few Plex controllers and the map is dropped on restart, so growth is negligible in normal use.",
-    "file": "music_assistant/providers/plex_connect/timeline.py",
-    "line": 290
-   },
-   {
-    "ids": [
-     "A5"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The listing awaits a cache database read for every page of 50 items, so it does not run through the whole library in one go. The album and podcast sync loops also await database work and yield to the event loop for each item.",
-    "file": "music_assistant/models/music_provider.py",
-    "line": 2117
-   },
-   {
-    "ids": [
-     "A6"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private page-cache helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. The README already explains the algorithm.",
-    "file": "music_assistant/providers/spotify/provider.py",
-    "line": 2376
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already raised on this PR and waived by a maintainer, who decided to keep the config-only schedule migration in 2.11.3 (review-5054238971).",
+    "reason": "Already raised on an earlier head and waived by a maintainer, who chose to keep #9346 in 2.11.3 because it is a config-only step behind its own flag with no schema change.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 1983
    },
    {
     "ids": [
-     "B2",
-     "C1"
+     "A2",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR removes the only production callers. can_look_up_recordings has no caller left and store_listed_external_item is only called by tests, so no new listed forms are stored for the queue loader to find. This is leftover code, not broken playback.",
+    "reason": "can_look_up_recordings has no caller left, and store_listed_external_item is only called by tests. The lookup in queue_loader.py falls back to a placeholder, so nothing breaks; this is leftover code.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 809
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Serving an unchanged listing from the page cache under its ETag was already the behaviour before this PR. Adding or removing a saved item changes the newest item or the count, so the check sees it, and a test covers the unchanged case on purpose. No realistic missed library change is shown.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2393
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Skipping generic words and short numbers is deliberate: replacing every 'admin' or four-digit number would garble the report and reveal the password by its placeholder. Values logged as password=, token= or in a URL are still redacted by the general patterns, and no log line that prints such a value on its own is shown.",
+    "file": "music_assistant/controllers/diagnostics/personal_data.py",
+    "line": 236
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The gate checks the cooldown with the slot in hand, right before the call goes to a 32-worker executor. What remains is the brief hand-off, comparable to a request already in flight, and it existed before this PR. Every later request of the call now takes its own slot and respects the cooldown.",
+    "file": "music_assistant/providers/ytmusic/helpers.py",
+    "line": 651
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The map holds one integer per controller identifier or address, so it only grows with the few Plex apps in a home. That is negligible in normal use.",
+    "file": "music_assistant/providers/plex_connect/timeline.py",
+    "line": 290
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The consumers already yield: the album and podcast syncs await database work and sleep(0) for each item, and browsing goes through collect_cooperatively, which yields after every item.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 2069
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers _reuse_held_pages and _rebuild_held_pages have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 2376
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there",
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "Frontend work; this PR is a server backport of the commits listed in its description."
+    "evidence": "Frontend work; the PR description lists server backports only and does not claim this item."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step",
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work; not part of this server backport."
+    "evidence": "Frontend work outside this server backport."
    },
    {
-    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open",
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work; not part of this server backport."
+    "evidence": "Frontend work outside this server backport."
    },
    {
-    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify",
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work; not part of this server backport."
+    "evidence": "Frontend work outside this server backport."
    },
    {
-    "requirement": "backlog#721: the proxy service, hosted by the Open Home Foundation",
+    "requirement": "backlog#721: the proxy service, hosted by the Open Home Foundation.",
     "status": "not-applicable",
-    "evidence": "Already ticked in the backlog item; the service lives in another repository."
+    "evidence": "Lives in another repository and is already checked off."
    },
    {
-    "requirement": "backlog#721: Music Assistant can send catalog and metadata requests through the proxy",
+    "requirement": "backlog#721: Music Assistant can send catalog and metadata requests through the proxy.",
     "status": "not-applicable",
-    "evidence": "Already ticked in the backlog item; not among the commits this backport lists."
+    "evidence": "Already checked off; not among the commits listed in the PR description."
    },
    {
-    "requirement": "backlog#721: the MusicBrainz lookups for one item combined into a single request",
+    "requirement": "backlog#721: the MusicBrainz lookups for one item combined into a single request.",
     "status": "not-applicable",
-    "evidence": "Already ticked in the backlog item; not among the commits this backport lists."
+    "evidence": "Already checked off; not among the commits listed in the PR description."
    },
    {
-    "requirement": "backlog#721: switch the proxy on in the 2.12 beta",
+    "requirement": "backlog#721: switch the proxy on in the 2.12 beta.",
     "status": "not-applicable",
-    "evidence": "Already ticked in the backlog item (server#9238); not among the commits this backport lists."
+    "evidence": "Already checked off, and this PR targets stable 2.11.3."
    },
    {
-    "requirement": "backlog#721: explain the proxy in the docs",
+    "requirement": "backlog#721: explain the proxy in the docs.",
     "status": "not-applicable",
-    "evidence": "Already ticked in the backlog item; the docs live in another repository."
+    "evidence": "Already checked off, in the documentation repository."
    },
    {
-    "requirement": "backlog#721: switch the proxy on in the stable release",
+    "requirement": "backlog#721: switch the proxy on in the stable release.",
     "status": "not-applicable",
-    "evidence": "Not among the commits this backport lists."
+    "evidence": "Not among the commits listed in the PR description."
    },
    {
-    "requirement": "backlog#721: remove the API keys that are built into Music Assistant",
+    "requirement": "backlog#721: remove the API keys that are built into Music Assistant.",
     "status": "not-applicable",
-    "evidence": "Not among the commits this backport lists."
+    "evidence": "Not among the commits listed in the PR description."
    }
   ],
   "human_points": [
    {
-    "point": "Leave the library sync schedule migration (#9346) out of the stable backport.",
+    "point": "Leave the library sync schedule migration (#9346) out of the 2.11.3 backport.",
     "raised_by": [
      "review-5054220804"
     ],
@@ -161,7 +161,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @github-actions[bot]! This backport looks good for the 2.11.3 stable release. Our earlier request to leave out the library sync schedule change (#9346) remains withdrawn because a maintainer decided to keep it in this release.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @github-actions[bot]! The backport looks good for the 2.11.3 stable release. Our earlier request to leave out the library sync schedule change (#9346) remains withdrawn because a maintainer confirmed it belongs in this release.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -175,9 +175,9 @@
     "draft": null
    }
   },
-  "summary": "The 2.11.3 backport has no blocking findings, only two minor cleanup points. The earlier migration point stays waived by a maintainer, and no test on real hardware is confirmed on the PR yet."
+  "summary": "No changes are needed for the 2.11.3 backport: only two minor cleanup points hold up, and the sync schedule migration was already waived by a maintainer. A test on real hardware is not confirmed yet."
  },
- "request_id": "server-9341-push-e3506e02e6eb",
- "seconds": 104.35097944299997,
- "credits": 110.05772
+ "request_id": "server-9341-refresh-e3506e02e6eb-2612271134",
+ "seconds": 108.73093791299999,
+ "credits": 111.99562
 }
