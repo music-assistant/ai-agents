@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already raised on this same head commit, and the code is unchanged. HLS is only kept while the playback state isn't idle, so a member of another brand listed before the first playing or buffering status changes how the next request under the HLS url is answered.",
+    "reason": "Already raised on this same head, and the code is unchanged. HLS is only kept while the state isn't idle. If a speaker of another brand is listed after the url is handed out but before the first playing or buffering status, FLAC has no HLS delivery left, so item_delivery returns a plain stream. A segment request then goes to the live HLS route, which has no stream and answers 404. No maintainer waived this point.",
     "file": "music_assistant/providers/chromecast/player.py",
     "line": 1363
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Already raised on this same head commit, and the code is unchanged. The url is resolved before the app is launched, and the author's lab run saw a group with a WiiM Pro get HLS on its first play because only one member was known.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this same head and waived by a maintainer in review-5067010905. The behaviour is real, but it is left for a follow-up: nothing signals that a member list is complete, and every group gets HLS on every play today, so the first play is no step back.",
     "file": "music_assistant/providers/chromecast/player.py",
     "line": 356
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The model name only counts when no manufacturer is known. Members with a player use details completed over HTTP, so the fallback is mostly for members known only to discovery. The finding names no real third-party model that contains one of these words, and the example JBL Link name does not.",
+    "reason": "The model name is only used when the manufacturer is missing. Devices with a player get their manufacturer looked up over HTTP at discovery, so this mostly concerns group members without a player. The named example, a JBL Link, has none of the matched words in its model name, and no real third-party model that matches is shown.",
     "file": "music_assistant/providers/chromecast/helpers.py",
     "line": 320
    },
@@ -40,36 +40,36 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The three private test helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line.",
+    "reason": "The private test helpers _playing_group, _loaded_url and _group have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
     "file": "tests/providers/chromecast/test_flac_delivery.py",
     "line": 171
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 only appears as an example in the PR template's comment; this PR changes Cast playback in the server."
+    "evidence": "backlog#123 is a frontend wizard item. The PR only names that number in the description template's example comment; it fixes support issue 7703."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link, unrelated to this PR."
+    "evidence": "Frontend work that this server bugfix doesn't cover."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link, unrelated to this PR."
+    "evidence": "Frontend work that this server bugfix doesn't cover."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link, unrelated to this PR."
+    "evidence": "Frontend work that this server bugfix doesn't cover."
    }
   ],
   "human_points": [
    {
-    "point": "A speaker of another brand that joins a Cast group mid-track can cut off the track that is playing.",
+    "point": "A speaker of another brand that joins a Cast group mid-track switches the group away from HLS and cuts off the track.",
     "raised_by": [
      "review-5066100317",
      "pullreview-6521080261"
@@ -80,22 +80,24 @@
     "status": "addressed"
    },
    {
-    "point": "On its first play, a Cast group can get HLS before all of its members are known, which an LG speaker can't play.",
-    "raised_by": [
-     "review-5066979625",
-     "pullreview-6522075334"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "A speaker of another brand that is listed before the group first reports playing can stop playback from starting; keep HLS from the moment the url is handed out and add a test.",
+    "point": "HLS is not kept between handing the url to a group and its first playing report, so a speaker listed in that window can stop playback from starting.",
     "raised_by": [
      "review-5066979629",
      "pullreview-6522075334"
     ],
     "settled_by": [],
     "status": "open"
+   },
+   {
+    "point": "The stream is chosen before the Cast app is launched, when a group may list only some of its speakers, so a mixed group can get HLS on its first play.",
+    "raised_by": [
+     "review-5066979625",
+     "pullreview-6522075334"
+    ],
+    "settled_by": [
+     "review-5067010905"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
@@ -106,8 +108,8 @@
    ]
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! The fix looks sound for individual Cast speakers, and adding a speaker from another brand mid-track no longer interrupts playback. Both issues from the last review with starting playback on mixed-brand Cast groups are still open.\n\n**Requested changes**\n\n1. [PROBLEM] Music Assistant chooses the stream before launching the Cast app, when the group may not yet list all its speakers, so an LG speaker can get HLS on first play even though it can't play it. In `music_assistant/providers/chromecast/player.py:356`, launch the app and wait briefly for the full list before choosing the stream, or use a continuous stream until the list is complete.\n2. [PROBLEM] If a speaker from a brand other than Google or Samsung appears in the list after the group gets its HLS URL but while it still reports being idle, Music Assistant can stop serving the requested segments and playback may never start. In `music_assistant/providers/chromecast/player.py:1363`, keep serving HLS from the moment the group gets the URL until playback stops or a new session starts, and add a test for a speaker joining during that startup window.\n\nReply here if you'd like the technical details on any of these.",
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The fix looks sound for individual Cast speakers, and adding a speaker from another brand mid-track no longer interrupts group playback. One earlier request remains open; we'll leave the choice of stream when the group\u2019s member list is incomplete for a follow-up.\n\n**Requested changes**\n\n1. [PROBLEM] If a speaker from a brand other than Google or Samsung appears in the group after it gets the HLS URL but before it first reports playing or buffering, the next request for audio gets a 404 and playback never starts. In `music_assistant/providers/chromecast/player.py:1363`, keep serving HLS from the moment the group gets the URL until playback stops or a new session starts, and add a test where a speaker joins before the group first reports playing.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -121,9 +123,9 @@
     "draft": null
    }
   },
-  "summary": "The fix works for individual Cast speakers, and the earlier mid-track problem is fixed. Two earlier requested changes for starting playback on mixed-brand Cast groups are still open."
+  "summary": "One earlier problem is still open: a Cast group can lose its HLS stream before it first reports playing. The first-play member list point was waived for a follow-up, and the change was tested on real Cast devices."
  },
- "request_id": "server-9488-issue-8123437913",
- "seconds": 60.29193237199999,
- "credits": 51.73844
+ "request_id": "server-9488-refresh-ea34073ab310-2612271523",
+ "seconds": 93.40727644999998,
+ "credits": 74.1847
 }
