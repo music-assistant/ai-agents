@@ -6,54 +6,24 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A successful password sign-in unmounts the login page, and disposal then ends the browser sign-in. After a wrong password, the browser sign-in the user opened is still a valid way in, and it only completes if they finish it themselves. A harmful race needs both to finish at almost the same moment.",
-    "file": "src/composables/useExternalSignIn.ts",
-    "line": 313
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "While the listener starts or the authorization is pending, isAuthenticating is set, so the password fields, the other methods and the back button are disabled. The way out of an automatic sign-in aborts the signal. Nothing in normal use unmounts the page in that short window.",
-    "file": "src/composables/useExternalSignIn.ts",
-    "line": 199
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The catch does treat every failure as an older app, but the user still gets the in-app sign-in that was used before. Failing to open a local port is rare, so telling the errors apart or logging them is optional.",
-    "file": "src/plugins/companion.ts",
-    "line": 248
-   },
-   {
-    "ids": [
-     "A4"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The app only has to open a local port, so an answer after more than three seconds is unlikely. A listener left over is harmless: nothing is sent to its address, and the code notes that the app stops listening by itself after a while.",
-    "file": "src/plugins/companion.ts",
-    "line": 242
-   },
-   {
-    "ids": [
-     "B1",
-     "C2"
+     "A1",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "No test covers going back to the server choice while a sign-in is open in the browser. The code is correct, and the same cancellation is tested through unmounting, replacing a sign-in and leaving an automatic one, so this is an optional extra test.",
+    "reason": "goBack does cancel the open browser sign-in, but no test presses \"Use different server\" while one is open. The abort path itself is tested through unmounting, replacing a sign-in and leaving the auto-launch, so only this one call is uncovered.",
     "file": "src/composables/useConnectFlow.ts",
     "line": 253
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this PR and waived by a maintainer: the call only rejects when the bridge to the app is gone, and then there is no login page left to show an error on. The code still matches that decision.",
+    "file": "src/plugins/companion.ts",
+    "line": 279
    },
    {
     "ids": [
@@ -61,66 +31,96 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on this PR and waived by a maintainer in review-5063042395: the call only rejects when the bridge to the app is gone, and then no login page is left to show an error on. The last review on this same head dropped the point too.",
+    "reason": "The page is meant to stay usable while the browser is open. A successful password sign-in unmounts the login page, which cancels the browser sign-in. After a failed password, finishing the sign-in the user started in the browser is a valid way in, not a fault.",
+    "file": "src/composables/useExternalSignIn.ts",
+    "line": 313
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "While the listener and the authorization start, isAuthenticating is set and the password form, the other methods and the back button are disabled. The way out of an auto-launch aborts the signal. No normal way to sign in otherwise and unmount the page in that short window was found.",
+    "file": "src/composables/useExternalSignIn.ts",
+    "line": 199
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A listener that can't start falls back to the in-app sign-in that was used before, so the user can still sign in. This matches the backlog item, which asks for the in-app flow when the app doesn't offer an address. The fallback is tested.",
     "file": "src/plugins/companion.ts",
-    "line": 279
+    "line": 248
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The app only has to open a local port, so an answer after three seconds is unlikely in normal use. The discarded address is never given to a provider, and the code documents that the app stops listening by itself after a while.",
+    "file": "src/plugins/companion.ts",
+    "line": 242
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#193: External sign-ins on the desktop app open the system browser and return to a listener of the app on the loopback interface.",
+    "requirement": "backlog#193: external sign-ins on the desktop app open the system browser and return to a listener of the app on the loopback interface.",
     "status": "met",
-    "evidence": "Frontend part: src/composables/useExternalSignIn.ts:360 opens the system browser and completes the sign-in; covered by tests/composables/useExternalSignIn.test.ts and tests/views/Login.test.ts."
+    "evidence": "Frontend part: src/composables/useExternalSignIn.ts:202 and openInSystemBrowser in the same file; covered by \"a sign-in in the system browser of the desktop app\" in tests/composables/useExternalSignIn.test.ts."
    },
    {
-    "requirement": "backlog#193: Decide between loopback and a custom scheme: loopback.",
+    "requirement": "backlog#193: decide loopback or musicassistant-desktop://: loopback.",
     "status": "met",
-    "evidence": "src/plugins/companion.ts:235 uses the address of the app's listener as the return address."
+    "evidence": "The frontend uses the web address the app's listener gives as the return URL: src/plugins/companion.ts:242."
    },
    {
-    "requirement": "backlog#193: The listener with its start, open, wait and stop commands.",
+    "requirement": "backlog#193: the listener with the commands start_sign_in_listener, open_sign_in_page, wait_for_sign_in_return and stop_sign_in_listener.",
     "status": "not-applicable",
-    "evidence": "Built in music-assistant/desktop-app#298; this PR only calls the commands."
+    "evidence": "Built in music-assistant/desktop-app#298. This PR only calls the four commands, from src/plugins/companion.ts."
    },
    {
-    "requirement": "backlog#193: Frontend bridge: the address of the listener as return URL when the app offers it, else the in-app flow.",
+    "requirement": "backlog#193: frontend bridge: the address of the listener as return URL when the app offers it, else the in-app flow.",
     "status": "met",
-    "evidence": "src/composables/useExternalSignIn.ts:205; tests in tests/composables/useExternalSignIn.test.ts cover the system browser, an older desktop app and Remote Access."
+    "evidence": "src/composables/useExternalSignIn.ts:202; tests \"opens $provider_id there and leaves the page free to use\" and \"stays in an older desktop app, which can't receive it\" in tests/composables/useExternalSignIn.test.ts."
    },
    {
-    "requirement": "backlog#193: Server: nothing to change.",
-    "status": "met",
-    "evidence": "The PR changes only the frontend and lists no backend PR."
-   },
-   {
-    "requirement": "backlog#193: Tested on macOS, Windows and Linux.",
+    "requirement": "backlog#193: server: nothing to change.",
     "status": "not-applicable",
-    "evidence": "This covers the whole backlog item together with the desktop app. The PR description reports a check on macOS and says Windows and Linux are not checked."
+    "evidence": "A statement about the server; this PR changes only the frontend."
    },
    {
-    "requirement": "backlog#123: Route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "requirement": "backlog#193: tested on macOS, Windows and Linux.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in a comment of the PR template; this PR doesn't cover it."
+    "evidence": "A check for the whole backlog item, together with the desktop app. The PR description reports a check on macOS and says Windows and Linux were not checked, so that part stays open on the item."
    },
    {
-    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress.",
+    "requirement": "backlog#123: route onboarding at /onboarding, with the trigger in App.vue.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in a comment of the PR template."
+    "evidence": "The PR is for backlog#193; #123 only appears as an example in the description template."
    },
    {
-    "requirement": "backlog#123: A step that adds a provider opens the existing `AddProviderDialog`.",
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and ?step= deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in a comment of the PR template."
+    "evidence": "The PR is for backlog#193; #123 only appears as an example in the description template."
    },
    {
-    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in a comment of the PR template."
+    "evidence": "The PR is for backlog#193; #123 only appears as an example in the description template."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui/* only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "The PR is for backlog#193; #123 only appears as an example in the description template."
    }
   ],
   "human_points": [
    {
-    "point": "Show an error when waiting for the browser to return fails, instead of treating it as a cancellation.",
+    "point": "Show an error on the login page when waiting for the browser to return fails.",
     "raised_by": [
      "review-5063017489",
      "pullreview-6517313359",
@@ -147,7 +147,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the frontend requirements for music-assistant/backlog#193. Sign-in stays the same for older desktop apps, web browsers and Remote Access.\n\nThe screenshot in the PR description addresses our earlier request. We've also dropped the request to show an error while waiting for the browser to return, given your clarification that there's no login page left to display it on.\n\nNo changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the frontend requirements for music-assistant/backlog#193. Sign-in works as before in older desktop apps, web browsers and Remote Access.\n\nThe screenshot in the PR description addresses our earlier request. We've dropped the request to show an error when waiting for the browser fails, since there's no login page left to display it on in that case.\n\nNo changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -157,13 +157,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The frontend bridge of music-assistant/backlog#193: desktop app sign-ins use the system browser when the app offers a listener, else the in-app flow.",
+    "covers": "The frontend bridge of music-assistant/backlog#193: sign in through the system browser when the desktop app offers a return address, else the in-app flow.",
     "draft": null
    }
   },
-  "summary": "No changes needed: the frontend part of backlog#193 is met and earlier requests are settled. Two optional minor points remain: a test for going back during a browser sign-in, and telling listener errors apart."
+  "summary": "No changes needed: the frontend part of backlog#193 is met and the earlier points are settled. One minor test gap remains, for going back to the server choice while a browser sign-in is open."
  },
- "request_id": "frontend-3806-push-ecfef5431379",
- "seconds": 75.92593001899999,
- "credits": 64.13368
+ "request_id": "frontend-3806-issue-8112979959",
+ "seconds": 72.996253594,
+ "credits": 65.04974
 }
