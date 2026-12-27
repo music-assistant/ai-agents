@@ -8,11 +8,11 @@
     "ids": [
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Cancelling calls api.disconnect(), which rejects the pending request. fetchAuthProviders then clears the auto-launch method, so no countdown or external sign-in can start. The page can still move from the server picker to the login form, but only if the user cancels during that one short request, and the old code set the login step after the same await.",
-    "file": "src/composables/login/useSignInStep.ts",
-    "line": 86
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Cancelling calls api.disconnect(), which rejects the pending options request. fetchAuthProviders then clears the methods and the auto-launch ID, so no countdown can start. What remains is the login step showing after a cancel within that single short request. The code before this PR did the same (fetch, then step = login), so it is neither new here nor likely in normal use.",
+    "file": "src/composables/useExternalSignIn.ts",
+    "line": 190
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The comment explains why the status message is used as the title with no separate message below it, which the return alone doesn't say.",
+    "reason": "The one-line comment says why this step uses the status message as its title and shows no separate message, which the return alone doesn't tell.",
     "file": "src/components/login/LoginProgress.vue",
     "line": 50
    }
@@ -29,66 +29,63 @@
    {
     "requirement": "backlog#187: the password form can be hidden by policy.",
     "status": "met",
-    "evidence": "src/composables/login/useSignInStep.ts:57; tests/views/Login.test.ts:2307"
+    "evidence": "src/composables/login/useSignInStep.ts:57; tests/views/Login.test.ts, 'with password sign-in off: shows only the buttons of the methods'"
    },
    {
     "requirement": "backlog#187: the password form always comes back with ?local=1.",
     "status": "met",
-    "evidence": "src/helpers/login_page.ts:12; tests/views/Login.test.ts:2316 and 2338"
+    "evidence": "src/helpers/login_page.ts:12; tests/views/Login.test.ts, 'shows the form for ?local=1, which stays in the address'"
    },
    {
     "requirement": "backlog#187: auto-launch with an escape hatch.",
     "status": "met",
-    "evidence": "src/composables/login/useSignInStep.ts:85 and 102; tests/views/Login.test.ts:2369, 2398 and 2410"
+    "evidence": "src/composables/login/useSignInStep.ts:85 and :104; tests/views/Login.test.ts, 'with a method that opens by itself'"
    },
    {
-    "requirement": "backlog#187: error states for a sign-in that opens by itself.",
+    "requirement": "backlog#187: tests, for the part this PR covers.",
     "status": "met",
-    "evidence": "tests/views/Login.test.ts:2429 (could not be started) and 2510 (refused)"
-   },
-   {
-    "requirement": "backlog#187: tests for the part this PR covers.",
-    "status": "met",
-    "evidence": "tests/views/Login.test.ts:2233, src/helpers/login_page.test.ts, tests/composables/useExternalSignIn.test.ts, tests/plugins/auth.test.ts"
+    "evidence": "tests/views/Login.test.ts, 'the sign-in policy of the server'; tests/composables/useExternalSignIn.test.ts; src/helpers/login_page.test.ts"
    },
    {
     "requirement": "backlog#187: the three emits towards App.vue stay as they are.",
     "status": "met",
-    "evidence": "src/composables/login/useConnectState.ts:10 is the only change in that file, a new step; the emits are unchanged"
+    "evidence": "src/composables/useConnectFlow.ts:183, :224 and :303 still emit connected, authenticated and local-connect; the diff doesn't change them"
    },
    {
-    "requirement": "backlog#187: Home Assistant on the same path over Remote Access, hand-back with state, length-8 rule removed.",
+    "requirement": "backlog#187: Home Assistant on the same path, the hand-back with state, the removed length-8 rule and the reason of a failed sign-in next to its button.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the password policy, ?local=1 and auto-launch with its way out."
+    "evidence": "Outside this PR, which covers the hidden password form, ?local=1 and auto-launch; the backlog item lists frontend#3781 and frontend#3788 for Home Assistant on a direct connection and the failure reason."
    },
    {
-    "requirement": "backlog#187: the parity PRs, PKCE helpers, sign-in method buttons and one-time code on plain http.",
+    "requirement": "backlog#187: the parity PRs, the PKCE helpers, a button for every method and the one-time code on plain http.",
     "status": "not-applicable",
-    "evidence": "Ticked in the backlog item as delivered by earlier PRs."
+    "evidence": "Already ticked in the backlog item, through other PRs."
    },
    {
-    "requirement": "backlog#123: wizard page at /onboarding, with all its checklist items.",
+    "requirement": "backlog#123: wizard page at /onboarding.",
     "status": "not-applicable",
-    "evidence": "The PR only mentions this number as an example in the description template's hidden comment."
+    "evidence": "Only named as an example in the PR template's comment; this PR doesn't cover it."
    }
   ],
   "human_points": [
    {
-    "point": "Leaving a party or quiz from the guest menu could open an external sign-in page by itself.",
+    "point": "Leaving a party or quiz from the guest menu could open an external sign-in page automatically.",
     "raised_by": [
-     "pullreview-6516596825",
      "review-5062380252"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6516734111"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Two login tests could not see a pending sign-in that was saved when it shouldn't be.",
+    "point": "Two login tests passed even when a pending sign-in was saved when it shouldn't be.",
     "raised_by": [
-     "pullreview-6517282243",
      "review-5062989616"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6517366161"
+    ],
     "status": "addressed"
    }
   ],
@@ -98,7 +95,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The login page follows the server's sign-in policy and meets the requirements for this part of backlog#187.\n\nBoth earlier issues are fixed. Leaving a party or quiz from the guest menu no longer opens an external sign-in page automatically, and the two login tests now catch a pending sign-in saved when it shouldn't be.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The login page follows the server's sign-in policy and meets the requirements for this part of backlog#187.\n\nBoth earlier issues are fixed. Guests can now leave a party or quiz from the guest menu without automatically opening an external sign-in page. The two login tests now fail if the page saves a pending sign-in when it shouldn't.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -108,13 +105,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "backlog#187: hiding the password form by policy, the complete login page with ?local=1, and a sign-in method that opens by itself with a way out.",
+    "covers": "The part of backlog#187 where policy can hide the password form, ?local=1 brings it back, and a sign-in method can open by itself with a way out.",
     "draft": null
    }
   },
-  "summary": "No changes requested: both earlier points are fixed and the covered part of backlog#187 is met. The description says this merges after music-assistant/server#9461."
+  "summary": "No changes needed: both new findings were rejected, the covered part of backlog#187 is met and both earlier points are fixed. The description says this merges after music-assistant/server#9461."
  },
- "request_id": "frontend-3803-issue-8112494315",
- "seconds": 69.59062359400002,
- "credits": 67.28882
+ "request_id": "frontend-3803-issue-8112743495",
+ "seconds": 57.619752563999995,
+ "credits": 65.47628
 }
