@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5462a7dbf59628d77895c354e756bd9400eece9c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/App.vue",
+   "line": 263,
+   "explanation": "isGuestToken is also true for a personal account with the guest role, so signing in with its password or identity provider never makes the server known. After every logout or expired session that user is told again that they have not signed in to this server on this device before, and a sign-in method never opens by itself for them.",
+   "fix": "Skip remembering only for sessions that came from a join or dashboard code, for example by marking those in the authenticated event, and remember the server for every other sign-in."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useConnectFlow.ts",
+   "line": 84,
+   "explanation": "The confirmed server is only kept in memory, so it is lost when the browser leaves for an identity provider. If that first sign-in is refused (for example because no account belongs to it), the user returns to \"New server on this device\" with no sign of a failure, and only sees the reason after pressing Continue again.",
+   "fix": "Treat the server of a returned sign-in as confirmed, since the user already continued there to start it, or show the error on the new-server step too."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Direct connections keep their old sign-in: the new step and the auto-launch block only apply when the login state or the API reports a remote connection.",
+   "file": "src/composables/login/useSignInStep.ts",
+   "line": 141
+  },
+  {
+   "fact": "The guest-only check in tryGuestCodeAuth also covers its other caller, the dashboard sign-in, because isGuestToken accepts dashboard_viewer tokens as well as party and quiz guests.",
+   "file": "src/plugins/auth.ts",
+   "line": 165
+  },
+  {
+   "fact": "A wrong password still returns to the sign-in form: the AUTH_REQUIRED branch now calls showLogin, which skips the new-server step for the remote ID the user already continued with.",
+   "file": "src/composables/useConnectFlow.ts",
+   "line": 459
+  },
+  {
+   "fact": "Regular users with a stored session that is still valid don't see the step after updating: that session is tried first, and its authenticated event makes the server known.",
+   "file": "src/App.vue",
+   "line": 264
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: accounts with the guest role never get their server remembered, so they see the new-server step at every sign-in. One minor point about a refused first sign-in whose reason is hidden behind that step.",
+ "request_id": "frontend-3819-issue-8124541666",
+ "seconds": 137.42674602099999,
+ "credits": 105.69712
+}
