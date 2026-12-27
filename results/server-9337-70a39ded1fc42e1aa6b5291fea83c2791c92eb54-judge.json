@@ -6,55 +6,55 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "While a player plays, the poll loop updates its queue about once a second, so the time credited to the wrong hour is normally about a second. The 30 seconds are only the write interval. The maintainer already gave this answer when the same point was raised on the PR, and the code supports it.",
+    "reason": "The poll loop updates the queue of every playing player about once a second, so the split at the hour is off by about a second, not 20-30. The 30 seconds are only the write interval. The maintainer already settled this same point on the PR with that explanation, and the code confirms it.",
     "file": "music_assistant/controllers/players/state_updates.py",
-    "line": 530
+    "line": 531
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This asks for a test of an exact split at the hour that the code deliberately doesn't make. The existing test covers a session ending at the full hour and a new one starting, and in normal use the split is off by only about a second.",
+    "reason": "The test covers ending a session at the full hour and starting a new one. Reports far apart on either side of the hour don't happen in normal playback, because playing queues update about once a second, so the requested test would cover an accepted deviation of about a second.",
     "file": "tests/controllers/player_queues/test_listening_session.py",
     "line": 193
    }
   ],
   "spec": [
    {
-    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (server side).",
+    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (server part)",
     "status": "met",
-    "evidence": "music_assistant/controllers/statistics/time_series.py: get_listening_time groups by audiobook, podcast, author and narrator, and get_listening_time_over_time returns the time series. Covered by test_listening_time_groups_session_seconds_by_item and test_listening_time_over_time_sums_session_seconds in tests/controllers/statistics/test_controller.py."
+    "evidence": "music_assistant/controllers/statistics/time_series.py:103 adds the series over time, and get_listening_time in the same file groups by audiobook, podcast, author and narrator. Covered by test_listening_time_over_time_sums_session_seconds, test_listening_time_groups_session_seconds_by_item and test_listening_time_groups_library_audiobooks_by_author_and_narrator in tests/controllers/statistics/test_controller.py."
    },
    {
-    "requirement": "Measures how long someone actually listened, not only finished plays.",
+    "requirement": "Measures how long someone actually listened, not only finished plays",
     "status": "met",
     "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:1041, covered by tests/controllers/player_queues/test_listening_session.py"
    },
    {
-    "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
+    "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio",
     "status": "not-applicable",
     "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3754."
    },
    {
-    "requirement": "Top radio stations by listening time.",
+    "requirement": "Top radio stations by listening time",
     "status": "not-applicable",
     "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3763."
    },
    {
-    "requirement": "Finished books, e.g. \"books finished this year\".",
+    "requirement": "Finished books, e.g. \"books finished this year\"",
     "status": "not-applicable",
-    "evidence": "The backlog item lists this as a separate PR that hasn't started."
+    "evidence": "The backlog item assigns this to music-assistant/server#9491 and music-assistant/frontend#3811."
    }
   ],
   "human_points": [
    {
-    "point": "Author and narrator totals only count those linked to an artist, while the docstring said library audiobooks count.",
+    "point": "Author and narrator totals leave out library audiobooks that only have plain names; group by those names too or clarify the docstring.",
     "raised_by": [
      "review-5045528001"
     ],
@@ -70,7 +70,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! This looks good and covers the server side of the first checklist item in music-assistant/backlog#696.\n\nThe updated docstring resolves our earlier concern by making clear that only authors and narrators linked to artists in the library count toward their totals.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @fmunkes! This looks good and meets the server requirements for the first checklist item in music-assistant/backlog#696.\n\nThe updated docstring resolves our earlier concern about author and narrator totals. It now makes clear that only authors and narrators linked to artists in the library count.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -80,13 +80,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server side of the first checklist item of music-assistant/backlog#696: listening time per audiobook, podcast, author and narrator, and over time.",
+    "covers": "The server side of the first checklist item in music-assistant/backlog#696: listening time per audiobook, podcast, author and narrator, and over time.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: the hour-boundary concern was already answered on the PR and amounts to about a second in normal use. The server side of the linked backlog item's first checklist point is met."
+  "summary": "No confirmed findings: playing queues update about once a second, so the hour split is accurate enough. The server part of the first backlog checklist item is met."
  },
- "request_id": "server-9337-push-70a39ded1fc4",
- "seconds": 35.90798504999998,
- "credits": 45.07634
+ "request_id": "server-9337-refresh-70a39ded1fc4-2612271358",
+ "seconds": 40.45293044600001,
+ "credits": 53.13792
 }
