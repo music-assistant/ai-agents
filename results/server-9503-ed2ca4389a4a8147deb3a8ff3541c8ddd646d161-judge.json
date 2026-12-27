@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The cushion holds about 107 chunks of 32 KB, some 10 s of audio. Reads are paced at 1.1x with a 1 s burst, so a 5 s wait fills only about 65-70 full chunks. Filling it would take reads averaging well under 32 KB for the whole wait, but the 64 KB FIFO refills between paced reads, so that is not plausible in normal use. Silence while the engine reports buffering is dropped and never reaches the cushion.",
+    "reason": "The hang needs the old cushion to be completely full before the seek, which is not plausible in normal use. It holds about 107 chunks of 32 KB (10 s), while reads are paced at 1.1x after a 1 s burst, so 5 s of audio in full reads fills roughly two thirds of it. The wait ends as soon as a playing report with a position arrives, and padding read while the engine is loading is dropped rather than queued. Filling it would take sustained small reads of real audio for seconds with no playing position reported, and nothing shows that happening.",
     "file": "music_assistant/providers/spotify/backends/soloist.py",
-    "line": 681
+    "line": 1572
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The gap exists: a second check that times out returns None and the start is accepted. It needs the engine to report 0 while loading, drop the seek and stay loading for more than about 10 s. The queue gives up after 15 s without audio, so only a window of a few seconds is left, while the engine normally sounds within a second. The slow start raised earlier is now checked again after the seek and has a test.",
+    "reason": "The code does accept a missing second report, but this needs the engine to load for more than about 10 s after reaching the item, ignore the seek while reporting 0, and also hold a resume point. The engine normally sounds within a second. The realistic form of this gap, raised earlier on this PR, is fixed by the second check after the seek and covered by a test.",
     "file": "music_assistant/providers/spotify/backends/soloist.py",
     "line": 1205
    }
@@ -28,22 +28,25 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The PR title read like a branch name and should describe the change without a prefix.",
+    "point": "The PR title reads like a branch name; describe the change without a prefix.",
     "raised_by": [
      "pullreview-6521980269"
     ],
     "settled_by": [
-     "pullreview-6522226970"
+     "issue-8123814411",
+     "pullreview-6522279508"
     ],
     "status": "addressed"
    },
    {
-    "point": "After the five-second timeout, a report of 0:00 while Spotify is still loading was taken as proof of the seek, so an episode could still start partway through. Check the position again once it plays, and add a test.",
+    "point": "After the five-second timeout, a report of 0:00 while Spotify is still loading is taken as proof of the seek; check the position again once it plays and add a test.",
     "raised_by": [
      "pullreview-6522226970",
      "review-5067113394"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6522279508"
+    ],
     "status": "addressed"
    }
   ],
@@ -53,7 +56,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @joepadmiraal! This looks good. Spotify episodes and audiobook chapters now start from the beginning when requested, without changing how music tracks play.\n\nBoth earlier requests are addressed. The title clearly describes the fix, and Music Assistant now checks the position again once playback starts if Spotify was still loading when asked to go back to 0:00. The new test covers Spotify ignoring that request while loading.\n\nA maintainer will take it from here.",
+  "review": "Thanks @joepadmiraal! This looks good. Spotify podcast episodes and audiobook chapters now start at 0:00 when requested, without affecting music tracks.\n\nBoth earlier requests are addressed. The title now describes the fix, and if Spotify is still loading at the first check, Music Assistant checks the position again once playback starts. The new test covers Spotify ignoring the request to return to 0:00 while loading.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -67,9 +70,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: both earlier points are fixed, and only a minor gap remains for unusually slow Spotify starts."
+  "summary": "No changes are needed: the fix makes Spotify episodes and chapters start at 0:00 when asked, and both earlier requests are addressed. One remaining edge case, a load of more than about 10 seconds, is minor."
  },
- "request_id": "server-9503-issue-8124239529",
- "seconds": 90.52982581600003,
- "credits": 65.99152
+ "request_id": "server-9503-push-ed2ca4389a4a",
+ "seconds": 67.358036802,
+ "credits": 53.17826
 }
