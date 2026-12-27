@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "244b44113adf6bb43563bb2e6945ba7820fa00e5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/plugins/api/index.ts",
+   "line": 2378,
+   "explanation": "The command pairs the podcast's item ID with the episode's provider rather than `episode.podcast.provider`. When the podcast reference belongs to a different provider, such as the library, the server looks up the ID in the wrong namespace; PodcastEpisodeDetails already uses the podcast's own provider for this lookup."
+  },
+  {
+   "severity": "critical",
+   "file": "src/plugins/api/index.ts",
+   "line": 2365,
+   "explanation": "The batch updates every episode's played state and clears its resume position before the request succeeds, without restoring either on failure. A rejected batch therefore leaves all affected episodes looking successfully updated and can remove the menu option needed to retry until the listing is refreshed."
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 1261,
+   "explanation": "A rejected command escapes the confirmation callback because DialogDeleteConfirmation only uses try/finally. Connection failures do not receive the API's global error toast, so the dialog closes without telling the user that marking older episodes failed."
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 1784,
+   "explanation": "The rewritten bulk action reports failures but provides no success toast when all batches complete. The frontend standards require success feedback for user-triggered API calls; one aggregate toast would satisfy that without producing one per batch."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/layouts/ItemContextMenuScopes.test.ts",
+   "line": 220,
+   "explanation": "The test claims to verify the number of episodes marked, but the translation mock discards its arguments and the assertion checks only the translation key. Assert that `i18nMock` received `mark_older_played_done` with `[3]` so an omitted or incorrect count fails the test."
+  }
+ ],
+ "request_id": "frontend-3813-issue-8121658807",
+ "seconds": 24.732240321999996,
+ "credits": 193.96236
+}
