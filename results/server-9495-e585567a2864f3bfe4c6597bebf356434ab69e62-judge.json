@@ -1,0 +1,123 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e585567a2864f3bfe4c6597bebf356434ab69e62",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The event fires on any difference in the stored (podcast, provider, episode) set, so adding or removing a podcast or a mapping sends the same payload as a new episode. The payload names only the row, so backlog#703 is only partly resolved, which the repository standards rate as critical.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 498
+   },
+   {
+    "ids": [
+     "A1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "unload() only unsubscribes and unregisters the scheduled task. Timers and tasks started through mass.call_later are tracked by task_id in mass.py, and unload_provider does not cancel them, so an unloaded instance can still query providers, signal an event and write the cache.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 136
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "AGENTS.md explicitly says to read a whole async listing with collect_cooperatively and not with an async comprehension. iter_library_items yields up to 500 items per page without suspending, and the helper is already imported.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 427
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The full stored list is scanned once per podcast, but it holds only one entry per podcast mapping. At realistic library sizes this is cheap in-memory work next to the provider requests.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 463
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_queue_task returns early while the task is running, so a sync that completes during a run does not trigger another one. The next sync or the 6-hour refresh recovers it.",
+    "file": "music_assistant/controllers/tasks/controller.py",
+    "line": 708
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "MUSIC_SYNC_COMPLETED carries no media type and also fires after syncs without podcasts, so each one rereads every library podcast. This stays within the user's own library, so it is extra load and not a usage policy breach.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 436
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A server event when a podcast in the library gets a new episode, so Home Assistant automations and notifications can react.",
+    "status": "partly-met",
+    "evidence": "music_assistant/providers/recommendations/__init__.py:498 signals when a new episode changes the row, but sends the same event for added or removed podcasts and mapping changes, without naming the podcast or episode."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @fmunkes! The faster refresh is a good improvement, but the event only partly meets music-assistant/backlog#703. There are also two smaller changes to make to how refreshes run.\n\n**Requested changes**\n\n1. [CRITICAL] Home Assistant could notify users of a new episode when only their podcast library changed (see the comment on `recommendations/__init__.py:498`).\n2. [PROBLEM] Podcast refreshes can keep running after the recommendations provider is unloaded (see the comment on `recommendations/__init__.py:136`).\n3. [PROBLEM] Reading the full podcast library can hold up other work in Music Assistant (see the comment on `recommendations/__init__.py:427`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 498,
+    "body": "[CRITICAL] Adding or removing a podcast, or changing which provider supplies it, sends the same event as a new episode. The event identifies only the row, so a Home Assistant automation can't tell whether a new episode arrived or which podcast it's for. Keep this event for the Discover page and send a separate event identifying the podcast and episode when a new episode arrives, as requested in music-assistant/backlog#703.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 136,
+    "body": "[PROBLEM] Unsubscribing stops new requests but leaves scheduled podcast refreshes and any they've already started running. After the provider is unloaded, those refreshes can still query providers, send events and overwrite the cache. Track each podcast refresh's task ID and call both `cancel_timer` and `cancel_task` for each ID here.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 427,
+    "body": "[PROBLEM] During a full refresh, Music Assistant can read hundreds of podcasts in a row without giving other tasks a chance to run. Use the already imported `collect_cooperatively` helper to let other work proceed between items, in line with the [project standard](https://github.com/music-assistant/server/blob/dev/AGENTS.md).",
+    "suggestion": "            podcasts = await collect_cooperatively(self.mass.music.podcasts.iter_library_items())"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Refreshes the latest podcast episodes row sooner and sends an event when it changes; the event does not yet identify new episodes (backlog#703).",
+    "draft": null
+   }
+  },
+  "summary": "The row refreshes sooner, but the event cannot tell a new episode from other row changes, so backlog#703 is only partly met. Refreshes left running after unload and the library listing read also need a fix."
+ },
+ "request_id": "server-9495-issue-8121645832",
+ "seconds": 78.53382628400004,
+ "credits": 57.49298
+}
