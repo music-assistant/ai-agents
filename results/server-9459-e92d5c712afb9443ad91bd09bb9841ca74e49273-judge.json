@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The pending, cancelled, wait_placed, cancel and wait_ended logic closely mirrors AnnouncementOverlay, so a small shared base would avoid drift. It is an optional refactor with no effect on behaviour.",
+    "reason": "The placed/cancelled state, wait_placed, the cancel handling and the wait loop closely match those in announce_overlay.py. The copies are small and the fade differs in its gain curve and failure handling, so a shared base class is optional.",
     "file": "music_assistant/providers/sendspin/pause_fade.py",
     "line": 133
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Placement does use the 3 second announcement allowance, so a refused first cut can move the fade to a later item start. The known cause, a member format change, is already excluded by _member_format_offset_us before the 2 second check. What remains needs an unexpected refusal with an item start in a narrow window. The result is a later fade, and the 5 second timeout still ends the pause.",
+    "reason": "The 2 second limit is only checked on the estimated start, and placement still allows the announcement's 3 second wait. It takes a refused first cut plus a later item start or the end of the sent audio in that narrow window. The result is a somewhat later fade, and the pause still ends within the 5 second timeout.",
     "file": "music_assistant/providers/sendspin/playback.py",
     "line": 3584
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "No normal path found that cancels a running pause. Websocket commands run in their own task, which a disconnect does not cancel, and controller events are separate tasks too. Other queue commands wait for the playback lock instead of cancelling its holder. A group change ends the fade through the session and is handled by the generation check.",
+    "reason": "I found no normal path that cancels a running pause. Websocket commands run in their own server task, which a client disconnect does not cancel, and later queue commands wait for the playback lock. The fade's own timeout is caught, so the group stop and teardown still run.",
     "file": "music_assistant/controllers/webserver/websocket_client.py",
     "line": 376
    }
@@ -48,7 +48,7 @@
     "status": "waived"
    },
    {
-    "point": "The README should say that a pause near the end of the queue still cuts the music off.",
+    "point": "The README should say that a pause cuts the music off once the last audio of the queue was sent.",
     "raised_by": [
      "review-5063654114"
     ],
@@ -56,7 +56,7 @@
     "status": "addressed"
    },
    {
-    "point": "Sendspin displays should stay at the pause position during the fade.",
+    "point": "Sendspin displays keep counting during the fade and jump back when playback resumes.",
     "raised_by": [
      "review-5063693318"
     ],
@@ -72,7 +72,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Both earlier requests are fixed: the README explains that pausing cuts the music off once the last audio in the queue has been sent, and Sendspin displays now stay at the pause position from the moment the fade starts.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Both earlier requests are fixed: the README now explains why pausing cuts the music off once the player has buffered the last audio in the queue, and Sendspin displays stay at the pause position throughout the fade.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -86,9 +86,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: the two remaining points are minor, and the earlier requests are fixed or waived. The author confirmed the fade on real hardware."
+  "summary": "The pause fade looks good and was tested on real devices. No changes are requested; two optional minor points remain, and the earlier requests are fixed or waived."
  },
- "request_id": "server-9459-push-e92d5c712afb",
- "seconds": 124.07964855699993,
- "credits": 107.69808
+ "request_id": "server-9459-issue-8117986567",
+ "seconds": 76.104279761,
+ "credits": 79.94582
 }
