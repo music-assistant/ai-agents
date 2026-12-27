@@ -8,103 +8,103 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "fill_login_methods adds \"password\" for every user with has_password, whatever the policy says, while the README calls the list the ways a user can sign in. The effect is a small inaccuracy in an informational field: the sign-in policy section explains who may use a password, and sign-in and unlinking both apply the policy themselves.",
-    "file": "music_assistant/controllers/webserver/README.md",
-    "line": 416
-   },
-   {
-    "ids": [
-     "C1"
-    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The check does go through list_users() while passwords are switched off, but that is one user query plus two identity queries on a small local database. Missing the qualifying administrator needs more than 1,000 accounts, which is not normal use of a home server. A narrower query would be an optional improvement.",
+    "reason": "The listing is two queries for all users together, not one per user, and it only runs while passwords are switched off. A home server has a handful of accounts, so the cost is small, and missing the qualifying administrator needs more than 1,000 users. A narrower query is an optional improvement.",
     "file": "music_assistant/controllers/webserver/sign_in_policy.py",
     "line": 141
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method _can_sign_in_at has a multi-line docstring with a parameter list, which the team's review guidelines flag as minor.",
+    "reason": "The private method _can_sign_in_at has a multi-line docstring with a parameter list, where the team's style asks for one line.",
     "file": "music_assistant/controllers/webserver/sign_in_policy.py",
     "line": 147
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method _can_use_password has a multi-line docstring with a parameter list, which the team's review guidelines flag as minor.",
+    "reason": "The renamed private method _can_use_password keeps a multi-line docstring with a parameter list. This is style only.",
     "file": "music_assistant/controllers/webserver/identities.py",
     "line": 401
    },
    {
     "ids": [
-     "C4"
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment restates the condition right below it, which already names the role and the policy check.",
+    "reason": "The comment restates the condition right below it. This is style only.",
     "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
     "line": 591
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "fill_login_methods adds password whenever one is set, also for a non-administrator whose password the policy refuses, so the paragraph is imprecise. The new policy section of the same README does say who can use a password, so this is a small wording gap.",
+    "file": "music_assistant/controllers/webserver/README.md",
+    "line": 416
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#186, What we build: accounts get an e-mail and a list of linked identities, attached by issuer and subject, verified e-mail or explicit link, never by username.",
+    "requirement": "backlog#186: auth.db v7 with users.email, user_identities, delete and prune lists, and an idempotent migration.",
     "status": "not-applicable",
-    "evidence": "Delivered by earlier PRs (server#9366, server#9416, server#9447); this PR covers the sign-in policy only."
+    "evidence": "Ticked off in the backlog item as done in server#9366; not part of this PR."
    },
    {
-    "requirement": "backlog#186, What we build: admins can create an account without a password.",
+    "requirement": "backlog#186: resolve_federated_user links by subject, explicit link or verified e-mail and creates accounts.",
     "status": "not-applicable",
-    "evidence": "Delivered by server#9447; not part of this PR."
+    "evidence": "Ticked off in the backlog item as done in server#9366; not part of this PR."
    },
    {
-    "requirement": "backlog#186, What we build: admins can switch password sign-in off once an admin has a linked identity.",
-    "status": "met",
-    "evidence": "The guard in update_policy in music_assistant/controllers/webserver/sign_in_policy.py; test_passwords_are_not_switched_off_without_an_administrator_identity and test_an_administrator_without_an_identity_does_not_count."
-   },
-   {
-    "requirement": "backlog#186: auth.db v7 with users.email, user_identities, delete and prune lists and an idempotent migration.",
+    "requirement": "backlog#186: auth/user/create without a password, has_password, login_methods, and e-mail editable by admins only.",
     "status": "not-applicable",
-    "evidence": "Ticked in the backlog item, delivered by server#9366."
-   },
-   {
-    "requirement": "backlog#186: resolve_federated_user.",
-    "status": "not-applicable",
-    "evidence": "Ticked in the backlog item, delivered by server#9366."
-   },
-   {
-    "requirement": "backlog#186: auth/user/create without a password, has_password, login_methods and e-mail editable by admins only.",
-    "status": "not-applicable",
-    "evidence": "Ticked in the backlog item, delivered by server#9447."
+    "evidence": "Ticked off in the backlog item as done in server#9447; not part of this PR."
    },
    {
     "requirement": "backlog#186: auth/user/identities and auth/user/identity/unlink with the last-method guard.",
     "status": "not-applicable",
-    "evidence": "Ticked in the backlog item, delivered by server#9416. This PR extends the guard to follow the stored password setting (music_assistant/controllers/webserver/identities.py:412)."
+    "evidence": "Ticked off in the backlog item as done in server#9416. This PR extends the guard to follow the stored password setting (music_assistant/controllers/webserver/identities.py:400)."
    },
    {
     "requirement": "backlog#186: a self password change asks the current password.",
     "status": "not-applicable",
-    "evidence": "Ticked in the backlog item, delivered by server#9447."
+    "evidence": "Ticked off in the backlog item as done in server#9447; not part of this PR."
    },
    {
-    "requirement": "backlog#186: policy: auth/policy, auth/policy/update, guard, fail-open, admins-only break-glass in the builtin provider.",
+    "requirement": "backlog#186: auth/policy and auth/policy/update.",
     "status": "met",
-    "evidence": "Commands in music_assistant/controllers/webserver/auth.py:1289 and :1299, guard and fail-open in music_assistant/controllers/webserver/sign_in_policy.py, administrator exception in music_assistant/controllers/webserver/helpers/auth_providers.py:593; covered by tests/controllers/webserver/test_sign_in_policy.py."
+    "evidence": "music_assistant/controllers/webserver/auth.py, get_policy and update_policy; test_the_commands_need_their_scopes and test_an_update_is_stored_and_survives_a_restart."
+   },
+   {
+    "requirement": "backlog#186: guard: password sign-in can only be switched off once an admin has a linked identity.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/sign_in_policy.py, update_policy; test_passwords_are_not_switched_off_without_an_administrator_identity."
+   },
+   {
+    "requirement": "backlog#186: fail-open when no administrator can sign in at an identity provider.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/sign_in_policy.py:104; test_passwords_work_again_while_no_administrator_can_sign_in_elsewhere."
+   },
+   {
+    "requirement": "backlog#186: admins-only break-glass in the builtin provider.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/helpers/auth_providers.py:594; test_only_administrators_use_a_password_when_it_is_switched_off."
    },
    {
     "requirement": "backlog#186: auth/signin_methods plus an update event.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/auth.py:1277 and the AUTH_SIGNIN_METHODS_UPDATED event in update_policy in sign_in_policy.py; test_the_login_page_gets_every_loaded_method and test_an_update_tells_the_clients."
+    "evidence": "music_assistant/controllers/webserver/auth.py, get_sign_in_options; the event is signalled in sign_in_policy.py, update_policy; test_the_login_page_gets_every_loaded_method and test_an_update_tells_the_clients."
    },
    {
     "requirement": "backlog#186: auth/providers gains name and icon.",
@@ -114,72 +114,80 @@
    {
     "requirement": "backlog#186: next free API_SCHEMA_VERSION.",
     "status": "met",
-    "evidence": "API_SCHEMA_VERSION goes from 144 to 145 in music_assistant/constants.py:75."
+    "evidence": "music_assistant/constants.py:75 raises it from 144 to 145."
    },
    {
-    "requirement": "backlog#186: policy tests.",
+    "requirement": "backlog#186: tests for the policy.",
     "status": "met",
-    "evidence": "tests/controllers/webserver/test_sign_in_policy.py covers the defaults, guard, fail-open, scopes, storage, unlinking and the login route."
+    "evidence": "tests/controllers/webserver/test_sign_in_policy.py"
    },
    {
-    "requirement": "backlog#186: migration and linking tests.",
+    "requirement": "backlog#186: tests for the migration and the linking matrix.",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns these to server#9366."
+    "evidence": "The backlog item says server#9366 covers these."
    },
    {
-    "requirement": "backlog#123: route onboarding at /onboarding.",
+    "requirement": "backlog#123: route onboarding at /onboarding, with the trigger in App.vue.",
     "status": "not-applicable",
-    "evidence": "Frontend work. The number appears only in the PR template's example comment."
+    "evidence": "Only named as an example in the PR template; this is a frontend item."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with navigation, progress and deep links.",
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress.",
     "status": "not-applicable",
-    "evidence": "Frontend work, not part of this PR."
+    "evidence": "Only named as an example in the PR template; this is a frontend item."
    },
    {
     "requirement": "backlog#123: a step that adds a provider opens the existing AddProviderDialog.",
     "status": "not-applicable",
-    "evidence": "Frontend work, not part of this PR."
+    "evidence": "Only named as an example in the PR template; this is a frontend item."
    },
    {
     "requirement": "backlog#123: shadcn/Tailwind only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work, not part of this PR."
+    "evidence": "Only named as an example in the PR template; this is a frontend item."
    }
   ],
   "human_points": [
    {
-    "point": "Non-admins could unlink their only usable identity while the policy refuses their password.",
+    "point": "Non-admins could unlink their last usable identity while the policy refuses their password.",
     "raised_by": [
      "review-5062064092"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6516301969"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Changing only the password setting could erase the saved automatic sign-in method when its provider is not loaded.",
+    "point": "Changing only the password setting could erase the saved automatic sign-in method while its provider isn't loaded.",
     "raised_by": [
      "review-5062064095"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6516301969"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Non-admins could unlink their only identity during a provider outage, while passwords temporarily work again.",
+    "point": "Non-admins could unlink their only identity while passwords temporarily work during a provider outage.",
     "raised_by": [
      "review-5064306584"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6519032862"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8112028617"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The sign-in policy meets the requirements for this part of backlog#186 and has good test coverage.\n\nAll three earlier requests are fixed. Non-admins can no longer unlink their last identity when password sign-in is switched off, even if passwords temporarily work during a provider outage. The check now uses the saved password setting, and a new test covers the outage case. The server also keeps the saved automatic sign-in method when its provider isn't loaded.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The sign-in policy meets the requirements for this part of backlog#186 and has good test coverage.\n\nAll three earlier requests are fixed. Non-admins can no longer unlink their last sign-in method when password sign-in is off, even if passwords temporarily work during a provider outage. Changing the password setting also preserves the saved automatic sign-in method when its provider isn't loaded.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -189,13 +197,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The sign-in policy part of backlog#186: the policy commands with their guard and fail-open, administrators keeping their password, auth/signin_methods with its update event, the API schema bump and the policy tests.",
+    "covers": "backlog#186: the sign-in policy commands with their guard, fail-open and admin password access, auth/signin_methods with its update event, API schema version 145, and the policy tests.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the policy part of backlog#186 is met and all three earlier requests are fixed. Only minor points remain."
+  "summary": "No critical bugs or problems, only optional minor points. The policy part of backlog#186 is met and all three earlier requested changes are fixed."
  },
- "request_id": "server-9461-issue-8111098110",
- "seconds": 59.469172240000034,
- "credits": 55.8272
+ "request_id": "server-9461-issue-8112029202",
+ "seconds": 55.693113318,
+ "credits": 51.84454
 }
