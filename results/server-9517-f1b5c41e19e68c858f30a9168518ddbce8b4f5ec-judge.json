@@ -8,62 +8,62 @@
    {
     "requirement": "backlog#775: server: one command that turns a text into at most three searches, with a deadline and limits",
     "status": "met",
-    "evidence": "music_assistant/controllers/ai/search.py:186 keeps the limit of 6 calls per minute per user and line 189 the 30 second deadline; music_assistant/controllers/ai/helpers.py:82 keeps the limit per engine. Covered by test_another_question_while_the_first_waits and test_calls_per_minute_per_user in tests/controllers/ai/test_search.py."
-   },
-   {
-    "requirement": "backlog#775: Only on request, and only the typed text goes to the AI",
-    "status": "met",
-    "evidence": "music_assistant/controllers/ai/search.py:178 builds the prompt from the typed text and the media types only; the PR leaves this unchanged."
-   },
-   {
-    "requirement": "backlog#775: Nothing is played, and guests have no access. Ordinary search and play by name stay without AI",
-    "status": "met",
-    "evidence": "music_assistant/controllers/ai/search.py:157 still refuses callers who are not allowed; the PR changes no code for playback, ordinary search or play by name."
+    "evidence": "music_assistant/controllers/ai/search.py:183 keeps the 30-second deadline and the limit of 6 calls per minute per user; music_assistant/controllers/ai/helpers.py:75 keeps the limit per engine. Covered by test_another_question_while_the_first_waits and test_calls_per_minute_per_user in tests/controllers/ai/test_search.py."
    },
    {
     "requirement": "backlog#775: A \"Search with AI\" button in the search window, and a line that offers it below few or no results",
     "status": "not-applicable",
-    "evidence": "Frontend work; this PR only changes the server's limit on overlapping questions."
+    "evidence": "Frontend work; this PR only changes the server."
    },
    {
     "requirement": "backlog#775: The result is an ordinary search. You see what was searched for, with the other guesses as buttons",
     "status": "not-applicable",
-    "evidence": "Frontend work; the PR does not change the form of the suggestions."
+    "evidence": "Shown by the frontend; the suggestions the server returns are unchanged by this PR."
+   },
+   {
+    "requirement": "backlog#775: Only on request, and only the typed text goes to the AI",
+    "status": "met",
+    "evidence": "Unchanged: music_assistant/controllers/ai/search.py:179 builds the prompt from the typed text and the media types only, and the engine is only asked through the search command."
+   },
+   {
+    "requirement": "backlog#775: Nothing is played, and guests have no access. Ordinary search and play by name stay without AI",
+    "status": "met",
+    "evidence": "Unchanged: music_assistant/controllers/ai/search.py:157 refuses guests, covered by test_suggestions_are_only_for_members; the command only returns suggestions."
    },
    {
     "requirement": "backlog#775: frontend: the button, the line below few results and the \"AI searched for\" line",
     "status": "not-applicable",
-    "evidence": "Frontend work, outside this server PR."
+    "evidence": "Frontend work, already ticked on the backlog item."
    },
    {
     "requirement": "backlog#775: docs",
     "status": "not-applicable",
-    "evidence": "A separate step of the backlog item; this PR does update the controller's README."
+    "evidence": "A separate open step; this PR only updates the controller README."
    },
    {
     "requirement": "backlog#775: the same in the mobile app",
     "status": "not-applicable",
-    "evidence": "A separate step of the backlog item, outside this server PR."
+    "evidence": "A separate open step, outside this server PR."
    },
    {
-    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there",
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`",
     "status": "not-applicable",
-    "evidence": "backlog#123 only appears as an example in the PR template's comment; this PR is not about onboarding."
+    "evidence": "The PR description only names backlog#123 as an example in the template's hidden comment; this PR isn't about it."
    },
    {
     "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress; `?step=` deep-links a step",
     "status": "not-applicable",
-    "evidence": "backlog#123 only appears as an example in the PR template's comment."
+    "evidence": "Only named in the template's hidden comment; frontend work unrelated to this PR."
    },
    {
     "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`; at most one dialog is open on top of the page",
     "status": "not-applicable",
-    "evidence": "backlog#123 only appears as an example in the PR template's comment."
+    "evidence": "Only named in the template's hidden comment; frontend work unrelated to this PR."
    },
    {
     "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify",
     "status": "not-applicable",
-    "evidence": "backlog#123 only appears as an example in the PR template's comment."
+    "evidence": "Only named in the template's hidden comment; frontend work unrelated to this PR."
    }
   ],
   "human_points": [],
@@ -73,7 +73,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The updated test covers asking a second question while the first is still pending, the README matches the new behavior, and the limits of 6 questions per minute per user and 10 calls per minute per engine still apply.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The updated test covers asking a second question before the first answer arrives, the README reflects that behavior, and both limits still apply: 6 questions per minute per user and 10 calls per minute per engine.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -83,13 +83,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Refines the server step of backlog#775 (AI search): a user can ask a new question while the last answer is still on its way, within the existing limits.",
+    "covers": "Server side of AI search (backlog#775): a user can ask a new question while the last answer is still pending, within the existing limits per minute.",
     "draft": null
    }
   },
-  "summary": "No findings to raise. AI search now allows overlapping questions from one user, and the per-minute limits still hold."
+  "summary": "No findings. The one-at-a-time check is removed cleanly, the limits per user and per engine still hold, and the server part of the spec is met."
  },
- "request_id": "server-9517-issue-8127682632",
- "seconds": 32.52531905800001,
- "credits": 30.67932
+ "request_id": "server-9517-issue-8127817060",
+ "seconds": 34.42690347299998,
+ "credits": 33.9896
 }
