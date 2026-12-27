@@ -1,0 +1,124 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "44dca2b6f157012733f804b2e06de369a2fbe841",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No normal path cancels a running pause. Websocket commands run in their own task that a disconnect doesn't cancel, other callers create tasks without aborting them, and a session that ends resolves the fade instead of cancelling the pause.",
+    "file": "music_assistant/controllers/webserver/websocket_client.py",
+    "line": 376
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Placement does use the 3 second announcement allowance, but the fade only starts later than checked when the stream refuses the first cut and a later item starts within that window. The wait is still capped at 5 seconds, so the effect is a slightly late fade in a rare case.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3581
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "earliest_announcement_us returns None once _audio_ended is set, which happens when the last audio was produced, not when it is heard. With a flow stream buffered up to 30 seconds ahead, a pause near the end of the queue cuts, and the README's list of exceptions omits this. The repository's standards make an incomplete README a problem.",
+    "file": "music_assistant/providers/sendspin/README.md",
+    "line": 365
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The stop publishes no paused position before the fade, and the group stop that snapshots the live position only runs after it. What a display shows meanwhile depends on aiosendspin, which isn't in the repository, so this stays a small, unproven display effect.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 2756
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "PauseFade has the same placement and lifecycle interface as the announcement overlay, and the session uses the two interchangeably. Sharing a base is an optional cleanup.",
+    "file": "music_assistant/providers/sendspin/pause_fade.py",
+    "line": 26
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The same check over the audio roles of all group clients is already in announcement_session and replaces_enqueued_media. A shared helper is an optional cleanup.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3932
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The entry is added for every Sendspin player, while a bridge without timed clears never fades. The setting has no effect there but does no harm.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 2424
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Playback commands wait for the pause fade to finish instead of taking over immediately.",
+    "raised_by": [
+     "pullreview-6516001041",
+     "review-5061851597"
+    ],
+    "settled_by": [
+     "review-5063617787"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The fade is well contained and tested. There's just one gap left in the documentation.\n\n**Requested changes**\n\n1. [PROBLEM] The README doesn't mention that pausing near the end of the queue can still cut the music off abruptly (see the comment on `README.md`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sendspin/README.md",
+    "line": 365,
+    "body": "[PROBLEM] Once the player has buffered the last audio in the queue, pausing cuts the music off instead of fading it out. With a flow stream, that can happen up to about 30 seconds before the music ends. Add this case to the list of exceptions here, or make the fade work during that time too.",
+    "suggestion": "would start more than 2 seconds after the pause, once the last audio of the queue was queued\n(up to about 30 seconds before it is heard), while an announcement is mixed in, and for"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the README doesn't say that a pause near the end of the queue still cuts the audio. The earlier point about commands waiting for the fade was waived by a maintainer, and no test on a real device is confirmed yet."
+ },
+ "request_id": "server-9459-issue-8107212391",
+ "seconds": 139.609714517,
+ "credits": 94.4023
+}
