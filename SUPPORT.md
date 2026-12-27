@@ -112,20 +112,6 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
   </details>
 
 - [support#7714 StreamTheWorld radio stations fail to start due to 5-second socket read timeout](https://github.com/music-assistant/support/issues/7714) · CONFIRMED_FROM_CODE · today · Confirmed StreamTheWorld startup failures caused by the five-second radio probe read timeout. Reporter verified that 15 seconds restores playback; timeout handling needs maintainer attention.
-- [support#7715 Low quality indicator below 256kbps](https://github.com/music-assistant/support/issues/7715) · held, FEATURE_REQUEST · today · Reporter requested a lower LQ threshold for VBR purchases. Explained the documented cutoff and identified the proposed 192 kbps threshold as a feature request.
-
-  <details><summary>The held draft</summary>
-
-  Thanks for the example! A VBR track targeting 256 kbps can average 249 kbps and receive an LQ label because Music Assistant uses the reported bitrate rather than the encoder’s target. The [Audio Pipeline documentation](https://www.music-assistant.io/audiopipeline/#basic-view) defines LQ as “a lossy codec below 256 kbps”. Lowering that threshold to 192 kbps would be a feature request rather than a bug fix.
-
-  **Before the revision:**
-
-  Thanks for the example! A VBR track targeting 256 kbps can indeed average 249 kbps and get an LQ label. The [Audio Pipeline documentation](https://www.music-assistant.io/audiopipeline/#basic-view) defines LQ as “a lossy codec below 256 kbps”, and Music Assistant uses the reported bitrate rather than the encoder’s target. Lowering that threshold to 192 kbps would be a feature request rather than a bug fix.
-
-  **Why it was held:** The first check requested removal of the waiting-for-user state. The revised status correctly waits on the team, but the state still says waiting-for-user despite asking nothing of the reporter.
-
-  </details>
-
 
 ## Hardware hand-offs
 
