@@ -1,0 +1,100 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "722f3cc9126d42684f80ac3985d5f521495b96be",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Real, but limited. An extra Sonos zone stored without a zone by an earlier version counts as main while it is away, so its own correctly linked DLNA renderer is vetoed if it is back first. The Sonos protocol still gets its old player back, and the new player merges back by itself while unused. The split only stays when that new player counts as used, for example because the user changed a setting of the renderer.",
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 452
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The fallback also covers CONTROL records. A Home Assistant player only reports a MAC address and a registry id, never a zone, so while away it counts as the main zone. A secondary BluOS or Sonos zone the user merged it with is then vetoed when it is back first. It gets a new player, and the two do not merge back by themselves because a missing zone counts as main there too.",
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 436
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Step 1 and the attached_only text of _can_attach_to still say only attached protocols count. The new rule is documented further down in the same README, so this is a small wording inconsistency.",
+    "file": "music_assistant/controllers/players/README.md",
+    "line": 305
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Check which port the headphone zone announces in its _sonos._tcp record, and which name the player info returns on that port.",
+    "raised_by": [
+     "issue-7060573008",
+     "issue-7520133886"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The rename would also hit zones 2-4 of an Amp Multi, which are not headphone zones.",
+    "raised_by": [
+     "issue-7060573008"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @jrhubott! The fix keeps the headphone renderer off the Sonos speaker, but treating every missing zone as the main zone can break two kinds of existing player links.\n\n**Requested changes**\n\n1. [PROBLEM] After an upgrade, an extra Sonos zone can end up with its own DLNA renderer on a separate player (see the comment on `protocol_linking.py` at line 452).\n2. [PROBLEM] After a restart, a secondary BluOS or Sonos zone merged with a Home Assistant player can end up on a new player without the user's settings (see the comment on `protocol_linking.py` at line 444).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 452,
+    "body": "[PROBLEM] If an earlier version saved an extra Sonos zone, such as zone 2 of an Amp Multi, without a zone identifier, Music Assistant treats it as the main zone until Sonos reconnects. If its own DLNA renderer reconnects first after the upgrade, it gets a separate player that won't merge back automatically if the user has changed a renderer setting. Use `get_sonos_zone` to recover the missing zone from the stored Sonos UUID and add a restart test where that zone's own renderer reconnects first.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 444,
+    "body": "[PROBLEM] A Home Assistant media player never reports a zone, so this treats it as the main zone while it's offline. If the user merged it with a secondary BluOS or Sonos zone and that zone reconnects first after a restart, the zone gets a new player without the user's settings and the two won't merge back automatically. Only use a zone if it was saved or can be determined from the Sonos UUID; otherwise leave it unknown.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos Amp or soundbar with a headphone zone",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems, both in the main zone fallback for stored protocols without a zone: it can split off the renderer of an extra Sonos zone after an upgrade, and a secondary zone that was merged with a Home Assistant player. No backlog item is linked."
+ },
+ "request_id": "server-7901-issue-8129689222",
+ "seconds": 91.73315255900002,
+ "credits": 69.14152
+}
