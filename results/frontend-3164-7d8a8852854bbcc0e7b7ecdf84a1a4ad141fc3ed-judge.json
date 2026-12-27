@@ -6,105 +6,110 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The path is real: without the field, resetForm sets undefined, z.boolean() rejects it, and Save does nothing with no error shown. But the bundled frontend always has the matching server. Only an admin using the public web app on an older stable server could hit it, and flipping the switch sets a boolean and avoids it. The project's standard accepts small differences there and raises MIN_SERVER_SCHEMA_VERSION only for an outright break, as that locks those users out of the whole app. An earlier review also asked for this direct read. The files don't show whether the current minimum of 134 already excludes the previous stable server.",
+    "reason": "The path is real: without the field, resetForm sets undefined and z.boolean() rejects the save with no visible error. It only affects the public web app on an older server, though, and the project's standards accept small differences there. MIN_SERVER_SCHEMA_VERSION is already 134, and nothing here shows that the previous stable server passes that check but lacks the field. The bundled frontend always matches its server, and the direct read was requested in an earlier review.",
     "file": "src/components/users/EditUserDialog.vue",
     "line": 340
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised and settled: the author posted before and after screenshots of the user list and both dialogs in issue-6832019145, and the follow-up accepted them. The standard doesn't ask for phone-width shots.",
+    "reason": "The author posted before and after screenshots of the user list and both dialogs in issue-6832019145, and that earlier request was already settled. The standard asks for screenshots, not specifically for phone-width ones.",
     "file": "src/views/settings/UserManagement.vue",
     "line": null
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Nothing in the new switch or its Switch wrapper sets data-value, so the old selector looks sufficient and the helper is extra test code. It is harmless: the expected role list is unchanged and no regression is hidden.",
+    "reason": "In this test, data-value comes from the SelectItem stub, which only the role field uses, and MultiSelect is stubbed. The repository's switch component adds no data-value itself, so the helper looks unnecessary. It is harmless, and the role assertions are unchanged.",
     "file": "tests/components/users/CreateUserDialog.test.ts",
     "line": 52
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#425: `User.allow_explicit` in `plugins/api/interfaces.ts`, and `createUser` and `updateUser` in `plugins/api/index.ts`.",
+    "requirement": "backlog#425: Admins see an \"Allow explicit content\" switch when creating or editing a user.",
     "status": "met",
-    "evidence": "src/plugins/api/interfaces.ts:2393, src/plugins/api/index.ts:4218 and 4242, src/plugins/api/account.ts:247 and 312; covered by tests/plugins/api/index.test.ts:986 and 1010"
+    "evidence": "src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120; hidden only for the Home Assistant system account, which is never restricted."
    },
    {
-    "requirement": "backlog#425: a switch in `CreateUserDialog.vue` and `EditUserDialog.vue`, next to the player restriction.",
+    "requirement": "backlog#425: The switch is on by default.",
     "status": "met",
-    "evidence": "src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120, right after the player filter; covered by the tests of both dialogs"
+    "evidence": "src/components/users/CreateUserDialog.vue:231, covered by the test \"allows explicit content for a new user by default\" in tests/components/users/CreateUserDialog.test.ts."
    },
    {
-    "requirement": "backlog#425: the switch is on by default.",
+    "requirement": "backlog#425: A member does not see the switch on their own profile.",
     "status": "met",
-    "evidence": "src/components/users/CreateUserDialog.vue:231; tests/components/users/CreateUserDialog.test.ts, 'allows explicit content for a new user by default'"
+    "evidence": "AllowExplicitSwitch is used only in CreateUserDialog.vue and EditUserDialog.vue, not in a profile view."
    },
    {
-    "requirement": "backlog#425: a member does not see the switch on their own profile.",
+    "requirement": "backlog#425: `User.allow_explicit` in interfaces.ts, and `createUser` and `updateUser` in the API plugin.",
     "status": "met",
-    "evidence": "The switch is only used in the create and edit user dialogs; src/components/profile/EditProfileDialog.vue has no explicit content field."
+    "evidence": "src/plugins/api/interfaces.ts:2393, src/plugins/api/index.ts:4218 and 4242, src/plugins/api/account.ts:247 and 312; covered by tests/plugins/api/index.test.ts:986 and 1010."
    },
    {
-    "requirement": "backlog#425: the users list shows a restricted member at a glance (small badge or icon).",
+    "requirement": "backlog#425: Switch in CreateUserDialog.vue and EditUserDialog.vue, next to the player restriction.",
     "status": "met",
-    "evidence": "src/views/settings/UserManagement.vue:146; tests/views/UserManagement.test.ts, 'marks a user who may not get explicit content'"
+    "evidence": "The switch directly follows the player filter field: src/components/users/CreateUserDialog.vue:102 and src/components/users/EditUserDialog.vue:120."
    },
    {
-    "requirement": "backlog#425: translation keys through Lokalise.",
+    "requirement": "backlog#425: The users list shows a restricted member at a glance.",
     "status": "met",
-    "evidence": "The new strings are only in src/translations/en.json:2040; Lokalise syncs the other locales."
+    "evidence": "src/views/settings/UserManagement.vue:146, covered by the test \"marks a user who may not get explicit content\" in tests/views/UserManagement.test.ts."
+   },
+   {
+    "requirement": "backlog#425: Translation keys through Lokalise.",
+    "status": "met",
+    "evidence": "The strings are added to src/translations/en.json only (from line 2040); other locales are synced from Lokalise."
    },
    {
     "requirement": "backlog#425: shadcn-vue, not Vuetify, for the new control.",
     "status": "met",
-    "evidence": "src/components/users/AllowExplicitSwitch.vue uses Field and Switch from src/components/ui."
+    "evidence": "src/components/users/AllowExplicitSwitch.vue uses the Switch and Field components from src/components/ui."
    },
    {
-    "requirement": "backlog#422: the server stops a member from changing their own setting, and existing users default to allowed.",
-    "status": "not-applicable",
-    "evidence": "Server work; this PR covers the frontend item backlog#425."
-   },
-   {
-    "requirement": "backlog#422: explicit items disappear from search, browse, the library, recommendations, recently played and the home screen for a restricted member.",
-    "status": "not-applicable",
-    "evidence": "Server work; backlog#425 says there is nothing to hide client-side."
-   },
-   {
-    "requirement": "backlog#422: playback refuses explicit items for a restricted member, and albums, playlists, radio mode and autoplay only queue allowed tracks.",
-    "status": "not-applicable",
-    "evidence": "Server work, outside this PR."
-   },
-   {
-    "requirement": "backlog#422: items without a flag stay visible and playable, and the docs say filtering depends on the services' flags.",
-    "status": "not-applicable",
-    "evidence": "Filtering and docs are outside this PR; the switch's hint does say that content without the flag still shows (src/translations/en.json:2041)."
-   },
-   {
-    "requirement": "backlog#422: providers only set the flag and never filter on their own.",
-    "status": "not-applicable",
-    "evidence": "Server work, outside this PR."
-   },
-   {
-    "requirement": "backlog#422, what stays: the explicit badge and the smart playlist rule are unchanged.",
+    "requirement": "backlog#422: User management gets an \"Allow explicit content\" switch per user; admins set it, a member can not change their own, and existing and new users default to allowed.",
     "status": "met",
-    "evidence": "pr.diff touches neither the explicit badge nor the smart playlist code."
+    "evidence": "The frontend part is in CreateUserDialog.vue:102 and EditUserDialog.vue:120. Enforcing permissions and the default for existing users belongs to the server."
    },
    {
-    "requirement": "backlog#422, what stays: plays through the Home Assistant system account are not restricted.",
+    "requirement": "backlog#422: Explicit items disappear from search, browse, the library, recommendations, recently played and the home screen for a restricted member.",
+    "status": "not-applicable",
+    "evidence": "Server work; this PR implements only the frontend item, backlog#425."
+   },
+   {
+    "requirement": "backlog#422: Playback refuses explicit items for a restricted member, and albums, playlists, radio mode and autoplay add only allowed tracks.",
+    "status": "not-applicable",
+    "evidence": "Server work; this PR implements only the frontend item, backlog#425."
+   },
+   {
+    "requirement": "backlog#422: Items without a flag stay visible and playable, and the docs say that filtering depends on the services' flags.",
+    "status": "not-applicable",
+    "evidence": "Filtering and docs are outside this PR. The switch's hint does say that content without the flag still shows (src/translations/en.json:2041)."
+   },
+   {
+    "requirement": "backlog#422: Providers only set the flag; no provider filters on its own.",
+    "status": "not-applicable",
+    "evidence": "Server work; this PR changes no provider."
+   },
+   {
+    "requirement": "backlog#422: The explicit badge and the smart playlist rule are unchanged.",
     "status": "met",
-    "evidence": "For the frontend part, the switch is hidden for that account at src/components/users/EditUserDialog.vue:120; covered by tests/components/users/EditUserDialog.test.ts:95. Enforcement is server work."
+    "evidence": "The diff touches only user management, the user API, its form schemas, strings and tests."
+   },
+   {
+    "requirement": "backlog#422: Plays through the Home Assistant system account are not restricted.",
+    "status": "met",
+    "evidence": "For the frontend part, src/components/users/EditUserDialog.vue:120 hides the switch for that account, covered by tests/components/users/EditUserDialog.test.ts:95. Playback itself is server work."
    }
   ],
   "human_points": [
@@ -119,18 +124,17 @@
     "status": "addressed"
    },
    {
-    "point": "Add before and after screenshots or a short video of the changed dialogs and user list.",
+    "point": "Add before and after screenshots or a short video of the UI changes.",
     "raised_by": [
      "pullreview-5879378480"
     ],
     "settled_by": [
-     "issue-6832019145",
-     "issue-6832230489"
+     "issue-6832019145"
     ],
     "status": "addressed"
    },
    {
-    "point": "Read and send `allow_explicit` directly, without fallbacks for older servers.",
+    "point": "Read and send `allow_explicit` directly, without older-server fallbacks.",
     "raised_by": [
      "pullreview-5879378480",
      "review-4554219723",
@@ -143,7 +147,7 @@
     "status": "addressed"
    },
    {
-    "point": "Hide the switch for the Home Assistant system account, because the restriction doesn't apply to it.",
+    "point": "Hide the switch for the Home Assistant system account.",
     "raised_by": [
      "pullreview-6477433424",
      "review-5031138364"
@@ -160,7 +164,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @realroywalker! This looks good and meets the requirements for backlog#425. You've addressed all our earlier requests, so a maintainer will take it from here.",
+  "review": "Thanks @realroywalker! This looks good and meets the requirements for music-assistant/backlog#425.\n\nYou've addressed all our earlier requests: the before and after screenshots are posted, the dialogs read and send the switch value directly, and the switch is hidden for the Home Assistant system account.\n\nWe have no further changes to request. The PR is still marked \u201cWaiting on backend\u201d because it depends on music-assistant/server#7557. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -170,13 +174,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers backlog#425: the \"Allow explicit content\" switch in the create and edit user dialogs, the API fields and the user list badge. This is the frontend part of backlog#422; the filtering itself is server work.",
+    "covers": "All of backlog#425: the \"Allow explicit content\" switch in the create and edit user dialogs, the API fields and the user list badge. Of backlog#422 it covers only this frontend part.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the PR meets backlog#425 and all earlier points are addressed. Two minor findings remain, about editing users from the public web app on an older server and an unneeded test helper."
+  "summary": "No requested changes: backlog#425 is met and all earlier points are fixed. Two minor findings stay out of the review, including a possible silent save failure on the public web app with an older server; the PR still depends on server#7557."
  },
- "request_id": "frontend-3164-refresh-7d8a8852854b-2612270134",
- "seconds": 103.546570454,
- "credits": 67.22512
+ "request_id": "frontend-3164-refresh-7d8a8852854b-2612271033",
+ "seconds": 85.81243182600001,
+ "credits": 57.2449
 }
