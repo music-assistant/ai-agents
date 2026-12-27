@@ -1,0 +1,107 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "924609545b2a0df9a7a21d3274d1a9c7f891a92f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A finished book now makes the section visible with under a minute of listening time, but the listening time card only checks that the series has points. The code notes that the server returns empty buckets too, and formatTotalDuration never goes below one minute, so the card shows \"1 min\" above a flat chart. The new test passes an empty series, so it misses this.",
+    "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+    "line": 204
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The count is the length of a list requested with a limit of 500, so it stays at 500 once more books qualify. That is plausible for all time with all users combined, and the project's standards rule out such limits. It only affects very large histories and nothing else breaks, so it is not critical.",
+    "file": "src/composables/useStatistics.ts",
+    "line": 39
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The helper builds partial items by hand and hides the missing fields behind a cast, while the repository's instructions ask to reuse the typed factories. The result type holds an ItemMapping, so itemMapping() from tests/fixtures/itemMapping.ts is the one that fits.",
+    "file": "tests/components/statistics/StatisticsAudiobooksSection.test.ts",
+    "line": 89
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to music-assistant/server#9337 and music-assistant/frontend#3753; this PR covers only the finished books."
+   },
+   {
+    "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3754."
+   },
+   {
+    "requirement": "Top radio stations by listening time",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3763, which this PR is stacked on."
+   },
+   {
+    "requirement": "Finished books, e.g. \"books finished this year\"",
+    "status": "met",
+    "evidence": "src/components/statistics/StatisticsAudiobooksSection.vue:25 shows the count and covers for the selected period; covered by the test \"counts every finished book but shows only the first covers\" in tests/components/statistics/StatisticsAudiobooksSection.test.ts. The data relies on music-assistant/server#9491."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This meets the finished books requirement in backlog#696 and is close, with three changes to make first.\n\n**Requested changes**\n\n1. [PROBLEM] The listening time card can show \u201c1 min\u201d when no listening time was recorded (see the comment on `StatisticsAudiobooksSection.vue`).\n2. [PROBLEM] The finished books count stops at 500 even when more books qualify (see the comment on `useStatistics.ts`).\n3. [PROBLEM] The new test helper hides missing fields in the audiobook data (see the comment on `StatisticsAudiobooksSection.test.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+    "line": 204,
+    "body": "[PROBLEM] If someone finishes a book in another app without logging any listening time in Music Assistant, the listening time card shows \u201c1 min\u201d above a flat chart. The server still returns chart points with zero values, so checking for points alone isn't enough. Show the card only when there's at least 60 seconds of listening time or the request failed, and use zero-value points instead of an empty list in the new test.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/useStatistics.ts",
+    "line": 39,
+    "body": "[PROBLEM] The card counts the books in this list, so it reports exactly 500 even if more books qualify, which can happen when viewing all users across all time. Get the total from the server or display \u201c500+\u201d when the list reaches its limit, in line with the [project standard on fixed limits](https://github.com/music-assistant/server/pull/3640#discussion_r3072722851).",
+    "suggestion": null
+   },
+   {
+    "file": "tests/components/statistics/StatisticsAudiobooksSection.test.ts",
+    "line": 89,
+    "body": "[PROBLEM] This helper builds incomplete audiobook entries by hand and uses a type cast that prevents the type checker from catching missing fields. Use `itemMapping()` from `tests/fixtures/itemMapping.ts` to build each entry and remove the cast, as described in the [project's testing guidelines](https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the finished books item of backlog#696: the number of audiobooks finished in the selected period, with the latest 20 covers.",
+    "draft": null
+   }
+  },
+  "summary": "The finished books requirement is met. Three problems remain: a misleading \"1 min\" listening time card, a count that stops at 500, and a hand-built test fixture."
+ },
+ "request_id": "frontend-3811-issue-8121650235",
+ "seconds": 46.06640181,
+ "credits": 41.83156
+}
