@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "722f3cc9126d42684f80ac3985d5f521495b96be",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 452,
+   "explanation": "`native` also covers CONTROL records, so an away Home Assistant media player, which never reports a zone, is given `MAIN_ZONE` here. If a user merged one into the player of a secondary zone (e.g. BluOS zone 2 or a Sonos 01500 zone) and that zone's own protocol reconnects first after a restart, it is vetoed, loses its stored link and gets a new player without the user's settings; apply the fallback only to providers that report zones, or only to the protocol that ranks as the device's own.",
+   "principle": "Handling of legacy stored data must match exactly the data it owns: cover the states earlier versions left behind, but don't sweep up records another provider wrote.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6622#discussion_r4153991629"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 305,
+   "explanation": "This step still says a recorded player is kept as long as none of the protocols attached to it rules it out, but the zone of an own protocol that is away can now rule it out too. Update it to match the new bullet at line 365, along with the `attached_only` description in the `_can_attach_to` docstring, which has the same outdated claim.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-7901-issue-8129689222",
+ "seconds": 78.952678807,
+ "credits": 97.07682
+}
