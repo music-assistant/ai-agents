@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "762fc33178fd32250c5451b0b725c1dfb3c5dbd3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 345,
+   "explanation": "The duplicate check needs an exactly equal timestamp, but Music Assistant and Last.fm can record slightly different times for the same play. The preview then says `would_import` and the import counts the play twice.",
+   "fix": "Report plays of the same track as `possible_duplicate` when their times are close, for example within the length of the track, and add a test."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 393,
+   "explanation": "The insert leaves out the `duration` column, which normal plays do save. For a track outside the library, listening time relies on that stored value, so the imported play counts as a play but usually adds nothing to the artist's listening time.",
+   "fix": "Store `track.duration or None` and add a test that an imported provider track adds to listening time."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 126,
+   "explanation": "When no providers are given, every loaded account is searched. With two accounts on the same streaming service, each artist and title search is sent twice and the same track can be returned twice.",
+   "fix": "Limit the default selection to `self.mass.music.get_unique_providers()`, as the global search does, and keep every account the caller explicitly selects."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 544,
+   "explanation": "Every track with a version is rejected, and the full incoming title is compared with the track name alone. A play of \"Song - 2011 Remaster\" never matches a provider track named \"Song\" with version \"2011 Remaster\", so it can't be imported.",
+   "fix": "Split the incoming title with `parse_title_and_version`, then compare the name and the version separately."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 324,
+   "explanation": "The import stores the provider's instance ID, while a normal play stores the track's own `provider`, which is the domain for Apple Music tracks. For a track outside the library, top items groups by that value, so imported and normal plays of the same track show up as two entries with split counts.",
+   "fix": "Use the instance ID only for the candidate lookup, and store `track.provider` in the history row, as `mark_item_played` does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_play_history` keeps its parameters, its default media types and its `ItemMapping` results. The query only moved into a shared helper, so existing callers see no change.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 196
+  },
+  {
+   "fact": "`StatisticsController` calls `super().__init__(mass)`, so the new `HistoryMixin.__init__` runs and creates the candidate cache before any command can use it.",
+   "file": "music_assistant/controllers/statistics/controller.py",
+   "line": 25
+  },
+  {
+   "fact": "The new API commands come with an `API_SCHEMA_VERSION` bump from 145 to 146, and the merged code keeps it.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "The preview-first import is well structured, but five problems affect duplicate detection, listening time, repeated provider searches, matching of versioned tracks and play counts for some provider tracks. A maintainer still needs to decide whether a whole Last.fm history may be searched and imported unattended.",
+ "request_id": "server-8786-push-762fc33178fd",
+ "seconds": 85.03463738299996,
+ "credits": 102.04682
+}
