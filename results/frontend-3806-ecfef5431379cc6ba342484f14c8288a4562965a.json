@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ecfef5431379cc6ba342484f14c8288a4562965a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/useConnectFlow.ts",
+   "line": 253,
+   "explanation": "Cancellation is wired to goBack but not to login(). Submitting a password while the browser sign-in is open leaves the listener active, so a browser callback can race the password authentication or sign the user in after a failed password attempt."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 314,
+   "explanation": "Disposal only cancels attempts after the browser has opened. If the login page unmounts while listener startup or authorization is pending, the abandoned attempt can still open the browser and process its return."
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/companion.ts",
+   "line": 248,
+   "explanation": "The catch treats every listener startup failure as an unsupported desktop app, silently falling back to the embedded browser even when a supported app reports an operational error. Distinguish missing-command errors from genuine failures and surface the latter to the user."
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/companion.ts",
+   "line": 242,
+   "explanation": "Promise.race does not cancel the native listener startup. If the desktop app returns an address after the three-second timeout, the frontend has already fallen back and discards the address without stopping the listener."
+  }
+ ],
+ "request_id": "frontend-3806-issue-8112869891",
+ "seconds": 22.282317260000013,
+ "credits": 83.39708
+}
