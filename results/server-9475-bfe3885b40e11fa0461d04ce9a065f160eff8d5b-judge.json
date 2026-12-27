@@ -8,73 +8,75 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The summary line is too broad: only conversion to 32-bit float skips ffmpeg, while s16 to s32 and float to s16 still use it. It also leaves out the case where the formats match. This only affects the wording.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 6199
-   },
-   {
-    "ids": [
-     "B1"
-    ],
     "decision": "rejected",
     "severity": null,
-    "reason": "NumPy is already loaded before a live source plays. Sendspin is a builtin provider that can't be disabled, and its provider module imports player.py, then playback.py, then helpers/live_timeline.py, which imports NumPy at module level. AirPlay's stream session also imports live_timeline through live_feed.py. The import in the conversion is then only a cached lookup.",
+    "reason": "NumPy is already loaded before a live source can play. Sendspin is a builtin provider that can't be disabled, its modules are imported in a thread at load, and its player module imports the playback module, which imports live_timeline and so NumPy at module level. The AirPlay live feed imports live_timeline too.",
     "file": "music_assistant/providers/sendspin/playback.py",
     "line": 59
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper _read_pcm_samples has a multi-line docstring with a parameter list, while the team's guidelines ask for one line on private methods.",
+    "reason": "The private helper _read_pcm_samples has a multi-line docstring with a parameter list, while the team's guidelines ask for one line on private methods. Style only.",
     "file": "music_assistant/helpers/audio.py",
     "line": 1159
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
     "reason": "The private test helper has a multi-line docstring and sits above public tests. The helper it replaces was already in that place, so this is style only.",
     "file": "tests/controllers/streams/test_pcm_passthrough_gate.py",
     "line": 86
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The summary line is broader than the code: only a change to 32-bit float skips ffmpeg, while integer to integer and float to integer still use it. It also leaves out the case where the formats match. Behaviour is correct, and the docstring of get_audio_source_stream describes it accurately.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 6199
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the example number in the PR template's comment; the PR gives its related issue as n/a and changes only server audio code."
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment; the PR gives its related issue as n/a and changes only server audio code."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the example number in the PR template's comment; this PR has no frontend page."
+    "evidence": "Frontend work from backlog#123, which this PR doesn't link; it appears only in the PR template's comment."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the example number in the PR template's comment; this PR has no dialogs."
+    "evidence": "Frontend work from backlog#123, which this PR doesn't link; it appears only in the PR template's comment."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the example number in the PR template's comment; this PR has no frontend code."
+    "evidence": "Frontend work from backlog#123, which this PR doesn't link; it appears only in the PR template's comment."
    }
   ],
   "human_points": [
    {
-    "point": "Share one PCM to float conversion between the live source path and GainStage, keeping the writable float32 array GainStage needs.",
+    "point": "Share one PCM to float conversion between live playback and GainStage, keeping the writable float32 array that the volume adjustment needs.",
     "raised_by": [
      "pullreview-6518566158",
      "review-5063951674"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6518641210"
+    ],
     "status": "addressed"
    }
   ],
@@ -84,12 +86,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The earlier request is addressed: live playback and volume adjustment now share one audio conversion, and the volume adjustment code can still modify the converted samples.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both the audio conversion and the cases where ffmpeg is still needed. The earlier request is addressed: live playback and volume adjustment now share the same conversion.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay or Sendspin speaker",
+   "device": "Sendspin or AirPlay speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -98,9 +100,9 @@
     "draft": null
    }
   },
-  "summary": "No critical findings or problems remain, only three minor docstring and style points. The earlier request to share one audio conversion is fixed, and no test on a real device is confirmed yet."
+  "summary": "No requested changes: the conversion is correct and tested, and the earlier point about duplicated code is fixed. Three minor docstring and style points remain, and no test on a real speaker is recorded yet."
  },
- "request_id": "server-9475-issue-8109232922",
- "seconds": 46.867891809000014,
- "credits": 45.83376
+ "request_id": "server-9475-issue-8109643330",
+ "seconds": 43.37344245899999,
+ "credits": 43.59584
 }
