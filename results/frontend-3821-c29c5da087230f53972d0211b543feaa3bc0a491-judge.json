@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The confirmation is kept only in memory and only for the exact Remote ID the user already chose to continue with on this page. Any other server still gets the step, and so does the same server after a page reload. Not asking twice about the same ID has no plausible harm in normal use.",
+    "reason": "The confirmation is held only in memory and only for the exact Remote ID the user already accepted on this page. Any other new server still gets the step, and so does the same one after a reload (covered by a test). Not asking again about an ID that was just confirmed is harmless.",
     "file": "src/views/Login.vue",
-    "line": 1897
+    "line": 1902
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Needs a full or blocked localStorage, which is not normal use. The same sign-in path already depends on unguarded writes: setToken stores the token and its connection just before this call, so a storage failure would normally stop the sign-in there already. The new short write adds no realistic failure.",
+    "reason": "Not a plausible failure in normal use. The same sign-in path already writes the token to localStorage without a guard, in setToken, before this call, so storage that refuses writes generally fails there first. The new entry is one short ID per server and is written only once.",
     "file": "src/plugins/auth.ts",
     "line": 147
    }
@@ -29,22 +29,22 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "The PR does not link this item: backlog#123 appears only as the example in the description template's hidden comment. The PR covers the Remote Access sign-in."
+    "evidence": "The PR doesn't cover this item: backlog#123 appears in its description only as the example in the template's comment. The PR is a backport of #3819 about signing in to a new server."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Same: backlog#123 is only the template's example, and the PR does not change the onboarding page."
+    "evidence": "Onboarding wizard work, which this PR doesn't cover; the backlog number is only the template's example."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Same: backlog#123 is only the template's example, and the PR does not change any provider dialog."
+    "evidence": "Onboarding wizard work, which this PR doesn't cover; the backlog number is only the template's example."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Same: backlog#123 is only the template's example. The new component does use the shadcn button (src/components/login/LoginNewServer.vue:55)."
+    "evidence": "Written for the onboarding page, which this PR doesn't cover. The new step does use the shared Button and Tailwind only (src/components/login/LoginNewServer.vue:56)."
    }
   ],
   "human_points": [],
@@ -56,7 +56,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This backport looks good. The confirmation step works as intended, and guest access stays separate from regular sign-ins. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This backport looks good. The confirmation step only appears for new servers, and joining as a guest doesn't mark a server as known. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -70,9 +70,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: both findings were rejected after checking the code. The backlog item in the spec is only the description template's example, so its requirements don't apply."
+  "summary": "No changes are needed: both reported problems were checked against the code and don't hold up in normal use. The backlog item in the spec is only the description template's example and doesn't apply to this PR."
  },
- "request_id": "frontend-3821-issue-8127132476",
- "seconds": 39.028958913999986,
- "credits": 45.14856
+ "request_id": "frontend-3821-push-c29c5da08723",
+ "seconds": 38.59061807299997,
+ "credits": 43.31996
 }
