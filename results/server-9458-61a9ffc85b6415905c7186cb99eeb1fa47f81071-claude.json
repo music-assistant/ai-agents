@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "61a9ffc85b6415905c7186cb99eeb1fa47f81071",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1645,
+   "explanation": "Music Quiz starts every round as the server (here and at line 1781), so with take-over on, `_may_control` allows any player and a round can stop one the host may not control. Rounds that advance on a timer can also stop a player that started using the account since the last round.",
+   "fix": "Wrap automatically started rounds in `without_member_power_on()`, check the host's player access before a round takes a stream over, and add a test for both."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2738,
+   "explanation": "When a Sync Group's leader leaves, the delayed re-form resumes through `play()` and `cmd_resume` as a new play command, although the README says a regroup never stops another queue. The group usually resumes from its own buffer, so I couldn't confirm by reading that it reaches a take-over in normal use.",
+   "fix": "Wrap this `self.play()` call in `self.mass.players.without_member_power_on()`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Preparing the next track passes take_over_slots=False, so loading ahead never stops another queue.",
+   "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+   "line": 111
+  },
+  {
+   "fact": "Stopping active playback requires the starting queue's own play action and the account's take-over setting, so a stream that merely moves on to its next item is still refused.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 597
+  },
+  {
+   "fact": "The new stop_playback argument defaults to False, so existing calls keep the paused-queue and account-owner behavior.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 249
+  },
+  {
+   "fact": "The wider rule for who holds a stream only refuses starts on providers that allow exactly one stream.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 564
+  },
+  {
+   "fact": "All four restarts from the last review now count as continued playback; the leader-leaves-group resume is wrapped here and has a test.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 487
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: Music Quiz rounds can stop players the host may not control, or players that started since the last round. One minor point covers the Sync Group re-form; the four automatic restarts from the last review are fixed.",
+ "request_id": "server-9458-issue-8109739325",
+ "seconds": 239.82110562600002,
+ "credits": 238.97742
+}
