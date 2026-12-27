@@ -6,70 +6,70 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "On a server without users, /login sends the return_url on to /setup, which answers 400 for any address that isn't trusted, now including homeassistant.local without a port. That matches every other home network address and is deliberate, as setup has no consent step. It only affects first-time setup with Home Assistant on port 80 or 443, so it is at most a gap in the description.",
+    "reason": "On a server without users, /setup refuses any return_url that isn't trusted, so homeassistant.local on port 80 or 443 now gets a 400 there instead of the wizard. This is the deliberate, tested rule for every other untrusted address, because setup hands over the admin token without asking. Only the description is slightly imprecise.",
     "file": "music_assistant/controllers/webserver/controller.py",
     "line": 1815
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#183: Sign in with your own provider, with presets for Authentik, Authelia, Keycloak, Pocket ID and Google.",
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "The PR only changes which return addresses skip the question (music_assistant/helpers/redirect_validation.py:20)."
+    "evidence": "Frontend work. The PR only names this item in the template's example comment."
    },
    {
-    "requirement": "backlog#183: Sign in with Apple or Google on every install, without registering anything.",
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR says it covers."
+    "evidence": "Frontend work, not part of this PR."
    },
    {
-    "requirement": "backlog#183: Passkeys on the remote app and on installs with their own HTTPS domain.",
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR says it covers."
+    "evidence": "Frontend work, not part of this PR."
    },
    {
-    "requirement": "backlog#183: Sign in with Home Assistant also works on the remote app.",
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR says it covers."
+    "evidence": "Frontend work, not part of this PR."
    },
    {
-    "requirement": "backlog#183: New people get an account when the admin allows it, with a default role.",
-    "status": "not-applicable",
-    "evidence": "Outside the part this PR says it covers."
-   },
-   {
-    "requirement": "backlog#183: It works in the web app, the mobile app, the desktop app and the remote app.",
-    "status": "not-applicable",
-    "evidence": "Outside the part this PR says it covers; the mobile app's address stays trusted (music_assistant/helpers/redirect_validation.py:23)."
-   },
-   {
-    "requirement": "backlog#183: Password sign-in stays the default.",
+    "requirement": "backlog#183: password sign-in stays the default.",
     "status": "met",
-    "evidence": "The default provider is still builtin (music_assistant/controllers/webserver/controller.py, _handle_auth_login), and the PR doesn't change it."
+    "evidence": "music_assistant/controllers/webserver/controller.py:1441 still defaults to the builtin provider; the PR doesn't change it."
    },
    {
-    "requirement": "backlog#123: Route onboarding at /onboarding, with the trigger in App.vue routing there.",
+    "requirement": "backlog#183: sign in with your own provider, with presets for Authentik, Authelia, Keycloak, Pocket ID and Google.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the description's template comment; this is frontend work."
+    "evidence": "The PR only changes which return addresses skip the confirmation question."
    },
    {
-    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress.",
+    "requirement": "backlog#183: sign in with Apple or Google on every install, without registering anything.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the description's template comment; this is frontend work."
+    "evidence": "Not part of this PR, which only changes the trusted return addresses."
    },
    {
-    "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog, with at most one dialog open.",
+    "requirement": "backlog#183: passkeys on the remote app and on installs with their own HTTPS domain.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the description's template comment; this is frontend work."
+    "evidence": "Not part of this PR, which only changes the trusted return addresses."
    },
    {
-    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui only, no new Vuetify.",
+    "requirement": "backlog#183: sign in with Home Assistant also works on the remote app.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the description's template comment; this is frontend work."
+    "evidence": "Not part of this PR, which only changes the trusted return addresses."
+   },
+   {
+    "requirement": "backlog#183: new people get an account when the admin allows it, with a default role.",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR, which only changes the trusted return addresses."
+   },
+   {
+    "requirement": "backlog#183: it works in the web app, the mobile app, the desktop app and the remote app.",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR; the mobile app's address stays trusted at music_assistant/helpers/redirect_validation.py:23."
    }
   ],
   "human_points": [],
@@ -81,7 +81,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! Looks good. The sign-in prompt is now consistent across home network addresses, and the README and tests match the new behavior.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! Looks good. The sign-in confirmation is consistent across home network addresses, and the README and tests reflect which addresses stay trusted.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -91,13 +91,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "A small hardening step for the sign-in work in backlog#183: a sign-in that returns to homeassistant.local now asks for confirmation first.",
+    "covers": "A small follow-up to backlog#183: a sign-in that returns to homeassistant.local now asks for confirmation first.",
     "draft": null
    }
   },
-  "summary": "No changes needed. One minor note: first-time setup now refuses homeassistant.local as a return address, as it does other home network addresses."
+  "summary": "No changes needed. The one finding is a minor mismatch between the description and first-time setup, where refusing an untrusted return address is deliberate and tested."
  },
- "request_id": "server-9500-issue-8122786855",
- "seconds": 28.634622902999993,
- "credits": 30.42862
+ "request_id": "server-9500-refresh-28e34134ac0b-2612271437",
+ "seconds": 37.43471134900001,
+ "credits": 36.6366
 }
