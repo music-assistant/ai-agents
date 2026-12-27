@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The skip only applies to the exact Remote ID the user already checked and confirmed, within the same page load. A different ID still gets the step, a reload clears the confirmation, and isNewServer() still stops any sign-in method from opening by itself. Not asking again about the same ID causes no realistic harm.",
+    "reason": "The step is only skipped for the exact Remote ID the user already checked and confirmed on this same page load. Any other server still gets the step, and a reload asks again. Asking twice for the same ID adds no protection.",
     "file": "src/composables/login/useSignInStep.ts",
     "line": 88
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This path only reuses a saved regular token that is bound to the same Remote ID and that the server accepts; getPersistentToken() rejects guest tokens and tokens for other servers. The user therefore already signed in to that server on this device, so remembering it is correct. Joining with the code itself gives a guest token, which is not remembered.",
-    "file": "src/composables/login/useGuestJoin.ts",
-    "line": 217
+    "reason": "A join link only reuses a saved personal token that is bound to that same Remote ID, and guest tokens are excluded. The server is then remembered because of the user's own earlier sign-in there, not because of the link. A session started by the join code itself is never remembered.",
+    "file": "src/plugins/auth.ts",
+    "line": 101
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "rememberKnownServer() reads and parses the list through isKnownServer() and again when it builds the new list. It is a very small list handled once per sign-in, so this is only an optional tidy-up.",
+    "reason": "rememberKnownServer reads and parses the stored list once through isKnownServer and again to build the new list. It only happens at sign-in on a very small list, so it is an optional cleanup.",
     "file": "src/helpers/known_servers.ts",
     "line": 23
    }
@@ -39,30 +39,30 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example link in the PR template's hidden comment; this PR changes the Remote Access sign-in, not onboarding."
+    "evidence": "backlog#123 appears in the PR description only as the example in the template's comment. This PR covers the new-server step before sign-in, not the onboarding wizard."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example link in the PR template's hidden comment; this PR doesn't touch the wizard page."
+    "evidence": "backlog#123 is only the PR template's example link; this PR doesn't touch the onboarding wizard."
    },
    {
-    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example link in the PR template's hidden comment; this PR doesn't touch provider setup."
+    "evidence": "backlog#123 is only the PR template's example link; this PR doesn't touch provider setup."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "This is a requirement for the onboarding page of backlog#123, which appears only as the example link in the PR template's hidden comment."
+    "evidence": "This item is about the onboarding page of backlog#123, which is only the PR template's example link."
    }
   ],
   "human_points": [
    {
-    "point": "Personal accounts with the guest role were never remembered, so they saw the new-server step at every sign-in.",
+    "point": "Remember the server for personal accounts with the guest role too, and exclude only sessions started with a join or dashboard code.",
     "raised_by": [
-     "pullreview-6522388318",
-     "review-5067256812"
+     "review-5067256812",
+     "pullreview-6522388318"
     ],
     "settled_by": [
      "pullreview-6522459991"
@@ -92,9 +92,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: two of the three findings don't hold up against the code, and the third is an optional tidy-up. The linked spec item is only the PR template's example, so it doesn't apply."
+  "summary": "The new-server step works as described and no changes are requested. One optional cleanup was confirmed as minor, and the earlier point about accounts with the guest role is fixed."
  },
- "request_id": "frontend-3819-push-be1c40d4999e",
- "seconds": 41.111395720000004,
- "credits": 49.26932
+ "request_id": "frontend-3819-issue-8125924484",
+ "seconds": 44.077009142000065,
+ "credits": 55.44196
 }
