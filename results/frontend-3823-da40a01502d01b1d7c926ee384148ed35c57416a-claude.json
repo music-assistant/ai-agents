@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "da40a01502d01b1d7c926ee384148ed35c57416a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "bindPersistentToken no longer overwrites a recorded server. This is safe because each Login.vue sign-in that emits a token and user goes through setToken with the current connection identity first, which records the right server.",
+   "file": "src/App.vue",
+   "line": 245
+  },
+  {
+   "fact": "Login.vue still uses getToken() to decide whether to auto-connect, but the token it sends comes from getTokenFor(), so a token stored for another server leads to the sign-in form and stays stored.",
+   "file": "src/views/Login.vue",
+   "line": 792
+  },
+  {
+   "fact": "Tokens set without a server, such as the first-run account token, still work on a direct connection because getTokenFor accepts any local identity when none is recorded.",
+   "file": "src/plugins/auth.ts",
+   "line": 93
+  },
+  {
+   "fact": "Guest and dashboard tokens are stored without a server and still work over Remote Access, because getTokenFor allows them on any connection.",
+   "file": "src/plugins/auth.ts",
+   "line": 92
+  },
+  {
+   "fact": "On a reconnect the identity comes from the current remote ID or the API base URL. Only an explicit disconnect clears the remote ID, so a dropped connection to the same server still matches its token.",
+   "file": "src/helpers/server_connection.ts",
+   "line": 11
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The backport limits a saved sign-in to the server it was stored for, and the direct, Remote Access, guest and reconnect paths hold up on reading; the tests were not run.",
+ "request_id": "frontend-3823-push-da40a01502d0",
+ "seconds": 91.78188932399999,
+ "credits": 87.24142
+}
