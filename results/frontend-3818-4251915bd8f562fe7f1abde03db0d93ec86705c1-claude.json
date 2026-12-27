@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4251915bd8f562fe7f1abde03db0d93ec86705c1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/settings/EditProvider.vue",
+   "line": 494,
+   "explanation": "`helpUrl` calls `getProviderHelpUrl` without a repository URL, so a community provider whose manifest has no https `support_url` still gets a new problem report in the Music Assistant support repository, not its maintainer's issues page. This call isn't new, but \"Get help\" is now the only issue link here, and this repository doesn't show whether the server always fills in `support_url` for installed community providers.",
+   "fix": "Confirm that the server always sets `support_url` for community providers. If it doesn't, pass the provider's catalog repository URL, as `CatalogEntryDialog.vue` does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`knownIssuesUrl` is local to this page. Its only uses are the footer button, now behind `v-if`, and the phone menu entry, now with `hide`, so no other code sees the new undefined value.",
+   "file": "src/views/settings/EditProvider.vue",
+   "line": 487
+  },
+  {
+   "fact": "Only the community tier counts as community. A core provider, or one with a missing manifest or tier, keeps its \"Known issues\" link.",
+   "file": "src/helpers/provider_config.ts",
+   "line": 127
+  },
+  {
+   "fact": "The context menu filters out entries with `hide` set, so the \"Known issues\" entry doesn't show for community providers on a phone.",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 187
+  }
+ ],
+ "unread": [],
+ "summary": "The change hides \"Known issues\" for community providers in both the footer and the phone menu, with tests for each, and leaves core providers unchanged. One minor point: \"Get help\" can still lead to the Music Assistant support repository when a community provider has no support link.",
+ "request_id": "frontend-3818-issue-8123651712",
+ "seconds": 40.10088605999999,
+ "credits": 56.93852
+}
