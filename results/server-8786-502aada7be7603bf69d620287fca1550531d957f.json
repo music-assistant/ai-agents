@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "502aada7be7603bf69d620287fca1550531d957f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 470,
+   "explanation": "A single history search can trigger 200 additional catalogue searches per provider when the artist results contain at least 20 tracks. Limiting concurrency to three providers does not bound this per-track request amplification; leave unmatched tracks incomplete and reserve title searches for explicitly selected tracks."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 393,
+   "explanation": "The insert omits `duration` even when the matched track has a known length. Statistics use the stored history duration when no library track exists, so imported provider-only plays will be missing from listening-time totals; persist `track.duration` alongside the other metadata."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 372,
+   "explanation": "Duplicate detection only resolves provider mappings when importing a library track. Importing a provider candidate after an existing library play of the same mapped track and timestamp will insert a duplicate if their titles differ, even though statistics group them under the same identity; resolve the candidate's library ID and compare identities in both directions."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 324,
+   "explanation": "Both the API and MCP tool advertise provider domains as valid import arguments, but `strict=True` requires an exact instance ID and rejects domains such as `spotify` when the instance is `spotify--account`. Require and document the candidate mapping's instance ID consistently, or resolve domains against the user's cached candidates without switching accounts."
+  }
+ ],
+ "request_id": "server-8786-push-502aada7be76",
+ "seconds": 27.64032768,
+ "credits": 104.86056
+}
