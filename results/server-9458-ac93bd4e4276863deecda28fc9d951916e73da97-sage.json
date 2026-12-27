@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ac93bd4e4276863deecda28fc9d951916e73da97",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 486,
+   "explanation": "When a sync leader is ungrouped, the server resumes the moved queue on the new leader outside `without_member_power_on()`, so with the new setting on this resume can stop another player that took the account's slot meanwhile (for example after the current track was fully buffered). It also runs in `system_auth_context()`, so `_may_control()` passes for every player and a restricted user's ungroup can stop a player they may not control; wrap the resume in `without_member_power_on()`.",
+   "principle": "Playback the server continues or restarts by itself runs inside `without_member_power_on()` and never stops another queue; a take-over only stops a player the user may control.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/players/README.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 265,
+   "explanation": "When a grouping change moves the leader to another protocol, this `cmd_resume` restarts what was already playing without marking it as server-continued playback. With take-over on, merely adding a speaker to a group can therefore stop another player that holds the account's slot; wrap it in `players.without_member_power_on()`.",
+   "principle": "Playback the server continues or restarts by itself runs inside `without_member_power_on()` and never stops another queue.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/players/README.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/raumfeld/player.py",
+   "line": 1877,
+   "explanation": "The automatic restart after a room joins wraps only the radio branch in `without_member_power_on()`; this `seek` for normal tracks is unwrapped. With take-over on, a room joining can therefore stop another player that uses the same one-stream account; put both branches inside the context.",
+   "principle": "Playback that a protocol restarts by itself, which is no command of a user, runs inside `with mass.players.without_member_power_on():`.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/players/README.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 2299,
+   "explanation": "When the speakers move a group to another coordinator outside Music Assistant, the provider restarts the moved queue here with an unwrapped `play_index`. That counts as a commanded start, so with take-over on it can stop another player that holds the account's stream; wrap it in `without_member_power_on()`.",
+   "principle": "Playback that a protocol restarts by itself, which is no command of a user, runs inside `with mass.players.without_member_power_on():`.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/players/README.md"
+  }
+ ],
+ "request_id": "server-9458-issue-8108676245",
+ "seconds": 92.36023691300001,
+ "credits": 121.17082
+}
