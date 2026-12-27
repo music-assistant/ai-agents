@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "28e34134ac0ba178dabd880a288197a7206f0803",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1815,
+   "explanation": "First-time setup has no question to ask: on a server without users, `/login?return_url=http://homeassistant.local/...` redirects to `/setup`, which now answers 400 \"Invalid return_url\" where it used to open the wizard. This only affects Home Assistant on port 80 or 443, as `homeassistant.local:8123` was never on the list, but it differs from the description, which says the address now gets the question.",
+   "fix": "If the refusal is intended, as for other home network addresses, say so in the description. Otherwise let setup continue without handing the token to the untrusted address."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The login page renders the consent card for any address in the \"external\" category, so homeassistant.local now gets the question there.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1393
+  },
+  {
+   "fact": "A password login makes no token for an untrusted return_url until the request holds return_url_confirmed.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1468
+  },
+  {
+   "fact": "The one-time code flow only redirects unasked when the category is \"trusted\"; any other valid address gets the consent page.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1700
+  },
+  {
+   "fact": "The auth/authorization_url command only checks whether the URL is valid and ignores the category, so starting a sign-in is unchanged.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1357
+  },
+  {
+   "fact": "A server opened on homeassistant.local itself stays trusted in HTTP requests through the same-origin check, which does not use the list.",
+   "file": "music_assistant/helpers/redirect_validation.py",
+   "line": 99
+  }
+ ],
+ "unread": [],
+ "summary": "The change does what it says for the sign-in flows, and the README and tests match it. One minor point: first-time setup refuses the address instead of asking.",
+ "request_id": "server-9500-issue-8121640928",
+ "seconds": 35.23956458400001,
+ "credits": 37.6255
+}
