@@ -77,7 +77,7 @@
  {
   "request_id": "server-9512-push-c6cb7afe1021",
   "attempt": 1,
-  "time": "2026-12-27T18:57:12Z",
+  "time": "2026-12-27T18:57:21Z",
   "talk_at": "2026-12-27T18:51:30Z",
   "action": "push",
   "requested_by": "",
@@ -90,7 +90,7 @@
   },
   "judge": "ok",
   "review": {
-   "full_head": "3f0905f7b2005faef1102db6aa97d152700f754a",
+   "full_head": "c6cb7afe102101d497e9dea400cdffc5f55b9f03",
    "mode": "full"
   },
   "still_open": [
@@ -101,9 +101,19 @@
    "[problem] music_assistant/controllers/metadata/enrichment.py:838: The description says the lookup runs in set_identifiers() and piggybacks on that call, but that method has no lookup. It runs in _update_track_metadata() during a metadata refresh."
   ],
   "verdict": "almost-ready",
-  "posted": [],
-  "said": {},
-  "outcome": "posting",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/9512#pullrequestreview-6523158124"
+  ],
+  "said": {
+   "review": [
+    "[problem] music_assistant/controllers/metadata/enrichment.py:837: The lookup sits outside the CONF_ENABLE_ONLINE_METADATA check that guards the metadata providers, and the metadata README says online metadata is only fetched when enabled. It adds unwanted requests for users who turned the setting of",
+    "[problem] music_assistant/controllers/metadata/enrichment.py:838: _fill_year_from_isrc() catches temporary errors and returns nothing, so retry_soon is unaffected and the refresh is stamped as complete. The next attempt is then due after 90 days, while other temporary failures in this refresh use th",
+    "[problem] tests/controllers/music/test_musicbrainz_linking_e2e.py:859: The positive test still calls _fill_year_from_isrc() directly and checks only the in-memory track, so it doesn't cover the call from the refresh or the save. This was already requested on the PR and is still open.",
+    "[problem] music_assistant/controllers/metadata/enrichment.py:855: external_ids is a set and the loop returns on the first ISRC with a year. When a track's ISRCs belong to different recordings, the stored year depends on set order, and later refreshes keep it because a release date is then present.",
+    "[problem] music_assistant/controllers/metadata/enrichment.py:838: The description says the lookup runs in set_identifiers() and piggybacks on that call, but that method has no lookup. It runs in _update_track_metadata() during a metadata refresh."
+   ]
+  },
+  "outcome": "done",
   "memory": [],
   "read_all": true,
   "schema": {},
@@ -119,6 +129,15 @@
     ],
     "team": false
    }
-  ]
+  ],
+  "blocked": [
+   "the review doesn't find it ready to merge",
+   "a point in the conversation is still open",
+   "music_assistant/controllers/metadata/enrichment.py is outside providers",
+   "tests/controllers/metadata/test_enrichment.py is outside providers",
+   "tests/controllers/music/test_musicbrainz_linking_e2e.py is outside providers",
+   "must touch exactly one provider, touches []"
+  ],
+  "backport_applies": false
  }
 ]
