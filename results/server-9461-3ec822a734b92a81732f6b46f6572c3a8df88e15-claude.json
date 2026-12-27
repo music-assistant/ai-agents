@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3ec822a734b92a81732f6b46f6572c3a8df88e15",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 409,
+   "explanation": "This check uses what is in force right now, so while the administrators' identity provider is briefly unreachable, passwords count as usable and a non-admin can unlink their last identity. Once the provider is back, their password is refused again and they may be locked out.",
+   "fix": "For non-admins, count the password only when the stored policy allows it, not when it works only because of the temporary fallback."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The HTTP login route and the auth/login command both go through authenticate_with_credentials, so the new check in the built-in provider covers both password sign-in paths.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 267
+  },
+  {
+   "fact": "The policy check exempts administrators and returns early while password sign-in is switched on, so existing installs keep the old behavior by default.",
+   "file": "music_assistant/controllers/webserver/sign_in_policy.py",
+   "line": 111
+  },
+  {
+   "fact": "The private _get_auth_provider was renamed to get_auth_provider with the same lookup, and no reference to the old name is left in the repository.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1148
+  },
+  {
+   "fact": "auth/providers still skips unavailable providers and keeps the same order, because the sort moved unchanged into list_auth_providers.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1116
+  }
+ ],
+ "unread": [],
+ "summary": "The sign-in policy meets the server requirements in backlog#186, with one minor point about unlinking during an identity provider outage. As the description says, the models pin has to be bumped before this can work.",
+ "request_id": "server-9461-issue-8110914956",
+ "seconds": 98.09154872099998,
+ "credits": 118.28652
+}
