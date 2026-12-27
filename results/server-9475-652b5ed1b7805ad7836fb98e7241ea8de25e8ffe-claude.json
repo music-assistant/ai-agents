@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "652b5ed1b7805ad7836fb98e7241ea8de25e8ffe",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 187,
+   "explanation": "This overview still says a live source goes \"through ffmpeg only when the format differs\". Integer PCM for a consumer that takes floating point now differs in format but skips ffmpeg, so it contradicts the updated Live Sources section.",
+   "fix": "Say it goes through ffmpeg only when more than the step from integer to floating point samples is needed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 1156,
+   "explanation": "The new private helper `_read_pcm_samples` has a multi-line docstring with a parameter list, while the review guidelines ask for one-line docstrings on private functions.",
+   "fix": "Shorten it to one line, such as \"Return the samples of PCM audio, in the value range of its encoding.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The direct path is taken only when the consumer wants f32le, the source advertises s16le, s24le or s32le, and sample rate and channel count are equal. Resampling, channel changes and integer output still go through ffmpeg.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6212
+  },
+  {
+   "fact": "The check reads the advertised format, so Spotify Connect, which advertises its source codec and reports its PCM as the decoded format, keeps the ffmpeg path.",
+   "file": "music_assistant/providers/spotify_connect/provider.py",
+   "line": 408
+  },
+  {
+   "fact": "The AirPlay receiver advertises the codec its client sends, apart from the decoded PCM, so a client that sends a codec such as ALAC keeps the ffmpeg path.",
+   "file": "music_assistant/providers/airplay_receiver/provider.py",
+   "line": 384
+  },
+  {
+   "fact": "Custom sources keep the silence keepalive and, when they need it, the pacer on the direct path, as both are applied where the source is opened and not in ffmpeg.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6270
+  },
+  {
+   "fact": "A chunk that ends inside a frame is safe to convert: the partial frame stays in the pending buffer and joins the next chunk.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 175
+  },
+  {
+   "fact": "fold_pcm_to_stereo reads its samples through the extracted helper with the same decoding for s16le, s24le, s32le and f32le, so its callers in Sendspin and the audio analysis get the same mix.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 351
+  }
+ ],
+ "unread": [],
+ "summary": "No critical issues or problems found: the direct conversion is limited to matching rates and channel counts, and sources that advertise a codec keep the ffmpeg path. Two minor points, on a README sentence and a docstring.",
+ "request_id": "server-9475-issue-8108967962",
+ "seconds": 138.31939517799998,
+ "credits": 133.23852
+}
