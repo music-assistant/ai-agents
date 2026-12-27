@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c44d1aec164b8b361c87539439b9959e5e3c045e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1293,
+   "explanation": "The default batch only stops when `on_played` raises one of these errors, but gPodder's `on_played` swallows every HTTP error (429 included) as a `RuntimeError` and has no throttler, so marking a podcast's older episodes sends one unthrottled POST per episode and keeps going after the service asks us to wait. VRT MAX's `on_played` also swallows its API errors and continues, and in both cases the task lists no failures.",
+   "fix": "Override `on_played_batch` in gPodder to send all actions in one POST (`update_progress` already posts a list), and let rate limit and unavailable errors from gPodder and VRT MAX reach the batch so it stops and reports them."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4523,
+   "explanation": "An episode without a known duration (some feeds omit it) is reported as fully played at position 0, which gPodder's `update_progress` sends as a \"new\" (unplayed) action and Pocket Casts handles as marked unplayed. For gPodder, that newer action wins over the playlog once the listing is reloaded, so the episodes just marked as played can show as unplayed again.",
+   "fix": "Make these providers go by `fully_played` before treating position 0 as unplayed, for example by sending gPodder a play action with position equal to total."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2290,
+   "explanation": "`music/mark_items_played` only returns after every provider has handled every item, at low request priority. A large selection on Pocket Casts (three throttled requests per episode) can keep the call open for minutes, although the played state is already stored.",
+   "fix": "Pass `report_in_background=True` here too; only unplayed items need to wait for the providers."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_forward_play_report` still sends nothing to any provider when `provider_instance_id` is set, so progress synced from one account does not reach another.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4611
+  },
+  {
+   "fact": "`mark_item_played` still forwards the item's duration when fully played without a position, and 0 for containers or an unknown duration, so the extracted `_end_position` keeps the old values.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2236
+  },
+  {
+   "fact": "No music provider overrides `on_played_batch` except the demo, which calls the default, so every real provider gets one `on_played` call per item.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1286
+  }
+ ],
+ "unread": [],
+ "summary": "One critical point: batch reporting can keep sending requests to gPodder and VRT MAX after they ask us to wait. There is also one problem with episodes of unknown duration and one minor point.",
+ "request_id": "server-9493-issue-8121641515",
+ "seconds": 164.3397101,
+ "credits": 139.25516
+}
