@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "NumPy is already loaded before a live source can play. Sendspin is a builtin provider that can't be disabled, its modules are imported in a thread at load, and its player module imports the playback module, which imports live_timeline and so NumPy at module level. The AirPlay live feed imports live_timeline too.",
+    "reason": "NumPy is already loaded before any live source plays: the Sendspin playback module imports live_timeline, which imports NumPy at module level, and Sendspin is a builtin provider that can't be disabled. The import in the conversion is then only a lookup.",
     "file": "music_assistant/providers/sendspin/playback.py",
     "line": 59
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper _read_pcm_samples has a multi-line docstring with a parameter list, while the team's guidelines ask for one line on private methods. Style only.",
+    "reason": "The new private helper has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. Style only.",
     "file": "music_assistant/helpers/audio.py",
     "line": 1159
    },
@@ -30,46 +30,46 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring and sits above public tests. The helper it replaces was already in that place, so this is style only.",
+    "reason": "The private test helper has a multi-line docstring and sits above the tests that use it. Style only; the helper it replaces was already in that place.",
     "file": "tests/controllers/streams/test_pcm_passthrough_gate.py",
     "line": 86
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The summary line is broader than the code: only a change to 32-bit float skips ffmpeg, while integer to integer and float to integer still use it. It also leaves out the case where the formats match. Behaviour is correct, and the docstring of get_audio_source_stream describes it accurately.",
+    "reason": "The summary line is broader than the code: only conversion to 32-bit float skips ffmpeg, and other encoding changes such as s16 to s32 still use it. It also leaves out the matching-format case. The behaviour itself is correct and tested.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 6199
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example link in the PR template's comment; the PR gives its related issue as n/a and changes only server audio code."
+    "evidence": "backlog#123 appears only as the example in the description template's hidden comment; the PR gives its related issue as n/a and changes only server audio code."
    },
    {
     "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from backlog#123, which this PR doesn't link; it appears only in the PR template's comment."
+    "evidence": "Frontend work from an item this PR doesn't link; backlog#123 is only the template's example."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from backlog#123, which this PR doesn't link; it appears only in the PR template's comment."
+    "evidence": "Frontend work from an item this PR doesn't link; backlog#123 is only the template's example."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from backlog#123, which this PR doesn't link; it appears only in the PR template's comment."
+    "evidence": "Frontend work from an item this PR doesn't link; backlog#123 is only the template's example."
    }
   ],
   "human_points": [
    {
-    "point": "Share one PCM to float conversion between live playback and GainStage, keeping the writable float32 array that the volume adjustment needs.",
+    "point": "Share one PCM to floating point conversion between live playback and `GainStage`, keeping the writable float32 array.",
     "raised_by": [
      "pullreview-6518566158",
      "review-5063951674"
@@ -86,7 +86,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover both the audio conversion and the cases where ffmpeg is still needed. The earlier request is addressed: live playback and volume adjustment now share the same conversion.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both when live audio can skip ffmpeg and when it still needs it.\n\nThe earlier request is resolved: live playback and volume adjustment now share one conversion, and the volume adjustment code can still modify the converted samples.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -100,9 +100,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the conversion is correct and tested, and the earlier point about duplicated code is fixed. Three minor docstring and style points remain, and no test on a real speaker is recorded yet."
+  "summary": "No critical bugs or problems, only three minor style and wording points. The earlier request for one shared conversion is fixed; a test on a real speaker isn't confirmed yet."
  },
- "request_id": "server-9475-issue-8109643330",
- "seconds": 43.37344245899999,
- "credits": 43.59584
+ "request_id": "server-9475-push-bfe3885b40e1",
+ "seconds": 50.299125363,
+ "credits": 42.64396
 }
