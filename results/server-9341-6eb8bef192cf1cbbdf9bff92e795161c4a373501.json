@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "6eb8bef192cf1cbbdf9bff92e795161c4a373501",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2393,
+   "explanation": "An unchanged checksum returns without checking whether the last full read is a week old. Ordinary pages are cached for 30 days, so even the weekly full sync can reuse stale pages and miss changes beyond the first item."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2466,
+   "explanation": "A changed checksum with an unchanged first page and total produces new_count == 0, which still permits rebuilding every subsequent page from stale data. Require a positive number of additions before reusing pages so unexplained changes trigger a full read."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2473,
+   "explanation": "Rebuilding a large library loops over cached pages without a guaranteed suspension, since cache reads and writes can complete immediately. Add a cooperative yield per iteration to avoid blocking playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 290,
+   "explanation": "The revision map retains every controller identifier for the lifetime of the server, including controllers that disconnect or unsubscribe. Expire inactive entries or bound the map so successive clients do not accumulate indefinitely."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 586,
+   "explanation": "The new length limit applies only at sign-in, while account creation and password changes still accept longer values. A user can successfully set a password that immediately prevents them from signing in; enforce the same constraint when credentials are created or changed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 1984,
+   "explanation": "The private migration helper's multiline docstring explains implementation details rather than its caller-facing contract. Keep the docstring to one line and move the rationale into an inline comment."
+  }
+ ],
+ "request_id": "server-9341-push-6eb8bef192cf",
+ "seconds": 32.179220766,
+ "credits": 290.59424
+}
