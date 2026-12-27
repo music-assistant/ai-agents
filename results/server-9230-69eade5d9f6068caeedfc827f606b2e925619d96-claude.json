@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "69eade5d9f6068caeedfc827f606b2e925619d96",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1374,
+   "explanation": "The include rule only filters a random library sample taken beforehand. A dynamic playlist samples 75 tracks (25 * 3), so including a 50-track playlist from a 5,000-track library leaves about one track and often none; `count_tracks` is also wrong for libraries over 2,000 tracks.",
+   "fix": "Resolve the included playlists first and use their library tracks as the base set (or restrict the library query to them), then apply the other filters and the limit. Add a test where the library is larger than the sample."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 450,
+   "explanation": "Playlist rules now depend on which playlists the user may see, but the cached dynamic sample is keyed only on music sources unless a favorites rule is set. With a private playlist in the rules, a user who can't see it can cache an empty sample that its owner then gets for up to 24 hours, or be served tracks from the owner's private playlist.",
+   "fix": "Also key the sample on the user, and evaluate it as that user, when `included_playlist_uris` or `excluded_playlist_uris` is set."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 378,
+   "explanation": "The summary puts the names of the included and excluded playlists in the smart playlist's description, which everyone who can see it can read. This reveals the name of a private playlist; folders are only counted for this same reason.",
+   "fix": "Show only the number of playlists in the summary, as for folders."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production caller of `_apply_exclusions` passes both new arguments, and they default to None, so rules without playlist filters keep their old behavior.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 921
+  },
+  {
+   "fact": "The new rule fields default to empty when missing, so smart playlists already stored on disk load without a migration.",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 268
+  },
+  {
+   "fact": "`iter_tracks` sets the cache bypass per page from its own `force_refresh`, so a queue refill of a smart playlist doesn't force the filter playlists to be fetched anew from the music service.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1917
+  }
+ ],
+ "unread": [],
+ "summary": "Tracks are now matched correctly between playlists and the library, but the include rule filters a small random sample, so it often returns few or no tracks. The cached sample also ignores who may see the filter playlists, and the summary reveals private playlist names.",
+ "request_id": "server-9230-push-69eade5d9f60",
+ "seconds": 114.09589618999996,
+ "credits": 113.73932
+}
