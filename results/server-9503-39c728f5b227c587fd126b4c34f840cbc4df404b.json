@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "39c728f5b227c587fd126b4c34f840cbc4df404b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 1214,
+   "explanation": "Replacing the delivery without releasing the old one can leave the capture reader blocked indefinitely in `_hand_over` if the cushion fills while waiting for a position report. The cushion is bounded by chunk count, not bytes, so short FIFO reads can fill it before the five-second timeout; release and unblock the old delivery before replacing it."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 1216,
+   "explanation": "The fallback seek to zero accepts a `buffering` report at zero as confirmation, even though the engine can report that position while loading and silently drop the seek. In that case retries stop and the episode can still play from Spotify's resume point; require a reliable confirmation for this corrective seek."
+  }
+ ],
+ "request_id": "server-9503-issue-8124035952",
+ "seconds": 17.25801427200001,
+ "credits": 68.33464
+}
