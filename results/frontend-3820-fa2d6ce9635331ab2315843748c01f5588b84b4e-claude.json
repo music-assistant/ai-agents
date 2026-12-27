@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fa2d6ce9635331ab2315843748c01f5588b84b4e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Login.vue still calls getToken() to decide whether to auto-connect, but the stored token is only sent from tryStoredTokenAuth, which now takes it from getTokenFor() for the connected server.",
+   "file": "src/views/Login.vue",
+   "line": 792
+  },
+  {
+   "fact": "bindPersistentToken no longer rebinds a token that already has a server. Its only caller runs after sign-in, where setToken has already recorded the current connection, so only tokens without a recorded server still need binding.",
+   "file": "src/App.vue",
+   "line": 398
+  },
+  {
+   "fact": "The reconnect check compares against currentRemoteId, which is set in connectRemote and only cleared by an explicit disconnect(), so a dropped remote connection keeps its identity and its token is still used.",
+   "file": "src/plugins/remote/connection-manager.ts",
+   "line": 204
+  },
+  {
+   "fact": "Guest and dashboard tokens are stored without a recorded server and getTokenFor allows them on any connection, so those sessions still survive a reload or reconnect over Remote Access.",
+   "file": "src/plugins/auth.ts",
+   "line": 87
+  },
+  {
+   "fact": "First-run setup stores its token without a server. It signs in over a direct connection, where getTokenFor accepts such a token.",
+   "file": "src/composables/useFirstRunSetup.ts",
+   "line": 123
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: saved sign-ins are held to their own server on login and reconnect, and guest, dashboard and first-run sign-ins keep working. The supplied spec describes the onboarding wizard page, which this PR doesn't touch, so the change was checked against its own description.",
+ "request_id": "frontend-3820-issue-8125581380",
+ "seconds": 105.218846329,
+ "credits": 104.67332
+}
