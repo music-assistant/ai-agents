@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "30b21dbf37ad3da534ab73c4d62354f15d70eedd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2738,
+   "explanation": "When a leader leaves a playing sync group without a session handoff, the delayed re-form calls `self.play()` outside `without_member_power_on()`, so this automatic resume counts as a new play command and passes the take-over check. The resume normally reuses the queue's own buffer, so I couldn't confirm by reading that it stops another player in practice, but the README says a resume after a regroup never does.",
+   "fix": "Wrap `await self.play()` in `with self.mass.players.without_member_power_on():`, unless switched-off members should be powered on by the re-form."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1166,
+   "explanation": "This comment still says a play is refused early only when realtime playback holds every source. The check now also covers sources whose buffer filled up, and it lets the play through when take-over applies.",
+   "fix": "Say \"held by playback on another player that this play may not take over\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Take-over needs a stored value of exactly True, a queue that plays for a user and a start that is not continued playback, so installs without the setting never stop another player through it.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 674
+  },
+  {
+   "fact": "The only caller of take_over_stream_slot outside its own mixin passes the new stop_playback argument on, and it defaults to False, so handovers from paused queues and to the account owner still take the existing path.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5464
+  },
+  {
+   "fact": "Without a current user, take-over checks the permissions of the user the queue plays for, and refuses when that user can't be found.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 274
+  },
+  {
+   "fact": "The full-buffer signal is set only when a source has to wait for room, so a source that fits in its buffer is still waited for rather than refused or stopped.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1192
+  },
+  {
+   "fact": "Music Quiz starts its rounds in the system context, without a user, so they count as anonymous playback and can't take over another player.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1646
+  }
+ ],
+ "unread": [],
+ "summary": "No critical issues or problems found; the three points from the last review are fixed. Two minor points remain: an unmarked automatic resume in sync groups and an outdated comment.",
+ "request_id": "server-9458-issue-8119679985",
+ "seconds": 160.92233774,
+ "credits": 171.03168
+}
