@@ -1,0 +1,106 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "022fdedb7d3964379cf18b20059074b452e71d9a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Take-over is only blocked inside without_member_power_on, and four automatic resumes run outside it: the Sendspin calibration restore (lines 613 and 629), Snapcast and Samsung WAM after an announcement, and Yandex Station after an Alice request. play_announcement is not wrapped by its caller either. With the setting on, these count as play commands and can stop a player that took the account meanwhile.",
+    "file": "music_assistant/providers/sendspin/calibration_session.py",
+    "line": 629
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "A start that finds a load-ahead holder still filling blocks in get_buffer for the rest of its budget. Nothing signals or re-checks when _waited_for_space becomes true, so it fails with the generic limit error. It needs a start shortly before the buffer fills, and a retry works, so it is a problem rather than critical.",
+    "file": "music_assistant/controllers/streams/audio_buffer.py",
+    "line": 1192
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private helpers have multi-line docstrings with parameter lists, which the team's docstring style asks to avoid.",
+    "file": "music_assistant/controllers/player_queues/stream_slots.py",
+    "line": 621
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Automatic resumes after an announcement or a room correction measurement must not count as play commands, with a test for the announcement case.",
+    "raised_by": [
+     "review-5061852213"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The take-over setting is shown for Tidal, Pandora and Apple Music but does nothing for their regular tracks.",
+    "raised_by": [
+     "review-5061852215"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The streams README leaves out that a play command can stop another player as a last resort when take-over is on.",
+    "raised_by": [
+     "review-5061852219"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! Keeping take-over off by default is a good safeguard, and the tests cover most cases well. Two gaps remain in how playback behaves.\n\nAll three earlier requests are fixed: the automatic resumes we flagged after announcements and room correction measurements, take-over for services that load tracks ahead, and the streams README.\n\n**Requested changes**\n\n1. [PROBLEM] Some players can still stop another player when they resume music automatically (see the comment on `stream_slots.py`).\n2. [PROBLEM] A play request can still time out if the other player's buffer fills up while it waits (see the comment on `audio_buffer.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/stream_slots.py",
+    "line": 649,
+    "body": "[PROBLEM] With take-over enabled, an automatic resume can stop another player that started using the account in the meantime. This still happens after Sendspin calibration (`calibration_session.py:613` and `:629`), after announcements on Snapcast and Samsung WAM (`snapcast/player.py:528` and `samsung_wam/player.py:231`), and after an Alice request on Yandex Station (`yandex_station/player.py:802`). Wrap these resumes in `without_member_power_on()` so they don't count as new play commands, and add a test for the Sendspin calibration case.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/audio_buffer.py",
+    "line": 1192,
+    "body": "[PROBLEM] If someone presses play while another player is still loading a long track ahead, the request can wait the full 15 seconds and fail even after the other player's buffer fills up. Notify the waiting request as soon as the buffer is full so it can check again and either take over or tell the user right away which player is using the account. Add a test where the buffer fills up during the wait.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "pair of speakers",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain: some automatic resumes can still stop another player, and a waiting start is not re-checked when the other player's buffer fills up. The three earlier requested changes are fixed."
+ },
+ "request_id": "server-9458-issue-8107817351",
+ "seconds": 99.432426997,
+ "credits": 86.91442
+}
