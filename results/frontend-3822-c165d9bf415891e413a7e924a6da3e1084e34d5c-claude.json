@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c165d9bf415891e413a7e924a6da3e1084e34d5c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/CommandCenter.vue",
+   "line": 808,
+   "explanation": "The AI offer now needs `!loading`, and the button that worked before a search is gone. If one source is slow and returns nothing, `useProgressiveSearch` keeps it pending for at least 7 seconds plus a 2.5 second retry delay, so the AI can't be asked in that time even when all other sources have answered.",
+   "fix": "Consider showing the line as soon as the search is submitted, or once the first sources have answered."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A caller that passes only a query, such as the now playing fallbacks, still searches all types: open() turns missing media types into an empty list, which replaces the new Tracks default.",
+   "file": "src/composables/useCommandCenter.ts",
+   "line": 25
+  },
+  {
+   "fact": "The Tracks default only applies to bare opens (hotkey, sidebar, bottom navigation), because a seeded open overwrites the selected media types.",
+   "file": "src/components/CommandCenter.vue",
+   "line": 1039
+  },
+  {
+   "fact": "The library empty state can only open the window with a media type that has a fixed filter chip, so removing the genres chip doesn't affect it.",
+   "file": "src/helpers/library_empty_state.ts",
+   "line": 15
+  },
+  {
+   "fact": "A listing can still open the window on genres, because a genres chip is added while that type is selected.",
+   "file": "src/components/CommandCenter.vue",
+   "line": 557
+  },
+  {
+   "fact": "isSuggestedText is only used inside useAiSearch, so no longer returning it breaks no caller.",
+   "file": "src/composables/useAiSearch.ts",
+   "line": 86
+  },
+  {
+   "fact": "Clearing requesting in dismissLine is safe: a late answer returns on the context check before it can change the state of a newer request.",
+   "file": "src/composables/useAiSearch.ts",
+   "line": 103
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found; callers of the search window keep working with the new Tracks default. One minor point: a slow source delays the only way to the AI search.",
+ "request_id": "frontend-3822-issue-8127024457",
+ "seconds": 95.273849208,
+ "credits": 92.99228
+}
