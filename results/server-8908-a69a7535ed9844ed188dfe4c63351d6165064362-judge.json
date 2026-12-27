@@ -10,7 +10,18 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "stream_title in the comparison state is derived from the stream metadata and is stored before the callback runs, so the next tick sees a changed title and signals once more. The effect is one redundant, identical queue update per song; nothing shows wrong and it does not repeat.",
+    "reason": "The stored compare state keeps the old stream_title after a refresh publishes, so the next player update sees a changed title and signals once more. That is one redundant, harmless queue update per song change, with no wrong state or loop.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 503
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The BBC Sounds, ARD Audiothek and built-in HLS radio callbacks signal the queue themselves when they change the metadata, and the tracker then signals again. The result is one extra update per song change, without wrong behaviour.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
     "line": 503
    },
@@ -22,40 +33,29 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter list that only restates its two typed arguments; the team's guidelines ask for one line on private methods.",
+    "reason": "The new private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line without parameter lists on private methods.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
     "line": 490
    },
    {
     "ids": [
-     "B1"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The callback gets the queue position, which is reset from the player's position (or 0) on each update. Apple Music live radio only shows titles whose start is at or before that position, so on a player that reports none later titles can stay hidden. This limit was there before the PR and is specific to that provider; only the README wording is too broad.",
-    "file": "music_assistant/providers/apple_music/live_radio.py",
-    "line": 411
+    "reason": "Outside flow mode the update still returns before the refresh when the player's reported media can't be matched to a queue item, so \"whatever the player reports\" is slightly too broad. The README is otherwise right about the design.",
+    "file": "music_assistant/controllers/player_queues/README.md",
+    "line": 384
    },
    {
     "ids": [
-     "B2",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The BBC Sounds, ARD Audiothek and built-in HLS radio callbacks signal the queue themselves when they change the metadata, and the tracker now signals again after the callback. This is a redundant update once per song change, with no wrong result.",
-    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
-    "line": 503
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Outside flow mode the update still returns before the refresh when the player's reported media can't be matched to a queue item, so 'whatever the player reports' is slightly too broad. The code treats that as a passing state between tracks, and the README describes the main behaviour correctly.",
-    "file": "music_assistant/controllers/player_queues/README.md",
-    "line": 384
+    "reason": "A player without a position gives an elapsed time that stays near 0, and Apple Music live radio only shows titles whose start time is at or below it, so later titles stay hidden there. This is an existing limit of that provider's timing that the PR doesn't worsen; only the README claim is too broad.",
+    "file": "music_assistant/providers/apple_music/live_radio.py",
+    "line": 411
    }
   ],
   "spec": [],
@@ -68,12 +68,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ryanmac8! This looks good. The new tests cover keeping now-playing info up to date even when the player's position stands still, showing song changes to listeners and stopping the checks when playback stops.\n\nNo requested changes. A maintainer will take it from here.",
+  "review": "Thanks @ryanmac8! This looks good. The new tests cover refreshing song information even when the player's position stands still, updating listeners only when the information changes, and stopping the checks when playback stops.\n\nNo requested changes. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos S1 speaker",
+   "device": "Sonos S1 speaker or other player that reports no position",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -82,9 +82,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the fix does what it describes and has focused tests. Only minor points remain: redundant queue updates, a docstring and README wording."
+  "summary": "No critical bugs or problems; only minor points about redundant queue updates, a docstring and README wording. The author confirmed the change on an iPhone, but the no-position case hasn't been tested on hardware."
  },
- "request_id": "server-8908-push-a69a7535ed98",
- "seconds": 80.385493384,
- "credits": 59.4424
+ "request_id": "server-8908-refresh-a69a7535ed98-2612271542",
+ "seconds": 41.843677977,
+ "credits": 41.69434
 }
