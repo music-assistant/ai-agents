@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d0556f8f0de4ec738a4c31194378406c3f88d59f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1411,
+   "explanation": "With a year range set, this loop pages through fully hydrated library tracks and filters them in Python. When few tracks match or have a release date, it reads the whole library, and every page re-filters and re-sorts the table with a sample of limit+offset rows, on each preview, count and queue refill. Filter on `json_extract(tracks.metadata, '$.release_date')` in SQL instead, as `TracksController._library_filter_parts` already does for `explicit`, so one random query with the real limit is enough.",
+   "principle": "Playback, browsing and sync share one SQLite connection, and a slow query can stall all three: keep library queries efficient and time non-trivial ones on a realistically sized library.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 354,
+   "explanation": "An open-ended range renders as \"Track release year: 1950-\" or \"Track release year: -1959\" in the playlist description and the AI prompt, while the sibling `_format_year_range` writes \"from 1950\" and \"to 1959\". Use the same wording for one-sided ranges.",
+   "principle": "Changes should be consistent with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 384,
+   "explanation": "Folding the existing album-year check into this loop also drops the offending values (\"got 2000>1990\") from its error message, which the other range checks in this function still report. Keep the values in the message for both ranges.",
+   "principle": "Keep pull requests single-purpose, without unrelated changes to existing behavior.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-8133-push-d0556f8f0de4",
+ "seconds": 48.488089009999996,
+ "credits": 75.97002
+}
