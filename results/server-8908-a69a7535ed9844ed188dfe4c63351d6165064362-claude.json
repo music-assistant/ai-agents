@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a69a7535ed9844ed188dfe4c63351d6165064362",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 499,
+   "explanation": "The callback still gets the queue's position, which stays near 0 on a player that reports none (line 193). Apple Music live radio only shows a title once `pending[0][0] <= elapsed_time` (apple_music/live_radio.py:411), so later songs stay hidden there despite the refresh, and the README's claim that such a player \"cannot freeze it\" is too broad. Which players still report no position for such a stream can't be settled by reading.",
+   "fix": "Limit the README claim to providers that don't use the elapsed time, or pass a position that keeps counting while the player reports none."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 503,
+   "explanation": "Some callbacks already signal the queue when they change the metadata: BBC Sounds (now_playing.py:311), ARD Audiothek (__init__.py:1038) and the built-in HLS radio poller (streams/radio.py). Each song change on those now sends the queue update twice.",
+   "fix": "Leave publishing to this method and drop the signal from code that only runs inside the callback; keep it for background artwork updates."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 490,
+   "explanation": "The review guidelines ask for one-line docstrings without parameter lists on private methods, and these two parameters are clear from their names and types.",
+   "fix": "Use a single line: \"\"\"Ask the provider for fresh now-playing info and publish a changed answer.\"\"\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The refresh now runs on every player update, but the interval check still limits how often a provider is asked, so moving it ahead of the early return doesn't add requests beyond the provider's own interval.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 479
+  },
+  {
+   "fact": "The players controller schedules a queue update on each poll tick while a player plays, even when nothing about the player changed, so the refresh is reached on a player whose position stands still.",
+   "file": "music_assistant/controllers/players/state_updates.py",
+   "line": 531
+  },
+  {
+   "fact": "A queue that isn't playing is no longer refreshed. Polling resumes with the first update that reports it playing, and an overdue interval then triggers a refresh at once.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 467
+  },
+  {
+   "fact": "The extra signal can't loop back into more provider requests: the last-updated time is set before the provider is asked, so the player update it triggers stops at the interval check.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 484
+  }
+ ],
+ "unread": [],
+ "summary": "The refresh now reaches the provider on players whose position stands still, and changed answers are published. There are three minor points: a provider that still depends on the position, duplicate queue updates for some providers, and a docstring.",
+ "request_id": "server-8908-push-a69a7535ed98",
+ "seconds": 104.136026498,
+ "credits": 104.14174
+}
