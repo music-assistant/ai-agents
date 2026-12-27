@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "df13351a0b388ed61e7c9c96e06594ead12477e1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 310,
+   "explanation": "The API and MCP docs say `provider` accepts an instance ID or a domain, but `strict=True` only accepts an exact instance ID, so a domain normally fails with \"is not available\". MCP callers can easily hit this, because a candidate's own `provider` field can hold the domain.",
+   "fix": "Describe `provider` as an instance ID or `library` in both docstrings (here and in `mcp_server/tools.py`), or look up the user's cached candidate by domain too."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 345,
+   "explanation": "Music Assistant stamps a queue play when it is reported, near the track's end, while other scrobblers may stamp its start. A full play recorded by both can then be a whole track length or slightly more apart, so this exclusive window misses it and it counts twice. I couldn't confirm from the code how often both record the same play.",
+   "fix": "Add a small margin to the window on the side where the existing play is later than the imported one."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The existing play_history endpoint still passes its media_types through unchanged, and the shared row helper keeps the old default of all media types plus podcast episodes, so its callers see the same results.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 574
+  },
+  {
+   "fact": "get_seasonal_wrap only does extra work when an invalidation is pending for that user; otherwise the flush returns at once and the cached wrap is served as before.",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 77
+  },
+  {
+   "fact": "The new mixin constructors all call super().__init__(mass), and StatisticsController does too, so the candidate cache and the pending invalidations are both initialized.",
+   "file": "music_assistant/controllers/statistics/controller.py",
+   "line": 25
+  },
+  {
+   "fact": "The diff raises API_SCHEMA_VERSION from 145 to 146 for the new commands, so the bump is present in the merged code.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the import documents a provider domain as valid, but only an exact instance ID works. One minor point about duplicate detection when another scrobbler stamps the start of a play.",
+ "request_id": "server-8786-push-df13351a0b38",
+ "seconds": 106.493122002,
+ "credits": 123.1077
+}
