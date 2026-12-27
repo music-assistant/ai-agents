@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "924609545b2a0df9a7a21d3274d1a9c7f891a92f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useStatistics.ts",
+   "line": 39,
+   "explanation": "The finished-books total is the length of a list capped at 500, so the card silently sticks at \"500\" once more books qualify, which is plausible for \"all time\" combined with all users. Have the server return the total and request only the 20 covers shown, or at least display the capped value as \"500+\".",
+   "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/statistics/StatisticsAudiobooksSection.test.ts",
+   "line": 89,
+   "explanation": "`finishedBooks` hand-rolls partial item mappings and hides the missing fields behind an `as` cast, although `tests/fixtures/itemMapping.ts` already provides a typed `itemMapping()` factory for this. Build each item with `itemMapping({ item_id, name, media_type: MediaType.AUDIOBOOK })` and drop the cast.",
+   "principle": "Reuse the typed factories in `tests/fixtures/` instead of hand-rolling mock objects.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  }
+ ],
+ "request_id": "frontend-3811-issue-8121650235",
+ "seconds": 54.70025129700002,
+ "credits": 67.39328
+}
