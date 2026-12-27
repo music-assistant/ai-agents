@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The group's playable formats are worked out from the live member list on every request. When a speaker of another brand joins during a track, the settled HLS choice is no longer among the deliveries, so item_delivery returns STREAM. _serve_hls then goes to _serve_live_item, which has no live stream for a segment request and answers 404, although the HLS stream is still kept. Before this PR a group always took FLAC as HLS, so this is new.",
+    "reason": "The group's delivery follows its live member list. Once a speaker of another brand joins, HLS is no longer in the deliveries, so item_delivery returns STREAM despite the settled HLS choice. _serve_hls then goes to _serve_live_item before it looks up the kept HLS stream, and a segment request gets a 404 because no live stream exists. This was already raised on this same head and is still open.",
     "file": "music_assistant/providers/chromecast/player.py",
     "line": 1356
    },
@@ -20,9 +20,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The model name only counts when the manufacturer is empty. Discovery fills in the brand over HTTP before a player is created, and an unnamed brand is reported as 'Unknown manufacturer', which gets a plain stream. What is left is mainly a group member without a player, where the name check is needed to recognise Google speakers. The finding names no real third-party model that would match.",
+    "reason": "The model-name fallback only applies when the manufacturer is empty. A registered player has it filled in over HTTP during discovery, and pychromecast's placeholder 'Unknown manufacturer' is not empty, so an unknown brand gets a plain stream. What remains is a group member without a player, with no known brand and a model name that happens to contain one of these words. No such device is named, so this is not a plausible problem in normal use.",
     "file": "music_assistant/providers/chromecast/helpers.py",
-    "line": 320
+    "line": 183
    },
    {
     "ids": [
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper _group has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "reason": "The private test helper _group has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "tests/providers/chromecast/test_flac_delivery.py",
     "line": 118
    }
@@ -39,44 +39,47 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 is only the example link in the PR template's comment. This PR fixes support issue 7703 and has no frontend code."
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment; this PR fixes support issue 7703 and does not touch the onboarding page."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress; no `KeepAlive`; `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link, not part of this PR."
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment; this PR has no frontend changes."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link, not part of this PR."
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment; this PR has no frontend changes."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example link, not part of this PR."
+    "evidence": "backlog#123 appears only as the example link in the PR template's comment; this PR has no frontend changes."
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Adding a speaker of another brand to a Cast group during a track switches its delivery away from HLS, so the next segment request gets a 404 and playback stops.",
+    "raised_by": [
+     "review-5066100317",
+     "pullreview-6521080261"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The fix for lossless playback on Cast speakers looks sound overall. There's one case to address when a group's membership changes during playback.\n\n**Requested changes**\n\n1. [PROBLEM] Adding a speaker to a Cast group can cut off the track that's playing (see the comment on `player.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/chromecast/player.py",
-    "line": 1356,
-    "body": "[PROBLEM] Music Assistant checks the group's current members on every request, so if a speaker from a brand other than Google or Samsung joins mid-track, it switches from HLS to a continuous stream. The group still asks for the next HLS segment, gets a 404 and stops playing. Keep the streaming method fixed for the playback session, or serve the existing HLS stream before checking the group members again.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! The fix for lossless playback on Cast speakers looks sound overall. The one change we requested last time is still open, and we have no new requests.\n\n**Requested changes**\n\n1. [PROBLEM] If a speaker from a brand other than Google or Samsung joins a Cast group mid-track, Music Assistant switches to a continuous stream, so the group's next HLS segment request gets a 404 and playback stops. In `music_assistant/providers/chromecast/player.py:1356`, keep the streaming method fixed for the playback session or serve the existing HLS stream before checking the group's members again.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
-   "device": "Chromecast Audio or LG Music Flow speaker",
+   "device": "Google Cast speaker",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -85,9 +88,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: a Cast group whose members change during a track can lose its HLS stream. A test on real Cast devices is still needed."
+  "summary": "The fix is sound overall, with no new requested changes. The earlier point about a Cast group's members changing during playback is still open, and a test on a real Cast device is still to come."
  },
- "request_id": "server-9488-issue-8119448032",
- "seconds": 89.83756772399988,
- "credits": 67.74552
+ "request_id": "server-9488-issue-8119353317",
+ "seconds": 61.282234372999994,
+ "credits": 57.13892
 }
