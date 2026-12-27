@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cd8324aaa3dc9961133d8c069cd1d83b9d260905",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1851,
+   "explanation": "On a second Next within 5 seconds, or when a track takes over a second to load, the metadata goes out before the session has placed the new item, so its progress counts from the button press and its beats are cleared or mistimed. A new playback corrected both through on_flow_timeline_changed, but a skip keeps the same timeline anchor and returns here before the explicit metadata push, so Sendspin displays can stay ahead of the audio and visualizers can miss their beats for that track.",
+   "fix": "Once the skipped-to item has its final start in the session (also after a late fade-out), republish its position and beats, for example through on_flow_timeline_changed, and add a test where the metadata is sent before the skip."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "skip_to is only called from play_media, and only when the new media is another item of the same queue, so seeks, restarts and other sources still start a new playback.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1847
+  },
+  {
+   "fact": "The skip branch in the playback loop only runs when skip_to has set _skip, so replacing the item sent ahead still takes its existing path.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2615
+  },
+  {
+   "fact": "The commit loop leaves a SkipCrossfade to the skip's own cut, so announcements and pause fades are still placed as before.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3777
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: after quick repeated skips or a slow load, Sendspin displays can keep a wrong position and visualizers can lose their beats. The crossfade audio path itself looks sound and is well tested.",
+ "request_id": "server-9506-issue-8131076288",
+ "seconds": 245.79729071099996,
+ "credits": 190.29536
+}
