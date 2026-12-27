@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR adds the focus outline as scoped CSS, while the repository's standards ask for Tailwind utilities wherever they can express the style. It works and matches the chip's existing scoped block, so this is optional cleanup.",
+    "reason": "The project standard asks for Tailwind utilities first, and this focus outline can be written with them. It follows the chip's existing scoped styles and works correctly, so it is an optional cleanup.",
     "file": "src/components/CommandCenterChip.vue",
     "line": 42
    }
@@ -19,67 +19,62 @@
    {
     "requirement": "backlog#775: A \"Search with AI\" button in the search window, and a line that offers it below few or no results.",
     "status": "met",
-    "evidence": "src/components/CommandCenter.vue:323; the line with the button shows below every finished search the AI service can help with. Covered by the test at tests/components/CommandCenter.test.ts:2608."
+    "evidence": "src/components/CommandCenter.vue:319 and :814; the line with the button now shows below every finished search. Covered by tests/components/CommandCenter.test.ts, \"offers the AI below the list after a search with %i results\"."
    },
    {
     "requirement": "backlog#775: The result is an ordinary search. You see what was searched for, with the other guesses as buttons.",
     "status": "met",
-    "evidence": "src/components/AiSearchLine.vue:13; test \"searches for the first suggestion and offers the others\" at tests/components/CommandCenter.test.ts:2260."
+    "evidence": "src/components/AiSearchLine.vue:13; tests/components/CommandCenter.test.ts:2260"
    },
    {
     "requirement": "backlog#775: Only on request, and only the typed text goes to the AI.",
     "status": "met",
-    "evidence": "searchWithAi in src/composables/useAiSearch.ts runs only from the button and sends the typed text, with the selected media types as a filter. The test at tests/components/CommandCenter.test.ts:2227 checks that it never asks by itself."
+    "evidence": "src/composables/useAiSearch.ts:93 sends the typed text, plus the chosen media type as a filter, only from searchWithAi; tests/components/CommandCenter.test.ts:2227"
    },
    {
-    "requirement": "backlog#775: Nothing is played, and guests have no access.",
+    "requirement": "backlog#775: Nothing is played, and guests have no access. Ordinary search and play by name stay without AI.",
     "status": "met",
-    "evidence": "tests/components/CommandCenter.test.ts:2260 checks that nothing is played; the party guest case at tests/components/CommandCenter.test.ts:2208 checks that nothing about AI is shown."
+    "evidence": "src/composables/useAiSearch.ts:145 blocks party guests, and suggestions only run a search. Ordinary search runs separately at src/components/CommandCenter.vue:587."
    },
    {
-    "requirement": "backlog#775: Ordinary search and play by name stay without AI.",
+    "requirement": "backlog#775: server: one command that turns a text into at most three searches, with a deadline and limits",
+    "status": "not-applicable",
+    "evidence": "Server work, already ticked on the backlog item and outside this frontend PR."
+   },
+   {
+    "requirement": "backlog#775: frontend: the button, the line below few results and the \"AI searched for\" line",
     "status": "met",
-    "evidence": "runSearch in src/components/CommandCenter.vue calls the ordinary search without the AI service; test \"searches only when submitted, not while typing\" at tests/components/CommandCenter.test.ts:1332."
+    "evidence": "src/components/CommandCenter.vue:319; src/components/AiSearchLine.vue:13; tests/components/CommandCenter.test.ts:2593"
    },
    {
-    "requirement": "backlog#775: server: one command that turns a text into at most three searches, with a deadline and limits.",
+    "requirement": "backlog#775: docs",
     "status": "not-applicable",
-    "evidence": "Server work, already ticked in the backlog item; this PR only changes the frontend."
+    "evidence": "A separate step of the backlog item; this PR only changes the search window."
    },
    {
-    "requirement": "backlog#775: frontend: the button, the line below few results and the \"AI searched for\" line.",
-    "status": "met",
-    "evidence": "src/components/CommandCenter.vue:323 and src/components/AiSearchLine.vue:13."
-   },
-   {
-    "requirement": "backlog#775: docs.",
+    "requirement": "backlog#775: the same in the mobile app",
     "status": "not-applicable",
-    "evidence": "A separate step of the backlog item, outside this frontend PR."
+    "evidence": "A separate step of the backlog item, outside this repository."
    },
    {
-    "requirement": "backlog#775: the same in the mobile app.",
+    "requirement": "backlog#123: route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here",
     "status": "not-applicable",
-    "evidence": "A separate step of the backlog item, outside this frontend PR."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR does not cover it."
    },
    {
-    "requirement": "backlog#123: route `onboarding` at `/onboarding`, with the trigger in `App.vue` routing there.",
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress",
     "status": "not-applicable",
-    "evidence": "The number only appears as an example in the PR template's comment; the PR links backlog#775."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR does not cover it."
    },
    {
-    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and `?step=` deep-links a step.",
+    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`; at most one dialog is open on top of the page",
     "status": "not-applicable",
-    "evidence": "The number only appears as an example in the PR template's comment; the PR links backlog#775."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR does not cover it."
    },
    {
-    "requirement": "backlog#123: a step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
+    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify",
     "status": "not-applicable",
-    "evidence": "The number only appears as an example in the PR template's comment; the PR links backlog#775."
-   },
-   {
-    "requirement": "backlog#123: shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
-    "status": "not-applicable",
-    "evidence": "The number only appears as an example in the PR template's comment; the PR links backlog#775."
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR does not cover it."
    }
   ],
   "human_points": [
@@ -101,7 +96,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the frontend requirements for music-assistant/backlog#775. The earlier keyboard issue is fixed: users can now reach and select filters with the keyboard, and a new test covers switching from Tracks to Artists.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the frontend requirements for music-assistant/backlog#775. The earlier keyboard issue is fixed: users can now reach and select search filters with the keyboard, and a new test covers switching from Tracks to Artists.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -111,13 +106,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The frontend part of music-assistant/backlog#775: the AI search is now offered below every finished search instead of next to the filters. Docs and the mobile app are not part of it.",
+    "covers": "Refines the frontend part of music-assistant/backlog#775: the \"Search with AI\" button moves to a line below every finished search. Docs and the mobile app are not covered.",
     "draft": null
    }
   },
-  "summary": "No changes requested: the frontend part of the spec is met and the earlier keyboard problem is fixed. One optional styling cleanup remains."
+  "summary": "No changes needed: the frontend part of the spec is met and the earlier keyboard issue is fixed. One optional styling cleanup was confirmed as minor."
  },
- "request_id": "frontend-3822-issue-8127654782",
- "seconds": 44.11629327199998,
- "credits": 44.54776
+ "request_id": "frontend-3822-push-888cb7c5cfc2",
+ "seconds": 43.954561057999996,
+ "credits": 47.95612
 }
