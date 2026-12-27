@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "06a246e5c759cd31d1ec8ed54840416b1c89948c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 503,
+   "explanation": "A single batch can trigger 200 additional title searches per provider when artist results reach 20 tracks, even when the artist results already contain the requested titles but lack album or recording metadata. Keep automatic searches bounded per artist and reserve title searches for explicitly selected tracks."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 343,
+   "explanation": "Provider imports normalize the provider to an instance ID, so an existing play recorded under the streaming service's domain with the same track ID will not match unless there is a library mapping. For non-library tracks this silently imports nearby duplicates; account for the provider's domain identity when comparing track IDs."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 455,
+   "explanation": "Expiring the candidate cache can synchronously remove 10,000 full Track objects on the audio event loop, followed by another synchronous insertion and eviction pass. Make cache maintenance cooperative to meet the repository's event-loop requirements."
+  }
+ ],
+ "request_id": "server-8786-push-06a246e5c759",
+ "seconds": 32.211511549999955,
+ "credits": 104.19024
+}
