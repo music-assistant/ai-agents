@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2121cc2cdaa4cd43903980ab140d0e0724f01d02",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 876,
+   "explanation": "The year is saved in the track's `metadata.release_date`, but the smart playlist year filter only reads `track.album.year` (`music_assistant/providers/smart_playlist/__init__.py`, lines 836-846 and 926-936). Filling in the year therefore doesn't change which tracks a year-based playlist contains, which is the stated purpose of this PR.",
+   "fix": "Make the smart playlist year filter use the track's release date when the album has no year, and test it. If another PR does that, name it as a dependency in the description."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 864,
+   "explanation": "A manual refresh can reuse a MusicBrainz answer cached for up to 30 days, because this lookup isn't wrapped in `handle_refresh(force_refresh)` like the other lookups in this method. If a user adds the missing date on MusicBrainz and refreshes the track, the year can stay blank until the cache expires.",
+   "fix": "Pass `force_refresh` to `_fill_year_from_isrc()` and run the lookup inside `async with self.mass.cache.handle_refresh(force_refresh):`. Add a test for a forced refresh after a cached miss."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 776,
+   "explanation": "The existing comment about collecting metadata from the metadata providers was removed along with the redundant refresh check. The project standards ask to keep existing comments unless removing them is needed.",
+   "fix": "Restore a short version, such as `# collect metadata from all [metadata] providers, only when online metadata is enabled`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 845,
+   "explanation": "The docstring of the private method `_fill_year_from_isrc()` has several lines and a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Use one line, such as `\"\"\"Fill in a missing release year by ISRC and return whether to retry soon.\"\"\"`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Dropping `force_refresh or needs_refresh` from the online metadata condition is safe, because the method already returns early when neither is true.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 719
+  },
+  {
+   "fact": "`get_release_year_by_isrc()` still returns the year or None, including None for a truncated search, so its only production caller, the music quiz, behaves as before.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 711
+  },
+  {
+   "fact": "The new lookups go through the throttled and cached MusicBrainz client, and each track refresh looks up at most three ISRCs.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 860
+  },
+  {
+   "fact": "The music quiz reads the stored track date but takes the earlier of the track and album years, so a filled-in year can't replace an older album year.",
+   "file": "music_assistant/providers/music_quiz/quiz_types/base.py",
+   "line": 640
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems and two minor points: the smart playlist year filter doesn't read the saved year, and a manual refresh can reuse an old cached MusicBrainz answer.",
+ "request_id": "server-9512-push-2121cc2cdaa4",
+ "seconds": 76.41113701,
+ "credits": 84.4668
+}
