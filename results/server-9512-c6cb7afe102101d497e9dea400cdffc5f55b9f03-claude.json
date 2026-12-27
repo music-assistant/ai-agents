@@ -1,0 +1,87 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c6cb7afe102101d497e9dea400cdffc5f55b9f03",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 838,
+   "explanation": "If MusicBrainz is briefly unavailable during the year lookup, the error is only logged and `retry_soon` stays false. The track is then stamped as fully refreshed and its year stays blank for 90 days, while other temporary failures in this refresh are retried after 7 days.",
+   "fix": "Have `_fill_year_from_isrc()` return whether the lookup failed temporarily, and set `retry_soon` from it before `last_refresh` is stamped. Stop at the first such failure instead of trying the next ISRC."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_musicbrainz_linking_e2e.py",
+   "line": 859,
+   "explanation": "The missing-year test still calls `_fill_year_from_isrc()` directly, as already raised in the review thread. It would pass even if the refresh never called the lookup or the year was never saved.",
+   "fix": "Call `_update_track_metadata()` on a track with an ISRC and no year, then reload the library track and check its `release_date`. Add a case where the lookup fails temporarily."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 858,
+   "explanation": "A manual refresh can reuse a MusicBrainz answer cached for up to 30 days, so a year added there recently stays missing. The other MusicBrainz lookups in this refresh bypass the cache when it is forced.",
+   "fix": "Pass `force_refresh` to the helper and wrap the lookup in `async with self.mass.cache.handle_refresh(force_refresh)`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 855,
+   "explanation": "`external_ids` is a set, so for a track with several ISRCs the first one that has a year is arbitrary. If services supplied both an original and a remaster ISRC, the later remaster year can be stored, although the description promises the earliest known year.",
+   "fix": "Look up the track's ISRCs and store the lowest year found."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 841,
+   "explanation": "The smart playlist year filter in this code reads only `track.album.year` and keeps tracks without one, so filling `track.metadata.release_date` doesn't change its results. Whether #8133 switches the filter to the track's date can't be checked from the files here.",
+   "fix": "Confirm that #8133 reads `track.metadata.release_date`, or update the description to say what this change improves on its own."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 847,
+   "explanation": "The docstring of this private helper spans several lines and has a parameter list, where the review guidelines ask for a single line.",
+   "fix": "Shorten it to `\"\"\"Fill in a track's missing release year from MusicBrainz by ISRC.\"\"\"`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The lookup only runs when the track still has no release date after all providers were merged, so existing dates are not overwritten.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 837
+  },
+  {
+   "fact": "The normal metadata update calls the track refresh for its side effects and ignores its return value, so the added step does not break its contract.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 413
+  },
+  {
+   "fact": "The lyrics lookup reads only the lyrics from the track after the refresh, so a newly filled release date does not affect its result.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 570
+  },
+  {
+   "fact": "The library update merges the new metadata into the stored item, so a year set on the track in memory is saved.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2115
+  },
+  {
+   "fact": "The year lookup goes through the MusicBrainz client's shared throttler and 30-day cache, so it adds no unthrottled requests.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 106
+  },
+  {
+   "fact": "The music quiz uses the lowest valid year of the track and its album, so a newly stored track year can only supply a missing year or make it earlier.",
+   "file": "music_assistant/providers/music_quiz/quiz_types/base.py",
+   "line": 645
+  }
+ ],
+ "unread": [],
+ "summary": "The lookup now runs in the right place, but a temporary MusicBrainz failure leaves the year blank for 90 days, and the missing-year test still bypasses the refresh. There are also four minor points; the description still says the lookup runs in `set_identifiers()`.",
+ "request_id": "server-9512-push-c6cb7afe1021",
+ "seconds": 95.701591922,
+ "credits": 116.7798
+}
