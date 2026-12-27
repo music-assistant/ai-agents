@@ -1,0 +1,142 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ffc65595acc9aebd181c43798941b8dd62bf58af",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The stored codec is reused after a member joins, so a 5.1 track prepared just before can go out as E-AC-3 instead of FLAC. It still plays in stereo, because stream_channel_count checks the group again. Only items whose codec was already settled are affected. Keeping the codec for the session is documented and tested, and rechecking it on each request could change the codec of a track that is already playing.",
+    "file": "music_assistant/controllers/streams/delivery.py",
+    "line": 299
+   },
+   {
+    "ids": [
+     "B1",
+     "C2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private helpers, _layouts_for_multi_channel_items_only and _wider_codecs, have multi-line docstrings with a parameter list. The review guidelines list that as a minor style point.",
+    "file": "music_assistant/controllers/config/players.py",
+    "line": 2157
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#785: Core: Dolby Digital Plus as a second codec for streams served in parts (HLS), next to FLAC.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/hls_stream.py:40 adds it to HLS_CODECS; tests/controllers/streams/test_hls_stream.py covers its segments, init segment and end silence."
+   },
+   {
+    "requirement": "backlog#785: Core: an item with more than two channels goes out in the codec the player lists 5.1 in; other items keep the player's own codec.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/delivery.py:258; test_the_codec_follows_the_channels_of_the_source in tests/controllers/streams/test_multi_channel_codec.py:240."
+   },
+   {
+    "requirement": "backlog#785: A 5.1 source goes out as Dolby Digital Plus 5.1 at 1024 kbit/s.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/ffmpeg.py:103 sets the encoder and bit rate; test_a_5_1_file_goes_out_in_the_codec_that_carries_5_1 covers the core path. Use by the Sonos provider follows in a separate PR."
+   },
+   {
+    "requirement": "backlog#785: Stereo music stays lossless and is left to the speaker.",
+    "status": "met",
+    "evidence": "test_a_stereo_file_keeps_the_codec_of_its_player in tests/controllers/streams/test_multi_channel_codec.py:223."
+   },
+   {
+    "requirement": "backlog#785: A group stays stereo.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:2052 returns two channels for groups, leaders and members; test_a_player_that_leads_others_gets_its_own_codec in tests/controllers/streams/test_multi_channel_codec.py:263."
+   },
+   {
+    "requirement": "backlog#785: Sonos: a soundbar lists 5.1, so it shows up in the output channel setting of the player.",
+    "status": "not-applicable",
+    "evidence": "The description says the Sonos provider follows in a separate PR."
+   },
+   {
+    "requirement": "backlog#785: Listening test on a Beam (Gen 2) with two surround speakers.",
+    "status": "not-applicable",
+    "evidence": "Research already ticked on the backlog item; it asks for no code in this PR."
+   },
+   {
+    "requirement": "backlog#785: Lossless 5.1 does not work on the tested soundbar.",
+    "status": "not-applicable",
+    "evidence": "A finding already ticked on the backlog item; it asks for no code in this PR."
+   },
+   {
+    "requirement": "backlog#785: Measured: a second encode at 1024 kbit/s adds no measurable loss to a lossy 5.1 source.",
+    "status": "not-applicable",
+    "evidence": "A measurement already ticked on the backlog item; it asks for no code in this PR."
+   },
+   {
+    "requirement": "backlog#785: Check the build on a real soundbar.",
+    "status": "not-applicable",
+    "evidence": "No player lists the codec yet; this belongs with the separate Sonos provider PR."
+   },
+   {
+    "requirement": "backlog#785: User docs.",
+    "status": "not-applicable",
+    "evidence": "This PR covers the core part only, and no player offers the feature to users yet."
+   },
+   {
+    "requirement": "backlog#123: Route onboarding at /onboarding, with the trigger in App.vue pointing to it.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR doesn't cover it."
+   },
+   {
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR doesn't cover it."
+   },
+   {
+    "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog, with at most one dialog open.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR doesn't cover it."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind components only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR doesn't cover it."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Update the player provider guide and the demo player template to include Dolby Digital Plus for 5.1, over HLS at 48 kHz only, and explain which tracks get it. Both now do.",
+    "raised_by": [
+     "pullreview-6521639808"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and meets the core requirements of music-assistant/backlog#785. The Sonos provider changes will follow in a separate PR.\n\nThe earlier documentation request is now fixed. Both the player provider guide and the demo template explain that Dolby Digital Plus supports 5.1 over HLS at 48 kHz only and which tracks use it.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos soundbar with surround speakers",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The core part of music-assistant/backlog#785: Dolby Digital Plus as a second HLS codec, and 5.1 tracks sent in the codec a player lists 5.1 in. The Sonos provider part follows separately.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the core requirements of backlog#785 are met and the earlier documentation request is fixed. Only minor points remain, and no test on real hardware is confirmed yet."
+ },
+ "request_id": "server-9497-issue-8123397908",
+ "seconds": 71.99031416800003,
+ "credits": 73.98954
+}
