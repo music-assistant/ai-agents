@@ -1,0 +1,177 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c986f1890c243108ac3be643910b312f8bd0e8bd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The provider guide still names only FLAC, WAV and raw PCM as codecs that carry a layout, and so does the demo player template. This PR adds E-AC-3 over HLS for 5.1, so the guide is now incomplete, and AGENTS.md asks for the README update in the same PR.",
+    "file": "music_assistant/controllers/players/README.md",
+    "line": 1250
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The module docstring still names FLAC only, while streams_as_hls now also accepts E-AC-3 and a new test plays a live stream in it. The wording is stale but does not affect behavior.",
+    "file": "music_assistant/controllers/streams/live_hls_stream.py",
+    "line": 4
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description points to the Stereo upmix setting, which is now left out for a player that plays 5.1 only for multi-channel items. No player uses this path yet, so the effect is limited to wording.",
+    "file": "music_assistant/strings.json",
+    "line": 209
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/config/players.py",
+    "line": 2158
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/streams/delivery.py",
+    "line": 560
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helpers stand above the public tests, and most have multi-line docstrings with parameter lists. This is a style point only.",
+    "file": "tests/controllers/streams/test_multi_channel_codec.py",
+    "line": 98
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a player that fetches files, lists 5.1 in WAV and is set to compressed quality. The finding itself says no current player with 5.1 is delivered to that way, so it can't happen in normal use today.",
+    "file": "music_assistant/controllers/streams/delivery.py",
+    "line": 571
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The wait is a documented choice that stays within the 10 seconds a Sonos speaker waits, and no player uses this path yet. The finding says itself that a failure can't be shown by reading the code.",
+    "file": "music_assistant/controllers/streams/hls_stream.py",
+    "line": 65
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#785: Core: Dolby Digital Plus as a second codec for streams served in parts (HLS), next to FLAC",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/hls_stream.py:40 adds it to HLS_CODECS; covered by test_the_segments_of_a_dolby_digital_stream_play_as_the_item in tests/controllers/streams/test_hls_stream.py"
+   },
+   {
+    "requirement": "backlog#785: Core: an item with more than two channels goes out in the codec the player lists 5.1 in; other items keep the player's own codec",
+    "status": "met",
+    "evidence": "ItemDelivery.multi_channel_codec in music_assistant/controllers/streams/delivery.py; covered by tests/controllers/streams/test_multi_channel_codec.py:194 and :233"
+   },
+   {
+    "requirement": "backlog#785: Dolby Digital Plus 5.1 is encoded at 1024 kbit/s",
+    "status": "met",
+    "evidence": "music_assistant/helpers/ffmpeg.py:103; the init segment test in tests/controllers/streams/test_hls_stream.py checks the bit rate"
+   },
+   {
+    "requirement": "backlog#785: Stereo music stays lossless and is left to the speaker",
+    "status": "met",
+    "evidence": "tests/controllers/streams/test_multi_channel_codec.py:216 checks that a stereo file goes out as stereo FLAC"
+   },
+   {
+    "requirement": "backlog#785: A group stays stereo",
+    "status": "met",
+    "evidence": "tests/controllers/streams/test_multi_channel_codec.py:256 checks that a player that leads others gets stereo FLAC"
+   },
+   {
+    "requirement": "backlog#785: Sonos: a soundbar lists 5.1, so it shows up in the output channel setting of the player",
+    "status": "not-applicable",
+    "evidence": "The description says the Sonos provider follows in a separate PR"
+   },
+   {
+    "requirement": "backlog#785: Listening test on a Beam (Gen 2) with two surround speakers",
+    "status": "not-applicable",
+    "evidence": "Already ticked on the backlog item as research done before this PR"
+   },
+   {
+    "requirement": "backlog#785: Lossless 5.1 does not work on the soundbar",
+    "status": "not-applicable",
+    "evidence": "A recorded test result on the backlog item, not something to build"
+   },
+   {
+    "requirement": "backlog#785: Measured: a second encode at 1024 kbit/s adds no measurable loss to a lossy 5.1 source",
+    "status": "not-applicable",
+    "evidence": "A recorded measurement on the backlog item, not something to build"
+   },
+   {
+    "requirement": "backlog#785: Check the build on a real soundbar",
+    "status": "not-applicable",
+    "evidence": "No player uses this yet; the Sonos provider follows in a separate PR"
+   },
+   {
+    "requirement": "backlog#785: User docs",
+    "status": "not-applicable",
+    "evidence": "The PR covers the core part only, and no player offers this to users yet"
+   },
+   {
+    "requirement": "backlog#123: the onboarding wizard page (all four checklist items)",
+    "status": "not-applicable",
+    "evidence": "The number appears only in the example text of the PR template; the PR links backlog#785"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The implementation looks sound and meets the core requirements of music-assistant/backlog#785. One documentation update remains.\n\n**Requested changes**\n\n1. [PROBLEM] The player provider guide (`music_assistant/controllers/players/README.md:1250`) and demo template (`music_assistant/providers/_demo_player_provider/player.py:129`) still list only FLAC, WAV and raw PCM as supporting surround sound. [Update both in this PR](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md) to include Dolby Digital Plus (`ContentType.EAC3`, over HLS at 48 kHz only) for 5.1 and explain that when a player supports 5.1 only in that codec, only tracks with more than two channels get 5.1 output.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos soundbar with surround speakers",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The two core items of backlog#785: Dolby Digital Plus as a second HLS codec, and items with more than two channels going out in the codec the player lists 5.1 in. The Sonos part follows in a separate PR.",
+    "draft": null
+   }
+  },
+  "summary": "The core requirements of the linked backlog item are met. One problem remains: the player provider guide and the demo template don't mention Dolby Digital Plus as a codec that carries 5.1."
+ },
+ "request_id": "server-9497-issue-8121653129",
+ "seconds": 99.65274485099997,
+ "credits": 89.2537
+}
