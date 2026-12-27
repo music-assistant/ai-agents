@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "32a18e3fc05e6a5219487e3c65364880137938da",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 844,
+   "explanation": "The private method `_fill_year_from_isrc` has a multi-line docstring with a parameter list, while the review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten it to one line, such as \"Fill in a missing release year via ISRC and return whether a temporary failure makes a retry due sooner.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_release_year_by_isrc still returns only the year, or None for an invalid ISRC, a miss or a truncated search, so its one production caller in the music quiz sees the same behavior.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 711
+  },
+  {
+   "fact": "The music quiz is the only production caller of get_release_year_by_isrc, and it expects a year or None, which the wrapper still returns.",
+   "file": "music_assistant/providers/music_quiz/quiz_types/base.py",
+   "line": 583
+  },
+  {
+   "fact": "Dropping the (force_refresh or needs_refresh) check before the online metadata lookups is safe because the method already returns early when neither is true.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 719
+  },
+  {
+   "fact": "The new lookup runs only when online metadata is enabled and the track still has no release date after all sources were merged, so it does not replace existing dates.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 835
+  },
+  {
+   "fact": "The added MusicBrainz requests are capped at three ISRCs per track refresh and go through the existing cached and throttled client.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 861
+  }
+ ],
+ "unread": [],
+ "summary": "One minor docstring point; no blocking issues found. The year lookup is bounded, respects the online metadata setting, keeps existing dates and retries sooner after temporary failures.",
+ "request_id": "server-9512-push-32a18e3fc05e",
+ "seconds": 75.37420407400032,
+ "credits": 103.7375
+}
