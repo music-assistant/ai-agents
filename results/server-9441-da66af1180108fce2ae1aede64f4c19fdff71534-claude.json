@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "da66af1180108fce2ae1aede64f4c19fdff71534",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex_connect/queue_sync.py",
+   "line": 472,
+   "explanation": "For a player synced to another one, the timeline is built from the leader's queue (get_active_queue), but this wake only runs for events of the player itself or its own queue. If the leader is paused, the member's PLAYER_UPDATED (0.25 s debounce) answers the poll while the leader's queue still reads playing (0.5 s debounce), and the leader's QUEUE_UPDATED is then ignored, so Plexamp can show the old state for up to 30 seconds; shuffle and repeat changes on the leader's queue are missed the same way.",
+   "fix": "Also accept events whose object_id is the queue_id of the player's active queue (mass.players.get_active_queue), and add a test with a synced player."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex_connect/server.py",
+   "line": 283,
+   "explanation": "The description says a playing queue gives about one answer a second, but playback_tracker.py line 442 only sends QUEUE_TIME_UPDATED when the time jumps by more than 2 seconds, so steady playback normally sends no event and a poll is held for the full 30 seconds. Whether Plexamp keeps its progress bar moving that long can't be settled by reading the code.",
+   "fix": "Check the progress bar with Plexamp during steady playback. If it stalls, use a shorter timeout while playing. Correct the description either way."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the plex_connect provider: PlexRemoteControlServer is the only production class that uses QueueSyncMixin, and it defines the new _wake_pollers method the mixin calls.",
+   "file": "music_assistant/providers/plex_connect/server.py",
+   "line": 378
+  },
+  {
+   "fact": "Polls without wait=1 skip the new wait and are still answered at once.",
+   "file": "music_assistant/providers/plex_connect/server.py",
+   "line": 275
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: held polls of a synced player miss changes on the leader's queue. One minor point: steady playback sends no time events, so polls are held for up to 30 seconds instead of about one.",
+ "request_id": "server-9441-push-da66af118010",
+ "seconds": 164.674927228,
+ "credits": 106.04248
+}
