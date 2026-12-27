@@ -1,0 +1,206 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c6cb7afe102101d497e9dea400cdffc5f55b9f03",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "An earlier review asked for the lookup to move out of set_identifiers() because only AcoustID calls it. Running it during the metadata refresh is the agreed placement. Only the PR description is out of date, which is covered separately.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 838
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The lookup sits outside the CONF_ENABLE_ONLINE_METADATA check that guards the metadata providers, and the metadata README says online metadata is only fetched when enabled. It adds unwanted requests for users who turned the setting off but breaks nothing, so it is a problem rather than critical.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 837
+   },
+   {
+    "ids": [
+     "A3",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_fill_year_from_isrc() catches temporary errors and returns nothing, so retry_soon is unaffected and the refresh is stamped as complete. The next attempt is then due after 90 days, while other temporary failures in this refresh use the shorter retry interval.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 838
+   },
+   {
+    "ids": [
+     "A4",
+     "B3",
+     "C6"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The caller's handle_refresh block only covers loading the item, so a manual refresh can read a MusicBrainz answer cached for up to 30 days. The effect is limited to years added to MusicBrainz recently.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 858
+   },
+   {
+    "ids": [
+     "A5",
+     "B2",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The positive test still calls _fill_year_from_isrc() directly and checks only the in-memory track, so it doesn't cover the call from the refresh or the save. This was already requested on the PR and is still open.",
+    "file": "tests/controllers/music/test_musicbrainz_linking_e2e.py",
+    "line": 859
+   },
+   {
+    "ids": [
+     "B4",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "external_ids is a set and the loop returns on the first ISRC with a year. When a track's ISRCs belong to different recordings, the stored year depends on set order, and later refreshes keep it because a release date is then present.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 855
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The description says the lookup runs in set_identifiers() and piggybacks on that call, but that method has no lookup. It runs in _update_track_metadata() during a metadata refresh.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 838
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The description refers to the year filter in PR #8133, not the current album-year filter. Nothing in the files shows that #8133 ignores the track's release date, so no defect is shown here.",
+    "file": "music_assistant/providers/smart_playlist/__init__.py",
+    "line": 841
+   },
+   {
+    "ids": [
+     "A6",
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 847
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The first five exception types repeat the module's _TEMPORARY_ERRORS tuple, which could be reused together with json.JSONDecodeError.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 861
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Move the year lookup to the track metadata refresh so streaming tracks that already have an ISRC get a missing year.",
+    "raised_by": [
+     "pullreview-6522867209",
+     "review-5067685062"
+    ],
+    "settled_by": [
+     "review-5067742697",
+     "review-5067755811"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Catch only expected lookup failures and log them at debug level.",
+    "raised_by": [
+     "pullreview-6522867209",
+     "review-5067685065"
+    ],
+    "settled_by": [
+     "review-5067742863",
+     "review-5067755923"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Document the saved release year in the AcoustID README, or leave the README unchanged if the lookup moves out of set_identifiers().",
+    "raised_by": [
+     "pullreview-6522867209"
+    ],
+    "settled_by": [
+     "review-5067742697"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Have the missing-year test call _update_track_metadata() and reload the library track to verify that the year was saved.",
+    "raised_by": [
+     "review-5067755811"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! The lookup now runs during the track metadata refresh and keeps existing release dates intact, so the AcoustID README no longer needs an update. It also catches only expected lookup failures and logs them at debug level, as requested.\n\n**Requested changes**\n\n1. [PROBLEM] Music Assistant still contacts MusicBrainz for missing years when online metadata is turned off (see the comment on `enrichment.py`).\n2. [PROBLEM] A temporary MusicBrainz outage can leave a track without a year for 90 days (see the comment on `enrichment.py`).\n3. [PROBLEM] Tracks with multiple ISRCs can end up with a reissue year instead of the original release year (see the comment on `enrichment.py`).\n4. [PROBLEM] The PR description still says the lookup runs when `set_identifiers()` adds an ISRC. Update the summary and Behaviour section to explain that it runs during the track metadata refresh instead, in line with the [PR template](https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 837,
+    "body": "[PROBLEM] When a track has no release date, Music Assistant asks MusicBrainz for the year even if the user has turned off online metadata. Check the same setting as the metadata providers above so the lookup only runs when enabled, as described in the [metadata README](https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/metadata/README.md).",
+    "suggestion": "        if not track.metadata.release_date and self.config.get_value(CONF_ENABLE_ONLINE_METADATA):"
+   },
+   {
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 838,
+    "body": "[PROBLEM] If MusicBrainz is temporarily unavailable, Music Assistant marks the track as fully refreshed and waits 90 days before trying again. Have the lookup report temporary failures so the refresh can schedule an earlier retry before recording when it finished. Add a test that verifies a temporary failure triggers that shorter wait.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 855,
+    "body": "[PROBLEM] When a track has several ISRCs, the first one that returns a year wins, but their order isn't predictable. That can save a later reissue year, which subsequent refreshes then keep. Sort the ISRCs, limit how many you look up and use the earliest year found, following the project's [guidance on set ordering](https://github.com/music-assistant/server/pull/1485#issuecomment-2218106483).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The lookup is in the right place now, but it ignores the online metadata setting, isn't retried soon after temporary failures and picks a year by set order. The PR description is out of date, and the earlier request for a test through the refresh is still open."
+ },
+ "request_id": "server-9512-push-c6cb7afe1021",
+ "seconds": 98.94118412900002,
+ "credits": 61.89554
+}
