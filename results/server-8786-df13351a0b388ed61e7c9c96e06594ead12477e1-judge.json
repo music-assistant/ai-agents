@@ -1,0 +1,296 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "df13351a0b388ed61e7c9c96e06594ead12477e1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B4",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Both docstrings say `provider` accepts an instance or a domain, but the import calls resolve_visible_provider with strict=True. That goes through exact_provider, which returns nothing unless the instance ID matches exactly, so a domain fails with ProviderUnavailableError. MCP candidates can also carry a domain in their own `provider` field, as Apple Music and SoundCloud tracks do.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 293
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on an earlier head: the title fallback and the threshold of 20 were accepted as bounded. It searches only distinct unmatched pairs on possibly capped providers, within the 200-track and five-artist limits, uses the search cache and stops on a rate limit. The requests grow with the user's own history, not with the service's catalogue.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 529
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A track without an album or recording ID does trigger a title search even when the artist results already hold the same title and artist. The cost is one cached, throttled search per distinct pair within the batch limits, and the results stay correct, so this is an optional optimization.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 515
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The user-scoped temporary candidate cache was already accepted on an earlier head as the fix for the import lookup. The provider searches themselves already use the standard search cache. This store only records which candidates a user may import; it has a size limit and a one-hour expiry, and losing it on restart is documented.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 59
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Filesystem searches return library tracks, whose library ID normally matches no provider mapping, so the compact mapping list is usually empty and the docstring does not cover that case. The result still includes the item ID and provider `library`, and the import defaults to `library`, so the import still works.",
+    "file": "music_assistant/providers/mcp_server/tools.py",
+    "line": 267
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs the same user to have a domain-stamped play from another account whose local or account-specific ID is identical, close in time to the imported play. No normal flow was shown to produce that. The shared join already attributes such a play to the same library track throughout the statistics, and the result is only a possible duplicate that the user can override.",
+    "file": "music_assistant/controllers/statistics/queries.py",
+    "line": 25
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The window of less than one track duration was requested and accepted on an earlier head. The remaining case depends on another scrobbler stamping the start of the same play, and the finding itself could not show how often that happens.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 345
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Are skipped play counts tracked?",
+    "raised_by": [
+     "issue-8101413625"
+    ],
+    "settled_by": [
+     "issue-8102450372"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Capped artist searches miss tracks outside the top results.",
+    "raised_by": [
+     "pullreview-6304308562",
+     "review-4892146961"
+    ],
+    "settled_by": [
+     "review-4892810126",
+     "review-4892849554"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The description claimed that unmatched plays can be imported.",
+    "raised_by": [
+     "pullreview-6304308562"
+    ],
+    "settled_by": [
+     "review-4892262087",
+     "review-4892299374"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The capped-search threshold misses providers with smaller result limits.",
+    "raised_by": [
+     "pullreview-6305270995",
+     "review-4892941190"
+    ],
+    "settled_by": [
+     "review-4893005625",
+     "review-4893038401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A maintainer still needs to decide whether a whole Last.fm history may be searched and imported unattended.",
+    "raised_by": [
+     "review-4892572299",
+     "pullreview-6306189323"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The MCP candidate search returns far more data than the import needs.",
+    "raised_by": [
+     "pullreview-6422233531",
+     "review-4986755419"
+    ],
+    "settled_by": [
+     "review-4986964082",
+     "review-4986975117"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The import can reject a track that the candidate search just found.",
+    "raised_by": [
+     "pullreview-6422529258",
+     "review-4986999076"
+    ],
+    "settled_by": [
+     "review-4987072811",
+     "review-4987105693"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The event history reports container starts as completed plays by default.",
+    "raised_by": [
+     "pullreview-6422821635",
+     "review-4987249569"
+    ],
+    "settled_by": [
+     "review-4987366247",
+     "review-4987392583"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Slightly different timestamps let the same play count twice.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496569"
+    ],
+    "settled_by": [
+     "review-5067771140",
+     "review-5067784076"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Imported plays do not save the track duration for listening time.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496575"
+    ],
+    "settled_by": [
+     "review-5067771288",
+     "review-5067784175"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The default search repeats requests for each account on the same service.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496562"
+    ],
+    "settled_by": [
+     "review-5067771290",
+     "review-5067784309"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The search misses tracks that providers list with a separate version.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496580"
+    ],
+    "settled_by": [
+     "review-5067771292",
+     "review-5067784419"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Plays stamped with a provider domain can count twice for tracks outside the library.",
+    "raised_by": [
+     "pullreview-6523279873",
+     "review-5068052664"
+    ],
+    "settled_by": [
+     "review-5068174372",
+     "review-5068187232"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cached seasonal wraps stay out of date after an import.",
+    "raised_by": [
+     "pullreview-6523279873",
+     "review-5068052665"
+    ],
+    "settled_by": [
+     "review-5068174410",
+     "review-5068187315"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Album titles that differ only by an EP or Single suffix do not match.",
+    "raised_by": [
+     "pullreview-6523279873",
+     "review-5068052668"
+    ],
+    "settled_by": [
+     "review-5068174505",
+     "review-5068187458"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! The history import is well structured and well tested, and you've addressed all the earlier requested changes. One documentation issue remains.\n\n**Requested changes**\n\n1. [PROBLEM] Both the import API and the MCP tool tell callers they can use a provider domain that the import may reject (see the comments on `history.py` and `tools.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 293,
+    "body": "[PROBLEM] Passing a service domain that isn't also an exact provider instance ID gives a \u201cnot available\u201d error, even when the service is available. Document that callers must use the exact provider instance ID or `library` for a library track.",
+    "suggestion": "        :param provider: Exact provider instance ID, or ``library`` for a library track."
+   },
+   {
+    "file": "music_assistant/providers/mcp_server/tools.py",
+    "line": 315,
+    "body": "[PROBLEM] An MCP client following these instructions can pass the provider domain from a search result and get an error when importing the very track it just found. Make it clear that the import requires the exact provider instance ID or `library` for a library track.",
+    "suggestion": "    :param provider: Exact provider instance ID, or ``library`` for a library track."
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: the import docs say a provider domain is accepted, but only an exact instance ID or `library` works. The earlier requested changes are fixed."
+ },
+ "request_id": "server-8786-push-df13351a0b38",
+ "seconds": 113.54599231099996,
+ "credits": 89.60498
+}
