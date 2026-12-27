@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fa2d6ce9635331ab2315843748c01f5588b84b4e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Outside remote-only mode the page offers no remote ID field, so a remote sign-in normally starts there only after both the current host and the saved address failed to answer. One of them would have to come back during the short trip to Home Assistant. Even then the user only gets a sign-in form, and the returned token stays stored for its own server.",
+    "file": "src/views/Login.vue",
+    "line": 1661
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Two existing fallback tests still expect an empty sessionStorage because the mocked API stays on a direct connection, while a real remote connection now saves the sign-in there. The new tests run the same fallbacks with a remote connection and check the full return, so the behaviour is covered and only the old assertions are outdated.",
+    "file": "tests/views/Login.test.ts",
+    "line": 24
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "The PR only mentions backlog#123 as the example in the description template's hidden comment; it changes saved sign-ins, not onboarding."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 is only the template's example link; this PR has no onboarding page."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 is only the template's example link; this PR doesn't touch provider setup."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 is only the template's example link; this PR adds no UI."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This backport looks good. The new tests cover switching servers, completing a Remote Access sign-in in the original tab, and keeping guest and dashboard sessions working as before.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: one finding was rejected as unrealistic and one was lowered to minor. The linked backlog item is only the description template's example, so its requirements don't apply."
+ },
+ "request_id": "frontend-3820-issue-8125581380",
+ "seconds": 69.04488245699997,
+ "credits": 71.99856
+}
