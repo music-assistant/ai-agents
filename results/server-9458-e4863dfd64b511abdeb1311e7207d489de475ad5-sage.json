@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e4863dfd64b511abdeb1311e7207d489de475ad5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5179,
+   "explanation": "`take_over_stream_slot` also returns False when, after it waited for the other player's lock, the holder no longer matches (it was stopped or paused, or its source finished). This `raise` then reports the old `ProviderStreamHeldError`, so the start fails even though the slot is free or can now be handed over; re-evaluate the slot (`continue`, bounded by the deadline) and raise only if it is still held.",
+   "principle": "Reviews cover correctness and bugs: a start should be refused on the current state of the stream slot, not on a state that changed while it waited.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 147,
+   "explanation": "`without_member_power_on` now also decides whether a start may stop another player, which its name does not say, so many new call sites need a comment such as \"so it takes no other player's stream\". A name for the shared meaning, matching the new `continues_playback()` (e.g. `continuing_playback()`), would make those comments unnecessary and make it harder to miss the wrapper on a future automatic resume.",
+   "principle": "Give functions, methods, variables and classes names that say what they do or hold, so a reader does not have to guess.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9458-issue-8119858627",
+ "seconds": 162.99996282,
+ "credits": 151.4666
+}
