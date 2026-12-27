@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "69eade5d9f6068caeedfc827f606b2e925619d96",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 911,
+   "explanation": "The include filter only runs after `_evaluate_and`/`_evaluate_or` have fetched a capped random library sample (3-5x the limit, at most 2000 tracks), so on a large library most tracks of the included playlist are never considered. With limit 100 and no other rules, a 50-track playlist in a 10,000-track library keeps about 1-2 tracks, and `count_tracks` is wrong too; use the included playlists' tracks as the candidate source, or apply the membership filter before sampling.",
+   "principle": "Do not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 450,
+   "explanation": "Playlist rules now resolve according to what the calling user may see, but this cached sample is keyed only on the music source filter, not the user. If someone who cannot see an included private playlist opens a shared dynamic smart playlist first, the empty result is cached for 24h and served to the owner; in the other order, the private playlist's tracks are served to users who may not see it. Key the sample on the user when playlist rules are set, as is done for favorites.",
+   "principle": "Prior project decision: cached track lists whose contents depend on the asking user are cached per user.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6482#discussion_r4115092885"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/smart_playlist/helpers.py",
+   "line": 378,
+   "explanation": "The summary puts the included and excluded playlist names into the smart playlist's description, which everyone it is shared with can read, so the name of a private playlist is exposed to users who may not see it. Show only a count, as the folder rule in `human_readable` already does for this reason.",
+   "principle": "Prior project decision: a user only gets what they may see of a private playlist; opening it up to others requires sharing that playlist.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6301#discussion_r3997709351"
+  }
+ ],
+ "request_id": "server-9230-push-69eade5d9f60",
+ "seconds": 97.25444313100002,
+ "credits": 100.11994
+}
