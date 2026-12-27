@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ffc65595acc9aebd181c43798941b8dd62bf58af",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 2157,
+   "explanation": "The docstring of the new private helper `_layouts_for_multi_channel_items_only` spans several lines and has a parameter list, and so does that of `_wider_codecs` in `controllers/streams/delivery.py`. The review guidelines ask for one line on private functions.",
+   "fix": "Cut both docstrings to one line, and move the reason a stereo source never plays in the layout to a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "An item only moves to another codec when it goes out as a file or an HLS stream with its length in that codec, so players that list a layout but take only plain streams, such as Sendspin, keep their codec.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 314
+  },
+  {
+   "fact": "The codec of the item replaces the one in the url only when the player takes that codec as HLS. Otherwise the url codec is used, so existing FLAC HLS players (Sonos, Bluesound, Chromecast) are answered as before.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 337
+  },
+  {
+   "fact": "`encoder_args` now takes the output format and a required segment length. All its callers pass both: the two in `hls_stream.py`, this one for live streams, and the live HLS test.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3272
+  },
+  {
+   "fact": "No provider in the repository lists `ContentType.EAC3` as a playable format yet; the demo provider only names it in a comment. The new encode path is therefore not reached by any current player.",
+   "file": "music_assistant/providers/_demo_player_provider/player.py",
+   "line": 130
+  }
+ ],
+ "unread": [],
+ "summary": "The change meets the core requirements of the linked issue, and the player provider guide and demo template now describe Dolby Digital Plus. One optional docstring point remains.",
+ "request_id": "server-9497-issue-8123397908",
+ "seconds": 110.79770413499999,
+ "credits": 130.18852
+}
