@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "70a39ded1fc42e1aa6b5291fea83c2791c92eb54",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The seasonal wrap is the only caller of _iter_local_play_counts outside time_series.py. The signature is unchanged and its track-only media types still reach the query, so its day counts stay the same.",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 102
+  },
+  {
+   "fact": "plays_over_time now goes through the shared time-series helper, with the same user, period and media type filters and a value of 1 per play, so its sums equal the old counts.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 106
+  },
+  {
+   "fact": "The artist query's columns were renamed to item_id and provider, and the only code that reads those rows was updated with them. The default group_by is still 'artist'.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 310
+  },
+  {
+   "fact": "The listening session update runs before the no-change return and only touches its own session state, so progress reports and end-of-queue handling still see the same queue state.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 372
+  },
+  {
+   "fact": "The new table is created with IF NOT EXISTS at every startup, before any migration, and no existing table changes, so existing installs need no migration step.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 359
+  },
+  {
+   "fact": "A library merge still updates play_history with the same statement. The listening_sessions update cannot hit its unique key, which does not include item_id.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5050
+  }
+ ],
+ "unread": [],
+ "summary": "No new findings. Listening time is recorded, stored and queried consistently, and the existing statistics keep their behavior.",
+ "request_id": "server-9337-push-70a39ded1fc4",
+ "seconds": 108.559812949,
+ "credits": 116.90938
+}
