@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cd8324aaa3dc9961133d8c069cd1d83b9d260905",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/README.md",
+   "line": 405,
+   "explanation": "The list of cases where a skip still cuts leaves out a skip made after the session has sent the last audio of the queue: `skip_to` returns False once the producer task is done or `_audio_ended` is set, so a Previous near the end of the last track cuts. The Pausing section documents this same limit, so add it here too.",
+   "principle": "A change that makes a provider README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/skip_crossfade.py",
+   "line": 135,
+   "explanation": "`_to_frames` is an exact copy of `_to_frames` in `announce_overlay.py` in the same provider. Move it to a shared helper module and import it in both places, so the two PCM conversions cannot drift apart.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/constants.py",
+   "line": 47,
+   "explanation": "The comment on `CONF_SMOOTH_TRANSITIONS` still says the setting controls only whether the music fades out on a pause, but this PR makes it control the skip crossfade as well. Update it along with the setting's description.",
+   "principle": "Comments must describe the current behavior of the code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9506-issue-8131076288",
+ "seconds": 269.95438482300005,
+ "credits": 165.76506
+}
