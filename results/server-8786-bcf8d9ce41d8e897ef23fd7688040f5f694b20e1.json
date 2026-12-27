@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "bcf8d9ce41d8e897ef23fd7688040f5f694b20e1",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 364,
+   "explanation": "The mapping join falls back to provider-domain matching even for local and account-specific tracks, bypassing the shared-catalogue restriction above. Once such a track has a library mapping, a nearby play from another account with the same provider item ID can incorrectly block its import."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 343,
+   "explanation": "A provider search result with no duration falls back to exact-timestamp matching even when the resolved library track has a known duration. Use the mapped library duration when the provider omits it so nearby duplicates are still detected."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 492,
+   "explanation": "The cache insertion and eviction loops can process thousands of candidates without yielding to the event loop, contrary to the repository's cooperative iteration requirement. Add a suspending await per iteration for large cache updates."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 280,
+   "explanation": "The candidate tool builds its entire response synchronously, potentially compacting thousands of tracks across 200 searches and multiple providers. Build the response cooperatively so large history batches cannot stall playback."
+  }
+ ],
+ "request_id": "server-8786-push-bcf8d9ce41d8",
+ "seconds": 33.855661780000005,
+ "credits": 123.92404
+}
