@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e585567a2864f3bfe4c6597bebf356434ab69e62",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 136,
+   "explanation": "unload() removes the event subscriptions but leaves the per-podcast `call_later` timers armed in `_on_media_item_updated`, and any refresh they already started. A podcast update up to 5 seconds before a reload or removal therefore still makes the unloaded instance query providers, signal an event and overwrite the persistent cache; track the task ids and call both `cancel_timer` and `cancel_task` on unload.",
+   "principle": "Background asyncio tasks must be tracked and cancelled on unload.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 498,
+   "explanation": "The linked issue asks for an event when a library podcast gets a new episode, but `current != previous` also fires when a podcast is added to or removed from the library, or when a provider mapping changes. The payload only names the row, so a Home Assistant automation cannot tell a new episode from these changes or see which podcast it belongs to; signal new episodes distinctly and include the podcast and episode.",
+   "principle": "A change that references an issue must actually resolve the reported problem and not leave part of it unaddressed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9495-issue-8121645832",
+ "seconds": 70.99506318600001,
+ "credits": 84.99994
+}
