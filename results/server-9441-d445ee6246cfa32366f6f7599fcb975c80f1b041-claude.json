@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d445ee6246cfa32366f6f7599fcb975c80f1b041",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex_connect/server.py",
+   "line": 283,
+   "explanation": "The description expects about one answer a second during playback, but the queue tracker only sends QUEUE_TIME_UPDATED when the position moves more than 2 seconds between its roughly one-second updates, so in steady playback a poll can be held for the full 30 seconds. If Plexamp doesn't advance the position itself between answers, its progress bar would stand still that long; this can't be settled from the code.",
+   "fix": "Check the progress bar in the Plexamp test on a real phone. If it stalls, use a shorter hold (about 1 second) while the queue is playing, and correct the description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Steady playback sends no queue time event: when only the elapsed time changed, the event is sent only for a difference above 2 seconds, so held polls normally end on a state change, a position jump or the timeout.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 442
+  },
+  {
+   "fact": "A queue items change is always followed by QUEUE_UPDATED for the same queue, so held polls also wake on queue edits although the server's items handler doesn't wake them directly.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2459
+  },
+  {
+   "fact": "The timeline is built from the player's active queue, which is the same queue the state event handler now also watches, so synced and grouped players wake on the right events.",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 149
+  }
+ ],
+ "unread": [],
+ "summary": "The long poll fixes the rapid polling loop, and the three points raised earlier are resolved in the code with tests. One minor point remains: during steady playback a poll can be held for up to 30 seconds, not about one second as described, so the progress bar should be checked in Plexamp on a real phone.",
+ "request_id": "server-9441-push-d445ee6246cf",
+ "seconds": 129.32836049000002,
+ "credits": 94.7336
+}
