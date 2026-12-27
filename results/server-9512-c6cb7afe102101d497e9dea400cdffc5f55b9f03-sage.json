@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c6cb7afe102101d497e9dea400cdffc5f55b9f03",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 869,
+   "explanation": "A temporary MusicBrainz failure is only debug-logged and never reaches `retry_soon`, so `last_refresh` is stamped as a complete refresh and the year is not tried again for 90 days. Return whether the lookup failed temporarily, as `_link_track_to_musicbrainz` does, and OR it into `retry_soon` before the timestamp is set.",
+   "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 837,
+   "explanation": "The lookup runs even when the user has turned off `enable_online_metadata`, although it fetches descriptive metadata from an online source rather than identifying the track. Gate it on `CONF_ENABLE_ONLINE_METADATA`, like the metadata provider loop above.",
+   "principle": "Online metadata is only fetched when enabled (metadata controller README, Local-over-online).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/metadata/README.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 856,
+   "explanation": "`external_ids` is a set, so for a track with several ISRCs the iteration order is arbitrary, and returning on the first hit can store a reissue's year instead of the original one, differing between runs. Choose the result deterministically, for example the earliest year across a bounded, sorted list of ISRCs.",
+   "principle": "MUST not depend on Python set ordering; sort explicitly.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1485#issuecomment-2218106483"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 838,
+   "explanation": "The PR description says the lookup runs in `set_identifiers()` when an ISRC is added, but that method is unchanged and the lookup actually runs during a track metadata refresh. Correct the description, since the trigger and timing differ: a recently refreshed track that gains an ISRC gets no year until its next refresh.",
+   "principle": "MUST keep the PR description short and specific about what actually changed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_musicbrainz_linking_e2e.py",
+   "line": 859,
+   "explanation": "The positive test calls the private helper directly and checks only the in-memory track, so it would still pass if the call in `_update_track_metadata` were removed or the year were never saved. Run `_update_track_metadata` on a track without a year and assert on the re-read library item, and add a case for a temporary MusicBrainz failure.",
+   "principle": "MUST add or update tests under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 858,
+   "explanation": "A forced refresh does not reach this lookup: without `self.mass.cache.handle_refresh(force_refresh)`, a manual Refresh can reuse a MusicBrainz answer cached for up to 30 days, including one without a year. Pass `force_refresh` in and wrap the call, as the other MusicBrainz and metadata provider lookups in this refresh do.",
+   "principle": "Consistency with the surrounding code: a forced refresh asks the provider again rather than reading a cached result.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 861,
+   "explanation": "The first five exception types repeat the module's existing `_TEMPORARY_ERRORS` tuple, so the two lists can drift apart. Use `(*_TEMPORARY_ERRORS, json.JSONDecodeError)` instead.",
+   "principle": "Prefer reusing existing shared helpers over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9512-push-c6cb7afe1021",
+ "seconds": 56.81137503299999,
+ "credits": 70.81744
+}
