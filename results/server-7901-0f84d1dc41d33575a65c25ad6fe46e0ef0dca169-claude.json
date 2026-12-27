@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0f84d1dc41d33575a65c25ad6fe46e0ef0dca169",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 447,
+   "explanation": "Protocol records created by the player split migration (`player_split.py`) hold no `identifiers`, so after an upgrade from a version before the split no zone is found for a Sonos speaker that is away. If the headphone renderer linked to it reconnects first, it keeps the speaker's player, and the speaker is then vetoed and gets a new player without the user's settings.",
+   "fix": "When no zone or Sonos UUID is stored, also try `get_sonos_zone(protocol_id)`, as the protocol id of a Sonos speaker is its UUID. Add a restart test with a native Sonos record that has no `identifiers`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the check of a protocol against its attached or stored player passes `attached_only=True` to `_identity_parts`. The merge and candidate matching callers use the default, whose result is unchanged.",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 226
+  },
+  {
+   "fact": "`get_sonos_zone` returns None for any UUID that is not a full Sonos UUID, so DLNA renderers of other brands report the same identifiers as before.",
+   "file": "music_assistant/helpers/upnp.py",
+   "line": 37
+  },
+  {
+   "fact": "A side without a zone counts as the main zone when a player is chosen, so protocols that report no zone, such as AirPlay, still match a Sonos speaker that now reports `main`.",
+   "file": "music_assistant/controllers/players/matching.py",
+   "line": 152
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: after an upgrade from a version before the player split, a headphone renderer that reconnects first can still take over the speaker's player. The two zone problems from the previous review are fixed and have restart tests.",
+ "request_id": "server-7901-issue-8129963282",
+ "seconds": 83.313907662,
+ "credits": 103.01958
+}
