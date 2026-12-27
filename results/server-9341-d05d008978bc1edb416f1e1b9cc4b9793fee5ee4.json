@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d05d008978bc1edb416f1e1b9cc4b9793fee5ee4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2393,
+   "explanation": "An unchanged ETag returns immediately even when the last full read was over a week ago. Ordinary pages retain the default 30-day cache lifetime, so the weekly full sync can keep serving stale entries instead of catching changes invisible to the marker."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2393,
+   "explanation": "The sync marker includes the total independently of the ETag, but page reuse checks only the ETag. When the count changes without an ETag change, the sync runs against stale cached pages and can then store the new marker as successfully synchronized."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2473,
+   "explanation": "Rebuilding a large saved library loops over every page without an explicit cooperative yield. Cache hits need not suspend, so add `await asyncio.sleep(0)` per iteration to avoid blocking playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 290,
+   "explanation": "The new `_polled_revisions` dictionary retains every controller identifier or remote address indefinitely, including controllers that never subscribe or have disconnected. Bound it or expire inactive entries so a long-running server does not accumulate obsolete polling state."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2378,
+   "explanation": "The new private helper's multiline docstring describes implementation details and lists parameters. Keep it to a one-line description and put any necessary explanation of the page-reuse algorithm beside the relevant code."
+  }
+ ],
+ "request_id": "server-9341-push-d05d008978bc",
+ "seconds": 30.166966676,
+ "credits": 278.89472
+}
