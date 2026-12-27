@@ -6,85 +6,97 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The main tokio dependency on line 50 now enables io-util and rt, so the dev-dependency adds nothing. It is harmless cleanup.",
-    "file": "src-tauri/Cargo.toml",
-    "line": 103
-   },
-   {
-    "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A sign-in return with a state and an empty code or error is not something a normal sign-in produces. Requests without a state, or without both code and error, already get a 404 and leave the listener open, and a test covers that.",
+    "reason": "An empty code or error with a non-empty state isn't something a server or identity provider returns in normal use. The parser already ignores requests without a state, or with neither a code nor an error, and a test covers that.",
     "file": "src-tauri/src/sign_in_listener.rs",
     "line": 213
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The backlog item asks for a test on macOS, Windows and Linux. The description says the round trip with a real browser has not been tried on any platform, and the unit tests use simulated loopback requests, so opening the browser and bringing the app window to the front are not exercised.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this PR and settled by a maintainer: the full sign-in was tested on macOS, and Windows and Linux are not tested by hand before the merge. The backlog item now records the same decision.",
     "file": "src-tauri/src/sign_in_listener.rs",
     "line": 55
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The short comment explains why the receiver is an Option: the wait takes it out. That is useful at the field and not a restatement of its type.",
+    "reason": "The short comment explains why the field is an Option: the one wait takes the receiver out. That isn't obvious from the struct alone.",
     "file": "src-tauri/src/sign_in_listener.rs",
     "line": 78
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The main tokio dependency now enables io-util and rt, the only two features the dev-dependency adds, so that entry is redundant but harmless.",
+    "file": "src-tauri/Cargo.toml",
+    "line": 103
    }
   ],
   "spec": [
    {
     "requirement": "External sign-ins on the desktop app open the system browser and return to a listener of the app on the loopback interface.",
     "status": "met",
-    "evidence": "App side: src-tauri/src/sign_in_listener.rs:55 opens the browser and src-tauri/src/sign_in_listener.rs:102 binds the listener to 127.0.0.1. The web app side is in frontend#3806."
+    "evidence": "src-tauri/src/sign_in_listener.rs:55 opens the browser and src-tauri/src/sign_in_listener.rs:101 binds the loopback listener; the full sign-in on macOS is confirmed in issue-8119278283."
    },
    {
-    "requirement": "Use loopback, as RFC 8252 describes, without a scheme registration.",
+    "requirement": "Decide loopback or musicassistant-desktop://: loopback, without scheme registration or a hand-off between app instances.",
     "status": "met",
-    "evidence": "src-tauri/src/sign_in_listener.rs:102"
+    "evidence": "src-tauri/src/sign_in_listener.rs:101 listens on 127.0.0.1 with a port chosen by the system."
    },
    {
     "requirement": "The listener with the commands start_sign_in_listener, open_sign_in_page, wait_for_sign_in_return and stop_sign_in_listener.",
     "status": "met",
-    "evidence": "src-tauri/src/sign_in_listener.rs:43, registered in src-tauri/src/lib.rs:1954 and granted in src-tauri/capabilities/sign-in.json:7; the listener's behaviour is covered by the unit tests in sign_in_listener.rs."
+    "evidence": "src-tauri/src/lib.rs:1954 registers all four, src-tauri/capabilities/sign-in.json grants them, and the tests in src-tauri/src/sign_in_listener.rs cover the listener."
    },
    {
     "requirement": "Frontend bridge: the address of the listener as return URL when the app offers it, else the in-app flow.",
     "status": "not-applicable",
-    "evidence": "The description places this in music-assistant/frontend#3806."
+    "evidence": "Covered by music-assistant/frontend#3806, not by this PR."
    },
    {
     "requirement": "Server: nothing to change, it already trusts a return address on the loopback interface.",
     "status": "not-applicable",
-    "evidence": "The backlog item asks for no change, and this PR only touches the desktop app."
+    "evidence": "Concerns the server; this PR changes only the desktop app."
    },
    {
-    "requirement": "Tested on macOS, Windows and Linux.",
-    "status": "not-met",
-    "evidence": "The description says it was built and unit tested on macOS only, and that the round trip with a real browser has not been tried on any platform."
+    "requirement": "Tested on macOS; Windows and Linux are not tested by hand before the merge.",
+    "status": "met",
+    "evidence": "The maintainer confirms the full sign-in on macOS in issue-8119278283."
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Test the full sign-in with a real browser on macOS, Windows and Linux, including the app window coming back to the front.",
+    "raised_by": [
+     "pullreview-6517308206",
+     "issue-8104470730"
+    ],
+    "settled_by": [
+     "issue-8119278283"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! The desktop app changes look sound and have good unit test coverage. The only thing missing is a full sign-in test on all three platforms.\n\n**Requested changes**\n\n1. [CRITICAL] The unit tests simulate the browser's requests, but nobody has tried a full sign-in with a real browser yet. As required by music-assistant/backlog#193, please test with music-assistant/frontend#3806 on macOS, Windows and Linux, checking that the system browser opens, sign-in completes and the app window comes back to the front.\n\nReply here if you'd like the technical details on any of these.",
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good, meets the desktop app requirements in music-assistant/backlog#193 and has good unit test coverage.\n\nThat settles our earlier testing request. You've confirmed the full sign-in on macOS, and we've agreed to handle any Windows or Linux issues as they\u2019re reported rather than require manual testing before merge.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -94,13 +106,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The desktop app side of backlog#193: the loopback listener and the four commands to sign in through the system browser. The frontend bridge is in frontend#3806, and testing on macOS, Windows and Linux is still to do.",
+    "covers": "The desktop app part of music-assistant/backlog#193: the loopback listener and the four commands that drive a sign-in through the system browser.",
     "draft": null
    }
   },
-  "summary": "The desktop app side of the browser sign-in is implemented and unit tested, with no code defects that need fixing. The round trip with a real browser still has to be tested on macOS, Windows and Linux, as the backlog item requires."
+  "summary": "No requested changes: the desktop app's part of the spec is met, and a maintainer settled the earlier platform testing request. One optional cleanup of a redundant dev-dependency remains."
  },
- "request_id": "desktop-app-298-issue-8104147588",
- "seconds": 50.796068201,
- "credits": 34.84922
+ "request_id": "desktop-app-298-refresh-b611dafb94df-2612271134",
+ "seconds": 42.94998957,
+ "credits": 32.76912
 }
