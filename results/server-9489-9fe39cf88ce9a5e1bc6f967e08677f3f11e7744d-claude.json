@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9fe39cf88ce9a5e1bc6f967e08677f3f11e7744d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/passkeys.py",
+   "line": 246,
+   "explanation": "The host of the External URL is used as typed. The setting accepts a name with non-ASCII letters (https://m\u00fcsik.example.com), but a browser signs the origin in its ASCII form (https://xn--...), so the exact comparison refuses every passkey on such a domain with only the generic error.",
+   "fix": "Convert the host to its ASCII (IDNA) form before building the RP ID and the origin, and add that case to the connection test."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of the policy manager's get_sign_in_options, which now requires a transport, is the auth/signin_methods command, and it passes one. The command's own signature is unchanged.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1292
+  },
+  {
+   "fact": "Every websocket command sets the client id before its handler runs, signed in or not, so auth/signin_methods also gets the right transport before sign-in.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 340
+  },
+  {
+   "fact": "The new table is created with IF NOT EXISTS at every start, before the version check, so existing version 7 databases get it without a DB_SCHEMA_VERSION bump.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2633
+  },
+  {
+   "fact": "The scope check in _get_identity_user is unchanged. Only its error text differs, and nothing else in the repository uses the old text.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3278
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: passkeys are refused when the External URL has a non-ASCII domain name. API_SCHEMA_VERSION stays at 145; whether that already covers the new commands could not be checked, because the number in the last release is not in the provided files.",
+ "request_id": "server-9489-issue-8119806416",
+ "seconds": 111.19999049200001,
+ "credits": 80.6664
+}
