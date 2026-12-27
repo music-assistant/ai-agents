@@ -35,6 +35,7 @@ def test_backlog_refs():
     text = "Closes music-assistant/backlog#206, see https://github.com/music-assistant/backlog/issues/385 and #12"
     assert backlog_refs(text) == {206, 385}
     assert backlog_refs("") == set()
+    assert backlog_refs("<!--\nNew feature: link the project board item (music-assistant/backlog#123)\n-->\nPart of music-assistant/backlog#7") == {7}
 
 
 def test_add_to_board_command():
@@ -167,19 +168,24 @@ def test_link_needs_the_pr_or_a_maintainer():
     assert run(fake, "link") == 1 and not fake.writes
 
 
-def test_link_on_request_comments_on_both_and_starts_the_item():
+def test_link_on_request_comments_on_the_pr_only_and_starts_the_item():
     fake = FakeGitHub(merged=False, poller={"link_requests": {"server#1": {"issue": 5, "by": "MarcelVeldt", "time": "x"}}})
-    assert run(fake, "link", data={"body": "Covers the server part."}) == 0
-    pr_comment = next(w for w in fake.writes if w[0] == "comment" and w[1] == "server")
-    assert bu.LINKED in pr_comment[2] and "backlog/issues/5" in pr_comment[2]
+    assert run(fake, "link") == 0
+    [(_, repo, text)] = [w for w in fake.writes if w[0] == "comment"]
+    assert repo == "server" and bu.LINKED in text and "backlog/issues/5" in text
     assert ("status", "In Progress") in fake.writes
+
+
+def test_link_by_the_pr_itself_only_starts_the_item():
+    fake = FakeGitHub(merged=False, pr_body="Part of music-assistant/backlog#5")
+    assert run(fake, "link") == 0
+    assert fake.writes == [("status", "In Progress")]
 
 
 def test_link_by_the_pr_itself_leaves_epics_alone():
     fake = FakeGitHub(status="Epics", merged=False, pr_body="Part of music-assistant/backlog#5")
     assert run(fake, "link") == 0
-    assert [w[1] for w in fake.writes if w[0] == "comment"] == ["backlog"]
-    assert not [w for w in fake.writes if w[0] == "status"]
+    assert fake.writes == []
 
 
 def test_last_tick_moves_to_done_and_closes():

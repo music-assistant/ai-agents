@@ -30,7 +30,7 @@ def facts(repo="server", author="zed", body=SILENT, hardware=None, answer=None, 
         "comments": [], "reviews": [], "timeline": [],
         "entry": {"hardware": hardware} if hardware is not None else {},
         "answer": {"triage": triage(), "spec": []} if answer is None else answer,
-        "poller": {}, "team": TEAM, "backlog": [], "linked_on_issue": {}, "checks": {"lint": "success", "test": "success"},
+        "poller": {}, "team": TEAM, "backlog": [], "checks": {"lint": "success", "test": "success"},
     }
     return {**base, **over}
 
@@ -137,9 +137,8 @@ def test_draft_pr_plans_no_hardware_action():
 
 def test_link_once_per_linked_issue():
     board = {"covers": "Adds the player part.", "fit": "existing", "items": [5]}
-    f = facts(backlog=[5, 6], linked_on_issue={5: False, 6: True}, answer={"triage": triage(board=board), "spec": []})
-    items = planned.plan(KEY, f)
-    assert items == [{"action": "board link", "detail": "backlog#5", "issue": 5, "data": {"body": "Adds the player part."}}]
+    f = facts(backlog=[5, 6], done=ledger_of(("board link", "6", "dispatched")), answer={"triage": triage(board=board), "spec": []})
+    assert planned.plan(KEY, f) == [{"action": "board link", "detail": "backlog#5", "issue": 5}]
 
 
 def test_link_request_plans_a_link():
@@ -147,7 +146,7 @@ def test_link_request_plans_a_link():
     answer = {"triage": triage(board=board), "spec": []}
     request = {"issue": 9, "by": "Alice", "kind": "issue", "id": 1, "time": "t"}
     items = planned.plan(KEY, facts(answer=answer, poller={"link_requests": {KEY: request}}))
-    assert items == [{"action": "board link", "detail": "backlog#9, requested by Alice", "issue": 9, "data": {"body": "Covers the sync."}}]
+    assert items == [{"action": "board link", "detail": "backlog#9, requested by Alice", "issue": 9}]
     assert actions(facts(answer=answer, poller={"link_requests": {KEY: {**request, "by": "zed"}}})) == []
 
 
@@ -189,7 +188,7 @@ def test_bugfix_never_offers():
         answer = {"triage": triage(bugfix=True, board=board), "spec": []}
         assert planned.plan(KEY, facts(answer=answer, titles={12: "Group volume"})) == [], board
     linked = {"triage": triage(bugfix=True, board={"fit": "existing", "items": [5], "covers": "Fixes it."}), "spec": []}
-    assert actions(facts(answer=linked, backlog=[5], linked_on_issue={5: False})) == ["board link"]
+    assert actions(facts(answer=linked, backlog=[5])) == ["board link"]
 
 
 def test_unsure_without_candidates_is_silent():
@@ -212,7 +211,7 @@ def test_held_pr_still_links_on_request():
     link = {"issue": 9, "by": "alice", "kind": "issue", "id": 1, "time": "t"}
     assert actions(facts(answer=held, poller={"link_requests": {KEY: link}})) == ["board link"]
     assert actions(facts(answer=held, poller={"board_requests": {KEY: {"by": "bob", "kind": "issue", "id": 2, "time": "t"}}})) == ["board create"]
-    assert actions(facts(answer=held, backlog=[5], linked_on_issue={5: False})) == ["board link"]
+    assert actions(facts(answer=held, backlog=[5])) == ["board link"]
     assert actions(merging(reviews=[approval(BOT)], answer=held)) == ["queue merge"]
     assert actions(facts(author="dependabot[bot]", entry={"bump": {"approve": True, "why": []}}, answer=held)) == ["approve bump"]
 
@@ -241,7 +240,7 @@ def test_a_judgement_without_held_still_links_on_request():
     link = {"issue": 9, "by": "alice", "kind": "issue", "id": 1, "time": "t"}
     assert acts(facts(answer=old(board=new), poller={"link_requests": {KEY: link}})) == ["board link"]
     assert acts(facts(answer=old(board=new), poller={"board_requests": {KEY: {"by": "bob", "kind": "issue", "id": 2, "time": "t"}}})) == ["board create"]
-    assert acts(facts(answer=old(board=new), backlog=[5], linked_on_issue={5: False})) == ["board link"]
+    assert acts(facts(answer=old(board=new), backlog=[5])) == ["board link"]
 
 def test_create_needs_request_and_draft():
     draft = {"title": "T", "body": "B", "labels": ["feature", "server"]}
@@ -286,13 +285,6 @@ def test_a_failed_check_is_not_queues_when_green():
     assert item["detail"] == "waiting: lint is still running, test is failure"
 
 
-def test_string_keys_from_json_still_work():
-    board = {"covers": "c", "fit": "existing", "items": [5]}
-    f = facts(backlog=[5], linked_on_issue={"5": False}, answer={"triage": triage(board=board), "spec": []})
-    assert actions(f) == ["board link"]
-    assert actions({**f, "linked_on_issue": {"5": True}}) == []
-
-
 def test_ready_merge_request_plans_queue():
     for who in (BOT, {"id": 9, "login": "Bob"}):
         [item] = planned.plan(KEY, merging(reviews=[approval(who)]))
@@ -309,7 +301,7 @@ def test_bump_entry_plans_an_approval_only_when_approvable():
 
 def test_no_triage_plans_nothing():
     for answer in ({"spec": []}, None):
-        f = merging(reviews=[approval(BOT)], hardware=NEEDED, answer=answer, backlog=[3], linked_on_issue={3: False})
+        f = merging(reviews=[approval(BOT)], hardware=NEEDED, answer=answer, backlog=[3])
         f["answer"] = answer
         assert actions(f) == ["queue merge"]
 
@@ -375,8 +367,6 @@ def test_if_undone_lists_what_plan_would_do_were_its_own_sign_of_being_done_not_
                     timeline=[{"event": "convert_to_draft", "actor": {"id": 344840164}}])
     drafted["pull"]["draft"] = True
     assert actions(drafted) == [] and planned.if_undone(KEY, drafted) == ["draft"]
-    linked = facts(answer={"triage": triage(board={"covers": "Adds it."}), "spec": []}, backlog=[5], linked_on_issue={5: True})
-    assert actions(linked) == [] and planned.if_undone(KEY, linked) == ["board link"]
     approved = facts(author="dependabot[bot]", entry={"bump": {"approve": True, "why": []}},
                      reviews=[{"user": BOT, "state": "APPROVED", "commit_id": HEAD, "submitted_at": "2026-12-05T09:00:00Z"}])
     assert actions(approved) == [] and planned.if_undone(KEY, approved) == ["approve bump"]
@@ -409,7 +399,7 @@ def ledger_of(*records):
 SETTLED_CASES = [
     ("ask hardware", "", "posted", facts(hardware=NEEDED)),
     ("draft", "", "posted", facts(body="Not tested on a real BluOS device.", hardware=NEEDED, answer=UNTESTED)),
-    ("board link", "5", "dispatched", facts(backlog=[5], linked_on_issue={5: False}, answer={"triage": triage(board={"covers": "c"}), "spec": []})),
+    ("board link", "5", "dispatched", facts(backlog=[5], answer={"triage": triage(board={"covers": "c"}), "spec": []})),
     ("board create", "2", "dispatched", facts(answer={"triage": triage(board={"fit": "new", "draft": DRAFT}), "spec": []}, comments=OFFERED,
                                               poller={"board_requests": {KEY: {"by": "bob", "kind": "issue", "id": 2, "time": "t"}}})),
     ("approve bump", HEAD, "posted", facts(author="dependabot[bot]", entry={"bump": {"approve": True, "why": []}})),

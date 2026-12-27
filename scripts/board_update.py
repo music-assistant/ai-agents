@@ -4,15 +4,15 @@
 Run by the `Board update` workflow, which the triage run dispatches. Three actions:
   tick    tick the requirements a merged PR met in the backlog issue it links; once every requirement is
           ticked and no other open PR links the issue, move it to Done and close it (not in Epics)
-  link    comment once on the backlog issue, naming the PR, and move the item from Later or Next to
-          In Progress. The PR must link the issue itself, or a maintainer asked with
-          `@Bot-MArley link backlog#N` (a record in poller.json); then the PR gets a "Linked to" comment
+  link    move the item of the backlog issue from Later or Next to In Progress. The PR must link the issue
+          itself, or a maintainer asked with `@Bot-MArley link backlog#N` (a record in poller.json); then the
+          PR gets a "Linked to" comment. The issue gets none: GitHub lists the PR in its timeline
   create  create a backlog issue for a PR, add it to the board and link it on the PR: only when a
           maintainer asked with `@Bot-MArley add to board` (a record in poller.json)
 
 Environment: BOT_TOKEN (writes as Bot-MArley), STATE_TOKEN (reads ai-agents), GITHUB_REPOSITORY,
 ACTION, PR ("repo#N"), ISSUE (backlog issue number, tick and link), DATA (base64 JSON:
-tick {"items": [requirement text, ...]}, link {"body": text}, create {"title", "body", "labels"}).
+tick {"items": [requirement text, ...]}, create {"title", "body", "labels"}).
 """
 
 import base64
@@ -22,6 +22,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from contribution import visible  # noqa: E402
 from poll_replies import BOT_ID, ORG, REPOS, api, paged, team_list  # noqa: E402
 
 BOARD = 2  # https://github.com/orgs/music-assistant/projects/2
@@ -40,8 +41,8 @@ def fail(msg):
 
 
 def backlog_refs(text):
-    """Backlog issue numbers a text links: music-assistant/backlog#N or .../backlog/issues/N."""
-    found = re.findall(r"music-assistant/backlog(?:#|/issues/)(\d+)", text or "")
+    """Backlog issue numbers a text links: music-assistant/backlog#N or .../backlog/issues/N, outside its HTML comments."""
+    found = re.findall(r"music-assistant/backlog(?:#|/issues/)(\d+)", visible(text))
     return {int(n) for n in found}
 
 
@@ -195,19 +196,9 @@ def main():
             if issue.get("state") == "open":
                 finish(issue_no, body, pr["html_url"], bot)
             return
-        url = pr["html_url"]
-        if any((c.get("user") or {}).get("id") == BOT_ID and url in (c.get("body") or "")
-               for c in paged(f"repos/{ORG}/backlog/issues/{issue_no}/comments", bot)):
-            print(f"backlog#{issue_no} already links {key}")
-            return
-        text = (data.get("body") or "").strip()
-        if url not in text:
-            text = f"{url}\n\n{text}".strip()
-        api("POST", f"repos/{ORG}/backlog/issues/{issue_no}/comments", bot, {"body": NOTE + text})
         if issue_no not in backlog_refs(texts):
             api("POST", f"repos/{ORG}/{repo}/issues/{number}/comments", bot, {"body": NOTE + (
                 f"Linked to {issue['html_url']}, at @{request['by']}'s request.\n\n{LINKED}")})
-        print(f"linked {key} on backlog#{issue_no}")
         board = board_item(issue_no, bot)
         to = start_status(board[4]) if board[3] else None
         if to:
