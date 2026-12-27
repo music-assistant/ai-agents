@@ -10,66 +10,86 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The login page address under Home Assistant Ingress was already raised, fixed and accepted on this same head. The card uses the server's internal_url there, which supersedes base_url, and a test covers it. The page address is only a fallback for when the server reports no internal address, and nothing shows that happening in normal use.",
+    "reason": "No plausible way to reach this in normal use. internal_url supersedes base_url in the server info, and the frontend ships with the server, so a server that has the sign-in policy also sends internal_url. The Ingress case uses it and is tested. The same address point was already raised and settled as fixed on an earlier head, and this commit was reviewed without it.",
     "file": "src/components/settings/sign-in/SignInPolicyCard.vue",
-    "line": 283
+    "line": 281
    }
   ],
   "spec": [
    {
+    "requirement": "backlog#190: Providers.vue section for type auth, add dialog limited to auth providers, route and settings section",
+    "status": "not-applicable",
+    "evidence": "Already delivered in frontend#3773. This PR keeps the route name and points it at SignInMethodsSettings.vue, which still lists the auth providers (src/views/settings/SignInMethodsSettings.vue:2)."
+   },
+   {
+    "requirement": "backlog#190: \"Music Assistant account\" row",
+    "status": "not-applicable",
+    "evidence": "This PR covers only the policy card; the backlog item lists the row separately."
+   },
+   {
     "requirement": "backlog#190: policy card with a password switch and a reason when locked",
     "status": "met",
-    "evidence": "src/components/settings/sign-in/SignInPolicyCard.vue:32-53; tests/components/settings/SignInPolicyCard.test.ts:225"
+    "evidence": "src/components/settings/sign-in/SignInPolicyCard.vue:33 and :46; test \"can not be turned off before an administrator linked a sign-in\" in tests/components/settings/SignInPolicyCard.test.ts"
    },
    {
     "requirement": "backlog#190: policy card with an auto-launch select",
     "status": "met",
-    "evidence": "src/components/settings/sign-in/SignInPolicyCard.vue:56-87; tests/components/settings/SignInPolicyCard.test.ts:392"
+    "evidence": "src/components/settings/sign-in/SignInPolicyCard.vue:63; tests under \"opening a sign-in method automatically\" in tests/components/settings/SignInPolicyCard.test.ts"
    },
    {
     "requirement": "backlog#190: policy card with the escape-hatch URL",
     "status": "met",
-    "evidence": "src/components/settings/sign-in/SignInPolicyCard.vue:276-284; tests/components/settings/SignInPolicyCard.test.ts:430, 446 and 458"
+    "evidence": "src/components/settings/sign-in/SignInPolicyCard.vue:89; tests cover the direct, Home Assistant Ingress and Remote Access addresses"
    },
    {
     "requirement": "backlog#190: policy card with a warning about password-only clients",
     "status": "met",
-    "evidence": "src/translations/en.json:620, shown in the confirmation at src/components/settings/sign-in/SignInPolicyCard.vue:121"
-   },
-   {
-    "requirement": "backlog#190: tests and screenshots for the policy card",
-    "status": "met",
-    "evidence": "tests/components/settings/SignInPolicyCard.test.ts:213; screenshots are in the PR description"
-   },
-   {
-    "requirement": "backlog#190: \"Music Assistant account\" row, with its tests and screenshots",
-    "status": "not-applicable",
-    "evidence": "The PR covers only the policy card; the account row is a separate, still open checklist item."
-   },
-   {
-    "requirement": "backlog#190: Providers.vue section for type auth, add dialog limited to auth providers, route and settings section",
-    "status": "not-applicable",
-    "evidence": "Already delivered in frontend#3773. The route keeps its name and now opens src/views/settings/SignInMethodsSettings.vue, which still lists the auth providers."
+    "evidence": "src/translations/en.json:620, shown in the confirmation before password sign-in is turned off"
    },
    {
     "requirement": "backlog#190: auth providers hidden from the plugin lists",
     "status": "not-applicable",
-    "evidence": "Already delivered in frontend#3773 and not changed here."
+    "evidence": "Already delivered in frontend#3773."
    },
    {
-    "requirement": "backlog#190: tests and screenshots for the page and the add dialog",
+    "requirement": "backlog#190: tests, screenshots for the page and the add dialog",
     "status": "not-applicable",
     "evidence": "Already delivered in frontend#3773."
    },
    {
-    "requirement": "backlog#123: wizard page at /onboarding, with all its checklist items",
+    "requirement": "backlog#190: tests, screenshots for the policy card",
+    "status": "met",
+    "evidence": "tests/components/settings/SignInPolicyCard.test.ts; screenshots are in the PR description"
+   },
+   {
+    "requirement": "backlog#190: tests, screenshots for the account row",
     "status": "not-applicable",
-    "evidence": "The PR description links only backlog#190 as its related issue, and the PR does not touch the onboarding wizard."
+    "evidence": "The account row is not part of this PR."
+   },
+   {
+    "requirement": "backlog#123: onboarding route at /onboarding with requiresAdmin, and the App.vue trigger",
+    "status": "not-applicable",
+    "evidence": "The PR covers the sign-in policy card of backlog#190, not the onboarding wizard."
+   },
+   {
+    "requirement": "backlog#123: the page renders the current step inline with back, next, skip and progress, and ?step= deep links",
+    "status": "not-applicable",
+    "evidence": "The onboarding wizard is not part of this PR."
+   },
+   {
+    "requirement": "backlog#123: a step that adds a provider opens AddProviderDialog, with at most one dialog open",
+    "status": "not-applicable",
+    "evidence": "The onboarding wizard is not part of this PR."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui only, no new Vuetify",
+    "status": "not-applicable",
+    "evidence": "The onboarding wizard is not part of this PR."
    }
   ],
   "human_points": [
    {
-    "point": "The login page address should work when copied from Home Assistant Ingress or Remote Access.",
+    "point": "The login page address doesn't reliably reach the login page through Home Assistant Ingress or Remote Access.",
     "raised_by": [
      "pullreview-6516732683",
      "review-5062501059"
@@ -80,7 +100,7 @@
     "status": "addressed"
    },
    {
-    "point": "Unavailable sign-in methods should not be offered as choices to open automatically.",
+    "point": "Unavailable sign-in methods still appear as normal choices to open automatically.",
     "raised_by": [
      "pullreview-6517280768",
      "review-5062988107"
@@ -91,7 +111,7 @@
     "status": "addressed"
    },
    {
-    "point": "Administrators should see an error when the policy fails to load or refresh.",
+    "point": "Administrators get no warning when the policy fails to load or refresh.",
     "raised_by": [
      "pullreview-6517280768",
      "review-5062988115"
@@ -108,7 +128,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The sign-in policy card meets its part of backlog#190 and is well tested.\n\nAll three earlier requests are fixed. The login page link now uses the server's internal address through Home Assistant Ingress and the remote app link through Remote Access. Administrators can no longer choose an unavailable sign-in method to open automatically, and they see an error if the policy fails to load or refresh.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The sign-in policy card meets the requirements for its part of backlog#190 and is well tested.\n\nAll three earlier issues are fixed. The login page address works through Home Assistant Ingress and Remote Access. Administrators can no longer choose an unavailable sign-in method to open automatically, and they see an error if the policy fails to load or refresh.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -118,13 +138,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The policy card of backlog#190, with its tests and screenshots: password switch, auto-launch select, login page address and the warning about password-only clients. The Music Assistant account row is not covered.",
+    "covers": "The policy card of backlog#190: password switch, auto-launch select, login page address and the warning about password-only clients, with tests and screenshots. The account row is not included.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: the one finding repeats a point already fixed on this head. The policy card meets its part of backlog#190."
+  "summary": "No changes needed. The policy card meets its part of backlog#190, and all three earlier requested changes are fixed."
  },
- "request_id": "frontend-3802-push-81b1a481ffb9",
- "seconds": 47.75249102299995,
- "credits": 44.44906
+ "request_id": "frontend-3802-issue-8112145592",
+ "seconds": 44.520631748,
+ "credits": 40.5535
 }
