@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3e6f40fee5d1f4145de208ee81bdc1da2e1b7387",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "fillBuffer is the only production caller of PCMChunker.take. It caps the target at kBufferSize, so joined packets always fit the 64 KiB queue buffer and the later copy never cuts them.",
+   "file": "iosApp/NativeAudioController.swift",
+   "line": 466
+  },
+  {
+   "fact": "Chunks are joined only while the total stays within the limit. A single larger chunk is still taken alone, and split already caps each chunk at the buffer size, so FLAC packets of about 100 ms behave as before.",
+   "file": "iosApp/PCMChunker.swift",
+   "line": 34
+  },
+  {
+   "fact": "On a seek or skip, the scheduler calls pause before flush. The larger reserve in the iOS queue is therefore dropped, although flush itself clears only the PCM queue.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/audio/Scheduler.kt",
+   "line": 122
+  },
+  {
+   "fact": "Pausing stops the AudioQueue immediately and disposes of it, so the extra audio already handed to iOS does not keep playing after a pause.",
+   "file": "iosApp/NativeAudioController.swift",
+   "line": 452
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Joining short packets up to 100 ms gives Opus a reserve of about 500 ms in the iOS queue when enough audio is waiting, and pause and seek still drop that audio; this was checked by reading only, not on a device.",
+ "request_id": "mobile-app-1661-issue-8129436863",
+ "seconds": 45.03785921200006,
+ "credits": 43.91598
+}
