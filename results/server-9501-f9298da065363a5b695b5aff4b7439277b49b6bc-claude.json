@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f9298da065363a5b695b5aff4b7439277b49b6bc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 2014,
+   "explanation": "The docstring of the new private method `_close_forwarded_sendspin_connections` spans several lines and has a parameter list, while the review guidelines ask for one line on private methods. The docstring this PR expands on `_proxy_connection` in sendspin_proxy.py has the same issue.",
+   "fix": "Reduce both docstrings to their first line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The remote access caller passes only the socket and the API connection check, so its record has no user or token and is never closed by the new code. The gateway closes the whole session, including its Sendspin socket, once the local API socket closes.",
+   "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+   "line": 1047
+  },
+  {
+   "fact": "Closing the internal socket ends the internal-to-client loop. _proxy_connection then closes both sides in its finally block, so the browser or app sees its connection close.",
+   "file": "music_assistant/controllers/webserver/sendspin_proxy.py",
+   "line": 253
+  },
+  {
+   "fact": "Ingress connections that don't identify their browser are now on record too, but both binding methods skip a record without an API connection check, so their players still bind to no session.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 850
+  },
+  {
+   "fact": "A role change is written to the database before the user's connections are closed, so a player that reconnects afterwards is forwarded with the new role.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1033
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: forwarded Sendspin connections are closed for the right user or token, and remote sessions still close through their API connection. One minor docstring style point.",
+ "request_id": "server-9501-issue-8122800055",
+ "seconds": 94.86410869699999,
+ "credits": 105.94412
+}
