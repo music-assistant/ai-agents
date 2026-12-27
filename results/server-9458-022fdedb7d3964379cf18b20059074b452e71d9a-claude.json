@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "022fdedb7d3964379cf18b20059074b452e71d9a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/calibration_session.py",
+   "line": 629,
+   "explanation": "When a speaker calibration ends, this resume runs outside `without_member_power_on`, so it counts as a play command: with take-over on, it can stop a player that started the account during the calibration. The group restart at line 613 and the automatic resume after an Alice request (`yandex_station/player.py:802`) have the same gap, although the PR says playback the server resumes by itself never stops another player.",
+   "fix": "Wrap these three automatic resumes in `with self.mass.players.without_member_power_on():`, as done for announcements and room correction, and add a test for the calibration restore."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5197,
+   "explanation": "If a start comes in while the other player's long track is still filling its buffer, the holder is not yet `paced_by_playback`, so the start waits its whole budget here. When that buffer fills up during the wait nothing checks again, so the start fails after about 15 seconds even with take-over on, instead of stopping the holder or being refused at once.",
+   "fix": "Wake the waiting start when a holder's buffer first fills up, and run the refuse or take-over check again."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Preparing the next track passes `take_over_slots=False`, and both new take-over branches in `audio.py` require that flag, so preloading never stops another player.",
+   "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+   "line": 111
+  },
+  {
+   "fact": "Take-over needs the starting queue's `own_play_action`, so a player that fetches the stream of the next track by itself can't stop another queue.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 597
+  },
+  {
+   "fact": "`keeps_stream_slot` still checks `is_realtime` and not `paced_by_playback`, so slot reservations for sources that load ahead are unchanged.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 123
+  },
+  {
+   "fact": "Refusals for a held slot still apply only to providers with exactly one stream, so providers that allow more keep their behavior when a buffer fills up.",
+   "file": "music_assistant/controllers/player_queues/stream_slots.py",
+   "line": 564
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: some automatic resumes (speaker calibration and Alice) can still stop another player when take-over is on. One minor point: a start that waits while another player's buffer fills up can still time out.",
+ "request_id": "server-9458-issue-8107817351",
+ "seconds": 223.18038637499998,
+ "credits": 181.15502
+}
