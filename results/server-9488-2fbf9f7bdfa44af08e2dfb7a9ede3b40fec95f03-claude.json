@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2fbf9f7bdfa44af08e2dfb7a9ede3b40fec95f03",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/chromecast/player.py",
+   "line": 1363,
+   "explanation": "The group stops counting as HLS while its state is IDLE, which it can briefly be between two tracks. If a speaker of another brand has joined and the next track's playlist is requested in that gap, it is answered as a live stream with 3 second segments, while later segment requests get the 2 second segments of the normal stream, so that track can break. Reading the code doesn't settle whether a receiver asks before it reports buffering.",
+   "fix": "Keep HLS for the whole playback session, for example until a stop or a new play_media, instead of tying it to the reported state."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production code that creates an HlsStream passes short_segments and realtime by keyword, so the new parameter placed before realtime shifts no argument.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2764
+  },
+  {
+   "fact": "needs_short_hls_segments is False by default and only the Cast player overrides it, so Sonos and Bluesound players keep 10 second segments for sources that are read ahead.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 577
+  },
+  {
+   "fact": "Segment count, kept segments and encoder arguments all follow from segment_seconds, so 2 second segments for a source that is read ahead stay consistent within the stream.",
+   "file": "music_assistant/controllers/streams/hls_stream.py",
+   "line": 299
+  },
+  {
+   "fact": "A plain FLAC url is answered from the codec in the url and falls back to a stream without a length, so a group that turns HLS-only after it got such a url still gets its audio.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1128
+  },
+  {
+   "fact": "While a group that was handed an HLS stream plays or is paused, it keeps HLS whoever joins, so its next segment requests still reach the same stream.",
+   "file": "music_assistant/providers/chromecast/player.py",
+   "line": 1363
+  }
+ ],
+ "unread": [],
+ "summary": "The fix looks sound, and a speaker that joins a Cast group mid-track no longer cuts off the track that plays. One minor point is left about the short gap between two tracks.",
+ "request_id": "server-9488-issue-8119709971",
+ "seconds": 108.76306045200005,
+ "credits": 136.98468
+}
