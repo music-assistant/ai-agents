@@ -1,0 +1,45 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3e6f40fee5d1f4145de208ee81bdc1da2e1b7387",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The only caller of the sink's flush() is the scheduler, and it calls pause() on the line before. On iOS that runs pauseSink(), which tears down the AudioQueue with an immediate stop and drops the audio already handed to iOS. No path flushes while keeping the queue, so the larger reserve can't play as stale audio.",
+    "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/audio/Scheduler.kt",
+    "line": 122
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. Opus now has about half a second of audio ready to play on iOS, much like FLAC, and the tests and updated pipeline notes cover the change.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "iPhone",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes needed: the one reported issue doesn't hold, because the queue is always torn down before a flush. A test on a real iPhone is still missing."
+ },
+ "request_id": "mobile-app-1661-issue-8129436863",
+ "seconds": 31.23020367800018,
+ "credits": 33.3729
+}
