@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3823246fec3b3856d12f1e7289d817039b6a531b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/App.vue",
+   "line": 266,
+   "explanation": "A remote join link can still make a server known when `tryExistingSessionForGuestJoin()` authenticates with a saved regular token instead of exchanging the guest code. This matters for existing installations with a bound token but no known-server entry yet; the join flow should not populate the new list."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/login/useSignInStep.ts",
+   "line": 87,
+   "explanation": "The confirmation survives leaving the sign-in flow through `goBack()`. After continuing without signing in, choosing a different server and reconnecting to the same Remote ID skips the confirmation even though the server is still unknown; reset the confirmation when leaving that connection."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useConnectFlow.ts",
+   "line": 459,
+   "explanation": "A rejected stored token can expose the new-server step while `showSignIn()` is still fetching providers. If the user chooses another server before that request settles, its continuation can overwrite the server picker with a login screen for the disconnected connection; invalidate pending sign-in work on back navigation."
+  }
+ ],
+ "request_id": "frontend-3819-issue-8124927540",
+ "seconds": 27.519808455000003,
+ "credits": 147.31756
+}
