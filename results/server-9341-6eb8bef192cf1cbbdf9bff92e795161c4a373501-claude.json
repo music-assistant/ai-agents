@@ -1,0 +1,69 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6eb8bef192cf1cbbdf9bff92e795161c4a373501",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "With the ListenBrainz top tracks removed, nothing in the server calls `can_look_up_recordings` any more, so it is dead code.",
+   "fix": "Remove the method, unless a follow-up still needs it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1351,
+   "explanation": "The removed ListenBrainz listing was the only server code that called `store_listed_external_item`. Nothing stores new listed forms now, so the `get_listed_external_item` lookup in `queue_loader.py` only finds entries kept from before the upgrade.",
+   "fix": "Remove the store and lookup pair, or note which upcoming listing will use it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The sync handler catches NothingToSync, so a sync skipped by the shared marker check ends normally and is not reported as a failed task.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3880
+  },
+  {
+   "fact": "get_library_sync_marker returns None by default, so a provider that does not implement it still runs every sync in full.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1511
+  },
+  {
+   "fact": "The builtin provider overrides the default library sync schedule, so the new 24 hour default for streaming providers does not change its schedule.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 256
+  },
+  {
+   "fact": "MusicCast creates AVTransport without an encoding, and Bose SoundTouch no longer passes one, so removing that field breaks no caller.",
+   "file": "music_assistant/providers/musiccast/player.py",
+   "line": 176
+  },
+  {
+   "fact": "get_recent_exceptions became async, and its only caller in the server awaits it.",
+   "file": "music_assistant/controllers/config/troubleshoot/ai.py",
+   "line": 482
+  },
+  {
+   "fact": "The new verify_ssl argument of get_embedded_image defaults to True, so callers that do not pass it, such as the cloud filesystem provider, still verify certificates.",
+   "file": "music_assistant/providers/filesystem_cloud/base.py",
+   "line": 217
+  },
+  {
+   "fact": "Announcement locks are taken in sorted player id order and before any playback lock, so two announcements that share a speaker do not deadlock.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1107
+  },
+  {
+   "fact": "The play start falls back to the seek position of the stream details when no earlier play of the item still runs, so items that do not repeat keep their old position.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 138
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found in this backport. Two minor points: removing the ListenBrainz top tracks leaves two helper methods without a caller.",
+ "request_id": "server-9341-push-6eb8bef192cf",
+ "seconds": 230.79610955599998,
+ "credits": 352.58582
+}
