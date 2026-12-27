@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "652b5ed1b7805ad7836fb98e7241ea8de25e8ffe",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 376,
+   "explanation": "`pcm_to_float` with `_read_pcm_samples` and `INTEGER_PCM_BITS` reimplements the s16/s24/s32-to-float32 conversion that `_to_float` and `_FULL_SCALE` in `controllers/streams/item_gain.py` already do, so the server now has two copies of the 24-bit unpacking and full-scale division to keep in sync. Move the existing conversion into this helper and have `GainStage` use it too.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 187,
+   "explanation": "This overview still says a live source goes \"through ffmpeg only when the format differs\", but integer PCM to f32le at the same rate and channel count now differs in format and skips ffmpeg. Only the Live Sources section was updated, so the README contradicts itself.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9475-issue-8108967962",
+ "seconds": 75.830425653,
+ "credits": 92.76108
+}
