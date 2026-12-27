@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "15032886ea1747d55eacda9ed7d9e6f87d4a71f3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 482,
+   "explanation": "`supports_include_next_in_collection` is passed to `RecommendationFolder`, but `pyproject.toml` still pins `music-assistant-models==1.1.278`, and the description says the field needs a models release that isn't out yet. Without the field, building the first row raises a TypeError that `_provider_rows` catches, so every built-in library row disappears from Discover.",
+   "fix": "Merge only after the models release with this field is out and its pin is bumped in `pyproject.toml` and `requirements_all.txt`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production code that calls `in_progress_items` directly uses keyword arguments, and the new parameter defaults to False, so existing requests keep their results.",
+   "file": "music_assistant/providers/recommendations/__init__.py",
+   "line": 260
+  },
+  {
+   "fact": "The timestamp column added to the in progress query is safe because the result rows are read by column name, not by position.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1589
+  },
+  {
+   "fact": "The collection listing uses the same sequence order SQL as before, now from a shared constant, so the order of books and covers does not change.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4453
+  },
+  {
+   "fact": "The new index is created with IF NOT EXISTS on every start, after any migration, so existing databases get it without a DB_SCHEMA_VERSION bump.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 696
+  },
+  {
+   "fact": "The changed signature of `_get_row_items` is safe because its only callers are the items command and `browse` in the same file, and both pass the new filters object.",
+   "file": "music_assistant/controllers/music/recommendations/controller.py",
+   "line": 135
+  }
+ ],
+ "unread": [],
+ "summary": "One critical point: the models release and its pin bump must land before merge, or the library rows disappear from Discover. The next-in-series query matches the spec and the order autoplay uses, and the API schema bump from 145 to 147 covers the new parameters.",
+ "request_id": "server-9494-issue-8122231340",
+ "seconds": 152.722416937,
+ "credits": 127.8307
+}
