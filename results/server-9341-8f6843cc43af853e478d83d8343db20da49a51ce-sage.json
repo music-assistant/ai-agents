@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8f6843cc43af853e478d83d8343db20da49a51ce",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 756,
+   "explanation": "This backport to `stable` runs a new data migration: it marks every music provider config and then rewrites the stored 12 hour library sync schedules to 24 hours once the provider loads. Leave the schedule change (c1dd350) and its migration out of 2.11.3 and let them ship with the next release.",
+   "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+   "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 809,
+   "explanation": "Removing the ListenBrainz top tracks leaves `can_look_up_recordings()` without any caller, and `store_listed_external_item()` in `media/base.py` is now only called from tests, so `get_listed_external_item()` in the queue loader no longer has anything writing the entries it reads. Remove these leftovers together with the feature.",
+   "principle": "Prefer the simplest solution that works, and keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  }
+ ],
+ "request_id": "server-9341-push-8f6843cc43af",
+ "seconds": 133.498615156,
+ "credits": 295.70064
+}
