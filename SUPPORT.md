@@ -34,7 +34,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
   </details>
 
-- [support#7453 Apple Music: removing a favorite sets the song to "Suggest Less" (rating -1) and does not clear the favorite on the library copy](https://github.com/music-assistant/support/issues/7453) · NOTHING_TO_SAY · 13 days · Maintainer took over and said 2.11 fixes this. Reporter suspects from the rc9 code that library-copy favorites stay and will test on 2.11. No reply posted; flagged for the team.
+- [support#7453 Apple Music: removing a favorite sets the song to "Suggest Less" (rating -1) and does not clear the favorite on the library copy](https://github.com/music-assistant/support/issues/7453) · NOTHING_TO_SAY · 14 days · Maintainer took over and said 2.11 fixes this. Reporter suspects from the rc9 code that library-copy favorites stay and will test on 2.11. No reply posted; flagged for the team.
 - [support#7491 SiriusXM Xtra channels stop after the first track: next tracks return HTTP 404](https://github.com/music-assistant/support/issues/7491) · held, NEEDS_REPORTER_INFO · 10 days · The Bob Seger content played fine, but it's unclear what kind it was. Asked whether it was an artist station, an Xtra channel or a live channel before narrowing the Xtra 404 cause.
 
   <details><summary>The held draft</summary>
@@ -88,7 +88,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 - [support#7657 HA restart cuts off the playing track on a Home Assistant media player; the next track starts in the same stream](https://github.com/music-assistant/support/issues/7657) · NEEDS_DECISION · 3 days · HA restart skips the current ESPHome flow track despite an uninterrupted HTTP connection. The local patch and code point to premature buffer cleanup; referred the detach behavior for a maintainer decision.
 - [support#7671 AirPlay soundbar (JBL Bar 800) drops out of sync group every hour on DHCP renewal](https://github.com/music-assistant/support/issues/7671) · CONFIRMED_FROM_CODE · 2 days · The renewal debug excerpt confirms AirPlay teardown immediately before rediscovery. Explained the silent mDNS timeout and its remaining uncertainty; ready for maintainer review.
 - [support#7675 Group volume and mute are locked when the group's leader has no volume control](https://github.com/music-assistant/support/issues/7675) · NEEDS_DECISION · 2 days · LedFx-led Sendspin groups lose both UI controls despite working server commands. The frontend capability check matches the report; flagged for maintainer review.
-- [support#7681 Sonos speakers losing connection](https://github.com/music-assistant/support/issues/7681) · NOTHING_TO_SAY · 1 day · The reporter answered the maintainer's network topology question, confirming two routers. The maintainer is handling the investigation.
+- [support#7681 Sonos speakers losing connection](https://github.com/music-assistant/support/issues/7681) · NOTHING_TO_SAY · 2 days · The reporter answered the maintainer's network topology question, confirming two routers. The maintainer is handling the investigation.
 - [support#7687 Track-based Endless Mix stops after seed song with Apple Music](https://github.com/music-assistant/support/issues/7687) · FIXED_BY_OPEN_PR · 1 day · Reporter isolated the recommendation diversity difference between Apple Music and Spotify. Open music-assistant/server#9460 addresses sparse mixes separately from merged playback fix #9456. Maintainer retains the conversation.
 - [support#7692 Mobile menu is too low to Access](https://github.com/music-assistant/support/issues/7692) · NOTHING_TO_SAY · 1 day · The maintainer took over troubleshooting. The reporter confirmed that the Home Assistant app works, Firefox improves when its toolbar disappears, and Chrome remains affected despite layout changes.
 - [support#7704 Smart Playlist with “Only favorites” shows tracks but Update metadata leaves the cover blank](https://github.com/music-assistant/support/issues/7704) · NEEDS_DECISION · today · Reporter confirmed that removing only the favourites filter restores artwork. Acknowledged the comparison and left the decision about whose favourites determine shared covers with the maintainers.
@@ -111,6 +111,21 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
   </details>
 
+- [support#7714 StreamTheWorld radio stations fail to start due to 5-second socket read timeout](https://github.com/music-assistant/support/issues/7714) · CONFIRMED_FROM_CODE · today · Confirmed StreamTheWorld startup failures caused by the five-second radio probe read timeout. Reporter verified that 15 seconds restores playback; timeout handling needs maintainer attention.
+- [support#7715 Low quality indicator below 256kbps](https://github.com/music-assistant/support/issues/7715) · held, FEATURE_REQUEST · today · Reporter requested a lower LQ threshold for VBR purchases. Explained the documented cutoff and identified the proposed 192 kbps threshold as a feature request.
+
+  <details><summary>The held draft</summary>
+
+  Thanks for the example! A VBR track targeting 256 kbps can average 249 kbps and receive an LQ label because Music Assistant uses the reported bitrate rather than the encoder’s target. The [Audio Pipeline documentation](https://www.music-assistant.io/audiopipeline/#basic-view) defines LQ as “a lossy codec below 256 kbps”. Lowering that threshold to 192 kbps would be a feature request rather than a bug fix.
+
+  **Before the revision:**
+
+  Thanks for the example! A VBR track targeting 256 kbps can indeed average 249 kbps and get an LQ label. The [Audio Pipeline documentation](https://www.music-assistant.io/audiopipeline/#basic-view) defines LQ as “a lossy codec below 256 kbps”, and Music Assistant uses the reported bitrate rather than the encoder’s target. Lowering that threshold to 192 kbps would be a feature request rather than a bug fix.
+
+  **Why it was held:** The first check requested removal of the waiting-for-user state. The revised status correctly waits on the team, but the state still says waiting-for-user despite asking nothing of the reporter.
+
+  </details>
+
 
 ## Hardware hand-offs
 
@@ -120,7 +135,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 ## Waiting on reporters
 
 - [support#7576 Problem creating lists of favorite playlists](https://github.com/music-assistant/support/issues/7576) · LIKELY_CAUSE · 7 days · Corrected local playlist test establishes that the action sees no favorite state before filtering. Explained null and disabled Plex entries; asked whether the favorite persists after reloading Music Assistant.
-- [support#7629 Sendspin:](https://github.com/music-assistant/support/issues/7629) · NOTHING_TO_SAY · 4 days · The reporter clarified the VLAN setup and speaker availability and will supply the requested verbose log. marcelveldt is handling the investigation.
+- [support#7629 Sendspin:](https://github.com/music-assistant/support/issues/7629) · NOTHING_TO_SAY · 5 days · The reporter clarified the VLAN setup and speaker availability and will supply the requested verbose log. marcelveldt is handling the investigation.
 - [support#7653 Spotify Connect:](https://github.com/music-assistant/support/issues/7653) · LIKELY_CAUSE · 3 days · Explained the difference between Spotify Connect and the Spotify music provider and asked whether the latter is configured.
 - [support#7658 HA restart: the queue of a Home Assistant media player jumps to the stream's first track at 0:00 while the device plays on](https://github.com/music-assistant/support/issues/7658) · LIKELY_CAUSE · 3 days · Repeated HA reattachments reset the flow queue while audio continues. The missing-time fallback fits the symptoms; requested timing values across a reload to confirm.
 - [support#7659 play_media with option "add" cancels a pending Next/Previous (1 s debounce): the skip is lost](https://github.com/music-assistant/support/issues/7659) · LIKELY_CAUSE · 3 days · A queue add appears to cancel the one-second Next/Previous timer. Asked for a delayed-add control test to isolate the timing dependency.
@@ -133,5 +148,6 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
 ## Answered today
 
+- [support#7714 StreamTheWorld radio stations fail to start due to 5-second socket read timeout](https://github.com/music-assistant/support/issues/7714) · CONFIRMED_FROM_CODE · today · Confirmed StreamTheWorld startup failures caused by the five-second radio probe read timeout. Reporter verified that 15 seconds restores playback; timeout handling needs maintainer attention.
 - [support#7708 Sync Group drops playback when any bridged audio player (Squeezelite or Cast/AirPlay) is grouped with a Sendspin visualizer (MA 2.11.2)](https://github.com/music-assistant/support/issues/7708) · NEEDS_REPORTER_INFO · today · Sync Groups drop bridged audio players when paired with a visualizer. Requested a complete Squeezelite-ESP32 and LedFx playback log to identify the first failure.
 - [support#7704 Smart Playlist with “Only favorites” shows tracks but Update metadata leaves the cover blank](https://github.com/music-assistant/support/issues/7704) · NEEDS_DECISION · today · Reporter confirmed that removing only the favourites filter restores artwork. Acknowledged the comparison and left the decision about whose favourites determine shared covers with the maintainers.
