@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f7bdd9f1f43437d42d2a56ea57e680f440ef60e8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 1215,
+   "explanation": "The corrective seek can still be falsely confirmed by a `buffering` report at 0 because `_seek()` accepts any position within 3000 ms of its target. If the engine drops the seek while loading, that report releases audio from Spotify's resume point anyway; require confirmation from actual playback before accepting the corrected start."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 1213,
+   "explanation": "Replacing the delivery without releasing the old cushion can permanently block the capture reader in `_hand_over()`. The cushion is bounded by chunk count, not bytes, so short FIFO reads can fill it before the five-second timeout; release and unblock the old delivery before replacing it."
+  }
+ ],
+ "request_id": "server-9503-push-f7bdd9f1f434",
+ "seconds": 16.115366194000046,
+ "credits": 68.16976
+}
