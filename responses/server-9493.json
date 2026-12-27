@@ -1,8 +1,9 @@
 [
  {
   "request_id": "server-9493-issue-8121641515",
-  "attempt": 1,
-  "time": "2026-12-27T13:42:14Z",
+  "attempt": 2,
+  "time": "2026-12-27T13:51:29Z",
+  "talk_at": "2026-12-27T13:43:22Z",
   "action": "review",
   "requested_by": "fmunkes",
   "head_sha": "c44d1aec164b8b361c87539439b9959e5e3c045e",
@@ -10,24 +11,39 @@
    "issue-8121641515"
   ],
   "legs": {
-   "claude": "no-run",
-   "grok": "no-run",
-   "sage": "no-run"
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
   },
-  "judge": "no-run",
+  "judge": "ok",
   "review": {
    "full_head": null,
-   "mode": null
+   "mode": "full"
   },
-  "still_open": [],
-  "verdict": null,
+  "still_open": [
+   "[critical] music_assistant/models/music_provider.py:1286: The default batch calls on_played once per report and no real provider overrides it. One mark_older_episodes_played action therefore sends requests per episode of the listing, without a cap; Pocket Casts sends three each. The usage policy and",
+   "[critical] music_assistant/models/music_provider.py:1293: gPodder's _post turns every HTTP error status, 429 included, into a RuntimeError that on_played only logs at debug level, and its client has no throttler. VRT MAX's on_played also catches VrtApiError and VrtAuthError. The batch never sees the",
+   "[problem] music_assistant/controllers/music/media/podcasts.py:328: rank_episodes_by_date gives undated episodes the lowest positive positions, and Audiobookshelf falls back to a 1-based counter next to millisecond timestamps. In a partly dated podcast the 0 < position check therefore counts undated",
+   "[problem] music_assistant/controllers/music/controller.py:4534: The background batch can run for minutes on a long podcast, and nothing orders it against later reports. An episode marked as unplayed meanwhile is reported as played afterwards, and its playlog row is gone, so the listing shows it as p",
+   "[problem] music_assistant/controllers/music/controller.py:4468: _resolve_playlog_item returns without suspending for full media items, which is what mark_older_episodes_played passes. The comprehension therefore runs over the whole listing without yielding, which the event loop standard names as a p",
+   "[problem] music_assistant/controllers/music/media/podcasts.py:328: The position lookup and the filter both scan the full episode listing (limit=0) with no suspending await, which the event loop standard names as a problem for podcast episodes.",
+   "[problem] music_assistant/controllers/music/controller.py:4484: deferred_commit only batches the commit; every item and user still gets its own upsert or delete on the shared connection. The library query standard says to avoid a query per item in a loop.",
+   "[problem] music_assistant/models/music_provider.py:1302: describe_sync_error exists in the same module to keep whole API responses out of the log and the task failure list. Both new error handlers put the raw exception text in each.",
+   "[problem] music_assistant/controllers/music/controller.py:4523: _end_position returns 0 for an unknown duration. gPodder's update_progress sends position 0 as a 'new' action, and Pocket Casts takes its mark-unplayed branch. The gPodder action is newer than the playlog row, so the reloaded listing ca"
+  ],
+  "verdict": "not-ready-yet",
   "posted": [
    "https://github.com/music-assistant/server/pull/9493#issuecomment-8121725499"
   ],
   "said": {},
-  "outcome": "incomplete",
+  "outcome": "posting",
   "memory": [],
-  "read_all": false,
-  "backport_applies": null
+  "read_all": true,
+  "schema": {},
+  "hardware": {
+   "needed": false,
+   "ok": true
+  },
+  "open_points": []
  }
 ]
