@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "83822251bb07e4ec3bdec71b18d862e57c7937d3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "requirements_all.txt",
+   "line": 26,
+   "explanation": "The Dockerfile still pins base image 1.8.0, which should hold the PyAV 19.0.2 wheel that dev requires until now. Its version check exits with an error when that wheel differs from the required 19.1.0, so the server image can't be built, and the pytest job stops on the same check.",
+   "fix": "Run the Build base image workflow on this branch with the next minor version (1.9.0 if free), then set BASE_IMAGE_VERSION in the Dockerfile to it. That build also shows whether PyAV 19.1.0 compiles against the pinned FFmpeg 9.0.3."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The image build requires the base image's PyAV wheel to have exactly the version the requirements resolve to, so this bump is only safe together with a new base image and pin.",
+   "file": "Dockerfile",
+   "line": 70
+  },
+  {
+   "fact": "The only direct PyAV use in the server code is the FLAC encoder. It sets its options on a codec context it creates itself, not through a stream, so the stream attribute deprecations in 19.1.0 don't affect it.",
+   "file": "music_assistant/providers/squeezelite/bridge_flac.py",
+   "line": 66
+  },
+  {
+   "fact": "The base image builds PyAV from the version in the Sendspin manifest, which this PR raises together with requirements_all.txt, so a rebuild from this branch picks up 19.1.0.",
+   "file": "Dockerfile.base",
+   "line": 126
+  }
+ ],
+ "unread": [],
+ "summary": "One critical point: the PyAV bump needs a rebuilt base image and a new BASE_IMAGE_VERSION pin, otherwise the image build and the tests fail on the version check. The two version pins themselves are consistent.",
+ "request_id": "server-9515-push-569a2ba1669d",
+ "seconds": 51.62490000899999,
+ "credits": 55.22136
+}
