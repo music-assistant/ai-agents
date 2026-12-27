@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7bc863885f067d611059e85afe90add7567861ab",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Not plausible in normal use. Outside remote-only mode the server picker offers no remote ID, so a regular user gets a remote sign-in form only through step 4, after the current host and any stored address failed to connect. A direct address would have to be saved or become reachable during the few minutes of the sign-in. Even then the new sign-in stays saved for its own remote server and is not sent to the other one.",
+    "file": "src/composables/login/useAutoConnect.ts",
+    "line": 642
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The only writer of this key is saveRemoteSignIn, which always stores valid JSON with a remote ID and a timestamp in this tab's session storage. Nothing in normal use can leave a corrupt or partial entry, and the entry is removed before it is parsed, so a failure could not repeat.",
+    "file": "src/helpers/external_login.ts",
+    "line": 170
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "getParticipantStorageContext still builds the same connection identity inline, with the same logic as the new shared helper. Both give the same result today, so this is an optional cleanup.",
+    "file": "src/composables/music-quiz/useMusicQuizPlayer.ts",
+    "line": 537
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "The PR does not link backlog#123: the number appears only in the example text of the PR template. This PR is about saved sign-ins."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "The PR does not link backlog#123: the number appears only in the example text of the PR template."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`, with at most one dialog open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "The PR does not link backlog#123: the number appears only in the example text of the PR template."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "The PR does not link backlog#123: the number appears only in the example text of the PR template. The PR adds no UI components."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Outside remote-only mode, a sign-in that returns over Remote Access was saved without its server, so the sign-in form was shown again. Save it with the remote ID recorded when the sign-in started, and add a test for this return path.",
+    "raised_by": [
+     "pullreview-6522118501",
+     "review-5067017146"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and is well covered by tests. The earlier Remote Access issue is fixed: even outside remote-only mode, the app now remembers which server the user started signing in to, so they no longer see the sign-in form again when they return. The new tests cover that case.\n\nNo further changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed: the earlier Remote Access sign-in problem is fixed and tested. Only one optional cleanup remains, reusing the new connection identity helper in the music quiz code."
+ },
+ "request_id": "frontend-3817-issue-8124084339",
+ "seconds": 55.94108282800005,
+ "credits": 65.85966
+}
