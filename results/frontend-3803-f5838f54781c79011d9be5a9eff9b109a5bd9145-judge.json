@@ -6,86 +6,102 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Cancelling calls api.disconnect(), which rejects the pending options request. fetchAuthProviders then clears the methods and the auto-launch ID, so no countdown can start. What remains is the login step showing after a cancel within that single short request. The code before this PR did the same (fetch, then step = login), so it is neither new here nor likely in normal use.",
-    "file": "src/composables/useExternalSignIn.ts",
-    "line": 190
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Cancelling disconnects the API, which rejects the pending sign-in options request. The handler then clears the methods and the auto-launch provider, so no countdown can start this way. What remains is that showLogin can replace the server selection with the login form if the user cancels during that one short request. The base code did the same, setting the login step after the same await, so this PR doesn't introduce it.",
+    "file": "src/composables/login/useSignInStep.ts",
+    "line": 86
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The one-line comment says why this step uses the status message as its title and shows no separate message, which the return alone doesn't tell.",
+    "reason": "The comment explains why this step uses the status message as its title and shows no separate message. It doesn't restate the return.",
     "file": "src/components/login/LoginProgress.vue",
     "line": 50
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#187: the password form can be hidden by policy.",
+    "requirement": "backlog#187: The password form can be hidden by policy.",
     "status": "met",
-    "evidence": "src/composables/login/useSignInStep.ts:57; tests/views/Login.test.ts, 'with password sign-in off: shows only the buttons of the methods'"
+    "evidence": "src/composables/login/useSignInStep.ts:57 and src/components/login/LoginSignIn.vue:12; tests in tests/views/Login.test.ts:2306"
    },
    {
-    "requirement": "backlog#187: the password form always comes back with ?local=1.",
+    "requirement": "backlog#187: The password form always comes back with ?local=1.",
     "status": "met",
-    "evidence": "src/helpers/login_page.ts:12; tests/views/Login.test.ts, 'shows the form for ?local=1, which stays in the address'"
+    "evidence": "src/helpers/login_page.ts:12 and src/composables/login/useSignInStep.ts:77; tests in tests/views/Login.test.ts:2306"
    },
    {
-    "requirement": "backlog#187: auto-launch with an escape hatch.",
+    "requirement": "backlog#187: Auto-launch of a sign-in method with an escape hatch.",
     "status": "met",
-    "evidence": "src/composables/login/useSignInStep.ts:85 and :104; tests/views/Login.test.ts, 'with a method that opens by itself'"
+    "evidence": "src/composables/login/useSignInStep.ts:85 and :103; tests in tests/views/Login.test.ts:2368"
    },
    {
-    "requirement": "backlog#187: tests, for the part this PR covers.",
+    "requirement": "backlog#187: Error states (screenshots).",
     "status": "met",
-    "evidence": "tests/views/Login.test.ts, 'the sign-in policy of the server'; tests/composables/useExternalSignIn.test.ts; src/helpers/login_page.test.ts"
+    "evidence": "For the part this PR covers: an auto-launch that can't start and a refused sign-in both show their reason, tested in tests/views/Login.test.ts:2368. Screenshots of the new screens are in the description."
    },
    {
-    "requirement": "backlog#187: the three emits towards App.vue stay as they are.",
+    "requirement": "backlog#187: Tests.",
     "status": "met",
-    "evidence": "src/composables/useConnectFlow.ts:183, :224 and :303 still emit connected, authenticated and local-connect; the diff doesn't change them"
+    "evidence": "For the part this PR covers: tests/views/Login.test.ts:2233, src/helpers/login_page.test.ts, tests/composables/useExternalSignIn.test.ts, tests/plugins/auth.test.ts"
    },
    {
-    "requirement": "backlog#187: Home Assistant on the same path, the hand-back with state, the removed length-8 rule and the reason of a failed sign-in next to its button.",
+    "requirement": "backlog#187: The three emits towards App.vue stay as they are.",
+    "status": "met",
+    "evidence": "The connected, local-connect and authenticated emits are unchanged in src/composables/useConnectFlow.ts"
+   },
+   {
+    "requirement": "backlog#187: Home Assistant on the same path, with the remote button following supports_remote_app, hand-back with state and the length-8 rule removed.",
     "status": "not-applicable",
-    "evidence": "Outside this PR, which covers the hidden password form, ?local=1 and auto-launch; the backlog item lists frontend#3781 and frontend#3788 for Home Assistant on a direct connection and the failure reason."
+    "evidence": "The backlog item assigns only the hidden password form, ?local=1 and auto-launch with its way out to this PR."
    },
    {
-    "requirement": "backlog#187: the parity PRs, the PKCE helpers, a button for every method and the one-time code on plain http.",
+    "requirement": "backlog#187: The already ticked items (parity PRs, PKCE helpers, method buttons, one-time code on plain http).",
     "status": "not-applicable",
-    "evidence": "Already ticked in the backlog item, through other PRs."
+    "evidence": "The backlog item lists these as done in earlier PRs."
    },
    {
-    "requirement": "backlog#123: wizard page at /onboarding.",
+    "requirement": "backlog#123: Route onboarding at /onboarding, with the trigger in App.vue routing there.",
     "status": "not-applicable",
-    "evidence": "Only named as an example in the PR template's comment; this PR doesn't cover it."
+    "evidence": "The PR description names backlog#187 as its item; this PR doesn't cover the onboarding wizard."
+   },
+   {
+    "requirement": "backlog#123: The page renders the current step inline with back, next, skip and progress.",
+    "status": "not-applicable",
+    "evidence": "The onboarding wizard is outside this PR."
+   },
+   {
+    "requirement": "backlog#123: A step that adds a provider opens the existing AddProviderDialog.",
+    "status": "not-applicable",
+    "evidence": "The onboarding wizard is outside this PR."
+   },
+   {
+    "requirement": "backlog#123: shadcn/Tailwind from src/components/ui only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "The onboarding wizard is outside this PR."
    }
   ],
   "human_points": [
    {
-    "point": "Leaving a party or quiz from the guest menu could open an external sign-in page automatically.",
+    "point": "Guests who leave a party or quiz from the guest menu can be sent straight to an external sign-in page.",
     "raised_by": [
      "review-5062380252"
     ],
-    "settled_by": [
-     "pullreview-6516734111"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Two login tests passed even when a pending sign-in was saved when it shouldn't be.",
+    "point": "Two login tests always report no pending sign-ins, even when the login page saved one.",
     "raised_by": [
      "review-5062989616"
     ],
-    "settled_by": [
-     "pullreview-6517366161"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -95,7 +111,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The login page follows the server's sign-in policy and meets the requirements for this part of backlog#187.\n\nBoth earlier issues are fixed. Guests can now leave a party or quiz from the guest menu without automatically opening an external sign-in page. The two login tests now fail if the page saves a pending sign-in when it shouldn't.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The login page respects the server's sign-in policy and meets the requirements for this part of backlog#187.\n\nBoth earlier issues are fixed. Guests can now leave a party or quiz from the guest menu without being redirected to an external sign-in page. The two login tests now catch cases where the page saves a pending sign-in when it shouldn't.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -105,13 +121,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The part of backlog#187 where policy can hide the password form, ?local=1 brings it back, and a sign-in method can open by itself with a way out.",
+    "covers": "backlog#187: the password form hidden by policy, ?local=1 for the complete login page, and auto-launch of a sign-in method with a way out.",
     "draft": null
    }
   },
-  "summary": "No changes needed: both new findings were rejected, the covered part of backlog#187 is met and both earlier points are fixed. The description says this merges after music-assistant/server#9461."
+  "summary": "No changes requested; this part of backlog#187 is met and both earlier points are fixed. The description says it merges after music-assistant/server#9461."
  },
- "request_id": "frontend-3803-issue-8112743495",
- "seconds": 57.619752563999995,
- "credits": 65.47628
+ "request_id": "frontend-3803-push-f5838f54781c",
+ "seconds": 71.363445584,
+ "credits": 73.6968
 }
