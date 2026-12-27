@@ -1,0 +1,230 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c44d1aec164b8b361c87539439b9959e5e3c045e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The default batch calls on_played once per report and no real provider overrides it. One mark_older_episodes_played action therefore sends requests per episode of the listing, without a cap; Pocket Casts sends three each. The usage policy and the repository's review standards name this pattern as critical.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1286
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "gPodder's _post turns every HTTP error status, 429 included, into a RuntimeError that on_played only logs at debug level, and its client has no throttler. VRT MAX's on_played also catches VrtApiError and VrtAuthError. The batch never sees these errors, so it keeps sending after a service asked to wait, and the task lists no failure.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1293
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "rank_episodes_by_date gives undated episodes the lowest positive positions, and Audiobookshelf falls back to a 1-based counter next to millisecond timestamps. In a partly dated podcast the 0 < position check therefore counts undated episodes as older, against the PR's own description.",
+    "file": "music_assistant/controllers/music/media/podcasts.py",
+    "line": 328
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "episodes() can return an incomplete listing, but the providers that were checked fetch the whole listing before they yield the first episode, so a failure part way is unlikely in normal use. The effect is limited to some older episodes staying unplayed, and running the command again fixes it.",
+    "file": "music_assistant/controllers/music/media/podcasts.py",
+    "line": 322
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The background batch can run for minutes on a long podcast, and nothing orders it against later reports. An episode marked as unplayed meanwhile is reported as played afterwards, and its playlog row is gone, so the listing shows it as played again. It needs an action during the run and can be corrected by hand, so it is not critical.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4534
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_resolve_playlog_item returns without suspending for full media items, which is what mark_older_episodes_played passes. The comprehension therefore runs over the whole listing without yielding, which the event loop standard names as a problem.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4468
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The position lookup and the filter both scan the full episode listing (limit=0) with no suspending await, which the event loop standard names as a problem for podcast episodes.",
+    "file": "music_assistant/controllers/music/media/podcasts.py",
+    "line": 328
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "deferred_commit only batches the commit; every item and user still gets its own upsert or delete on the shared connection. The library query standard says to avoid a query per item in a loop.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4484
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "describe_sync_error exists in the same module to keep whole API responses out of the log and the task failure list. Both new error handlers put the raw exception text in each.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1302
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private _mark_items method has a multi-line docstring with a parameter list, which the team's review guidelines list as a minor point.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4456
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_end_position returns 0 for an unknown duration. gPodder's update_progress sends position 0 as a 'new' action, and Pocket Casts takes its mark-unplayed branch. The gPodder action is newer than the playlog row, so the reloaded listing can show the episode as unplayed.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4523
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "mark_items_played doesn't pass report_in_background, so the call waits for every provider report although the played state is already stored. This only slows down large selections.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 2290
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#698: music/mark_items_played marks several items as played in one call.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/controller.py:2290; covered by test_marked_items_reach_only_the_users_account"
+   },
+   {
+    "requirement": "backlog#698: music/mark_items_unplayed marks several items as unplayed in one call.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/controller.py:2301; covered by test_marked_items_reach_only_the_users_account"
+   },
+   {
+    "requirement": "backlog#698: MusicProvider.on_played_batch, so providers that sync progress can report everything in one request.",
+    "status": "met",
+    "evidence": "music_assistant/models/music_provider.py:1274 adds the method and controller.py:4534 calls it once per account; no real provider overrides it yet"
+   },
+   {
+    "requirement": "backlog#702: One command marks every episode of a podcast older than a given one as played.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/media/podcasts.py:322; covered by test_marking_older_episodes_played"
+   },
+   {
+    "requirement": "backlog#702: The command uses the batch marking of #698.",
+    "status": "met",
+    "evidence": "mark_older_episodes_played calls _mark_items, which reports through on_played_batch (music_assistant/controllers/music/controller.py:4534)"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @fmunkes! Both backlog items are covered, but we need to fix how Music Assistant reports changes to music services before we can merge this.\n\n**Requested changes**\n\n1. [CRITICAL] One click on a long podcast can send an unlimited number of requests to a music service (see the comment on `music_provider.py`).\n2. [CRITICAL] Music Assistant can keep sending requests after a service asks it to wait without showing any failures in the task (see the comment on `music_provider.py`).\n3. [PROBLEM] Episodes with no date can be marked as played even when we don't know whether they're older (see the comment on `podcasts.py`).\n4. [PROBLEM] A background update can undo a user's decision to mark an episode as unplayed (see the comment on `controller.py`).\n5. [PROBLEM] gPodder and Pocket Casts can mark an episode as unplayed when the user marks it as played but its duration is unknown (see the comment on `controller.py`).\n6. [PROBLEM] Preparing a long list of episodes for the play history can block other work in Music Assistant (see the comment on `controller.py`).\n7. [PROBLEM] Finding the selected episode and picking out older ones can also block other work while Music Assistant scans the list (see the comment on `podcasts.py`).\n8. [PROBLEM] Updating play history still takes a separate database operation for every item and user (see the comment on `controller.py`).\n9. [PROBLEM] A service's entire response can end up in the log and the task's failure list (see the comment on `music_provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1286,
+    "body": "[CRITICAL] All current providers use this default, so marking older episodes as played sends at least one request per episode with no upper limit. Pocket Casts sends three per episode. To meet our [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md), send updates in bulk where the service supports it and cap or skip the reports where it doesn't.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1293,
+    "body": "[CRITICAL] gPodder and VRT MAX catch service errors themselves, so the batch can keep sending requests after the service asks us to wait, and the task shows no failures. Pass those errors back to the batch so it can stop and list the failure. gPodder has no request throttling, but it already accepts a list of actions, so send them together in one request.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/podcasts.py",
+    "line": 328,
+    "body": "[PROBLEM] When only some episodes have dates, both the date ranking and Audiobookshelf's fallback numbering give undated episodes low positive positions, making them look older than the selected episode. Leave those episodes alone when their place is unknown. Looking up the selected episode and filtering for older ones can also block other work for the whole scan, so use loops that yield with `await asyncio.sleep(0)` on each item, as described in the [server guidelines](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4534,
+    "body": "[PROBLEM] Reporting a long podcast in the background can take minutes. If the user marks an episode as unplayed in the meantime, the older update can reach the service afterwards and make the episode show as played again. Skip outdated reports or send conflicting updates in order so the user's latest choice wins.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4523,
+    "body": "[PROBLEM] When an episode's duration is unknown, marking it as played sends a playback position of zero. gPodder and Pocket Casts read that as unplayed even though the report says the episode is finished. Have both providers check `fully_played` before interpreting the position.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4468,
+    "body": "[PROBLEM] When marking older episodes, Music Assistant already has the full episode details, so preparing each item here doesn't pause to let other work run. On a long podcast that can hold up the rest of Music Assistant for the entire list. Use a loop that yields with `await asyncio.sleep(0)` after each item, as described in the [server guidelines](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4484,
+    "body": "[PROBLEM] Saving all the changes together still leaves the shared database connection handling a separate write or delete for every item and user. For large selections, use bulk writes and deletes as described in the [server guidelines](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md), while keeping the existing behavior that manually marking an item as played doesn't count as a play.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1302,
+    "body": "[PROBLEM] When a service rejects an update, the error text can include its entire response, which then appears in both the log and the task's failure list. Use `describe_sync_error` to keep the message brief here and in the batch error handler at `music_assistant/controllers/music/controller.py:4539`.",
+    "suggestion": "                message = (\n                    f\"Unable to report the play of {report.media_item.name}: \"\n                    f\"{describe_sync_error(err)}\"\n                )"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Marking several items as played or unplayed in one call with a batch hook for music providers (backlog#698), and marking all older episodes of a podcast as played (backlog#702).",
+    "draft": null
+   }
+  },
+  "summary": "Both backlog items are covered, but reporting older episodes sends an uncapped number of requests per click and can continue after a service asks to wait. Seven further problems need fixing."
+ },
+ "request_id": "server-9493-issue-8121641515",
+ "seconds": 165.33367195699998,
+ "credits": 124.40338
+}
