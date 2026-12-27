@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "getParticipantStorageContext() still builds the connection identity with the same ternary as the new getCurrentConnectionIdentity(). Both give the same result today, so reusing the helper is an optional cleanup.",
+    "reason": "getParticipantStorageContext still builds the same connection identity inline that the new getCurrentConnectionIdentity helper returns. Both give the same result today, so this is optional cleanup in a file the PR doesn't touch.",
     "file": "src/composables/music-quiz/useMusicQuizPlayer.ts",
     "line": 537
    },
@@ -18,11 +18,11 @@
     "ids": [
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The order is as described: a reachable current host or saved address is tried before signInRemoteId. It only matters outside remote-only mode, when a different direct server is reachable as the user returns from a remote sign-in, which is rare. The order predates this PR, and the token stays saved for its own server and is not sent to the other one, so the user only sees a sign-in form.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Outside remote-only mode, the page connects over Remote Access automatically only after the current host and any stored address failed or were absent. The case needs another tab on the same origin to save a reachable address within the ten minutes of the sign-in, which isn't normal use. The returned token also stays stored for its own server and is never sent to the other one.",
     "file": "src/composables/login/useAutoConnect.ts",
-    "line": 642
+    "line": 588
    },
    {
     "ids": [
@@ -30,7 +30,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Only saveRemoteSignIn writes this sessionStorage key, always as valid JSON with both remoteId and createdAt. A malformed entry or a missing timestamp has no plausible cause in normal use, and the entry is removed before it is parsed.",
+    "reason": "Only saveRemoteSignIn writes this key, always as valid JSON with both fields, in this tab's session storage. Nothing in normal use makes it malformed, and the entry is removed before it is parsed, so a bad value couldn't fail again on a reload.",
     "file": "src/helpers/external_login.ts",
     "line": 154
    }
@@ -39,27 +39,27 @@
    {
     "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's comment; this PR covers saved sign-ins, not the onboarding wizard."
+    "evidence": "The PR is about saved sign-ins. Its description names backlog#123 only as the example in the template's comment, not as a linked item."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR does not touch an onboarding page."
+    "evidence": "The PR doesn't link this item or touch an onboarding wizard; backlog#123 is only the template's example."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR does not touch provider dialogs."
+    "evidence": "The PR doesn't link this item or change provider dialogs; backlog#123 is only the template's example."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as an example in the PR template's comment; the PR adds no UI components."
+    "evidence": "The PR doesn't link this item and adds no UI components; backlog#123 is only the template's example."
    }
   ],
   "human_points": [
    {
-    "point": "Outside remote-only mode, a sign-in returning over Remote Access was saved without its server, so the sign-in form showed again.",
+    "point": "Outside remote-only mode, a sign-in returning over Remote Access was saved without its server, so the sign-in form showed again. Save it with the remote ID recorded at the start and add a test.",
     "raised_by": [
      "pullreview-6522118501",
      "review-5067017146"
@@ -78,7 +78,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good, with tests covering Remote Access, direct connections, guest sessions and dashboards. The earlier Remote Access issue is fixed: even outside remote-only mode, the app now saves the sign-in for the server where the user started it.\n\nNo changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover signing in, returning to the app and reconnecting to the right server.\n\nThe earlier Remote Access issue is fixed and covered by tests. Even outside remote-only mode, the app now remembers which server the user started signing in to, so they won't be asked to sign in again when they return.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -92,9 +92,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed: two minor points remain and one finding was rejected. The earlier Remote Access sign-in problem is fixed and covered by tests."
+  "summary": "No changes needed: saved sign-ins are kept to their own server, and the earlier Remote Access issue is fixed and tested. One optional cleanup remains."
  },
- "request_id": "frontend-3817-refresh-7bc863885f06-2612271637",
- "seconds": 55.831083148000005,
- "credits": 58.91432
+ "request_id": "frontend-3817-issue-8125193192",
+ "seconds": 53.181717687,
+ "credits": 61.85246
 }
