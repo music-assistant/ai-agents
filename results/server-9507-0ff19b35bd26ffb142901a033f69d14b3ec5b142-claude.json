@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0ff19b35bd26ffb142901a033f69d14b3ec5b142",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4796,
+   "explanation": "ReplayGain tags that Music Assistant wrote to 5.1 or 7.1 files before this change hold the loudness of the stereo mix, and the filesystem sync reads them back as provider values. They are now taken as the loudness of the surround sound, so with `write_replaygain_tags` on such a file plays 7.66 dB (7.1: 9.89 dB) too loud in stereo, and a 5.1 or 7.1 stream in its own layout gets no reduction.",
+   "fix": "Skip the offset when the provider value matches the stored `loudness_analysis` measurement of the item (within the 0.01 dB rounding of the tag), as that tag was written from it. Otherwise list this as a known limit in the streams README."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The conversion of a provider loudness returns 0 for sources of one or two channels, so stereo tracks from every caller of `set_track_loudness()` keep their gain.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4781
+  },
+  {
+   "fact": "The level offset returns 0 when the source or the stream has at most two channels, so stereo music and stereo streams get no surround reduction.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6418
+  },
+  {
+   "fact": "The new `level_offset` of `GainStage` defaults to 0, and its only construction in the server passes it explicitly.",
+   "file": "music_assistant/controllers/streams/item_gain.py",
+   "line": 137
+  },
+  {
+   "fact": "`fold_pcm_to_stereo()` accepts only 5.1 and 7.1, and for six and eight channels `get_fold_scale()` gives the same factor as the formula it replaces, so analysis and Sendspin get the same mix.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 364
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: ReplayGain tags that Music Assistant wrote to surround files before this change are now read as surround loudness, so those files play too loud. The rest of the level adjustment holds up, and the streams README now covers the third use of `pull_channel_count()`.",
+ "request_id": "server-9507-issue-8129710795",
+ "seconds": 120.723771014,
+ "credits": 105.39274
+}
