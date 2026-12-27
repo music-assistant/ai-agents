@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "244b44113adf6bb43563bb2e6945ba7820fa00e5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/index.ts",
+   "line": 2384,
+   "explanation": "The podcast's item_id is sent with the episode's provider, while PodcastEpisodeDetails.vue (lines 258-259) pairs it with episode.podcast.provider. If the two differ, for example when the episode points at a library podcast, the server looks up the id on the wrong provider and the action fails or hits another podcast; whether the server ever sends such an episode can't be settled from this repository.",
+   "fix": "Confirm that the server always gives both the same provider, or send episode.podcast.provider if the command can still resolve the episode with it."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/index.ts",
+   "line": 2324,
+   "explanation": "The bulk action was the only caller that passed `options` to markItemPlayed and markItemUnPlayed. Both remaining callers in ItemContextMenu.vue leave it out, so the parameter is now unused on both methods.",
+   "fix": "Drop the `options` parameter from both methods."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The bulk action still handles each failed batch itself and reports the total number of failed episodes in one toast, so one failing batch does not stop the others.",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 1764
+  },
+  {
+   "fact": "The single-item menu entries still call markItemPlayed and markItemUnPlayed, whose behavior is unchanged, so audiobooks and single episodes are unaffected by the batch commands.",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 1234
+  },
+  {
+   "fact": "The new listing handler only changes rows whose uri matches and that support a play log, so listings of other media types are unaffected by the extra event.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2879
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found. Two minor points: the provider sent with the podcast id should be confirmed against the server, and an `options` parameter is now unused.",
+ "request_id": "frontend-3813-issue-8121658807",
+ "seconds": 89.0949392,
+ "credits": 89.06698
+}
