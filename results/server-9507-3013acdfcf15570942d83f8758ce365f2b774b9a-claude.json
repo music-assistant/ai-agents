@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3013acdfcf15570942d83f8758ce365f2b774b9a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6405,
+   "explanation": "The new private method `_unfolded_level_offset` has a multi-line docstring with a parameter list, while the review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten it to one line, such as \"Return the gain in dB that brings an item to the level its stereo mix plays at.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_get_tracks_analysis` now returns values per analysis domain instead of merged ones. Its only two callers are updated, and `get_tracks_audio_metadata` merges the domains itself, lowest priority first, so the exported metadata keeps the same precedence.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1085
+  },
+  {
+   "fact": "`get_album_loudness` now returns the loudness of the stereo mix. Its only caller stores it as the album loudness of an item without a provider album value, and `_get_stereo_mix_loudness` converts an album value only when it equals the stored provider one.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4793
+  },
+  {
+   "fact": "Mono and stereo items, and every stereo stream, get a level offset of 0, so the offset does not change their gain.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6417
+  },
+  {
+   "fact": "`GainStage` takes the new `level_offset` with a default of 0.0, so callers that do not pass it keep their gain.",
+   "file": "music_assistant/controllers/streams/item_gain.py",
+   "line": 137
+  },
+  {
+   "fact": "`fold_pcm_to_stereo` now takes its scale from `get_fold_scale`, which gives the same factor as the old formula for the six and eight channels it accepts.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 364
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues, only one minor docstring point. Both earlier requests are handled: albums with partly tagged tracks keep their balance, and older ReplayGain tags are recognised by the stored measurement, with the remaining limit documented in the PR description and the streams README.",
+ "request_id": "server-9507-issue-8130443687",
+ "seconds": 184.82604974200004,
+ "credits": 152.9473
+}
