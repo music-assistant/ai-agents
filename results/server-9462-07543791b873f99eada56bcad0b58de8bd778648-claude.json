@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "07543791b873f99eada56bcad0b58de8bd778648",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1626,
+   "explanation": "The docstring of the private method `_play_track` grew from one line into a block with a parameter list. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Use one line, such as \"Play the given track on the game's playback session, hidden on displays unless told otherwise.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Items without the shown_as attribute make get_shown_as return None, so the changed display paths keep their old behavior outside a quiz.",
+   "file": "music_assistant/helpers/player.py",
+   "line": 163
+  },
+  {
+   "fact": "Plugins' on_queue_start is awaited before play_index, so a song started with REPLACE is hidden before the player gets its media.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1914
+  },
+  {
+   "fact": "Sonos builds its cloud queue items with player_media_from_queue_item, so they get the hidden title and logo too.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3214
+  },
+  {
+   "fact": "Resolving the currently playing item reads the queue item's media_item, not the displayed title, so hiding a song does not break that lookup.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1251
+  },
+  {
+   "fact": "from_cache drops only the shown_as attribute, so restored queues and snapshots keep their other item attributes, such as playback speed.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 346
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found, only one minor docstring point. The supplied spec describes an unrelated onboarding page, so the change was checked against its own description instead.",
+ "request_id": "server-9462-issue-8107093957",
+ "seconds": 129.77164654300003,
+ "credits": 121.62342
+}
