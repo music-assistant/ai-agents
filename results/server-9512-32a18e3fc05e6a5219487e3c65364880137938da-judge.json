@@ -1,0 +1,182 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "32a18e3fc05e6a5219487e3c65364880137938da",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method _fill_year_from_isrc has a multi-line docstring with a parameter list. The review guidelines list that as a minor style point; behaviour is not affected.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 845
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The diff removes the whole comment above the metadata-provider step. Only the part about the refresh condition became redundant, and the matching album step still has its introductory comment. The repository's instructions ask to keep existing comments unless removal is needed.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 776
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "status": "not-applicable",
+    "evidence": "backlog#123 appears only in the PR template's example comment in the description; this PR changes track release years in the server, not the frontend wizard."
+   },
+   {
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
+    "status": "not-applicable",
+    "evidence": "Frontend wizard work from the PR template's example link; unrelated to this server PR."
+   },
+   {
+    "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
+    "status": "not-applicable",
+    "evidence": "Frontend wizard work from the PR template's example link; unrelated to this server PR."
+   },
+   {
+    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Frontend wizard work from the PR template's example link; this PR has no frontend code."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Move the year lookup to the track metadata refresh so tracks that already have an ISRC get a year, and test it through the refresh with a library reload.",
+    "raised_by": [
+     "review-5067685062",
+     "review-5067755811",
+     "pullreview-6522867209"
+    ],
+    "settled_by": [
+     "review-5067742697",
+     "review-5068018078",
+     "review-5068030092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Catch only expected lookup failures and log them at debug level.",
+    "raised_by": [
+     "review-5067685065",
+     "pullreview-6522867209"
+    ],
+    "settled_by": [
+     "review-5067742863",
+     "review-5067755923"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Document the saved release year in the AcoustID README, or move the lookup out of set_identifiers().",
+    "raised_by": [
+     "pullreview-6522867209"
+    ],
+    "settled_by": [
+     "pullreview-6523158124"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Only look up missing years when online metadata is enabled.",
+    "raised_by": [
+     "review-5067944330",
+     "pullreview-6523158124"
+    ],
+    "settled_by": [
+     "review-5068018129",
+     "review-5068030215"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Retry sooner than 90 days after a temporary MusicBrainz failure, with a test.",
+    "raised_by": [
+     "review-5067944336",
+     "pullreview-6523158124"
+    ],
+    "settled_by": [
+     "review-5068018032",
+     "review-5068030024"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Sort and limit the ISRCs and save the earliest year found.",
+    "raised_by": [
+     "review-5067944340",
+     "pullreview-6523158124"
+    ],
+    "settled_by": [
+     "review-5068018078",
+     "review-5068030092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the PR description to say the lookup runs during the track metadata refresh.",
+    "raised_by": [
+     "pullreview-6523158124"
+    ],
+    "settled_by": [
+     "pullreview-6523444332"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Bypass the MusicBrainz cache on a manual refresh, with a test.",
+    "raised_by": [
+     "review-5068201997",
+     "pullreview-6523444332"
+    ],
+    "settled_by": [
+     "review-5068247479",
+     "review-5068258370"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Smart playlist year filters use only the album's year, so they ignore the saved track year. The author keeps track-year filtering in the linked server#8133; a maintainer still has to make the final call.",
+    "raised_by": [
+     "review-5068201993",
+     "pullreview-6523444332"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! The code looks good, and we have no further changes to request.\n\nThe lookup now runs during track metadata refresh, respects the online metadata setting, logs expected failures and retries sooner after temporary outages. It saves the earliest year from up to three sorted ISRCs and bypasses the MusicBrainz cache on manual refreshes. The PR description is up to date too.\n\nA maintainer will take it from here and decide whether filtering smart playlists by track release year can stay in [#8133](https://github.com/music-assistant/server/pull/8133). The existing filters use the album year.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Only two minor style points were confirmed, and no new changes are requested. The earlier smart playlist filtering point still awaits a maintainer's decision."
+ },
+ "request_id": "server-9512-push-32a18e3fc05e",
+ "seconds": 34.81549137000002,
+ "credits": 39.08352
+}
