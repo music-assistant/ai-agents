@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0ff19b35bd26ffb142901a033f69d14b3ec5b142",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4499,
+   "explanation": "The offset depends on whether this track's own `loudness` came from the provider, but it is also applied to a `loudness_album` that `get_album_loudness()` computed from the stored values of all tracks in the run. If a 5.1 album has tags on only some tracks, that value mixes layout and stereo-mix loudness, and tagged tracks then play 7.66 dB louder than measured ones on the same album value. Convert each track's value to stereo-mix loudness before averaging, and don't apply the per-track offset to a computed album value.",
+   "principle": "Tracks played as part of an album play at the loudness of the whole album, so the album keeps its balance; review covers correctness and bugs.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/streams/README.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4796,
+   "explanation": "Until this PR, Music Assistant wrote the stereo-mix loudness into the ReplayGain tag of 5.1/7.1 files, and a file sync stores that tag as provider loudness. Those existing values are now read as layout loudness, so the files play 7.66 dB (5.1) or 9.89 dB (7.1) too loud, in stereo too. Convert or recognise them (for example, a provider value equal to the stored `loudness_analysis` measurement), or state the trade-off in the description and the README's known limits.",
+   "principle": "MUST ship a migration when a change alters data existing installs already hold, unless it cannot be done faithfully or the installs recover on their own, in which case the trade-off is stated in the PR description.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+  }
+ ],
+ "request_id": "server-9507-issue-8129710795",
+ "seconds": 93.70071716999999,
+ "credits": 94.45214
+}
