@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "502aada7be7603bf69d620287fca1550531d957f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 345,
+   "explanation": "Duplicate detection only matches an identical timestamp, so a play made in Music Assistant and also scrobbled to Last.fm with a slightly different time previews as `would_import` and is counted twice in the statistics. Report plays of the same track within a tolerance window (e.g. around the track length) as `possible_duplicate`.",
+   "principle": "Prior project decision: importing listening from outside MA into `play_history` changes what the history means and feeds statistics, and a dedupe that only matches an identical timestamp counts plays a second time.",
+   "citation_url": "https://github.com/music-assistant/server/pull/8024#issuecomment-7062132328"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 393,
+   "explanation": "The INSERT leaves out the `duration` column that `_record_completed_play` fills for normal plays. Listening time by artist falls back to that value for tracks without a library row, so imported provider tracks are omitted from it unless another play stored a length; store `track.duration` when known.",
+   "principle": "Changes must be correct and consistent with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 470,
+   "explanation": "The fallback sends one provider search per unmatched title, so a single call with 200 titles can trigger up to 200 extra searches on every provider whose artist search returned 20 or more tracks. Cap the fallback searches per call at a small number and return the remaining tracks as incomplete.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1); batch, reuse already-fetched data, or keep the number of calls bounded.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 126,
+   "explanation": "With `providers=None` this selects every loaded instance, so two accounts of the same streaming service are both searched for every artist and fallback title, doubling the requests and returning the same track twice. Build the default list from `get_unique_providers()`, as the global search does.",
+   "principle": "Prior project decision: `get_unique_providers()` is used for per-domain dedup in search fan-out, so only one instance per streaming domain is queried.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5768#discussion_r3800193626"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 303,
+   "explanation": "The tool description says only an exact track and timestamp match is reported and that other duplicates cannot be detected, but the controller also reports plays with the same title, artist and timestamp from another provider. A model reading this can misexplain a `possible_duplicate` result to the user before asking for approval.",
+   "principle": "A docstring should provide clarity to the caller about what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-8786-push-502aada7be76",
+ "seconds": 95.856946488,
+ "credits": 97.08744
+}
