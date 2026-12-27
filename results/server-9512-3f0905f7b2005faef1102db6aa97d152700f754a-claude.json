@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3f0905f7b2005faef1102db6aa97d152700f754a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 975,
+   "explanation": "The streaming tracks this PR is meant to fix never reach this lookup. The only production caller of `set_identifiers()` is the AcoustID provider, which skips any track that already has an ISRC or recording id (acoustid_lookup/provider.py:392), and Spotify, Tidal, Deezer, Qobuz and Apple Music tracks normally carry an ISRC, so their year stays empty.",
+   "fix": "Fill the year in the metadata refresh, for example in `MusicbrainzProvider.get_track_metadata()`, using the ISRCs already on the track. Add a test with a streaming track that already has an ISRC."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/acoustid_lookup/README.md",
+   "line": null,
+   "explanation": "The \"After a match\" section lists what is written to the library track, but not the release year that a match can now also fill in. The project standards ask for the README to be updated in the same PR.",
+   "fix": "Add the release year to that section, or leave the README as it is if the lookup moves to the metadata refresh."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2758,
+   "explanation": "`suppress(Exception)` hides every error without a log line, including programming errors. If MusicBrainz becomes unavailable, the loop also goes through the full retry cycle for each remaining ISRC before the identifiers already found are saved.",
+   "fix": "Catch the expected lookup errors, log them at debug level and stop at the first temporary failure."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2748,
+   "explanation": "The docstring of this private method spans several lines and has a parameter list, while the team keeps private-method docstrings to one line. The public `set_identifiers()` docstring doesn't mention that it can now also fill in the release year.",
+   "fix": "Shorten this docstring to one line and mention the release year in the `set_identifiers()` docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production caller of `set_identifiers()` is AcoustID's `post_analysis()`, which ignores the return value, so no other code path is affected by the added lookup.",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 273
+  },
+  {
+   "fact": "The lookup only runs when the track has no release date, so a date already on the loaded track is not replaced.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 974
+  },
+  {
+   "fact": "The lookup uses the MusicBrainz client's 30-day cache, and requests that miss it go through its throttler, so rate limiting is not bypassed.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 116
+  }
+ ],
+ "unread": [],
+ "summary": "One critical point: streaming tracks that already have an ISRC never reach the new lookup, so the main goal isn't met. There is also one documentation problem and two minor points.",
+ "request_id": "server-9512-push-3f0905f7b200",
+ "seconds": 98.32652523299998,
+ "credits": 90.2922
+}
