@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "15032886ea1747d55eacda9ed7d9e6f87d4a71f3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Fetching a book for playback returns its library item when there is one, so its progress is stored under the library identity. Provider syncs also report on the library item, and syncing a book into the library removes its provider-keyed rows. Library sync details and autoplay's resume lookup for library books use the library row too, so a provider-keyed row for a library book is not a normal case.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 890
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is a single bump for a new parameter on existing commands, which the comment above the constant asks for. The skipped number breaks nothing, because clients gate on a minimum version. Nothing in the files shows that 145 is still unreleased, so the one-api-schema-bump-per-release rule can't be used to ask for keeping it.",
+    "file": "music_assistant/constants.py",
+    "line": 75
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The pin is still 1.1.278 and the new field is passed to RecommendationFolder, so the dependency is real. The description already says a models release is needed and that CI fails until then, and it links the models PR. The new row test reads this field, so the gap can't pass unnoticed. This is a known merge-order step, not a defect in the code.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 482
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "The in-progress row can also show the next book of a series.",
+    "status": "met",
+    "evidence": "music_assistant/providers/recommendations/__init__.py:260; test_in_progress_row_offers_next_in_collection in tests/controllers/music/test_next_in_collection_items.py"
+   },
+   {
+    "requirement": "The next book is the first unfinished one after the book finished last.",
+    "status": "met",
+    "evidence": "_NEXT_IN_COLLECTION_QUERY in music_assistant/controllers/music/controller.py; test_next_in_collection and test_next_in_collection_follows_the_book_finished_last"
+   },
+   {
+    "requirement": "A next book is only shown when none of the series is in progress.",
+    "status": "met",
+    "evidence": "The HAVING clause of _NEXT_IN_COLLECTION_QUERY in music_assistant/controllers/music/controller.py; the book_in_progress case of test_next_in_collection"
+   },
+   {
+    "requirement": "Off by default.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/controller.py:1494; test_in_progress_row_offers_next_in_collection checks the default"
+   },
+   {
+    "requirement": "Switched on per user.",
+    "status": "not-applicable",
+    "evidence": "The server takes the choice per request, as the description says. The backlog item also links music-assistant/frontend#3814, and the per-user switch is not part of this PR."
+   },
+   {
+    "requirement": "There is no separate row.",
+    "status": "met",
+    "evidence": "The books are added to the existing in progress row: music_assistant/providers/recommendations/__init__.py:260"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This looks good and covers the server requirements for music-assistant/backlog#697, with tests for the expected behavior. As you noted, CI needs the models release with the new field before it can pass.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Server part of backlog#697: the in-progress row can include the next unfinished audiobook of a series, off by default and chosen per request. The per-user switch is not part of this PR.",
+    "draft": null
+   }
+  },
+  "summary": "No changes requested; the server part of the spec is met. The PR still needs the models release its description already names."
+ },
+ "request_id": "server-9494-issue-8122231340",
+ "seconds": 92.54326723600002,
+ "credits": 92.31634
+}
