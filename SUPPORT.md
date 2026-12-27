@@ -90,10 +90,27 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 - [support#7675 Group volume and mute are locked when the group's leader has no volume control](https://github.com/music-assistant/support/issues/7675) · NEEDS_DECISION · 2 days · LedFx-led Sendspin groups lose both UI controls despite working server commands. The frontend capability check matches the report; flagged for maintainer review.
 - [support#7681 Sonos speakers losing connection](https://github.com/music-assistant/support/issues/7681) · NOTHING_TO_SAY · 1 day · The reporter answered the maintainer's network topology question, confirming two routers. The maintainer is handling the investigation.
 - [support#7687 Track-based Endless Mix stops after seed song with Apple Music](https://github.com/music-assistant/support/issues/7687) · FIXED_BY_OPEN_PR · 1 day · Reporter isolated the recommendation diversity difference between Apple Music and Spotify. Open music-assistant/server#9460 addresses sparse mixes separately from merged playback fix #9456. Maintainer retains the conversation.
-- [support#7690 Search window appears as grey line and not the usual search window in browser and desktop companion app](https://github.com/music-assistant/support/issues/7690) · NEEDS_DECISION · 1 day · Reporter isolated the WebKit search popup collapse to the command panel's h-full class. Removing it restores visibility but not normal sizing; frontend maintainer review needed.
 - [support#7692 Mobile menu is too low to Access](https://github.com/music-assistant/support/issues/7692) · NOTHING_TO_SAY · 1 day · The maintainer took over troubleshooting. The reporter confirmed that the Home Assistant app works, Firefox improves when its toolbar disappears, and Chrome remains affected despite layout changes.
 - [support#7704 Smart Playlist with “Only favorites” shows tracks but Update metadata leaves the cover blank](https://github.com/music-assistant/support/issues/7704) · NEEDS_DECISION · today · Reporter confirmed that removing only the favourites filter restores artwork. Acknowledged the comparison and left the decision about whose favourites determine shared covers with the maintainers.
 - [support#7706 Spotify/Soloist: Brief audio dropout 1–2 seconds into tracks across multiple output protocols](https://github.com/music-assistant/support/issues/7706) · NEEDS_DECISION · today · Reporter supplied the requested seek log and confirmed another dropout at 1:21. Escalated for maintainer review because the available extract does not show Soloist session handling.
+- [support#7708 Sync Group drops playback when any bridged audio player (Squeezelite or Cast/AirPlay) is grouped with a Sendspin visualizer (MA 2.11.2)](https://github.com/music-assistant/support/issues/7708) · held, NEEDS_REPORTER_INFO · today · Reporter supplied playback logs and noted the setup worked days earlier. Explained the bridge removal and rejoin sequence, noted the 2.11.2 buffer fix, and asked for the last working server version.
+
+  <details><summary>The held draft</summary>
+
+  Thanks for the logs! The local queue also shows the timing problem, so it isn't specific to Spotify Connect. The bridge drops the player after three early failures, then rejoins it to the group before the next attempt hits that five-second cleanup delay.
+
+  Your reported version, 2.11.2, already includes a fix for Squeezelite players with large audio buffers dropping out of groups (music-assistant/server#9172). Since this setup worked a few days ago, do you know which Music Assistant server version was running when it last worked? That would help narrow down whether this is a regression.
+
+  **Before the revision:**
+
+  Thanks for the logs! The local queue also shows the timing problem, so it isn't specific to Spotify Connect. The bridge drops the player after three early failures, then rejoins it to the group before the next attempt hits that five-second cleanup delay.
+
+  Your reported version, 2.11.2, already includes a change for Squeezelite players with large audio buffers dropping out of groups (music-assistant/server#9172). Since this setup worked a few days ago, could you check your Home Assistant add-on update history and tell us which Music Assistant server version was running when it last worked? That would help narrow down whether this is a regression.
+
+  **Why it was held:** The release evidence doesn't match the installed build or named upgrade. Remove the unsupported step or qualify it with a verified release.
+
+  </details>
+
 
 ## Hardware hand-offs
 
@@ -111,9 +128,8 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 - [support#7677 UxAir 1.3.0 on LG webOS shows a pairing PIN, but Music Assistant 2.11.2 asks for a device password](https://github.com/music-assistant/support/issues/7677) · LIKELY_CAUSE · 2 days · UxAir shows a PIN but Music Assistant requests a password. Asked for discovery flags to check legacy RAOP pairing detection; no supported override verified for 2.11.2.
 - [support#7680 Podcast episode resumes audio but timeline restarts at 0:00 and progress is overwritten when queue repeat is "all" (Sonos)](https://github.com/music-assistant/support/issues/7680) · ALREADY_FIXED · 2 days · Single-item repeat all loses podcast resume progress on Sonos 2.11.2. Pointed to matching fixes documented in 2.12.0b1 beta and requested verification on the Roam.
 - [support#7686 WiiM surrounds rediscovered as DLNA only after theater master removal](https://github.com/music-assistant/support/issues/7686) · NOTHING_TO_SAY · 1 day · A maintainer explained the merged WiiM fix and requested verification. The reporter offered to recreate the issue and report back; no test result yet.
-- [support#7693 Web player stutters with Opus over HTTPS (Chrome); FLAC over plain HTTP is smooth](https://github.com/music-assistant/support/issues/7693) · LIKELY_CAUSE · today · Chrome web player stutters with Opus over HTTPS. Explained the existing Sendspin quality setting and requested a FLAC test over the same HTTPS connection to isolate the codec.
+- [support#7693 Web player stutters with Opus over HTTPS (Chrome); FLAC over plain HTTP is smooth](https://github.com/music-assistant/support/issues/7693) · LIKELY_CAUSE · 1 day · Chrome web player stutters with Opus over HTTPS. Explained the existing Sendspin quality setting and requested a FLAC test over the same HTTPS connection to isolate the codec.
 - [support#7703 (Chromecast) 2.11.2: LG Music Flow speakers report "media playback error" – Cast now gets an HLS stream (.flac/index.m3u8); 2.10.16 works](https://github.com/music-assistant/support/issues/7703) · LIKELY_CAUSE · today · LG Music Flow playback regressed between 2.10.16 and 2.11.2. Suspect FLAC-over-HLS compatibility; requested diagnostics from a single-speaker failure.
-- [support#7708 Sync Group drops playback when any bridged audio player (Squeezelite or Cast/AirPlay) is grouped with a Sendspin visualizer (MA 2.11.2)](https://github.com/music-assistant/support/issues/7708) · NEEDS_REPORTER_INFO · today · Sync Groups drop bridged audio players when paired with a visualizer. Requested a complete Squeezelite-ESP32 and LedFx playback log to identify the first failure.
 
 ## Answered today
 
