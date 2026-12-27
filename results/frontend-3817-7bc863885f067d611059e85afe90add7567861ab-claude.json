@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7bc863885f067d611059e85afe90add7567861ab",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every automatic sign-in on the login page goes through getTokenFor with the current connection identity. The remaining getToken calls in this file only decide whether to try connecting, so a token for another server is never sent.",
+   "file": "src/composables/login/useAutoConnect.ts",
+   "line": 694
+  },
+  {
+   "fact": "Re-authentication after a reconnect also uses getTokenFor. The remote ID and base URL it compares with are cleared or replaced only by an explicit disconnect or a new connection, so a normal reconnect still finds its token.",
+   "file": "src/App.vue",
+   "line": 625
+  },
+  {
+   "fact": "A login token in the address is saved with the remote ID recorded when this tab started the sign-in. Outside remote-only mode, a token without that record is still accepted for a direct connection.",
+   "file": "src/composables/login/useAutoConnect.ts",
+   "line": 279
+  },
+  {
+   "fact": "bindPersistentToken no longer replaces a recorded server. Its only caller runs after authentication, when setToken has already recorded the current server for a regular sign-in, so no caller relies on replacing it.",
+   "file": "src/plugins/auth.ts",
+   "line": 235
+  },
+  {
+   "fact": "First-run setup saves its token without a server. It creates the account on the page's own server, and getTokenFor allows such a token on a direct connection, so signing in after setup still works.",
+   "file": "src/composables/useFirstRunSetup.ts",
+   "line": 123
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: saved sign-ins stay with their own server, and the earlier Remote Access return problem is fixed and tested. The supplied spec describes an unrelated onboarding page, so the PR was checked against its own description instead.",
+ "request_id": "frontend-3817-issue-8124084339",
+ "seconds": 87.28010579100001,
+ "credits": 81.54408
+}
