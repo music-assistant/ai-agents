@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cfbeb564d55455eac9bfa5daa49534ba9fce069c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2635,
+   "explanation": "When two rating sources hold the same item with different ratings (Plex and Navidrome over the same files, or two users' Plex instances), each sync sees the other's rating as a change and overwrites it. The stored rating then follows whichever source synced last, and every sync cycle costs two extra library writes and update events; track which source gave the rating, or let only one source update it.",
+   "principle": "Prior project decision: an item mapped to two providers must not end up with only the metadata of whichever synced last, with repeated metadata writes and update events every sync cycle.",
+   "citation_url": "https://github.com/music-assistant/server/pull/7247#issuecomment-6770633561"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3549,
+   "explanation": "`get_provider(..., return_unavailable=True)` returns None for a source that is not loaded, for example when Plex was offline at startup and its setup failed, so its mapping counts as giving no ratings although the rating it stored is still on the track. The count is then 1, and a changed file with an unchanged rating can go through `replace_from_provider` and replace or clear a like the user set; treat an unresolved mapping as possibly rating (the old domain check also counted unloaded local sources).",
+   "principle": "Never silently swallow anomalous state or collapse a failure into a bool or silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  }
+ ],
+ "request_id": "server-9463-push-cfbeb564d554",
+ "seconds": 89.27324834299998,
+ "credits": 80.60232
+}
