@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment names only realtime playback, but refuse_held_item now also counts a source whose buffer filled up and lets the play through when take-over applies. Only the comment is out of date.",
+    "reason": "The comment still says the early refusal is only for realtime playback on another player. The check now also refuses over a source whose buffer filled up, and lets a play that may take over go ahead.",
     "file": "music_assistant/controllers/player_queues/queue_loader.py",
     "line": 1166
    },
@@ -18,51 +18,51 @@
     "ids": [
      "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already raised on an earlier head and waived by the maintainer in review-5063917239: it needs two busy single-stream accounts of one service with different take-over settings. The result is a refused start, not a critical bug, so the waiver stands.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5169
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The flag is shared by the queue, but it is only set while that queue's own play action runs. Next-track preparation passes take_over_slots=False, and take-over still needs the opt-in setting, a user, a start the server does not continue by itself, and access to the other player. An unrelated stream request for the next item in that short window is not a plausible problem in normal use.",
-    "file": "music_assistant/controllers/player_queues/stream_slots.py",
-    "line": 618
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The three new private helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line. This is style only.",
-    "file": "music_assistant/controllers/player_queues/stream_slots.py",
-    "line": 643
-   },
-   {
-    "ids": [
-     "C1"
-    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The stale refusal is real: a False result after the lock wait re-raises the earlier error without checking the slot again. It needs the other player to stop, pause or finish during that short wait. The start is then refused, as it is with the setting off, and trying again works.",
+    "reason": "The re-check after the lock can return False when the holder was stopped or paused during the wait, and the start then reports the old refusal. This needs a stop or pause of the other player at the same moment as the play. Nothing is wrongly stopped, the refusal matches the behaviour with the setting off, and pressing play again works.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 5179
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The name covers only one of the two effects the context manager now has. Its docstring and the players README describe both, so a rename is optional.",
+    "reason": "The name only mentions powering on members, while the context now also decides whether a start may stop another player. The docstring explains both effects, so a rename is optional.",
     "file": "music_assistant/controllers/players/power.py",
-    "line": 147
+    "line": 142
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is the same point as the earlier comment on two busy accounts with different take-over settings, which the maintainer waived on this PR. The outcome is a refused start, not a security issue or a critical bug.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5169
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No plausible failure in normal use was shown. Preparing the next track passes take_over_slots=False, so it never takes over. Any other request must overlap the queue's own short play action, and still needs the setting on, a playback user, no continued-playback context and permission to control the other player.",
+    "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+    "line": 111
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The three new private helpers have multi-line docstrings with parameter lists, which the team's review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/player_queues/stream_slots.py",
+    "line": 643
    }
   ],
   "spec": [],
@@ -72,15 +72,19 @@
     "raised_by": [
      "review-5061852213"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6518310480"
+    ],
     "status": "addressed"
    },
    {
-    "point": "The take-over setting had no effect for services that load tracks ahead, such as Tidal, Pandora and Apple Music.",
+    "point": "The take-over setting had no effect for tracks from services that load ahead.",
     "raised_by": [
      "review-5061852215"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6518310480"
+    ],
     "status": "addressed"
    },
    {
@@ -88,35 +92,43 @@
     "raised_by": [
      "review-5061852219"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6518310480"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Automatic resumes in Sendspin calibration, Snapcast, Samsung WAM and Yandex Station could stop another player.",
+    "point": "Automatic resumes on Sendspin, Snapcast, Samsung WAM and Yandex Station could stop another player.",
     "raised_by": [
      "review-5063760185"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6518504318"
+    ],
     "status": "addressed"
    },
    {
-    "point": "A waiting play request was not woken when the other player's buffer filled up.",
+    "point": "A waiting play request could time out after the other player's buffer filled up.",
     "raised_by": [
      "review-5063760187"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6518504318"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Four automatic restarts after group changes counted as new play commands and could stop another player.",
+    "point": "Four automatic restarts after group changes could stop another player.",
     "raised_by": [
      "review-5063909035"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6518749958"
+    ],
     "status": "addressed"
    },
    {
-    "point": "With several busy accounts, playback can be refused although one of them allows take-over.",
+    "point": "With several busy accounts, playback can be refused even though one of them allows take-over.",
     "raised_by": [
      "review-5063909038"
     ],
@@ -126,7 +138,7 @@
     "status": "waived"
    },
    {
-    "point": "An account owner's play request can time out when another listener's buffer fills up during the final attempt.",
+    "point": "An account owner's request can time out when another listener's buffer fills up during the final attempt.",
     "raised_by": [
      "review-5063909042"
     ],
@@ -140,39 +152,49 @@
     "raised_by": [
      "review-5064096903"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6521059682"
+    ],
     "status": "addressed"
    },
    {
-    "point": "A player's own play button could stop a player the queue's user may not control.",
+    "point": "A speaker's own play button could stop a player the queue's user may not control.",
     "raised_by": [
      "review-5066082608"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6521137845"
+    ],
     "status": "addressed"
    },
    {
-    "point": "The announcement test used a queue without a user, so it did not check the safeguard.",
+    "point": "The announcement test needed a queue with a user to check the safeguard.",
     "raised_by": [
      "review-5066082611"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6521137845"
+    ],
     "status": "addressed"
    },
    {
-    "point": "The test for a leader leaving its group used a queue without a user, so it did not check the safeguard.",
+    "point": "The test for a leader leaving its group needed a queue with a user to check the safeguard.",
     "raised_by": [
      "review-5066082623"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6521137845"
+    ],
     "status": "addressed"
    },
    {
-    "point": "The Spotify README still said a start is always refused while the account plays on another player.",
+    "point": "The Spotify README still said a play request is always refused while the account plays on another player.",
     "raised_by": [
      "pullreview-6521137845"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6521179304"
+    ],
     "status": "addressed"
    }
   ],
@@ -184,12 +206,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Keeping take-over off by default for each account and limiting it to players the user can control are good safeguards.\n\nNo further changes are needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Take-over is off by default, respects the user's permission to control other players, and is well tested and documented.\n\nNo further changes are needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos, AirPlay, Sendspin or WiiM speaker",
+   "device": "Sonos, AirPlay, Sendspin or WiiM player",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -198,9 +220,9 @@
     "draft": null
    }
   },
-  "summary": "No blocking findings: four optional minor points remain, and the earlier requested changes are fixed or waived. The author reports real-device runs on Sendspin, Sonos, AirPlay and WiiM, but none for Snapcast, Raumfeld, Samsung WAM and Yandex Station."
+  "summary": "No requested changes: only minor points remain, and the earlier requests are fixed or waived. The author confirmed runs on real devices."
  },
- "request_id": "server-9458-issue-8120714419",
- "seconds": 102.61650198100001,
- "credits": 93.40494
+ "request_id": "server-9458-refresh-e4863dfd64b5-2612271250",
+ "seconds": 90.538640966,
+ "credits": 91.09278
 }
