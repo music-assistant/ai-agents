@@ -1,0 +1,135 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0ff19b35bd26ffb142901a033f69d14b3ec5b142",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "get_album_loudness() averages stored values as they are, provider values over measured ones, so a partly tagged 5.1/7.1 album mixes layout and stereo-mix loudness. The offset then follows only the current track's own value, so tagged tracks play 7.66 dB (7.1: 9.89 dB) louder than measured ones on the same album value. No check guards this and no test covers it. It needs a surround album with tags on only some tracks and no album tag, so it is a problem and not critical.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4499
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The old code wrote the measured stereo-mix loudness into the tag, and the filesystem sync stores that tag as a provider value. The new offset treats it as layout loudness, so these files play 7.66 or 9.89 dB too loud. The value check only compares it with the same stored provider value, so it doesn't catch this. The trade-off is in neither the description nor the README's known limits. Only installs with the optional tag writing on are affected.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4796
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list; the review guidelines ask for one line.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4772
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list; the review guidelines ask for one line.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 6409
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "5.1 and 7.1 playback works with volume normalisation.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:6406 sets the level offset; test_surround_plays_as_loud_as_its_stereo_mix in tests/controllers/streams/test_multi_channel_normalization.py covers 5.1 and 7.1. Two edge cases are raised as findings."
+   },
+   {
+    "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade and DSP.",
+    "status": "not-applicable",
+    "evidence": "The PR covers only the volume normalisation part of the item."
+   },
+   {
+    "requirement": "It works for your own files, media servers (Plex, Jellyfin, Emby, OpenSubsonic), URLs and live sources. Streaming services stay stereo.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't change which sources can play as surround sound."
+   },
+   {
+    "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't change the routing or upmixing of stereo music."
+   },
+   {
+    "requirement": "A player without surround keeps its stereo mix, also in a group with a surround player.",
+    "status": "not-applicable",
+    "evidence": "The PR changes the gain, not which mix a player gets."
+   },
+   {
+    "requirement": "Sendspin speakers can be combined into one surround player.",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR; the description leaves players that pull their audio as they are."
+   },
+   {
+    "requirement": "Nothing changes for existing setups until you choose 5.1 or 7.1 for a player.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:6418 gives stereo streams no surround reduction, and line 4781 leaves stereo sources alone. The description states the intended correction for surround files with a provider loudness; tags written by older versions are raised as a finding."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Update the streams README to cover the third use of pull_channel_count(), by the volume adjustment.",
+    "raised_by": [
+     "pullreview-6522326405"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The volume adjustment for 5.1 and 7.1 works well in the usual cases and is well tested, but two cases still give listeners the wrong volume. The earlier documentation request is fixed: the streams README now explains how the volume adjustment uses `pull_channel_count()`.\n\n**Requested changes**\n\n1. [PROBLEM] On surround albums with loudness tags on only some tracks, the tagged tracks can play much louder than the others (see the comment on `audio.py` at line 4499).\n2. [PROBLEM] Surround files with ReplayGain tags written by older versions of Music Assistant now play too loud, even in stereo (see the comment on `audio.py` at line 4796).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4499,
+    "body": "[PROBLEM] When a surround album has no album loudness tag and only some tracks have loudness tags, Music Assistant averages surround and stereo-mix values together. It then adjusts that average differently for each track, making tagged tracks play 7.66 dB louder than the others on a 5.1 album and 9.89 dB louder on a 7.1 album. Convert each track's loudness to its stereo-mix equivalent before averaging, and skip the per-track adjustment when using that average.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4796,
+    "body": "[PROBLEM] Older versions of Music Assistant wrote the loudness of the stereo mix into ReplayGain tags on surround files. Treating those tags as surround loudness makes 5.1 files play 7.66 dB too loud and 7.1 files 9.89 dB too loud, even in stereo. Please recognise those tags, for example by comparing them with the stored loudness measurement, or document the trade-off in both the PR description and the streams README's known limits.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "5.1 or 7.1 surround player",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Volume normalisation for 5.1 and 7.1 playback: surround music plays as loud as stereo music. Players that pull their audio (Sendspin) are left as they are for now.",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain: partly tagged surround albums lose their balance, and ReplayGain tags written by older versions make surround files play too loud. The earlier README point is fixed."
+ },
+ "request_id": "server-9507-issue-8129710795",
+ "seconds": 66.135224152,
+ "credits": 60.16876
+}
