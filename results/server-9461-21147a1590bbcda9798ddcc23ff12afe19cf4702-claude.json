@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "21147a1590bbcda9798ddcc23ff12afe19cf4702",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The password check is skipped for administrators, and is_password_login_enabled returns true straight away while the stored setting is on, which is the default. Existing password sign-ins over the API and the HTTP route therefore behave as before until an administrator switches passwords off.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 593
+  },
+  {
+   "fact": "The unlink guard reads the stored password setting and not what is in force, so a non-admin can't unlink their last identity while passwords only work because of a provider outage. With the default setting the result is the same as the old has_password check.",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 412
+  },
+  {
+   "fact": "_get_auth_provider was only made public as get_auth_provider with the same lookup. All its callers in auth.py use the new name and no reference to the old one is left in the repository.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1148
+  },
+  {
+   "fact": "get_login_providers takes its order from list_auth_providers, which has the same sort key as before, and still skips unavailable providers. The auth/providers output is unchanged for existing clients.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1116
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found: the sign-in policy meets the spec, and the last open request, unlinking the only identity during a provider outage, is fixed and tested. As the description says, the music-assistant-models pin still has to be bumped to a release with the new models before this can be merged.",
+ "request_id": "server-9461-issue-8111098110",
+ "seconds": 51.00552970599995,
+ "credits": 99.18672
+}
