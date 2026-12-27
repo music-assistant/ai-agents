@@ -8,56 +8,56 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The setup, account creation and reset paths indeed have no maximum, so a longer value could be saved and then refused at sign-in. But nobody realistically picks a username or password over 1024 characters, so this does not go wrong in normal use.",
-    "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
-    "line": 578
-   },
-   {
-    "ids": [
-     "B1"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The auth/login command logs the username it was given when a sign-in fails, so an overlong one still reaches the log, unlike the new comment says. The rate limiter does not keep it, and the effect is limited to a long log line.",
+    "reason": "The auth/login command logs the raw username after any failed sign-in, so an overlong one still reaches the log despite the new comment. This logging existed before the PR, and sign-in itself is not affected.",
     "file": "music_assistant/controllers/webserver/auth.py",
-    "line": 1228
+    "line": 1229
    },
    {
     "ids": [
      "A2",
-     "A3",
-     "B2",
-     "C1"
+     "B1",
+     "C2",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private methods _check_limit and _add_failed_attempt have multi-line docstrings with parameter lists, where the review guidelines ask for one line. Style only.",
+    "reason": "The new private methods _check_limit and _add_failed_attempt have multi-line docstrings with parameter lists; the review guidelines ask for one line on private methods and rate this as minor.",
     "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
     "line": 346
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Account creation, username changes and password resets indeed have no maximum, but it only matters for a username or password longer than 1024 characters, which is not plausible in normal use.",
+    "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+    "line": 578
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes here instead of `/settings`.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now; the trigger in `App.vue` routes there instead of `/settings`.",
     "status": "not-applicable",
-    "evidence": "The PR only names backlog#123 in the template's example comment and lists no related issue; it changes server password sign-in only."
+    "evidence": "backlog#123 appears only as an example in the description template's comment; the PR lists no related issue and changes only server sign-in code."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`; `?step=` deep-links a step.",
+    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work of an item this PR does not link; it changes server password sign-in only."
+    "evidence": "Frontend work from an item this PR does not actually link."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, which hands over to `SetupFlowDialog`; at most one dialog is open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work of an item this PR does not link; it changes server password sign-in only."
+    "evidence": "Frontend work from an item this PR does not actually link."
    },
    {
-    "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
+    "requirement": "Only shadcn/Tailwind from `src/components/ui/*`, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work of an item this PR does not link; it changes server password sign-in only."
+    "evidence": "Frontend work from an item this PR does not actually link."
    }
   ],
   "human_points": [],
@@ -69,7 +69,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The new tests confirm that simultaneous sign-in attempts for the same username all count toward the same limit.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests confirm that simultaneous sign-in attempts for the same username count toward the same limit.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -83,9 +83,9 @@
     "draft": null
    }
   },
-  "summary": "The sign-in limit now holds for attempts that arrive at the same time, and tests cover it. Only minor points remain, so no changes are requested."
+  "summary": "No critical bugs or problems remain; two minor points were confirmed and one finding was rejected as unrealistic. The linked backlog item is only the description template's example, so its requirements do not apply."
  },
- "request_id": "server-9499-issue-8122786512",
- "seconds": 30.771014788000016,
- "credits": 32.15308
+ "request_id": "server-9499-refresh-b32515091c32-2612271437",
+ "seconds": 29.754024440000023,
+ "credits": 31.54306
 }
