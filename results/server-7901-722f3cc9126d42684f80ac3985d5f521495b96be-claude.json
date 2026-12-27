@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "722f3cc9126d42684f80ac3985d5f521495b96be",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 452,
+   "explanation": "An extra Sonos zone (01500 to 01700, e.g. on an Amp Multi) that an earlier version stored without a zone counts as the main zone while it is away. If its own, correctly linked DLNA renderer is back first after the upgrade, it is vetoed and gets a new player; the automatic merge only undoes that while the new player is unused, so a renderer with a setting the user changed stays split off.",
+   "fix": "When a stored own protocol has no zone, derive it from its stored Sonos UUID with get_sonos_zone before falling back to MAIN_ZONE, and add a restart test with an extra zone's own renderer back first."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 436,
+   "explanation": "The fallback also covers CONTROL protocols, such as a Home Assistant media player, which never report a zone. If a user merged one into the player of a secondary BluOS or Sonos zone, that zone coming back before Home Assistant is vetoed by the assumed main zone and loses its player and settings.",
+   "fix": "Only assume MAIN_ZONE for a stored protocol with the NATIVE role; for a CONTROL protocol, use a zone only if it stored one."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only _can_attach_to passes attached_only to _identity_parts, so the new zone part affects only the check of an existing link, not matching to a new player or merging.",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 226
+  },
+  {
+   "fact": "vetoes_device compares only what both sides report, so protocols without a zone (AirPlay, Cast, non-Sonos DLNA) keep their stored links despite the new zone part.",
+   "file": "music_assistant/controllers/players/matching.py",
+   "line": 104
+  },
+  {
+   "fact": "get_sonos_zone returns None for any UUID that is not a full RINCON id, so other DLNA renderers report the same identifiers as before.",
+   "file": "music_assistant/helpers/upnp.py",
+   "line": 36
+  },
+  {
+   "fact": "BluOS already reports a zone for every player, so its stored native protocols normally have one and do not need the main zone fallback.",
+   "file": "music_assistant/providers/bluesound/player.py",
+   "line": 99
+  }
+ ],
+ "unread": [],
+ "summary": "The zone veto keeps a headphone zone's renderer off the speaker, but assuming the main zone for stored protocols without one can split an extra Sonos zone from its own renderer after the upgrade. One problem and one minor point.",
+ "request_id": "server-7901-issue-8129689222",
+ "seconds": 156.76874346,
+ "credits": 122.78458
+}
