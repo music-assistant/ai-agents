@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1b6ca7f0fdcfde302ce153ceba5bece111764229",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Reachable with Emby: its library listing sets fully_played=False and position 0 for an unstarted book, so the sync stores an unfinished row with zero seconds. If the book is then finished in Emby between syncs, the newer LastPlayedDate wins and _record_completed_play only checks that the row was unfinished, so a play is counted for a book never seen as started. This contradicts the PR description, and the new test only covers the case without a row. The impact is limited to an extra play in the statistics and play count, so it is a problem, not a critical.",
+    "file": "music_assistant/controllers/music/media/audiobooks.py",
+    "line": 717
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to music-assistant/server#9337 and music-assistant/frontend#3753."
+   },
+   {
+    "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3754."
+   },
+   {
+    "requirement": "Top radio stations by listening time",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3763."
+   },
+   {
+    "requirement": "Finished books, e.g. \"books finished this year\"",
+    "status": "met",
+    "evidence": "Server part: music_assistant/controllers/statistics/rankings.py:52 adds latest_first to the existing period filter, covered by test_top_items_can_list_the_latest_first in tests/controllers/statistics/test_controller.py. The card itself is in the linked music-assistant/frontend#3811."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This is close, with one change needed to keep the play counts accurate.\n\n**Requested changes**\n\n1. [PROBLEM] The library sync can count a play for an audiobook Music Assistant never saw as started (see the comment on `audiobooks.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/audiobooks.py",
+    "line": 717,
+    "body": "[PROBLEM] Emby reports unstarted audiobooks as unfinished at zero seconds, so Music Assistant already has a progress record for them. If you finish one in Emby before the next sync and Emby reports when you finished it, Music Assistant counts a play even though it never saw you start the book. Require the saved progress to be above zero before counting a play, and add a test for a book with zero seconds saved.",
+    "suggestion": "                provider_point.timestamp is not None\n                and cur_entry\n                and cur_entry[\"seconds_played\"]"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server part of \"Finished books\" in backlog#696: counting started audiobooks finished in another app, and listing finished books by latest play.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the library sync can count a play for an audiobook that was only seen as unstarted, for example with Emby. The server part of the finished books item is met."
+ },
+ "request_id": "server-9491-issue-8121637636",
+ "seconds": 67.72110158599997,
+ "credits": 56.38042
+}
