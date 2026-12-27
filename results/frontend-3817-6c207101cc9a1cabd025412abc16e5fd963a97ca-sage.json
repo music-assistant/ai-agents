@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6c207101cc9a1cabd025412abc16e5fd963a97ca",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/login/useAutoConnect.ts",
+   "line": 284,
+   "explanation": "Outside remote-only mode, a returned login token is stored without a server even when the sign-in was started over Remote Access (auto-connect step 4 connects to a stored remote ID there, and `saveRemoteSignIn` has recorded it). On return, step 4 reconnects to that remote ID, but `getTokenFor` now refuses a token without a recorded server on a remote connection, so the user lands on the sign-in form again; use `takeRemoteSignIn()` in this branch too and bind the token when it returns an ID.",
+   "principle": "Fix a problem at its root cause and correct owning location: the server a sign-in was started on should decide what its token is bound to, not the page's hosting mode.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "frontend-3817-issue-8123584887",
+ "seconds": 119.516315747,
+ "credits": 90.20616
+}
