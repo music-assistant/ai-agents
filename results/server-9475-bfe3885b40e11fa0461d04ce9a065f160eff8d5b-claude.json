@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bfe3885b40e11fa0461d04ce9a065f160eff8d5b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new path is taken only when the advertised format is s16le, s24le, s32le or f32le with the same sample rate and channel count as the f32le output. Codec sources, resampling, channel changes and integer output still go through ffmpeg.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6212
+  },
+  {
+   "fact": "Chunks cut inside a frame are safe: the partial frame is held back until the next chunk, so the conversion only ever gets whole samples.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6229
+  },
+  {
+   "fact": "GainStage still gets a writable float32 array it can scale in place, because astype copies the samples, also when they are f32le already.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 387
+  },
+  {
+   "fact": "GainStage.supports accepts the same four PCM encodings as before, as the shared table holds the same formats and full scale values as the removed one.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 75
+  },
+  {
+   "fact": "fold_pcm_to_stereo reads its samples through the shared reader with the same 24-bit unpacking and still raises ValueError for other encodings. Only the text of that error changed, and nothing in the repository matches on it.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 354
+  },
+  {
+   "fact": "The lazy numpy import doesn't stall the event loop on the first live chunk: the Sendspin playback module imports live_timeline, which imports numpy at module level, and Sendspin is a builtin provider that can't be disabled.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 59
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Integer PCM from live sources is converted to float without ffmpeg only when nothing else about the format changes, and the conversion is now shared with the volume gain code.",
+ "request_id": "server-9475-issue-8109232922",
+ "seconds": 87.619302407,
+ "credits": 83.60822
+}
