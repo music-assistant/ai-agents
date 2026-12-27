@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0c8d9943bddfe612c2820e3036ac69788d797789",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "LISTENING_EVENTS_QUERY now takes a list of media types. Its only direct caller passes one type or LISTENED_MEDIA_TYPES, so radio stays out of the audiobook and podcast time series.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 137
+  },
+  {
+   "fact": "The only other use of LISTENING_EVENTS_QUERY is inside LISTENING_ACTIVITY_QUERY, whose caller passes media_types including radio.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 195
+  },
+  {
+   "fact": "Radio rows in listening_sessions don't leak into the per-item, author or narrator totals, because LISTENED_ITEMS_CTE filters on one media type.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 91
+  },
+  {
+   "fact": "The table stores media_type as free text, so radio sessions need no database migration.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 363
+  },
+  {
+   "fact": "Play-count activity, also used by the seasonal wrap, keeps its result: the shared helper sums by the same weekday and hour key and sorts the same way.",
+   "file": "music_assistant/controllers/statistics/time_series.py",
+   "line": 444
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Radio listening time is recorded and kept out of the audiobook and podcast statistics, and the new weekday and hour command counts tracks and measured sessions without overlap.",
+ "request_id": "server-9338-push-0c8d9943bddf",
+ "seconds": 55.33263815399998,
+ "credits": 75.8457
+}
