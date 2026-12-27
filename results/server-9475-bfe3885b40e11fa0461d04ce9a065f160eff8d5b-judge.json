@@ -8,74 +8,84 @@
     "ids": [
      "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "NumPy is already loaded before a live source plays. Sendspin is a builtin provider that can't be disabled. It is imported in a worker thread, and its provider, player and playback modules import helpers/live_timeline.py, which imports NumPy at module level. The import in the conversion is then only a cached lookup.",
-    "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 59
-   },
-   {
-    "ids": [
-     "B2"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper _read_pcm_samples has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private helpers. Style only.",
-    "file": "music_assistant/helpers/audio.py",
-    "line": 1159
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private test helper _play_live_source has a multi-line docstring and sits above public tests. Style only, and the helper it replaces was already in that place.",
-    "file": "tests/controllers/streams/test_pcm_passthrough_gate.py",
-    "line": 86
+    "reason": "The summary line is broader than the code: only a conversion to f32le skips ffmpeg, while s16 to s32 and float to s16 still use it, and the matching-format case is no longer mentioned. This is wording only; behaviour is correct.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 6199
    },
    {
     "ids": [
      "C1"
     ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "NumPy is already loaded before a live source can play: the builtin Sendspin provider, which can't be disabled, imports provider.py, player.py and playback.py, and playback.py imports live_timeline, which imports NumPy at module level. The AirPlay provider loads it the same way through live_feed.py. The import in the conversion is then only a cache lookup.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 59
+   },
+   {
+    "ids": [
+     "C2"
+    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The summary line is broader than the code: only a conversion to f32le skips ffmpeg, while s16 to s32 and float to s16 still use it. It also leaves out the matching-format case. The public get_audio_source_stream docstring and the README describe it correctly, so this is wording only.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 6199
+    "reason": "The new private helper _read_pcm_samples has a multi-line docstring with a parameter list, where the team's review guidelines ask for one line on private helpers.",
+    "file": "music_assistant/helpers/audio.py",
+    "line": 1159
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring and sits above public tests. Its position was already like this before the PR, so this is style only.",
+    "file": "tests/controllers/streams/test_pcm_passthrough_gate.py",
+    "line": 86
    }
   ],
   "spec": [
    {
-    "requirement": "Route `onboarding` at `/onboarding`, admin only for now, with the trigger in `App.vue` routing there.",
+    "requirement": "Route `onboarding` at `/onboarding`, `requiresAdmin` for now, with the trigger in `App.vue` routing there.",
     "status": "not-applicable",
-    "evidence": "backlog#123 appears only as the example in the PR template's comment; the PR gives its related issue as n/a and changes only server audio code."
+    "evidence": "The PR gives its related issue as n/a; backlog#123 appears only as the example in the description template. This is frontend work unrelated to the PR."
    },
    {
-    "requirement": "The page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
+    "requirement": "The onboarding page renders the current step inline with back, next, skip and progress, without `KeepAlive`, and `?step=` deep-links a step.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example item; this PR doesn't link it or cover it."
+    "evidence": "Unrelated frontend item, linked only by the example in the description template."
    },
    {
     "requirement": "A step that adds a provider opens the existing `AddProviderDialog`, with at most one dialog open on top of the page.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example item; this PR doesn't link it or cover it."
+    "evidence": "Unrelated frontend item, linked only by the example in the description template."
    },
    {
     "requirement": "shadcn/Tailwind from `src/components/ui/*` only, no new Vuetify.",
     "status": "not-applicable",
-    "evidence": "Frontend work from the template's example item; this PR doesn't link it or cover it."
+    "evidence": "Unrelated frontend item, linked only by the example in the description template."
    }
   ],
   "human_points": [
    {
-    "point": "Share one conversion from integer PCM to floating point between live playback and GainStage, keeping the writable float32 array.",
+    "point": "Share one integer-to-float PCM conversion between live playback and GainStage, keeping the writable float32 array.",
     "raised_by": [
      "pullreview-6518566158",
      "review-5063951674"
     ],
     "settled_by": [
      "pullreview-6518641210"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The change needs a confirmed test on real hardware.",
+    "raised_by": [
+     "issue-8109716254"
+    ],
+    "settled_by": [
+     "issue-8109956350"
     ],
     "status": "addressed"
    }
@@ -102,9 +112,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed: only three minor style and wording points were confirmed, and the earlier request to share one conversion is fixed. The author confirmed a test on a real Sonos Port over AirPlay on the head commit."
+  "summary": "No blocking findings: three minor wording and style points remain, and the NumPy import concern doesn't hold because NumPy is already loaded at startup. The earlier request is fixed and the author confirmed a test on a real device."
  },
- "request_id": "server-9475-issue-8109957536",
- "seconds": 44.12504233999999,
- "credits": 43.36344
+ "request_id": "server-9475-refresh-bfe3885b40e1-2612270242",
+ "seconds": 43.667547217999996,
+ "credits": 42.80472
 }
