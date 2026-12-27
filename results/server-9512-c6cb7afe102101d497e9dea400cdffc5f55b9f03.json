@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c6cb7afe102101d497e9dea400cdffc5f55b9f03",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 838,
+   "explanation": "The lookup runs only during metadata refresh, not when `set_identifiers()` adds an ISRC as promised. That method saves the track without invoking enrichment, so a recently refreshed track can remain without a year for another 90 days."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 837,
+   "explanation": "The new online release-year lookup runs even when `CONF_ENABLE_ONLINE_METADATA` is disabled. Gate it on that setting so users who disable online enrichment do not trigger additional MusicBrainz searches."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 859,
+   "explanation": "Temporary lookup failures are logged without setting `retry_soon`, so an otherwise successful refresh postpones another attempt for 90 days instead of the standard seven. Reuse `_TEMPORARY_ERRORS` and propagate the retry signal to `_update_track_metadata`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 856,
+   "explanation": "The lookup does not honor `force_refresh`, so a manual refresh can reuse a cached MusicBrainz search that previously returned no year. Pass the refresh flag through and wrap the lookup in `self.mass.cache.handle_refresh(force_refresh)` like the other MusicBrainz lookups."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_musicbrainz_linking_e2e.py",
+   "line": 861,
+   "explanation": "The successful lookup test calls the private helper directly and checks only the in-memory track. Exercise `set_identifiers()` with an ISRC and reload the library track to verify the advertised trigger and persistence."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 847,
+   "explanation": "Use a single-line private-method docstring without a parameter list or implementation details, per the review guidelines."
+  }
+ ],
+ "request_id": "server-9512-push-c6cb7afe1021",
+ "seconds": 25.797217208000006,
+ "credits": 80.34472
+}
