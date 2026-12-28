@@ -7,34 +7,34 @@
    {
     "ids": [
      "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The item context menu closes from a document pointerdown listener in the capture phase, before the toaster's bubble-phase stop runs, and its exempt selector doesn't include the toaster. The menu closed on such a press before this PR too, so only the description's claim falls short.",
+    "file": "src/layouts/default/ItemContextMenu.vue",
+    "line": 317
+   },
+   {
+    "ids": [
+     "B1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Only pointerdown and click are stopped, and PopoverContent has no exemption for focus moving to the toaster, so a non-modal popover can still close when a toast button takes focus. The library's own source isn't available here to confirm it. The toast's action should still run and the popover can simply be reopened, so the impact is small. The reported bug, a toast over a modal dialog, is fixed and tested.",
+    "reason": "Only pointerdown and click are stopped, and PopoverContent adds no focus-outside exemption for toasts, so a non-modal popover can probably still close when a toast takes focus. The reka-ui source isn't in the checkout, so this is not proven here. A press on a toast already closed popovers before this PR and the toast's action isn't blocked, so it is a small remaining gap, not a regression.",
     "file": "src/components/ui/sonner/Sonner.vue",
     "line": 29
    },
    {
     "ids": [
-     "A2",
-     "B1"
+     "B2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "closeOnOutsidePointer listens on document in the capture phase, before the toaster's bubble-phase stop, and its closest() check doesn't exempt the toaster. Pressing a toast therefore still closes an open item context menu. The toast itself still works, so the effect is small.",
-    "file": "src/layouts/default/ItemContextMenu.vue",
-    "line": 314
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The listener isn't removed on unmount, so earlier mounts in the test file leave listeners that call the same mock. That was already so before this PR. The new test still catches the regression it targets: if the listener went back to the bubble phase, every mount would use it and the stopped click would reach none of them.",
-    "file": "src/App.vue",
-    "line": 590
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Every mount in the test file runs the same App code, so if the capture option were dropped, the leftover listeners would miss the stopped click too and the test would still fail. The missing cleanup on unmount predates this PR, and App is the root component, so it has no effect in normal use.",
+    "file": "tests/App.test.ts",
+    "line": 542
    }
   ],
   "spec": [],
@@ -45,7 +45,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good. The fix is small, and the tests cover both using a toast over an open dialog and making sure a click on a toast still counts as the first click.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @stvncode! This looks good. Toasts work over an open dialog without losing the first click, and keyboard users can now see when the dialog\u2019s close button has focus.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "The fix for toasts over an open dialog is sound and tested. Only minor points remain, so there are no requested changes."
+  "summary": "The fix for using toasts over an open dialog looks sound and is covered by tests. Only minor gaps remain, for the item context menu and non-modal popovers, so no changes are requested."
  },
- "request_id": "frontend-3825-issue-8146141704",
- "seconds": 70.4706596310001,
- "credits": 53.23296
+ "request_id": "frontend-3825-push-a57d6d4bb813",
+ "seconds": 55.640972360999996,
+ "credits": 44.62354
 }
