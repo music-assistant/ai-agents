@@ -1,0 +1,318 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c0fe3dd6a1baf9ff4f14b5d46f02a098b65c57d7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The check compares only the selected instance ID and the bare domain, while many streaming providers (Spotify, Tidal, Qobuz, Deezer) record plays under the instance ID. A nearby play recorded through a second account of the same service is missed when the track isn't in the library. It needs two accounts and slightly different timestamps, so it is not critical.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 368
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Only the played items are refreshed. The nested artists come straight from the stored JSON and keep the availability recorded with the play, while the seasonal wrap resets and refreshes its nested artists.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 266
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "search_provider raises ResourceTemporarilyUnavailable when a search fails or times out, and neither the artist search nor the title fallback catches it. The recent fix only skips sources already known to be unavailable, so a source failing mid-search still discards the whole default batch.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 134
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Live plays store the track's own provider, which is the domain for Apple Music and SoundCloud, but imports store the instance ID. The rankings group by provider and item ID and merge the two only through a library mapping, so tracks outside the library are split into two entries.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 394
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on an earlier head: the title fallback was accepted because it searches only distinct unmatched pairs on possibly capped providers, within the 200-track and five-artist limits, uses the search cache and stops on a rate limit. Those bounds are still in place.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 550
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The candidate store has its own expiry and eviction code that mass.cache could replace. It is bounded, scoped to the user and works correctly, and the provider searches themselves already use the shared cache, so this is optional.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 59
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Are skipped play counts tracked?",
+    "raised_by": [
+     "issue-8101413625"
+    ],
+    "settled_by": [
+     "issue-8102450372"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Artist-only searches capped at 50 results miss tracks of well-known artists.",
+    "raised_by": [
+     "review-4892146961"
+    ],
+    "settled_by": [
+     "review-4892810126",
+     "review-4892849554"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The description claimed that unmatched plays can be imported.",
+    "raised_by": [
+     "pullreview-6304308562"
+    ],
+    "settled_by": [
+     "review-4892262087",
+     "review-4892299374"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The capped-search check doesn't cover providers with limits below 50.",
+    "raised_by": [
+     "review-4892941190"
+    ],
+    "settled_by": [
+     "review-4893005625",
+     "review-4893038401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The MCP candidate search returns full track details and can make the response very large.",
+    "raised_by": [
+     "review-4986755419"
+    ],
+    "settled_by": [
+     "review-4986964082",
+     "review-4986975117"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The import can reject a track that the candidate search just found.",
+    "raised_by": [
+     "review-4986999076"
+    ],
+    "settled_by": [
+     "review-4987072811",
+     "review-4987105693"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The event history reports the start of an album, artist or playlist as a completed play.",
+    "raised_by": [
+     "review-4987249569"
+    ],
+    "settled_by": [
+     "review-4987366247",
+     "review-4987392583"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Plays with slightly different timestamps are not flagged as possible duplicates.",
+    "raised_by": [
+     "review-5067496569"
+    ],
+    "settled_by": [
+     "review-5067771140",
+     "review-5067784076"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Imported plays don't save the track's duration.",
+    "raised_by": [
+     "review-5067496575"
+    ],
+    "settled_by": [
+     "review-5067771288",
+     "review-5067784175"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The default search repeats requests for each account on the same streaming service.",
+    "raised_by": [
+     "review-5067496562"
+    ],
+    "settled_by": [
+     "review-5067771290",
+     "review-5067784309"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The search misses tracks that providers list with a separate version.",
+    "raised_by": [
+     "review-5067496580"
+    ],
+    "settled_by": [
+     "review-5067771292",
+     "review-5067784419"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The duplicate check misses plays recorded under the service's domain.",
+    "raised_by": [
+     "review-5068052664"
+    ],
+    "settled_by": [
+     "review-5068174372",
+     "review-5068187232"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cached seasonal wraps stay out of date after an import.",
+    "raised_by": [
+     "review-5068052665"
+    ],
+    "settled_by": [
+     "review-5068174410",
+     "review-5068187315"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Album matching fails when only one title has an EP or Single suffix.",
+    "raised_by": [
+     "review-5068052668"
+    ],
+    "settled_by": [
+     "review-5068174505",
+     "review-5068187458"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The import API and MCP descriptions let callers pass a provider domain that the import may reject.",
+    "raised_by": [
+     "review-5068312231",
+     "review-5068312246"
+    ],
+    "settled_by": [
+     "review-5068338118",
+     "review-5068338121",
+     "review-5068349870",
+     "review-5068350008"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "One source that is not loaded or unavailable stops the whole default search.",
+    "raised_by": [
+     "review-5068634416"
+    ],
+    "settled_by": [
+     "review-5070718996"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The duplicate check ignores the library track's length when the search result has none.",
+    "raised_by": [
+     "review-5068634417"
+    ],
+    "settled_by": [
+     "review-5070718999"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A maintainer still needs to decide whether an entire Last.fm history may be searched and imported unattended.",
+    "raised_by": [
+     "pullreview-6306189323",
+     "pullreview-6423077748",
+     "pullreview-6522655695"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! The preview-first approach is well structured and well tested. Both changes from the last review are fixed: the default search skips sources that are already unavailable, and the duplicate check uses the library track's length when the search result has none.\n\n**Requested changes**\n\n1. [PROBLEM] A source that fails during the default search can wipe out matches from all other sources (see the comment on `history.py` at line 134).\n2. [PROBLEM] Statistics can list the same Apple Music or SoundCloud track twice and split its play count between the two entries (see the comment on `history.py` at line 394).\n3. [PROBLEM] The import can count a play twice if another account on the same service recorded it at a slightly different time (see the comment on `history.py` at line 368).\n4. [PROBLEM] Play history can still show deleted or unavailable artists as available (see the comment on `history.py` at line 266).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 134,
+    "body": "[PROBLEM] If a source fails or times out after the default search starts, the whole search stops and users lose matches from other sources. For both artist and follow-up title searches, continue with the other sources and mark unmatched tracks as incomplete (`None`). Still stop on rate limits or when an explicitly selected source fails, and add a test for a source failing mid-search.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 266,
+    "body": "[PROBLEM] Play history refreshes each played item but still shows its artists as they were when the play was recorded, so an artist can appear available even after being deleted. Reset and recheck the availability of each item's artists too, as the seasonal wrap does.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 368,
+    "body": "[PROBLEM] The duplicate check looks only at the selected account and the service itself. For a track outside the library, it can miss the same play recorded a few seconds apart through another account on that service. When the service uses the same track IDs across accounts, check its other accounts too and add a test with two accounts.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 394,
+    "body": "[PROBLEM] Apple Music and SoundCloud record live plays under the service name, but imports use the individual account ID. For tracks outside the library, statistics then show two entries and split the play count. Save the same provider value as live playback (`track.provider`), keeping the account ID for finding the track and checking for duplicates.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Four problems remain: a failing source aborts the default search, imported and live plays can be split, duplicates across accounts are missed, and artist availability can be stale. Earlier requested changes are fixed; whether a whole history may be imported unattended is still for a maintainer to decide."
+ },
+ "request_id": "server-8786-push-c0fe3dd6a1ba",
+ "seconds": 137.200187981,
+ "credits": 106.86246
+}
