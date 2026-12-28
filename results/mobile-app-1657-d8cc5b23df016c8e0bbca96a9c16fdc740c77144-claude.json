@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d8cc5b23df016c8e0bbca96a9c16fdc740c77144",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The public handleOAuthCallback(token) is gone and nothing in the repo calls it. Android's MainActivity, the iOS deep-link handler and the iOS web session all enter through handleOAuthCallbackUrl, which now requires a pending sign-in for a token.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 453
+  },
+  {
+   "fact": "Every browser sign-in gets its URL from requestOAuthUrl, which stores the pending sign-in before it returns the URL. A token callback from an older server therefore finds its pending sign-in, also after an app restart.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 352
+  },
+  {
+   "fact": "PendingSignIn is stored as JSON and read by field name, so the new field order and the nullable state and codeVerifier still read a sign-in that the previous version stored.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 247
+  },
+  {
+   "fact": "The server check now covers both grant forms before anything is sent. After an exchange, the token keeps the same pending sign-in, so a retry after a reconnect is checked against the same server.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 607
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Both callback forms now need a pending sign-in that the app started, and the expiry, single-use and same-server rules are applied consistently and covered by tests; this was checked by reading only, and the PR says it was not tested on Android.",
+ "request_id": "mobile-app-1657-push-d8cc5b23df01",
+ "seconds": 107.187180103,
+ "credits": 80.36996
+}
