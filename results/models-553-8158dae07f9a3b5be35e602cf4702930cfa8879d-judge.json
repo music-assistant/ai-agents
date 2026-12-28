@@ -1,0 +1,106 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8158dae07f9a3b5be35e602cf4702930cfa8879d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The public name_translation_key property sits below the private _translation_group property, while the team's guidelines want public methods above private ones. It is only an ordering point and doesn't affect behaviour.",
+    "file": "music_assistant_models/media_items/media_item.py",
+    "line": 288
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A story-style dialog with six slides (season total, top artists, top tracks, when you listen, your taste, wrap-up), full screen on phones and 560 px wide on desktop.",
+    "status": "not-applicable",
+    "evidence": "Frontend work. This PR only covers translating genre names in the statistics models."
+   },
+   {
+    "requirement": "From the last slide you play the season's top tracks or save them as a playlist.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which only changes how genre names are translated."
+   },
+   {
+    "requirement": "The wrap opens once after the season ended and stays reachable from the Statistics page until the next season ends.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which only changes how genre names are translated."
+   },
+   {
+    "requirement": "A wrap covers three whole months and is named by those months, never by a season name.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR. The SeasonalWrap fields are unchanged."
+   },
+   {
+    "requirement": "One wrap per user, from that user's plays only, and none for a season with fewer than 50 track plays.",
+    "status": "not-applicable",
+    "evidence": "Server logic, outside this PR."
+   },
+   {
+    "requirement": "The first wrap covers Dec 2026 to Feb 2027 and shows from 1 March 2027.",
+    "status": "not-applicable",
+    "evidence": "Server logic, outside this PR."
+   },
+   {
+    "requirement": "With enough history, the wrap compares with the previous season and shows the artists you discovered.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR. The fields for it in SeasonalWrap are unchanged."
+   },
+   {
+    "requirement": "The server builds the whole wrap in one command.",
+    "status": "not-applicable",
+    "evidence": "Server work, outside this PR."
+   },
+   {
+    "requirement": "The Statistics page and its commands stay.",
+    "status": "met",
+    "evidence": "The new fields are optional and default to None, so existing constructors and older payloads still load: music_assistant_models/statistics.py:74 and music_assistant_models/statistics.py:87. The case without a key is covered by test_statistics_item_without_translation_key_keeps_its_name in tests/test_translations.py."
+   },
+   {
+    "requirement": "Listening time stays an estimate: each completed play counts at the length of its track.",
+    "status": "met",
+    "evidence": "The estimate wording and the listening time fields are unchanged: music_assistant_models/statistics.py:60"
+   },
+   {
+    "requirement": "Skip rate and radio time are left out.",
+    "status": "met",
+    "evidence": "No such fields are added in music_assistant_models/statistics.py."
+   },
+   {
+    "requirement": "The wrap leaves out hidden tracks and takes listening time the way #618 settles it.",
+    "status": "not-applicable",
+    "evidence": "Server queries, outside this PR."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This looks good. Statistics and the seasonal wrap can use the same genre translations as the library, and older data still loads without a translation key.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The model changes that let genre names in the seasonal wrap and the statistics show in the user's language. The rest of the wrap is not part of this PR.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed. Genre names in the statistics are translated the same way as in the library, and older payloads still load."
+ },
+ "request_id": "models-553-issue-8146549625",
+ "seconds": 25.55539063400002,
+ "credits": 24.53292
+}
