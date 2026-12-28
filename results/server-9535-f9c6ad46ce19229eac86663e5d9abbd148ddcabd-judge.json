@@ -1,0 +1,181 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f9c6ad46ce19229eac86663e5d9abbd148ddcabd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "On the add-on, announcing to Home Assistant creates a service-role user that list_users returns. A source added by an admin has no access record, and access_allows then accepts every user. A one-person home therefore counts two users and the feature stays off.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1731
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "set_item_favorite starts one removal per mapping. The first drops the library id from the saved listing, so a later one returns early and its mapping stays in_library. The next sync only checks ids in that listing, while its own deletion pass clears all mappings of the instance.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1749
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Liking a track outside the library sets in_library through add_item_to_library, but the track is not in the saved listing until a sync. Undoing the like first removes it at the service, then returns early here, and later syncs never check it.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1749
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The suffix depends only on the service, while the sync records likes based on the account's owner and users. set_provider_access starts no sync and leaves the marker state alone, so scheduled syncs are skipped until the listing changes or the weekly full sync runs.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1819
+   },
+   {
+    "ids": [
+     "A3",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The removal and the add are independent tasks with no ordering, and a late removal also clears in_library after the new like. It needs a quick toggle or a slow or retried request, so it is a problem rather than a critical. The undo test runs the tasks one after another and can't catch it.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3433
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is the existing library add, which the PR doesn't change: adding an item to the library with sync back on writes to accounts of the whole home by design. The single-user rule only covers treating library tracks as likes.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 1808
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It filters an in-memory list of integers once per unlike, which is negligible even for a large library. The event loop rule targets loops that build or read media items and can hold the loop for hundreds of milliseconds.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1753
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list, which the team's review guidelines list as a minor point.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3414
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Send a like to the service for tracks already in the Music Assistant library.",
+    "raised_by": [
+     "review-5073744245"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Take a track out of the saved listing once the service confirms its removal, so a new like in the service's app restores the heart.",
+    "raised_by": [
+     "review-5073744253"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "On a shared account without an owner, one user's heart must not replace another user's dislike.",
+    "raised_by": [
+     "review-5073744263"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "On a shared account without an owner, removing a heart must not erase another user's like.",
+    "raised_by": [
+     "review-5073744276"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The approach looks sound and leaves other services unchanged, but the feature still stays off in single-user homes on the Home Assistant add-on. Four other cases can leave likes or the library out of sync.\n\nAll four changes from the previous review are fixed: likes now reach the service for tracks already in the library, liking a track again in the service's app restores its heart, and on shared accounts without an owner, one user's choice no longer overwrites another's dislike or erases their like.\n\n**Requested changes**\n\n1. [CRITICAL] On the Home Assistant add-on, a source without an owner can miss likes in both directions even when only one person uses it (see the comment on `music_provider.py`).\n2. [PROBLEM] When the same account has two entries for a track, removing the heart can leave one entry in the library indefinitely (see the comment on `music_provider.py`).\n3. [PROBLEM] Undoing a like before the next sync can leave a newly added track in Music Assistant's library even after it's gone from the service (see the comment on `music_provider.py`).\n4. [PROBLEM] After an account gets a new owner, their hearts can be missing for up to a week (see the comment on `music_provider.py`).\n5. [PROBLEM] Removing a heart and quickly putting it back can lose the like or remove the track from the library (see the comment on `controller.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1731,
+    "body": "[CRITICAL] The Home Assistant add-on counts Home Assistant's own service account as a second person. For a source without an owner, the default when an admin adds it, that prevents library tracks from getting hearts at sync and stops likes on existing tracks from reaching the service. Exclude the service account from the count and add a test with one person and the Home Assistant service account.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1758,
+    "body": "[PROBLEM] When a track has two entries on the same account, the first removal takes it out of the saved list, so the second removal stops early and leaves its entry marked as part of the library. Later syncs no longer check that track. Once the service confirms the removals, clear the library status for all of the track's entries on that account, as the sync does for deletions, and add a test with two entries.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1749,
+    "body": "[PROBLEM] When a like adds a track to the library, it won't appear in the saved list until the next sync. Undoing the like before then removes the track from the service, but Music Assistant skips the removal here and later syncs never pick it up. Distinguish tracks added by a like from tracks imported with an album so the former can be removed before the first sync, and add a test for that sequence.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1819,
+    "body": "[PROBLEM] Setting or changing an account's owner still leaves the sync marker unchanged. If the service's track list stays the same, scheduled syncs can skip the new owner's likes until the weekly full sync. Include the user who should receive the likes in the sync marker.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3433,
+    "body": "[PROBLEM] If someone removes a heart and quickly puts it back, the removal can finish last, undoing the newer like on the service or taking the track out of Music Assistant's library. Process changes to the same track in order and don't remove it from the library if the user has liked it again. Add a test where the second change starts before the first finishes.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical: single-user homes on the Home Assistant add-on get no hearts on sources without an owner. Four further problems leave likes or the library out of step; the earlier requested changes are fixed."
+ },
+ "request_id": "server-9535-issue-8155113293",
+ "seconds": 111.81681954800001,
+ "credits": 89.85794
+}
