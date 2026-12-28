@@ -1,0 +1,124 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "64bc6c1bb8319a71eb060338518e439441233339",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The watcher isn't immediate, so an offer opened before the dialog mounts leaves dialogActive false. The remote service worker route doesn't hold, because the connection manager awaits ensureReady() before it connects. It can happen after a password sign-in on a scope-gated page, where the router loads the layout only after initialization. That is a narrow, one-time case, and the only effect is that the command center can open over the offer.",
+    "file": "src/components/PasskeyOfferDialog.vue",
+    "line": 48
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both calls run without suppressGlobalError, so a failed background check shows an error toast for something the user didn't ask for. It needs a failing call right after a successful sign-in, and nothing breaks.",
+    "file": "src/composables/usePasskeyOffer.ts",
+    "line": 32
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "frontend: after a sign-in with a password, offer once to add a passkey",
+    "status": "met",
+    "evidence": "src/App.vue:480 and src/composables/usePasskeyOffer.ts:20; covered by tests/App.test.ts, tests/composables/usePasskeyOffer.test.ts and tests/components/PasskeyOfferDialog.test.ts"
+   },
+   {
+    "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/models#550, not this PR."
+   },
+   {
+    "requirement": "server: webauthn_credentials, register a passkey, list, rename and delete, RP ID rules",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/server#9489, not this PR."
+   },
+   {
+    "requirement": "server: sign in with a passkey, passkeys count for the policy and last-method guards",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/server#9490, not this PR."
+   },
+   {
+    "requirement": "server: a sign-in page on the server's own HTTPS address",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/server#9502, not this PR."
+   },
+   {
+    "requirement": "frontend: Passkeys card in the profile",
+    "status": "not-applicable",
+    "evidence": "Delivered by music-assistant/frontend#3810; this PR only moves its add logic to src/composables/useAddPasskey.ts."
+   },
+   {
+    "requirement": "frontend: \"Sign in with a passkey\" on the login page",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/frontend#3815, not this PR."
+   },
+   {
+    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/frontend#3816, not this PR."
+   },
+   {
+    "requirement": "frontend: the login page offers your passkey at the username field, without a click",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/frontend#3847, not this PR."
+   },
+   {
+    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io",
+    "status": "not-applicable",
+    "evidence": "Mobile app work, outside this PR."
+   },
+   {
+    "requirement": "docs",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/music-assistant.io#1510, not this PR."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Keep the global keyboard shortcuts away while the passkey offer is open.",
+    "raised_by": [
+     "review-5079130613",
+     "pullreview-6536823307"
+    ],
+    "settled_by": [
+     "pullreview-6536991614"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and meets the requirement in music-assistant/backlog#196. The earlier shortcut issue is fixed: the passkey offer now blocks global keyboard shortcuts while it's open.\n\nNo further changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the frontend item of music-assistant/backlog#196 that offers once to add a passkey after a sign-in with a password.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes; the linked backlog requirement is met. Two minor points remain, about a rare shortcut timing case and error toasts from the background check."
+ },
+ "request_id": "frontend-3848-issue-8166440589",
+ "seconds": 69.24599095400004,
+ "credits": 68.40112
+}
