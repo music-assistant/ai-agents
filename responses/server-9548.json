@@ -94,9 +94,9 @@
  },
  {
   "request_id": "server-9548-issue-8168126104",
-  "attempt": 1,
-  "time": "2026-12-28T23:47:31Z",
-  "talk_at": "2026-12-28T23:45:26Z",
+  "attempt": 2,
+  "time": "2026-12-28T23:53:30Z",
+  "talk_at": "2026-12-28T23:48:32Z",
   "action": "review",
   "requested_by": "marcelveldt",
   "head_sha": "166340c44802f8a98a895cec79a08e4d411bde77",
@@ -104,30 +104,56 @@
    "issue-8168126104"
   ],
   "legs": {
-   "claude": "exit",
-   "grok": "exit",
-   "sage": "exit"
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
   },
-  "judge": "no-run",
+  "judge": "ok",
   "review": {
    "full_head": "f118e19dbd0ab84195e0679b2156f5e9f169f41f",
    "mode": "full"
   },
-  "still_open": [],
-  "verdict": null,
+  "still_open": [
+   "[problem] music_assistant/controllers/music/media/base.py:422: The per-type remove commands are registered directly to the unchecked remove_item_from_library, and music/remove_provider_mapping reaches it when it drops the last mapping. Both need the library manage scope, so this is a gap for adminis",
+   "[problem] music_assistant/controllers/music/media/playlists.py:1064: _select_provider_id ranks by availability, priority and instance id and never looks at ownership, so check_edit_allowed can test another user's shared account although the caller's own account holds the playlist. The add, remove an",
+   "[problem] tests/models/test_provider.py:37: The pin is still music-assistant-models 1.1.281 and the test adds owner by hand, so the exact comparison with the model's fields is gone. The description says the models release will be taken before merge, but that has not happened yet. It was raised on th"
+  ],
+  "verdict": "not-ready-yet",
   "posted": [
    "https://github.com/music-assistant/server/pull/9548#issuecomment-8168199216"
   ],
   "said": {},
-  "outcome": "incomplete",
+  "outcome": "posting",
   "memory": [],
-  "read_all": false,
+  "read_all": true,
   "schema": {},
-  "errors": {
-   "claude": "refused",
-   "grok": "refused",
-   "sage": "refused"
+  "hardware": {
+   "needed": false,
+   "ok": true
   },
-  "backport_applies": false
+  "open_points": [
+   {
+    "point": "The server sends owner while the pinned shared models don't declare it, and the changed test hides that; release the models first, raise the pin and restore the exact comparison.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "The music/<type>s/remove commands have no ownership check, so an administrator can still remove an item only another user's source holds.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "The source chosen for a playlist edit ignores ownership, so an edit can be refused although the caller's own account holds the playlist.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ]
  }
 ]
