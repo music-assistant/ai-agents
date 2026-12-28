@@ -10,17 +10,17 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The queue resolves the stream details and prepares the audio buffer before it calls play_media, so the lookup in the session returns at once on a normal skip, and an item that can't be loaded fails before the skip starts. The cut has already emptied the pending audio, so a format switch has no backlog to wait for. The deadline is an absolute time, so setup time counts against it. An item that fails or arrives late while streaming still gets the fade-out, which tests cover.",
+    "reason": "The queue resolves the stream details and buffers the first audio of the new track before it calls play_media, so a skip normally has no slow lookup or lookup failure left after the cut. The cut already flushed the queued audio, so a sample rate switch has nothing to wait for. The late timer covers the wait that can still be long, the one for the first audio, and tests cover late, empty and failing tracks.",
     "file": "music_assistant/controllers/player_queues/queue_loader.py",
     "line": 533
    },
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_to_frames is identical to the helper in announce_overlay.py, and convert repeats the same resample-and-join steps. The duplication is small and has no effect on behavior.",
+    "reason": "_to_frames is identical to the helper in announce_overlay.py, and convert repeats the same resample-and-join code. It is a small duplication with no effect on behavior.",
     "file": "music_assistant/providers/sendspin/skip_crossfade.py",
     "line": 135
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private nested helper _cut_for_skip has a multi-line docstring with parameter and return documentation, where the team prefers one line.",
+    "reason": "The nested private helper _cut_for_skip has a multi-line docstring with parameter and return documentation, where the team's review guidelines ask for one line. Style only.",
     "file": "music_assistant/providers/sendspin/playback.py",
     "line": 2028
    },
@@ -40,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method _skip_tail has a multi-line docstring with a parameter list, where the team prefers one line.",
+    "reason": "The private method _skip_tail has a multi-line docstring with a parameter list, where the team's review guidelines ask for one line. Style only.",
     "file": "music_assistant/providers/sendspin/playback.py",
     "line": 3964
    },
@@ -50,7 +50,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method _queue_opened_another_session has a multi-line docstring with a parameter list, where the team prefers one line.",
+    "reason": "The private method _queue_opened_another_session has a multi-line docstring with a parameter list, where the team's review guidelines ask for one line. Style only.",
     "file": "music_assistant/providers/sendspin/playback.py",
     "line": 4346
    }
@@ -58,27 +58,21 @@
   "spec": [],
   "human_points": [
    {
-    "point": "With continuous stream playback, use the track that is actually playing to decide whether to fade or cut.",
+    "point": "With continuous stream playback, the wrong track decided whether a skip fades or cuts.",
     "raised_by": [
      "review-5067184808",
      "pullreview-6522306442"
     ],
-    "settled_by": [
-     "pullreview-6522480388",
-     "pullreview-6524934178"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Send the position and beats again once the start time of the new track is final.",
+    "point": "Send the position and beats again once the start time of the new track is final, also after a late track.",
     "raised_by": [
      "review-5068643828",
      "pullreview-6523945268"
     ],
-    "settled_by": [
-     "pullreview-6524055739",
-     "pullreview-6524934178"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -87,10 +81,7 @@
      "review-5068643833",
      "pullreview-6523945268"
     ],
-    "settled_by": [
-     "pullreview-6524055739",
-     "pullreview-6524934178"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
@@ -99,20 +90,19 @@
      "review-5068742193",
      "pullreview-6524055739"
     ],
-    "settled_by": [
-     "pullreview-6524139670",
-     "pullreview-6524934178"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8144186738"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The Sendspin crossfade looks good and is well tested. All the earlier requested changes are addressed.\n\nSkips during continuous stream playback now always cut, as documented. The player sends the position and beats again once the new track's start time is final. The README explains when skips still cut in the last few seconds of the queue. Skipping back to a track now uses its new start time, and a test covers that case.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The Sendspin crossfade looks good, with solid test coverage and clear documentation of when skips still cut.\n\nAll earlier requested changes are fixed. Skips during continuous stream playback always cut, as documented. The player sends the position and beats again once the new track's start time is final. Skipping back to a track now uses its new start time, and a test covers that case. The README also explains when skips still cut in the last few seconds of the queue.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -126,9 +116,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: only minor points remain and all earlier requested changes are fixed. A test on a real Sendspin device is needed and hasn't been confirmed."
+  "summary": "No changes are needed: the reported critical doesn't hold up against the code, and only minor style and duplication points remain. All earlier requested changes are fixed, and the author confirmed a test on real devices."
  },
- "request_id": "server-9506-refresh-7b49d0994884-2612280819",
- "seconds": 61.44043345399999,
- "credits": 65.77452
+ "request_id": "server-9506-issue-8144187971",
+ "seconds": 54.952669789000026,
+ "credits": 59.7884
 }
