@@ -1,0 +1,363 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f80e9a333c85008b6fc8d981fa8fad46fcd4f474",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "extract_title_artist_credits finds an unbracketed credit, but parse_title_and_version in its default mode only removes bracketed or hyphenated parts. 'Track feat. Alice' is therefore compared with 'Track' and rejected before the credit check runs, and the title search keeps the credit too. The tests only cover the bracketed form.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 716
+   },
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided earlier on this PR: the title fallback was accepted because it only covers distinct unmatched pairs on possibly capped providers, stays within 200 tracks and five artists per call, uses the search cache and throttling, and stops on a rate limit. It grows with the user's own history, not with the service's catalogue. The code still works that way.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 595
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The loop that collects candidates already yields for every result. The flagged loops only do in-memory dictionary inserts and removals, and the cache is trimmed to 10,000 entries after each call, so they can't plausibly hold the event loop for hundreds of milliseconds.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 557
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The input is capped at 200 tracks, and only candidates that already passed the title, version, artist and album checks are converted, normally a few per track. Each conversion builds one small dictionary without I/O, so a noticeable stall in normal use isn't plausible.",
+    "file": "music_assistant/providers/mcp_server/tools.py",
+    "line": 287
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The temporary user-scoped candidate cache was accepted earlier on this PR as the fix for imports rejecting tracks the search had found. The cited standard is about providers building their own cache layer. Provider searches here still go through the shared search path, and a lost candidate only needs a new search, as documented.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 69
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Are skipped play counts tracked?",
+    "raised_by": [
+     "issue-8101413625"
+    ],
+    "settled_by": [
+     "issue-8102450372"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A maintainer still needs to decide whether an entire Last.fm history may be searched and imported unattended.",
+    "raised_by": [
+     "review-4892572299",
+     "pullreview-6306189323",
+     "pullreview-6422233531",
+     "pullreview-6422529258",
+     "pullreview-6422821635",
+     "pullreview-6423077748",
+     "pullreview-6522655695"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Capped artist searches left tracks without a candidate.",
+    "raised_by": [
+     "pullreview-6304308562",
+     "review-4892146961"
+    ],
+    "settled_by": [
+     "review-4892849554"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The description claimed unmatched plays could be imported.",
+    "raised_by": [
+     "pullreview-6304308562"
+    ],
+    "settled_by": [
+     "review-4892299374"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The capped-search check missed providers with lower result limits.",
+    "raised_by": [
+     "pullreview-6305270995",
+     "review-4892941190"
+    ],
+    "settled_by": [
+     "review-4893038401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The MCP candidate search returned full track details.",
+    "raised_by": [
+     "pullreview-6422233531",
+     "review-4986755419"
+    ],
+    "settled_by": [
+     "review-4986975117"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The import could reject a track the candidate search had just found.",
+    "raised_by": [
+     "pullreview-6422529258",
+     "review-4986999076"
+    ],
+    "settled_by": [
+     "review-4987105693"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Album, artist and playlist starts were reported as completed plays by default.",
+    "raised_by": [
+     "pullreview-6422821635",
+     "review-4987249569"
+    ],
+    "settled_by": [
+     "review-4987392583"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Plays with slightly different timestamps could be counted twice.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496569"
+    ],
+    "settled_by": [
+     "review-5067784076"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Imported provider tracks did not save their duration.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496575"
+    ],
+    "settled_by": [
+     "review-5067784175"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The default search queried every account on the same streaming service.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496562"
+    ],
+    "settled_by": [
+     "review-5067784309"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Tracks listed with a separate version were missed.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496580"
+    ],
+    "settled_by": [
+     "review-5067784419"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The duplicate check missed plays recorded under the service domain.",
+    "raised_by": [
+     "pullreview-6523279873",
+     "review-5068052664"
+    ],
+    "settled_by": [
+     "review-5068187232"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cached seasonal wraps stayed out of date after an import.",
+    "raised_by": [
+     "pullreview-6523279873",
+     "review-5068052665"
+    ],
+    "settled_by": [
+     "review-5068187315"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An EP or Single suffix on only one album title prevented a match.",
+    "raised_by": [
+     "pullreview-6523279873",
+     "review-5068052668"
+    ],
+    "settled_by": [
+     "review-5068187458"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The import documentation allowed a provider domain that the import may reject.",
+    "raised_by": [
+     "pullreview-6523570084",
+     "review-5068312231",
+     "review-5068312246"
+    ],
+    "settled_by": [
+     "review-5068349870",
+     "review-5068350008"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "One unavailable source could stop the entire default search.",
+    "raised_by": [
+     "pullreview-6523934734",
+     "review-5068634416"
+    ],
+    "settled_by": [
+     "review-5070736824"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The duplicate check ignored the library track's duration when the search result had none.",
+    "raised_by": [
+     "pullreview-6523934734",
+     "review-5068634417"
+    ],
+    "settled_by": [
+     "review-5070737138"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A source failing mid-search discarded matches from other sources.",
+    "raised_by": [
+     "pullreview-6526470245",
+     "review-5070775672"
+    ],
+    "settled_by": [
+     "review-5071238443"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Play history showed stale artist availability.",
+    "raised_by": [
+     "pullreview-6526470245",
+     "review-5070775679"
+    ],
+    "settled_by": [
+     "review-5071238555"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The duplicate check missed plays from other accounts on the same service.",
+    "raised_by": [
+     "pullreview-6526470245",
+     "review-5070775680"
+    ],
+    "settled_by": [
+     "review-5071238729"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Imports and live plays used different provider values, which split play counts.",
+    "raised_by": [
+     "pullreview-6526470245",
+     "review-5070775685"
+    ],
+    "settled_by": [
+     "review-5071238839"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Combined artist credits did not match separately listed artists.",
+    "raised_by": [
+     "pullreview-6526992085",
+     "review-5071192863"
+    ],
+    "settled_by": [
+     "review-5071414258",
+     "issue-8143701150"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A bracketed featured artist in the history title did not match a separately listed artist.",
+    "raised_by": [
+     "pullreview-6527786983",
+     "review-5071820777"
+    ],
+    "settled_by": [
+     "review-5072095911",
+     "issue-8145362607"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! The history import is well structured and well tested. There's one more case to cover in track matching.\n\n**Requested changes**\n\n1. [PROBLEM] Tracks still fail to match when the history title names a featured artist without parentheses and the music service lists that artist separately (see the comment on `history.py` at line 716).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 716,
+    "body": "[PROBLEM] `Track (feat. Alice)` now matches `Track` when Alice is listed among the artists, but `Track feat. Alice` still doesn't. The title search also keeps `feat. Alice` in the search terms. Remove the credit without parentheses when comparing titles and searching by title, keep any version information, and add `Track feat. Alice` to the existing featured artist test.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One matching problem remains: unbracketed guest credits in history titles never match. A maintainer still has to decide whether an entire Last.fm history may be imported unattended."
+ },
+ "request_id": "server-8786-push-f80e9a333c85",
+ "seconds": 83.50060307000001,
+ "credits": 82.01682
+}
