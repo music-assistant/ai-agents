@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c769691096fa8e38095cf7b55ff70c82c49f3ed7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/ListviewItem.vue",
+   "line": 264,
+   "explanation": "The hi-res tooltip used to open below the badge (`location=\"bottom\"`). It now opens above it, because `TooltipContent` has no `side`, while the same badge in `PanelviewItem.vue` still opens below.",
+   "fix": "Use `<TooltipContent side=\"bottom\">`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ListviewItem.vue",
+   "line": 321,
+   "explanation": "The touch play button was a round icon button. `size=\"icon\"` makes it a 36px square with slightly rounded corners, so its focus outline no longer matches the round play disc or the round menu button beside it.",
+   "fix": "Add `rounded-full` to the button's class, and check its tap area at phone width."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/MediaItemThumb.vue",
+   "line": 2,
+   "explanation": "The extra `<div>` only provides a stable class name, but it re-indents the template and adds an element to every thumbnail in the app. `v-img` can carry the class itself, and the selectors in `ListviewItem.vue` would still match.",
+   "fix": "Drop the wrapper and put `class=\"media-item-thumb\"` on `v-img`, next to its `:class`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No selector for `.v-img` inside `MediaItemThumb` is left: the only remaining `.v-img` rule in `src/` styles the fullscreen player's own image.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 1672
+  },
+  {
+   "fact": "The image keeps `aspect-ratio=\"1\"` inside the new wrapper, so callers using the default 100% size, such as the detail covers, party cards and collection stacks, still get a square thumbnail.",
+   "file": "src/components/MediaItemThumb.vue",
+   "line": 7
+  },
+  {
+   "fact": "The only caller that passes utility classes to the thumbnail mutes it with opacity and grayscale, which work the same on the new wrapper.",
+   "file": "src/components/artist/ArtistTopTracksRow.vue",
+   "line": 58
+  },
+  {
+   "fact": "The new tooltip has no provider of its own, but the pages that show list rows render inside `SidebarProvider`, which supplies one.",
+   "file": "src/layouts/default/View.vue",
+   "line": 10
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems. Three minor points: the hi-res tooltip's position, the shape of the touch play button, and an unneeded wrapper around the thumbnail.",
+ "request_id": "frontend-3832-push-c769691096fa",
+ "seconds": 116.84557851600002,
+ "credits": 72.92704
+}
