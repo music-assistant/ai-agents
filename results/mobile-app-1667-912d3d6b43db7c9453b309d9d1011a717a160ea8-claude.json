@@ -1,0 +1,102 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "912d3d6b43db7c9453b309d9d1011a717a160ea8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/AndroidManifest.xml",
+   "line": 13,
+   "explanation": "The `CAMERA` permission is in the main manifest, so the `fdroid` flavor still requests it although it has no QR scanner. F-Droid shows app permissions to users, who would see a camera permission that nothing in the build uses.",
+   "fix": "Move the permission to `androidApp/src/play/AndroidManifest.xml`. If a library manifest also adds it, remove it in `src/fdroid` with `tools:node=\"remove\"`."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 179,
+   "explanation": "The comment says that Android binds `WearDataLayerLink` and that only iOS uses the no-op fallback. Now only the `play` flavor binds it, and `fdroid` depends on the same fallback.",
+   "fix": "Say that the Android `play` flavor binds `WearDataLayerLink`, and that `fdroid` and iOS fall back to the no-op."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/player-sources-plan.md",
+   "line": 166,
+   "explanation": "The verification steps still name `:androidApp:testDebugUnitTest`. With the new flavors that task no longer exists, so the command fails; the other project docs were updated.",
+   "fix": "Change it to `:androidApp:testPlayDebugUnitTest`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Removing the `WatchLink` binding from `androidModule()` is safe for `fdroid` and for tests that load only that module, because the sole consumer resolves it with `getOrNull` and falls back to a no-op.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 184
+  },
+  {
+   "fact": "The `play` build keeps the watch link and the QR scanner, because its `storeModule()` binds both and `MyApplication` loads that module at startup.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/MyApplication.kt",
+   "line": 23
+  },
+  {
+   "fact": "iOS keeps its QR scanner, because `iosModule()` binds `QrScanner` to an adapter with the same scanner settings that `ConnectScreen` used before.",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/IosModule.kt",
+   "line": 40
+  },
+  {
+   "fact": "`ConnectScreen` is the only user of the scanner, and it shows the button and the dialog only when a `QrScanner` is bound.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/ConnectScreen.kt",
+   "line": 622
+  },
+  {
+   "fact": "The changelog commit that only the tag reaches does not disturb the next release notes, because they use the range from the previous tag to HEAD, which still excludes everything on main at the time of that tag.",
+   "file": ".github/workflows/android-release.yml",
+   "line": 97
+  }
+ ],
+ "unread": [
+  {
+   "file": "fastlane/metadata/android/en-US/images/featureGraphic.png",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/icon.png",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/7.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/8.jpg",
+   "why": "a binary image, not opened"
+  }
+ ],
+ "summary": "Three minor points: an unused camera permission in the F-Droid build, an outdated comment and an outdated test command. The flavor split keeps the existing Play and iOS behavior.",
+ "request_id": "mobile-app-1667-push-912d3d6b43db",
+ "seconds": 132.392033228,
+ "credits": 89.87786
+}
