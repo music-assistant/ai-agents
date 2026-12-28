@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "dfebefe52e970cca97081b821204eff517e998a6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3465,
+   "explanation": "When a like also adds the track to the library, `add_item_to_library` sends the service add as a separate task, and this code lists the track without knowing whether that add succeeded. If it failed (Tidal returns False, Spotify raises), the next full sync finds the track in the previous listing but not at the service, so it clears the user's like and takes the track out of the library when no other source holds it.",
+   "fix": "Send this add through `_add_library_like` too, so it runs under the lock and the track is only listed after `library_add` returns True. That also keeps a quick unlike from overtaking the first add. Add a test for a failed add of a new track."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1754,
+   "explanation": "A like given while a track sync is running is added to the cached listing, but the sync may already have read the service page the track would be on. The deletion pass reads that cached listing again at the end, sees the track as removed at the service, and clears the new like and its library status until a later sync restores them.",
+   "fix": "Have the deletion pass compare against the listing as it was when the sync started, and keep tracks listed or unlisted during the run when storing the new listing. Add a test that likes a track mid-sync."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`library_tracks_are_likes` is False by default and only Spotify, Tidal and Qobuz override it, so other providers keep their current favorite handling in the sync and in `set_item_favorite`.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 637
+  },
+  {
+   "fact": "The renamed `user_ids_of_source` keeps its old result by default, because `people_only` is False; both existing callers in the favorites store use that default.",
+   "file": "music_assistant/controllers/music/favorites.py",
+   "line": 347
+  },
+  {
+   "fact": "The new branch in `set_item_favorite` skips `provider.set_favorite` only for sources whose library tracks are one person's likes. Spotify, Tidal and Qobuz don't declare `FAVORITE_TRACKS_EDIT`, so no existing favorite write is lost.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1839
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: a like can be lost when the service rejects the add of a new track, and a like given during a running sync can be cleared by that sync.",
+ "request_id": "server-9535-issue-8155876275",
+ "seconds": 134.592158592,
+ "credits": 103.2814
+}
