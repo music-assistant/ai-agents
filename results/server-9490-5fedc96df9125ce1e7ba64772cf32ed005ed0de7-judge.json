@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The lookup does load whole credential rows to collect user IDs, but the table holds only a few small rows per user, and the single-user path filters on user_id. The cost is negligible in normal use, so selecting only the IDs in SQL is an optional tidy-up.",
+    "reason": "The lookup does read whole rows, but it is one query on a table with a few small rows per user, and single-user lookups use the user_id index. The policy check only runs it when password sign-in is switched off. Selecting only the needed columns would be tidier, but no noticeable slowdown is plausible in normal use.",
     "file": "music_assistant/controllers/webserver/passkeys.py",
     "line": 130
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "unlink_identity already has the linked identities when ensure_other_way_in reads them again for a user without a usable password. These are two small extra queries on a rare action, with no effect on the result.",
+    "reason": "unlink_identity already fetched the linked identities under the same lock, and ensure_other_way_in fetches them again when the user has no usable password. It is harmless on this rare user action, and the helper is shared with passkey removal.",
     "file": "music_assistant/controllers/webserver/identities.py",
     "line": 248
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both new private helpers have multi-line docstrings with parameter lists, which the team's review guidelines list as a minor style point.",
+    "reason": "Both new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/webserver/auth.py",
     "line": 3699
    },
@@ -40,77 +40,74 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both new private helpers have multi-line docstrings with parameter lists. This is a minor style point under the team's review guidelines, although it matches the other private methods in this file.",
+    "reason": "Both new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/webserver/passkeys.py",
     "line": 365
    }
   ],
   "spec": [
    {
-    "requirement": "Server: sign in with a passkey.",
+    "requirement": "server: sign in with a passkey.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/auth.py:1644 and :1661, music_assistant/controllers/webserver/passkeys.py:254; covered by test_a_user_signs_in in tests/controllers/webserver/test_passkey_sign_in.py:184"
+    "evidence": "music_assistant/controllers/webserver/auth.py:1644 and :1661, music_assistant/controllers/webserver/passkeys.py:231; covered by test_a_user_signs_in in tests/controllers/webserver/test_passkey_sign_in.py:184"
    },
    {
-    "requirement": "Server: passkeys count for the sign-in policy.",
+    "requirement": "server: passkeys count for the sign-in policy.",
     "status": "met",
     "evidence": "music_assistant/controllers/webserver/sign_in_policy.py:160; covered by test_an_administrator_with_a_passkey_lets_passwords_be_switched_off in tests/controllers/webserver/test_passkey_sign_in.py:754"
    },
    {
-    "requirement": "Server: passkeys count for the last-method guards.",
+    "requirement": "server: passkeys count for the last-method guards.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/identities.py:234 and music_assistant/controllers/webserver/passkeys.py:330; covered by tests/controllers/webserver/test_passkey_sign_in.py:635 and :734"
+    "evidence": "music_assistant/controllers/webserver/identities.py:234 and music_assistant/controllers/webserver/passkeys.py:339; covered by tests/controllers/webserver/test_passkey_sign_in.py:635 and :734"
    },
    {
-    "requirement": "Passkeys cannot work on http://<ip>:8095 or .local.",
-    "status": "met",
-    "evidence": "Sign-in needs a relying party, and only an https External URL with a host name that is not an IP address, or the remote app, gives one: music_assistant/controllers/webserver/passkeys.py:362; a connection without passkeys is covered by tests/controllers/webserver/test_passkey_sign_in.py:475"
-   },
-   {
-    "requirement": "Models: PasskeyInfo and SignInOptions.passkey_rp_id.",
+    "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id.",
     "status": "not-applicable",
-    "evidence": "Ticked as done in music-assistant/models#550; this PR is the second server step only."
+    "evidence": "Ticked in the backlog item as done in music-assistant/models#550."
    },
    {
-    "requirement": "Server: webauthn_credentials, register, list, rename and delete a passkey, and the RP ID rules.",
+    "requirement": "server: webauthn_credentials, register a passkey, list, rename and delete, RP ID rules.",
     "status": "not-applicable",
-    "evidence": "Ticked as done in music-assistant/server#9489."
+    "evidence": "Ticked in the backlog item as done in music-assistant/server#9489."
    },
    {
-    "requirement": "Server: a sign-in page on the server's own HTTPS address.",
+    "requirement": "server: a sign-in page on the server's own HTTPS address.",
     "status": "not-applicable",
-    "evidence": "Handled in music-assistant/server#9502."
+    "evidence": "Separate step, in music-assistant/server#9502."
    },
    {
-    "requirement": "Frontend: Passkeys card in the profile.",
+    "requirement": "frontend: Passkeys card in the profile.",
     "status": "not-applicable",
-    "evidence": "Handled in music-assistant/frontend#3810."
+    "evidence": "Separate step, in music-assistant/frontend#3810."
    },
    {
-    "requirement": "Frontend: \"Sign in with a passkey\" on the login page.",
+    "requirement": "frontend: \"Sign in with a passkey\" on the login page.",
     "status": "not-applicable",
-    "evidence": "Handled in music-assistant/frontend#3815."
+    "evidence": "Separate step, in music-assistant/frontend#3815."
    },
    {
-    "requirement": "Frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page.",
+    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page.",
     "status": "not-applicable",
-    "evidence": "Handled in music-assistant/frontend#3816."
+    "evidence": "Separate step, in music-assistant/frontend#3816."
    },
    {
-    "requirement": "Mobile app: native passkeys on iOS and Android.",
+    "requirement": "mobile app: native passkeys on iOS and Android.",
     "status": "not-applicable",
-    "evidence": "Outside this server PR."
+    "evidence": "Separate step of the backlog item; this PR covers only the server sign-in."
    },
    {
-    "requirement": "Docs.",
+    "requirement": "docs.",
     "status": "not-applicable",
-    "evidence": "A separate backlog step; the webserver README is updated in this PR."
+    "evidence": "Separate step of the backlog item; this PR covers only the server sign-in."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8151447369"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
@@ -128,9 +125,9 @@
     "draft": null
    }
   },
-  "summary": "Passkey sign-in meets this PR's part of backlog#196 and is covered by tests. Only minor points remain, so no changes are requested."
+  "summary": "No requested changes: the four findings are all minor. The server sign-in step of backlog#196 is met."
  },
- "request_id": "server-9490-issue-8151402735",
- "seconds": 47.78530184600004,
- "credits": 55.44898
+ "request_id": "server-9490-issue-8151590430",
+ "seconds": 43.506951173999965,
+ "credits": 41.87126
 }
