@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e5f916d22022de061c4ba44742df089c1a50d6e0",
+ "answer": {
+  "decisions": [],
+  "spec": [
+   {
+    "requirement": "A switch per player for Dolby Atmos files and one for DSD files, off by default and only on players that support it.",
+    "status": "not-applicable",
+    "evidence": "The PR only renames the existing Dolby Atmos setting; DSD and enabling it on a player are outside its stated scope. The renamed setting still has nothing picked by default and is only offered to players that declare support (tests/controllers/config/test_passthrough_formats_entry.py)."
+   },
+   {
+    "requirement": "For local files only. Streaming services keep the normal stream.",
+    "status": "met",
+    "evidence": "Unchanged by the rename: `_is_local_file` in music_assistant/controllers/streams/passthrough.py, covered by test_a_streaming_provider_never_qualifies in tests/controllers/streams/test_passthrough.py."
+   },
+   {
+    "requirement": "Without crossfade, DSP, volume normalisation or volume control from Music Assistant.",
+    "status": "met",
+    "evidence": "Unchanged by the rename: crossfade is skipped at music_assistant/controllers/streams/audio.py:4159, normalization is disabled for such items in `_identify_passthrough`, and `PassthroughFiles.copy` copies the compressed frames without processing. tests/controllers/streams/test_passthrough.py checks that the frames equal those of the file."
+   },
+   {
+    "requirement": "When the file, the player or a group does not match, the track gets the normal stream.",
+    "status": "met",
+    "evidence": "Unchanged by the rename: `passes_through` at music_assistant/controllers/streams/delivery.py:333 and `_can_pass_through`, covered by the file, player and group cases in tests/controllers/streams/test_passthrough.py."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The rename is consistent and leaves playback unchanged. Since no player offers the setting yet, there are no saved preferences to migrate.\n\nLooks good! A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "network speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Names the per-player setting for local Dolby Atmos files \"Audio passthrough\", in the interface, the stored key and the code. It doesn't add DSD or enable the setting on any player.",
+    "draft": null
+   }
+  },
+  "summary": "A consistent rename to \"Audio passthrough\" with no change in behaviour and no requested changes. No test on a real device is confirmed yet."
+ },
+ "request_id": "server-9549-issue-8167673511",
+ "seconds": 40.627697760000046,
+ "credits": 54.25672
+}
