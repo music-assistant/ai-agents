@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "424110eb5ce453e36af2378b735ea75dcfde3a17",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/search/SearchInput.kt",
+   "line": 58,
+   "explanation": "If the user opens Search and rotates before typing, with the keyboard still open, the layout swap removes the focused input. The new one gets autoFocus = false, so the keyboard now closes and the user has to tap the field again; before this change the empty input took the focus back.",
+   "fix": "Restore the focus after a swap if the keyboard was visible just before it, or confirm that closing it is intended."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+   "line": 300,
+   "explanation": "A predictive back gesture from an item page to Search can compose the input while the item is still on top, so the flag is consumed for searchOnTop = false. When the pop commits, the key changes and the flag is true again without the effect rerunning, so a later rotation with an empty query can reopen a hidden keyboard. This comes from reading the code and wasn't confirmed on a device.",
+   "fix": "Reset the flag when Search leaves the top, instead of also creating a new one when it returns."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemListScreen.kt",
+   "line": 68,
+   "explanation": "The find-in-list input here and the one in ItemHeader.kt (line 267) still use the default autoFocus = true, and their empty query is kept in the ViewModel. A rotation that swaps the layout composes them again and reopens a hidden keyboard, which the new SearchInput documentation tells callers to prevent.",
+   "fix": "Hold the flag above the layout swap for these two inputs as well, or handle them in a follow-up."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new SearchInput parameters default to autoFocus = true and a no-op callback, so callers that don't pass them keep their old focus behavior.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/search/SearchInput.kt",
+   "line": 53
+  },
+  {
+   "fact": "SearchScreen has only one caller, and it passes both new required parameters.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+   "line": 937
+  },
+  {
+   "fact": "The library list's search input isn't affected by the rotation problem: showSearch is plain remember state based on a non-empty query, so an empty search closes when the layout swaps.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/LibraryListScreen.kt",
+   "line": 198
+  }
+ ],
+ "unread": [],
+ "summary": "The change stops a hidden search keyboard from returning on rotation in the normal case. Three minor points remain: an open keyboard now closes on rotation, predictive back can re-arm the flag, and two find-in-list inputs still have the original problem.",
+ "request_id": "mobile-app-1668-push-424110eb5ce4",
+ "seconds": 111.79001305599999,
+ "credits": 69.40886
+}
