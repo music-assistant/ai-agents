@@ -6,55 +6,55 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The login page only auto-launches the method stored in the server's policy. The settings page is where that is chosen, and it leaves passkeys out, with a test for it. Nothing in the frontend can store a passkey there, so this needs a hand-made API call and does not happen in normal use.",
+    "reason": "The only control that sets the automatic sign-in method builds its choices from browserMethods, which leaves out passkeys, and a test covers that. The login page only opens what an administrator stored there, so a passkey can't become the automatic method in normal use.",
     "file": "src/composables/settings/useSignInPolicy.ts",
     "line": 30
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The text is indeed not translated, but it only shows when the server refuses a passkey without a known translation key or an error text. Known refusals are translated, and the existing external sign-in code uses the same fallback.",
+    "reason": "The English text only shows when the server refuses without a known translation key or a reason, or reports success without a token. The refusal key passkey_sign_in_failed is translated in en.json, and the same fallback text is already used by the existing external sign-in code.",
     "file": "src/composables/login/usePasskeySignIn.ts",
     "line": 47
    }
   ],
   "spec": [
    {
-    "requirement": "What we build: sign in with a passkey in every browser, on the remote app and on installs with their own HTTPS domain.",
+    "requirement": "frontend: \"Sign in with a passkey\" on the login page (music-assistant/frontend#3815)",
     "status": "met",
-    "evidence": "canSignInWithPasskey and signInWithPasskey in src/helpers/passkeys.ts cover both addresses; tested in src/helpers/passkeys.test.ts and tests/views/Login.test.ts (\"signing in with a passkey\")."
+    "evidence": "src/composables/useExternalSignIn.ts:162 offers the button, src/composables/useConnectFlow.ts:249 starts the sign-in; covered by \"signing in with a passkey\" in tests/views/Login.test.ts"
    },
    {
-    "requirement": "What we build: sign in with a passkey in the mobile and desktop app.",
-    "status": "not-applicable",
-    "evidence": "This PR covers only the login page item of the frontend."
+    "requirement": "Sign in with a passkey in the browser on the remote app and on installs with their own HTTPS domain",
+    "status": "met",
+    "evidence": "src/helpers/passkeys.ts:74 allows both connections; covered by the server page and Remote Access tests in tests/views/Login.test.ts"
    },
    {
     "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id",
     "status": "not-applicable",
-    "evidence": "Done in music-assistant/models#550."
+    "evidence": "Done in music-assistant/models#550; this PR covers only the login page item."
    },
    {
-    "requirement": "server: webauthn_credentials, register a passkey, list, rename and delete, RP ID rules",
+    "requirement": "server: register, list, rename and delete passkeys, with RP ID rules",
     "status": "not-applicable",
     "evidence": "Done in music-assistant/server#9489."
    },
    {
-    "requirement": "server: sign in with a passkey, passkeys count for the policy and last-method guards",
+    "requirement": "server: sign in with a passkey, and passkeys count for the policy and last-method guards",
     "status": "not-applicable",
-    "evidence": "Done in music-assistant/server#9490."
+    "evidence": "Server work in music-assistant/server#9490."
    },
    {
     "requirement": "server: a sign-in page on the server's own HTTPS address",
     "status": "not-applicable",
-    "evidence": "Done in music-assistant/server#9502."
+    "evidence": "Server work in music-assistant/server#9502."
    },
    {
     "requirement": "frontend: Passkeys card in the profile",
@@ -62,24 +62,19 @@
     "evidence": "Done in music-assistant/frontend#3810."
    },
    {
-    "requirement": "frontend: \"Sign in with a passkey\" on the login page",
-    "status": "met",
-    "evidence": "src/components/login/SignInMethodButton.vue, src/composables/login/usePasskeySignIn.ts and src/composables/useConnectFlow.ts:249; tested in tests/views/Login.test.ts (\"signing in with a passkey\")."
+    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page",
+    "status": "not-applicable",
+    "evidence": "Covered by the separate music-assistant/frontend#3816."
    },
    {
-    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page, with tests and screenshots",
+    "requirement": "mobile app: native passkeys on iOS and Android",
     "status": "not-applicable",
-    "evidence": "Handled in music-assistant/frontend#3816."
-   },
-   {
-    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files",
-    "status": "not-applicable",
-    "evidence": "Outside this frontend login page PR."
+    "evidence": "A separate item for the mobile app, outside this PR."
    },
    {
     "requirement": "docs",
     "status": "not-applicable",
-    "evidence": "A separate open item in the backlog issue; this PR covers only the login page."
+    "evidence": "A separate item, outside this PR."
    }
   ],
   "human_points": [],
@@ -89,7 +84,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the login page requirement in music-assistant/backlog#196. No changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the login page requirement in music-assistant/backlog#196. No changes needed, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -99,13 +94,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Adds the \"Sign in with a passkey\" button to the login page, the frontend login page item of music-assistant/backlog#196.",
+    "covers": "Covers the \"Sign in with a passkey\" button on the login page from music-assistant/backlog#196; the settings page row, the mobile app and the docs are separate.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: passkey sign-in on the login page works as the backlog item asks and is covered by tests. One minor point about an untranslated fallback text is left out of the review."
+  "summary": "No changes needed: the login page item of the spec is met. One automatic sign-in concern was rejected and one fallback text counts as minor."
  },
- "request_id": "frontend-3815-push-4e2e71694ec3",
- "seconds": 43.02353887199999,
- "credits": 50.17642
+ "request_id": "frontend-3815-issue-8155319816",
+ "seconds": 38.481644523,
+ "credits": 47.24258
 }
