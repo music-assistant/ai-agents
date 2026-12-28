@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f2e8d826317d95c46760e29b350b376ba11203e5",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The check that gave streams of pulling protocols no offset is gone, but the only place that pulls a queue item by itself passes pulled=True, so such an item keeps the gain of its stereo mix.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3356
+  },
+  {
+   "fact": "Continuous streams now carry the offset themselves. The Sendspin session returns no offset of its own for them, so it is not applied twice.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3406
+  },
+  {
+   "fact": "The offset is 0 for any stream of at most two channels, so protocols that pull stereo, such as Universal Group with its stereo format, are unaffected.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6455
+  },
+  {
+   "fact": "The new layout argument of get_fold_scale is optional and only read for more than two output channels, so the stereo fold keeps its scale.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 369
+  },
+  {
+   "fact": "Pulled audio is turned down before announcements are mixed in, and a pipeline that folds it gets it louder by the scale of that fold, so the clip and the music both keep their level.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 4741
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The level offset is applied once on each path that was traced: items pulled one by one, continuous streams, joins and announcements.",
+ "request_id": "server-9529-issue-8147576935",
+ "seconds": 125.43876067300002,
+ "credits": 104.69862
+}
