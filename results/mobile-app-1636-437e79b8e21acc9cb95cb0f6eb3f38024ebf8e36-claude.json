@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "437e79b8e21acc9cb95cb0f6eb3f38024ebf8e36",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/PrepareStep.kt",
+   "line": 94,
+   "explanation": "Turn detection keeps running while the \"Where is your microphone?\" sheet is open. If the user turns the phone over to plug a microphone into its bottom port, `phoneTurned` moves on to the volume step after 800 ms, so the sheet disappears and the phone's own microphone stays selected.",
+   "fix": "Ignore turns while the sheet is open, and cancel the pending `turning` job when it opens or a microphone is chosen."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The playlist import is the only existing caller of the file picker that moved to ui-utils, and it still passes its own type filter and the 3 MiB limit.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/LibraryListScreen.kt",
+   "line": 94
+  },
+  {
+   "fact": "Files that aren't UTF-8 now decode as Latin-1 instead of being refused on iOS, but the playlist import still rejects any text without the #EXTM3U header.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/M3uPlaylistFile.kt",
+   "line": 17
+  },
+  {
+   "fact": "The only production caller of record() passes the calibrated flag, so a measurement without a calibrated microphone still asks for the phone's own microphone.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+   "line": 110
+  },
+  {
+   "fact": "On iOS, a recording that isn't external still requires the built-in microphone, as before.",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 101
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: turning the phone while the microphone choice is open skips that choice. No critical issues or problems found.",
+ "request_id": "mobile-app-1636-push-437e79b8e21a",
+ "seconds": 189.92174797,
+ "credits": 144.61616
+}
