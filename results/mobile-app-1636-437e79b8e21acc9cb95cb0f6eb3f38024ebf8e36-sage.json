@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "437e79b8e21acc9cb95cb0f6eb3f38024ebf8e36",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 242,
+   "explanation": "If the user presses Back while `RoomCorrectionCalibrationViewModel` is still sending `set_calibration`, `session.calibration` is still null, so this returns without clearing it. The late session update then looks like another device's change, so `showSession` switches back to CALIBRATED and returns the user to the calibration step; the `busy` wait below covers only this view model's own commands, not the calibration view model's.",
+   "principle": "Closest standard: fix a problem at its root cause and correct owning location. The pending calibration command should be coordinated with the microphone choice, not inferred from session state that may be out of date.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+   "line": 55,
+   "explanation": "If the `calibration/add` answer cannot be decoded, `return@send null` ends the command with `busy = false` and no error, so the picked file is neither listed nor selected and the user is told nothing. `load()` already reports the same case with `CommandError(\"\")`.",
+   "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into a bool, `None`, or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+   "line": 22,
+   "explanation": "This PR renames `PlaylistFilePicker.ios.kt` to `TextFilePicker.ios.kt` and also uses it for calibration files, but the comment justifying this privacy-manifest entry still names the old file and mentions only playlist files. Update it to the new file name and both uses.",
+   "principle": "Comments must describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1636-push-437e79b8e21a",
+ "seconds": 140.271956476,
+ "credits": 118.06156
+}
