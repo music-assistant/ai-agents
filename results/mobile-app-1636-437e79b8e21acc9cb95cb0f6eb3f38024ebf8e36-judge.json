@@ -1,0 +1,136 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "437e79b8e21acc9cb95cb0f6eb3f38024ebf8e36",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Turn detection keeps running while the new microphone sheet is open, and nothing cancels the pending 800 ms timer. Turning the phone over to plug in a microphone sets `prepared`, so the sheet closes and the volume step opens with the phone's own microphone still selected. Choosing the calibrated microphone before the timer ends also skips the calibration step, but that window is very short, and the next session update without a calibration resets `prepared`. That makes it a problem, not a critical.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/PrepareStep.kt",
+    "line": 94
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Polling does not update the listener's `started` ID, but the listener normally gets its own callback when Android first identifies the input, and that sets it. It only goes wrong if the route becomes known in the tiny gap between reading `routedDevice` and registering the listener, and the microphone is then unplugged. The author also tested pulling the cable on a real phone, and the recording stopped.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 92
+   },
+   {
+    "ids": [
+     "B3",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The early return does miss a calibration command still being sent by the other view model. The user has to press Back during that short exchange, and measurements can't be started over a remote connection. The result is visible and harmless: the calibration step shows again, and a second Back clears the calibration.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 242
+   },
+   {
+    "ids": [
+     "B4",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A successful answer that can't be decoded does end without an error, unlike in `load()`. It needs a server that reports success without a valid calibration, which won't happen in normal use. Refused files and failed requests do show an error.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+    "line": 55
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still names `PlaylistFilePicker.ios.kt` and only playlist files, while the PR renames that file to `TextFilePicker.ios.kt` and also uses it for calibration files. Only the comment is out of date.",
+    "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+    "line": 22
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "After recording fails, the calibration step must not show the microphone as recording or let the user continue.",
+    "raised_by": [
+     "review-5039883069",
+     "pullreview-6488470663",
+     "pullreview-6490849471"
+    ],
+    "settled_by": [
+     "review-5046691822",
+     "review-5046724975"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "On Android, the calibration step must learn which microphone is in use as soon as Android identifies it.",
+    "raised_by": [
+     "review-5039883073",
+     "pullreview-6488470663",
+     "pullreview-6490849471"
+    ],
+    "settled_by": [
+     "review-5046692265",
+     "review-5046725206"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm a test on a real phone with a USB measurement microphone.",
+    "raised_by": [
+     "issue-8014739255"
+    ],
+    "settled_by": [
+     "issue-8034488501"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034488501",
+    "review-5046692265",
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The approach looks sound, and both earlier issues are fixed. There's one more change needed to make sure users get to choose their microphone.\n\n**Requested changes**\n\n1. [PROBLEM] Turning the phone can skip the microphone choice and leave the phone\u2019s own microphone selected (see the comment on `PrepareStep.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/PrepareStep.kt",
+    "line": 94,
+    "body": "[PROBLEM] If someone turns the phone over to plug in a microphone while \u201cWhere is your microphone?\u201d is open, the app closes the choices after 800 ms and moves to the volume step with the phone\u2019s own microphone still selected. Ignore turns while the choices are open, and cancel any pending timer from a turn when the choices open or the user picks a microphone.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone with a USB measurement microphone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: measuring a room in the app with a calibrated microphone connected to the phone, including adding, picking and removing calibration files.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: turning the phone while the microphone choice is open skips that choice. The earlier requested changes are fixed, and the author tested on real Android and iOS devices."
+ },
+ "request_id": "mobile-app-1636-push-437e79b8e21a",
+ "seconds": 104.33216916799995,
+ "credits": 82.0436
+}
