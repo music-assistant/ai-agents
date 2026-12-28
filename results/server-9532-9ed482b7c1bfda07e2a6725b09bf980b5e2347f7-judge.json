@@ -6,77 +6,81 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The tests store \"rock\" and expect \"Rock\", so they already prove that the translation key reaches the client, also from a cached wrap. Choosing the language happens in shared serialization code this PR doesn't change, and existing tests cover it with Dutch, such as the config error test. A second language here would only retest that code.",
-    "file": "tests/controllers/config/test_config_value_errors.py",
-    "line": 62
+    "reason": "The new tests do use only English, but they show what this PR adds: stored names such as \"rock\" and \"classical\" come out as \"Rock\" and \"Classical\", so the key is passed and resolved while the result is serialized, also for a cached wrap. Choosing the client's locale is shared code this PR doesn't change, and existing tests cover it in Dutch, both for serialized items and for a genre key. A failure that always gives English would show up there.",
+    "file": "tests/controllers/translations/test_translations.py",
+    "line": 512
    }
   ],
   "spec": [
    {
-    "requirement": "A story-style dialog with six slides, including your taste, with artwork as the backdrop; full screen on phones and 560 px wide on desktop.",
+    "requirement": "A story-style dialog with six slides, dots, artwork backdrop, full screen on phones and 560 px wide on desktop.",
     "status": "not-applicable",
-    "evidence": "Frontend work. This PR only fixes the language of the genre names the server sends."
+    "evidence": "Frontend work; this PR only fixes the genre names the server sends."
    },
    {
     "requirement": "From the last slide you play the season's top tracks or save them as a playlist.",
     "status": "not-applicable",
-    "evidence": "Not part of this bugfix."
+    "evidence": "Outside this PR, which only covers genre names and empty translations."
    },
    {
-    "requirement": "The wrap opens once after the season ended and stays reachable from the Statistics page until the next season ends.",
+    "requirement": "It opens once after the season ended and stays reachable from the Statistics page until the next season ends.",
     "status": "not-applicable",
-    "evidence": "Not part of this bugfix."
+    "evidence": "Frontend behaviour outside this PR."
    },
    {
     "requirement": "A wrap covers three whole months and is named by those months, never by a season name.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change the season rules or the naming."
+    "evidence": "Outside this PR; the season bounds in music_assistant/controllers/statistics/wrap.py are not changed."
    },
    {
     "requirement": "One wrap per user, from that user's plays only; a season with fewer than 50 track plays gets no wrap.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change the user filter or the minimum number of plays."
+    "evidence": "Outside this PR; the per-user query and the minimum in music_assistant/controllers/statistics/wrap.py are not changed."
    },
    {
-    "requirement": "The first wrap covers Dec 2026 to Feb 2027 and shows from 1 March 2027; earlier seasons get none.",
+    "requirement": "The first wrap covers Dec 2026 to Feb 2027 and shows from 1 March 2027.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change the first season."
+    "evidence": "Outside this PR; FIRST_WRAP_SEASON in music_assistant/controllers/statistics/wrap.py is not changed."
    },
    {
-    "requirement": "With enough history, the wrap compares with the previous season and shows the artists you discovered.",
+    "requirement": "The wrap compares with the previous season and shows the artists you discovered, once the history goes back far enough.",
     "status": "not-applicable",
-    "evidence": "The comparison already exists and its rules are unchanged. This PR only adds the translation key of the previous season's top genre."
+    "evidence": "The comparison already exists; this PR only adds the translation key of the previous season's top genre (music_assistant/controllers/statistics/wrap.py:139)."
    },
    {
-    "requirement": "The server builds the whole wrap in one command, so the numbers are the same in every client.",
+    "requirement": "The server builds the whole wrap in one command.",
     "status": "met",
-    "evidence": "music_assistant/controllers/statistics/wrap.py:97 still builds the genres and top genre in the same command; test_cached_wrap_localizes_genre_names in tests/controllers/statistics/test_wrap.py covers their names."
+    "evidence": "music_assistant/controllers/statistics/wrap.py:52 stays the single command, and the translation keys are part of its result."
    },
    {
-    "requirement": "The Statistics page and its commands stay, and listening time stays an estimate that counts each completed play at the length of its track.",
+    "requirement": "The Statistics page and its commands stay.",
     "status": "met",
-    "evidence": "music_assistant/controllers/statistics/time_series.py:256 still sums duration times play count per genre id; test_clients_receive_localized_genre_names in tests/controllers/statistics/test_controller.py covers the result."
+    "evidence": "The commands and their arguments are unchanged; tests/controllers/statistics/test_controller.py:874 checks the genre distribution and listening time results."
    },
    {
-    "requirement": "The wrap leaves out hidden tracks like every other statistic.",
-    "status": "not-applicable",
-    "evidence": "The PR doesn't change which plays the statistics queries count."
+    "requirement": "Listening time stays an estimate: each completed play counts at the length of its track.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/time_series.py still sums duration * play_count per genre item id."
+   },
+   {
+    "requirement": "Skip rate and radio time are left out.",
+    "status": "met",
+    "evidence": "The PR adds neither; the changed queries only select extra genre columns."
    }
   ],
   "human_points": [
    {
-    "point": "Send the translation key of the top genre for both seasons of the wrap, and check both names in the cached-wrap test.",
+    "point": "The wrap's top genre needs a translation key for both seasons, with both names checked in the cached-wrap test.",
     "raised_by": [
      "pullreview-6528656903"
     ],
     "settled_by": [
      "issue-8146450622",
-     "issue-8151319797",
-     "issue-8151406062"
+     "issue-8151319797"
     ],
     "status": "addressed"
    }
@@ -87,23 +91,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good. Genre names now match the user's language throughout the statistics and seasonal wrap, and empty translations fall back to English for community providers too.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @stvncode! This looks good. The statistics and seasonal wrap now show genre names in the user's language, and blank translations fall back to English for community providers too.\n\nThe earlier request is fixed: the wrap now passes the translation key for each season's top genre, and the cached-wrap test checks both names and the genre list.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": false,
+   "author_says_untested": true,
    "device": "",
    "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Shows the genre names in the seasonal wrap, including the top genre of both seasons, and in the statistics in the user's language.",
+    "covers": "Shows genre names in the user's language in the seasonal wrap, including the top genre of both seasons, and in the statistics.",
     "draft": null
    }
   },
-  "summary": "No changes needed: genre names are localized throughout the statistics and the wrap, and empty translations fall back to English. The one finding, about testing a second language, was rejected because existing tests cover that shared code."
+  "summary": "No changes needed: genre names are localized in the statistics and the wrap, and empty translations fall back to English. The earlier top-genre request is fixed."
  },
- "request_id": "server-9532-issue-8152682235",
- "seconds": 52.98727561299995,
- "credits": 43.47806
+ "request_id": "server-9532-refresh-9ed482b7c1bf-2612281605",
+ "seconds": 40.59841627700001,
+ "credits": 43.72846
 }
