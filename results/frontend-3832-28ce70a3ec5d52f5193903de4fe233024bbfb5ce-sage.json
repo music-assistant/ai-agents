@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "28ce70a3ec5d52f5193903de4fe233024bbfb5ce",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/ListviewItem.vue",
+   "line": 329,
+   "explanation": "The shadcn `Button` applies `[&_svg:not([class*='size-'])]:size-4`, and utilities are `!important` here, so `:size=\"11\"` no longer takes effect and the play glyph grows from 11px to 16px inside the 22px disc. Set the size with a utility on the icon instead, e.g. `class=\"play-icon-centered size-[11px]\"`.",
+   "principle": "Every Tailwind utility is `!important`, so override a utility with another utility; a `size-*` class is needed to opt out of the Button's default icon size.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/README.md"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/ListviewItem.vue",
+   "line": 653,
+   "explanation": "`MediaItemThumb` shows items without artwork as a placeholder `<div>` with an svg inside the `.v-img` root, and `:deep(img)` doesn't match that. Not-in-library rows without artwork therefore lose their muted look, and the same change at line 770 drops the hover blur/dim behind the play disc; target the thumb's root element instead.",
+   "principle": "Keep UI consistent with the equivalent existing views; the linked spec (backlog#246) also requires these rows to keep looking and behaving the same.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ListviewItem.vue",
+   "line": 257,
+   "explanation": "The tooltip trigger is a bare `<img alt=\"\">` that can't be focused and has no accessible name, so keyboard and screen reader users can't get the hi-res details. `PanelviewItem.vue` wraps the same badge in a `<span role=\"img\" tabindex=\"0\" :aria-label=\"HiResDetails\">`; use that pattern here too.",
+   "principle": "Make custom interactive elements accessible, with a role, tabindex and label.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350635"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ListviewItem.vue",
+   "line": 264,
+   "explanation": "The old tooltip used `location=\"bottom\"`, but `TooltipContent` without `side` opens on top, so the position changes in a PR described as having no behaviour change. Add `side=\"bottom\"`, as `PanelviewItem.vue` does for the same badge.",
+   "principle": "Keep new UI consistent with equivalent existing views, using the same interaction patterns rather than one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ListviewItem.vue",
+   "line": 322,
+   "explanation": "The Vuetify `icon` button was round, but `Button size=\"icon\"` is `rounded-md`, so the ghost hover background and focus ring are now a rounded square around a round disc, next to a `rounded-full` menu button. Add `rounded-full` to the class.",
+   "principle": "Keep new UI consistent with equivalent existing views, not one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  }
+ ],
+ "request_id": "frontend-3832-push-28ce70a3ec5d",
+ "seconds": 50.36535326100001,
+ "credits": 49.5293
+}
