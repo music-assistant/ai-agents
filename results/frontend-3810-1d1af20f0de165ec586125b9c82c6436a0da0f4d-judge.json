@@ -8,11 +8,11 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The old list does stay visible when the reload after a change fails, but that needs the change to succeed and the reload right after it to fail. The user is still told: a server error shows the global toast, and a dropped connection shows the reconnecting toast. Reopening the page loads the right list.",
-    "file": "src/components/profile/PasskeySettings.vue",
-    "line": 226
+    "decision": "rejected",
+    "severity": null,
+    "reason": "When the server refuses the refresh, the API layer shows an error toast, because getPasskeys doesn't suppress it. A silent stale list needs the connection to drop in the brief moment between a successful change and the reload. The success toast has then already confirmed the change, and reopening the page reloads the list. The existing linked sign-ins list works the same way.",
+    "file": "src/plugins/api/index.ts",
+    "line": 4008
    },
    {
     "ids": [
@@ -20,9 +20,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The failure isn't silent. A server error on this command shows the global toast, because the call doesn't suppress it, and a dropped connection shows the app-wide reconnecting toast or the login screen. This is the same pattern as the linked sign-ins list, and a test covers the card claiming nothing in this case.",
-    "file": "src/App.vue",
-    "line": 594
+    "reason": "A server error on this request does show the global toast. Only a dropped connection has none, and this request is sent together with the passkey list when the page opens, so a drop then normally fails both and the card shows 'Failed to load your passkeys'. Losing only this one is not a realistic case in normal use.",
+    "file": "src/components/profile/PasskeySettings.vue",
+    "line": 70
    },
    {
     "ids": [
@@ -30,7 +30,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The comments are one line each and add meaning: null means not loaded yet, as opposed to an empty list, and the selected passkey is the one a dialog is about. The linked sign-ins list has the same comment on its null value.",
+    "reason": "The first comment explains what null means, which the template relies on to tell a failed load from an empty list. The second is one short line saying what the shared ref is for. Both match the style of the existing linked sign-ins list.",
     "file": "src/components/profile/PasskeySettings.vue",
     "line": 194
    }
@@ -39,65 +39,70 @@
    {
     "requirement": "frontend: Passkeys card in the profile",
     "status": "met",
-    "evidence": "src/views/profile/SecuritySettings.vue:5 shows the card; tests/components/profile/PasskeySettings.test.ts covers listing, adding, renaming and removing passkeys, and where none can be added."
+    "evidence": "src/components/profile/PasskeySettings.vue:2, shown on the Security page by src/views/profile/SecuritySettings.vue:5; listing, adding, renaming and removing are covered by tests/components/profile/PasskeySettings.test.ts"
+   },
+   {
+    "requirement": "What we build: sign in with a passkey on the Music Assistant account in every browser, on the remote app and on installs with their own HTTPS domain, and in the mobile and desktop app",
+    "status": "not-applicable",
+    "evidence": "The PR covers only adding and managing passkeys; its description says the sign-in button follows in the next pull request."
    },
    {
     "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id",
     "status": "not-applicable",
-    "evidence": "Done in music-assistant/models#550; this PR only adds the matching frontend types in src/plugins/api/interfaces.ts."
+    "evidence": "Checked off in the backlog item as music-assistant/models#550."
    },
    {
     "requirement": "server: webauthn_credentials, register a passkey, list, rename and delete, RP ID rules",
     "status": "not-applicable",
-    "evidence": "Done in music-assistant/server#9489."
+    "evidence": "Checked off in the backlog item as music-assistant/server#9489."
    },
    {
     "requirement": "server: sign in with a passkey, passkeys count for the policy and last-method guards",
     "status": "not-applicable",
-    "evidence": "Done in music-assistant/server#9490."
+    "evidence": "Checked off in the backlog item as music-assistant/server#9490."
    },
    {
     "requirement": "server: a sign-in page on the server's own HTTPS address",
     "status": "not-applicable",
-    "evidence": "Done in music-assistant/server#9502."
+    "evidence": "Checked off in the backlog item as music-assistant/server#9502."
    },
    {
     "requirement": "frontend: \"Sign in with a passkey\" on the login page",
     "status": "not-applicable",
-    "evidence": "The description leaves this to the next pull request; the backlog item lists it under music-assistant/frontend#3815."
+    "evidence": "Separate pull request, music-assistant/frontend#3815."
    },
    {
-    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page",
+    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page, with the password switch and the addresses passkeys work on, with tests and screenshots",
     "status": "not-applicable",
-    "evidence": "The backlog item lists it under music-assistant/frontend#3816."
+    "evidence": "Separate pull request, music-assistant/frontend#3816."
    },
    {
-    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io",
+    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files on the remote app's address",
     "status": "not-applicable",
-    "evidence": "Separate mobile app work, not part of this PR."
+    "evidence": "Mobile app work, outside this PR."
    },
    {
     "requirement": "docs",
     "status": "not-applicable",
-    "evidence": "A separate checklist item, not part of this PR."
+    "evidence": "A separate checklist item that this PR doesn't claim to cover."
    }
   ],
   "human_points": [
    {
-    "point": "The hint for adding a passkey should show the full External URL, including the port, when it uses HTTPS and its host name matches the passkey host name.",
+    "point": "The hint for adding a passkey should show the full External URL, port included, when it uses HTTPS and its host name matches the passkey host name.",
     "raised_by": [
-     "review-5066359433",
-     "pullreview-6521373529"
+     "pullreview-6521373529",
+     "review-5066359433"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6521515578"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": false,
-   "evidence": [
-    "issue-8154174516"
-   ]
+   "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
@@ -111,13 +116,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The Passkeys card in the profile of backlog#196: list, add, rename and remove passkeys. The login button and the Sign-in methods settings row follow in separate PRs.",
+    "covers": "The Passkeys card on the profile's Security page of backlog#196: list, add, rename and remove passkeys. Signing in with a passkey on the login page is not included.",
     "draft": null
    }
   },
-  "summary": "No changes needed: the Passkeys card meets its part of backlog#196, and the earlier point about the port in the address hint is fixed."
+  "summary": "No changes are needed: the Passkeys card meets its part of backlog#196, and the earlier point about the port in the address hint is fixed."
  },
- "request_id": "frontend-3810-issue-8154092213",
- "seconds": 56.92240622899999,
- "credits": 60.86006
+ "request_id": "frontend-3810-push-1d1af20f0de1",
+ "seconds": 62.87742884800001,
+ "credits": 59.82506
 }
