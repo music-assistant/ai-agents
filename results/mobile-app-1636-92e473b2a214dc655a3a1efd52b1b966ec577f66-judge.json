@@ -1,0 +1,134 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "92e473b2a214dc655a3a1efd52b1b966ec577f66",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The late-identified input is indeed not copied into the route listener. But when Android settles the route late, it normally reports that change to the listener too, which sets the first ID. Going wrong needs that callback to be missed in a very short window and then an unplug, so it is unlikely in normal use. Pulling the cable was tested on a real phone and stopped the recording.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 141
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The watcher is indeed skipped when a connected microphone was listed, but getting stuck needs Android to ignore the preferred device while that microphone is available, and nothing shows this happens in normal use. A later switch to the microphone still triggers a retry through the route listener, and leaving and reopening the step starts a new recording.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 73
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The race exists, but only if the user goes back during the short request on a direct connection. The later session event then visibly returns them to the calibration step, where going back again clears the calibration. Nothing is recorded with the wrong microphone.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 258
+   },
+   {
+    "ids": [
+     "A4",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An add answer that can't be decoded does end without an error, but it takes a successful server answer in an unexpected format, which normal use doesn't produce. Ordinary server and connection errors are shown.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+    "line": 55
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still names PlaylistFilePicker.ios.kt and only the playlist file, while the call now lives in TextFilePicker.ios.kt and also covers calibration files. The declared API and reason are unaffected.",
+    "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+    "line": 22
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "After recording fails, the calibration step must not show the microphone as recording or let the user continue.",
+    "raised_by": [
+     "review-5039883069"
+    ],
+    "settled_by": [
+     "review-5046691822",
+     "review-5046724975"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "On Android, the calibration step must learn which microphone is in use as soon as Android identifies it, or offer a way to reconnect.",
+    "raised_by": [
+     "review-5039883073"
+    ],
+    "settled_by": [
+     "review-5046692265",
+     "review-5046725206"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Turning the phone while the microphone choices are open must not skip the choice.",
+    "raised_by": [
+     "review-5079124132"
+    ],
+    "settled_by": [
+     "review-5079503361",
+     "review-5079554333"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm a test on a real phone with a USB measurement microphone and say what was tested.",
+    "raised_by": [
+     "issue-8014739255"
+    ],
+    "settled_by": [
+     "issue-8034488501"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034488501",
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good, and all three earlier issues are fixed. We have no further changes to request.\n\nTurning the phone while the microphone choices are open no longer skips the choice, and picking a microphone cancels the timer from an earlier turn. The calibration step still prevents users from continuing after a failed recording and shows the microphone as soon as Android identifies it.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone with a USB measurement microphone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the remaining findings are minor, and all earlier requested changes are fixed. The author confirmed testing on a real Android phone and on iOS with a USB measurement microphone."
+ },
+ "request_id": "mobile-app-1636-push-92e473b2a214",
+ "seconds": 85.13863091299993,
+ "credits": 69.99266
+}
