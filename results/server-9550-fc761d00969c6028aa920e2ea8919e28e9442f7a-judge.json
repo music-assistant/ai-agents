@@ -1,0 +1,110 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fc761d00969c6028aa920e2ea8919e28e9442f7a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A power off through native, fake or non-cutting control runs cmd_ungroup while the member is still available, so dropped_off is false and it leaves _dynamic_members. The idle power off takes the same path in a group kept on with Fake power control. Later starts skip the speaker, although the description says a speaker that is switched off keeps its place. The tests only cover a plug that cuts power.",
+    "file": "music_assistant/providers/universal_group/player.py",
+    "line": 538
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "In a group kept on with Fake power control, _release_members does not list a dropped member again after a stop. _members_to_power_on only looks at group_members and static_group_members, and the latter is now empty for dynamic groups. A later play therefore no longer switches the member's plug on, which it did before this change.",
+    "file": "music_assistant/providers/universal_group/player.py",
+    "line": 858
+   },
+   {
+    "ids": [
+     "A3",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap exists, but a member that drops off is taken off the published list at once, so the user normally has no listed member to remove while the group plays or is on. It is listed again after a stop, or after a power off for a group kept on, and can be taken out then.",
+    "file": "music_assistant/providers/universal_group/player.py",
+    "line": 538
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The order is as described: cmd_power switches on the published members before power() restores the configured ones. It needs a group with its own power control, a configured member that left earlier, and that member being off at a plug that cuts its power. The member is kept, and another power cycle of the group switches it on.",
+    "file": "music_assistant/providers/universal_group/player.py",
+    "line": 294
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "set_members only publishes the empty list and does not re-evaluate playback or stop the queue. If the speaker reports its stop late, the group can show as playing until the next poll and the idle grace end it. It recovers by itself.",
+    "file": "music_assistant/providers/universal_group/player.py",
+    "line": 552
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of this private method spans several lines and explains internals. The PR edits it but the length was there before.",
+    "file": "music_assistant/providers/universal_group/player.py",
+    "line": 697
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The group now remembers which speakers joined or left across playback starts, and the tests cover those scenarios well. Two cases still leave speakers out of later playback after they're switched off.\n\n**Requested changes**\n\n1. [PROBLEM] Switching a speaker off normally makes it lose its place in the group (see the comment on `player.py` at line 538).\n2. [PROBLEM] A group kept on with Fake power control no longer switches a speaker\u2019s smart plug back on when playback restarts (see the comment on `player.py` at line 858).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/universal_group/player.py",
+    "line": 538,
+    "body": "[PROBLEM] When a speaker is switched off but stays reachable, the group treats it as if someone deliberately removed it and skips it on later starts. In a group kept on with Fake power control, switching off idle speakers can empty the group one by one until playback fails. Keep speakers in the group when they leave because they were switched off, and add a test for this scenario.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/universal_group/player.py",
+    "line": 858,
+    "body": "[PROBLEM] When Fake power control keeps a dynamic group on after playback stops, the group skips this step, so a speaker switched off at its smart plug stays off the member list. There's no longer a fixed list to find it in either, so pressing Play leaves the plug off until someone turns the group off and on again. Include speakers the group remembers but doesn't currently list when deciding which ones to power on, and add a test for this scenario.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker that plays in a Universal Group",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: a member that is powered off normally loses its place in a dynamic Universal Group, and a group kept on with Fake power control no longer switches on a member that is off at its smart plug. No real-device test is confirmed yet."
+ },
+ "request_id": "server-9550-issue-8167762657",
+ "seconds": 95.75248529600003,
+ "credits": 81.42536
+}
