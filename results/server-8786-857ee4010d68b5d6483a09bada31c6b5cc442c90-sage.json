@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "857ee4010d68b5d6483a09bada31c6b5cc442c90",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 592,
+   "explanation": "When an artist search returns 20 or more results, the fallback sends a separate provider search for every distinct unmatched title. A single call with up to 200 tracks can therefore trigger about 200 extra searches per provider; cap the fallback titles per request to a small number and return the rest as incomplete (None), so the caller can retry selected tracks with search_by_title.",
+   "principle": "MUST never make a per-item API call inside a loop over a listing (N+1); batch, reuse already-fetched data, or make only a bounded number of independent calls, and never turn an N+1 into a burst against a rate-limited provider API.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 64,
+   "explanation": "Search candidates are kept in a hand-written in-memory cache with its own TTL, LRU order and eviction, holding up to 10,000 full Track objects that are lost on restart. Storing them through mass.cache with a per-user key and a one-hour expiration would remove the custom expiry and eviction code.",
+   "principle": "MUST route external-API lookups through MA's cache (mass.cache / @use_cache) with a TTL rather than hand-rolling a separate cache layer; even parsed media items go through mass.cache.",
+   "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 59,
+   "explanation": "The pending-invalidation dict, its identity tokens and the flush before every wrap read exist only to retry a cache delete that failed with an OperationalError. That is a lot of state for a rare failure that only leaves a cached recap stale until it expires; calling forget_cached directly after the import and logging a failure would be enough.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep it simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-8786-push-857ee4010d68",
+ "seconds": 109.38308553200001,
+ "credits": 113.88252
+}
