@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "When the server refuses the refresh, the API layer shows an error toast, because getPasskeys doesn't suppress it. A silent stale list needs the connection to drop in the brief moment between a successful change and the reload. The success toast has then already confirmed the change, and reopening the page reloads the list. The existing linked sign-ins list works the same way.",
+    "reason": "It needs the list request to fail right after a successful add, rename or removal on the same connection. A server error on that request shows the global toast, a dropped connection shows the app's reconnecting toast, and the success toast already confirmed the change. The list is loaded again when the page is reopened. This is not a realistic problem in normal use.",
+    "file": "src/components/profile/PasskeySettings.vue",
+    "line": 226
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "getSignInOptions is called here without suppressGlobalError, so a server error other than an authentication error shows a global toast. Losing the connection during a working session shows the app's reconnecting toast. The request runs when the page loads, not on a user action. Leaving the footer out is deliberate and covered by the test 'claims nothing when the server doesn't tell', and the same pattern is used in LinkedSignInList.vue.",
     "file": "src/plugins/api/index.ts",
     "line": 4008
    },
    {
     "ids": [
-     "A2"
+     "C3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A server error on this request does show the global toast. Only a dropped connection has none, and this request is sent together with the passkey list when the page opens, so a drop then normally fails both and the card shows 'Failed to load your passkeys'. Losing only this one is not a realistic case in normal use.",
-    "file": "src/components/profile/PasskeySettings.vue",
-    "line": 70
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The first comment explains what null means, which the template relies on to tell a failed load from an empty list. The second is one short line saying what the shared ref is for. Both match the style of the existing linked sign-ins list.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both short comments mostly repeat what the declarations and names below them say. This is optional cleanup only.",
     "file": "src/components/profile/PasskeySettings.vue",
     "line": 194
    }
@@ -39,60 +39,65 @@
    {
     "requirement": "frontend: Passkeys card in the profile",
     "status": "met",
-    "evidence": "src/components/profile/PasskeySettings.vue:2, shown on the Security page by src/views/profile/SecuritySettings.vue:5; listing, adding, renaming and removing are covered by tests/components/profile/PasskeySettings.test.ts"
+    "evidence": "src/views/profile/SecuritySettings.vue:5 and src/components/profile/PasskeySettings.vue; listing, adding, renaming and removing are covered by tests/components/profile/PasskeySettings.test.ts"
    },
    {
-    "requirement": "What we build: sign in with a passkey on the Music Assistant account in every browser, on the remote app and on installs with their own HTTPS domain, and in the mobile and desktop app",
+    "requirement": "Passkeys cannot work on http://<ip>:8095 or .local",
+    "status": "met",
+    "evidence": "src/helpers/passkeys.ts:23 returns an obstacle for such a page and the card shows which address to use; covered by the 'where no passkey can be added' tests in tests/components/profile/PasskeySettings.test.ts"
+   },
+   {
+    "requirement": "What we build: sign in with a passkey on the Music Assistant account in every browser, on the remote app, on installs with their own HTTPS domain, and in the mobile and desktop app",
     "status": "not-applicable",
-    "evidence": "The PR covers only adding and managing passkeys; its description says the sign-in button follows in the next pull request."
+    "evidence": "This PR covers only adding and managing passkeys; its description says signing in follows in the next pull request"
    },
    {
     "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id",
     "status": "not-applicable",
-    "evidence": "Checked off in the backlog item as music-assistant/models#550."
+    "evidence": "Done in music-assistant/models#550"
    },
    {
     "requirement": "server: webauthn_credentials, register a passkey, list, rename and delete, RP ID rules",
     "status": "not-applicable",
-    "evidence": "Checked off in the backlog item as music-assistant/server#9489."
+    "evidence": "Done in music-assistant/server#9489"
    },
    {
     "requirement": "server: sign in with a passkey, passkeys count for the policy and last-method guards",
     "status": "not-applicable",
-    "evidence": "Checked off in the backlog item as music-assistant/server#9490."
+    "evidence": "Done in music-assistant/server#9490"
    },
    {
     "requirement": "server: a sign-in page on the server's own HTTPS address",
     "status": "not-applicable",
-    "evidence": "Checked off in the backlog item as music-assistant/server#9502."
+    "evidence": "Done in music-assistant/server#9502"
    },
    {
     "requirement": "frontend: \"Sign in with a passkey\" on the login page",
     "status": "not-applicable",
-    "evidence": "Separate pull request, music-assistant/frontend#3815."
+    "evidence": "Separate PR, music-assistant/frontend#3815"
    },
    {
-    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page, with the password switch and the addresses passkeys work on, with tests and screenshots",
+    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page, with the password switch and the addresses passkeys work on",
     "status": "not-applicable",
-    "evidence": "Separate pull request, music-assistant/frontend#3816."
+    "evidence": "Separate PR, music-assistant/frontend#3816"
    },
    {
-    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files on the remote app's address",
+    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io",
     "status": "not-applicable",
-    "evidence": "Mobile app work, outside this PR."
+    "evidence": "Outside this frontend PR"
    },
    {
     "requirement": "docs",
     "status": "not-applicable",
-    "evidence": "A separate checklist item that this PR doesn't claim to cover."
+    "evidence": "A separate item on the backlog checklist, outside this PR"
    }
   ],
   "human_points": [
    {
-    "point": "The hint for adding a passkey should show the full External URL, port included, when it uses HTTPS and its host name matches the passkey host name.",
+    "point": "The hint for adding a passkey should include the port by showing the full External URL when it uses HTTPS and its host name matches the passkey host name.",
     "raised_by": [
-     "pullreview-6521373529",
-     "review-5066359433"
+     "review-5066359433",
+     "pullreview-6521373529"
     ],
     "settled_by": [
      "pullreview-6521515578"
@@ -116,13 +121,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The Passkeys card on the profile's Security page of backlog#196: list, add, rename and remove passkeys. Signing in with a passkey on the login page is not included.",
+    "covers": "Covers the Passkeys card in the profile from backlog#196: listing, adding, renaming and removing passkeys. Signing in with a passkey on the login page follows in a separate PR.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: the Passkeys card meets its part of backlog#196, and the earlier point about the port in the address hint is fixed."
+  "summary": "The Passkeys card meets its part of backlog#196 and the earlier point about the port is fixed. No changes are needed; only one optional comment cleanup was confirmed."
  },
- "request_id": "frontend-3810-push-1d1af20f0de1",
- "seconds": 62.87742884800001,
- "credits": 59.82506
+ "request_id": "frontend-3810-issue-8154375574",
+ "seconds": 56.152789260999995,
+ "credits": 59.68232
 }
