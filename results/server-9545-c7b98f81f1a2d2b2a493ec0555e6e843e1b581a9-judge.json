@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c7b98f81f1a2d2b2a493ec0555e6e843e1b581a9",
+ "answer": {
+  "decisions": [],
+  "spec": [
+   {
+    "requirement": "A switch per player for Dolby Atmos files, off by default and only on players that support it.",
+    "status": "met",
+    "evidence": "music_assistant/providers/sonos/player.py:453 declares it for the listed soundbars only; music_assistant/controllers/config/players.py:2191 defaults to nothing picked. Covered by tests/providers/sonos/test_sample_rates.py:178 and tests/controllers/config/test_play_original_formats_entry.py."
+   },
+   {
+    "requirement": "A switch per player for DSD files, off by default and only on players that support it.",
+    "status": "not-applicable",
+    "evidence": "The PR is part of the item and covers only Dolby Atmos on Sonos soundbars."
+   },
+   {
+    "requirement": "For local files only. Streaming services keep the normal stream.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/original_file.py, _is_local_file; test_a_streaming_provider_never_qualifies in tests/controllers/streams/test_original_file.py."
+   },
+   {
+    "requirement": "Without crossfade, DSP, volume normalisation or volume control from Music Assistant.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/original_file.py copies the compressed frames without decoding them; test_the_player_gets_every_frame_of_the_file_untouched and test_an_untouched_item_is_never_crossfaded in tests/controllers/streams/test_original_file.py."
+   },
+   {
+    "requirement": "When the file, the player or a group does not match, the track gets the normal stream.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/delivery.py:333; test_only_an_atmos_file_in_5_1_at_48_khz_qualifies, test_a_player_that_does_not_declare_the_format_gets_the_normal_stream and test_a_group_gets_the_normal_stream in tests/controllers/streams/test_original_file.py."
+   },
+   {
+    "requirement": "A player says which formats it plays as they are, for example E-AC-3 with Atmos on a Sonos soundbar.",
+    "status": "met",
+    "evidence": "music_assistant/providers/sonos/player.py:453, covered by tests/providers/sonos/test_sample_rates.py:152."
+   },
+   {
+    "requirement": "Always per item, never in the flow stream: the original file is served as is, with range requests for seeking.",
+    "status": "partly-met",
+    "evidence": "Per item and never in the flow stream: music_assistant/controllers/streams/delivery.py:333 and test_a_queue_that_plays_as_one_stream_gets_the_normal_stream. The original frames go out as HLS segments instead of the file with range requests; seeking works through the segments, as documented in music_assistant/controllers/streams/README.md:551. That delivery comes from the base branch, not this PR."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. Keeping the setting off by default and limiting it to supported Sonos soundbars means playback stays the same for groups, other files and streaming services.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos soundbar with Dolby Atmos",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers untouched playback of local Dolby Atmos files on Sonos soundbars that decode Atmos. DSD files are not covered.",
+    "draft": null
+   }
+  },
+  "summary": "No findings to raise. The Dolby Atmos part of the backlog item works as intended on the supported Sonos soundbars, delivered as HLS segments rather than range requests, and DSD is outside this PR."
+ },
+ "request_id": "server-9545-issue-8164058641",
+ "seconds": 35.437692959,
+ "credits": 39.04742
+}
