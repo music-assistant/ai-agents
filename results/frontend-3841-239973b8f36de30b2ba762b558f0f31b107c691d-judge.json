@@ -6,56 +6,46 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The new base styles have no monospace rule for code and pre, and MarkdownText.vue sets no font size on them, so inline code in rendered markdown would probably look slightly smaller. The effect is cosmetic and the text stays readable. The other code elements in the app set their own text size, and the log views set their own font. Vuetify's source is not in the checkout, so the old rule could not be confirmed.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Vuetify's reset is now off and no rule in the new base styles covers code or pre. MarkdownText.vue keeps both tags and sets no font family or size on them, so browsers shrink them to about 13/16 of the text around them in field help, setup steps and descriptions. Vuetify's source isn't in the checkout, so its original rule was not checked there. The PR says nothing looks different, and the backlog item asks for the same look.",
     "file": "src/styles/global.css",
     "line": 41
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#374, Base reset: add Tailwind preflight, or a small reset that matches Vuetify's, while Vuetify is still loaded, and check every main view in light and dark.",
-    "status": "met",
-    "evidence": "src/styles/global.css:15 adds the small reset, and src/plugins/vuetify.scss:2 turns Vuetify's own reset off while its other styles stay loaded. The description shows several views in light and dark; a check of every main view is not documented."
+    "requirement": "#374 Base reset: add Tailwind preflight, or a small reset that matches Vuetify's, while Vuetify is still loaded.",
+    "status": "partly-met",
+    "evidence": "src/styles/global.css:15-88 adds the reset and src/plugins/vuetify.scss:2-5 switches Vuetify's off while keeping its styles loaded. The font rule for code and pre is missing."
    },
    {
-    "requirement": "backlog#374, Remove Vuetify: delete the plugin files, dependencies, build and test configuration, and the Material outlined font.",
+    "requirement": "#374 Remove Vuetify: delete the plugin, dependencies, build config and test entries.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the base reset and says it is part of the work; removing Vuetify is a separate PR in the item's checklist."
+    "evidence": "This is a separate PR in the item's checklist; this PR covers only the base reset."
    },
    {
-    "requirement": "backlog#374, Done when: no mention of Vuetify is left in src, tests and the configuration files.",
-    "status": "not-applicable",
-    "evidence": "This belongs to the later PR that removes Vuetify."
+    "requirement": "#236 Look and interaction stay the same, unless an issue names a redesign.",
+    "status": "partly-met",
+    "evidence": "src/styles/global.css:41 has no rule for code and pre next to it, so code in src/components/MarkdownText.vue:24 renders smaller. The description lists the small cursor, focus ring and page search differences."
    },
    {
-    "requirement": "backlog#236: every page and shared component uses the new components.",
-    "status": "not-applicable",
-    "evidence": "This PR only changes the base styles."
-   },
-   {
-    "requirement": "backlog#236: all icons come from one set.",
-    "status": "not-applicable",
-    "evidence": "This PR does not touch icons."
-   },
-   {
-    "requirement": "backlog#236: look and interaction stay the same, unless an issue names a redesign.",
+    "requirement": "#236 Small PRs, each with before and after screenshots, in light and dark, at a narrow and a wide width.",
     "status": "met",
-    "evidence": "src/styles/global.css:15-88 keeps the base styles the app relies on, and the description's before and after screenshots cover this. The description lists the small cursor, focus ring and page search differences. One minor cosmetic point on inline code remains."
+    "evidence": "The PR description has before and after screenshots of wide and phone views, in light and dark; the PR changes 91 lines."
    },
    {
-    "requirement": "backlog#236: the work goes in small PRs, each with before and after screenshots in light and dark, at a narrow and a wide width.",
+    "requirement": "#236 Remove the .v-* selectors and --v-theme-* variables in the files you touch.",
     "status": "met",
-    "evidence": "The PR changes 91 lines, and its description has before and after screenshots in light and dark, on desktop and on a phone."
+    "evidence": "src/styles/global.css has no such selectors or variables left; line 242 only mentions one in a comment."
    },
    {
-    "requirement": "backlog#236: remove the .v-* selectors and --v-theme-* variables in the files the PR touches.",
-    "status": "met",
-    "evidence": "src/styles/global.css:242 only names a Vuetify class in a comment; no such selectors or variables are left in the touched files."
+    "requirement": "#236 Every page and shared component uses the new components, and all icons come from one set.",
+    "status": "not-applicable",
+    "evidence": "Other sub-issues of #236 cover this; this PR covers only the base reset."
    }
   ],
   "human_points": [],
@@ -65,8 +55,15 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good and covers the base reset part of music-assistant/backlog#374. We have no changes to request. A maintainer will take it from here.",
-  "inline": [],
+  "review": "Thanks @stvncode! This is nearly there, with one visual regression to fix to keep the [existing look](https://github.com/music-assistant/backlog/issues/236).\n\n**Requested changes**\n\n1. [PROBLEM] Code in Markdown now appears smaller than the surrounding text (see the comment on `global.css`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/styles/global.css",
+    "line": 43,
+    "body": "[PROBLEM] Without a font rule for `code` and `pre`, browsers shrink inline code and code blocks in settings help, setup instructions and descriptions. Set the monospace font as shown below to keep code at the same size as the surrounding text.",
+    "suggestion": "}\n\n/* Named twice, as browsers shrink text set in plain monospace. */\ncode,\nkbd,\npre,\nsamp {\n  font-family: monospace, monospace;\n}"
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -75,13 +72,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the base reset step of backlog#374, part of backlog#236: our own base styles replace Vuetify's reset. Removing Vuetify itself is left for a later PR.",
+    "covers": "The base reset part of music-assistant/backlog#374 (part of #236): our own base styles replace Vuetify's reset. Removing Vuetify itself is not covered.",
     "draft": null
    }
   },
-  "summary": "The base reset step of backlog#374 is met, with no changes requested. One minor cosmetic point about the size of inline code was left out of the review."
+  "summary": "One problem: code in Markdown text gets smaller because the new base styles have no font rule for it. The rest of the base reset is in place."
  },
- "request_id": "frontend-3841-push-239973b8f36d",
- "seconds": 81.17919572300002,
- "credits": 49.98522
+ "request_id": "frontend-3841-issue-8156429515",
+ "seconds": 89.66186970400008,
+ "credits": 50.25366
 }
