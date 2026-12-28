@@ -8,83 +8,85 @@
    {
     "requirement": "A Sonos soundbar gets a 5.1 source as Dolby Digital Plus 5.1 at 1024 kbit/s.",
     "status": "met",
-    "evidence": "music_assistant/providers/sonos/player.py:439 lists six channels in E-AC-3 for the Arc, Arc SL, Arc Ultra, Beam Ultra and Beam (Gen 2); the bit rate is set in music_assistant/helpers/ffmpeg.py:104. Covered by test_a_soundbar_with_dolby_digital_plus_plays_5_1_in_that_codec_only."
+    "evidence": "music_assistant/providers/sonos/player.py:439 lists six channels in that codec for the Arc, Arc SL, Arc Ultra, Beam Ultra and Beam (Gen 2); music_assistant/helpers/ffmpeg.py:104 sets 1024 kbit/s. Covered by tests/providers/sonos/test_sample_rates.py:138."
    },
    {
     "requirement": "Stereo music stays lossless and is left to the speaker.",
     "status": "met",
-    "evidence": "The default quality stays FLAC and E-AC-3 is listed behind MP3 (music_assistant/providers/sonos/player.py:419 and 445). Covered by test_dolby_digital_plus_is_no_playback_quality."
+    "evidence": "FLAC stays the default quality (music_assistant/providers/sonos/player.py:416) and the other formats are unchanged, which tests/providers/sonos/test_sample_rates.py:138 checks for each added model."
    },
    {
     "requirement": "A group stays stereo.",
     "status": "met",
-    "evidence": "music_assistant/controllers/streams/audio.py:2060: stream_channel_count returns 2 for a group, a leader with members and a synced player. The PR leaves this unchanged."
+    "evidence": "stream_channel_count in music_assistant/controllers/streams/audio.py returns 2 for a group player and for a player that is grouped or synced; the PR does not change it."
    },
    {
     "requirement": "Core: Dolby Digital Plus as a second codec for streams served in parts (HLS), next to FLAC.",
     "status": "not-applicable",
-    "evidence": "Ticked in the backlog item as done in music-assistant/server#9497; this PR does not change it."
+    "evidence": "Delivered in music-assistant/server#9497; this PR does not change it."
    },
    {
     "requirement": "Core: an item with more than two channels goes out in the codec the player lists 5.1 in; other items keep the player's own codec.",
     "status": "not-applicable",
-    "evidence": "Ticked in the backlog item as done in music-assistant/server#9497; this PR does not change it."
+    "evidence": "Delivered in music-assistant/server#9497; this PR does not change it."
    },
    {
     "requirement": "Sonos: a soundbar lists 5.1, so it shows up in the output channel setting of the player.",
     "status": "met",
-    "evidence": "music_assistant/providers/sonos/player.py:439 extends the listing from the Beam (Gen 2) to four more models; covered by tests/providers/sonos/test_sample_rates.py:133."
+    "evidence": "music_assistant/providers/sonos/player.py:439, with the models in music_assistant/providers/sonos/const.py:108; covered by tests/providers/sonos/test_sample_rates.py:138."
    },
    {
     "requirement": "Listening test on a Beam (Gen 2) with two surround speakers.",
     "status": "not-applicable",
-    "evidence": "Ticked in the backlog item; this PR covers other models."
+    "evidence": "Already done for the Beam (Gen 2), whose behaviour this PR does not change."
    },
    {
-    "requirement": "Lossless 5.1 does not work on the soundbar, so it is not used.",
+    "requirement": "Lossless 5.1 does not work there: 5.1 is not offered in FLAC, ALAC or WAV.",
     "status": "met",
-    "evidence": "music_assistant/providers/sonos/player.py:425 keeps WAV, FLAC and MP3 without six channels; tests/providers/sonos/test_sample_rates.py:133 checks that only E-AC-3 lists them."
+    "evidence": "tests/providers/sonos/test_sample_rates.py:138 checks that six channels are listed in Dolby Digital Plus only."
    },
    {
     "requirement": "Measured: a second encode at 1024 kbit/s adds no measurable loss to a lossy 5.1 source.",
     "status": "not-applicable",
-    "evidence": "A measurement ticked in the backlog item; this PR does not change the encoder."
+    "evidence": "A finished measurement; this PR does not change the encoder or its bit rate."
    },
    {
-    "requirement": "Check the build on a real soundbar, a Beam (Gen 2) with two surround speakers.",
+    "requirement": "Check the build on a real soundbar (a Beam (Gen 2) with two surround speakers).",
     "status": "not-applicable",
-    "evidence": "Ticked in the backlog item for the Beam (Gen 2); this PR covers other models."
+    "evidence": "Already done for the Beam (Gen 2). The description says the four added models were not tested."
    },
    {
     "requirement": "User docs.",
     "status": "not-applicable",
-    "evidence": "Ticked in the backlog item as music-assistant/music-assistant.io#1507, in another repository."
+    "evidence": "Kept in the documentation repository; the description links music-assistant/music-assistant.io#1511 for this change."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8159376223"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Surround stays off until the user selects it, and stereo music and grouped playback are unaffected.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Surround stays off until the user selects it, and stereo music and grouped playback work as before.\n\nThe lab checks passed on a Sonos Port and a SYMFONISK Bookshelf, but 5.1 playback on the four new soundbars remains untested, as noted in the PR description.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": true,
-   "device": "Sonos Arc, Arc SL, Arc Ultra or Beam Ultra",
+   "author_says_untested": false,
+   "device": "Sonos Arc, Arc SL, Arc Ultra or Beam Ultra soundbar",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Extends 5.1 surround in Dolby Digital Plus from the Beam (Gen 2) to the Sonos Arc, Arc SL, Arc Ultra and Beam Ultra.",
+    "covers": "Extends the 5.1 surround output channel mode from the Beam (Gen 2) to the Sonos Arc, Arc SL, Arc Ultra and Beam Ultra.",
     "draft": null
    }
   },
-  "summary": "No requested changes, and the parts of the spec this PR covers are met. A test on one of the four added soundbars is still missing."
+  "summary": "No findings, and the parts of the spec this PR covers are met. The lab run passed on ordinary Sonos speakers, but 5.1 playback on the four added soundbars is untested."
  },
- "request_id": "server-9538-issue-8158775998",
- "seconds": 40.069203956999985,
- "credits": 36.77958
+ "request_id": "server-9538-issue-8159380652",
+ "seconds": 43.28846771799999,
+ "credits": 36.92518
 }
