@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ca0e99dbb7d100b4462ae2851ed629f0974d38e9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 141,
+   "explanation": "A successful save sets `session` to null while the NAME page is still fading out, so the earlier `shown == Page.SETUP || session == null` branch matches first and the setup page (\"Where do you listen?\") flashes before the profiles list appears. `NameStep` needs no session, so handle `Page.NAME` before the null-session branch.",
+   "principle": "Keep the layout stable during content changes instead of letting the UI jump (closest project standard, recorded for the frontend)",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1500#issuecomment-4037486083"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomSpotActions.kt",
+   "line": 33,
+   "explanation": "`RoomSpotActions` repeats most of `SpotActions`: the `ready`/`retry` flags, the Cancel and Continue anyway actions, the Start button and the Change volume button. Only the placement of Finish and Skip and the bass-only note differ, so share the common part to keep the two modes from drifting apart.",
+   "principle": "Prefer extracting duplicated logic into a shared helper over reimplementing it",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SpotMap.kt",
+   "line": 70,
+   "explanation": "The infinite wave transition runs whenever the map is shown, although its value is only drawn while a speaker plays. It keeps requesting animation frames between spots on a page that also keeps the screen on, so create it only when `playingChannel` is not null.",
+   "principle": "Avoid needless background work: timers and canvas animations stop while nothing is playing (closest project standard, recorded for the frontend)",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2147#issuecomment-5004643808"
+  }
+ ],
+ "request_id": "mobile-app-1629-push-ca0e99dbb7d1",
+ "seconds": 134.786157334,
+ "credits": 124.63652
+}
