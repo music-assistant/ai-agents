@@ -10,16 +10,16 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, and the review guidelines ask for one line on private methods. It is style only.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, where the review guidelines ask for one line. This is style only and has no effect on behaviour.",
     "file": "tests/controllers/config/test_migrations.py",
-    "line": 3841
+    "line": 3840
    }
   ],
   "spec": [
    {
     "requirement": "Sign in with your own provider, with presets for Authentik, Authelia, Keycloak, Pocket ID and Google.",
     "status": "not-applicable",
-    "evidence": "This PR only moves the option for creating users to the Home Assistant sign-in method."
+    "evidence": "This PR only covers the option to create users for the Home Assistant sign-in method."
    },
    {
     "requirement": "Sign in with Apple or Google on every install, without registering anything.",
@@ -34,22 +34,22 @@
    {
     "requirement": "Sign in with Home Assistant also works on the remote app.",
     "status": "not-applicable",
-    "evidence": "This PR does not add remote sign-in. The existing remote exchange follows the new option, covered by test_ha_login_exchange_refuses_a_user_that_may_not_sign_in in tests/providers/hass_auth/test_provider.py."
+    "evidence": "This PR does not add or change the remote sign-in itself, only which setting decides whether a new user is created."
    },
    {
     "requirement": "New people get an account when the admin allows it, with a default role.",
     "status": "met",
-    "evidence": "For the Home Assistant sign-in: the option is at music_assistant/providers/hass_auth/__init__.py:86 and applied at line 232. The role of a new user still comes from Home Assistant in get_or_create_ha_user. Covered by test_ha_login_callback_refuses_a_new_user_with_create_users_off."
+    "evidence": "For the Home Assistant sign-in, music_assistant/providers/hass_auth/__init__.py:232 passes the create_users option on. The role of a new user still follows the Home Assistant account (music_assistant/controllers/webserver/helpers/auth_providers.py:230), which this PR does not change."
    },
    {
     "requirement": "It works in the web app, the mobile app, the desktop app and the remote app.",
     "status": "not-applicable",
-    "evidence": "This PR changes a server option, not client support. The description links the companion frontend PR music-assistant/frontend#3846."
+    "evidence": "This PR does not change client support."
    },
    {
     "requirement": "Password sign-in stays the default.",
     "status": "met",
-    "evidence": "The PR does not change password sign-in. test_safe_mode_starts_without_the_sign_in in tests/providers/hass_auth/test_loading.py still expects the builtin sign-in to be listed."
+    "evidence": "The PR does not change password sign-in; tests/providers/hass_auth/test_loading.py:189 checks that the builtin sign-in is still listed when Home Assistant is not loaded."
    }
   ],
   "human_points": [],
@@ -59,7 +59,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! We have no changes to request so far. The review isn't finished yet, so more feedback may follow.",
+  "review": "Thanks @marcelveldt! This looks good. The new setting respects the choice of admins who previously turned off automatic account creation.\n\nWe have no changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,13 +69,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Moves the setting for creating a user at a first Home Assistant sign-in to the \"Create users\" option of that sign-in method, and keeps it off where it was switched off.",
+    "covers": "Lets the admin choose, per the Home Assistant sign-in method, whether new people get a Music Assistant user, and moves the old web server setting there.",
     "draft": null
    }
   },
-  "summary": "No requested changes so far; the part of the backlog item this PR covers is met. The review isn't finished yet, so more feedback may follow."
+  "summary": "No changes requested: the setting moves to the Home Assistant sign-in method and a stored off is kept. The only confirmed finding is a minor docstring style point."
  },
  "request_id": "server-9546-issue-8164559371",
- "seconds": 43.80206666500001,
- "credits": 44.13126
+ "seconds": 35.37960793900001,
+ "credits": 40.9616
 }
