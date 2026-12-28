@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "897cfca40c040bdd6069b109b95dc749625d858b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 371,
+   "explanation": "No caller passes `onError` to `send`, and `sessionCommand` is only used by `stopLevel`, so its `needsVolume = true` default is never used either. These unused options make the command path harder to follow than it needs to be.",
+   "fix": "Drop `onError` and let `stopLevel` call `send` directly, or add these options in the PR that first uses them."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new event type is handled in the only exhaustive `when` over `EventType`, so no other decoder needs a new branch.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
+   "line": 81
+  },
+  {
+   "fact": "An unknown session state from a newer server falls back to the field's default, `UNKNOWN`, because the shared JSON decoder coerces unknown enum values.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/utils/myJson.kt",
+   "line": 12
+  },
+  {
+   "fact": "The capture socket is a new binding on the HTTP client that announcements already use, so no existing binding changes.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 366
+  },
+  {
+   "fact": "Stop skips the wait for a volume change, while starting the noise still sends the latest volume first because `needsVolume` defaults to true.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 167
+  }
+ ],
+ "unread": [],
+ "summary": "One optional cleanup and no blocking problems. Stop no longer waits for a pending volume change, and a new test covers it.",
+ "request_id": "mobile-app-1625-push-897cfca40c04",
+ "seconds": 175.140509785,
+ "credits": 117.54966
+}
