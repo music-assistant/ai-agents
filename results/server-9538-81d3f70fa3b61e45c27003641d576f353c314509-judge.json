@@ -1,0 +1,90 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "81d3f70fa3b61e45c27003641d576f353c314509",
+ "answer": {
+  "decisions": [],
+  "spec": [
+   {
+    "requirement": "A Sonos soundbar gets a 5.1 source as Dolby Digital Plus 5.1 at 1024 kbit/s.",
+    "status": "met",
+    "evidence": "music_assistant/providers/sonos/player.py:439 lists six channels in E-AC-3 for the Arc, Arc SL, Arc Ultra, Beam Ultra and Beam (Gen 2); the bit rate is set in music_assistant/helpers/ffmpeg.py:104. Covered by test_a_soundbar_with_dolby_digital_plus_plays_5_1_in_that_codec_only."
+   },
+   {
+    "requirement": "Stereo music stays lossless and is left to the speaker.",
+    "status": "met",
+    "evidence": "The default quality stays FLAC and E-AC-3 is listed behind MP3 (music_assistant/providers/sonos/player.py:419 and 445). Covered by test_dolby_digital_plus_is_no_playback_quality."
+   },
+   {
+    "requirement": "A group stays stereo.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:2060: stream_channel_count returns 2 for a group, a leader with members and a synced player. The PR leaves this unchanged."
+   },
+   {
+    "requirement": "Core: Dolby Digital Plus as a second codec for streams served in parts (HLS), next to FLAC.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog item as done in music-assistant/server#9497; this PR does not change it."
+   },
+   {
+    "requirement": "Core: an item with more than two channels goes out in the codec the player lists 5.1 in; other items keep the player's own codec.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog item as done in music-assistant/server#9497; this PR does not change it."
+   },
+   {
+    "requirement": "Sonos: a soundbar lists 5.1, so it shows up in the output channel setting of the player.",
+    "status": "met",
+    "evidence": "music_assistant/providers/sonos/player.py:439 extends the listing from the Beam (Gen 2) to four more models; covered by tests/providers/sonos/test_sample_rates.py:133."
+   },
+   {
+    "requirement": "Listening test on a Beam (Gen 2) with two surround speakers.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog item; this PR covers other models."
+   },
+   {
+    "requirement": "Lossless 5.1 does not work on the soundbar, so it is not used.",
+    "status": "met",
+    "evidence": "music_assistant/providers/sonos/player.py:425 keeps WAV, FLAC and MP3 without six channels; tests/providers/sonos/test_sample_rates.py:133 checks that only E-AC-3 lists them."
+   },
+   {
+    "requirement": "Measured: a second encode at 1024 kbit/s adds no measurable loss to a lossy 5.1 source.",
+    "status": "not-applicable",
+    "evidence": "A measurement ticked in the backlog item; this PR does not change the encoder."
+   },
+   {
+    "requirement": "Check the build on a real soundbar, a Beam (Gen 2) with two surround speakers.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog item for the Beam (Gen 2); this PR covers other models."
+   },
+   {
+    "requirement": "User docs.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog item as music-assistant/music-assistant.io#1507, in another repository."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. Surround stays off until the user selects it, and stereo music and grouped playback are unaffected.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "Sonos Arc, Arc SL, Arc Ultra or Beam Ultra",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Extends 5.1 surround in Dolby Digital Plus from the Beam (Gen 2) to the Sonos Arc, Arc SL, Arc Ultra and Beam Ultra.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes, and the parts of the spec this PR covers are met. A test on one of the four added soundbars is still missing."
+ },
+ "request_id": "server-9538-issue-8158775998",
+ "seconds": 40.069203956999985,
+ "credits": 36.77958
+}
