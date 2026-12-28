@@ -6,76 +6,81 @@
   "decisions": [
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Loudness Analysis can't be disabled: its manifest sets allow_disable to false, saving a disabled config raises an error, and builtin providers with that flag load even if stored as disabled. The stored measurement therefore stays readable in normal use.",
-    "file": "music_assistant/controllers/config/providers.py",
-    "line": 815
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The extra reads are real, but they only happen for items with more than two channels that have a loudness value. Each is a lookup of one item's few analysis rows, the same query every play already makes when it loads the loudness. Combining them would be tidier, but no noticeable delay is shown.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 4785
-   },
-   {
-    "ids": [
-     "B1",
-     "C3"
+     "A1",
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "reason": "The new private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. It is style only.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 6408
    },
    {
     "ids": [
-     "C4"
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Loudness Analysis can't be disabled: its manifest sets allow_disable to false, the config controller refuses to save it as disabled, and startup loads it even if it is stored as disabled. Its measurements therefore stay readable in normal use.",
+    "file": "music_assistant/providers/loudness_analysis/manifest.json",
+    "line": 10
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The reads only happen for items with more than two channels that have a loudness value, and the second only when the provider's value is the one in use. Both are local database lookups for a single item, like the one already done at stream start, and nothing shows a noticeable delay. Combining them would be an optional optimisation.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4785
+   },
+   {
+    "ids": [
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list where one line would do. This is style only.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list where one line would do. It is style only.",
     "file": "tests/controllers/streams/test_multi_channel_normalization.py",
     "line": 103
    }
   ],
   "spec": [
    {
-    "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "requirement": "5.1 and 7.1 become choices for a player that can take them, with volume normalisation (the part this PR covers).",
     "status": "met",
-    "evidence": "This PR covers only the volume normalisation part: music_assistant/controllers/streams/audio.py:6405, tested by test_surround_plays_as_loud_as_its_stereo_mix and test_a_crossfade_reads_each_item_at_its_own_level in tests/controllers/streams/test_multi_channel_normalization.py. The rest is outside this PR."
+    "evidence": "music_assistant/controllers/streams/audio.py:6405 and test_surround_plays_as_loud_as_its_stereo_mix in tests/controllers/streams/test_multi_channel_normalization.py"
+   },
+   {
+    "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade and DSP.",
+    "status": "not-applicable",
+    "evidence": "The PR covers only the volume normalisation part of the backlog item."
    },
    {
     "requirement": "It works for your own files, media servers (Plex, Jellyfin, Emby, OpenSubsonic), URLs and live sources. Streaming services stay stereo.",
     "status": "not-applicable",
-    "evidence": "The PR covers only part of the item and doesn't change which sources can play as surround."
+    "evidence": "The PR covers only the volume level; it does not change which sources can play as surround."
    },
    {
     "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change upmixing or speaker routing."
+    "evidence": "The PR does not change speaker routing or upmixing."
    },
    {
     "requirement": "A player without surround keeps its stereo mix, also in a group with a surround player.",
-    "status": "met",
-    "evidence": "Stereo streams get no level offset (music_assistant/controllers/streams/audio.py:6417) and neither do pulled streams, covered by test_a_pulled_stream_folds_to_the_level_of_the_stereo_mix."
+    "status": "not-applicable",
+    "evidence": "The PR does not change which players get the stereo mix."
    },
    {
-    "requirement": "Sendspin speakers can be combined into one surround player, as they can into a stereo pair today.",
+    "requirement": "Sendspin speakers can be combined into one surround player.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't add speaker combining; the level of pulled Sendspin streams is listed as a known limit in music_assistant/controllers/streams/README.md."
+    "evidence": "Outside this PR, which leaves streams pulled by Sendspin without the new offset."
    },
    {
     "requirement": "Nothing changes for existing setups until you choose 5.1 or 7.1 for a player.",
     "status": "met",
-    "evidence": "The output layout is unchanged, and stereo music and stereo streams get no offset (music_assistant/controllers/streams/audio.py:6417). The PR description states one deliberate level correction: the stereo mix of a surround track with a loudness from a tag or provider no longer plays too quiet."
+    "evidence": "music_assistant/controllers/streams/audio.py:6417 gives stereo streams no offset and line 4777 leaves mono and stereo items unchanged. The one intended difference, described in the PR, is that surround tracks with a provider or tag loudness no longer play too quietly in stereo."
    }
   ],
   "human_points": [
@@ -90,16 +95,14 @@
    {
     "point": "Keep the balance of surround albums when only some tracks have loudness tags.",
     "raised_by": [
-     "pullreview-6523601147",
      "review-5068339643"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Recognise ReplayGain tags that older Music Assistant versions wrote to surround files, or document the trade-off.",
+    "point": "Recognise ReplayGain tags that older versions wrote to surround files, or document the trade-off.",
     "raised_by": [
-     "pullreview-6523601147",
      "review-5068339649"
     ],
     "settled_by": [],
@@ -114,23 +117,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The volume adjustment is well tested, and 5.1 and 7.1 tracks now play at the same level as their stereo mixes.\n\nAll three earlier requests are addressed. The streams README explains how the volume adjustment uses `pull_channel_count()`. Surround albums keep their balance when only some tracks have loudness tags. Music Assistant recognises older ReplayGain tags using the stored measurement, and the documentation explains what happens if that measurement is lost.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The volume adjustment for 5.1 and 7.1 looks good and is well tested. No further changes are needed.\n\nAll three earlier requests are addressed. The streams README explains how the volume adjustment uses `pull_channel_count()`. Surround albums keep their balance when only some tracks have loudness tags. Music Assistant recognises older ReplayGain tags using the stored loudness measurement, and both the PR description and the streams README explain what happens if that measurement is lost.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos soundbar with surround speakers",
+   "device": "5.1 surround soundbar",
    "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The volume normalisation part of backlog#494: 5.1 and 7.1 tracks play as loud as their stereo mix, and loudness from tags and media servers is read as that of the surround sound.",
+    "covers": "Covers the volume normalisation part of backlog#494: 5.1 and 7.1 tracks play at the level of their stereo mix. Streams pulled by Sendspin are left as they are for now.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the reported critical can't happen because loudness analysis can't be disabled, and what remains is minor. The volume normalisation part of the spec is met and the three earlier requests are fixed."
+  "summary": "No critical or problem findings remain, only optional style and optimisation points. The volume normalisation part of the spec is met and the three earlier requests are fixed."
  },
- "request_id": "server-9507-issue-8144637896",
- "seconds": 80.76843670500003,
- "credits": 74.50922
+ "request_id": "server-9507-push-a546eca96e4b",
+ "seconds": 68.50574137699996,
+ "credits": 69.0311
 }
