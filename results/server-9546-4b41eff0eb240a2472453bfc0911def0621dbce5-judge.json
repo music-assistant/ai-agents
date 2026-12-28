@@ -6,50 +6,50 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. Style only, with no effect on behaviour.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, where the review guidelines ask for one line. It has no effect on behaviour.",
     "file": "tests/controllers/config/test_migrations.py",
     "line": 3840
    }
   ],
   "spec": [
    {
-    "requirement": "Sign in with your own provider, with presets for Authentik, Authelia, Keycloak, Pocket ID and Google.",
-    "status": "not-applicable",
-    "evidence": "The PR only moves the \"Create users\" option to the Home Assistant sign-in method."
-   },
-   {
-    "requirement": "Sign in with Apple or Google on every install, without registering anything.",
-    "status": "not-applicable",
-    "evidence": "Outside the part of the item this PR covers."
-   },
-   {
-    "requirement": "Passkeys on the remote app and on installs with their own HTTPS domain.",
-    "status": "not-applicable",
-    "evidence": "Outside the part of the item this PR covers."
-   },
-   {
-    "requirement": "Sign in with Home Assistant also works on the remote app.",
-    "status": "not-applicable",
-    "evidence": "The PR does not build this. The remote app exchange follows the new option, covered by test_ha_login_exchange_refuses_a_user_that_may_not_sign_in in tests/providers/hass_auth/test_provider.py."
+    "requirement": "Password sign-in stays the default.",
+    "status": "met",
+    "evidence": "The PR leaves password sign-in unchanged; tests/providers/hass_auth/test_loading.py:108 checks that the built-in sign-in is still listed first, next to Home Assistant."
    },
    {
     "requirement": "New people get an account when the admin allows it, with a default role.",
     "status": "met",
-    "evidence": "For the part this PR covers, whether a Home Assistant sign-in creates a user: music_assistant/providers/hass_auth/__init__.py:232 reads the create_users option, and test_ha_login_callback_refuses_a_new_user_with_create_users_off covers it. The PR does not change the role of new users."
+    "evidence": "For Home Assistant, the part this PR covers: music_assistant/providers/hass_auth/__init__.py:232 passes the create_users option, and tests/providers/hass_auth/test_provider.py:226 covers it switched off. The role still comes from the Home Assistant account (music_assistant/controllers/webserver/helpers/auth_providers.py)."
+   },
+   {
+    "requirement": "Sign in with your own provider, with presets for Authentik, Authelia, Keycloak, Pocket ID and Google.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which only moves the option to create users at a Home Assistant sign-in."
+   },
+   {
+    "requirement": "Sign in with Apple or Google on every install, without registering anything.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR's scope."
+   },
+   {
+    "requirement": "Passkeys on the remote app and on installs with their own HTTPS domain.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR's scope."
+   },
+   {
+    "requirement": "Sign in with Home Assistant also works on the remote app.",
+    "status": "not-applicable",
+    "evidence": "This PR doesn't build the remote app sign-in. The existing exchange test now uses the new option (tests/providers/hass_auth/test_provider.py:747)."
    },
    {
     "requirement": "It works in the web app, the mobile app, the desktop app and the remote app.",
     "status": "not-applicable",
-    "evidence": "The PR does not change client support for signing in."
-   },
-   {
-    "requirement": "Password sign-in stays the default.",
-    "status": "not-applicable",
-    "evidence": "The PR does not touch password sign-in."
+    "evidence": "Outside this PR's scope; the UI part is in the linked frontend PR."
    }
   ],
   "human_points": [],
@@ -59,7 +59,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover Home Assistant sign-in and make sure that anyone who turned off user creation keeps it off after the update.\n\nWe have no changes to request. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The new setting keeps the default behavior and respects the choice of admins who turned off account creation.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,13 +69,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Moves the choice to create a user at a first Home Assistant sign-in from the web server settings to a \"Create users\" option of that sign-in method, and keeps a stored off.",
+    "covers": "Lets the admin choose, in the Home Assistant sign-in method, whether new people who sign in with Home Assistant get an account.",
     "draft": null
    }
   },
-  "summary": "No changes to request: the \"Create users\" option moves to the Home Assistant sign-in method and a stored off is kept. The only finding is a minor docstring style point."
+  "summary": "The option moves cleanly to the Home Assistant sign-in method and a stored off is kept. The only finding is a minor docstring style point, so no changes are requested."
  },
- "request_id": "server-9546-push-4b41eff0eb24",
- "seconds": 35.043514302000176,
- "credits": 41.16766
+ "request_id": "server-9546-issue-8165797784",
+ "seconds": 39.433654768999986,
+ "credits": 42.9561
 }
