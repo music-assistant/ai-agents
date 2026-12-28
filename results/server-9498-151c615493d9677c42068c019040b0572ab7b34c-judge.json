@@ -6,65 +6,65 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`_make_player` is a private test helper, and its docstring grew from one line to a parameter list. The review guidelines ask for one-line docstrings on private methods. It has no effect on behaviour.",
+    "reason": "The private test helper `_make_player` now has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point. It has no effect on behaviour.",
     "file": "tests/providers/sonos/test_sample_rates.py",
     "line": 24
    }
   ],
   "spec": [
    {
-    "requirement": "Core: Dolby Digital Plus as a second codec for streams served in parts (HLS), next to FLAC",
+    "requirement": "Core: Dolby Digital Plus as a second codec for streams served in parts (HLS), next to FLAC.",
     "status": "met",
-    "evidence": "Already in the merged code: music_assistant/controllers/streams/hls_stream.py:40 and music_assistant/helpers/ffmpeg.py:103 (1024 kbit/s)"
+    "evidence": "Already on the base branch: music_assistant/controllers/streams/hls_stream.py:40 and music_assistant/helpers/ffmpeg.py:103 (1024 kbit/s), covered by tests/controllers/streams/test_hls_stream.py:682"
    },
    {
-    "requirement": "Core: an item with more than two channels goes out in the codec the player lists 5.1 in; other items keep the player's own codec",
+    "requirement": "Core: an item with more than two channels goes out in the codec the player lists 5.1 in; other items keep the player's own codec.",
     "status": "met",
-    "evidence": "multi_channel_codec in music_assistant/controllers/streams/delivery.py; covered for Sonos by test_a_5_1_track_goes_to_a_soundbar_as_an_item_like_any_hls_stream in tests/providers/sonos/test_stream_route.py"
+    "evidence": "music_assistant/controllers/streams/delivery.py:259, covered by tests/controllers/streams/test_multi_channel_codec.py:201 and :223, and for Sonos by tests/providers/sonos/test_stream_route.py:658"
    },
    {
-    "requirement": "Sonos: a soundbar lists 5.1, so it shows up in the output channel setting of the player",
+    "requirement": "Sonos: a soundbar lists 5.1, so it shows up in the output channel setting of the player.",
     "status": "met",
-    "evidence": "music_assistant/providers/sonos/player.py:438 lists six channels for the Beam (Gen 2), and music_assistant/controllers/config/players.py:2136 offers the layouts a player lists. Covered by test_a_beam_gen_2_plays_5_1_in_dolby_digital_plus_only. Other soundbars are left for later, once tested."
+    "evidence": "music_assistant/providers/sonos/player.py:438 lists six channels for the Beam (Gen 2), the only model the PR covers so far; music_assistant/controllers/config/players.py:2136 offers the layouts a player lists. Covered by tests/providers/sonos/test_sample_rates.py:133"
    },
    {
-    "requirement": "Stereo music stays lossless and is left to the speaker",
+    "requirement": "Stereo music stays lossless and is left to the speaker.",
     "status": "met",
-    "evidence": "tests/providers/sonos/test_stream_route.py: the stereo track behind a 5.1 track goes out in FLAC; test_dolby_digital_plus_is_no_playback_quality in tests/providers/sonos/test_sample_rates.py"
+    "evidence": "tests/providers/sonos/test_stream_route.py:658 (the stereo track goes out in FLAC) and tests/providers/sonos/test_sample_rates.py:160 (the quality levels are unchanged)"
    },
    {
-    "requirement": "A group stays stereo",
+    "requirement": "A group stays stereo.",
     "status": "met",
-    "evidence": "stream_channel_count in music_assistant/controllers/streams/audio.py:2052 returns 2 for a group, a leader with members and a synced player"
+    "evidence": "music_assistant/controllers/streams/audio.py:2070, covered by tests/controllers/streams/test_multi_channel_codec.py:263"
    },
    {
-    "requirement": "Listening test on a Beam (Gen 2) with two surround speakers",
+    "requirement": "Listening test on a Beam (Gen 2) with two surround speakers.",
     "status": "met",
-    "evidence": "Ticked in the backlog item, and repeated with this change in issue-8130016928"
+    "evidence": "Ticked in the backlog item; repeated on this change in issue-8130016928"
    },
    {
-    "requirement": "Lossless 5.1 does not work there: FLAC, ALAC, WAV and AIFF are not usable for 5.1",
+    "requirement": "Lossless 5.1 does not work there, so it is not offered.",
     "status": "met",
-    "evidence": "music_assistant/providers/sonos/player.py:438 adds six channels for Dolby Digital Plus only; covered by test_a_beam_gen_2_plays_5_1_in_dolby_digital_plus_only"
+    "evidence": "music_assistant/providers/sonos/player.py:438 lists six channels for Dolby Digital Plus only, covered by tests/providers/sonos/test_sample_rates.py:133"
    },
    {
-    "requirement": "Measured: a second encode at 1024 kbit/s adds no measurable loss to a lossy 5.1 source",
+    "requirement": "Measured: a second encode at 1024 kbit/s adds no measurable loss to a 5.1 source that is lossy already.",
     "status": "not-applicable",
-    "evidence": "A finished measurement in the backlog item that asks for no code; the bit rate it settled on is in music_assistant/helpers/ffmpeg.py:103"
+    "evidence": "A measurement already ticked in the backlog item; it asks for no code"
    },
    {
-    "requirement": "Check the build on a real soundbar",
+    "requirement": "Check the build on a real soundbar.",
     "status": "met",
     "evidence": "issue-8130016928: tested on a Sonos Beam (Gen 2) with two Sonos One as surrounds, on the commits before the last rebase"
    },
    {
-    "requirement": "User docs",
+    "requirement": "User docs.",
     "status": "not-applicable",
-    "evidence": "User docs live in the separate music-assistant.io repository; the description links no docs PR"
+    "evidence": "User docs live in the separate documentation repository, not in this one. The PR description links no docs PR."
    }
   ],
   "human_points": [],
@@ -82,18 +82,18 @@
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sonos Beam (Gen 2)",
+   "device": "Sonos Beam (Gen 2) soundbar",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Adds 5.1 playback in Dolby Digital Plus on the Sonos Beam (Gen 2), with stereo music and groups unchanged. Other soundbars and the user docs are not part of it.",
+    "covers": "Offers 5.1 on a Sonos Beam (Gen 2) and sends tracks with more than two channels in Dolby Digital Plus; stereo music and groups stay as they were. Other soundbars and the user docs are not in this PR.",
     "draft": null
    }
   },
-  "summary": "No requested changes, only one minor docstring point. The code requirements of the backlog item are met, and 5.1 was tested on a real Beam (Gen 2) before the last rebase."
+  "summary": "No changes to request: the code parts of the spec are met and the change was tested on a real Beam (Gen 2). The only finding is a minor docstring style point."
  },
- "request_id": "server-9498-issue-8144673122",
- "seconds": 44.395171159,
- "credits": 40.88664
+ "request_id": "server-9498-issue-8144825099",
+ "seconds": 50.378341809000005,
+ "credits": 45.12048
 }
