@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The reload is passed only as onSuccess and there is no failure branch. The playlist page's change listener updates items in place and does not fetch the track list again. After a refused removal the positions stay stale until the user refreshes or reopens the page. This needs the playlist to be changed elsewhere while the page is open, and no wrong song is removed, so it is optional.",
+    "reason": "removeFromPlaylist only handles success, and the page's change listeners don't refetch the playlist's tracks after a refused removal, so stale positions stay until a manual refresh. It needs the playlist to change elsewhere while the page is open, the refusal protects against removing the wrong song, and a manual playlist refresh recovers it, so it stays minor.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/viewmodel/ActionsViewModel.kt",
     "line": 166
    }
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good for both single songs and selections. The tests cover what the app sends to the server, including when a song has no URI.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good for both single songs and selections. The tests cover matching each song to the right playlist position and what happens when a song has no URI. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -37,9 +37,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes. One optional point about reloading the playlist after a refused removal is confirmed as minor and left out of the review."
+  "summary": "No changes are needed: playlist removals now send each item's URI with its position, with tests. One minor point about reloading after a refused removal is left out of the review."
  },
- "request_id": "mobile-app-1658-refresh-b8857ec149b1-2612282050",
- "seconds": 31.376643221999984,
- "credits": 32.7715
+ "request_id": "mobile-app-1658-refresh-b8857ec149b1-2612282054",
+ "seconds": 30.367317883,
+ "credits": 32.61418
 }
