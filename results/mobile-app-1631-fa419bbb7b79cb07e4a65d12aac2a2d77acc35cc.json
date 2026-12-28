@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "fa419bbb7b79cb07e4a65d12aac2a2d77acc35cc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/ChooseMusicSheet.kt",
+   "line": 63,
+   "explanation": "Initializing the filters triggers a search that reads the current query after a 500 ms debounce. Typing immediately after opening the picker can therefore search an unsubmitted query; the new tests miss this because TestStateRule sets the debounce to zero."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 48,
+   "explanation": "A failed superseded request sets an error even when a newer choice is pending, and the newer successful response preserves that error. Rapidly switching between variants can therefore show a failure toast for a choice that ultimately succeeded."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 503,
+   "explanation": "Restart launches preview cleanup asynchronously but immediately offers the result for continuation. If the user continues while an earlier switch is still in flight, the resumed session can still report an active preview, so resume skips restarting it and the queued cleanup subsequently turns it off."
+  }
+ ],
+ "request_id": "mobile-app-1631-push-fa419bbb7b79",
+ "seconds": 30.18984652399999,
+ "credits": 52.01764
+}
