@@ -6,52 +6,52 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "A setup on librespot has librespot preselected and the choice in plain sight, so it can continue without needing Soloist. Picking Soloist on an unsupported system immediately shows the platform error and preselects librespot again, so nobody gets stuck. An error on the first render would only alarm users who keep their engine.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "True that a setup on librespot sees no platform warning on the first render, but librespot stays preselected and visible, so nothing breaks. Picking Soloist shows the warning at once and preselects librespot again. Showing an error before that would only be a nicety.",
     "file": "music_assistant/providers/spotify/setup_flow.py",
     "line": 396
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Setups on go-librespot, including those without a stored backend, have it preselected and the choice visible. The platform error appears as soon as Soloist is picked, and go-librespot is preselected again. New setups and setups on Soloist do get the warning on the first render, which the tests cover for new setups.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Same behaviour in Spotify Connect: a setup on go-librespot, including one without a stored backend, keeps it preselected and visible, and picking Soloist shows the warning at once. Nobody gets stuck or switched by accident.",
     "file": "music_assistant/providers/spotify_connect/setup_flow.py",
     "line": 122
    },
    {
     "ids": [
-     "A3",
-     "B1"
+     "B1",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The platform check is identical in both setup flows and the form loop is nearly so. Both already import from the shared Soloist package, so sharing the code would be a small optional cleanup; nothing behaves wrongly today.",
+    "reason": "The platform check helper is identical in both setup flows and the form loop is nearly so. The shared Soloist package could hold the common part, but both copies behave correctly, so this is an optional cleanup.",
     "file": "music_assistant/providers/spotify/setup_flow.py",
     "line": 440
    },
    {
     "ids": [
-     "A4"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a parameter list and display details, while the team's review guidelines ask for one line on private methods.",
+    "reason": "The private helper has a multi-line docstring with display details and a parameter list, which the team's review guidelines count as a minor style point.",
     "file": "music_assistant/providers/spotify/setup_flow.py",
     "line": 381
    },
    {
     "ids": [
-     "A5"
+     "C5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a parameter list and display details, while the team's review guidelines ask for one line on private methods.",
+    "reason": "The private helper's docstring explains when the choice is an advanced setting and lists its parameters, which the team's review guidelines count as a minor style point.",
     "file": "music_assistant/providers/spotify_connect/setup_flow.py",
     "line": 107
    }
@@ -59,7 +59,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Preselect go-librespot when reconfiguring a Spotify Connect setup with no saved engine choice, and add a test.",
+    "point": "Reconfiguring Spotify Connect without a saved engine choice should preselect go-librespot, with a test.",
     "raised_by": [
      "pullreview-6536130722"
     ],
@@ -67,7 +67,7 @@
     "status": "addressed"
    },
    {
-    "point": "Keep the engine choice visible in the Spotify setup when a librespot user tries Soloist and declines the download.",
+    "point": "Keep the engine choice visible for a Spotify setup on librespot after the Soloist download is declined, and when Soloist is unsupported, with a test.",
     "raised_by": [
      "pullreview-6536130722",
      "review-5078556078"
@@ -76,7 +76,7 @@
     "status": "addressed"
    },
    {
-    "point": "Keep the engine choice visible in the Spotify Connect setup when a go-librespot user tries Soloist and declines the download.",
+    "point": "Keep the engine choice visible for a Spotify Connect setup on go-librespot after the Soloist download is declined, and when Soloist is unsupported, with a test.",
     "raised_by": [
      "pullreview-6536130722",
      "review-5078556090"
@@ -91,7 +91,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Both setups put Soloist first without hiding the current engine from existing users or leaving anyone stuck on a system that can't run Soloist.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Soloist is the default for new setups, while existing users can see and keep their current engine.\n\nAll three earlier requests are fixed and covered by tests. Spotify Connect now preselects go-librespot when there's no saved engine choice, and both Spotify and Spotify Connect keep the engine choice visible after someone declines the Soloist download.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -105,9 +105,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes; only optional cleanups remain. The three points raised earlier on this PR are fixed in the current code."
+  "summary": "No critical bugs or problems; only optional minor points remain. The three earlier requested changes are fixed and tested."
  },
- "request_id": "server-9541-issue-8167864694",
- "seconds": 63.34068678700001,
- "credits": 56.0498
+ "request_id": "server-9541-issue-8168176313",
+ "seconds": 45.15583518999999,
+ "credits": 49.77594
 }
