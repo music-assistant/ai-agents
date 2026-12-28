@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c0fe3dd6a1baf9ff4f14b5d46f02a098b65c57d7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 134,
+   "explanation": "The default search now skips sources already marked unavailable, but if a loaded source times out or errors during its search, `search_provider` raises `ResourceTemporarilyUnavailable`. That aborts the whole batch and discards matches from the other sources, so one failing server can block every default search.",
+   "fix": "For the default selection, catch `ResourceTemporarilyUnavailable` per source in both the artist and title searches, continue with the other sources and return `None` for unmatched tracks. Keep rate limits and explicitly selected sources strict, and add a test for a source that fails mid-search."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_play_history` still passes its own `media_types` through, and the extracted row helper keeps the old default of all media types plus podcast episodes. Only the new events endpoint defaults to playable types.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 589
+  },
+  {
+   "fact": "The new mixin constructors both call `super().__init__(mass)`, so the controller's inheritance chain still reaches the base initializer and sets up both new state attributes.",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 58
+  },
+  {
+   "fact": "`forget_cached` drops every cached call that starts with the given arguments, so passing only the user ID clears that user's wraps for all seasons and time zones and leaves other users' wraps alone.",
+   "file": "music_assistant/controllers/cache/helpers.py",
+   "line": 257
+  },
+  {
+   "fact": "The new API commands raise `API_SCHEMA_VERSION` from 145 to 146, so external clients can gate on them. The import writes only existing `play_history` columns, so no database migration is needed.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a source that fails during a default search still aborts the whole batch. The missing track length fix is in place, and unavailable sources are now skipped before the search starts.",
+ "request_id": "server-8786-push-c0fe3dd6a1ba",
+ "seconds": 111.080225906,
+ "credits": 143.33764
+}
