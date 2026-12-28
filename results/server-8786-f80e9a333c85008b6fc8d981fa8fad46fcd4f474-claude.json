@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f80e9a333c85008b6fc8d981fa8fad46fcd4f474",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 716,
+   "explanation": "A history title with an unbracketed guest credit, such as \"Track feat. Alice\", never matches a provider track named \"Track\" that lists Alice as an artist. `extract_title_artist_credits` finds the credit, but `parse_title_and_version` only removes bracketed or hyphenated ones, so \"Track feat. Alice\" is compared with \"Track\" and rejected; `_history_search_title` also leaves the credit in the title search.",
+   "fix": "Strip the bare credit from the title, keeping any version, before both the comparison and the title search. Add a \"Track feat. Alice\" case to the featured artist test."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`allow_primary_only` defaults to True, which keeps the old return condition of `compare_artist_credit`, so callers that don't pass it behave as before.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1140
+  },
+  {
+   "fact": "The only other production caller of `compare_artist_credit` passes just the name and artists, so it keeps the default behavior.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2440
+  },
+  {
+   "fact": "`get_play_history` passes its arguments unchanged to the extracted row query, which keeps the same default media types, validation, limit and order.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 224
+  },
+  {
+   "fact": "The new `__init__` methods in the history and wrap mixins both call `super().__init__(mass)`, so the controller's cooperative initialization still reaches every mixin and the core controller.",
+   "file": "music_assistant/controllers/statistics/controller.py",
+   "line": 25
+  },
+  {
+   "fact": "The new API commands come with an `API_SCHEMA_VERSION` bump from 145 to 146, which is intact in the merged code.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: history titles with an unbracketed guest credit still can't be matched when the provider lists the guest separately. The earlier requested changes are in place, and the shared helper change is safe for its existing caller.",
+ "request_id": "server-8786-push-f80e9a333c85",
+ "seconds": 141.751057855,
+ "credits": 169.75862
+}
