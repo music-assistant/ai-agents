@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "28ce70a3ec5d52f5193903de4fe233024bbfb5ce",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/ListviewItem.vue",
+   "line": 770,
+   "explanation": "Artwork placeholders are no longer dimmed. For an item without an image, MediaItemThumb draws an opaque icon `<div>` over the `<img>` inside `v-img`, so `:deep(img)` only filters the hidden image: on desktop hover the play disc sits on an undimmed, unblurred icon, and the muted style at line 653 no longer reaches the placeholder of a not-in-library release.",
+   "fix": "Target the whole thumbnail, not just the `<img>`: keep `:deep(.v-img)` until MediaItemThumb is ported, or put a stable class or data-slot on its root and use that in all three selectors."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ListviewItem.vue",
+   "line": 264,
+   "explanation": "The old hi-res tooltip opened below the badge (`location=\"bottom\"`), but `TooltipContent` has no `side`, so it now opens above it. PanelviewItem sets `side=\"bottom\"` for the same badge.",
+   "fix": "Add `side=\"bottom\"` to `TooltipContent`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ListviewItem.vue",
+   "line": 257,
+   "explanation": "The tooltip trigger is an image with an empty `alt` and no tab stop, so keyboard and screen reader users can't get the hi-res details. The same badge in PanelviewItem uses a focusable, labelled wrapper.",
+   "fix": "Wrap the image in a `<span role=\"img\" tabindex=\"0\" :aria-label=\"HiResDetails\">` as PanelviewItem does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new Tooltip has no provider of its own, but the pages that show these rows render inside SidebarProvider in the default layout, and that supplies a TooltipProvider.",
+   "file": "src/components/ui/sidebar/SidebarProvider.vue",
+   "line": 96
+  },
+  {
+   "fact": "The image selectors depend on MediaItemThumb, which still has a v-img root and draws its placeholder as a div, so changing from .v-img to img is not equivalent for items without artwork.",
+   "file": "src/components/MediaItemThumb.vue",
+   "line": 15
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: artwork placeholders lose their hover dimming and muted style. Two minor points concern the hi-res badge's tooltip position and accessibility.",
+ "request_id": "frontend-3832-push-28ce70a3ec5d",
+ "seconds": 79.22993676600001,
+ "credits": 55.59266
+}
