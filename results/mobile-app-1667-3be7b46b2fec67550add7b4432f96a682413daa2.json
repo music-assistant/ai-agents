@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3be7b46b2fec67550add7b4432f96a682413daa2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/build.gradle.kts",
+   "line": 95,
+   "explanation": "ABI splits are configured globally, not per flavor. Running `assembleRelease` or requesting both release flavors together enables the arm64-only split for F-Droid too, so its APK is not consistently universal as promised."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/build.gradle.kts",
+   "line": 36,
+   "explanation": "The F-Droid flavor inherits the CAMERA permission from the main manifest even though its only camera feature, QR scanning, is disabled. Remove the permission in the F-Droid manifest so the distributed APK does not declare unnecessary camera access."
+  },
+  {
+   "severity": "problem",
+   "file": ".github/workflows/check-pr-android.yml",
+   "line": 57,
+   "explanation": "The Play Robolectric suite uses `createKoinTestRule`, which loads `androidModule()` and `appModule()` but not the new `storeModule()`. Consequently, Play UI tests now exercise the scanner-free configuration, and no test verifies that the scan action appears on Play and disappears on F-Droid."
+  }
+ ],
+ "request_id": "mobile-app-1667-push-3be7b46b2fec",
+ "seconds": 38.219412090000006,
+ "credits": 82.2532
+}
