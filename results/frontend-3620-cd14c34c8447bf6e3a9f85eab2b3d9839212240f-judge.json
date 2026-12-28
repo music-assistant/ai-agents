@@ -1,6 +1,6 @@
 {
  "status": "ok",
- "model": "claude-opus-5.5",
+ "model": "claude-opus-5.6",
  "head_sha": "cd14c34c8447bf6e3a9f85eab2b3d9839212240f",
  "answer": {
   "decisions": [
@@ -9,47 +9,65 @@
      "A1"
     ],
     "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Every other audiobook detail section goes through the row registry, but this one doesn't, so users can't hide or move it. It's a reasonable consistency suggestion. The project standard asks pages to build from the shared detail parts rather than page-specific copies, and this new section isn't a copy of a shared part. It also sits right under the hero, close to the book's own details.",
+    "severity": "problem",
+    "reason": "The gap is real: after an audiobook sync the page refreshes the book, but the watcher only depends on the book's URI and its own memberships, so volumes added to or removed from the series by that sync don't show. It is stale data that corrects itself when the page is reopened, not broken functionality, so it isn't critical.",
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 91
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "AudiobookSeries is rendered before the visibleRows loop and has no entry in AUDIOBOOK_ROWS, so Edit rows can't hide or reorder it. The comparable content sections on the artist, album, track and podcast episode pages are all rendered through their row registry, and the repository's CLAUDE.md asks detail pages to compose from it.",
     "file": "src/views/AudiobookDetails.vue",
     "line": 5
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The standard asks for stateful logic that several components share to go in composables. This logic is used by one component only. Moving the watcher body into a named function or a composable would make it easier to read, but nothing breaks as it is.",
+    "reason": "The logic is used by one component of 142 lines, well under the size limit, and it is already covered by component tests. CLAUDE.md asks for composables for stateful logic shared by components, and thin watchers are only a recorded preference. Extracting it is an optional tidy-up.",
     "file": "src/components/audiobook/AudiobookSeries.vue",
-    "line": 89
+    "line": 90
    },
    {
     "ids": [
-     "A3",
-     "B1"
+     "B3",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The same constant MEDIA_NOT_FOUND_ERROR_CODE = 2 is already defined in useShortcuts.ts:46. Defining it once would be cleaner, but it's optional.",
+    "reason": "The same private constant with the same value is already defined in src/composables/useShortcuts.ts:46. The duplication is real but harmless.",
     "file": "src/components/audiobook/AudiobookSeries.vue",
     "line": 74
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The watcher only reloads when the book's uri or its series details change, so a volume added to the library while another book is open only shows after the page is reopened. That's a rare case, and the result is a briefly outdated list, not broken functionality.",
-    "file": "src/components/audiobook/AudiobookSeries.vue",
-    "line": 91
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Comment on each open conversation, in your own words, saying how it was resolved, then resolve it.",
+    "point": "Let users drag the series row with the mouse to scroll it, like on Discover, by reusing useDragScroll.",
+    "raised_by": [
+     "pullreview-6532115246",
+     "pullreview-6532133709"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Show the book that's playing in the primary color, and include the book being viewed in the series row.",
+    "raised_by": [
+     "pullreview-6532115246",
+     "pullreview-6532133709"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Comment on all open conversations in your own words about what was done to resolve them, then press the resolve button.",
     "raised_by": [
      "issue-7682198554"
     ],
@@ -57,56 +75,61 @@
     "status": "open"
    },
    {
-    "point": "The series section disappears and comes back on every refresh, so the rows below jump. Keep the current entries until the book itself changes.",
+    "point": "Keep the series section in place during a refresh and only clear it when the book itself changes, to avoid layout jumps.",
     "raised_by": [
      "pullreview-6312537627",
      "review-4898231946"
     ],
     "settled_by": [
+     "review-4906813151",
      "review-4906841377"
     ],
     "status": "addressed"
    },
    {
-    "point": "Failed collection requests are dropped silently. Skip only the not-found case quietly and show other errors with toast.error.",
+    "point": "Only keep the missing-collection case quiet and show other failed requests with an error toast.",
     "raised_by": [
      "pullreview-6312537627",
      "review-4898231949"
     ],
     "settled_by": [
+     "review-4906813314",
      "review-4906841468"
     ],
     "status": "addressed"
    },
    {
-    "point": "The series request runs again on every playback progress update. Watch a stable key instead.",
+    "point": "Watch a stable key so playback progress updates don't request the series again or repeat error toasts.",
     "raised_by": [
      "pullreview-6314002423",
      "review-4899391425"
     ],
     "settled_by": [
+     "review-4906813474",
      "review-4906841562"
     ],
     "status": "addressed"
    },
    {
-    "point": "The preview only shows the first six books, so readers further into a long series never see the next volume.",
+    "point": "Show the volumes around the current book instead of always the first six of the series.",
     "raised_by": [
      "pullreview-6315317366",
      "review-4900531030"
     ],
     "settled_by": [
+     "review-4906783215",
      "review-4906798821"
     ],
     "status": "addressed"
    },
    {
-    "point": "The series row takes over vertical mouse-wheel scrolling.",
+    "point": "Don't let the series row take over vertical mouse-wheel scrolling.",
     "raised_by": [
      "pullreview-6319552461",
      "review-4903821408"
     ],
     "settled_by": [
+     "review-4906813661",
      "review-4906841664"
     ],
     "status": "addressed"
@@ -117,9 +140,22 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @ProjectProcrastinator! This adds a series section to the library audiobook details page. It shows the series name and volume number, links to the collection, and lists the other volumes in one scrollable row that starts near the current book. The open page also refreshes its metadata after an audiobook sync, and a late response can't overwrite newer listening progress. All the earlier requested changes are still fixed, and the tests cover the main cases well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
-  "inline": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @ProjectProcrastinator! The series section works well and has good test coverage. Two changes are still needed.\n\n**Requested changes**\n\n1. [PROBLEM] Users can't hide or move the series section with Edit rows (see the comment on `AudiobookDetails.vue`).\n2. [PROBLEM] The series links can stay out of date after an audiobook sync adds or removes another volume (see the comment on `AudiobookSeries.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/views/AudiobookDetails.vue",
+    "line": 5,
+    "body": "[PROBLEM] The series section sits outside the list of rows that Edit rows controls, so users can't hide it or change its position. Add a series entry to `AUDIOBOOK_ROWS` in `audiobookRows.ts` and display it inside the `visibleRows` loop, in line with [how we keep similar pages consistent](https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515).",
+    "suggestion": null
+   },
+   {
+    "file": "src/components/audiobook/AudiobookSeries.vue",
+    "line": 91,
+    "body": "[PROBLEM] If a sync adds or removes another volume without changing the open book's series name or number, the links stay out of date until the user reopens the page. Reload the series collections when an audiobook sync finishes, while continuing to ignore playback progress updates.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -128,15 +164,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "new",
-    "items": [],
     "covers": "",
     "draft": null
    }
   },
-  "summary": "A series section for library audiobooks. All earlier requested changes are fixed and only minor points remain. A maintainer's request to comment on and resolve the open conversations is still waiting for that maintainer's reply."
+  "summary": "Two problems: the series section bypasses the page's row customization, and its links aren't reloaded when a sync adds or removes other volumes. A maintainer's two requests about drag scrolling and highlighting the playing book are also still open."
  },
- "request_id": "frontend-3620-refresh-cd14c34c8447-2612141622",
- "seconds": 47.26925559,
- "credits": 37.064
+ "request_id": "frontend-3620-refresh-cd14c34c8447-2612281458",
+ "seconds": 77.00453211199999,
+ "credits": 62.39864
 }
