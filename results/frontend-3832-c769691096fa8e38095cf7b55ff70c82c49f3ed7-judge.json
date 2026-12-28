@@ -7,22 +7,34 @@
    {
     "ids": [
      "A1",
-     "B2",
+     "B3",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The wrapper is avoidable, because v-img can carry the class itself. No layout breaks, though: the callers put the thumbnail in fixed or square boxes, and the classes passed by ShowCard and ArtistTopTracksRow work the same on the wrapper. This is an optional simplification.",
+    "file": "src/components/MediaItemThumb.vue",
+    "line": 2
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The old tooltip had location=\"bottom\". TooltipContent sets no default side, so it now opens above the badge, while the same badge in PanelviewItem.vue uses side=\"bottom\". The text stays readable, so this is only a small placement difference.",
+    "reason": "The old tooltip had location=\"bottom\". TooltipContent sets no side here, so it opens above the badge by default, while the same badge in PanelviewItem.vue uses side=\"bottom\". The text stays readable, so this is a small placement difference.",
     "file": "src/components/ListviewItem.vue",
     "line": 264
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "size=\"icon\" is size-9 (36px), slightly smaller than the old small icon button. The -10px margin and the overlap with the menu button were already there, and the button stays usable, so this is a small touch-target reduction.",
+    "reason": "The button base class is rounded-md and nothing here overrides it, so the focus ring and hover background are no longer round. The visible play disc is unchanged, so this is cosmetic.",
     "file": "src/components/ListviewItem.vue",
     "line": 321
    },
@@ -32,92 +44,79 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The Button base class is rounded-md and nothing here overrides it, so the hover and focus shape is a rounded square, while the menu button beside it is rounded-full. The visible play disc is still round, so this is cosmetic.",
+    "reason": "size=\"icon\" is size-9 (36px), slightly smaller than the old small Vuetify icon button. The -10px margin and the overlap with the menu button already existed, so the tap area only loses about 4px and stays usable.",
     "file": "src/components/ListviewItem.vue",
     "line": 321
-   },
-   {
-    "ids": [
-     "A3",
-     "B1",
-     "C3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The class could sit on v-img itself, which would avoid the extra element. No caller breaks, though: the only ones passing classes are ShowCard (full width and height) and ArtistTopTracksRow (opacity and grayscale), and both work on the wrapper. A stable class on the outer element is also what the earlier review suggested.",
-    "file": "src/components/MediaItemThumb.vue",
-    "line": 2
    }
   ],
   "spec": [
    {
     "requirement": "ListviewItem.vue: replace v-item-group, the VTooltip import and the md:album font icon.",
     "status": "met",
-    "evidence": "src/components/ListviewItem.vue:190 uses the Lucide Disc icon and src/components/ListviewItem.vue:255 the shadcn Tooltip; no v-item-group or Vuetify import is left in the file."
+    "evidence": "src/components/ListviewItem.vue:190 uses the Lucide Disc icon, and lines 255-265 use the shadcn Tooltip. No v-item-group or Vuetify import remains in the file."
    },
    {
     "requirement": "No <v-*> remains in ListviewItem.vue.",
     "status": "met",
-    "evidence": "A search of src/components/ListviewItem.vue finds no <v- elements, Vuetify imports or --v-theme variables."
+    "evidence": "src/components/ListviewItem.vue:318 uses the shadcn Button, and a search of the file finds no <v-*> elements or --v- theme variables."
    },
    {
     "requirement": "Keep the media rows looking and behaving the same.",
     "status": "met",
-    "evidence": "Artwork hover and muted effects target the whole thumbnail (src/components/ListviewItem.vue:653, 693, 772) and the mobile play icon stays 11px (src/components/ListviewItem.vue:332). Only minor differences remain in tooltip side and touch button size and shape."
+    "evidence": "src/components/ListviewItem.vue:332 keeps the 11px play icon, and lines 653, 693 and 770-774 keep the muted and hover effects for artwork and placeholders. Only small optional differences remain in tooltip placement and the touch button's shape and size."
    },
    {
-    "requirement": "MediaItemThumb.vue: replace v-img, useTheme and the .v-avatar CSS, keeping lazy loading, placeholders, square sizing and fallbacks.",
+    "requirement": "MediaItemThumb.vue: replace v-img, useTheme and the .v-avatar CSS.",
     "status": "not-applicable",
-    "evidence": "The PR covers only ListviewItem.vue; MediaItemThumb.vue only gains a wrapper with a stable class and keeps its image behaviour (src/components/MediaItemThumb.vue:2)."
+    "evidence": "The PR covers only ListviewItem.vue. MediaItemThumb.vue only gets a stable class for its styles."
    },
    {
-    "requirement": "MediaItemImages.vue and the DetailAdminCard.vue CSS that targets Vuetify classes.",
+    "requirement": "MediaItemImages.vue and the CSS in DetailAdminCard.vue that targets Vuetify classes.",
     "status": "not-applicable",
-    "evidence": "Already ticked in backlog#246 and not part of this PR."
+    "evidence": "Already ticked in backlog#246 and outside this PR."
    },
    {
     "requirement": "Chapters.vue: ui/item rows.",
     "status": "not-applicable",
-    "evidence": "The PR covers only ListviewItem.vue."
+    "evidence": "Outside this PR, which covers only ListviewItem.vue."
    },
    {
     "requirement": "PanelviewItem.vue: replace v-tooltip and v-btn.",
     "status": "not-applicable",
-    "evidence": "The PR covers only ListviewItem.vue."
+    "evidence": "Outside this PR, which covers only ListviewItem.vue."
    },
    {
-    "requirement": "ItemsListing.vue: grid and dividers, v-infinite-scroll and v-virtual-scroll, over 3 PRs.",
+    "requirement": "ItemsListing.vue: grid and dividers, infinite scroll and virtual scroll.",
     "status": "not-applicable",
-    "evidence": "The PR covers only ListviewItem.vue."
+    "evidence": "Outside this PR, which covers only ListviewItem.vue."
    },
    {
     "requirement": "Paging, retry and end states, selection, scroll restoration and long-list performance still work.",
     "status": "not-applicable",
-    "evidence": "The listing code that handles these is unchanged; the PR touches only ListviewItem.vue and MediaItemThumb.vue."
-   },
-   {
-    "requirement": "InfoHeader isn't ported.",
-    "status": "met",
-    "evidence": "The diff changes only src/components/ListviewItem.vue and src/components/MediaItemThumb.vue."
+    "evidence": "The PR doesn't change the listing logic in ItemsListing.vue or the selection code in ListviewItem.vue."
    }
   ],
   "human_points": [
    {
     "point": "Keep the mobile play icon at 11px inside its 22px circle.",
     "raised_by": [
-     "review-5075518855",
-     "pullreview-6532423061"
+     "pullreview-6532423061",
+     "review-5075518855"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6533399082"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Keep the hover and muted effects on placeholders for rows without artwork.",
+    "point": "Keep the hover and muted effects on placeholders for items without artwork.",
     "raised_by": [
-     "review-5075518874",
-     "pullreview-6532423061"
+     "pullreview-6532423061",
+     "review-5075518874"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6533399082"
+    ],
     "status": "addressed"
    }
   ],
@@ -127,7 +126,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This looks good and meets the requirements for `ListviewItem.vue` in backlog#246. Both earlier points are fixed: the mobile play icon stays at 11px, and placeholders for items without artwork get the same hover and muted effects as the artwork again.\n\nA maintainer will take it from here.",
+  "review": "Thanks @dmoo500! This looks good and meets the requirements for `ListviewItem.vue` in backlog#246. Both earlier requests are addressed: the mobile play icon stays at 11px, and placeholders for missing artwork once again have the same hover and muted effects as the artwork.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -137,13 +136,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the ListviewItem.vue item of backlog#246: its remaining Vuetify elements are replaced with shadcn-vue, Lucide and plain HTML.",
+    "covers": "The ListviewItem.vue item of backlog#246: its remaining Vuetify components, tooltip import and album font icon are replaced.",
     "draft": null
    }
   },
-  "summary": "No requested changes: both earlier points are fixed and the ListviewItem.vue part of backlog#246 is met. Only minor visual and simplification points remain."
+  "summary": "No blocking issues: the ListviewItem.vue part of backlog#246 is met and both earlier requested changes are fixed. Only optional minor points remain."
  },
- "request_id": "frontend-3832-push-c769691096fa",
- "seconds": 73.884654506,
- "credits": 55.63962
+ "request_id": "frontend-3832-refresh-c769691096fa-2612281735",
+ "seconds": 77.40486222399998,
+ "credits": 63.97502
 }
