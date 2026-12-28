@@ -1,0 +1,360 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f091dd1034c7d4fd826dcab1bb0ba4ecde510fec",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The matcher requires the same number of featured credits in both titles. Spotify and Apple Music parsers strip the credit from the track name with parse_title_and_version, so 'Track (feat. Alice)' has one credit and the right track has none. It is rejected even when Alice is in track.artists, and the title search uses the same matcher. The existing test only covers tracks that keep the credit in their name.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 704
+   },
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on an earlier head: automatic title searches were accepted because they cover only distinct unmatched pairs on possibly capped providers, stay within 200 tracks and five artists, use the search cache and throttling, and stop on a rate limit. They grow with the user's own history, not the service's catalogue, and the code still keeps those limits.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 581
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Imported rows indeed have no origin marker. But adding these plays to the statistics is the stated purpose of the PR, and each import is an explicit call that previews by default. This is a product choice for a maintainer, not a defect in the code.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 478
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The inline comment on the primary-artist exception was removed, and the docstring no longer says that a track crediting several artists must name them all. Both still describe the default behavior.",
+    "file": "music_assistant/helpers/compare.py",
+    "line": 1140
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Collecting the candidates already yields once per result. The remaining loops only do cheap in-memory dictionary inserts and evictions, with the cache trimmed to 10,000 entries, so a stall long enough to affect playback is not plausible in normal use.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 554
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A page is capped at 500 small rows, and at 50 through MCP, so this listing cannot grow large. The existing get_play_history endpoint builds its page the same way.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 271
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Are skipped play counts tracked?",
+    "raised_by": [
+     "issue-8101413625"
+    ],
+    "settled_by": [
+     "issue-8102450372"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A capped artist-only search misses tracks outside the top results.",
+    "raised_by": [
+     "pullreview-6304308562",
+     "review-4892146961"
+    ],
+    "settled_by": [
+     "review-4892849554"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The description claimed unmatched plays can be imported, but no code does that.",
+    "raised_by": [
+     "pullreview-6304308562"
+    ],
+    "settled_by": [
+     "review-4892299374"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The capped-search threshold must also cover providers that return at most 20 or 25 results.",
+    "raised_by": [
+     "pullreview-6305270995",
+     "review-4892941190"
+    ],
+    "settled_by": [
+     "review-4893038401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A maintainer should decide whether a whole Last.fm history may be searched and imported unattended.",
+    "raised_by": [
+     "pullreview-6306189323",
+     "pullreview-6422233531",
+     "pullreview-6422529258",
+     "pullreview-6422821635",
+     "pullreview-6423077748",
+     "pullreview-6522655695"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The MCP candidate search should return compact track details.",
+    "raised_by": [
+     "pullreview-6422233531",
+     "review-4986755419"
+    ],
+    "settled_by": [
+     "review-4986975117"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The import should look up the selected candidate by ID and provider instead of repeating the search.",
+    "raised_by": [
+     "pullreview-6422529258",
+     "review-4986999076"
+    ],
+    "settled_by": [
+     "review-4987105693"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Play-history events should default to the playable media types used by the statistics trends.",
+    "raised_by": [
+     "pullreview-6422821635",
+     "review-4987249569"
+    ],
+    "settled_by": [
+     "review-4987392583"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Plays of the same track with slightly different timestamps should be flagged as possible duplicates.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496569"
+    ],
+    "settled_by": [
+     "review-5067784076"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Imported plays should save the track's duration.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496575"
+    ],
+    "settled_by": [
+     "review-5067784175"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The default search should use one account per streaming service.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496562"
+    ],
+    "settled_by": [
+     "review-5067784309"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Title matching should compare the name and version separately.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496580"
+    ],
+    "settled_by": [
+     "review-5067784419"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The duplicate check should also cover plays recorded under the service's domain.",
+    "raised_by": [
+     "pullreview-6523279873",
+     "review-5068052664"
+    ],
+    "settled_by": [
+     "review-5068187232"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A successful import should clear the user's cached seasonal wraps.",
+    "raised_by": [
+     "pullreview-6523279873",
+     "review-5068052665"
+    ],
+    "settled_by": [
+     "review-5068187315"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Album matching should tolerate a missing EP or Single suffix.",
+    "raised_by": [
+     "pullreview-6523279873",
+     "review-5068052668"
+    ],
+    "settled_by": [
+     "review-5068187458"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The API and MCP documentation should require the exact provider instance ID or library.",
+    "raised_by": [
+     "pullreview-6523570084",
+     "review-5068312231",
+     "review-5068312246"
+    ],
+    "settled_by": [
+     "review-5068349870",
+     "review-5068350008"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "One unavailable music source should not stop the default search.",
+    "raised_by": [
+     "pullreview-6523934734",
+     "review-5068634416"
+    ],
+    "settled_by": [
+     "review-5070736824"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The duplicate check should use the library track's duration when the search result has none.",
+    "raised_by": [
+     "pullreview-6523934734",
+     "review-5068634417"
+    ],
+    "settled_by": [
+     "review-5070737138"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A source failing during the default search should not discard matches from other sources.",
+    "raised_by": [
+     "pullreview-6526470245",
+     "review-5070775672"
+    ],
+    "settled_by": [
+     "review-5071238443"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Play history should recheck the availability of credited artists.",
+    "raised_by": [
+     "pullreview-6526470245",
+     "review-5070775679"
+    ],
+    "settled_by": [
+     "review-5071238555"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The duplicate check should cover other visible accounts on the same service.",
+    "raised_by": [
+     "pullreview-6526470245",
+     "review-5070775680"
+    ],
+    "settled_by": [
+     "review-5071238729"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Imports should store the same provider value as live playback.",
+    "raised_by": [
+     "pullreview-6526470245",
+     "review-5070775685"
+    ],
+    "settled_by": [
+     "review-5071238839"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Combined artist credits should match tracks that list the artists separately.",
+    "raised_by": [
+     "pullreview-6526992085",
+     "review-5071192863"
+    ],
+    "settled_by": [
+     "review-5071414258",
+     "issue-8143701150"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! The history import is well structured and well tested. There's one matching issue left to address.\n\n**Requested changes**\n\n1. [PROBLEM] Plays with a featured artist in the title can't be imported when the music service lists that artist separately instead (see the comment on `history.py` at line 704).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 704,
+    "body": "[PROBLEM] Spotify and Apple Music strip featured artist credits from track titles, so a play called \u201cTrack (feat. Alice)\u201d won't match \u201cTrack\u201d even when Alice is listed among its artists. Searching by title misses it too. When only the history title names a featured artist, check that credit against the track's artists and add tests for both a matching and a different featured artist.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: plays with a featured artist in the title don't match on services that strip that credit from the track name. Maintainers still need to decide whether a whole Last.fm history may be imported unattended, and may want to consider that imported plays aren't marked as such."
+ },
+ "request_id": "server-8786-push-f091dd1034c7",
+ "seconds": 95.43858093299997,
+ "credits": 91.12456
+}
