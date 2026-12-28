@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5f41d42318da00da88d75731f3818fb491746920",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2845,
+   "explanation": "The listing header now behaves differently on landscape phones, but the PR has no before and after screenshots or video. The repository's standards ask for them in any PR that changes UI.",
+   "fix": "Add a short video or before and after screenshots of a listing on a landscape phone to the description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "coveredTop is optional and falls back to 0, which leaves distTop equal to the old clientY - rect.top. The four callers that don't pass it (NavMain, NavShortcuts, HomeWidgetRows, RowsEditor) keep their auto-scroll behavior.",
+   "file": "src/composables/useListDragReorder.ts",
+   "line": 292
+  },
+  {
+   "fact": "The new media query is the inverse of the landscape limits in isPhoneSizedScreen (height below 500 and width below 1100), so the header stops being sticky only on screens that already get the phone layout.",
+   "file": "src/plugins/breakpoint.ts",
+   "line": 75
+  },
+  {
+   "fact": "The base scroll-margin rule keeps rows clear of a detail page's own bar when the listing header isn't sticky. The rule inside the media query has the same specificity and comes later, so it still wins where the header is sticky.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2840
+  },
+  {
+   "fact": "The only listing with draggable rows, PlaylistDetails, also sets library-toolbar, so its drag handles always get the scroll margin that coveredTop reads.",
+   "file": "src/views/PlaylistDetails.vue",
+   "line": 45
+  }
+ ],
+ "unread": [],
+ "summary": "No functional problems found: the auto-scroll change leaves other drag lists as they were, and the header limits match the phone layout. One minor point about missing screenshots.",
+ "request_id": "frontend-3840-push-5f41d42318da",
+ "seconds": 61.893176252,
+ "credits": 73.85892
+}
