@@ -6,13 +6,25 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The queue resolves the stream details and buffers the first audio of the new track before it calls play_media, so a skip normally has no slow lookup or lookup failure left after the cut. The cut already flushed the queued audio, so a sample rate switch has nothing to wait for. The late timer covers the wait that can still be long, the one for the first audio, and tests cover late, empty and failing tracks.",
+    "reason": "The queue resolves the item's stream details before it calls play_media, so _load_item_streamdetails normally returns at once on a skip and has nothing left to fail. The cut has already emptied the queued audio, so a format switch has almost nothing to drain. The slow part, waiting for the source's first audio, is covered by the late-fade timer, and tests cover a late, an empty and a failing source.",
     "file": "music_assistant/controllers/player_queues/queue_loader.py",
     "line": 533
+   },
+   {
+    "ids": [
+     "A2",
+     "A3",
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers _cut_for_skip, _skip_tail and _queue_opened_another_session have multi-line docstrings with parameter lists, where the team's review guidelines ask for one line. This is style only.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3964
    },
    {
     "ids": [
@@ -20,57 +32,25 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_to_frames is identical to the helper in announce_overlay.py, and convert repeats the same resample-and-join code. It is a small duplication with no effect on behavior.",
+    "reason": "_to_frames is identical to the helper in announce_overlay.py, and convert repeats the same resample-and-join code. It is a few lines of duplication with no effect on behaviour.",
     "file": "music_assistant/providers/sendspin/skip_crossfade.py",
     "line": 135
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The nested private helper _cut_for_skip has a multi-line docstring with parameter and return documentation, where the team's review guidelines ask for one line. Style only.",
-    "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 2028
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private method _skip_tail has a multi-line docstring with a parameter list, where the team's review guidelines ask for one line. Style only.",
-    "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 3964
-   },
-   {
-    "ids": [
-     "C4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private method _queue_opened_another_session has a multi-line docstring with a parameter list, where the team's review guidelines ask for one line. Style only.",
-    "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 4346
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "With continuous stream playback, the wrong track decided whether a skip fades or cuts.",
+    "point": "With continuous stream playback, the player used the wrong track to decide whether to fade or cut.",
     "raised_by": [
-     "review-5067184808",
-     "pullreview-6522306442"
+     "review-5067184808"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Send the position and beats again once the start time of the new track is final, also after a late track.",
+    "point": "Send the position and beats again once the new track's start time is final.",
     "raised_by": [
-     "review-5068643828",
-     "pullreview-6523945268"
+     "review-5068643828"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -78,17 +58,15 @@
    {
     "point": "List the last few seconds of the queue in the README among the skips that still cut.",
     "raised_by": [
-     "review-5068643833",
-     "pullreview-6523945268"
+     "review-5068643833"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Use the latest start time when skipping back to a track that already played, and add a test for it.",
+    "point": "Use the latest start time when skipping back to a track that already played, and add a test.",
     "raised_by": [
-     "review-5068742193",
-     "pullreview-6524055739"
+     "review-5068742193"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -102,7 +80,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The Sendspin crossfade looks good, with solid test coverage and clear documentation of when skips still cut.\n\nAll earlier requested changes are fixed. Skips during continuous stream playback always cut, as documented. The player sends the position and beats again once the new track's start time is final. Skipping back to a track now uses its new start time, and a test covers that case. The README also explains when skips still cut in the last few seconds of the queue.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The Sendspin crossfade looks good, with solid test coverage and clear documentation of when skips still cut.\n\nAll earlier requested changes are fixed. Skips during continuous stream playback always cut, as documented. The player resends the position and beats once the new track's start time is final. The README covers skips in the last few seconds of the queue, and a new test confirms that skipping back to a track uses its new start time.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -116,9 +94,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: the reported critical doesn't hold up against the code, and only minor style and duplication points remain. All earlier requested changes are fixed, and the author confirmed a test on real devices."
+  "summary": "No changes are needed: only minor style and duplication points remain, and all earlier requested changes are fixed. The author confirmed a test on real devices, alone and as a group."
  },
- "request_id": "server-9506-issue-8144187971",
- "seconds": 54.952669789000026,
- "credits": 59.7884
+ "request_id": "server-9506-refresh-7b49d0994884-2612280827",
+ "seconds": 60.007781444,
+ "credits": 68.09254
 }
