@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "285c1f06503e8d1e8fc7ab7b08d1ec49b3ddb0ce",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/login/usePasskeyAutofill.ts",
+   "line": 65,
+   "explanation": "If the user picks their passkey at the username field and then closes the fingerprint or screen lock prompt, the browser can end the request with NotAllowedError, which arrives here as null. Nothing asks again until the 5 minutes are over, so the field stops offering the passkey although the page is still open; only the button is left for a retry.",
+   "fix": "Start a new request when the user closed the prompt. Tell that apart from a browser without autofill support, which also returns null, and keep the wait for failed requests."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "signInWithPasskey still opens the browser's prompt when it gets no picked passkey, so the button works as before. Its only caller outside the tests is usePasskeySignIn.",
+   "file": "src/helpers/passkeys.ts",
+   "line": 122
+  },
+  {
+   "fact": "The sign-in buttons emit only the provider_id, so no event object can end up in the new optional passkey parameter of signInWith.",
+   "file": "src/components/login/LoginSignIn.vue",
+   "line": 101
+  },
+  {
+   "fact": "The sign-in that opens by itself also passes only the provider_id, so it never hands over a picked passkey.",
+   "file": "src/composables/useConnectFlow.ts",
+   "line": 119
+  },
+  {
+   "fact": "The watcher runs synchronously, so setting isAuthenticating aborts the open request at the username field before the button's own passkey request starts.",
+   "file": "src/composables/login/usePasskeyAutofill.ts",
+   "line": 50
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: after a closed passkey prompt, the username field can stop offering the passkey for up to 5 minutes. The button and the other sign-in methods keep working as before.",
+ "request_id": "frontend-3847-issue-8164858001",
+ "seconds": 79.37975354500001,
+ "credits": 65.76
+}
