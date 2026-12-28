@@ -1,0 +1,172 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "897cfca40c040bdd6069b109b95dc749625d858b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The session/get answer is applied without an ordering check, but it is a plain read sent once after a reconnect, and answers and events arrive in order over one connection. An older answer landing after a newer event needs a very narrow window, and the next event corrects the state.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 348
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The app has no automatic fallback from a direct to a remote connection: a lost direct connection reconnects as direct, and WebRTC is only opened from a server switch, the settings or the initial connect. The connection does not turn remote while this question is open in normal use, and start() already refuses remote connections before the question can appear.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ConnectionManager.kt",
+    "line": 74
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Capture is an optional field, and a successfully read session without it is treated as having no recording phone, which the tests rely on. Failed requests, server errors and unreadable answers return null and keep the microphone closed. Nothing shows that the server leaves the field out while another phone records.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 272
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The success handler does not check the current session before counting down, but a reading only follows the quiet seconds, so the answer would have to be unusually late. The effect is a countdown of at most three seconds that the next session event clears.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 150
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private follow() method has a docstring of more than one line that explains internals, which the team's review guidelines list as a minor style point.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 327
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No caller passes onError, and stopLevel is the only caller of sessionCommand and always passes needsVolume = false, so these options are unused. This is optional cleanup with no effect on behavior.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 371
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Follow the session events without the main thread issue seen in #1619, keep the undispatched start, and make the same change in #1628.",
+    "raised_by": [
+     "review-5027207078"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Reconnecting after a failed measurement must keep the original failure reason.",
+    "raised_by": [
+     "review-5039433185"
+    ],
+    "settled_by": [
+     "review-5046681132",
+     "review-5046706463"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Listen for session updates before sending the start request, so the first update is not missed.",
+    "raised_by": [
+     "review-5039433204"
+    ],
+    "settled_by": [
+     "review-5046681559",
+     "review-5046706663"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the microphone closed when the check for another recording phone fails.",
+    "raised_by": [
+     "review-5039433209"
+    ],
+    "settled_by": [
+     "review-5046682001",
+     "review-5046706886"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Do not start the test noise at the old volume after the server refused the chosen one.",
+    "raised_by": [
+     "review-5046747504"
+    ],
+    "settled_by": [
+     "review-5047704099",
+     "review-5047750027"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Clear an earlier volume error once the server accepts a newer volume.",
+    "raised_by": [
+     "review-5048993161"
+    ],
+    "settled_by": [
+     "review-5049314078",
+     "review-5049362434"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Stop must not wait for a volume change that is still on its way.",
+    "raised_by": [
+     "review-5079082361"
+    ],
+    "settled_by": [
+     "review-5079502399"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034482034"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good, and all six requested changes are now fixed. A maintainer will take it from here.\n\nStop no longer waits for a volume change before stopping the test noise, and the new test covers that case.\n\nThe five earlier fixes are still in place. Reconnecting preserves the reason a measurement failed, and the app listens for updates before asking the server to start. The microphone stays off if the app can't check whether another phone is recording. The test noise stays off if the server rejects the chosen volume, and accepting a new volume clears the previous error.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone or iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The state behind a room measurement: following the server session, the volume step, and turning the microphone on and off. The pages come in later PRs.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes remain; the last open request, Stop waiting for a volume change, is fixed and tested. Only optional minor points were confirmed, and one maintainer's threading point still awaits their confirmation."
+ },
+ "request_id": "mobile-app-1625-push-897cfca40c04",
+ "seconds": 126.71248329400004,
+ "credits": 89.63216
+}
