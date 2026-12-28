@@ -66,7 +66,7 @@
  {
   "request_id": "server-9535-issue-8155113293",
   "attempt": 1,
-  "time": "2026-12-28T15:36:27Z",
+  "time": "2026-12-28T15:36:36Z",
   "talk_at": "2026-12-28T15:27:14Z",
   "action": "review",
   "requested_by": "marcelveldt",
@@ -81,7 +81,7 @@
   },
   "judge": "ok",
   "review": {
-   "full_head": "9d70f78d3a9ffee50aec94fc46f69d63728b3aeb",
+   "full_head": "f9c6ad46ce19229eac86663e5d9abbd148ddcabd",
    "mode": "full"
   },
   "still_open": [
@@ -92,9 +92,19 @@
    "[problem] music_assistant/controllers/music/controller.py:3433: The removal and the add are independent tasks with no ordering, and a late removal also clears in_library after the new like. It needs a quick toggle or a slow or retried request, so it is a problem rather than a critical. The undo test"
   ],
   "verdict": "not-ready-yet",
-  "posted": [],
-  "said": {},
-  "outcome": "posting",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/9535#pullrequestreview-6532634613"
+  ],
+  "said": {
+   "review": [
+    "[critical] music_assistant/models/music_provider.py:1731: On the add-on, announcing to Home Assistant creates a service-role user that list_users returns. A source added by an admin has no access record, and access_allows then accepts every user. A one-person home therefore counts two users and the",
+    "[problem] music_assistant/models/music_provider.py:1749: set_item_favorite starts one removal per mapping. The first drops the library id from the saved listing, so a later one returns early and its mapping stays in_library. The next sync only checks ids in that listing, while its own deletion pass",
+    "[problem] music_assistant/models/music_provider.py:1749: Liking a track outside the library sets in_library through add_item_to_library, but the track is not in the saved listing until a sync. Undoing the like first removes it at the service, then returns early here, and later syncs never check it.",
+    "[problem] music_assistant/models/music_provider.py:1819: The suffix depends only on the service, while the sync records likes based on the account's owner and users. set_provider_access starts no sync and leaves the marker state alone, so scheduled syncs are skipped until the listing changes or the",
+    "[problem] music_assistant/controllers/music/controller.py:3433: The removal and the add are independent tasks with no ordering, and a late removal also clears in_library after the new like. It needs a quick toggle or a slow or retried request, so it is a problem rather than a critical. The undo test"
+   ]
+  },
+  "outcome": "done",
   "memory": [],
   "read_all": true,
   "schema": {},
@@ -102,6 +112,21 @@
    "needed": false,
    "ok": true
   },
-  "open_points": []
+  "open_points": [],
+  "blocked": [
+   "the review doesn't find it ready to merge",
+   "PR must be open and not a draft",
+   "music_assistant/controllers/music/README.md is outside providers",
+   "music_assistant/controllers/music/controller.py is outside providers",
+   "music_assistant/controllers/music/favorites.py is outside providers",
+   "music_assistant/models/music_provider.py is outside providers",
+   "music_assistant/translations/en.json is outside providers",
+   "tests/controllers/music/test_favorites_user_scope.py is outside providers",
+   "tests/controllers/music/test_library_sync_marker.py is outside providers",
+   "tests/test_library_sync.py is outside providers",
+   "must touch exactly one provider, touches ['qobuz', 'spotify', 'tidal']",
+   "provider spotify is excluded from auto-approval"
+  ],
+  "backport_applies": false
  }
 ]
