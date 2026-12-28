@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a546eca96e4bdfe2192479dbbf95c29df88d3fe0",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Mono and stereo items return their loudness unchanged before any lookup, so providers that supply loudness for stereo music play as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4777
+  },
+  {
+   "fact": "The level offset is 0 when the source or the stream has at most two channels, so stereo music and stereo streams get no extra gain.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6417
+  },
+  {
+   "fact": "Protocols that pull their audio, such as Sendspin, get no offset, so the stereo mix they make from a pulled 5.1 stream is not turned down twice.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6423
+  },
+  {
+   "fact": "The offset takes the buffer's channel count into account, so a source already folded to stereo in its buffer is not turned down again in a 5.1 or 7.1 stream.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6431
+  },
+  {
+   "fact": "_get_tracks_analysis now returns values per analysis domain. Only two methods call it, and the metadata one merges the domains lowest priority first, which keeps the old precedence without the removed ORDER BY.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1091
+  },
+  {
+   "fact": "Analysis providers get the stereo mix of audio with more than two channels, so the stored measurement is that of the stereo mix, as the new conversion assumes.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2620
+  },
+  {
+   "fact": "The shared fold scale gives the same factor as the formula it replaces in fold_pcm_to_stereo for six and eight channels, so new measurements stay comparable with stored ones.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 886
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The level offset, the conversion of provider loudness and the written ReplayGain tags agree with each other, stereo playback is unchanged, and the streams README describes the behavior and its known limits.",
+ "request_id": "server-9507-issue-8144637896",
+ "seconds": 128.713439303,
+ "credits": 120.29502
+}
