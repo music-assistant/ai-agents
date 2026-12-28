@@ -1,0 +1,53 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3bdd732e8311f54fd65b1b6c9080d1752ac90ac7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
+   "line": 518,
+   "explanation": "This adds `quality_dialog_title` back to the English file, but no code uses it: `AudioChainDialog.kt` shows `quality_dialog_pipeline_title`. It looks like the old key was never deleted in Lokalise, so translators keep seeing a dead string and later pulls can bring it back.",
+   "fix": "Delete `quality_dialog_title` in Lokalise, then run the pull again so it is removed from the English and locale files."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/composeResources/values-sv-rSE/strings.xml",
+   "line": 608,
+   "explanation": "The message says the choice was changed to \u201dIngenting\u201d, but this PR renames that option to \u201dG\u00f6r ingenting\u201d (line 605). The Swedish car DSP dialog therefore names an option that isn't in the list.",
+   "fix": "In Lokalise, use \u201dG\u00f6r ingenting\u201d in `settings_car_dsp_unavailable`, or change the option back to \u201dIngenting\u201d."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/composeResources/values-fr/strings.xml",
+   "line": 530,
+   "explanation": "Typo in text shown at the end of the queue: \"votre fil d'attente\" should be \"votre file d'attente\", as in the other queue strings.",
+   "fix": "Correct it to \"file d'attente\" in Lokalise."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/composeResources/values-zh-rTW/strings.xml",
+   "line": 512,
+   "explanation": "`quality_dialog_pipeline_title` is translated as \"\u97f3\u8a0a\u8a2d\u5b9a\" (audio settings), but the dialog shows the audio pipeline from input to output. The title suggests a settings screen.",
+   "fix": "Use a term for the audio pipeline or signal chain in Lokalise, such as the \"\u8a0a\u865f\u93c8\" used for the old title."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The French `item_track_count` plural now includes `%1$d`. Its only production caller already passes the count as a format argument, so the number is filled in correctly.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemMetadata.kt",
+   "line": 114
+  },
+  {
+   "fact": "The audio chain dialog reads `quality_dialog_pipeline_title`, so the new translations of that key take effect and the re-added `quality_dialog_title` changes nothing on screen.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/AudioChainDialog.kt",
+   "line": 70
+  }
+ ],
+ "unread": [],
+ "summary": "Four minor points: an unused English key comes back, and three translations (Swedish, French and Traditional Chinese) need a small correction in Lokalise. No broken placeholders were found in the changed strings.",
+ "request_id": "mobile-app-1662-push-3bdd732e8311",
+ "seconds": 59.845305356,
+ "credits": 65.79978
+}
