@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b0e499bcff6589c9703488ef021d249b931c1c6d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/PasskeyOfferDialog.vue",
+   "line": 48,
+   "explanation": "The watcher only sees changes after the dialog mounts. If you sign in on a scope-gated page, the router loads the layout only after initialization, so the offer's two API calls can finish first; the dialog then mounts already open, `store.dialogActive` stays false, and Ctrl/Cmd+K and Space still work behind it. Whether the calls win depends on load times.",
+   "fix": "Also set the flag when the dialog mounts already open, for example `if (open.value) store.dialogActive = true;` in setup, and add a test that opens the offer before mounting."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The seasonal wrap keeps its behavior: `canOpenUnaskedDialog` checks the same four conditions that were inline before (dialogActive, a shown dialog, the fullscreen player, frameless).",
+   "file": "src/helpers/shown_elements.ts",
+   "line": 19
+  },
+  {
+   "fact": "The profile's add button still reloads the list only after a passkey was added, because `addPasskey` resolves to true only on success and shows the same toasts as before.",
+   "file": "src/components/profile/PasskeySettings.vue",
+   "line": 237
+  },
+  {
+   "fact": "The Security page hides passkeys and linked sign-ins for the same guest and service roles as before; the only difference is that they are now also hidden when there is no current user.",
+   "file": "src/views/profile/SecuritySettings.vue",
+   "line": 98
+  },
+  {
+   "fact": "The offer follows only a password sign-in: the flag is set only after `loginWithCredentials` succeeds, and it is cleared during the initialization that follows, so a later token reconnect doesn't repeat the offer.",
+   "file": "src/App.vue",
+   "line": 412
+  }
+ ],
+ "unread": [],
+ "summary": "The offer meets the backlog requirement, and the earlier shortcut problem is fixed for the usual case. One minor point remains: the shortcut flag is missed if the offer opens before the layout mounts.",
+ "request_id": "frontend-3848-issue-8165165706",
+ "seconds": 88.667906614,
+ "credits": 80.87168
+}
