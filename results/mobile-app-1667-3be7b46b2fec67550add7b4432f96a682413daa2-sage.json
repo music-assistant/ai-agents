@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3be7b46b2fec67550add7b4432f96a682413daa2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/ConnectScreen.kt",
+   "line": 622,
+   "explanation": "The scan button and dialog now depend on whether a `QrScanner` is bound, but no test covers either case. The Robolectric `KoinTestRule` binds no scanner, so a missing binding that hides the button in the `play` build would go unnoticed; add a test with a fake `QrScanner` and one without.",
+   "principle": "Add or update tests for new functionality (documented for the server repo; closest standard on record, as none is recorded for mobile-app).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/AndroidManifest.xml",
+   "line": 13,
+   "explanation": "`CAMERA` stays in the shared manifest, so the new `fdroid` flavor still declares a camera permission although it has no QR scanner. Move it to a `src/play` manifest, and check the merged `fdroid` manifest in case a library adds it back.",
+   "principle": "The project's privacy policy documents the `CAMERA` permission only for scanning a QR code during remote connection setup.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/main/docs/PRIVACY-POLICY.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 179,
+   "explanation": "The comment \"Android binds WearDataLayerLink\" is no longer correct: only the `play` flavor binds it, and `fdroid` uses the no-op fallback below, like iOS. Update the comment to name the flavor.",
+   "principle": "Comments must describe the current behavior of the code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/QrScanner.kt",
+   "line": 12,
+   "explanation": "The docstring says `Preview` \"reports each scanned text\", but both implementations stop the scanner after the first code. State that it reports the first scanned text and then stops, so callers and new implementations follow the same contract.",
+   "principle": "Docstrings must tell the caller clearly what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "mobile-app-1667-push-3be7b46b2fec",
+ "seconds": 112.46580417599999,
+ "credits": 92.09468
+}
