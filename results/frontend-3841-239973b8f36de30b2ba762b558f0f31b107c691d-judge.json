@@ -7,45 +7,45 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Vuetify's reset is now off and no rule in the new base styles covers code or pre. MarkdownText.vue keeps both tags and sets no font family or size on them, so browsers shrink them to about 13/16 of the text around them in field help, setup steps and descriptions. Vuetify's source isn't in the checkout, so its original rule was not checked there. The PR says nothing looks different, and the backlog item asks for the same look.",
+    "reason": "The new base styles have no rule for code, kbd, pre and samp, and nothing else in the app's styles normalizes them. Browsers shrink plain monospace text to about 13/16. MarkdownText.vue styles code and pre without a font size, so code in setup steps, field help and descriptions gets smaller. The Vuetify source isn't in the checkout, so its reset rule couldn't be read there. Code elements that set their own size, such as text-sm, aren't affected.",
     "file": "src/styles/global.css",
-    "line": 41
+    "line": 43
    }
   ],
   "spec": [
    {
-    "requirement": "#374 Base reset: add Tailwind preflight, or a small reset that matches Vuetify's, while Vuetify is still loaded.",
-    "status": "partly-met",
-    "evidence": "src/styles/global.css:15-88 adds the reset and src/plugins/vuetify.scss:2-5 switches Vuetify's off while keeping its styles loaded. The font rule for code and pre is missing."
-   },
-   {
-    "requirement": "#374 Remove Vuetify: delete the plugin, dependencies, build config and test entries.",
-    "status": "not-applicable",
-    "evidence": "This is a separate PR in the item's checklist; this PR covers only the base reset."
-   },
-   {
-    "requirement": "#236 Look and interaction stay the same, unless an issue names a redesign.",
-    "status": "partly-met",
-    "evidence": "src/styles/global.css:41 has no rule for code and pre next to it, so code in src/components/MarkdownText.vue:24 renders smaller. The description lists the small cursor, focus ring and page search differences."
-   },
-   {
-    "requirement": "#236 Small PRs, each with before and after screenshots, in light and dark, at a narrow and a wide width.",
+    "requirement": "backlog#374, Base reset: add Tailwind preflight, or a small reset that matches Vuetify's, while Vuetify is still loaded, and check every main view in light and dark.",
     "status": "met",
-    "evidence": "The PR description has before and after screenshots of wide and phone views, in light and dark; the PR changes 91 lines."
+    "evidence": "src/styles/global.css:17 adds the reset and src/plugins/vuetify.scss:3 turns Vuetify's off while its styles stay loaded. One gap, the size of code text, is raised as a problem. The screenshots show a selection of views in light and dark, not every main view."
    },
    {
-    "requirement": "#236 Remove the .v-* selectors and --v-theme-* variables in the files you touch.",
-    "status": "met",
-    "evidence": "src/styles/global.css has no such selectors or variables left; line 242 only mentions one in a comment."
-   },
-   {
-    "requirement": "#236 Every page and shared component uses the new components, and all icons come from one set.",
+    "requirement": "backlog#374, Remove Vuetify: delete the plugin, its dependencies, build config and test usage.",
     "status": "not-applicable",
-    "evidence": "Other sub-issues of #236 cover this; this PR covers only the base reset."
+    "evidence": "The PR covers only the base reset and says it prepares for the removal."
+   },
+   {
+    "requirement": "backlog#236: Every page and shared component uses the new components.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which only changes the base styles."
+   },
+   {
+    "requirement": "backlog#236: All icons come from one set.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which only changes the base styles."
+   },
+   {
+    "requirement": "backlog#236: Look and interaction stay the same, unless an issue names a redesign.",
+    "status": "met",
+    "evidence": "src/styles/global.css:17 keeps the base styles, and the description lists the small interaction differences. The exception is the smaller code text, raised as a problem at src/styles/global.css:43."
+   },
+   {
+    "requirement": "backlog#236: The work goes in small PRs, each with before and after screenshots.",
+    "status": "met",
+    "evidence": "The PR changes 91 lines, and its description has before and after screenshots in light and dark, on desktop and phone."
    }
   ],
   "human_points": [],
@@ -55,13 +55,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This is nearly there, with one visual regression to fix to keep the [existing look](https://github.com/music-assistant/backlog/issues/236).\n\n**Requested changes**\n\n1. [PROBLEM] Code in Markdown now appears smaller than the surrounding text (see the comment on `global.css`).\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @stvncode! This is nearly ready, with one small visual change to correct before we move on from Vuetify.\n\n**Requested changes**\n\n1. [PROBLEM] Code examples in setup instructions and settings help now appear smaller than before (see the comment on `global.css`).\n\nReply here if you'd like the technical details on any of these.",
   "inline": [
    {
     "file": "src/styles/global.css",
     "line": 43,
-    "body": "[PROBLEM] Without a font rule for `code` and `pre`, browsers shrink inline code and code blocks in settings help, setup instructions and descriptions. Set the monospace font as shown below to keep code at the same size as the surrounding text.",
-    "suggestion": "}\n\n/* Named twice, as browsers shrink text set in plain monospace. */\ncode,\nkbd,\npre,\nsamp {\n  font-family: monospace, monospace;\n}"
+    "body": "[PROBLEM] Without a font rule for `code`, `kbd`, `pre` and `samp`, browsers shrink text that has no size of its own to about 13/16 of the surrounding text. This makes code examples smaller in setup steps, field help and descriptions. Use `monospace, monospace` to keep them the same size as the surrounding text.",
+    "suggestion": "}\n\n/* Naming the font twice stops browsers from shrinking monospace text. */\ncode,\nkbd,\npre,\nsamp {\n  font-family: monospace, monospace;\n}"
    }
   ],
   "memory_candidates": [],
@@ -72,13 +72,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The base reset part of music-assistant/backlog#374 (part of #236): our own base styles replace Vuetify's reset. Removing Vuetify itself is not covered.",
+    "covers": "Covers the base reset part of backlog#374 (part of backlog#236): the app gets its own base styles and Vuetify's reset is switched off. Removing Vuetify itself is not included.",
     "draft": null
    }
   },
-  "summary": "One problem: code in Markdown text gets smaller because the new base styles have no font rule for it. The rest of the base reset is in place."
+  "summary": "One problem: code text without its own font size gets smaller because the new base styles leave out the monospace rule. The base reset part of the backlog item is otherwise covered."
  },
- "request_id": "frontend-3841-issue-8156429515",
- "seconds": 89.66186970400008,
- "credits": 50.25366
+ "request_id": "frontend-3841-refresh-239973b8f36d-2612281619",
+ "seconds": 86.34401276500002,
+ "credits": 50.72534
 }
