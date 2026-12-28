@@ -6,50 +6,50 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, where the review guidelines ask for one line. This is style only and has no effect on behaviour.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. This is style only and has no effect on behaviour.",
     "file": "tests/controllers/config/test_migrations.py",
-    "line": 3840
+    "line": 3838
    }
   ],
   "spec": [
    {
+    "requirement": "Password sign-in stays the default.",
+    "status": "not-applicable",
+    "evidence": "The PR only moves the option for creating users at a Home Assistant sign-in. It does not change password sign-in."
+   },
+   {
     "requirement": "Sign in with your own provider, with presets for Authentik, Authelia, Keycloak, Pocket ID and Google.",
     "status": "not-applicable",
-    "evidence": "This PR only covers the option to create users for the Home Assistant sign-in method."
+    "evidence": "Outside the part this PR covers."
    },
    {
     "requirement": "Sign in with Apple or Google on every install, without registering anything.",
     "status": "not-applicable",
-    "evidence": "Outside the part of the item this PR covers."
+    "evidence": "Outside the part this PR covers."
    },
    {
     "requirement": "Passkeys on the remote app and on installs with their own HTTPS domain.",
     "status": "not-applicable",
-    "evidence": "Outside the part of the item this PR covers."
+    "evidence": "Outside the part this PR covers."
    },
    {
     "requirement": "Sign in with Home Assistant also works on the remote app.",
     "status": "not-applicable",
-    "evidence": "This PR does not add or change the remote sign-in itself, only which setting decides whether a new user is created."
+    "evidence": "The PR does not add or change the remote sign-in flow. It only changes which option decides whether a user is created."
    },
    {
     "requirement": "New people get an account when the admin allows it, with a default role.",
     "status": "met",
-    "evidence": "For the Home Assistant sign-in, music_assistant/providers/hass_auth/__init__.py:232 passes the create_users option on. The role of a new user still follows the Home Assistant account (music_assistant/controllers/webserver/helpers/auth_providers.py:230), which this PR does not change."
+    "evidence": "For the part this PR covers, music_assistant/providers/hass_auth/__init__.py:232 reads the new create_users option. Refusing a new user when it is off is covered by test_ha_login_callback_refuses_a_new_user_with_create_users_off in tests/providers/hass_auth/test_provider.py. The default role option already exists for other identity providers in music_assistant/providers/oidc/provisioning.py and is not part of this PR."
    },
    {
     "requirement": "It works in the web app, the mobile app, the desktop app and the remote app.",
     "status": "not-applicable",
-    "evidence": "This PR does not change client support."
-   },
-   {
-    "requirement": "Password sign-in stays the default.",
-    "status": "met",
-    "evidence": "The PR does not change password sign-in; tests/providers/hass_auth/test_loading.py:189 checks that the builtin sign-in is still listed when Home Assistant is not loaded."
+    "evidence": "Outside the part this PR covers."
    }
   ],
   "human_points": [],
@@ -59,7 +59,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The new setting respects the choice of admins who previously turned off automatic account creation.\n\nWe have no changes to request. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. \u201cCreate users\u201d stays on by default, and anyone who turned it off will keep that setting after upgrading.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,13 +69,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Lets the admin choose, per the Home Assistant sign-in method, whether new people get a Music Assistant user, and moves the old web server setting there.",
+    "covers": "Moves the setting that decides whether a first Home Assistant sign-in creates a user to a \"Create users\" option on that sign-in method, and keeps a stored off.",
     "draft": null
    }
   },
-  "summary": "No changes requested: the setting moves to the Home Assistant sign-in method and a stored off is kept. The only confirmed finding is a minor docstring style point."
+  "summary": "No changes are needed: the option moves to the Home Assistant sign-in method and a stored off is kept. The only confirmed finding is a minor docstring style point."
  },
- "request_id": "server-9546-issue-8164559371",
- "seconds": 35.37960793900001,
- "credits": 40.9616
+ "request_id": "server-9546-issue-8165534778",
+ "seconds": 33.81637679900001,
+ "credits": 37.99768
 }
