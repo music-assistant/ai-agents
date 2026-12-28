@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5e71550723646996f6a9ef958f3a47287c15ff57",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/architecture.md",
+   "line": 928,
+   "explanation": "The rewritten sentence points to `NoiseSession.checkRc2Rule`, but no such function exists. The function is still called `checkRange` (NoiseSession.kt line 282), so a reader who searches for the documented name finds nothing.",
+   "fix": "Change the reference back to `NoiseSession.checkRange`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The format check compares against the same `listedFormats` value that goes into `client/hello`, and it is set before the supervisor runs, so the advertised and accepted formats can't differ.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 309
+  },
+  {
+   "fact": "The stream format check runs only when `gatedOnPlayback` is true, which is set only for SPEC_1_0_RC2, so the older wires keep accepting unlisted formats.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 369
+  },
+  {
+   "fact": "The role check uses `config.roles`, the same list sent as `supported_roles`, so the source role and application roles are accepted whenever they were offered.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/session/NoiseSession.kt",
+   "line": 424
+  },
+  {
+   "fact": "`pairing_index` is null on the 9.x wire in both abort paths, and the tests check that the field is then absent, so the 9.x message keeps its shape.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/pairing/PairingHandler.kt",
+   "line": 55
+  },
+  {
+   "fact": "The only app code that inspects `WarningCode` uses a safe cast, and no exhaustive `when` over it exists in the repository, so the new subtype breaks no caller here.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 406
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: the new receiver rules apply only to the rc2 wire and check against exactly what the client advertised. One minor point: the architecture document names a function that doesn't exist.",
+ "request_id": "mobile-app-1590-push-5e7155072364",
+ "seconds": 70.101708202,
+ "credits": 102.10728
+}
