@@ -1,0 +1,180 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2b415f7dace1b2c5c4b4fb608f90a6772e5ebca4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "For a mapped album, filesystem_local returns library rows whose item_id is the database id. listed_ids records that id, _served_copy compares it with the file path in the mapping, finds nothing, and _album_source raises. A linked local copy can therefore never be played. No test covers a filesystem copy.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 621
+   },
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "served is filled only from the available tracks, but the check runs over all of listing.tracks. One unavailable track therefore makes the whole selected album fail. The new test asserts this failure instead of playing the remaining track.",
+    "file": "music_assistant/controllers/player_queues/media_resolver.py",
+    "line": 1344
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "get() calls _selected_copy, which raises when the exact account is not loaded or the mapping is unavailable. Before this change the same link returned the library album, so detail lookups by provider link now fail while other copies still work.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1293
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Any exact instance and album ID match on a saved album with several copies turns on strict playback. Provider browsing, provider-only searches and saved automations use the same links, so they now skip the source settings and all fallback. The default global search mostly leaves out albums already in its library results, so that route is less affected.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1287
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "refresh_item sets library_id only when the resolved item is a library item, so a linked copy's URI returns early without updating the library album. update_metadata raises RuntimeError for any non-library item. Both relied on get() returning the library album.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 230
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "favorites is keyed by the mapping's file path, while the tracks from filesystem_local are library rows with a database id as item_id. Nothing matches, so the library-only and favorite filters return an empty list for a local copy.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1358
+   },
+   {
+    "ids": [
+     "A3",
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_picked_from builds each ResolvedItem without strict_album_source, so the argument is always False here. The ordinary pin remains for provider tracks, but fallback, upgrades and per-track ranking can still change the source, which the README and the setting's description rule out.",
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1945
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The key is a bare string in helpers.py and twice in streams/audio.py, while the neighbouring mixed-in key uses a constant.",
+    "file": "music_assistant/controllers/player_queues/helpers.py",
+    "line": 314
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "_copy_tracks gets its tracks through cached_listing, which stamps the calling user's favorites on both fresh and cached results by exact instance and item ID. The unfiltered listing already carries the right state.",
+    "file": "music_assistant/controllers/music/listing_cache.py",
+    "line": 98
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The remaining copy is left out as described, but get() already raises for an unavailable opened copy, so the page normally can't be opened in that state. It only affects a page that was open when the copy went away.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1327
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @ChrisDong-THU! Choosing a linked copy and setting a preferred source order fit well with how Music Assistant already picks album sources. There are a few playback issues to fix, and existing album links need to keep working as before.\n\n**Requested changes**\n\n1. [CRITICAL] Listeners can't play a linked copy of an album from their local files (see the comment on `albums.py` at line 621).\n2. [CRITICAL] One unavailable track stops the entire selected album from playing (see the comment on `media_resolver.py`).\n3. [PROBLEM] A provider link no longer opens a saved album's details when that copy is unavailable (see the comment on `albums.py` at line 1293).\n4. [PROBLEM] Ordinary provider links now override the listener's source preferences and prevent fallback to another copy (see the comment on `albums.py` at line 1287).\n5. [PROBLEM] Refreshing a linked copy leaves the library album unchanged, and updating its metadata fails (see the comment on `albums.py` at line 230).\n6. [PROBLEM] The library-only and favorites filters hide every track on a local copy (see the comment on `albums.py` at line 1358).\n7. [PROBLEM] A dynamic queue can play a linked album from a different source than the listener chose (see the comment on `queue_loader.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 621,
+    "body": "[CRITICAL] When a listener chooses a linked local copy, the track list gives us library IDs, but we compare them with file paths. Nothing matches, so playback reports that the copy is unavailable. Use the file path from each track's mapping for the selected provider instance, as the album listing already does, and add a playback test with a local copy.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/player_queues/media_resolver.py",
+    "line": 1344,
+    "body": "[CRITICAL] We only record which tracks the chosen source can play, but this check also looks for the unavailable tracks. That stops the whole album from playing if even one track is unavailable. Check only the playable tracks and update the new test to expect the remaining track to play rather than the album to fail.",
+    "suggestion": "            if not tracks or any(track.uri not in served for track in tracks):"
+   },
+   {
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1293,
+    "body": "[PROBLEM] Opening a provider link to a saved album now fails if the account is offline or its copy is unavailable. Show the library album's details in that case, and keep the strict availability check for playback of an explicitly chosen copy.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1287,
+    "body": "[PROBLEM] For a saved album with several copies, a link to a specific account doesn't necessarily mean the listener chose that source. Links from provider browsing, provider-only searches and saved automations now bypass source preferences and can't fall back if the account is offline. Pass the listener's choice explicitly from the versions list and keep the usual library behavior for other links.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 230,
+    "body": "[PROBLEM] Refreshing an album through a linked copy's URI no longer updates the saved album, and trying to update its metadata returns an error. Both operations need to look up the library album from the linked copy and apply the update there.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1358,
+    "body": "[PROBLEM] The library-only and favorites filters compare local file paths with library IDs, so neither finds any tracks. With playback limited to library tracks, listeners are told that none of the album's tracks are in their library. Match each track using the file path from its mapping for the selected provider instance.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/player_queues/queue_loader.py",
+    "line": 1945,
+    "body": "[PROBLEM] The dynamic queue doesn't keep the chosen source when it builds its pool of tracks, so playback can switch to another account or a higher-quality copy. Carry the source choice through the pool, or remove the unused argument here and [document the exception in the README](https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two critical playback bugs affect linked album copies: local copies never play, and one unavailable track blocks the whole album. Five further problems concern provider links, refresh, filters and dynamic queues."
+ },
+ "request_id": "server-9526-issue-8145062351",
+ "seconds": 154.3113868869999,
+ "credits": 120.75314
+}
