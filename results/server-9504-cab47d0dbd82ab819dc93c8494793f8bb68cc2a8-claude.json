@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cab47d0dbd82ab819dc93c8494793f8bb68cc2a8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/sign_in_policy.py",
+   "line": 169,
+   "explanation": "The docstring of the private method `_can_disable_password_login` grew to several lines and explains how the check works inside. The team keeps private-method docstrings to one line.",
+   "fix": "Keep the first line as the docstring and move the difference between switching off and staying off to a short comment above the `if self._password_login_enabled` branch."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Administrators skip the policy check when they sign in with a password, so keeping passwords off during an outage can not lock them out.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 632
+  },
+  {
+   "fact": "The check whether a user may remove their last sign-in uses the stored setting, not what is in force, so the new in-force rule does not change it.",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 440
+  },
+  {
+   "fact": "Only music sources are hidden from a caller in the provider configs, so the rule sees every auth provider and the hass provider whoever asks.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 985
+  },
+  {
+   "fact": "Configs without a known manifest are left out before the rule looks up each manifest, so a removed or not yet registered provider does not make a sign-in fail with a KeyError.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 133
+  },
+  {
+   "fact": "Home Assistant links always carry the provider_id `homeassistant`, which is what the new rule maps the `hass_auth` config to.",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 403
+  }
+ ],
+ "unread": [],
+ "summary": "Password sign-in now stays off during an outage or a start, and works again once the sign-in method is removed or disabled. One minor docstring point.",
+ "request_id": "server-9504-issue-8138287501",
+ "seconds": 56.073958343999976,
+ "credits": 71.53774
+}
