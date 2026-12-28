@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "55ccd2562e01930c743cb5b87d4c457e6380b26f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 348,
+   "explanation": "A reconnect's session/get response unconditionally overwrites events received while the request was in flight. A stale response can resurrect a cancelled measurement and reopen the microphone; discard the response if a newer session event has arrived."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 314,
+   "explanation": "If the app goes into the background while session/start is pending, setForeground(false) sees no recording and begin() subsequently clears returning. Coming back then opens the microphone without checking whether another phone has started recording, potentially taking over its capture."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 137,
+   "explanation": "Confirming replacement bypasses start()'s remote-connection guard. If the connection switches to WebRTC while the confirmation is open, this ends the existing measurement and starts one that cannot receive microphone audio."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 150,
+   "explanation": "A delayed successful level/start response starts the countdown even if a newer event already supplied a live reading or ended the step. Check whether the session has advanced before starting the countdown so the command response cannot undo the event's effect."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 379,
+   "explanation": "stopLevel() still waits for the volume mutex and sends any queued slider value before stopping the noise, despite passing needsVolume=false. A slow volume request can therefore leave the test noise playing after the user presses Stop."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 327,
+   "explanation": "The private follow() method has a multiline docstring describing its implementation. Condense it to one line describing the subscription guarantee."
+  }
+ ],
+ "request_id": "mobile-app-1625-push-55ccd2562e01",
+ "seconds": 44.700360749000026,
+ "credits": 77.2792
+}
