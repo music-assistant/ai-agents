@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "319ff82427aba471ec30946b8cf7a0b8835e3a91",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/emby/parsers.py",
+   "line": 97,
+   "explanation": "Libraries that already synced such songs keep the \"None\" album. A sync only writes an album link when the incoming track has an album (tracks.py, `if update.album and set_album`), and database cleanup keeps the album because it still has its Emby provider mapping, so existing users see no change for those songs.",
+   "fix": "Add an idempotent cleanup of the Emby album mapped to item id \"None\" and its album_tracks links, or agree with the maintainers that affected users must re-add the provider and say so in the PR."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Adding a track to the library only stores an album link when the track has an album, so a track with album None is stored without error.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2093
+  },
+  {
+   "fact": "Listing the albums of a provider track checks for a missing album before it reads the album's name or id.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 728
+  },
+  {
+   "fact": "The Emby provider returns or yields the parsed tracks without reading their album; the playlist listing only sets the position.",
+   "file": "music_assistant/providers/emby/__init__.py",
+   "line": 565
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the parser fix is correct for newly synced tracks, but libraries that already hold the \"None\" album keep it.",
+ "request_id": "server-9528-push-319ff82427ab",
+ "seconds": 60.69686976899999,
+ "credits": 60.26696
+}
