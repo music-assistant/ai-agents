@@ -1,0 +1,109 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9ed482b7c1bfda07e2a6725b09bf980b5e2347f7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The tests store \"rock\" and expect \"Rock\", so they already prove that the translation key reaches the client, also from a cached wrap. Choosing the language happens in shared serialization code this PR doesn't change, and existing tests cover it with Dutch, such as the config error test. A second language here would only retest that code.",
+    "file": "tests/controllers/config/test_config_value_errors.py",
+    "line": 62
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A story-style dialog with six slides, including your taste, with artwork as the backdrop; full screen on phones and 560 px wide on desktop.",
+    "status": "not-applicable",
+    "evidence": "Frontend work. This PR only fixes the language of the genre names the server sends."
+   },
+   {
+    "requirement": "From the last slide you play the season's top tracks or save them as a playlist.",
+    "status": "not-applicable",
+    "evidence": "Not part of this bugfix."
+   },
+   {
+    "requirement": "The wrap opens once after the season ended and stays reachable from the Statistics page until the next season ends.",
+    "status": "not-applicable",
+    "evidence": "Not part of this bugfix."
+   },
+   {
+    "requirement": "A wrap covers three whole months and is named by those months, never by a season name.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't change the season rules or the naming."
+   },
+   {
+    "requirement": "One wrap per user, from that user's plays only; a season with fewer than 50 track plays gets no wrap.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't change the user filter or the minimum number of plays."
+   },
+   {
+    "requirement": "The first wrap covers Dec 2026 to Feb 2027 and shows from 1 March 2027; earlier seasons get none.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't change the first season."
+   },
+   {
+    "requirement": "With enough history, the wrap compares with the previous season and shows the artists you discovered.",
+    "status": "not-applicable",
+    "evidence": "The comparison already exists and its rules are unchanged. This PR only adds the translation key of the previous season's top genre."
+   },
+   {
+    "requirement": "The server builds the whole wrap in one command, so the numbers are the same in every client.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/wrap.py:97 still builds the genres and top genre in the same command; test_cached_wrap_localizes_genre_names in tests/controllers/statistics/test_wrap.py covers their names."
+   },
+   {
+    "requirement": "The Statistics page and its commands stay, and listening time stays an estimate that counts each completed play at the length of its track.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/time_series.py:256 still sums duration times play count per genre id; test_clients_receive_localized_genre_names in tests/controllers/statistics/test_controller.py covers the result."
+   },
+   {
+    "requirement": "The wrap leaves out hidden tracks like every other statistic.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't change which plays the statistics queries count."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Send the translation key of the top genre for both seasons of the wrap, and check both names in the cached-wrap test.",
+    "raised_by": [
+     "pullreview-6528656903"
+    ],
+    "settled_by": [
+     "issue-8146450622",
+     "issue-8151319797",
+     "issue-8151406062"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This looks good. Genre names now match the user's language throughout the statistics and seasonal wrap, and empty translations fall back to English for community providers too.\n\nNo further changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Shows the genre names in the seasonal wrap, including the top genre of both seasons, and in the statistics in the user's language.",
+    "draft": null
+   }
+  },
+  "summary": "No changes needed: genre names are localized throughout the statistics and the wrap, and empty translations fall back to English. The one finding, about testing a second language, was rejected because existing tests cover that shared code."
+ },
+ "request_id": "server-9532-issue-8152682235",
+ "seconds": 52.98727561299995,
+ "credits": 43.47806
+}
