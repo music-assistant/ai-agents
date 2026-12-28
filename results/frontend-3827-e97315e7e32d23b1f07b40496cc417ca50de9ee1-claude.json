@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e97315e7e32d23b1f07b40496cc417ca50de9ee1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/ListviewItem.vue",
+   "line": 712,
+   "explanation": "The migration issue (backlog#236) asks every PR to remove `--v-theme-*` variables from the files it touches. This file still uses `--v-theme-primary` here and on line 725, and `PlayerFullscreen.vue` still uses `--v-theme-on-surface` on line 1918.",
+   "fix": "Use `var(--primary)` for the two play discs, which is the same colour in both themes, and a `color-mix` on `var(--foreground)` for the player icon box after checking that it looks the same."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Vuetify is configured with sm 340, md 540, lg 800 and xl 1280, and `screenSize` uses the same widths, so the title and queue font sizes switch where they did before.",
+   "file": "src/plugins/vuetify.ts",
+   "line": 34
+  },
+  {
+   "fact": "Vuetify's mobile breakpoint is `md` (540px) and `bp2` is also 540, so `getBreakpointValue('bp2')` matches both `mdAndUp` and `!mobile`.",
+   "file": "src/plugins/breakpoint.ts",
+   "line": 27
+  },
+  {
+   "fact": "The favorite button already requires `bp3` (575px or wider), so the removed `!mobile` check (540px or wider) could never change the result.",
+   "file": "src/components/ListviewItem.vue",
+   "line": 305
+  },
+  {
+   "fact": "`screenHeight` and `screenSize` read the reactive state that the window resize listener updates, so they stay current as the window resizes or turns.",
+   "file": "src/plugins/breakpoint.ts",
+   "line": 47
+  }
+ ],
+ "unread": [],
+ "summary": "The new screen size helpers keep the existing Vuetify thresholds, and no regressions were found. One minor point: the touched files still use Vuetify theme variables that the migration issue asks to remove.",
+ "request_id": "frontend-3827-issue-8149076968",
+ "seconds": 56.94700913999999,
+ "credits": 75.79434
+}
