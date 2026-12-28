@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bc7dc05da18d2847533a08e5c9894e1f58ca86eb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 120,
+   "explanation": "A precision picked while the correction is on is lost if the user switches to Off while an earlier preview is still in flight: the conflated channel replaces the waiting pick with the \"off\" request, so the server never learns of it, and `pickedOff` stays false. The next session event then resets `variant` to the server's old `selected`, so On or Save uses the wrong version; when turning off, mark the pick as local if it differs from `session.result.selected`.",
+   "principle": "Never silently swallow errors or anomalous data; closest standard for a user's choice that is dropped without notice.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 272,
+   "explanation": "`save` returns silently while the preview is switching, but the name page only disables its Save button on `state.busy`. If a switch starts while that page is open (for example from another device following the session), tapping Save does nothing and gives no feedback; pass `!preview.switching` into `NameStep`'s `enabled` as the result and sound pages do.",
+   "principle": "Never silently swallow errors or anomalous data; closest standard for a user action that is ignored without feedback.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "mobile-app-1633-push-bc7dc05da18d",
+ "seconds": 92.97703224499998,
+ "credits": 69.96468
+}
