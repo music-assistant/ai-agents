@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "912d3d6b43db7c9453b309d9d1011a717a160ea8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/build.gradle.kts",
+   "line": 95,
+   "explanation": "ABI splits are configured globally, so running `assembleRelease` or building both release flavors together also restricts the F-Droid APK to arm64-v8a. The F-Droid release should remain universal regardless of which other tasks are requested."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/build.gradle.kts",
+   "line": 35,
+   "explanation": "The F-Droid flavor still inherits `android.permission.CAMERA` from the main manifest despite having no scanner. Move the permission to the Play manifest so F-Droid users do not see an unnecessary camera permission."
+  },
+  {
+   "severity": "problem",
+   "file": ".github/workflows/check-pr-android.yml",
+   "line": 42,
+   "explanation": "CI builds only debug APKs and inspects the release dependency graph, so it never verifies that `assembleFdroidRelease` produces an unsigned APK without the Play keystore. Add a release build check to cover the actual F-Droid distribution path."
+  },
+  {
+   "severity": "problem",
+   "file": "fastlane/metadata/android/en-US/full_description.txt",
+   "line": 50,
+   "explanation": "The claim that the app communicates only with the user's server contradicts the advertised WebRTC remote access feature, which connects to `signaling.music-assistant.io`. Disclose the optional cloud signaling service rather than promising that nothing is sent elsewhere."
+  },
+  {
+   "severity": "minor",
+   "file": "docs/DEV-ENVIRONMENT.md",
+   "line": 32,
+   "explanation": "The documented `assembleSelfSignedRelease` task now builds both flavors rather than a single APK. Use `assemblePlaySelfSignedRelease` to preserve the previous local testing workflow."
+  }
+ ],
+ "request_id": "mobile-app-1667-push-912d3d6b43db",
+ "seconds": 40.550782583,
+ "credits": 114.76724
+}
