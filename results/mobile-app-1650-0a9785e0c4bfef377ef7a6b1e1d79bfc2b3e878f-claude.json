@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0a9785e0c4bfef377ef7a6b1e1d79bfc2b3e878f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 741,
+   "explanation": "`clearState()` clears `waitingResume`, but the coroutine in `sendOrDrop` keeps waiting because the pause count doesn't change. If a user taps Play during a reconnect and switches server within 10 seconds, that Play can still be sent to the new server up to 30 seconds after the tap (previously 10) and start playback there.",
+   "fix": "Make the full reset cancel waiting commands too, for example by increasing the `pauses` count in `LocalCommandQueue` synchronously from `clearState()`, and add a test for it."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalCommandQueue.kt",
+   "line": 103,
+   "explanation": "The new private methods `sendOrQueueNow` and `awaitClear` sit above the public methods `sendOrDrop` and `clear`, while the review guidelines ask for public methods first.",
+   "fix": "Move both private methods below `clear()`, next to `drain()` and `enqueue()`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The app creates `Endpoint.WebRtc` in only one place, and it passes `openFreshChannel`, which already accepts the new `ChannelRequest`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerEndpoints.kt",
+   "line": 108
+  },
+  {
+   "fact": "`TransportConnector` is the only production code that calls `openChannel`, and it passes the request on. WebSocket endpoints ignore it.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/transport/TransportConnector.kt",
+   "line": 27
+  },
+  {
+   "fact": "Each supervisor run starts with an empty `ChannelRequest`, so a restart for a settings change or an audio share is never treated as a stall.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/connection/ConnectionSupervisor.kt",
+   "line": 79
+  },
+  {
+   "fact": "The pause the app sends for a stream started while held stays uncounted without the old `userIntent = false` argument, because `counted` defaults to false. It therefore doesn't drop a waiting Play.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 373
+  },
+  {
+   "fact": "`wantsSession` has one consumer, which only marks playback active or inactive. Keeping it true while a Play waits just keeps the session alive for that bounded wait.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 975
+  },
+  {
+   "fact": "Releasing the hold resets `played`, so an empty buffer reports buffering rather than starved. A Play that lifts the hold while the link is down therefore isn't cancelled by a `Starved` stop.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/audio/Scheduler.kt",
+   "line": 125
+  }
+ ],
+ "unread": [],
+ "summary": "The stalled-link recovery and the longer wait for Play look sound, and Play now stays pending until it is sent, dropped or replaced by a Pause, which settles the last open request. Two minor points remain: a waiting Play can survive a server switch, and two private methods sit above public ones.",
+ "request_id": "mobile-app-1650-push-0a9785e0c4bf",
+ "seconds": 172.973889881,
+ "credits": 165.0409
+}
