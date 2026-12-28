@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d321ab39d0057830ddbbed65f7b6fc5d282553b6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 581,
+   "explanation": "Sign in to server A, disconnect, start a browser sign-in on server B, and let Android kill the app: the callback restarts it and it connects to A, where this branch refuses the code. The session stays AwaitingAuth(NotStarted) and the saved sign-in is not tried, so the AutoLoginSplash in TopLevelNavRoot.kt (which only ends on Authenticated, Failed or a disconnect) covers the error until the user taps Cancel.",
+   "fix": "End the splash when the auth state is an error, or run the saved sign-in after the refusal. A refused exchange after a restart needs the same handling."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 492,
+   "explanation": "After a restart, ConnectionManager reconnects to the newest history entry, or else to the saved direct address, and history is only written after a successful sign-in. A first sign-in over Remote Access, or on a newly added server when another is in the history, therefore reaches no server or the wrong one, and the code is lost although the PR says a sign-in completes after a restart.",
+   "fix": "Store the route (direct address or remote ID) in PendingSignIn and reconnect to it when a callback matches the pending sign-in."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/feature-parity-report.md",
+   "line": 294,
+   "explanation": "The report still says the PKCE return to the app is \"Remote Access only\", but this PR also uses it on direct connections from schema 142.",
+   "fix": "Update this row and the PKCE status in section 5.8."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production caller of Request.Auth.authorizationUrl passes the challenge and redirect target together, so no longer sending redirect_target \"app\" by default is safe.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 332
+  },
+  {
+   "fact": "The login panel is the only production reader of AuthState.Error.message and it now resolves the DisplayString, so the type change from String is safe.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationPanel.kt",
+   "line": 71
+  },
+  {
+   "fact": "All callback entry points go through handleOAuthCallbackUrl, which passes the whole Failed result on, so replacing its reason field breaks no other production reader.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 466
+  },
+  {
+   "fact": "The new pending_sign_in secret is in the key set of moveSecrets, so it moves with the other secrets after a run that used the plain store.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SecretsMove.kt",
+   "line": 23
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems with completing a browser sign-in after an app restart: the splash can hide a refusal, and the app may reconnect to the wrong server or none. One minor documentation point.",
+ "request_id": "mobile-app-1656-push-d321ab39d005",
+ "seconds": 169.769852835,
+ "credits": 125.82602
+}
