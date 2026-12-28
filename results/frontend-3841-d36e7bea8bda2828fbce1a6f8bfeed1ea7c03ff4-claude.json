@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d36e7bea8bda2828fbce1a6f8bfeed1ea7c03ff4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/styles/global.css",
+   "line": 40,
+   "explanation": "Vuetify's reset, as far as I know, also gives `code`, `kbd`, `pre` and `samp` a `monospace, monospace` font, which stops browsers from shrinking monospace text, and that rule isn't carried over. If so, inline code in `src/components/MarkdownText.vue` (line 23), which sets no size of its own, renders at about 81% of its old size in setting descriptions, alerts and setup steps; Vuetify's source isn't in the folder, so I couldn't confirm it.",
+   "fix": "Compare a setting description with inline code before and after. If it shrinks, add `code, kbd, pre, samp { font-family: monospace, monospace; }` to the base styles."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Removing the `overflow-y: hidden !important` workaround is safe as long as Vuetify's reset stays off, because the root still sets `overflow: hidden` here.",
+   "file": "src/styles/global.css",
+   "line": 249
+  },
+  {
+   "fact": "The page itself never relied on root scrolling: the main view has its own scroll container.",
+   "file": "src/layouts/default/View.vue",
+   "line": 151
+  },
+  {
+   "fact": "The new base rules load before `style.css` and the component styles, and Tailwind utilities are `!important`, so utilities still override the base rules.",
+   "file": "src/main.ts",
+   "line": 10
+  },
+  {
+   "fact": "The native select removes the browser's own arrow with `appearance-none`, so it doesn't need a select rule from the reset.",
+   "file": "src/components/ui/native-select/NativeSelect.vue",
+   "line": 40
+  },
+  {
+   "fact": "The only import of the deleted `vuetify.css` now points to `vuetify.scss`.",
+   "file": "src/plugins/vuetify.ts",
+   "line": 12
+  }
+ ],
+ "unread": [],
+ "summary": "The base styles are wired in correctly and removing the scrollbar workaround is safe. One minor point: inline code in rendered markdown may become smaller, which is worth a quick check.",
+ "request_id": "frontend-3841-issue-8156035537",
+ "seconds": 138.97325180500002,
+ "credits": 67.3392
+}
