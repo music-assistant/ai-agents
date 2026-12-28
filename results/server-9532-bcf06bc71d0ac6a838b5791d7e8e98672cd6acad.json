@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "bcf06bc71d0ac6a838b5791d7e8e98672cd6acad",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/rankings.py",
+   "line": 421,
+   "explanation": "The wrap still copies only `genres[0].name` into `summary.top_genre` and `previous_summary.top_genre` in wrap.py, discarding the translation key. Preserve the key for both summaries so clients receive localized top genres as well as localized distribution entries."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/rankings.py",
+   "line": 418,
+   "explanation": "The wrap requests every genre with `limit=0`, so this synchronous comprehension now constructs a full Genre object for every result without yielding to the event loop. Use a cooperative loop with `await asyncio.sleep(0)` per row, as required for unbounded listings."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/statistics/test_controller.py",
+   "line": 929,
+   "explanation": "The localization tests only serialize statistics in English, so they would pass if the requested locale were ignored and English were always returned. Exercise a non-English locale with a distinct translation, such as Dutch `Klassiek`, including the cached wrap."
+  }
+ ],
+ "request_id": "server-9532-issue-8146140816",
+ "seconds": 23.762061814000006,
+ "credits": 67.79152
+}
