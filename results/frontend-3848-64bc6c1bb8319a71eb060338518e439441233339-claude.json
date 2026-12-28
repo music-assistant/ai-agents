@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "64bc6c1bb8319a71eb060338518e439441233339",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/PasskeyOfferDialog.vue",
+   "line": 48,
+   "explanation": "If you sign in on a page that needs a scope, such as most settings pages, the router only starts loading the layout after initialization, so `offerPasskey()` can set `open` before this dialog mounts. This watcher then never sees the change and `store.dialogActive` stays false, so Ctrl/Cmd+K opens the command center over the offer.",
+   "fix": "Also set `store.dialogActive = true` on mount when `open` is already true, and add a test that opens the offer before mounting the dialog."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The seasonal wrap is the only existing caller moved to `canOpenUnaskedDialog()`, which checks the same four conditions as before: dialogActive, a shown dialog, the fullscreen player and frameless.",
+   "file": "src/helpers/shown_elements.ts",
+   "line": 19
+  },
+  {
+   "fact": "The profile's Add button still reloads the list only after a passkey was added, because `addPasskey()` returns false when the prompt is closed or adding fails.",
+   "file": "src/components/profile/PasskeySettings.vue",
+   "line": 238
+  },
+  {
+   "fact": "The security page still hides passkeys and linked sign-ins for the guest and service roles. The only difference is that they are now also hidden while there is no current user.",
+   "file": "src/views/profile/SecuritySettings.vue",
+   "line": 99
+  },
+  {
+   "fact": "Reconnects and token sign-ins don't trigger the offer, because the password flag is only set after a successful password sign-in and is cleared by the initialization that follows.",
+   "file": "src/App.vue",
+   "line": 413
+  }
+ ],
+ "unread": [],
+ "summary": "The offer meets the requirement, and the earlier shortcut problem is fixed when the layout is already mounted. One minor point remains for sign-ins where the offer opens before the layout has loaded.",
+ "request_id": "frontend-3848-issue-8166440589",
+ "seconds": 114.09711584499999,
+ "credits": 97.95038
+}
