@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "77c66823c4db5986dbe88fea8cc5066b8c866cf8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The label and dB value are separate Text elements above the Slider, and the Slider has no semantics of its own to name it or give the value in dB. This is an accessibility improvement and doesn't break the feature.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+    "line": 80
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "show() stores every session event even while a design is pending, and the fallback reads the session only when the later request fails. The first design's event would have to arrive after that failure, and it would then correct the displayed sound itself because show() takes the session's sound once nothing is pending. No lasting mismatch is plausible in normal use.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 93
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "end() waits only for the preview answer, so a second design still in the channel can be dropped when the scope is cancelled. It takes two quick changes and closing without saving while the first is still being designed. Only the last tweak of an unsaved result is lost, and the controls show the server's sound when it is reopened. Save stays disabled while a design is pending, so a wrong sound can't be saved this way.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 117
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Segments calls onSelect for the selected item too, and setSound has no equality check, so the tap sends a redundant design and turns the correction on if it was off. The sound settings stay the same, Save is only disabled briefly, and the switch can be turned off again, so the effect is small.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+    "line": 49
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep Save disabled until the server has answered every sound change, also when correction is switched off or back on, and add a test for it.",
+    "raised_by": [
+     "pullreview-6488453024",
+     "review-5039867737",
+     "pullreview-6490810758"
+    ],
+    "settled_by": [
+     "review-5046688977",
+     "review-5046723379"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034486592"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good, and the earlier timing issue is fixed. Even if someone switches room correction off or back on, Save now stays disabled until the server has responded to every sound change, including those still waiting to be sent. The new tests cover this.\n\nWe have no further changes to request. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker that supports room correction",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers adjusting the character, bass and treble of a room correction result in the mobile app before saving it, as part of #1618.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed: three findings are minor and one was rejected. The earlier Save timing issue is fixed, and the author tested the feature on a real speaker."
+ },
+ "request_id": "mobile-app-1632-push-77c66823c4db",
+ "seconds": 53.269956113000006,
+ "credits": 62.74632
+}
