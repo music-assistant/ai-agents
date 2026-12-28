@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f9c6ad46ce19229eac86663e5d9abbd148ddcabd",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1758,
+   "explanation": "`set_item_favorite` calls this once per provider mapping, but the first call drops the track from the cached listing, so the call for a second mapping on the same account normally returns early and leaves that mapping `in_library=True`. The next sync can't repair it because the id is no longer in the previous listing, so an unliked track with two ids on one account stays in the library; clear `in_library` on all of this instance's mappings at once, as the sync's deletion pass does, and add a test for it.",
+   "principle": "Reviews must cover correctness and bugs: a removal confirmed by the service must leave the library in the same state as the next sync would.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1749,
+   "explanation": "If a user likes a track outside the library and undoes it before the next sync, the track is removed from the service, but this guard returns early because it was never in a listing, so its mapping stays `in_library=True`. Later syncs only process deletions for previously listed ids, so the track stays in the Music Assistant library indefinitely; tracks added by a like need to be told apart from album imports here.",
+   "principle": "Reviews must cover correctness and bugs: undoing a like must not leave the library permanently out of step with the service.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1819,
+   "explanation": "The `|likes` suffix depends only on the service type, while the sync records likes based on `library_tracks_are_user_likes()`, which depends on the account's owner and users. If a shared account is given an owner (or its owner changes) after a sync, the marker still matches and scheduled syncs are skipped, so the new owner's hearts can be missing for up to a week; include the resolved single user in the marker.",
+   "principle": "Reviews must cover correctness and bugs: a sync marker must reflect every setting that changes what the sync imports, as the album marker does for its album tracks setting.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9535-issue-8155113293",
+ "seconds": 131.49725716499995,
+ "credits": 96.79662
+}
