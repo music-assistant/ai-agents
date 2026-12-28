@@ -12,7 +12,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "MediaImage's root already has `relative size-full`, so the passed `absolute inset-0` conflicts with it and adds nothing. The image fills the thumbnail whichever position utility wins, so nothing breaks visually.",
+    "reason": "MediaImage's root already has `relative size-full`, so the passed `absolute inset-0` puts two conflicting position utilities on one element. The image fills the thumbnail either way, so this is only a cleanup.",
     "file": "src/components/MediaItemThumb.vue",
     "line": 10
    },
@@ -24,81 +24,61 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Neither consumer passes `imageClass` or listens to `load` or `error`, and both pass the default `loading` value. This is unused API surface with no effect on behaviour.",
+    "reason": "Neither consumer passes `imageClass` or listens to `load` or `error`, and both pass the default `loading=\"lazy\"`. This is unused API surface with no effect on behaviour.",
     "file": "src/components/MediaImage.vue",
     "line": 40
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#246: Port MediaItemThumb.vue away from v-img, useTheme and the .v-avatar CSS.",
+    "requirement": "MediaItemThumb.vue: replace `v-img`, `useTheme` and the `.v-avatar` CSS.",
     "status": "met",
-    "evidence": "src/components/MediaItemThumb.vue:2 uses a plain div with MediaImage; no v-img, useTheme or .v-avatar CSS remains in the file."
+    "evidence": "src/components/MediaItemThumb.vue:2 uses a plain container with MediaImage; the theme comes from `isDark` in useThemePreference, and the `.v-avatar` styles are gone."
    },
    {
-    "requirement": "backlog#246: MediaItemThumb keeps lazy loading, placeholders, square sizing and fallbacks.",
+    "requirement": "MediaItemThumb.vue: keep lazy loading, placeholders, square sizing and fallbacks; a plain `<img>` isn't enough.",
     "status": "met",
-    "evidence": "src/components/MediaItemThumb.vue:3 and src/components/MediaImage.vue:3; covered by tests/components/MediaItemThumb.test.ts."
+    "evidence": "src/components/MediaImage.vue:3-27 and src/components/MediaItemThumb.vue:3; covered by tests/components/MediaItemThumb.test.ts and tests/components/MediaImage.test.ts."
    },
    {
-    "requirement": "backlog#246: Keep the thumbs looking and behaving the same.",
+    "requirement": "Keep the media rows, thumbs and listings looking and behaving the same.",
     "status": "met",
-    "evidence": "src/components/MediaItemThumb.vue:3 caps the size at the container again, and the row styles in src/components/ListviewItem.vue:651 target the new class."
+    "evidence": "src/components/MediaItemThumb.vue:3 caps the size at its container, and the row styles in src/components/ListviewItem.vue:651 now target `.media-item-thumb`."
    },
    {
-    "requirement": "backlog#246: MediaItemImages.vue uses a CSS grid without v-row, v-col or v-hover, and the Vuetify-targeting CSS in DetailAdminCard.vue is gone.",
+    "requirement": "MediaItemImages.vue and the CSS in DetailAdminCard.vue that targets Vuetify classes: use a CSS grid and drop `v-hover`.",
     "status": "not-applicable",
-    "evidence": "Already ticked as done in the backlog item; this PR only moves the image itself to MediaImage (src/components/MediaItemImages.vue:29)."
+    "evidence": "Already ticked off in the backlog item. This PR only moves the image loading in MediaItemImages.vue to MediaImage; the CSS grid stays at src/components/MediaItemImages.vue:13."
    },
    {
-    "requirement": "backlog#246: Port Chapters.vue to ui/item rows.",
+    "requirement": "Chapters.vue: `ui/item` rows.",
     "status": "not-applicable",
-    "evidence": "A separate PR in the backlog item; this PR covers the thumbnails."
+    "evidence": "The PR covers only the shared image component, MediaItemThumb and MediaItemImages."
    },
    {
-    "requirement": "backlog#246: Port PanelviewItem.vue away from v-tooltip and v-btn.",
+    "requirement": "PanelviewItem.vue: replace `v-tooltip` and `v-btn`.",
     "status": "not-applicable",
-    "evidence": "A separate PR in the backlog item."
+    "evidence": "Outside the part of the backlog item this PR covers."
    },
    {
-    "requirement": "backlog#246: Port ListviewItem.vue away from v-item-group, VTooltip and the md:album icon.",
+    "requirement": "ListviewItem.vue: replace `v-item-group`, the `VTooltip` import and the `md:album` font icon.",
     "status": "not-applicable",
-    "evidence": "A separate PR in the backlog item; only its thumbnail selectors change here."
+    "evidence": "Outside the part this PR covers; it only updates the thumbnail selectors in this file."
    },
    {
-    "requirement": "backlog#246: Port the grid and dividers, infinite scroll and virtual scroll in ItemsListing.vue.",
+    "requirement": "ItemsListing.vue: replace the grid and dividers, `v-infinite-scroll` and `v-virtual-scroll`.",
     "status": "not-applicable",
-    "evidence": "Planned as three separate PRs in the backlog item."
+    "evidence": "Outside the part this PR covers; the backlog item plans it over 3 separate PRs."
    },
    {
-    "requirement": "backlog#246: No v-* components remain in the listed files, and paging, retry and end states, selection, scroll restoration and long-list performance still work.",
+    "requirement": "Done when no `<v-*>` remains in these files, and paging, retry and end states, selection, scroll restoration and long-list performance still work.",
     "status": "not-applicable",
-    "evidence": "The completion condition for the whole item; the remaining files are left to their own PRs."
-   },
-   {
-    "requirement": "backlog#123: Admin-only onboarding route at /onboarding, with the App.vue trigger routed to it.",
-    "status": "not-applicable",
-    "evidence": "Only the example in the PR template's comment mentions this item; the PR doesn't cover it."
-   },
-   {
-    "requirement": "backlog#123: The page renders the current step inline with back, next, skip, progress and ?step= deep links.",
-    "status": "not-applicable",
-    "evidence": "Only the example in the PR template's comment mentions this item."
-   },
-   {
-    "requirement": "backlog#123: Provider steps open the existing AddProviderDialog, with at most one dialog open on top of the page.",
-    "status": "not-applicable",
-    "evidence": "Only the example in the PR template's comment mentions this item."
-   },
-   {
-    "requirement": "backlog#123: The onboarding page uses shadcn/Tailwind only, with no new Vuetify.",
-    "status": "not-applicable",
-    "evidence": "Only the example in the PR template's comment mentions this item."
+    "evidence": "This is the end state of the whole backlog item. MediaItemThumb.vue and MediaItemImages.vue have no `<v-*>` components left."
    }
   ],
   "human_points": [
    {
-    "point": "The thumbnail's fixed width and height no longer shrink to fit the container, so artwork on narrow AI Radio cards is cropped.",
+    "point": "Limit the thumbnail to its container so artwork on narrow AI Radio cards isn't cropped.",
     "raised_by": [
      "pullreview-6515618873",
      "review-5061517244",
@@ -106,7 +86,9 @@
     ],
     "settled_by": [
      "review-5061986955",
-     "review-5061987031"
+     "review-5061987031",
+     "review-5062006923",
+     "review-5062007014"
     ],
     "status": "addressed"
    }
@@ -117,7 +99,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This looks good. Thumbnails now shrink to fit narrow AI Radio cards again, so the artwork is no longer cropped. Lazy loading, placeholders, square sizing and fallbacks all work as before.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @dmoo500! This looks good. Thumbnails now shrink to fit narrow AI Radio cards without cropping the artwork, and lazy loading, placeholders, square sizing and fallbacks all work as before.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -127,13 +109,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the MediaItemThumb.vue part of backlog#246 and moves MediaItemImages.vue to the same shared image component; the other files in the item are left for their own PRs.",
+    "covers": "Moves MediaItemThumb.vue off Vuetify and gives it and MediaItemImages.vue a shared MediaImage component; the other files in backlog#246 are not covered.",
     "draft": null
    }
   },
-  "summary": "No blocking issues: the earlier thumbnail sizing problem is fixed and the MediaItemThumb part of backlog#246 is met. Only two minor cleanup points remain."
+  "summary": "No requested changes: the thumbnail part of backlog#246 is met and the earlier sizing issue is fixed. Only two optional cleanups were confirmed."
  },
- "request_id": "frontend-3796-push-6db22a4c7552",
- "seconds": 51.423708452,
- "credits": 43.99468
+ "request_id": "frontend-3796-refresh-6db22a4c7552-2612280827",
+ "seconds": 39.18475190800001,
+ "credits": 38.14672
 }
