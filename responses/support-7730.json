@@ -3,15 +3,20 @@
   "request_id": "support-7730-new-10cbb0a112f2",
   "issue": 7730,
   "attempt": 1,
-  "time": "2026-12-28T21:08:12Z",
-  "outcome": "posting",
+  "time": "2026-12-28T21:08:17Z",
+  "outcome": "held",
   "verdict": "NEEDS_DECISION",
   "posted": [],
   "labels": {
-   "added": [],
+   "added": [
+    "needs-attention"
+   ],
    "removed": []
   },
   "summary": "The reported Party insertion bug matches the 500-item page limit in dev. Referred to maintainers with reproduction steps and separate, unverified duplicate-check and boost truncation risks.",
-  "credits": 78.82216
+  "credits": 78.82216,
+  "draft": "Thanks for the detailed investigation! Your findings match the current `dev` code: Party reads only the first 500 queue items when calculating where to insert a request. That explains why your request landed at index 500 while playback was near index 790 on 2.11.3, and why shortening the queue helped. The same code also appears to miss duplicates beyond that page and risks dropping later items when boosting an existing track, though neither effect has been verified on your installation. This is ready for the maintainers to review.",
+  "first_reply": "Thanks for the detailed investigation! Could Party's 500-item limit explain what you're seeing? The current code reads only the first 500 items when calculating where to insert a request, so playback at index 790 would put the request at index 500 instead. The same limit affects duplicate checks and could cause boosting to discard the rest of a long queue, so we'd avoid boosting on queues over 500 items for now. Your observation that shortening the queue restores normal behavior fits this explanation.",
+  "check_reason": "The revision correctly routes the issue to maintainers and distinguishes the unverified boost risk, but \u201cThat explains why\u201d states the cause as proven on 2.11.3. The dev code supports that explanation, but no logs establish it on the installed build, and the verdict is NEEDS_DECISION rather than CON"
  }
 ]
