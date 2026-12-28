@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c0fe3dd6a1baf9ff4f14b5d46f02a098b65c57d7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 394,
+   "explanation": "Imports store the provider instance ID, but live plays store the track's own `provider`, which is the service domain for Apple Music and SoundCloud. For a track that is not in the library nothing merges the two keys, so top items lists it twice and `play_count` misses part of its plays; store the same identity a live play would (`track.provider`) and keep the instance ID only for the lookup and duplicate check.",
+   "principle": "Fix a problem at its root cause and correct owning location: imported rows should use the same item identity as the play history that the statistics group on.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 550,
+   "explanation": "The fallback runs one provider search per unmatched title, so a single call with 200 titles can trigger up to 200 extra searches on each capped provider, and some providers page each search into several requests. Cap the fallback searches per call at a small number and return the remaining tracks as None, so the caller can retry selected ones with `search_by_title`.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1); batch, reuse already-fetched data, or keep the number of calls bounded.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 59,
+   "explanation": "This adds a hand-written in-memory cache with its own TTL, ordering and eviction, holding up to 10,000 full Track objects, although `mass.cache` already offers expiring entries. Storing the candidates there under a per-user key would remove the eviction code and let them survive a restart.",
+   "principle": "Route external-API lookup results through MA's cache (`mass.cache` / `@use_cache`) with a TTL instead of hand-rolling a cache layer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+  }
+ ],
+ "request_id": "server-8786-push-c0fe3dd6a1ba",
+ "seconds": 186.00446232900003,
+ "credits": 175.38918
+}
