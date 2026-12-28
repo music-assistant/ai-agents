@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "766e54a4ddab7d4df85f48f212ac62c7f1e3396d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The scheduler's private decode() is the only caller of DecoderStage.decode. It already treats null as a dropped chunk and ends the stream at the failure limit, so turning an exception into a counted failure fits the existing contract.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/audio/Scheduler.kt",
+   "line": 383
+  },
+  {
+   "fact": "AudioDecoder.decode is not a suspend function, so the new catch of Exception around it can't swallow a coroutine cancellation.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/api/AudioDecoder.kt",
+   "line": 12
+  },
+  {
+   "fact": "The input size never drops below the previous 32,768 bytes, so streams with small blocks or no codec header keep the old buffer size.",
+   "file": "sendspin-kmp/src/androidMain/kotlin/io/music_assistant/sendspin/android/AndroidDecoders.kt",
+   "line": 233
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The FLAC input size is read from the correct STREAMINFO field with the old size as its floor, and a throwing decoder now follows the existing failed-chunk path, with tests for both.",
+ "request_id": "mobile-app-1669-push-766e54a4ddab",
+ "seconds": 53.83454743799999,
+ "credits": 53.01726
+}
