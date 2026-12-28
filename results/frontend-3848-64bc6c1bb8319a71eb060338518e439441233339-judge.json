@@ -6,86 +6,81 @@
   "decisions": [
    {
     "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both calls run as a background check the user didn't ask for, and neither suppresses the global error toast. A server-side error on either would show an unexplained toast after sign-in. This only happens on failure and sign-in still works, so it is optional.",
+    "file": "src/composables/usePasskeyOffer.ts",
+    "line": 32
+   },
+   {
+    "ids": [
      "B1",
      "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The watcher isn't immediate, so an offer opened before the layout mounts leaves store.dialogActive false. This can happen after a password sign-in on a scope-gated page, where the router loads the layout only after initialization. It needs that page and the two passkey checks finishing before the layout loads. The effect is small: Ctrl/Cmd+K can open the command center over a one-time offer. In the usual flow the dialog is already mounted and the flag is set.",
+    "reason": "The watcher isn't immediate, so an offer opened before the dialog mounts leaves store.dialogActive false. The service worker route to this is unlikely, because the remote connection awaits ensureReady() before sign-in. What remains is a password sign-in directly on a scope-gated page, where the two passkey checks must finish before the layout loads. The effect is then small: Ctrl/Cmd+K can open the command center over the offer.",
     "file": "src/components/PasskeyOfferDialog.vue",
     "line": 48
-   },
-   {
-    "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Neither getSignInOptions() nor getPasskeys() suppresses the global error toast here, so a failed background check shows an error the user didn't ask for. It only happens when a request fails right after a successful sign-in, and nothing else breaks.",
-    "file": "src/composables/usePasskeyOffer.ts",
-    "line": 32
    }
   ],
   "spec": [
    {
-    "requirement": "frontend: after a sign-in with a password, offer once to add a passkey (music-assistant/frontend#3848)",
+    "requirement": "frontend: after a sign-in with a password, offer once to add a passkey",
     "status": "met",
-    "evidence": "src/App.vue:480 makes the offer only after a password sign-in, and src/composables/usePasskeyOffer.ts:19 checks whether it applies. Covered by tests/App.test.ts, tests/composables/usePasskeyOffer.test.ts and tests/components/PasskeyOfferDialog.test.ts."
-   },
-   {
-    "requirement": "What we build: sign in with a passkey on the Music Assistant account, in every browser on the remote app and on installs with their own HTTPS domain, and in the mobile and desktop app.",
-    "status": "not-applicable",
-    "evidence": "This PR covers only the offer after a password sign-in; passkey sign-in itself is covered by the other checklist items."
+    "evidence": "src/App.vue:480 and src/composables/usePasskeyOffer.ts:20; covered by tests/App.test.ts, tests/composables/usePasskeyOffer.test.ts and tests/components/PasskeyOfferDialog.test.ts"
    },
    {
     "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id",
     "status": "not-applicable",
-    "evidence": "Ticked off in the backlog item as music-assistant/models#550."
+    "evidence": "Delivered in music-assistant/models#550."
    },
    {
     "requirement": "server: webauthn_credentials, register a passkey, list, rename and delete, RP ID rules",
     "status": "not-applicable",
-    "evidence": "Ticked off in the backlog item as music-assistant/server#9489."
+    "evidence": "Delivered in music-assistant/server#9489."
    },
    {
     "requirement": "server: sign in with a passkey, passkeys count for the policy and last-method guards",
     "status": "not-applicable",
-    "evidence": "Ticked off in the backlog item as music-assistant/server#9490."
+    "evidence": "Delivered in music-assistant/server#9490."
    },
    {
     "requirement": "server: a sign-in page on the server's own HTTPS address",
     "status": "not-applicable",
-    "evidence": "Ticked off in the backlog item as music-assistant/server#9502."
+    "evidence": "Delivered in music-assistant/server#9502."
    },
    {
     "requirement": "frontend: Passkeys card in the profile",
     "status": "not-applicable",
-    "evidence": "Ticked off in the backlog item as music-assistant/frontend#3810."
+    "evidence": "Delivered in music-assistant/frontend#3810. This PR only moves its add logic to src/composables/useAddPasskey.ts."
    },
    {
     "requirement": "frontend: \"Sign in with a passkey\" on the login page",
     "status": "not-applicable",
-    "evidence": "Ticked off in the backlog item as music-assistant/frontend#3815."
+    "evidence": "Delivered in music-assistant/frontend#3815."
    },
    {
     "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page, with the password switch and the addresses passkeys work on",
     "status": "not-applicable",
-    "evidence": "Ticked off in the backlog item as music-assistant/frontend#3816."
+    "evidence": "Delivered in music-assistant/frontend#3816."
    },
    {
     "requirement": "frontend: the login page offers your passkey at the username field, without a click",
     "status": "not-applicable",
-    "evidence": "Ticked off in the backlog item as music-assistant/frontend#3847."
+    "evidence": "Delivered in music-assistant/frontend#3847."
    },
    {
     "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files on the remote app's address",
     "status": "not-applicable",
-    "evidence": "Separate mobile app work, outside this PR."
+    "evidence": "A separate open item that this PR doesn't cover."
    },
    {
     "requirement": "docs",
     "status": "not-applicable",
-    "evidence": "Tracked separately in music-assistant/music-assistant.io#1510."
+    "evidence": "Tracked in music-assistant/music-assistant.io#1510."
    }
   ],
   "human_points": [
@@ -96,8 +91,7 @@
      "review-5079130613"
     ],
     "settled_by": [
-     "pullreview-6536991614",
-     "pullreview-6537430006"
+     "pullreview-6536991614"
     ],
     "status": "addressed"
    }
@@ -108,7 +102,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the requirement in music-assistant/backlog#196. The earlier shortcut issue is fixed: the passkey offer now blocks global keyboard shortcuts while it's open.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the requirement in music-assistant/backlog#196. The earlier issue with keyboard shortcuts triggering actions behind the passkey offer is fixed.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -122,9 +116,9 @@
     "draft": null
    }
   },
-  "summary": "The passkey offer meets its backlog requirement and the earlier shortcut issue is fixed. Only two minor points remain, so no changes are requested."
+  "summary": "The passkey offer meets its backlog item and the earlier shortcut problem is fixed. Only two minor points remain, so no changes are requested."
  },
- "request_id": "frontend-3848-push-64bc6c1bb831",
- "seconds": 60.89250685100001,
- "credits": 59.86888
+ "request_id": "frontend-3848-issue-8166521272",
+ "seconds": 83.253144571,
+ "credits": 74.5331
 }
