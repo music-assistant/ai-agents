@@ -6,75 +6,78 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This is documented, accepted behaviour for multi-channel streams: a member that joins a player playing 5.1 gets that stream until the next one starts, and a change of members alone never restarts a stream. Items that start after the join get the normal stream, because plays_original checks the channel count again each time. Swapping the kept stream halfway would also mix two different encodes in one playlist.",
+    "reason": "Keeping the current item's stream when a member joins is a documented, accepted limit for multi-channel streams: the member gets that stream until the next one starts. Later items do get the normal stream, because plays_original checks the group state each time. Swapping the codec under a playlist the player already holds would break the playing stream.",
     "file": "music_assistant/controllers/streams/README.md",
     "line": 852
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The three private methods do have multi-line docstrings with parameter lists, but the review guidelines class docstring style as a minor finding.",
+    "reason": "The multi-line docstrings on these private methods are real, but the review guidelines class this as a minor style point. The repository's own instructions ask for the :param: style they use.",
     "file": "music_assistant/controllers/streams/original_file.py",
     "line": 199
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The copied stream registers no live DSP handler, so hand_over_dsp returns None and the queue is resumed, although the untouched track plays without DSP either way. It is a short interruption after a manual DSP edit, and no player declares the format yet.",
+    "reason": "An untouched stream registers no live DSP handler, so hand_over_dsp returns None and the queue is resumed with no change in sound. It takes a DSP edit during such a track and costs a short interruption.",
     "file": "music_assistant/controllers/players/config_changes.py",
     "line": 228
    }
   ],
   "spec": [
    {
-    "requirement": "A setting per player for Dolby Atmos files, off by default and only on players that support it.",
+    "requirement": "A switch per player for Dolby Atmos files, off by default and only on players that support it.",
     "status": "met",
-    "evidence": "music_assistant/controllers/config/players.py:1358 adds the entry only for a player that declares the format, with an empty default (line 2191); covered by tests/controllers/config/test_play_original_formats_entry.py"
+    "evidence": "music_assistant/controllers/config/players.py:1358 adds the setting only for players that declare the format, with an empty default; covered by tests/controllers/config/test_play_original_formats_entry.py"
    },
    {
     "requirement": "A switch per player for DSD files, off by default and only on players that support it.",
     "status": "not-applicable",
-    "evidence": "The PR is part of the item and says it covers Dolby Atmos only for now."
+    "evidence": "The PR says it is part of the item and covers Dolby Atmos only for now."
    },
    {
     "requirement": "For local files only. Streaming services keep the normal stream.",
     "status": "met",
-    "evidence": "OriginalFiles._is_local_file in music_assistant/controllers/streams/original_file.py; test_a_streaming_provider_never_qualifies in tests/controllers/streams/test_original_file.py:445"
+    "evidence": "music_assistant/controllers/streams/original_file.py:252; test_a_streaming_provider_never_qualifies in tests/controllers/streams/test_original_file.py"
    },
    {
     "requirement": "Without crossfade, DSP, volume normalisation or volume control from Music Assistant.",
     "status": "met",
-    "evidence": "The compressed frames are copied without filters or an encoder; tests/controllers/streams/test_original_file.py:626 (crossfade) and :670 (DSP and volume normalisation)"
+    "evidence": "The compressed frames are copied without decoding (music_assistant/controllers/streams/original_file.py:133); test_an_untouched_item_is_never_crossfaded and test_the_setting_wins_over_the_dsp_and_the_report_tells_so in tests/controllers/streams/test_original_file.py"
    },
    {
     "requirement": "When the file, the player or a group does not match, the track gets the normal stream.",
     "status": "met",
-    "evidence": "ItemDelivery.plays_original in music_assistant/controllers/streams/delivery.py:333; tests/controllers/streams/test_original_file.py:413, :499, :532 and :544"
+    "evidence": "music_assistant/controllers/streams/delivery.py:333; tests for other formats, unsupported players, groups and a player that gets company in tests/controllers/streams/test_original_file.py. A member that joins mid-track shares the current stream until the next one starts, a documented limit (music_assistant/controllers/streams/README.md:852)."
    },
    {
-    "requirement": "Always per item, never in the flow stream, with seeking.",
+    "requirement": "Always per item, never in the flow stream, with seeking in the original audio.",
     "status": "met",
-    "evidence": "The file's frames go out unchanged in HLS segments rather than by range requests, and a start position maps to its frame; tests/controllers/streams/test_original_file.py:331 (start position) and :558 (continuous stream)"
+    "evidence": "music_assistant/controllers/streams/delivery.py:333 excludes flow mode; seeking works through HLS segments copied from the file instead of range requests (music_assistant/controllers/streams/original_file.py:133). Covered by test_a_queue_that_plays_as_one_stream_gets_the_normal_stream and test_a_start_at_a_position_starts_on_the_frame_that_plays_there."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8164709488",
+    "issue-8165764955"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The Dolby Atmos requirements in music-assistant/backlog#625 are covered and tested, with DSD and Sonos support left for separate PRs.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The Dolby Atmos requirements in music-assistant/backlog#625 are met and covered by tests. DSD and Sonos support are outside the scope of this PR.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -84,13 +87,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server side of Dolby Atmos passthrough for local files, with a per-player setting that is off by default. DSD passthrough and the Sonos provider are not part of this PR.",
+    "covers": "The Dolby Atmos part of music-assistant/backlog#625: a per-player setting to play local Atmos files untouched, and the stream that delivers them. DSD and the Sonos provider are not included.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the Dolby Atmos part of the backlog item is met, and only two minor findings remain. No test on a real device is confirmed yet."
+  "summary": "No changes are needed: the Dolby Atmos part of the spec is met and only two minor points remain. The author tested it on a real Sonos Beam and the lab runs passed."
  },
- "request_id": "server-9544-issue-8164058222",
- "seconds": 76.60709491,
- "credits": 81.7762
+ "request_id": "server-9544-issue-8165769024",
+ "seconds": 74.917226114,
+ "credits": 86.29508
 }
