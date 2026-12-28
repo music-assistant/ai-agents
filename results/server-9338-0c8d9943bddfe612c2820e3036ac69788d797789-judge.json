@@ -6,35 +6,35 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on this line and answered by the maintainer. The rows come straight from the database cursor, which fetches them in batches from its own thread (64 rows by default in aiosqlite), so the loop suspends regularly. The work per row is one time conversion and one dict update, rows are already grouped per 15 minutes, and the existing statistics iterate the same way. A stall of a few hundred milliseconds is not plausible.",
-    "file": "music_assistant/helpers/database.py",
-    "line": 313
+    "reason": "This was already raised on the PR, and a maintainer (the author) answered it: rows come from the database thread in batches of 64, so the loop suspends between batches. The work per row is a small dictionary update on pre-grouped 15-minute buckets, and the existing time series reads rows the same way. A noticeable stall in normal use is not plausible.",
+    "file": "music_assistant/controllers/statistics/time_series.py",
+    "line": 522
    }
   ],
   "spec": [
    {
-    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (server#9337, frontend#3753).",
+    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/server#9337, which this PR is stacked on."
+    "evidence": "The backlog item assigns this to music-assistant/server#9337, which this PR is stacked on."
    },
    {
-    "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio (server#9338, frontend#3754).",
+    "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
     "status": "met",
-    "evidence": "Server part: music_assistant/controllers/statistics/time_series.py:168 and music_assistant/controllers/player_queues/playback_tracker.py:1055; covered by test_listening_time_activity_adds_track_lengths_and_sessions in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3754."
+    "evidence": "Server part: music_assistant/controllers/statistics/time_series.py:168 adds the command and music_assistant/controllers/player_queues/playback_tracker.py:1055 records radio time. Covered by test_listening_time_activity_adds_track_lengths_and_sessions in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3754."
    },
    {
-    "requirement": "Top radio stations by listening time (server#9338, frontend#3763).",
+    "requirement": "Top radio stations by listening time.",
     "status": "met",
-    "evidence": "Server part: music_assistant/controllers/statistics/time_series.py:285; covered by test_listening_time_groups_session_seconds_by_item in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3763."
+    "evidence": "Server part: music_assistant/controllers/statistics/time_series.py:285 groups listening time by station. Covered by test_listening_time_groups_session_seconds_by_item in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3763."
    },
    {
-    "requirement": "Finished books, e.g. \"books finished this year\" (server#9491, frontend#3811).",
+    "requirement": "Finished books, e.g. \"books finished this year\".",
     "status": "not-applicable",
-    "evidence": "Assigned to music-assistant/server#9491, not to this PR."
+    "evidence": "The backlog item assigns this to music-assistant/server#9491."
    }
   ],
   "human_points": [],
@@ -44,7 +44,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! This looks good and meets the server requirements assigned to this PR in music-assistant/backlog#696. A maintainer will take it from here.",
+  "review": "Thanks @fmunkes! This looks good and meets the server requirements in music-assistant/backlog#696 for listening time by weekday and hour, including radio, and for ranking radio stations by listening time. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -54,13 +54,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server side of backlog#696 for listening time by weekday and hour, including radio, and for top radio stations by listening time.",
+    "covers": "The server part of listening time by weekday and hour, including radio, and of top radio stations by listening time (music-assistant/backlog#696).",
     "draft": null
    }
   },
-  "summary": "No changes are needed. The server parts of the backlog item assigned to this PR are met."
+  "summary": "No changes are needed. The server requirements for listening time by weekday and hour and for top radio stations are met."
  },
- "request_id": "server-9338-refresh-0c8d9943bddf-2612271352",
- "seconds": 40.61493031699999,
- "credits": 46.77522
+ "request_id": "server-9338-refresh-0c8d9943bddf-2612280651",
+ "seconds": 37.10049405800001,
+ "credits": 42.52814
 }
