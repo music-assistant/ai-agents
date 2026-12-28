@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "dfebefe52e970cca97081b821204eff517e998a6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3465,
+   "explanation": "For a track outside the library, `add_item_to_library` starts the provider add in a separate background task outside this lock. Treating `prov_item is None` as success updates the listing even if that add fails, and a quick unlike can finish before the add, leaving the track liked on the service. Serialize the actual add and check its result before updating the listing."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1811,
+   "explanation": "Liking a track outside the library calls `add_item_to_library` before checking whether the source holds one person's likes. With sync back enabled, that writes the like to a shared Spotify, Tidal or Qobuz account even though the new shared-account rule says their likes must stay separate."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1797,
+   "explanation": "The first successful removal drops the entire library track from the previous listing and clears every mapping on that source, even when another copy's removal fails. The next sync then treats the surviving copy as a new service like and overwrites the user's unlike or dislike; only unlist the track after all relevant copies have been removed."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1867,
+   "explanation": "The marker includes only the explicit owner, although an unowned account's eligibility also depends on how many people it serves. When a shared account becomes a single-person account, an unchanged service marker can skip the sync that should import that person's likes. Include the effective recipient in the marker."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3417,
+   "explanation": "The new private `_write_library_like` and `_add_library_like` methods have multiline docstrings with parameter lists, contrary to the repository's private-method documentation convention. Reduce each to a single-line summary."
+  }
+ ],
+ "request_id": "server-9535-issue-8155876275",
+ "seconds": 27.22762059,
+ "credits": 43.71624
+}
