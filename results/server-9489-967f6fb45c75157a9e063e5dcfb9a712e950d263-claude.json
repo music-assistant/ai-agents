@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "967f6fb45c75157a9e063e5dcfb9a712e950d263",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/passkeys.py",
+   "line": 231,
+   "explanation": "The private methods and module helpers from here on have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten the docstrings of the private methods and helpers to one line each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "SignInPolicyManager.get_sign_in_options now requires a transport. Its only caller is the auth/signin_methods command, which passes it; the command itself takes no new argument, so its clients and tests keep working.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1301
+  },
+  {
+   "fact": "Every start creates missing tables before any migration, and the new table needs no data conversion, so existing version 7 databases get it without a DB_SCHEMA_VERSION bump.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2647
+  },
+  {
+   "fact": "User deletion and the orphan cleanup now share USER_LINKED_TABLES, which holds the same four tables as before plus webauthn_credentials. Every table in it has a user_id column.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 155
+  }
+ ],
+ "unread": [],
+ "summary": "Adding and managing passkeys meets the requirements for this first server step, and the changed shared code is safe for its callers. One optional docstring style point.",
+ "request_id": "server-9489-issue-8150030041",
+ "seconds": 96.52923908399998,
+ "credits": 95.4049
+}
