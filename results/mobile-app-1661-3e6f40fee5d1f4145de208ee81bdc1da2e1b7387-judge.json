@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The only caller of the sink's flush() is the scheduler, and it calls pause() on the line before. On iOS that runs pauseSink(), which tears down the AudioQueue with an immediate stop and drops the audio already handed to iOS. No path flushes while keeping the queue, so the larger reserve can't play as stale audio.",
+    "reason": "The only production caller of the sink's flush is the scheduler, and it calls pause first. On iOS, pause runs pauseSink, which stops the AudioQueue immediately and disposes of it, so the audio already handed to iOS is discarded before flush clears the PCM queue. No path flushes while leaving the queue alive.",
     "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/audio/Scheduler.kt",
     "line": 122
    }
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Opus now has about half a second of audio ready to play on iOS, much like FLAC, and the tests and updated pipeline notes cover the change.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Opus now has roughly the same half-second reserve as FLAC on iOS, and the tests and updated audio pipeline notes cover the change.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -37,9 +37,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed: the one reported issue doesn't hold, because the queue is always torn down before a flush. A test on a real iPhone is still missing."
+  "summary": "No changes needed: the one reported issue doesn't occur, because the queue is torn down before every flush. A test on a real iPhone is still unconfirmed."
  },
- "request_id": "mobile-app-1661-issue-8129436863",
- "seconds": 31.23020367800018,
- "credits": 33.3729
+ "request_id": "mobile-app-1661-refresh-3e6f40fee5d1-2612282053",
+ "seconds": 28.701597774000007,
+ "credits": 36.14148
 }
