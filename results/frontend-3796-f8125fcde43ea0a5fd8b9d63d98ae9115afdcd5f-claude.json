@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f8125fcde43ea0a5fd8b9d63d98ae9115afdcd5f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/MediaImage.vue",
+   "line": 40,
+   "explanation": "The maintainer asked for the unused props and events to be removed, but only `thumbnail` on `MediaItemThumb` is gone. No component passes `imageClass`, and no component listens to the `load` and `error` events; only the new tests check them.",
+   "fix": "Remove `imageClass` and the `load` and `error` emits, and drop the `wrapper.emitted(...)` checks from `MediaImage.test.ts`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/MediaImage.vue",
+   "line": 4,
+   "explanation": "The placeholder is removed at the moment the artwork loads, while the artwork only starts fading in from `opacity-0`. Each thumbnail therefore briefly shows an empty box instead of fading from the placeholder to the artwork, as `v-img` did.",
+   "fix": "Keep the placeholder until the fade ends, for example by wrapping it in a `<Transition>` that fades it out over the same 300ms."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No component passes the removed `thumbnail` prop to `MediaItemThumb`, so string sizes still request a 256px image and number sizes still request their own size.",
+   "file": "src/components/MediaItemThumb.vue",
+   "line": 53
+  },
+  {
+   "fact": "The only styles that reached the thumbnail's old `.v-img` root were in `ListviewItem.vue`, and all three now target `.media-item-thumb`. The other `.v-img` rule, in `PlayerFullscreen.vue`, styles that file's own `v-img`.",
+   "file": "src/components/ListviewItem.vue",
+   "line": 651
+  },
+  {
+   "fact": "`ShowCard` passes a 320px size into an art box that can be narrower. The `max-h-full` and `max-w-full` classes on the thumbnail's root keep it inside that box.",
+   "file": "src/components/MediaItemThumb.vue",
+   "line": 3
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the unused prop and events the maintainer asked to remove are still in `MediaImage`. One minor point: the restored fade starts from an empty box because the placeholder disappears at once.",
+ "request_id": "frontend-3796-push-f8125fcde43e",
+ "seconds": 90.80202811099998,
+ "credits": 55.38378
+}
