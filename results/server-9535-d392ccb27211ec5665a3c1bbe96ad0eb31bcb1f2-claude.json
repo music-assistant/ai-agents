@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d392ccb27211ec5665a3c1bbe96ad0eb31bcb1f2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3411,
+   "explanation": "The private methods `_write_library_like` and `_add_library_like` have multi-line docstrings with parameter lists, while the team's review guidelines keep private-method docstrings to one line.",
+   "fix": "Shorten both docstrings to one line, and move the note about write order to a short inline comment if it is still needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`library_tracks_are_likes` is False by default and only Spotify, Tidal and Qobuz override it, so other providers keep their favorite handling, track sync and sync marker.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 645
+  },
+  {
+   "fact": "The rename of `_user_ids_of_source` to `user_ids_of_source` leaves no caller of the old name in the repository, and `people_only` defaults to False, so the existing record and replace calls still reach the same users.",
+   "file": "music_assistant/controllers/music/favorites.py",
+   "line": 347
+  },
+  {
+   "fact": "A like is added to the last listing only after `library_add` returns True, so an add the service rejects is not treated as a removal at the next sync.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3455
+  },
+  {
+   "fact": "The new branch in `set_item_favorite` skips `provider.set_favorite` only for tracks on a one-person account of a service whose library tracks are its likes. All other items still go through the existing favorites check.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1836
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: a like is now recorded as added only after the service confirms it, and other services keep their current behavior. One optional docstring cleanup remains.",
+ "request_id": "server-9535-issue-8156221999",
+ "seconds": 194.295829426,
+ "credits": 123.20152
+}
