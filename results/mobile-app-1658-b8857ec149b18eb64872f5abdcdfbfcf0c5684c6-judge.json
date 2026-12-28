@@ -6,24 +6,49 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "removeFromPlaylist only handles success, and the page's change listeners don't refetch the playlist's tracks after a refused removal, so stale positions stay until a manual refresh. It needs the playlist to change elsewhere while the page is open, the refusal protects against removing the wrong song, and a manual playlist refresh recovers it, so it stays minor.",
+    "reason": "removeFromPlaylist only handles onSuccess, so a refused removal leaves the old positions on screen, and playlist update events refresh only the header, not the tracks. Retries can keep failing until the list is loaded again. A maintainer already raised this in issue-8164135655, so it is not raised again.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/viewmodel/ActionsViewModel.kt",
     "line": 166
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Also reload the playlist tracks when a removal fails, so a retry does not keep using stale positions.",
+    "raised_by": [
+     "issue-8164135655"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Quietly reload the tracks when the open playlist gets an update event, because the reload after a successful removal usually runs before the server task is done. The maintainer said a follow-up is fine for this.",
+    "raised_by": [
+     "issue-8164135655"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Nit: mention in architecture.md that server 2.11 refuses the removal when a uri does not match its position.",
+    "raised_by": [
+     "issue-8164135655"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good for both single songs and selections. The tests cover matching each song to the right playlist position and what happens when a song has no URI. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good for both single songs and selections. The tests cover keeping each song\u2019s URI in the same order as its position and handling a missing URI.\n\nWe have no new changes to request. The points @formatBCE raised about refreshing the track list after a removal are still open. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -37,9 +62,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: playlist removals now send each item's URI with its position, with tests. One minor point about reloading after a refused removal is left out of the review."
+  "summary": "The change is sound and has no new requested changes. A maintainer's points about reloading the track list after a removal, and a small docs nit, are still open."
  },
- "request_id": "mobile-app-1658-refresh-b8857ec149b1-2612282054",
- "seconds": 30.367317883,
- "credits": 32.61418
+ "request_id": "mobile-app-1658-refresh-b8857ec149b1-2612282116",
+ "seconds": 36.84242731799998,
+ "credits": 34.88172
 }
