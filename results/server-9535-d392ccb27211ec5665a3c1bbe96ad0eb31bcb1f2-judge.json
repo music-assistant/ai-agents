@@ -6,43 +6,24 @@
   "decisions": [
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The loop writes a like for every provider mapping, with no check for a mapping of the same account that was already handled. A library track can hold several copies on one account: match_provider collects every matching search result, and copies with the same ISRC join one row. One heart then adds each copy to the user's likes on the service.",
-    "file": "music_assistant/controllers/music/controller.py",
-    "line": 1838
-   },
-   {
-    "ids": [
      "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The first add starts before the metadata scan and the second add. It would have to outlast both, plus a later unlike by the user, to undo that unlike, which is not plausible in normal use. The same add sent twice is harmless and a test covers it as intended.",
+    "reason": "The first add starts before the track is stored and its metadata updated, and the locked add is only scheduled after that. An unlike then waits for the locked add. For the first request to finish last, it would have to outlast all of those steps, which is not plausible in normal use. The repeated add of the same track is harmless.",
     "file": "music_assistant/controllers/music/controller.py",
     "line": 1992
    },
    {
     "ids": [
-     "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "It needs an unlike during the short sync and then a new like in the service's app before the next sync. The maintainer already waived the point about changes made during a sync, which also asked to preserve removals.",
-    "file": "music_assistant/models/music_provider.py",
-    "line": 1794
-   },
-   {
-    "ids": [
+     "A2",
      "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This is the point about a like during a running sync that was already raised on this PR. The maintainer waived it as rare and healed by the next sync, and the code is unchanged.",
+    "reason": "This is the same race between a like or unlike and a running sync that was raised before, including keeping removals made during the sync. The maintainer waived it on this code as rare and self-healing. The removal variant also needs the track to be liked again on the service before the next sync.",
     "file": "music_assistant/models/music_provider.py",
-    "line": 1755
+    "line": 1757
    },
    {
     "ids": [
@@ -50,7 +31,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The marker holds only the owner, so an account without an owner that goes from several people to one keeps its marker. That change is rare, and the weekly full sync or any change in the service's library still imports the likes.",
+    "reason": "The marker holds only the owner, so an account without an owner that goes from several people to one can skip a scheduled sync. This is a rare change of setup, and a changed track listing, a sync started by the user or the weekly full sync still imports the likes.",
     "file": "music_assistant/models/music_provider.py",
     "line": 1867
    },
@@ -60,9 +41,19 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This filters an in-memory list of integers once per confirmed unlike. Even a very large library takes about a millisecond or less, far below what the event loop rule guards against, and the sync already copies the same list in one go.",
+    "reason": "This is a plain integer comparison over a cached list of ids, once per confirmed removal. Even for a very large library it stays far below the few hundred milliseconds the event loop rule is about, and it builds no media items.",
     "file": "music_assistant/models/music_provider.py",
     "line": 1796
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this commit and waived by the maintainer: a library add already writes every mapping of the account, so choosing one version per account is a wider change that does not belong in this PR.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 1838
    },
    {
     "ids": [
@@ -72,7 +63,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both new private helpers have multi-line docstrings with parameter lists, while the review guidelines keep private-method docstrings to one line.",
+    "reason": "Both new private helpers have multi-line docstrings with parameter lists, while the team's review guidelines ask for one line on private methods.",
     "file": "music_assistant/controllers/music/controller.py",
     "line": 3411
    }
@@ -80,7 +71,107 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A like given while a sync is running can lose its heart until the next sync.",
+    "point": "Send a like to the service for tracks that are already in the Music Assistant library.",
+    "raised_by": [
+     "review-5073744245"
+    ],
+    "settled_by": [
+     "pullreview-6532634613"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Take a removed track out of the saved list once the service confirms the removal, so liking it again in the service's app restores the heart.",
+    "raised_by": [
+     "review-5073744253"
+    ],
+    "settled_by": [
+     "pullreview-6532634613"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "On a shared account without an owner, one user's heart must not override another user's dislike.",
+    "raised_by": [
+     "review-5073744263"
+    ],
+    "settled_by": [
+     "pullreview-6532634613"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "On a shared account without an owner, removing a heart must not erase another user's like.",
+    "raised_by": [
+     "review-5073744276"
+    ],
+    "settled_by": [
+     "pullreview-6532634613"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Do not count the Home Assistant service account as a second person.",
+    "raised_by": [
+     "review-5075685170"
+    ],
+    "settled_by": [
+     "pullreview-6532944395"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Clear the library status of all of a track's entries on the account after a confirmed removal.",
+    "raised_by": [
+     "review-5075685181"
+    ],
+    "settled_by": [
+     "pullreview-6532944395"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Undoing a like before the next sync must take the newly added track back out of the library.",
+    "raised_by": [
+     "review-5075685184"
+    ],
+    "settled_by": [
+     "pullreview-6532944395"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Include the account's owner in the sync marker, so a new owner gets their likes at the next sync.",
+    "raised_by": [
+     "review-5075685189"
+    ],
+    "settled_by": [
+     "pullreview-6532944395"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Process a quick unlike and like of the same track in order.",
+    "raised_by": [
+     "review-5075685194"
+    ],
+    "settled_by": [
+     "pullreview-6532944395"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Record a liked track as added only after the service confirms it.",
+    "raised_by": [
+     "review-5075938322"
+    ],
+    "settled_by": [
+     "pullreview-6533096367"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep likes and removals made while a library sync is running.",
     "raised_by": [
      "review-5075938334"
     ],
@@ -90,84 +181,14 @@
     "status": "waived"
    },
    {
-    "point": "A like on a track already in the Music Assistant library must still reach the service.",
+    "point": "Like only one version of a track per account when several versions are linked.",
     "raised_by": [
-     "review-5073744245"
+     "review-5076064143"
     ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Liking a track again in the service's app before the next sync must bring its heart back.",
-    "raised_by": [
-     "review-5073744253"
+    "settled_by": [
+     "review-5076080686"
     ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "On a shared account without an owner, one user's heart must not override another user's dislike.",
-    "raised_by": [
-     "review-5073744263"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "On a shared account without an owner, removing a heart must not erase another user's like.",
-    "raised_by": [
-     "review-5073744276"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "The Home Assistant service account must not count as a second person.",
-    "raised_by": [
-     "review-5075685170"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Removing a heart must clear the library status of all entries of the track on that account.",
-    "raised_by": [
-     "review-5075685181"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Undoing a like before the next sync must take the newly added track out of the library again.",
-    "raised_by": [
-     "review-5075685184"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "A change of account owner must change the sync marker.",
-    "raised_by": [
-     "review-5075685189"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Removing a heart and quickly putting it back must be handled in order.",
-    "raised_by": [
-     "review-5075685194"
-    ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "A like the service failed to add must not be recorded as added and then erased by the next sync.",
-    "raised_by": [
-     "review-5075938322"
-    ],
-    "settled_by": [],
-    "status": "addressed"
+    "status": "waived"
    }
   ],
   "hardware": {
@@ -176,15 +197,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The approach looks sound and leaves favorites on other services unchanged. One issue remains.\n\nThe failed add from the last review is fixed. Music Assistant now records a track as added only after the service confirms it, and a test covers the case where the add fails.\n\n**Requested changes**\n\n1. [PROBLEM] One heart can add several copies of the same track to a user's likes on the same account (see the comment on `controller.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/music/controller.py",
-    "line": 1838,
-    "body": "[PROBLEM] If a track in Music Assistant matches both the single and album versions on the same account, liking it adds both versions to the user's likes on the service. Like just one version per account, choosing one already in that account's library if possible and otherwise one that's available. Add a test with two versions on the same account, and keep removing both when the user removes the heart.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! This looks good. There are no further changes to request, and a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -197,9 +211,9 @@
     "draft": null
    }
   },
-  "summary": "One problem remains: a single heart can add several copies of the same track to the user's likes on the service. The earlier requested changes are fixed or waived."
+  "summary": "No requested changes: the earlier points are fixed or waived by the maintainer. Only two minor points remain."
  },
- "request_id": "server-9535-issue-8156221999",
- "seconds": 94.56428485800001,
- "credits": 79.79902
+ "request_id": "server-9535-issue-8159787162",
+ "seconds": 66.88174795599991,
+ "credits": 56.57502
 }
