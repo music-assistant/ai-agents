@@ -7,34 +7,22 @@
    {
     "ids": [
      "A1",
-     "B3",
-     "C3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The wrapper is unnecessary: the class could sit on v-img itself. But no layout breakage was found: the image keeps its own size and square ratio, and the callers that pass a class (ShowCard, ArtistTopTracksRow) still work on the wrapper. It is a simplification, and a maintainer already raised it on this line.",
-    "file": "src/components/MediaItemThumb.vue",
-    "line": 2
-   },
-   {
-    "ids": [
-     "A2",
-     "B1",
+     "B2",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The old tooltip had location=\"bottom\". TooltipContent now has no side, so it opens above by default, while the same badge in PanelviewItem.vue uses side=\"bottom\". Small visual difference, already raised by a maintainer.",
+    "reason": "The old tooltip was set to open below the badge. TooltipContent now has no side, so it opens above, while the same badge in PanelviewItem.vue uses side=\"bottom\". A maintainer already raised this in review-5079096395.",
     "file": "src/components/ListviewItem.vue",
     "line": 264
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "size=\"icon\" is size-9 (36px), while a maintainer measured 40px on main; icon-lg is size-10 (40px). The -10px right margin puts part of the button under the menu button, so the usable tap area shrinks a little. The button still works, and a maintainer already raised it.",
+    "reason": "The button base style is rounded-md and nothing here overrides it, so the hover and focus shape is no longer round like the menu button beside it. A maintainer already asked for rounded-full in review-5079096371.",
     "file": "src/components/ListviewItem.vue",
     "line": 321
    },
@@ -44,66 +32,63 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The Button base class is rounded-md and nothing here overrides it, so the hover and focus shape is a rounded square next to the round menu button. Cosmetic, and a maintainer's suggestion on this button already adds rounded-full.",
+    "reason": "size=\"icon\" is size-9 (36px), smaller than the 40px button it replaces, and the -10px right margin still applies. The button still works, but its tap area shrinks. A maintainer already asked for icon-lg in review-5079096371.",
     "file": "src/components/ListviewItem.vue",
-    "line": 322
+    "line": 321
+   },
+   {
+    "ids": [
+     "A3",
+     "B1",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The wrapper is unnecessary, because the class can sit on v-img itself. No caller was found to break: the two that pass a class still work with it on the wrapper. This is a simplification, not a defect, and a maintainer already raised it in review-5079096408.",
+    "file": "src/components/MediaItemThumb.vue",
+    "line": 2
    }
   ],
   "spec": [
    {
     "requirement": "ListviewItem.vue: replace v-item-group, the VTooltip import and the md:album font icon.",
     "status": "met",
-    "evidence": "src/components/ListviewItem.vue:190 uses the Lucide Disc icon and src/components/ListviewItem.vue:407 imports the shadcn tooltip; no v-item-group, vuetify import or md: icon is left in the file."
+    "evidence": "src/components/ListviewItem.vue:190 uses the Lucide Disc icon and src/components/ListviewItem.vue:255 uses the shadcn Tooltip. No v-item-group or Vuetify import is left in the file."
    },
    {
-    "requirement": "Keep the media rows looking and behaving the same.",
-    "status": "partly-met",
-    "evidence": "Small differences remain: the hi-res tooltip opens above instead of below (src/components/ListviewItem.vue:264), and the touch play button is 36px and no longer round (src/components/ListviewItem.vue:321). A maintainer also reports that the disc icon went from 24px filled to 16px outlined (src/components/ListviewItem.vue:190)."
-   },
-   {
-    "requirement": "Done when: no <v-*> remains in ListviewItem.vue.",
+    "requirement": "Done when: no <v-*> remains in the file (for ListviewItem.vue, the file this PR covers).",
     "status": "met",
-    "evidence": "A search of src/components/ListviewItem.vue finds no <v-*> elements, vuetify import or --v-theme variable."
+    "evidence": "A search of src/components/ListviewItem.vue finds no v-* component tags, Vuetify classes or Vuetify theme variables."
+   },
+   {
+    "requirement": "Keep the rows looking and behaving the same.",
+    "status": "partly-met",
+    "evidence": "Small differences remain: the hi-res tooltip opens above the badge (src/components/ListviewItem.vue:264), the touch play button is 36px and no longer round (src/components/ListviewItem.vue:321), and the disc icon is now a 16px outline (src/components/ListviewItem.vue:190). A maintainer already raised all three."
+   },
+   {
+    "requirement": "Selection still works.",
+    "status": "met",
+    "evidence": "src/components/ListviewItem.vue:21 and src/components/ListviewItem.vue:609: the checkbox and the row's select handling are not changed by the diff."
    },
    {
     "requirement": "MediaItemThumb.vue: replace v-img, useTheme and the .v-avatar CSS, keeping lazy loading, placeholders, square sizing and fallbacks.",
     "status": "not-applicable",
-    "evidence": "The PR covers ListviewItem.vue only; src/components/MediaItemThumb.vue:3 keeps v-img and only gains a wrapper with a class."
+    "evidence": "This PR covers only ListviewItem.vue. It touches MediaItemThumb.vue just to add a class name."
    },
    {
-    "requirement": "MediaItemImages.vue and the DetailAdminCard.vue CSS that targets Vuetify classes.",
+    "requirement": "MediaItemImages.vue, DetailAdminCard.vue, Chapters.vue and PanelviewItem.vue.",
     "status": "not-applicable",
-    "evidence": "Already checked off in the backlog item and not part of this PR."
+    "evidence": "Already ticked in backlog#246 and not part of this PR."
    },
    {
-    "requirement": "Chapters.vue: ui/item rows.",
+    "requirement": "ItemsListing.vue: grid and dividers, infinite scroll and virtual scroll, with paging, retry and end states, scroll restoration and long-list performance kept.",
     "status": "not-applicable",
-    "evidence": "Already checked off in the backlog item and not part of this PR."
-   },
-   {
-    "requirement": "PanelviewItem.vue: v-tooltip and v-btn.",
-    "status": "not-applicable",
-    "evidence": "Already checked off in the backlog item and not part of this PR."
-   },
-   {
-    "requirement": "ItemsListing.vue: grid and dividers, v-infinite-scroll and v-virtual-scroll.",
-    "status": "not-applicable",
-    "evidence": "The PR covers ListviewItem.vue only and does not touch ItemsListing.vue."
-   },
-   {
-    "requirement": "Done when: paging, retry and end states, selection, scroll restoration and long-list performance still work.",
-    "status": "not-applicable",
-    "evidence": "Paging, scrolling and list states live in ItemsListing.vue, which this PR does not touch; the row's selection code in src/components/ListviewItem.vue is not in the diff."
-   },
-   {
-    "requirement": "InfoHeader is not ported.",
-    "status": "not-applicable",
-    "evidence": "The PR does not touch InfoHeader."
+    "evidence": "This PR covers only ListviewItem.vue and doesn't change ItemsListing.vue."
    }
   ],
   "human_points": [
    {
-    "point": "Keep the touch play button at 40px and round, with size icon-lg and rounded-full.",
+    "point": "Keep the touch play button at 40px and round, using icon-lg and rounded-full.",
     "raised_by": [
      "review-5079096371"
     ],
@@ -119,7 +104,7 @@
     "status": "open"
    },
    {
-    "point": "The MediaItemThumb.vue change conflicts with #3796: preferably merge that first and drop this file and the three selector changes, or put the class on v-img without the wrapper.",
+    "point": "The MediaItemThumb.vue change conflicts with #3796. Preferably merge #3796 first and rebase; otherwise put the class on v-img and drop the wrapper.",
     "raised_by": [
      "review-5079096408"
     ],
@@ -127,7 +112,7 @@
     "status": "open"
    },
    {
-    "point": "Add screenshots that show the replaced elements: the disc number, the hi-res badge with its tooltip and the touch play button.",
+    "point": "Add screenshots that show the three replaced elements: the disc number, the hi-res badge with its tooltip, and the touch play button.",
     "raised_by": [
      "pullreview-6536781414"
     ],
@@ -143,7 +128,7 @@
     "status": "open"
    },
    {
-    "point": "Show the disc icon change, from 24px filled to 16px outlined, and mention it in the description, which says there is no visual change.",
+    "point": "Show the changed disc icon and mention it in the description, which says there is no visual change.",
     "raised_by": [
      "pullreview-6536781414"
     ],
@@ -151,7 +136,7 @@
     "status": "open"
    },
    {
-    "point": "Remove the rgb(var(--v-theme-primary)) bullet from the description, as it is no longer part of the diff.",
+    "point": "The rgb(var(--v-theme-primary)) bullet in the description is no longer part of the diff.",
     "raised_by": [
      "pullreview-6536781414"
     ],
@@ -164,7 +149,9 @@
      "pullreview-6532423061",
      "review-5075518855"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6533399082"
+    ],
     "status": "addressed"
    },
    {
@@ -173,7 +160,9 @@
      "pullreview-6532423061",
      "review-5075518874"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6533399082"
+    ],
     "status": "addressed"
    }
   ],
@@ -183,7 +172,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! The Vuetify replacement in `ListviewItem.vue` looks good, though the rows don't yet look exactly the same as before, as backlog#246 asks.\n\nBoth earlier fixes are in place: the mobile play icon stays at 11px, and placeholders for missing artwork get the usual hover and muted effects again.\n\nWe have no new requests. The existing comments on the touch play button's size and shape, the hi-res tooltip's position, the thumbnail wrapper in `MediaItemThumb.vue` and its overlap with #3796, and the screenshots and PR description are still open. A maintainer will take it from here.",
+  "review": "Thanks @dmoo500! The Vuetify replacement looks good and covers everything in backlog#246 for `ListviewItem.vue`. A few small visual differences remain, but we have no new changes to request.\n\nPlease address the open comments on the touch play button, the hi-res tooltip position, the thumbnail wrapper and its overlap with #3796, and the screenshots and PR description. Once those are resolved, a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -193,13 +182,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the ListviewItem.vue part of backlog#246: replaces its remaining Vuetify icon, image, tooltip and button. The MediaItemThumb.vue and ItemsListing.vue conversions are not included.",
+    "covers": "The ListviewItem.vue item of backlog#246: replaces its remaining Vuetify components, the VTooltip import and the md:album icon.",
     "draft": null
    }
   },
-  "summary": "The Vuetify replacement in ListviewItem.vue is complete, with only minor visual differences left. A maintainer already raised all of them and they are still open, so there are no new requested changes."
+  "summary": "The Vuetify removal in ListviewItem.vue is complete, and the review found only minor points. A maintainer has already raised all of them, and they are still open."
  },
- "request_id": "frontend-3832-refresh-c769691096fa-2612282133",
- "seconds": 72.73570195699997,
- "credits": 49.5839
+ "request_id": "frontend-3832-refresh-c769691096fa-2612282137",
+ "seconds": 82.19669453200001,
+ "credits": 53.7906
 }
