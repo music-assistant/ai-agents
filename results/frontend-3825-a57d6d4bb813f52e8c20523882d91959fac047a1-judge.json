@@ -7,34 +7,34 @@
    {
     "ids": [
      "A1",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The item context menu closes from a document pointerdown listener in the capture phase, before the toaster's bubble-phase stop runs, and its exempt selector doesn't include the toaster. The menu closed on such a press before this PR too, so only the description's claim falls short.",
-    "file": "src/layouts/default/ItemContextMenu.vue",
-    "line": 317
-   },
-   {
-    "ids": [
-     "B1",
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Only pointerdown and click are stopped, and PopoverContent adds no focus-outside exemption for toasts, so a non-modal popover can probably still close when a toast takes focus. The reka-ui source isn't in the checkout, so this is not proven here. A press on a toast already closed popovers before this PR and the toast's action isn't blocked, so it is a small remaining gap, not a regression.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Popovers do close through the focus change, but they did so before this PR and the toast button still works on that click. The maintainer who wrote the PR confirmed this is intended, and the description now says popovers still close. The fix targets modal dialogs.",
     "file": "src/components/ui/sonner/Sonner.vue",
     "line": 29
    },
    {
     "ids": [
-     "B2"
+     "A2",
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Every mount in the test file runs the same App code, so if the capture option were dropped, the leftover listeners would miss the stopped click too and the test would still fail. The missing cleanup on unmount predates this PR, and App is the root component, so it has no effect in normal use.",
-    "file": "tests/App.test.ts",
-    "line": 542
+    "reason": "The capture-phase handler does close the item menu, but only the pointerdown is held back, so the toast button still gets its click. The maintainer who wrote the PR decided the menu should close on any outside press, and the description now says so.",
+    "file": "src/layouts/default/ItemContextMenu.vue",
+    "line": 306
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Listeners from earlier mounts can stay on the window and call the same mock, so the test does not isolate the current mount. All mounts run the same code, though, so going back to a bubble-phase listener would still make the test fail. The missing unmount cleanup predates this PR and matters little for the root component.",
+    "file": "src/App.vue",
+    "line": 590
    }
   ],
   "spec": [],
@@ -45,7 +45,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good. Toasts work over an open dialog without losing the first click, and keyboard users can now see when the dialog\u2019s close button has focus.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @stvncode! This looks good. The tests cover using a toast over an open dialog and making sure a toast click still counts as the first click. The focus ring also makes it clear when the dialog\u2019s close button has keyboard focus.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "The fix for using toasts over an open dialog looks sound and is covered by tests. Only minor gaps remain, for the item context menu and non-modal popovers, so no changes are requested."
+  "summary": "No changes are needed. The item menu and popovers still closing on a toast press is intended and described in the PR; the only remaining point is a minor one about test isolation."
  },
- "request_id": "frontend-3825-push-a57d6d4bb813",
- "seconds": 55.640972360999996,
- "credits": 44.62354
+ "request_id": "frontend-3825-refresh-a57d6d4bb813-2612281041",
+ "seconds": 36.93926282299999,
+ "credits": 33.61116
 }
