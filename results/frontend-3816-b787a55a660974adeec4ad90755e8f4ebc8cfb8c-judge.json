@@ -6,106 +6,92 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Inside an ItemGroup, Item renders a listitem wrapper, so the group's direct-child grid classes land on that wrapper and not on the account row. The row itself spans all columns and keeps its own flex column, so the heading and fields still stack.",
+    "reason": "Inside an ItemGroup, Item renders a listitem wrapper, and the group's direct-child grid classes apply to that wrapper. The account row's own element is one level deeper, spans all columns and keeps its flex-col layout, so its heading and fields stay stacked.",
     "file": "src/components/ui/item/Item.vue",
     "line": 42
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Provider management (CONFIG_PROVIDERS_WRITE) can't be granted to a custom role: managing all sources, server settings and system maintenance stay with the admin role. People who can open this page in normal use can therefore open both linked pages too.",
+    "reason": "Delegated provider management without the other scopes can't be set up: config.providers.write, config.core.write and system.manage are all left out of the scopes a custom role can be granted and stay with the admin role. Anyone who can open this page can therefore open both links.",
     "file": "src/helpers/roles.ts",
     "line": 58
    }
   ],
   "spec": [
    {
-    "requirement": "Frontend: \"Music Assistant account\" is the first row on the Sign-in methods settings page.",
+    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page, with the password switch and the addresses passkeys work on, with tests and screenshots.",
     "status": "met",
-    "evidence": "src/views/settings/SignInMethodsSettings.vue:10 and src/components/settings/providers/ProviderListPanel.vue:66; covered by tests/components/settings/ProviderListPanel.test.ts"
+    "evidence": "src/components/settings/providers/ProviderListPanel.vue:66 puts the row first; src/components/settings/sign-in/AccountSignInRow.vue:57 has the switch and :68 the passkey addresses. Covered by tests/components/settings/AccountSignInRow.test.ts and ProviderListPanel.test.ts; screenshots are in the description."
    },
    {
-    "requirement": "The account row holds the password switch.",
-    "status": "met",
-    "evidence": "src/components/settings/sign-in/AccountSignInRow.vue:56; covered by tests/components/settings/AccountSignInRow.test.ts"
-   },
-   {
-    "requirement": "The account row shows the addresses passkeys work on.",
-    "status": "met",
-    "evidence": "src/components/settings/sign-in/AccountSignInRow.vue:67; covered by \"where passkeys work\" in tests/components/settings/AccountSignInRow.test.ts"
-   },
-   {
-    "requirement": "The settings page change comes with tests and screenshots.",
-    "status": "met",
-    "evidence": "tests/components/settings/AccountSignInRow.test.ts and tests/components/settings/ProviderListPanel.test.ts; the PR description has three screenshots"
-   },
-   {
-    "requirement": "Models: PasskeyInfo and SignInOptions.passkey_rp_id.",
+    "requirement": "What we build: sign in with a passkey on the Music Assistant account in every browser, on the remote app, on installs with their own HTTPS domain, and in the mobile and desktop app.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/models#550, outside this PR."
+    "evidence": "This PR covers only the account row on the Sign-in methods settings page."
    },
    {
-    "requirement": "Server: store, register, list, rename and delete passkeys, with the RP ID rules.",
+    "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/server#9489, outside this PR."
+    "evidence": "Ticked in the backlog item, in music-assistant/models#550."
    },
    {
-    "requirement": "Server: sign in with a passkey, and count passkeys for the policy and last-method guards.",
+    "requirement": "server: webauthn_credentials, register a passkey, list, rename and delete, RP ID rules.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/server#9490, outside this PR."
+    "evidence": "Ticked in the backlog item, in music-assistant/server#9489."
    },
    {
-    "requirement": "Server: a sign-in page on the server's own HTTPS address.",
+    "requirement": "server: sign in with a passkey, passkeys count for the policy and last-method guards.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/server#9502, outside this PR."
+    "evidence": "Ticked in the backlog item, in music-assistant/server#9490."
    },
    {
-    "requirement": "Frontend: Passkeys card in the profile.",
+    "requirement": "server: a sign-in page on the server's own HTTPS address.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/frontend#3810, outside this PR."
+    "evidence": "Ticked in the backlog item, in music-assistant/server#9502."
    },
    {
-    "requirement": "Frontend: \"Sign in with a passkey\" on the login page.",
+    "requirement": "frontend: Passkeys card in the profile.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/frontend#3815, outside this PR."
+    "evidence": "Ticked in the backlog item, in music-assistant/frontend#3810."
    },
    {
-    "requirement": "Mobile app: native passkeys on iOS and Android, with the association files.",
+    "requirement": "frontend: \"Sign in with a passkey\" on the login page.",
     "status": "not-applicable",
-    "evidence": "A separate checklist item, outside this PR."
+    "evidence": "Ticked in the backlog item, in music-assistant/frontend#3815."
    },
    {
-    "requirement": "Docs.",
+    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files on the remote app's address.",
     "status": "not-applicable",
-    "evidence": "A separate checklist item, outside this PR."
+    "evidence": "Separate open checklist item, outside this PR."
+   },
+   {
+    "requirement": "docs",
+    "status": "not-applicable",
+    "evidence": "Separate open checklist item, outside this PR."
    }
   ],
   "human_points": [
    {
-    "point": "Only reserve space for the Login page card when the card will appear.",
+    "point": "Only reserve space for the Login page card when the card will appear, so the list doesn't jump up.",
     "raised_by": [
      "review-5067828660"
     ],
-    "settled_by": [
-     "pullreview-6523109665"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Keep the account row's layout stable until both the sign-in settings and the passkey addresses have loaded or failed.",
+    "point": "Keep a placeholder in the account row until both the sign-in settings and the passkey addresses have loaded or failed, so the list doesn't jump down.",
     "raised_by": [
      "review-5067900873"
     ],
-    "settled_by": [
-     "pullreview-6523392080"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -115,7 +101,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This meets the Sign-in methods requirement in music-assistant/backlog#196 and is covered by tests.\n\nBoth earlier layout issues are fixed. The Login page card only shows a placeholder when the server has a sign-in provider, and the account row keeps its placeholder until both the sign-in settings and passkey addresses have loaded or failed.\n\nThis looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This meets the Sign-in methods requirement in music-assistant/backlog#196 and is covered by tests.\n\nBoth earlier layout issues are fixed. The Login page card only reserves space while loading if the server has a sign-in provider. The account row keeps its placeholder until the sign-in settings and passkey addresses have both finished loading or failed.\n\nThis looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -125,13 +111,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The Sign-in methods settings page: the Music Assistant account as the first row, with the password switch and the addresses passkeys work on, plus tests and screenshots.",
+    "covers": "The Music Assistant account as the first row on the Sign-in methods settings page, with the password switch and the addresses passkeys work on.",
     "draft": null
    }
   },
-  "summary": "No changes needed: the settings page requirement is met and both earlier layout issues are fixed."
+  "summary": "No changes needed: both new findings were disproved against the code, and the earlier layout issues are fixed. The PR meets its part of music-assistant/backlog#196."
  },
- "request_id": "frontend-3816-issue-8155664717",
- "seconds": 56.859822226000006,
- "credits": 72.18986
+ "request_id": "frontend-3816-refresh-b787a55a6609-2612281629",
+ "seconds": 65.66191988199999,
+ "credits": 71.67886
 }
