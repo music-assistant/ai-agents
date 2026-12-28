@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "857ee4010d68b5d6483a09bada31c6b5cc442c90",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 708,
+   "explanation": "The artist must equal one single credited artist, so a history entry credited as \"FISHER & LAUREL\" or \"Calvin Harris feat. Rihanna\" never matches a provider track that lists those artists separately. These plays get no candidate, even with `search_by_title`, so they can't be imported.",
+   "fix": "Also accept `compare_artist_credit(artist, track.artists)` from `helpers/compare.py`, as the track lookup by name in `controllers/music/controller.py` does, and add a test with a combined credit."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 249,
+   "explanation": "`get_play_history_events` returns the full `to_dict()` of up to 50 plays, including image and artist reference data, while the other MCP listing tools return compact items. This makes the response larger than a model needs.",
+   "fix": "Return `_compact_item(item)` plus `event_id` and `played_at`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_play_history` keeps its parameters, default media types, limit checks and ordering, because the extracted row helper still applies the old defaults when `media_types` is None. Only the new event listing passes its own default types.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 631
+  },
+  {
+   "fact": "The new mixin constructors are safe because `StatisticsController` calls `super().__init__(mass)` and each new `__init__` passes `mass` along, so both the candidate cache and the pending wrap state are set up.",
+   "file": "music_assistant/controllers/statistics/controller.py",
+   "line": 25
+  },
+  {
+   "fact": "Clearing the wrap cache by user ID covers every season and timezone and leaves other users alone, because the user ID is the first argument of the cached method and the prefix delete ends in a dot.",
+   "file": "music_assistant/controllers/cache/helpers.py",
+   "line": 279
+  },
+  {
+   "fact": "The import needs no database migration: it writes only to columns the play history table already has, including `artists` and `duration`.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 342
+  },
+  {
+   "fact": "The new API commands come with an `API_SCHEMA_VERSION` of 146 in the merged code, up from 145 in the diff's base.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: plays credited to several artists as one name can't be matched or imported. One minor point about the size of the MCP history response.",
+ "request_id": "server-8786-push-857ee4010d68",
+ "seconds": 141.374846084,
+ "credits": 164.83888
+}
