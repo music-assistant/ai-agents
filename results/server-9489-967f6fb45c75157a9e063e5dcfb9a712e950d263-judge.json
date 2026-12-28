@@ -6,87 +6,92 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1",
-     "C2"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Several private methods and module helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only and doesn't change behaviour.",
+    "reason": "start_registration is the only caller of _add_challenge and always passes a user ID, so None is unused in this PR. It is harmless and prepares for the sign-in step that follows.",
     "file": "music_assistant/controllers/webserver/passkeys.py",
-    "line": 231
+    "line": 63
    },
    {
     "ids": [
+     "A2",
+     "B1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The only caller of _add_challenge passes user.user_id, so None is never used in this PR. It is harmless and meant for the sign-in step that follows.",
+    "reason": "Several private methods and module helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line. This is style only and does not affect behaviour.",
     "file": "music_assistant/controllers/webserver/passkeys.py",
-    "line": 63
+    "line": 231
    }
   ],
   "spec": [
    {
     "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id.",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/models#550; this PR only uses them."
+    "evidence": "Delivered in music-assistant/models#550; this PR uses them in music_assistant/controllers/webserver/passkeys.py:25 and music_assistant/controllers/webserver/sign_in_policy.py:139."
    },
    {
     "requirement": "server: store passkeys in webauthn_credentials.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/auth.py:2797; tests/controllers/webserver/test_auth_db_migration.py, test_a_version_7_database_without_the_passkey_table_gets_it"
+    "evidence": "music_assistant/controllers/webserver/auth.py:2797"
    },
    {
     "requirement": "server: register a passkey.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/auth.py:2349 and :2368; tests/controllers/webserver/test_passkeys.py:177"
+    "evidence": "music_assistant/controllers/webserver/auth.py:2349 and 2368; tests/controllers/webserver/test_passkeys.py:177"
    },
    {
     "requirement": "server: list, rename and delete passkeys.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/auth.py:2400, :2417 and :2431; tests/controllers/webserver/test_passkeys.py:587"
+    "evidence": "music_assistant/controllers/webserver/auth.py:2400, 2417 and 2431; tests/controllers/webserver/test_passkeys.py:587"
    },
    {
-    "requirement": "server: RP ID rules (the external URL's host, app.music-assistant.io on the remote app).",
+    "requirement": "server: RP ID rules: the external URL's host, and app.music-assistant.io on the remote app.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/passkeys.py:231 and :243, which refuses addresses without https and IP addresses; tests/controllers/webserver/test_passkeys.py:241"
+    "evidence": "music_assistant/controllers/webserver/passkeys.py:231; tests/controllers/webserver/test_passkeys.py:241"
+   },
+   {
+    "requirement": "Passkeys cannot work on http://<ip>:8095 or .local.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/passkeys.py:243 only accepts an External URL with https and a host name that is not an IP address, so the plain http local addresses are refused."
    },
    {
     "requirement": "server: sign in with a passkey, passkeys count for the policy and last-method guards.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the first server step; this is in music-assistant/server#9490."
+    "evidence": "The PR covers only the first server step; this part is in music-assistant/server#9490."
    },
    {
     "requirement": "server: a sign-in page on the server's own HTTPS address.",
     "status": "not-applicable",
-    "evidence": "Outside this PR; this is in music-assistant/server#9502."
+    "evidence": "Covered by music-assistant/server#9502."
    },
    {
     "requirement": "frontend: Passkeys card in the profile.",
     "status": "not-applicable",
-    "evidence": "Outside this PR; this is in music-assistant/frontend#3810."
+    "evidence": "Covered by music-assistant/frontend#3810."
    },
    {
     "requirement": "frontend: \"Sign in with a passkey\" on the login page.",
     "status": "not-applicable",
-    "evidence": "Outside this PR; this is in music-assistant/frontend#3815."
+    "evidence": "Covered by music-assistant/frontend#3815."
    },
    {
     "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page, with the password switch and passkey addresses.",
     "status": "not-applicable",
-    "evidence": "Outside this PR; this is in music-assistant/frontend#3816."
+    "evidence": "Covered by music-assistant/frontend#3816."
    },
    {
-    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io.",
+    "requirement": "mobile app: native passkeys on iOS and Android, with the association files on the remote app's address.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the first server step."
+    "evidence": "Outside this PR, which covers only the first server step."
    },
    {
-    "requirement": "docs.",
+    "requirement": "docs",
     "status": "not-applicable",
-    "evidence": "A separate backlog item; the PR covers only the first server step."
+    "evidence": "A separate backlog step; this PR covers only the first server step."
    }
   ],
   "human_points": [],
@@ -96,7 +101,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the requirements for the first server step of music-assistant/backlog#196.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and covers everything needed for the first server step of music-assistant/backlog#196.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -106,13 +111,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The first server step of music-assistant/backlog#196: storing, registering, listing, renaming and deleting passkeys, and the rules for which address they work on.",
+    "covers": "The first server step of music-assistant/backlog#196: storing, registering, listing, renaming and deleting passkeys, and the rules for which addresses they work on. Signing in with a passkey follows separately.",
     "draft": null
    }
   },
-  "summary": "No critical issues or problems; only minor style points were confirmed. The first server step of the passkeys backlog item is met."
+  "summary": "Only minor style and simplification points were confirmed. The first server step of the passkeys backlog item is met, with no requested changes."
  },
- "request_id": "server-9489-issue-8150596859",
- "seconds": 36.927327627,
- "credits": 38.5237
+ "request_id": "server-9489-push-967f6fb45c75",
+ "seconds": 32.694857658000004,
+ "credits": 34.80684
 }
