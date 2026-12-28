@@ -1,0 +1,123 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3be7b46b2fec67550add7b4432f96a682413daa2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/AndroidManifest.xml",
+   "line": 13,
+   "explanation": "The shared manifest still requests `CAMERA`, so the F-Droid build asks for a permission it can't use: its only camera feature, the QR scanner, is gone. F-Droid shows permissions to users before they install.",
+   "fix": "Add `androidApp/src/fdroid/AndroidManifest.xml` that removes `android.permission.CAMERA` with `tools:node=\"remove\"`, which also covers a copy merged in from a library."
+  },
+  {
+   "severity": "minor",
+   "file": "docs/F-DROID.md",
+   "line": 50,
+   "explanation": "F-Droid signs with its own key, but the submission steps don't mention adding that key's fingerprint to `.well-known/assetlinks.json`. Without it, Android can't verify `https://www.music-assistant.io/app/...` links for F-Droid installs, so they won't open in the app automatically.",
+   "fix": "Add a step to put the F-Droid certificate's SHA-256 fingerprint in `assetlinks.json` and on the website once the first build is published."
+  },
+  {
+   "severity": "minor",
+   "file": "build.gradle.kts",
+   "line": 87,
+   "explanation": "The fallback list of Detekt source folders has no `play` or `fdroid`. If the Kotlin extension doesn't expose the flavor source sets, Detekt silently skips the new folders, including `WearDataLayerLink.kt`, which was covered before the move; reading the code alone doesn't settle this.",
+   "fix": "Add `\"play\"` and `\"fdroid\"` to the list."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/ConnectScreen.kt",
+   "line": 675,
+   "explanation": "No test covers the scan button showing only when a `QrScanner` is bound. The shared Koin test rule doesn't load `storeModule()`, so a missing binding in the Play build would hide the button without failing a test.",
+   "fix": "Add a UI test that opens the WebRTC tab with and without a fake `QrScanner` and checks the button."
+  },
+  {
+   "severity": "minor",
+   "file": "docs/app-documentation/connection-to-server-webrtc.md",
+   "line": 15,
+   "explanation": "The user guide tells everyone to tap the QR code icon, but the F-Droid version doesn't have it.",
+   "fix": "Add that the F-Droid version has no scanner, so the Remote ID must be typed or pasted."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 179,
+   "explanation": "The comment says Android binds `WearDataLayerLink`, but now only the `play` flavor does. The `fdroid` flavor uses the no-op fallback, like iOS.",
+   "fix": "Say that the Android `play` flavor binds it, and that `fdroid` and iOS fall back to the no-op."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only consumer of the `WatchLink` binding resolves it with `getOrNull` and falls back to a no-op, so the `fdroid` flavor starts safely without one.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 184
+  },
+  {
+   "fact": "`storeModule()` is passed to `initKoin` with the other platform modules and loaded in the same `modules(...)` call, so the eager `WatchConfigPublisher` still gets the Play binding.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/initKoin.kt",
+   "line": 30
+  },
+  {
+   "fact": "`ConnectScreen` is the only user of the QR scanner, and it shows both the button and the dialog only when a scanner is bound.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/ConnectScreen.kt",
+   "line": 621
+  },
+  {
+   "fact": "iOS keeps QR scanning because `iosModule()` binds the same scanner with the same options as before.",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/IosModule.kt",
+   "line": 40
+  },
+  {
+   "fact": "The release tag now points to a commit on top of `main`. The next release's `PREV_TAG..HEAD` range still starts at the right place, because that commit's parent is on `main`.",
+   "file": ".github/workflows/android-release.yml",
+   "line": 95
+  }
+ ],
+ "unread": [
+  {
+   "file": "fastlane/metadata/android/en-US/images/featureGraphic.png",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/icon.png",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/7.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/8.jpg",
+   "why": "a binary image, not opened"
+  }
+ ],
+ "summary": "The Play and F-Droid split looks sound, and the earlier privacy text point is resolved. Six minor points remain, mainly an unused camera permission and web link verification for F-Droid installs.",
+ "request_id": "mobile-app-1667-push-3be7b46b2fec",
+ "seconds": 226.1095478,
+ "credits": 124.4243
+}
