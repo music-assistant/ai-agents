@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "909af7dfbe081769c02b0cc78a3079933dc7bce9",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The one-time code path no longer catches RateLimited around complete_authorization. The Home Assistant provider turns every unexpected exception into a LoginFlowError, so it does not rely on that catch.",
+   "file": "music_assistant/providers/hass_auth/__init__.py",
+   "line": 175
+  },
+  {
+   "fact": "The OpenID Connect sign-in turns the client's OIDCError into a LoginFlowError and its client raises no RateLimited, so the narrower catch is safe there too.",
+   "file": "music_assistant/providers/oidc/sign_in.py",
+   "line": 141
+  },
+  {
+   "fact": "AuthorizationCode.identity became signed_in. Its only reader outside the tests is _complete_exchange, which handles a user_id before it uses the value as an identity.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3832
+  },
+  {
+   "fact": "The passkey method now has requires_redirect true on a direct connection. Auto-launch still can not select it, because the policy looks the id up among the loaded auth providers and passkey is a reserved id.",
+   "file": "music_assistant/controllers/webserver/sign_in_policy.py",
+   "line": 87
+  },
+  {
+   "fact": "The /login page now reads auth/signin_methods, which also lists unavailable providers. It filters on available, so it still leaves out the ones that auth/providers skipped.",
+   "file": "music_assistant/helpers/resources/login.html",
+   "line": 147
+  },
+  {
+   "fact": "auth/passkey/login/verify passes no state to the shared verification, so its failed tries are still counted per calling client.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1741
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. The passkey page meets the server step of backlog#196, both points from the first review are fixed, and no schema bump is needed.",
+ "request_id": "server-9502-issue-8138287149",
+ "seconds": 171.577146185,
+ "credits": 154.92978
+}
