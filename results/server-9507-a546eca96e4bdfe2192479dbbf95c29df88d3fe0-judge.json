@@ -1,0 +1,136 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a546eca96e4bdfe2192479dbbf95c29df88d3fe0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Loudness Analysis can't be disabled: its manifest sets allow_disable to false, saving a disabled config raises an error, and builtin providers with that flag load even if stored as disabled. The stored measurement therefore stays readable in normal use.",
+    "file": "music_assistant/controllers/config/providers.py",
+    "line": 815
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The extra reads are real, but they only happen for items with more than two channels that have a loudness value. Each is a lookup of one item's few analysis rows, the same query every play already makes when it loads the loudness. Combining them would be tidier, but no noticeable delay is shown.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4785
+   },
+   {
+    "ids": [
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 6408
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring with a parameter list where one line would do. This is style only.",
+    "file": "tests/controllers/streams/test_multi_channel_normalization.py",
+    "line": 103
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "status": "met",
+    "evidence": "This PR covers only the volume normalisation part: music_assistant/controllers/streams/audio.py:6405, tested by test_surround_plays_as_loud_as_its_stereo_mix and test_a_crossfade_reads_each_item_at_its_own_level in tests/controllers/streams/test_multi_channel_normalization.py. The rest is outside this PR."
+   },
+   {
+    "requirement": "It works for your own files, media servers (Plex, Jellyfin, Emby, OpenSubsonic), URLs and live sources. Streaming services stay stereo.",
+    "status": "not-applicable",
+    "evidence": "The PR covers only part of the item and doesn't change which sources can play as surround."
+   },
+   {
+    "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't change upmixing or speaker routing."
+   },
+   {
+    "requirement": "A player without surround keeps its stereo mix, also in a group with a surround player.",
+    "status": "met",
+    "evidence": "Stereo streams get no level offset (music_assistant/controllers/streams/audio.py:6417) and neither do pulled streams, covered by test_a_pulled_stream_folds_to_the_level_of_the_stereo_mix."
+   },
+   {
+    "requirement": "Sendspin speakers can be combined into one surround player, as they can into a stereo pair today.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't add speaker combining; the level of pulled Sendspin streams is listed as a known limit in music_assistant/controllers/streams/README.md."
+   },
+   {
+    "requirement": "Nothing changes for existing setups until you choose 5.1 or 7.1 for a player.",
+    "status": "met",
+    "evidence": "The output layout is unchanged, and stereo music and stereo streams get no offset (music_assistant/controllers/streams/audio.py:6417). The PR description states one deliberate level correction: the stereo mix of a surround track with a loudness from a tag or provider no longer plays too quiet."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Update the streams README to cover the volume adjustment's use of pull_channel_count().",
+    "raised_by": [
+     "pullreview-6522326405"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the balance of surround albums when only some tracks have loudness tags.",
+    "raised_by": [
+     "pullreview-6523601147",
+     "review-5068339643"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Recognise ReplayGain tags that older Music Assistant versions wrote to surround files, or document the trade-off.",
+    "raised_by": [
+     "pullreview-6523601147",
+     "review-5068339649"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8136496055"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The volume adjustment is well tested, and 5.1 and 7.1 tracks now play at the same level as their stereo mixes.\n\nAll three earlier requests are addressed. The streams README explains how the volume adjustment uses `pull_channel_count()`. Surround albums keep their balance when only some tracks have loudness tags. Music Assistant recognises older ReplayGain tags using the stored measurement, and the documentation explains what happens if that measurement is lost.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos soundbar with surround speakers",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The volume normalisation part of backlog#494: 5.1 and 7.1 tracks play as loud as their stereo mix, and loudness from tags and media servers is read as that of the surround sound.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the reported critical can't happen because loudness analysis can't be disabled, and what remains is minor. The volume normalisation part of the spec is met and the three earlier requests are fixed."
+ },
+ "request_id": "server-9507-issue-8144637896",
+ "seconds": 80.76843670500003,
+ "credits": 74.50922
+}
