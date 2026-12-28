@@ -9,10 +9,10 @@
      "C1"
     ],
     "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A state-only idle update does skip _update_attributes, so the provider keeps its external source and media internally. This gap was there before the PR. The core ignores a reported source while the player is idle and falls back to the Music Assistant queue, so the leftover details aren't normally shown, and the next attribute update while idle clears them. The usual case, where idle and the removals arrive together, is fixed and tested.",
-    "file": "music_assistant/models/player_state.py",
-    "line": 952
+    "severity": "problem",
+    "reason": "The gap is real: a state-only idle update carries no attributes and no removals, so _update_attributes, the only place that clears external media on idle, is skipped and the external source and media stay. This also happens when an entity keeps its media attributes while idle. It is not a regression, because the base branch skips state-only updates too, and it only leaves stale details showing. The PR does say it fixes this symptom, and its idle test only covers idle and removals arriving together.",
+    "file": "music_assistant/providers/hass_players/player.py",
+    "line": 406
    },
    {
     "ids": [
@@ -20,21 +20,37 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. This is style only.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. Style only.",
     "file": "tests/providers/hass_players/test_external_playback.py",
     "line": 32
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Should the elapsed time also be cleared when the next external item, such as live radio, doesn't report a position? It now stays at the previous track's position.",
+    "raised_by": [
+     "pullreview-6537845971"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @luismanuel001! This looks good. The new tests cover both clearing details that Home Assistant no longer reports and keeping the content ID and title needed to recognize external playback.\n\nNo changes requested. A maintainer will take it from here.",
-  "inline": [],
+  "review": "Thanks @luismanuel001! The fix for outdated artist and album details works as intended. There's still one case where external media stays visible after playback stops.\n\n**Requested changes**\n\n1. [PROBLEM] Music Assistant still shows the external source and media when Home Assistant reports only that the player has gone idle (see the comment on `player.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/hass_players/player.py",
+    "line": 406,
+    "body": "[PROBLEM] When Home Assistant reports only that the player has gone idle, the external source and media stay visible if the player dropped its media details in an earlier update or keeps them while idle. Clear the source and media on that idle update, but make sure the details the player kept show up again if it reports only that playback has resumed. Add a test where Home Assistant removes the media details and reports idle in separate updates.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -47,9 +63,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested; two minor points remain. A test on a real Home Assistant media player is still unconfirmed."
+  "summary": "One problem: external media stays visible when the player goes idle in a state-only update. A question about the elapsed time is still open, and a test on a real device is not confirmed."
  },
- "request_id": "server-9520-refresh-163aee9968a3-2612280827",
- "seconds": 76.239470783,
- "credits": 57.0605
+ "request_id": "server-9520-refresh-163aee9968a3-2612282331",
+ "seconds": 56.44720511400001,
+ "credits": 43.351
 }
