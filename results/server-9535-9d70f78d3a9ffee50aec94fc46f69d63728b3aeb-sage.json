@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9d70f78d3a9ffee50aec94fc46f69d63728b3aeb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3422,
+   "explanation": "`mapping.in_library` does not prove the service holds the track: `import_album_tracks` and `_sync_playlist_tracks` set it to True for tracks that were never in the account's likes, and `add_item_to_library` sets it even with sync back off. Liking such a track in Music Assistant returns early here, so the like never reaches Spotify, Tidal or Qobuz although sync back is on; send the add on a like regardless of this flag, or track what the service really holds.",
+   "principle": "Review for correctness and bugs: a change must actually deliver the behavior it sets out to provide, here that a heart in Music Assistant adds the track to the likes on the service.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2470,
+   "explanation": "Removing a heart in Music Assistant with sync back on removes the track from the service but leaves its id in the cached previous listing, so if the user likes it again in the service's app before the next (daily) sync, it does not count as new. `record_from_provider` then keeps the cleared or disliked state, and later syncs do too while the track stays listed; also treat a stored mapping with `in_library` False as newly liked, or drop the id from the cached listing on removal.",
+   "principle": "Review for correctness and bugs: a change must actually deliver the behavior it sets out to provide, here that liking a track again in the service's app brings the heart back after it was removed or disliked in Music Assistant.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9535-issue-8149630561",
+ "seconds": 117.252188803,
+ "credits": 89.7132
+}
