@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5fedc96df9125ce1e7ba64772cf32ed005ed0de7",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The auth/passkey/delete command is the only production caller of PasskeyManager.delete_passkey, and it passes the new required keep_last argument. Only users removing their own passkey are held to the last-way-in check.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2469
+  },
+  {
+   "fact": "The only auth provider in the server that overrides sign_in_method_id is Home Assistant, which returns its own fixed id. Other providers use their instance id, so hiding the reserved ids builtin, password and passkey does not affect the existing sign-ins.",
+   "file": "music_assistant/providers/hass_auth/__init__.py",
+   "line": 82
+  },
+  {
+   "fact": "The policy check handles the new passkey entry in User.login_methods explicitly before it looks up an auth provider, so an administrator with a usable passkey counts and no provider lookup is needed.",
+   "file": "music_assistant/controllers/webserver/sign_in_policy.py",
+   "line": 160
+  },
+  {
+   "fact": "The role change check only tests whether login_methods is empty, so a usable passkey now counts as a way in there, as the README describes.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1038
+  },
+  {
+   "fact": "auth/login and auth/exchange now share _create_session, which returns the same keys and the same default token name as the code it replaces, so existing clients get the same answer.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3698
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: signing in with a passkey, the last-way-in guard and the password policy match the requirements for this step. The webauthn_credentials table already exists on the base branch, so no database migration is needed.",
+ "request_id": "server-9490-issue-8151402735",
+ "seconds": 84.533184179,
+ "credits": 104.91404
+}
