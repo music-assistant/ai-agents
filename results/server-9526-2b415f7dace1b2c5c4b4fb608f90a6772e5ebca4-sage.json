@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2b415f7dace1b2c5c4b4fb608f90a6772e5ebca4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1344,
+   "explanation": "The check runs over `listing.tracks`, which still includes tracks already filtered out as unavailable, so one greyed-out or region-blocked track on the chosen copy makes the whole album fail with \"The selected album copy is unavailable\". Check only the playable `tracks`, so the rest of the album still plays from the selected account, as the automatic source selection does.",
+   "principle": "Review for correctness and bugs: a change must not break functionality, such as playing the available tracks of an album.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1293,
+   "explanation": "`_selected_copy` is also called from `get()`, so opening a provider link to a saved album now raises when that account is offline or its mapping is unavailable, where it previously returned the library album. This also breaks URI-based favorite and refresh actions, which resolve the album through `get()`; keep the strict failure for playback and fall back to the library album for detail lookups.",
+   "principle": "Review for correctness and bugs: a change must not break existing functionality for callers of a shared method.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1945,
+   "explanation": "`resolved.strict_album_source` is always False here, because the managed pool builds its items in `_picked_from` without setting it. A linked copy added to a dynamic queue therefore loses the listener's account choice and can fall back to another account or be upgraded, contrary to the README text this PR adds; carry the flag through the pool or document the exception.",
+   "principle": "A README that a change makes wrong or incomplete is a problem; it must describe how the controller works as it is now.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9526-issue-8145062351",
+ "seconds": 171.29454719499995,
+ "credits": 130.59074
+}
