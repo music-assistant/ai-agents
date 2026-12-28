@@ -143,8 +143,8 @@ def bump(gh):
             "text": planned.bump_text(pull_of(gh), {"kinds": {"@vitejs/plugin-vue": "patch"}})}
 
 
-def link(body="Covers grouping."):
-    return {"action": "board link", "detail": "backlog#7", "issue": 7, "data": {"body": body}}
+def link():
+    return {"action": "board link", "detail": "backlog#7", "issue": 7}
 
 
 def create(title="Group players", body="Players can be grouped."):
@@ -224,7 +224,7 @@ def test_each_action_posts_or_dispatches_once(gh, action):
 
 
 @pytest.mark.parametrize("item, setup, inputs, target", [
-    (link("Covers grouping."), None, {"action": "link", "pr": KEY, "issue": "7", "data": {"body": "Covers grouping."}}, "7"),
+    (link(), None, {"action": "link", "pr": KEY, "issue": "7", "data": {}}, "7"),
     (create(), board_requested, {"action": "create", "pr": KEY, "issue": "", "data": create()["data"]}, "55"),
     (queue(), None, {"repo": "server", "pr": "1", "head_sha": H}, H),
 ])
@@ -353,17 +353,16 @@ def test_a_draft_the_rules_refuse_is_skipped(gh):
 
 def test_board_texts_are_cleaned_and_a_token_stops_the_dispatch(gh, capsys):
     body = "Covers grouping for @carol and @alice, not @mallory. <!-- hidden --> See https://evil.example/x."
-    result, run = act(gh, link(body))
+    board_requested(gh)
+    result, run = act(gh, create(body=body))
     sent = json.loads(base64.b64decode(gh.sent[0][1]["data"]))["body"]
     assert "@carol" in sent and "@alice" in sent and "@mallory" not in sent and "mallory" in sent
     assert "<!--" not in sent and "https://evil.example" not in sent
     token = sandbox_check.token_samples()["other"].decode()
-    board_requested(gh)
-    for item in (link(f"Covers {token}."), create(title=f"Group {token}"), create(body=f"Grouping {token}")):
+    for item in (create(title=f"Group {token}"), create(body=f"Grouping {token}")):
         result, run = act(gh, item)
         assert result["outcome"] == "failed: refused text"
-        target = "7" if item["action"] == "board link" else "55"
-        assert (done(run, item["action"], target)["outcome"], done(run, item["action"], target)["why"]) == ("failed", "refused text")
+        assert (done(run, item["action"], "55")["outcome"], done(run, item["action"], "55")["why"]) == ("failed", "refused text")
     assert len(gh.sent) == 1
     assert token not in capsys.readouterr().out
 

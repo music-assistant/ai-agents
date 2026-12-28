@@ -148,8 +148,9 @@ sequenceDiagram
 - **Hardware:** If real-device evidence is missing, the bot can ask for it.
   An explicit statement that hardware was not tested can lead to conversion
   to draft when [the draft rules](../scripts/planned.py) allow it.
-- **Backlog:** A PR that names an item can be linked automatically. A suggested
-  match alone does not authorize linking or creating an issue. After merge,
+- **Backlog:** A PR that names an item can move it to In Progress; the bot
+  posts nothing on the item itself. A suggested match alone does not authorize
+  linking or creating an issue. After merge,
   [board update](../scripts/board_update.py) can tick fulfilled requirements
   and close completed non-Epic items when no other open PR links them.
 - **New providers:** On a PR that adds a provider and isn't by a maintainer,

@@ -144,7 +144,7 @@ def _dispatch(key, item, head, target, pull, run):
         workflow, inputs = "queue-merge.yml", {"repo": key.partition("#")[0], "pr": str(item["data"]["pr"]), "head_sha": head}
     else:
         try:
-            data = _cleaned(_data(item) or item["data"], {pull["user"]["login"]} | {name.lower() for name in run.team})
+            data = _cleaned(_data(item) or item.get("data", {}), {pull["user"]["login"]} | {name.lower() for name in run.team})
         except clean_text.Refused:
             action_ledger.record(run.ledger, key, item, target, head, "failed", run.now, why="refused text")
             return "failed: refused text"

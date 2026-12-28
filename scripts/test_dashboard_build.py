@@ -509,19 +509,13 @@ def test_planned_hardware_ask_on_reviewed_pr(gh):
     assert "**Would do (shadow):**" in blocks(gh.shadow("DASHBOARD.md"))["server#1"]
 
 
-def test_link_already_on_the_issue_plans_nothing(gh):
+def test_planned_board_link(gh):
     reviewed(gh, 1)
     judged_with(gh, triage=triaged(board=board(covers="Adds the thing.")))
     server_pull(gh, body="Fixes music-assistant/backlog#5")
     gh.backlog[5] = {"issue": {"number": 5, "title": "The thing", "state": "open"}, "comments": []}
     assert build.main([]) == 0
     assert [i["action"] for i in planned_of(gh)] == ["board link"] and gh.shadow("state.json")["prs"]["server#1"]["backlog"] == [5]
-    link = comment(9, "backlog", 5, f"{URL.format(1)}\n\nAdds the thing.")
-    link["user"] = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
-    gh.backlog[5]["comments"].append(link)
-    gh.later(60)
-    assert build.main([]) == 0
-    assert planned_of(gh) == []
 
 
 def test_planned_queue_merge(gh):
@@ -632,7 +626,7 @@ def test_extra_reads_only_when_needed(gh):
     gh.backlog[5] = {"issue": {"number": 5, "title": "T", "state": "open"}, "comments": []}
     gh.calls.clear()
     assert build.main([]) == 0
-    assert len(made("backlog/issues/5/comments")) == 1 and not made("timeline")
+    assert not made("backlog/issues/5/comments", "timeline")
 
 
 def test_ticks_are_found_on_a_floored_run(gh, monkeypatch):

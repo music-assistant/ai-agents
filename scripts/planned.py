@@ -3,8 +3,8 @@
 plan() returns items {"action", "detail"}, plus "text" when a post would carry text and "data" when a dispatch would.
 An item made by note() is a note for a maintainer, not an action: see is_note().
 
-facts: pull, comments, reviews, timeline, entry, answer, poller, team (lower-case set), backlog (linked issue numbers),
-linked_on_issue ({issue: bool}) and checks ({name: conclusion}).
+facts: pull, comments, reviews, timeline, entry, answer, poller, team (lower-case set), backlog (linked issue numbers)
+and checks ({name: conclusion}).
 Optional: done (action_ledger.of_key), queue_runs and board_runs (the Queue merge and Board update workflows' runs) and bump_green
 (CI read again for a bump that waits only for it); after_talk() also reads review_comments, None when they couldn't be read.
 """
@@ -135,14 +135,12 @@ def _hardware(facts, triage, pull, head):
 
 def _board(key, facts, triage):
     board, poller, team, backlog = triage["board"], facts["poller"], facts["team"], facts["backlog"]
-    items, covers = [], board.get("covers")
-    linked = {int(k): v for k, v in facts["linked_on_issue"].items()}
-    todo = [(n, "") for n in backlog if linked.get(n) is False]
+    items, todo = [], [(n, "") for n in backlog]
     asked = poller.get("link_requests", {}).get(key)
-    if asked and asked["by"].lower() in team and linked.get(asked["issue"]) is not True and asked["issue"] not in (n for n, _ in todo):
+    if asked and asked["by"].lower() in team and asked["issue"] not in backlog:
         todo.append((asked["issue"], f", requested by {asked['by']}"))
-    if covers:
-        items += [{"action": "board link", "detail": f"backlog#{n}{who}", "issue": n, "data": {"body": covers}} for n, who in todo]
+    if board.get("covers"):
+        items += [{"action": "board link", "detail": f"backlog#{n}{who}", "issue": n} for n, who in todo]
     asked = poller.get("board_requests", {}).get(key)
     if asked and asked["by"].lower() in team and board.get("draft") and not backlog:
         items.append({"action": "board create", "detail": f"requested by {asked['by']}", "data": board["draft"]})
@@ -280,13 +278,13 @@ def plan(key, facts):
 
 def if_undone(key, facts):
     """The actions plan() would list were each one's own sign of being done not there (Ruling R17): what the routine did since the shadow's
-    last run counts as agreed when the shadow, judging as if it hadn't, would do it too. A merge request has no such sign in plan()."""
+    last run counts as agreed when the shadow, judging as if it hadn't, would do it too. A board link and a merge request have no such sign in plan()."""
     pull, head = facts["pull"], facts["pull"]["head"]["sha"]
     undone = {
         "ask hardware": {"comments": [c for c in facts["comments"] if not asked(c, pull["user"]["login"])]},
         "draft": {"pull": {**pull, "draft": False},
                   "timeline": [e for e in facts["timeline"] if not (e.get("event") == "convert_to_draft" and (e.get("actor") or {}).get("id") == BOT_ID)]},
-        "board link": {"linked_on_issue": {issue: False for issue in facts["linked_on_issue"]}},
+        "board link": {},
         "approve bump": {"reviews": [r for r in facts["reviews"] if not _approved(r, head)]},
         "queue merge": {},
     }
