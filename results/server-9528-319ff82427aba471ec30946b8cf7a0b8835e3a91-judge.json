@@ -1,0 +1,53 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "319ff82427aba471ec30946b8cf7a0b8835e3a91",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_update_library_item only touches the album link when the incoming track has an album, so the old link to the \"None\" album stays after a resync. The album was added by the track sync, so the album deletion pass never considers it, and database cleanup keeps it because it still has its Emby mapping. Affected installs don't recover on their own, and the PR description doesn't mention this.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2151
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @Rustam751! The fix works for newly added Emby tracks, and the tests cover those cases well. There's one gap for users who already have the affected tracks in their library.\n\n**Requested changes**\n\n1. [PROBLEM] Songs already linked to the album called \"None\" stay there even after a resync (see the comment on `parsers.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/emby/parsers.py",
+    "line": 97,
+    "body": "[PROBLEM] When Emby sends a track without an album during a resync, Music Assistant keeps the old album link, and library cleanup won't remove the \"None\" album. Following our [migration standard](https://github.com/music-assistant/server/pull/5180#discussion_r3895354313), please add a one-off library migration that's safe to run again and a test for it: remove the Emby album mapping with ID \"None\" and its track links, and delete the album itself only if no other provider links to it. Alternatively, explain in the PR description why existing libraries should be left unchanged.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The parser fix works for newly added tracks, but existing libraries keep the \"None\" album and its track links. One problem to resolve: a cleanup migration, or a stated reason for not having one."
+ },
+ "request_id": "server-9528-push-319ff82427ab",
+ "seconds": 45.79561618400001,
+ "credits": 48.44544
+}
