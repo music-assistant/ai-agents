@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "aebe39064e2418c63c012ba8234a245014e8c022",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useListDragReorder.ts",
+   "line": 187,
+   "explanation": "The 56px auto-scroll zone now covers the first fully visible playlist row (also 56px high) instead of sitting behind the header. In a scrolled playlist, grabbing that track and moving it slightly, even downwards, scrolls the list up at once, so the track can be dropped and saved above where it started.",
+   "fix": "Only scroll up once the pointer is above where the drag started: `if (distTop < EDGE && clientY < dragStartY)`. Add a test that starts a drag just below the header and moves down."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`coveredTop` is optional and defaults to 0, so `distTop` stays the plain pointer distance for NavShortcuts, NavMain, HomeWidgetRows and RowsEditor, which don't pass it. Only the playlist track list changes.",
+   "file": "src/composables/useListDragReorder.ts",
+   "line": 292
+  },
+  {
+   "fact": "The new media query is the exact inverse of the landscape phone check in `isPhoneSizedScreen` (height below 500 and width below 1100), so the listing headers unpin at the same limits.",
+   "file": "src/plugins/breakpoint.ts",
+   "line": 79
+  },
+  {
+   "fact": "When the listing header isn't sticky, the row scroll margin falls back to `--listing-inset`, which is only set on pages with the phone detail hero. Rows and drag scrolling therefore still clear that page's pinned bar.",
+   "file": "src/layouts/default/View.vue",
+   "line": 157
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: dragging the first visible playlist track now scrolls the list up right away, even when it is dragged down. The landscape phone header change looks correct.",
+ "request_id": "frontend-3840-push-aebe39064e24",
+ "seconds": 42.59618981999995,
+ "credits": 63.4406
+}
