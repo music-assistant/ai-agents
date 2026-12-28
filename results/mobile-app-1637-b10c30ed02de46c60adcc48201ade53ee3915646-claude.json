@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b10c30ed02de46c60adcc48201ade53ee3915646",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt",
+   "line": 1153,
+   "explanation": "This test makes the calibration list fail, but `RoomCorrectionViewModel` never requests that list, so the line has no effect. The same goes for the `ROOM_CORRECTION_CALIBRATION_LIST` answer added at line 67.",
+   "fix": "Remove both lines."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/room-correction.md",
+   "line": 27,
+   "explanation": "The \"Older servers\" section still says `supportsRoomCorrection` is the only gate, but this PR adds a second one, `supportsKeepRecordings`. The two parts of the document now contradict each other.",
+   "fix": "Say that `supportsRoomCorrection` gates the feature as a whole, and that `supportsKeepRecordings` gates the \"Keep the recordings\" switch."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `Request.RoomCorrection.start` passes the new required `keepRecordings` argument, so no other caller is affected by the changed signature.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 583
+  },
+  {
+   "fact": "The new `sessionId` and `recordingsKept` fields have defaults, so profiles from older servers still decode and existing constructor calls still work.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionProfile.kt",
+   "line": 12
+  },
+  {
+   "fact": "The only caller of `SetupSettings` passes the new parameters, and passes a null callback when the server does not support keeping recordings, which hides the switch.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupStep.kt",
+   "line": 107
+  }
+ ],
+ "unread": [],
+ "summary": "The switch is offered only on supported servers, is sent with the start command and resets once a measurement starts. Two minor points remain: unused test setup and an outdated sentence in the room correction notes.",
+ "request_id": "mobile-app-1637-push-b10c30ed02de",
+ "seconds": 50.97720564800001,
+ "credits": 73.55948
+}
