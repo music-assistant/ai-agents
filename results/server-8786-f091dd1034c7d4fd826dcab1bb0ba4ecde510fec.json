@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f091dd1034c7d4fd826dcab1bb0ba4ecde510fec",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 598,
+   "explanation": "The automatic fallback can issue 200 additional searches per provider for a single batch, including when the artist search already returned the tracks but the caller supplied neither albums nor recording IDs. Limit automatic fallback searches to a small fixed budget and leave remaining candidates incomplete for explicit selection."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 554,
+   "explanation": "Populating the candidate cache and evicting excess entries runs synchronously over a potentially large result set on the playback event loop. Yield cooperatively while processing large batches, as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 284,
+   "explanation": "The new event endpoint deserializes up to 500 history records and their artist lists without suspending, then traverses all artist references synchronously. Build the results cooperatively so large history pages cannot monopolize the playback event loop."
+  }
+ ],
+ "request_id": "server-8786-push-f091dd1034c7",
+ "seconds": 27.276792131999997,
+ "credits": 50.92852
+}
