@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b83bb46ebb88c9b048027f5967b8f7c3b3659784",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/settings_pages.test.ts",
+   "line": 43,
+   "explanation": "The removed self-registration test was the only user of the `WEBSERVER` constant, so it and its `WEBSERVER_DOMAIN` import on line 35 are now dead code. The lint config has the unused-variable rules off, so CI won't report it.",
+   "fix": "Remove the `WEBSERVER` constant and the `WEBSERVER_DOMAIN` import."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The `users` settings page id was only used by the form removed from User management. The header there still passes `page=\"users\"`, but it looks that up in the settings menu, not in `SETTINGS_PAGES`, so the title and icon stay.",
+   "file": "src/views/settings/UserManagement.vue",
+   "line": 3
+  },
+  {
+   "fact": "`SettingsPageId` no longer includes `users`, and the routes that pass a page id to the shared form view only use `library`, `playback` and `play_and_queue`.",
+   "file": "src/plugins/router.ts",
+   "line": 653
+  },
+  {
+   "fact": "The sign-in row now needs the provider write scope, which matches what the switch saves: a provider option instead of a core setting.",
+   "file": "src/views/settings/HomeAssistantSettings.vue",
+   "line": 196
+  },
+  {
+   "fact": "The switch stays disabled while `hass_auth` isn't loaded, because `useConfigValue` counts a provider missing from `api.providers` as busy. A reload that returns no entry keeps the earlier one.",
+   "file": "src/composables/useConfigValue.ts",
+   "line": 39
+  }
+ ],
+ "unread": [],
+ "summary": "The move from the webserver setting to the `create_users` option of the Home Assistant sign-in method is consistent, and nothing in the frontend still relies on the removed settings page. One minor point: a leftover unused constant in a test.",
+ "request_id": "frontend-3846-issue-8164559861",
+ "seconds": 66.416684194,
+ "credits": 75.87288
+}
