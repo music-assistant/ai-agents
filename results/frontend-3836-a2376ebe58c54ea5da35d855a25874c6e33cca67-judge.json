@@ -6,85 +6,70 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The removed hover had no visible effect. The theme sets no surface colour, so the hover used Vuetify's default: white on a white panel in light mode, and #212121 against #232323 in dark mode. The backlog item also maps both surface and panel to card, so a migrated hover would equal the resting colour. The press effect is kept.",
+    "reason": "The theme sets no surface colour of its own, so the old hover used Vuetify's default: white on white in light mode, and nearly the same as the #232323 panel colour in dark mode. Removing it loses no feedback a user would notice. The press effect, border and shadow are unchanged.",
     "file": "src/components/discover/EditorialShelf.vue",
-    "line": 419
+    "line": 422
    }
   ],
   "spec": [
    {
-    "requirement": "#370: Party, using our own tokens: party/*, PartyDashboardView, PartyGuestView.",
+    "requirement": "backlog#370: replace the Vuetify theme variables in party (`party/*`, `PartyDashboardView`, `PartyGuestView`).",
     "status": "met",
-    "evidence": "No --v-theme or --v-border variables remain in src/components/party, PartyDashboardView.vue or PartyGuestView.vue; for example src/components/party/PartyTrackCard.vue:310 and src/views/PartyGuestView.vue:656"
+    "evidence": "No --v-theme-* or --v-border-* use is left in these files; for example src/components/party/PartyTrackCard.vue:310, src/views/PartyDashboardView.vue:468 and src/views/PartyGuestView.vue:656 use the app's tokens."
    },
    {
-    "requirement": "#370: Discover, using our own tokens: discover/*, including editorialArtwork.ts.",
+    "requirement": "backlog#370: replace the Vuetify theme variables in discover (`discover/*`, including `editorialArtwork.ts`).",
     "status": "met",
-    "evidence": "No --v-theme or --v-border variables remain in src/components/discover; src/components/discover/EditorialShelf.vue:418 and src/components/discover/editorialArtwork.ts:27"
+    "evidence": "No --v-theme-* use is left in src/components/discover; see EditorialShelf.vue:418, EditorialHeroCard.vue:110 and editorialArtwork.ts:27."
    },
    {
-    "requirement": "#370: AI radio, using our own tokens: ai-radio/*.",
+    "requirement": "backlog#370: replace the Vuetify theme variables in AI radio (`ai-radio/*`).",
     "status": "met",
-    "evidence": "No --v-theme or --v-border variables remain in src/components/ai-radio; src/components/ai-radio/HostCard.vue:109 and src/components/ai-radio/ShowCard.vue:279"
+    "evidence": "No --v-theme-* use is left in src/components/ai-radio; see HostCard.vue:109 and ShowCard.vue:279."
    },
    {
-    "requirement": "#370: Map on-surface to foreground, primary to primary, surface and panel to card, and background to background.",
+    "requirement": "backlog#370: map on-surface to foreground, primary to primary, surface and panel to card, and background to background.",
     "status": "met",
-    "evidence": "src/components/discover/EditorialShelf.vue:418 and src/components/party/PartyTrackCard.vue:414"
+    "evidence": "src/components/discover/EditorialShelf.vue:418 and src/components/party/PartyTrackCard.vue:414 follow the mapping."
    },
    {
-    "requirement": "#370: Colours with transparency become Tailwind opacity modifiers or color-mix().",
+    "requirement": "backlog#370: uses with transparency become Tailwind opacity modifiers or `color-mix()`.",
     "status": "met",
-    "evidence": "color-mix() is used, for example at src/components/party/PartyQueueItem.vue:180. The party TV screen uses rgba() with new RGB tokens instead, because older Cast receivers lack color-mix(): src/styles/style.css:76"
+    "evidence": "color-mix() is used in the guest, Discover and AI radio styles, such as src/components/party/PartyQueueItem.vue:180. The party screen uses rgba() with app tokens (src/styles/style.css:78) because older Cast receivers lack color-mix()."
    },
    {
-    "requirement": "#370: Define warning tokens and switch ui/slider off the Vuetify variables.",
-    "status": "not-applicable",
-    "evidence": "Already done in #3071."
-   },
-   {
-    "requirement": "#370: Settings.",
-    "status": "not-applicable",
-    "evidence": "The PR covers only party, Discover and AI radio."
-   },
-   {
-    "requirement": "#370: Details and rows.",
-    "status": "not-applicable",
-    "evidence": "The PR covers only party, Discover and AI radio."
-   },
-   {
-    "requirement": "#370: Player and the rest.",
-    "status": "not-applicable",
-    "evidence": "The PR covers only party, Discover and AI radio."
-   },
-   {
-    "requirement": "#370: Replace the Vuetify utility classes with Tailwind.",
-    "status": "not-applicable",
-    "evidence": "A separate checklist item that this PR does not claim to cover."
-   },
-   {
-    "requirement": "#236: Every page and shared component uses the new components.",
-    "status": "not-applicable",
-    "evidence": "This PR only replaces colour variables."
-   },
-   {
-    "requirement": "#236: All icons come from one set.",
-    "status": "not-applicable",
-    "evidence": "This PR changes no icons."
-   },
-   {
-    "requirement": "#236: Look and interaction stay the same, unless an issue names a redesign.",
+    "requirement": "backlog#236: look and interaction stay the same, unless an issue names a redesign.",
     "status": "met",
-    "evidence": "The tokens match the Vuetify theme colours (src/styles/style.css:73 and src/plugins/vuetify.ts:52). The slightly different red on the empty skip badge is described in the PR and shown in its screenshots; the removed arrow hover had no visible effect."
+    "evidence": "The tokens in src/styles/style.css:73 and :117 match the theme colours in src/plugins/vuetify.ts:46. The description names one barely visible change, the red behind the \"0\" on the Skip button, and the removed arrow hover was nearly the same colour as the button."
    },
    {
-    "requirement": "#236: Small PRs, each with before and after screenshots.",
+    "requirement": "backlog#236: small PRs, each with before and after screenshots.",
     "status": "met",
-    "evidence": "111 changed lines, with before and after screenshots of the party, Discover and AI radio screens in the PR description."
+    "evidence": "The PR changes 111 lines, and its description has before and after screenshots of the party, Discover, guest and AI radio screens."
+   },
+   {
+    "requirement": "backlog#236: remove the `.v-*` selectors and `--v-theme-*` variables in the files the PR touches.",
+    "status": "met",
+    "evidence": "A search of the party, discover and ai-radio folders and both party views finds neither."
+   },
+   {
+    "requirement": "backlog#370: the settings, details and rows, and player and the rest groups.",
+    "status": "not-applicable",
+    "evidence": "The PR covers only the party, Discover and AI radio group."
+   },
+   {
+    "requirement": "backlog#370: replace the Vuetify utility classes with Tailwind.",
+    "status": "not-applicable",
+    "evidence": "This is a separate checklist item that the PR doesn't claim to cover."
+   },
+   {
+    "requirement": "backlog#236: every page and shared component uses the new components, and all icons come from one set.",
+    "status": "not-applicable",
+    "evidence": "Other sub-issues cover this; the PR only replaces theme colours."
    }
   ],
   "human_points": [],
@@ -94,7 +79,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good and meets the party, Discover and AI radio requirements in music-assistant/backlog#370. The two new RGB tokens keep the party screen\u2019s transparent colours working on older Cast receivers that don\u2019t support `color-mix()`.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @stvncode! This looks good and meets the requirements for party, Discover and AI radio in music-assistant/backlog#370.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -104,13 +89,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the party, Discover and AI radio item of #370 (part of #236): these screens now use our own theme tokens instead of Vuetify's colour variables.",
+    "covers": "Replaces Vuetify's theme colour variables in the party, Discover and AI radio files, one checklist group of backlog#370 (part of backlog#236).",
     "draft": null
    }
   },
-  "summary": "No changes needed. The party, Discover and AI radio part of the backlog item is met, and the one minor finding was rejected because the removed hover had no visible effect."
+  "summary": "No changes needed. The party, Discover and AI radio part of backlog#370 is met, and the one minor point raised was rejected because the removed hover colour was barely visible."
  },
- "request_id": "frontend-3836-issue-8152558143",
- "seconds": 38.609127717999996,
- "credits": 37.2359
+ "request_id": "frontend-3836-push-a2376ebe58c5",
+ "seconds": 46.589382325,
+ "credits": 38.11052
 }
