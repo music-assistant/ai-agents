@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "85685eda95b98dc1b29f085be70f080af2dab87b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": 158,
+   "explanation": "The README still names only the tray/menubar icon as the way to open Settings. The new launcher button and the Ctrl+, shortcut on Windows and Linux aren't mentioned, although the PR is meant to help people who can't find these settings.",
+   "fix": "Mention the Companion Settings button on the server picker and the Ctrl+, shortcut here."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "companion_ready now returns an object instead of nothing. Nothing else in this repository calls it; its callers are the server-hosted frontends, whose code isn't in this folder. The PR description says an older frontend was tested with the new app.",
+   "file": "src-tauri/src/lib.rs",
+   "line": 691
+  },
+  {
+   "fact": "The tray, app menu and save-failure dialog still open settings through open_settings_window, which logs errors from the new fallible function, so these callers need no change.",
+   "file": "src-tauri/src/lib.rs",
+   "line": 1817
+  },
+  {
+   "fact": "The new command creates or shows the window inside run_on_main_thread from an async command, so window calls don't run on a worker thread or inside a synchronous command handler.",
+   "file": "src-tauri/src/lib.rs",
+   "line": 699
+  },
+  {
+   "fact": "The new command is granted to both the main and launcher windows, for local and remote pages, so it stays reachable when the window label alternates after switching servers.",
+   "file": "src-tauri/capabilities/companion-settings.json",
+   "line": 4
+  },
+  {
+   "fact": "Languages without the two new strings fall back to the English messages, so the launcher never shows a raw key.",
+   "file": "src-tauri/resources/i18n.js",
+   "line": 23
+  }
+ ],
+ "unread": [],
+ "summary": "One minor documentation point. The new command, its permissions, the launcher button and the keyboard shortcut look sound from reading the code.",
+ "request_id": "desktop-app-299-push-85685eda95b9",
+ "seconds": 52.57226285899999,
+ "credits": 64.12142
+}
