@@ -11,7 +11,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Accurate: no component passes `imageClass` or listens to `load` or `error`; only the new tests check the events. It is harmless leftover code with no effect on users. A maintainer already asked for this cleanup, so it stays tracked as their open point and is not raised again.",
+    "reason": "True: neither consumer passes `imageClass` or listens to `load` or `error`. It is leftover cleanup with no effect on users, and a maintainer already asked for it on the PR, so it isn't raised again.",
     "file": "src/components/MediaImage.vue",
     "line": 40
    },
@@ -21,71 +21,56 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The placeholder is removed as soon as the image loads, while the artwork starts its 300ms fade from `opacity-0`, so the box is briefly empty. This is a short cosmetic effect; the artwork still appears correctly.",
+    "reason": "The placeholder has `v-if=\"placeholderSrc && !imageLoaded\"`, so it is removed on load while the artwork still fades in over 300ms. The effect is brief and cosmetic, and a maintainer already raised it on the PR, so it isn't raised again.",
     "file": "src/components/MediaImage.vue",
     "line": 4
    }
   ],
   "spec": [
    {
-    "requirement": "MediaItemThumb.vue: replace `v-img`, `useTheme` and the `.v-avatar` CSS.",
+    "requirement": "Move `MediaItemThumb.vue` off `v-img`, `useTheme` and the `.v-avatar` CSS.",
     "status": "met",
-    "evidence": "src/components/MediaItemThumb.vue:2 uses a plain container with MediaImage, the theme comes from `isDark` (line 86), and the `.v-avatar` style block is gone."
+    "evidence": "src/components/MediaItemThumb.vue:2 uses a plain container with MediaImage; no Vuetify component, `useTheme` or `.v-avatar` CSS remains in the file."
    },
    {
-    "requirement": "MediaItemThumb.vue: keep lazy loading.",
+    "requirement": "`MediaItemThumb.vue` keeps lazy loading, placeholders, square sizing and fallbacks.",
     "status": "met",
-    "evidence": "src/components/MediaItemThumb.vue:15 and src/components/MediaImage.vue:14; covered by tests/components/MediaItemThumb.test.ts."
+    "evidence": "src/components/MediaImage.vue:15 and src/components/MediaItemThumb.vue:3; covered by tests/components/MediaItemThumb.test.ts."
    },
    {
-    "requirement": "MediaItemThumb.vue: keep placeholders.",
+    "requirement": "Keep the thumbnails and artwork images looking and behaving the same.",
     "status": "met",
-    "evidence": "src/components/MediaImage.vue:3 and src/components/MediaItemThumb.vue:17; covered by tests/components/MediaImage.test.ts and tests/components/MediaItemThumb.test.ts."
+    "evidence": "Sizing, fallbacks and the ListviewItem hover and muted styles are kept (src/components/MediaItemThumb.vue:3, src/components/ListviewItem.vue:651). One small cosmetic difference remains in the placeholder's fade-out (src/components/MediaImage.vue:4), tracked as an open maintainer point."
    },
    {
-    "requirement": "MediaItemThumb.vue: keep square sizing.",
+    "requirement": "`MediaItemImages.vue` uses a CSS grid instead of `v-row`/`v-col`, without `v-hover`.",
     "status": "met",
-    "evidence": "src/components/MediaItemThumb.vue:3; covered by the square sizing test in tests/components/MediaItemThumb.test.ts."
+    "evidence": "src/components/MediaItemImages.vue:13 keeps the CSS grid; the PR only swaps in the shared image component."
    },
    {
-    "requirement": "MediaItemThumb.vue: keep fallbacks.",
-    "status": "met",
-    "evidence": "src/components/MediaItemThumb.vue:101 keeps the provider icon and fallback image, and the media type icon still stands in when there is no image; covered by tests/components/MediaItemThumb.test.ts."
-   },
-   {
-    "requirement": "Keep the thumbs looking and behaving the same.",
-    "status": "met",
-    "evidence": "src/components/MediaItemThumb.vue:3 keeps the size limits, and src/components/ListviewItem.vue:651 moves the artwork styles to the new class. Only a brief cosmetic difference in the loading fade remains."
-   },
-   {
-    "requirement": "MediaItemImages.vue and the CSS in DetailAdminCard.vue: replace the Vuetify grid and hover.",
+    "requirement": "Move `Chapters.vue` to `ui/item` rows.",
     "status": "not-applicable",
-    "evidence": "Already ticked in backlog#246; this PR only moves its images to the shared component."
+    "evidence": "Already ticked in the backlog item and not part of this PR."
    },
    {
-    "requirement": "Chapters.vue: `ui/item` rows.",
+    "requirement": "Move `PanelviewItem.vue` off `v-tooltip` and `v-btn`.",
     "status": "not-applicable",
-    "evidence": "Already ticked in backlog#246 and not part of this PR."
+    "evidence": "Already ticked in the backlog item and not part of this PR."
    },
    {
-    "requirement": "PanelviewItem.vue: replace `v-tooltip` and `v-btn`.",
+    "requirement": "Move `ListviewItem.vue` off its Vuetify components and font icon.",
     "status": "not-applicable",
-    "evidence": "Already ticked in backlog#246 and not part of this PR."
+    "evidence": "A separate PR in the backlog item; this PR only updates the thumbnail selectors there."
    },
    {
-    "requirement": "ListviewItem.vue: replace `v-item-group`, the `VTooltip` import and the `md:album` font icon.",
+    "requirement": "Move `ItemsListing.vue` off Vuetify, over 3 PRs.",
     "status": "not-applicable",
-    "evidence": "A separate item in backlog#246; this PR only updates the selectors that target the thumbnail."
+    "evidence": "Separate PRs in the backlog item; this PR doesn't touch the file."
    },
    {
-    "requirement": "ItemsListing.vue: replace the grid and dividers, `v-infinite-scroll` and `v-virtual-scroll`.",
+    "requirement": "Paging, retry and end states, selection, scroll restoration and long-list performance still work.",
     "status": "not-applicable",
-    "evidence": "Separate PRs in backlog#246; this PR covers the shared image component."
-   },
-   {
-    "requirement": "Done when: no `<v-*>` remains in these files, and paging, retry and end states, selection, scroll restoration and long-list performance still work.",
-    "status": "not-applicable",
-    "evidence": "This is the end state for all files in backlog#246. MediaItemThumb.vue, the part this PR covers, has no `<v-*>` left; the listings are not changed."
+    "evidence": "These belong to the listing work; this PR doesn't change `ItemsListing.vue`."
    }
   ],
   "human_points": [
@@ -94,11 +79,13 @@
     "raised_by": [
      "pullreview-6528569729"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-8165241501"
+    ],
+    "status": "addressed"
    },
    {
-    "point": "Remove the unused props and events. `thumbnail` is gone, but `imageClass` and the `load` and `error` events are still in MediaImage.vue without a user.",
+    "point": "Remove the unused props and events. `thumbnail` is gone, but `imageClass` and the `load` and `error` events in `MediaImage.vue` are still there and unused.",
     "raised_by": [
      "pullreview-6528569729"
     ],
@@ -110,27 +97,37 @@
     "raised_by": [
      "pullreview-6528569729"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-8165241501"
+    ],
+    "status": "addressed"
    },
    {
-    "point": "Was removing the fade intended?",
+    "point": "The fade is gone; was that intended?",
     "raised_by": [
      "pullreview-6528569729"
+    ],
+    "settled_by": [
+     "issue-8165241501"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Let the blurred placeholder fade out instead of removing it at once, and use `motion-safe:transition-opacity` so it stays still for people who turned animations off.",
+    "raised_by": [
+     "issue-8165241501"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Thumbnails no longer shrink to fit their container, which crops the artwork on narrow AI Radio cards.",
+    "point": "Thumbnails no longer shrink to fit their container, so artwork on narrow AI Radio cards is cropped.",
     "raised_by": [
      "pullreview-6515618873",
      "review-5061517244",
      "review-5061517261"
     ],
     "settled_by": [
-     "review-5061986955",
-     "review-5061987031",
      "review-5062006923",
      "review-5062007014"
     ],
@@ -143,7 +140,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This looks good. Thumbnails keep their square shape, and lazy loading, placeholders and fallbacks still work as before.\n\nNo new changes requested. A maintainer will take it from here.",
+  "review": "Thanks @dmoo500! This looks good overall. Lazy loading, square sizing and fallbacks still work as before, and artwork now fits narrow AI Radio cards without cropping.\n\nNo new changes requested. Two earlier requests are still open in `src/components/MediaImage.vue`:\n\n- At lines 4 and 18, let the blurred placeholder fade out as the artwork fades in so the tile doesn't briefly look empty. Use `motion-safe:transition-opacity` to respect users' reduced motion settings.\n- At line 40, remove the `imageClass` prop and the `load` and `error` events. Neither component that displays these images uses them.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -153,13 +150,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the MediaItemThumb.vue item of backlog#246: replaces `v-img` with a shared image component, also used by MediaItemImages.vue.",
+    "covers": "Moves `MediaItemThumb.vue` off Vuetify and shares one image component with `MediaItemImages.vue`; the `ListviewItem.vue` and `ItemsListing.vue` work is not covered.",
     "draft": null
    }
   },
-  "summary": "No new changes are needed and the MediaItemThumb part of the spec is met. The maintainer's earlier points still await their confirmation, and the request to remove unused props and events is only partly done."
+  "summary": "No new requested changes, and the covered part of the spec is met. Two maintainer requests are still open: the placeholder's fade-out and the unused prop and events in `MediaImage.vue`."
  },
- "request_id": "frontend-3796-refresh-f8125fcde43e-2612282026",
- "seconds": 45.52932200500001,
- "credits": 31.47032
+ "request_id": "frontend-3796-refresh-f8125fcde43e-2612282143",
+ "seconds": 54.70806103300001,
+ "credits": 39.8501
 }
