@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0a9785e0c4bfef377ef7a6b1e1d79bfc2b3e878f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 741,
+   "explanation": "Clearing `waitingResume` removes the spinner but does not cancel the coroutine waiting in `sendOrDrop` or invalidate its pause mark. If the user disables and re-enables the player during the reconnect window, the old Play can still reach the server and unexpectedly start playback."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 437,
+   "explanation": "The resume token is released before sending, so if the request fails, the subsequent `releaseResume(token, dropped = true)` no longer owns the token and cannot clear the optimistic pending flag. The spinner remains for another 10 seconds, during which a retry tap resolves to Pause instead of Play."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 437,
+   "explanation": "When the MA session is ready but the player is reconnecting, a stale playing update followed by a paused update clears the underlying `pendingPlay` flag. Releasing the waiting token then hides the spinner before confirmation because `appliedNow` prevents reapplying the optimistic Play, allowing another tap to send a duplicate Play."
+  }
+ ],
+ "request_id": "mobile-app-1650-push-0a9785e0c4bf",
+ "seconds": 26.745003928000003,
+ "credits": 45.93972
+}
