@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0239382bd7d9338b8600fbb9adb26468170bfe25",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt",
+   "line": 54,
+   "explanation": "`startedAt` defaults to 0.0, so if a server supports room correction but doesn't send `started_at`, the unsaved measurement card names a date around 1 January 1970. The files here don't show whether such a server version exists.",
+   "fix": "Make `startedAt` nullable and show a text without the date when it is missing."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Sessions with a `profileId` now count as open. Both users of `reopens` (`loadOpen` and `showOpen`) only fill `State.open`, and the card shown for it has separate texts for a saved correction being adjusted.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt",
+   "line": 48
+  },
+  {
+   "fact": "Leaving discards only sessions that have a `profileId`. A new measurement has none, so its unsaved result still only ends its preview and stays on the server.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 564
+  },
+  {
+   "fact": "Both save buttons now call `saveResult`, which still opens the name page for a new measurement and saves directly only when the session has a `profileId`.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 265
+  },
+  {
+   "fact": "The new `profileOptions` parameter of `ProfilesStep` defaults to an empty list, and its only caller passes the Adjust entry.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ProfilesStep.kt",
+   "line": 71
+  }
+ ],
+ "unread": [],
+ "summary": "Adjusting, saving, leaving and continuing a saved correction work as described, and the earlier point about the discard question stays fixed. One minor point: the unsaved measurement card can show a 1970 date if the server doesn't send the start time.",
+ "request_id": "mobile-app-1634-push-0239382bd7d9",
+ "seconds": 128.599638367,
+ "credits": 108.71662
+}
