@@ -6,70 +6,70 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The two `.v-toolbar-title` rules are still there, but they are live: the admin sections use the shared Toolbar, which still renders `v-toolbar`. Removing them now would change the title's look, and nothing is broken today. A replacement hook belongs with the migration of Toolbar itself, outside this PR's colour swap and dead-rule cleanup.",
+    "reason": "The selector is still there, but it is live: the admin sections use the shared Toolbar, which still renders v-toolbar, so the rule sets their title size. Nothing breaks now, and dropping it alone would change the look. The PR only claims to remove rules for lists and dividers that are gone. The selector can go when Toolbar itself moves off Vuetify.",
     "file": "src/components/details/DetailAdminCard.vue",
     "line": 23
    }
   ],
   "spec": [
    {
-    "requirement": "#370 Details and rows: replace the Vuetify theme variables in details/*, AlbumHero, TrackHero, PodcastEpisodeHero, ArtistTopTracksRow, ArtistSimilarShelf, HomeWidgetRows and HomeView.",
+    "requirement": "#370 Details and rows: move the artist rows (ArtistTopTracksRow, ArtistSimilarShelf) off --v-theme-*.",
     "status": "met",
-    "evidence": "A search of src for --v-theme and --v-border finds none left in these files; for example src/components/HomeWidgetRows.vue:1242 and src/views/HomeView.vue:205 use the new tokens."
+    "evidence": "src/components/artist/ArtistTopTracksRow.vue:300 and src/components/artist/ArtistSimilarShelf.vue:96; no --v-theme-* is left in either file"
    },
    {
-    "requirement": "#370 Notes: map on-surface to foreground, primary to primary, panel to card and background to background, with color-mix() or opacity modifiers for transparency.",
+    "requirement": "#370 Details and rows: move HomeWidgetRows and HomeView off --v-theme-*.",
     "status": "met",
-    "evidence": "src/components/HomeWidgetRows.vue:1242, src/components/artist/ArtistTopTracksRow.vue:331, src/views/HomeView.vue:205"
+    "evidence": "src/components/HomeWidgetRows.vue:1242 and src/views/HomeView.vue:205; no --v-theme-* is left in either file"
    },
    {
-    "requirement": "#236: Look and interaction stay the same.",
+    "requirement": "#370 Details and rows: move the hero components (details/*, AlbumHero, TrackHero, PodcastEpisodeHero) off --v-theme-*.",
     "status": "met",
-    "evidence": "The background, card and primary tokens in src/styles/style.css:72 and :112 equal the Vuetify theme colours in src/plugins/vuetify.ts:54 and :67, foreground is black in light and white in dark, and the opacities are unchanged. The removed list, divider and player-slot rules matched no elements in these sections."
+    "evidence": "src/components/details/DetailAdminCard.vue:20; a search finds no --v-theme-* in details/*, AlbumHero, TrackHero or PodcastEpisodeHero"
    },
    {
-    "requirement": "#236: Remove the --v-theme-* variables in the files you touch.",
+    "requirement": "#370: map on-surface to foreground, primary to primary, panel to card and background to background, with color-mix() or opacity modifiers for transparency.",
     "status": "met",
-    "evidence": "None are left in the six files this PR changes."
+    "evidence": "src/components/HomeWidgetRows.vue:1242, src/views/HomeView.vue:205"
    },
    {
-    "requirement": "#236: Remove the .v-* selectors in the files you touch.",
-    "status": "not-applicable",
-    "evidence": "The PR limits itself to colours and rules for Vuetify lists and dividers that are no longer there, and those are removed. The remaining .v-toolbar-title rules (src/components/details/DetailAdminCard.vue:23 and :36) style the shared Toolbar, which still renders v-toolbar (src/components/Toolbar.vue:3), so they depend on that component's migration."
-   },
-   {
-    "requirement": "#236: Small PRs with before and after screenshots, in light and dark, at a narrow and a wide width.",
+    "requirement": "#236: look and interaction stay the same.",
     "status": "met",
-    "evidence": "The PR changes 58 lines, and its description has before and after screenshots in light and dark, on desktop and phone."
+    "evidence": "The tokens in src/styles/style.css:72 and src/styles/style.css:112 match the background, panel and primary colours in src/plugins/vuetify.ts:54 and src/plugins/vuetify.ts:67"
    },
    {
-    "requirement": "#370: Settings files.",
-    "status": "not-applicable",
-    "evidence": "A separate checklist item; this PR covers the rows and admin cards only."
+    "requirement": "#236: remove the --v-theme-* variables in the files the PR touches.",
+    "status": "met",
+    "evidence": "A search finds none left in the six changed files"
    },
    {
-    "requirement": "#370: Party, discover/* and AI radio files.",
-    "status": "not-applicable",
-    "evidence": "A separate checklist item; the PR changes the Discover page's rows and view, not the discover/* components."
+    "requirement": "#236: remove the .v-* selectors in the files the PR touches, for the lists and dividers this PR covers.",
+    "status": "met",
+    "evidence": "The .v-list, .v-divider and .v-list-item__content rules are gone from src/components/details/DetailAdminCard.vue and src/components/HomeWidgetRows.vue"
    },
    {
-    "requirement": "#370: Player and the remaining components and styles.",
+    "requirement": "#236: remove the .v-toolbar-title selector in DetailAdminCard.",
     "status": "not-applicable",
-    "evidence": "A separate checklist item, not part of this PR."
+    "evidence": "The PR covers only the unused list and divider rules; src/components/Toolbar.vue:3 still renders v-toolbar, so src/components/details/DetailAdminCard.vue:23 is still in use"
    },
    {
-    "requirement": "#370: Replace the Vuetify utility classes with Tailwind.",
-    "status": "not-applicable",
-    "evidence": "A separate checklist item, not part of this PR."
+    "requirement": "#236: before and after screenshots, in light and dark, at a narrow and a wide width.",
+    "status": "met",
+    "evidence": "The PR description has before and after pairs in light and dark, on desktop and on a phone"
    },
    {
-    "requirement": "#236: Move every page and shared component to the new components, use one icon set and remove Vuetify.",
+    "requirement": "#370: the settings, party, discover/*, AI radio, player and other components, and the utility classes.",
     "status": "not-applicable",
-    "evidence": "The PR says it is only part of #236."
+    "evidence": "The PR covers only the Discover page, the artist rows, the View all links and the admin cards"
+   },
+   {
+    "requirement": "#236: move every page and component to shadcn-vue and all icons to one set.",
+    "status": "not-applicable",
+    "evidence": "The PR covers only part of #370"
    }
   ],
   "human_points": [],
@@ -79,7 +79,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good. The colours stay the same in both light and dark themes, and the removed styles were no longer in use.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @stvncode! This looks good. The colours match in both light and dark themes, and the list and divider styles you removed were no longer in use.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -89,13 +89,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the \"Details and rows\" part of #370 (part of #236): theme tokens replace Vuetify's colour variables in the Discover and artist rows, \"View all\" links and detail-page admin cards.",
+    "covers": "Covers the \"Details and rows\" part of #370 (part of #236): Discover, the artist rows and the admin cards move from Vuetify's colour variables to our own theme tokens.",
     "draft": null
    }
   },
-  "summary": "No changes needed: the new tokens match the old Vuetify colours in light and dark, and the removed rules were unused. The \"Details and rows\" part of #370 is met."
+  "summary": "No changes needed: the colours match in both themes and the PR's part of the spec is met. One minor point remains, a toolbar title selector that is still in use."
  },
- "request_id": "frontend-3835-issue-8152557515",
- "seconds": 71.13775415500001,
- "credits": 47.1691
+ "request_id": "frontend-3835-push-ffc9e3bf6539",
+ "seconds": 69.187542302,
+ "credits": 47.16666
 }
