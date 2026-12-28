@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d5dfa79d02436f8db2a3735c27ccfa02c7a9d174",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The internal volume path defaults to smooth=False, so announcements, volume limit enforcement and fake mute, which call it without the argument, still send one level at once.",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 522
+  },
+  {
+   "fact": "A volume command only glides when the protocol declares SMOOTH_VOLUME, the player is playing and not muted, and the setting (off by default) is on. Every other cmd_volume_set caller, providers included, keeps the direct volume_set call.",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 657
+  },
+  {
+   "fact": "Every new level sent through the protocol volume path first cancels the running glide and takes it off the player, so no later step of the old glide lands on top of it.",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 622
+  },
+  {
+   "fact": "Only Sendspin declares SMOOTH_VOLUME, and only for clients without the bridge id prefix. The Cast bridge ids are built with that prefix too, so bridged outputs do not glide.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1571
+  },
+  {
+   "fact": "The shown level is only replaced by the glide target while a glide is stored on the player and the same protocol reports a level that glide sent or started from; without a glide the reported level is used as before.",
+   "file": "music_assistant/models/player.py",
+   "line": 2652
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Smooth volume transitions are opt-in and limited to Sendspin players that are not bridges, and the server's own volume changes stay instant.",
+ "request_id": "server-9536-issue-8160708827",
+ "seconds": 167.29642730299997,
+ "credits": 131.71684
+}
