@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "86dbdb29cd7faaf99859cfbc1bf96401107eed01",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 491,
+   "explanation": "Hardcoding `smooth=True` for group members loses the instant-volume request when `_handle_cmd_volume_set` redirects a group player to `cmd_group_volume`. Propagate the smooth flag through group volume handling so server-initiated changes also land immediately on playing members."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/volume_glide.py",
+   "line": 75,
+   "explanation": "The remaining steps run unconditionally even after the device reports a volume the glide never sent. A user turning down the physical volume during an upward glide will have their adjustment overwritten by the next step; stop the glide on a non-echo report and test that no further steps arrive."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 622,
+   "explanation": "Glide cancellation happens only when another command reaches `_set_protocol_volume`. A protocol hand-over calls `protocol.volume_set` directly, leaving the old glide sending commands to the previous output despite the documented hand-over behavior; cancel it when volume control moves."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 495,
+   "explanation": "The new private `_set_volume` and `_set_protocol_volume` helpers have multiline docstrings with parameter lists. Keep their docstrings to one line describing their purpose."
+  }
+ ],
+ "request_id": "server-9536-issue-8154309734",
+ "seconds": 30.591645326000005,
+ "credits": 50.26872
+}
