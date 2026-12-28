@@ -1,0 +1,189 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "55ccd2562e01930c743cb5b87d4c457e6380b26f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The session/get answer is applied without checking for a newer event, but it only matters if the measurement changes during the short read after a reconnect and the server sends the older answer last. Answers and events share one ordered connection, and nothing here shows the server reordering them. Reading the session after a reconnect is also the documented design.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 348
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The path exists: with no session yet, setForeground(false) does not set returning, so coming back opens the microphone without a check. It needs the user to leave during the short start request and another phone to join and record in that brand-new session before they return, which is unlikely in normal use.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 314
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The question only appears after start() passed the remote check, and the connection does not change type by itself: a resumed session keeps its direct or WebRTC target. Changing the route is a user action in the settings, not something that happens while this question is open.",
+    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/SessionMachine.kt",
+    "line": 411
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The countdown does start without checking for a newer event, but a live reading only follows the quiet period, so the answer would have to be seconds late. The effect is a wrong countdown for at most three seconds, which the next session update can also clear.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 150
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "send() calls sendPendingVolume() even with needsVolume=false. That waits for the volume request on its way and then sends the queued one, all before level/stop. Dragging the slider and then pressing Stop is normal use, and a slow volume change keeps the noise playing.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 379
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private follow() method has a docstring of more than one line that explains how it works inside.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 327
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Neither startLevel nor sessionCommand passes onError, so the parameter and its branch do nothing.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 371
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An error answer to session/get becomes null and is shown as a connection failure although the server replied. The microphone correctly stays closed and the user can retry, so only the message is wrong.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 272
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Move the handling of session events off the sender's thread while still subscribing before the request is sent, and make the same change in #1628.",
+    "raised_by": [
+     "review-5027207078"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the original failure reason when reconnecting after a measurement has ended, with a test.",
+    "raised_by": [
+     "review-5039433185"
+    ],
+    "settled_by": [
+     "review-5046681132",
+     "review-5046706463"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Listen for updates before sending the start request so the first update is not missed.",
+    "raised_by": [
+     "review-5039433204"
+    ],
+    "settled_by": [
+     "review-5046681559",
+     "review-5046706663"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the microphone off when the check for another recording phone fails.",
+    "raised_by": [
+     "review-5039433209"
+    ],
+    "settled_by": [
+     "review-5046682001",
+     "review-5046706886"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Do not start the test noise at the old volume after the server refused the chosen one.",
+    "raised_by": [
+     "review-5046747504"
+    ],
+    "settled_by": [
+     "review-5047704099",
+     "review-5047750027"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Clear an earlier volume error once the server accepts the latest volume, with a test.",
+    "raised_by": [
+     "review-5048993161"
+    ],
+    "settled_by": [
+     "review-5049314078",
+     "review-5049362434"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034482034"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The measurement and microphone handling are well structured and well tested. There's one change needed before this is ready.\n\n**Requested changes**\n\n1. [PROBLEM] The test noise can keep playing after the user taps Stop if a volume change is slow (see the comment on `RoomCorrectionViewModel.kt:379`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 379,
+    "body": "[PROBLEM] If the user drags the volume slider and taps Stop, the app waits for the server to answer the current volume request and sends any queued volume change before stopping the noise. Skip that wait for Stop, since the app already sends queued volume changes separately. Please add a test that checks the app sends Stop before the server answers the volume request.",
+    "suggestion": "            if (needsVolume) sendPendingVolume()"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone or iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: stopping the test noise waits for pending volume changes. The earlier requested changes are fixed, and the author confirmed a test on real Android and iOS phones."
+ },
+ "request_id": "mobile-app-1625-push-55ccd2562e01",
+ "seconds": 157.99952987299997,
+ "credits": 92.30946
+}
