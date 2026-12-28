@@ -10,76 +10,76 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "No file needs the numeric width. Every former Vuetify width read is covered by `screenSize` or `getBreakpointValue`, both reactive on the same width and using the same thresholds. A `screenWidth` export would be unused code.",
+    "reason": "Nothing in src needs the numeric width. Every width read that used Vuetify now goes through the reactive screenSize or getBreakpointValue, which keep the same thresholds. A screenWidth export would be unused code, and the item's goal of no Vuetify display reads is reached without it.",
     "file": "src/plugins/breakpoint.ts",
     "line": 96
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "backlog#236 asks PRs to remove `--v-theme-*` variables from the files they touch, and they remain at lines 712 and 725 here and at line 1918 of PlayerFullscreen.vue. They are existing styles that still work, so this is optional cleanup.",
+    "reason": "The --v-theme-* variables are still in both touched files, and backlog#236 asks PRs to remove them from the files they touch. They were there before this PR, still work while Vuetify is installed, and don't affect the display migration.",
     "file": "src/components/ListviewItem.vue",
     "line": 712
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#240 Theme: switch the theme reads to a reactive `isDark`.",
+    "requirement": "backlog#240 Theme: add a reactive isDark and switch the theme reads to it.",
     "status": "not-applicable",
-    "evidence": "Already ticked in the backlog item as done in #3067; this PR covers the display part."
+    "evidence": "Already ticked off in the item as done in #3067; this PR covers the display part."
    },
    {
-    "requirement": "backlog#240 Display: export reactive screen dimensions from `breakpoint.ts`, plus checks that keep Vuetify's thresholds.",
+    "requirement": "backlog#240 Display: export the reactive screen dimensions from breakpoint.ts, plus checks that keep Vuetify's thresholds.",
     "status": "met",
-    "evidence": "src/plugins/breakpoint.ts:93 exports `screenHeight` and line 96 exports `screenSize`; `getBreakpointValue` covers the width checks. There is no literal `screenWidth` export, but no file needs the numeric width. Covered by tests/plugins/breakpoint.test.ts."
+    "evidence": "src/plugins/breakpoint.ts:93 exports screenHeight. Width is exposed through screenSize (src/plugins/breakpoint.ts:96) and getBreakpointValue instead of a raw screenWidth, which no caller needs. tests/plugins/breakpoint.test.ts covers the boundaries and resizing."
    },
    {
-    "requirement": "backlog#240 Display: switch `InfoHeader.vue`, `ListviewItem.vue` and `MediaItemImages.vue` off Vuetify's display state.",
+    "requirement": "backlog#240 Display: switch InfoHeader.vue, ListviewItem.vue and MediaItemImages.vue.",
     "status": "met",
-    "evidence": "src/components/ListviewItem.vue:273 uses `getBreakpointValue('bp2')`; a search of src finds no Vuetify display reads left in any component."
+    "evidence": "src/components/ListviewItem.vue:273 uses getBreakpointValue('bp2'). InfoHeader.vue no longer exists, and MediaItemImages.vue has no Vuetify display read."
    },
    {
-    "requirement": "backlog#240 Display: switch `PlayerFullscreen.vue` (`height`, `mdAndUp`) to the new helpers.",
+    "requirement": "backlog#240 Display: switch PlayerFullscreen.vue (height, mdAndUp).",
     "status": "met",
-    "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue:78, 356, 415, 456, 640, 1082 and 1291"
+    "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue:78, 356, 640 and 1082 use screenHeight; the shuffle and repeat buttons and the queue menu use getBreakpointValue('bp2')."
    },
    {
-    "requirement": "backlog#240 Display: switch `useFullscreenQueue.ts`, which uses the breakpoint `name`.",
+    "requirement": "backlog#240 Display: switch useFullscreenQueue.ts, which uses the breakpoint name.",
     "status": "met",
-    "evidence": "src/layouts/default/PlayerOSD/useFullscreenQueue.ts:179 and 198 use `screenSize`."
+    "evidence": "src/layouts/default/PlayerOSD/useFullscreenQueue.ts:179 and 198 use screenSize."
    },
    {
-    "requirement": "backlog#240: keep the existing breakpoint numbers (`sm` 340, `md` 540, `lg` 800, `xl` 1280, mobile below 540).",
+    "requirement": "backlog#240: keep the existing breakpoint numbers, with mobile meaning narrower than 540px.",
     "status": "met",
-    "evidence": "src/plugins/breakpoint.ts:84 matches src/plugins/vuetify.ts:34, and `bp2` is 540; the boundaries are tested in tests/plugins/breakpoint.test.ts."
+    "evidence": "src/plugins/breakpoint.ts:84 uses 340, 540, 800 and 1280, matching src/plugins/vuetify.ts:36, and bp2 is 540."
    },
    {
-    "requirement": "backlog#240 done when: only `useThemePreference.ts` and `src/plugins/` still match the search for Vuetify display and theme reads.",
+    "requirement": "backlog#240 Done when: only useThemePreference.ts and src/plugins/ still match the search for Vuetify display and theme reads.",
     "status": "met",
-    "evidence": "A search of src finds only src/composables/useThemePreference.ts:6 and 42."
+    "evidence": "Searching src for these reads finds only src/composables/useThemePreference.ts:6 and 42."
    },
    {
     "requirement": "backlog#236: every page and shared component uses the new components.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the display reads of backlog#240, one part of this item."
+    "evidence": "This PR covers only the display part of backlog#240."
    },
    {
     "requirement": "backlog#236: all icons come from one set.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the display reads of backlog#240 and changes no icons."
+    "evidence": "This PR covers only the display part of backlog#240."
    },
    {
-    "requirement": "backlog#236: look and interaction stay the same, unless an issue names a redesign.",
+    "requirement": "backlog#236: look and interaction stay the same.",
     "status": "met",
-    "evidence": "The thresholds are unchanged (src/plugins/breakpoint.ts:84). The description discloses a possible 8px shift of the queue after resizing an open player; a freshly opened player is described as unchanged."
+    "evidence": "The thresholds are unchanged (src/plugins/breakpoint.ts:84), and the removed mobile check on the favorite button was already implied by bp3 (src/components/ListviewItem.vue:305). The description notes a possible 8px shift of the queue after resizing an open player."
    },
    {
-    "requirement": "backlog#236: the work goes in small PRs, each with before and after screenshots.",
+    "requirement": "backlog#236: small PRs, each with before and after screenshots.",
     "status": "met",
-    "evidence": "The PR changes 139 lines, and its description has before and after screenshots of the player on a wide screen and a phone."
+    "evidence": "The PR changes 139 lines, and its description has before and after screenshots for a wide screen and a phone."
    }
   ],
   "human_points": [],
@@ -89,7 +89,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good. The layout still switches at the same screen widths, and the tests cover those boundaries. A maintainer will take it from here.",
+  "review": "Thanks @stvncode! This looks good. The layouts still change at the same screen widths, and the tests cover those boundaries. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -99,13 +99,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the display part of backlog#240 (part of backlog#236): the fullscreen player, its queue and the list rows no longer read Vuetify's display state.",
+    "covers": "The display part of backlog#240 (part of backlog#236): the fullscreen player, its queue and the list rows read the screen size from breakpoint.ts instead of Vuetify.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the display part of backlog#240 is met with unchanged thresholds. One optional cleanup remains, the leftover `--v-theme-*` variables in two touched files."
+  "summary": "The display migration is complete and keeps the same thresholds. No changes are needed; one minor leftover is not raised."
  },
- "request_id": "frontend-3827-issue-8149076968",
- "seconds": 40.823517404,
- "credits": 34.3708
+ "request_id": "frontend-3827-push-e97315e7e32d",
+ "seconds": 52.84798041500001,
+ "credits": 41.91922
 }
