@@ -1,0 +1,160 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d321ab39d0057830ddbbed65f7b6fc5d282553b6",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "After a restart, the app connects to the newest history entry, or else to the saved direct address. History is only written after a successful sign-in, and the pending sign-in stores no route. A first sign-in over Remote Access, or one on a new server while another is in the history, therefore reaches no server or the wrong one. A first sign-in on a direct connection does work, because its address is saved on connect. This only happens when the app is killed during the browser step, and the user can sign in again, so it is a problem and not a critical.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/connection/ConnectionManager.kt",
+    "line": 59
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The other-server branch only changes the auth state and returns null, so the session stays at AwaitingAuth(NotStarted) and the saved sign-in is not tried. The launch splash only looks at the session state, so it stays over the error until the user taps Cancel. A refused exchange after a restart takes the same path.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 581
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fall-through is real, but it needs a refusal from an old browser page while a newer sign-in is open. The only effect is a wrong message: the newer pending sign-in stays stored, so its own callback still completes.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 498
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The refusal must match the state of a sign-in that this app started and that is still pending. A completed sign-in or a logout clears it. Showing why the user's own sign-in was refused is still correct after ten minutes, and nothing is exchanged.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 498
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The documentation of this private method spans several lines, while the review guidelines ask for one line. This is style only.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 363
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The row still says \"Remote Access only\", while direct connections use the same return from schema 142.",
+    "file": ".claude/feature-parity-report.md",
+    "line": 294
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "The app shows every redirect sign-in method the server offers, with generic \"Sign in with {name}\" buttons.",
+    "status": "met",
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationPanel.kt, covered by AuthenticationPanelTest \"every redirect method has a button in the order of the server\""
+   },
+   {
+    "requirement": "The sign-in methods come from auth/providers, with a schema gate.",
+    "status": "met",
+    "evidence": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/AppSignInSupport.kt (DIRECT_APP_SIGN_IN_MIN_SCHEMA), covered by AppSignInSupportTest"
+   },
+   {
+    "requirement": "AuthMethod and AuthPolicy models, and auth/signin_methods from schema 145.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to mobile-app#1659."
+   },
+   {
+    "requirement": "The password tab follows the policy.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns the policy to mobile-app#1659."
+   },
+   {
+    "requirement": "PKCE, OAuthCallback with code and state, and auth/exchange on direct connections from schema 142.",
+    "status": "met",
+    "evidence": "AuthenticationManagerTest \"a direct sign-in returns to the app and exchanges the code with its verifier\""
+   },
+   {
+    "requirement": "The pending login is persisted with a lifetime.",
+    "status": "met",
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/PendingSignIn.kt and SettingsRepository.kt:245, covered by AuthenticationManagerTest \"a sign-in older than 10 minutes has expired\". Reconnecting to the right server after a restart is a separate requested change."
+   },
+   {
+    "requirement": "Remote sessions use the n. hand-back for every method that can return to the remote app.",
+    "status": "met",
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:367, with the provider filter covered in AuthenticationManagerTest. The description says it is not tested over Remote Access yet."
+   },
+   {
+    "requirement": "Older servers keep working.",
+    "status": "met",
+    "evidence": "AuthenticationManagerTest \"a direct sign-in below schema 142 spends the token of the callback\""
+   },
+   {
+    "requirement": "Tests.",
+    "status": "met",
+    "evidence": "Unit tests in AuthenticationManagerTest, OAuthCallbackTest, SignInErrorsTest, AuthenticationPanelTest, AuthorizationUrlRequestTest and AppSignInSupportTest. The manual checks on Android and over Remote Access are still open."
+   },
+   {
+    "requirement": "iOS tokens move to the Keychain.",
+    "status": "not-applicable",
+    "evidence": "The backlog item says this is separate from the issue."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The sign-in changes meet the requirements in scope for this PR and have good unit test coverage. Two cases still need fixing when the app restarts while the browser is open.\n\n**Requested changes**\n\n1. [PROBLEM] The app may not reconnect to the right server to finish signing in after a restart (see the comment on `AuthenticationManager.kt` at line 352).\n2. [PROBLEM] The launch screen can hide a sign-in error until the user taps Cancel (see the comment on `AuthenticationManager.kt` at line 581).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 352,
+    "body": "[PROBLEM] The app remembers which server the sign-in is for, but not how to reach it. After a restart, a first sign-in over Remote Access can leave the app with no server to connect to, while signing in to a new server can send it back to the last server in the history. Save the direct address or Remote Access ID with the pending sign-in and use it to reconnect when the browser returns for that sign-in.",
+    "suggestion": null
+   },
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 581,
+    "body": "[PROBLEM] If the app restarts and connects to a different server with a saved sign-in, it rejects the browser code but never tries the saved sign-in, leaving the launch screen over the error until the user taps Cancel. The same thing happens if the server refuses the code after a restart. In both cases, dismiss the launch screen to show the error or try the saved sign-in.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Sign-in buttons for every redirect method from auth/providers, and sign-in with a one-time code on direct connections from schema 142 and over Remote Access. The sign-in policy is left to mobile-app#1659.",
+    "draft": null
+   }
+  },
+  "summary": "Two problems, both when the app restarts during the browser step: it may not reconnect to the right server, and the launch splash can hide the error. The parts of the spec this PR covers are met."
+ },
+ "request_id": "mobile-app-1656-push-d321ab39d005",
+ "seconds": 81.79438396400002,
+ "credits": 72.97104
+}
