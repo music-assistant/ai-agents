@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "904909da82711f9c9c3dcd3673cd625a40b0438a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "An mdns_discovery entry without a name pattern gets the pattern \"*\", so every provider whose manifest lists a plain mDNS type still hears about all services of that type.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 833
+  },
+  {
+   "fact": "The regular Sonos provider already returned early for announcements without a uuid property as not being S2 players, so no longer handing it S1 services drops nothing it used.",
+   "file": "music_assistant/providers/sonos/provider.py",
+   "line": 139
+  },
+  {
+   "fact": "Sonos S1 doesn't override the mDNS callback and inherits the base one, which does nothing, so its new mdns_discovery entry only affects detection. It still finds its speakers through SoCo.",
+   "file": "music_assistant/models/provider.py",
+   "line": 246
+  },
+  {
+   "fact": "The first-start setup of default providers uses is_seen_on_mdns, so Sonos is now only set up when a service matching its S2 name pattern is seen. Sonos S1 is not in DEFAULT_PROVIDERS, so it is only suggested.",
+   "file": "music_assistant/mass.py",
+   "line": 1719
+  },
+  {
+   "fact": "is_seen_on_mdns now reads the unexpired pointer records instead of any cache key. The mDNS browser keeps those pointers fresh for every type in the manifests, so services on the network are still seen.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 346
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The name patterns separate S1 and S2 speakers as described, providers with a plain mDNS type keep their behavior, and the README and tests cover the change.",
+ "request_id": "server-9540-issue-8160567699",
+ "seconds": 55.06744388600001,
+ "credits": 61.4353
+}
