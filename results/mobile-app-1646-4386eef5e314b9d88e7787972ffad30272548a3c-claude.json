@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4386eef5e314b9d88e7787972ffad30272548a3c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt",
+   "line": 222,
+   "explanation": "The existing test `finishing with all recommended spots does not ask again` is moved further down the file without any change to its body. This adds unrelated churn and makes the diff look as if the test was replaced.",
+   "fix": "Put the test back in its original place and add the two virtual bass tests next to it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "SoundStep is the only caller of SoundCard, and it passes both new required parameters, so the changed signature breaks no other caller.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundStep.kt",
+   "line": 68
+  },
+  {
+   "fact": "resetAdvanced is only used by the reset button of the advanced settings. That button is enabled by changedAdvanced, which counts only options with a text in OPTION_TEXTS, so leaving virtual bass out of the reset matches what the button counts.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/AdvancedChoices.kt",
+   "line": 123
+  },
+  {
+   "fact": "The switch is shown only when the result lists virtual_bass in availableOptions, which defaults to an empty list, so servers without the option show no switch.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+   "line": 93
+  },
+  {
+   "fact": "A design request sends only the options named in the result's defaultOptions, so virtual_bass is never sent to a server that does not know it.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 167
+  }
+ ],
+ "unread": [],
+ "summary": "The virtual bass switch is shown, sent and kept on reset as described, with tests and documentation. One minor point about an unrelated test move.",
+ "request_id": "mobile-app-1646-push-4386eef5e314",
+ "seconds": 57.132369822000015,
+ "credits": 66.87848
+}
