@@ -1,0 +1,118 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "346ad3e93c8c23b5eec4ef0e20f9e31d45554776",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "availableOptions lists only the options that can change the result now, and resetAdvanced resets only those. A changed option that is hidden because another setting was turned off keeps its value, is still sent with the design, and is active again if the reset makes it available. The changed count then shows it and a second reset clears it, but the first reset did not restore the recommended settings.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 140
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The naming page disables its button only while busy, so save() can return without feedback. But both pages that lead there already disable Save while the preview is switching, so a switch has to start after the naming page opens, for example from another device. It is short-lived, nothing wrong is saved, and tapping again afterwards works.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 266
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Nothing shows that a supported server returns a result with no options and no precision steps, and the PR says a measurement can't start on an older server. Even then the card would only show a note and a disabled button.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundStep.kt",
+    "line": 71
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Reword \"correct more strongly\" to \"correct stronger\" or \"stronger correction\".",
+    "raised_by": [
+     "issue-7978324231"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep Save disabled until the server has answered every request for a new correction.",
+    "raised_by": [
+     "pullreview-6488463740",
+     "review-5039876913",
+     "pullreview-6490838675"
+    ],
+    "settled_by": [
+     "review-5046689457"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Let the tags next to a switch wrap so its title stays readable on narrow phones.",
+    "raised_by": [
+     "pullreview-6488463740",
+     "review-5039876940",
+     "pullreview-6490838675"
+    ],
+    "settled_by": [
+     "review-5046689936"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Make the note about quieter playback follow the selected precision while the correction is off.",
+    "raised_by": [
+     "pullreview-6496887536"
+    ],
+    "settled_by": [
+     "issue-8037706075"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034487124"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The code is well structured and the new logic has tests. The earlier requests are all fixed, with one small change left.\n\n**Requested changes**\n\n1. [PROBLEM] \u201cReset advanced settings\u201d can leave a hidden option at its previous value instead of restoring the recommended settings (see the comment on `ResultPreview.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 140,
+    "body": "[PROBLEM] If someone changes an option and then turns off a setting that hides it, the reset skips that option. When the reset makes it available again, the old choice takes effect and they have to tap Reset a second time. Restore the recommended values for all options, including the hidden ones.",
+    "suggestion": "        val options = state.value.options + result.defaultOptions"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone and stereo speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: advanced settings for what a room correction corrects and how precisely, a reset to the recommended settings, and a mono speaker switch in the setup.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: resetting the advanced settings can leave a hidden, changed option active. The earlier requested changes are fixed, and the author confirmed a test on real devices."
+ },
+ "request_id": "mobile-app-1633-push-346ad3e93c8c",
+ "seconds": 62.18067720299996,
+ "credits": 59.22596
+}
