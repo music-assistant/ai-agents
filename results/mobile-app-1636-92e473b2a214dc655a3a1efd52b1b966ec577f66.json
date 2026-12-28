@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "92e473b2a214dc655a3a1efd52b1b966ec577f66",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 92,
+   "explanation": "When the initial route is unknown, polling identifies the microphone without updating the separate `started` ID inside `watchRoute`. If unplugging the measurement microphone produces the first routing callback, the listener treats the built-in microphone as the initial route and can continue streaming it with the external microphone's calibration."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 73,
+   "explanation": "The connection watcher is installed only when no external device was enumerated, even though Android can ignore `setPreferredDevice` and actually route to the built-in microphone. In that case the calibration page tells the user to reconnect the microphone but hides the retry button, and unplugging and reconnecting it need not change the active route or trigger another recording attempt."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 108,
+   "explanation": "Back remains available while the separate calibration view model is adding or selecting a file. If the session has not received the calibration event yet, `chooseMicrophone` skips clearing it, and the outstanding request can subsequently put the user back into calibrated mode despite having left that step."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+   "line": 55,
+   "explanation": "An add response that cannot be decoded is treated as a successful operation with no follow-up. The file may already be stored on the server, but the list stays unchanged, no calibration is selected and the user receives no error."
+  }
+ ],
+ "request_id": "mobile-app-1636-push-92e473b2a214",
+ "seconds": 36.221528562,
+ "credits": 72.00776
+}
