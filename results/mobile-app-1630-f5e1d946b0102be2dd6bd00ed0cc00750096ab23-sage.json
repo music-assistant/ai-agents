@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f5e1d946b0102be2dd6bd00ed0cc00750096ab23",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 187,
+   "explanation": "Tapping \"My microphone is somewhere else, skip\" leaves the PREPARE page without `keepingOtherMicrophone`, unlike the turn and session-update paths. If another phone connected its microphone while this one waited (session still `ready`, `capture.connected` true), `recordingFor` becomes set and this phone takes the recording over without asking; apply `.keepingOtherMicrophone(it)` here too and add a test for the skip path.",
+   "principle": "The room correction docs require that a phone does not open its microphone while another phone records: on return to the front it opens only after the session shows that no other phone records. The same protection should cover every way out of the turn step.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/f5e1d946b0102be2dd6bd00ed0cc00750096ab23/.claude/room-correction.md"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 135,
+   "explanation": "The intro only receives `state.busy`, but `viewModel.start()` returns silently when `state.remote` is true. If the connection switches to remote while the intro is open, \"Got it\" stays enabled and does nothing, whereas the setup step disables its button and shows the direct-connection notice.",
+   "principle": "Never silently swallow errors: a refused action must be surfaced rather than collapsed into a no-op.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "mobile-app-1630-push-f5e1d946b010",
+ "seconds": 98.76173703,
+ "credits": 84.32764
+}
