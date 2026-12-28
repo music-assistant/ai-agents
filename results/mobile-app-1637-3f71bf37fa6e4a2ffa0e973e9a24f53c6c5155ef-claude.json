@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3f71bf37fa6e4a2ffa0e973e9a24f53c6c5155ef",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt",
+   "line": 1088,
+   "explanation": "`RoomCorrectionViewModel` never requests the calibration list, so this error setup and the `ROOM_CORRECTION_CALIBRATION_LIST` stub on line 67 have no effect. They suggest that the test covers a failed list request, but only the schema version decides the result.",
+   "fix": "Remove both lines."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new required `keepRecordings` parameter of `Request.RoomCorrection.start` is safe because this is its only caller, and it passes the value from the state.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 574
+  },
+  {
+   "fact": "The new `sessionId` and `recordingsKept` fields have defaults, so profiles from a server that doesn't send them still decode, and existing constructor calls still compile.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionProfile.kt",
+   "line": 12
+  },
+  {
+   "fact": "`SetupSettings` is internal and has this one caller, which passes the new arguments and leaves the switch out when the server doesn't support it.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupStep.kt",
+   "line": 107
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about unused test setup; the switch is gated on the server's schema version and resets once a measurement starts. The description still says \"Closes #1618\", which a maintainer asked to change to \"Part of #1618\".",
+ "request_id": "mobile-app-1637-push-3f71bf37fa6e",
+ "seconds": 52.83603797399999,
+ "credits": 71.4639
+}
