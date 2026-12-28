@@ -1,6 +1,6 @@
 {
  "status": "ok",
- "model": "claude-opus-5.5",
+ "model": "claude-opus-5.6",
  "head_sha": "8a2f6628737934cfcaa8f95a7cdce295980dcc64",
  "answer": {
   "decisions": [
@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This is the same pattern as saveShow and deleteShow, which refresh the list after a successful command. The list call only fails when the connection is lost, and that already raises the global error toast, so this isn't a realistic failure in normal use.",
+    "reason": "This needs the list refresh to fail right after the image command succeeded on the same connection, which is not plausible in normal use. saveShow and deleteShow await the same refresh, and reopening the editor fetches the show again.",
     "file": "src/composables/ai-radio/useShows.ts",
-    "line": 175
+    "line": 174
    },
    {
     "ids": [
@@ -20,17 +20,17 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A failed removal does show both the global toast and the field's own toast. It copies the existing genre picture flow (removeGenreImage has no suppressGlobalError and GenreImageDialog calls toast.error), and it only affects the rare failure case.",
+    "reason": "A rejected removal does show both the global API toast and the field's own toast. The user is still told correctly, and removing a genre picture and deleting a show already behave the same way, so this is optional polish.",
     "file": "src/composables/ai-radio/useShows.ts",
-    "line": 179
+    "line": 180
    },
    {
     "ids": [
      "C3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The failure is not swallowed. It shows inline in a destructive Alert with the server's reason, the same as the established GenreImageDialog upload flow. The editor-closed-mid-upload case is an unlikely edge case.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Upload errors are shown in an inline alert with the server's reason, the same pattern as the genre picture dialog and what the earlier review asked to have tested. The error is only missed if the user leaves the editor during an upload that then fails, which is a narrow case.",
     "file": "src/components/ai-radio/ShowPictureField.vue",
     "line": 104
    },
@@ -40,15 +40,15 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The help text doesn't say that the picture is stored right away, separately from Save show. That is a small wording improvement.",
+    "reason": "The help text does not say the picture is stored immediately, apart from Save show. The success toast after each upload or removal already signals it, so clearer wording is optional.",
     "file": "src/translations/en.json",
-    "line": 2977
+    "line": 2974
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Add tests for uploading and removing a show picture (command payloads, oversized files, inline errors, picture updates).",
+    "point": "Add tests for the upload and remove commands and for the picture field.",
     "raised_by": [
      "review-5020367184"
     ],
@@ -59,7 +59,7 @@
     "status": "addressed"
    },
    {
-    "point": "Use the shared playlist() fixture in the artwork test instead of casting through unknown.",
+    "point": "Use the shared playlist fixture in the artwork test instead of casting an incomplete playlist.",
     "raised_by": [
      "review-5020367201"
     ],
@@ -76,7 +76,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @OzGav! The picture upload and removal, the artwork fallback order and the new tests all look good. Both earlier requests are now resolved: the tests cover uploading and removing pictures, and the artwork test uses the shared playlist fixture.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @OzGav! This looks good. Both earlier requests are resolved: the tests now cover uploading and removing pictures, and the artwork test uses the shared playlist fixture.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -84,15 +84,15 @@
    "device": "",
    "bugfix": false,
    "breaking": false,
-   "held": false,
+   "held": true,
    "board": {
     "covers": "",
     "draft": null
    }
   },
-  "summary": "No requested changes: two findings were rejected and two count as minor. Both earlier test requests are fixed."
+  "summary": "No blocking findings: only optional polish remains, and both earlier test requests are fixed. A maintainer noted that the PR is waiting for its backend PR to merge."
  },
- "request_id": "frontend-3726-push-8a2f66287379",
- "seconds": 61.900776018000016,
- "credits": 37.16774
+ "request_id": "frontend-3726-refresh-8a2f66287379-2612281608",
+ "seconds": 42.174373743000004,
+ "credits": 47.07664
 }
