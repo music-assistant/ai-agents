@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f091dd1034c7d4fd826dcab1bb0ba4ecde510fec",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 704,
+   "explanation": "A play titled \"Track (feat. Alice)\" never matches on Spotify, Apple Music and other providers whose parsers strip the featured credit from the track name with `parse_title_and_version`. The history title then has one credit and the track name none, so the right track is rejected even when Alice is among its artists, and the title search can't recover it.",
+   "fix": "When only the history title has a featured credit, check it against `track.artists` instead of rejecting the track. Add a test with the name \"Track\" and the artists Artist and Alice, plus one with a different featured artist that must not match."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `allow_primary_only` parameter is keyword-only and defaults to True, which keeps the old result for the only other production caller, `get_track_by_name`.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1120
+  },
+  {
+   "fact": "`get_play_history` still passes its media types unchanged to the extracted row query, which includes all media types when none are given, so its existing results stay the same.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 221
+  },
+  {
+   "fact": "The statistics controller calls `super().__init__(mass)` and the new mixin constructors do the same, so both the candidate cache and the pending wrap invalidations are initialized.",
+   "file": "music_assistant/controllers/statistics/controller.py",
+   "line": 25
+  },
+  {
+   "fact": "The new API commands are covered by the bump of `API_SCHEMA_VERSION` from 145 to 146, which is present in the merged code.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: plays with a featured artist in the title can't be matched on providers that strip that credit from the track name. The shared helper change and the existing play history endpoint keep their old behavior.",
+ "request_id": "server-8786-push-f091dd1034c7",
+ "seconds": 91.73220387900001,
+ "credits": 135.68456
+}
