@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6779cd69ea24d249893a7392b3723be90515fb39",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/resources/api_docs.html",
+   "line": 826,
+   "explanation": "The API docs still give the Remote ID format as MA-XXXX-XXXX, with MA-K7G3-P2M4 as the example on line 846, while this PR corrects the same text in the README. Client developers now need the exact 26-character ID to compute the passkey challenge over Remote Access, so the old format can mislead them.",
+   "fix": "Use the 26-character format and the README's example ID in both places."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Provider instance ids are made as domain--random, so an OpenID Connect provider never gets one of the newly reserved ids (builtin, password, passkey) and stays offered.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 612
+  },
+  {
+   "fact": "The Home Assistant auth provider overrides its sign-in method id with its own constant, which the add-on path and existing tests use as homeassistant, so the reserved-id filter does not hide it.",
+   "file": "music_assistant/providers/hass_auth/__init__.py",
+   "line": 84
+  },
+  {
+   "fact": "The only production caller of PasskeyManager.delete_passkey passes the new required keep_last argument, and sets it only when users remove their own passkey.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2469
+  },
+  {
+   "fact": "The server's own login page reads auth/providers, which is built from the login providers and the loaded auth providers only, so the new passkey method does not reach a page that can not start it.",
+   "file": "music_assistant/helpers/resources/login.html",
+   "line": 138
+  },
+  {
+   "fact": "auth/login and auth/exchange now share _create_session, which returns the same keys and the same default token name as the code it replaces.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3698
+  },
+  {
+   "fact": "A role change checks whether login_methods is empty, so a usable passkey now also lets a user without a password get a role that is never found by email address. The README describes this as intended.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1038
+  }
+ ],
+ "unread": [],
+ "summary": "The passkey sign-in, the last-way-in guard and the password policy hold up on reading, with one minor point about outdated API docs. The PR leaves API_SCHEMA_VERSION at 145; whether that already covers the new commands could not be checked, because the number in the last release is not in the files.",
+ "request_id": "server-9490-issue-8138286839",
+ "seconds": 130.87421624800004,
+ "credits": 122.1264
+}
