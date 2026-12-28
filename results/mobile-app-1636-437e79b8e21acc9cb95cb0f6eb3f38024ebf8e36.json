@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "437e79b8e21acc9cb95cb0f6eb3f38024ebf8e36",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 92,
+   "explanation": "When Android initially reports no route, polling discovers the external microphone but never updates watchRoute's separate `started` ID. If unplugging it produces the first routing callback, the listener accepts the phone microphone as the initial route and continues streaming its samples with the external microphone's calibration."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 240,
+   "explanation": "Choosing a calibrated microphone does not cancel the pending phone-turn timer. If the user turns the phone while the microphone choice sheet is open and selects the calibrated option before the timer expires, the timer sets `prepared = true` and skips calibration without requiring a file or a connected microphone."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 242,
+   "explanation": "Backing out while a calibration is being added or selected can leave the pending selection active. The calibration view model has its own busy state, so this early return can run before the session receives the calibration; the subsequent session update switches the user back to the calibrated microphone they just left."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+   "line": 55,
+   "explanation": "An undecodable successful add response is treated as a successful operation with no follow-up. The file is neither displayed nor selected, and the user receives no error explaining why."
+  }
+ ],
+ "request_id": "mobile-app-1636-push-437e79b8e21a",
+ "seconds": 36.76893185200001,
+ "credits": 57.52456
+}
