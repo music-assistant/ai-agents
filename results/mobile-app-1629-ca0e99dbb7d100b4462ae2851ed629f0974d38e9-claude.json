@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ca0e99dbb7d100b4462ae2851ed629f0974d38e9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "docs/app-documentation/room-correction.md",
+   "line": 19,
+   "explanation": "Step 1 says to tap \"Measure your room\", but once the player has a saved correction, `MeasureEntry.kt` labels that button \"Measure again\". A user who follows the steps for a second measurement won't find the button named here.",
+   "fix": "Add that the button is called \"Measure again\" when the player already has a saved correction."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "IssueCards has one other caller, the microphone check. It passes only the issues, so the new defaults apply and it gets no \"Measure again\" button. The only change there is that info issues now show as notes instead of warnings.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/PhoneCheckStep.kt",
+   "line": 122
+  },
+  {
+   "fact": "Dropping the phoneChecked guard from the volume step is safe because volumeReady returns to the spots without a new command when the check still holds, and otherwise runs the check again.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 243
+  },
+  {
+   "fact": "Dropping the phoneChecked guard from the microphone check buttons is safe because, between steps, pageOf sends a session with phoneChecked set to the spots page or the volume step, never to the microphone check.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionPage.kt",
+   "line": 41
+  },
+  {
+   "fact": "ProfilesStep has a single caller, which passes both new parameters, so no other page changes.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+   "line": 122
+  }
+ ],
+ "unread": [],
+ "summary": "One minor documentation point and no problems. The last request is fixed: a skipped last spot now shows \"Spot 5 skipped.\" instead of asking for another measurement, and a test covers it.",
+ "request_id": "mobile-app-1629-push-ca0e99dbb7d1",
+ "seconds": 115.85247289499995,
+ "credits": 120.172
+}
