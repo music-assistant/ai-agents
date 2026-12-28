@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "68a8b9e0ebdcbf82f8ba6551888d8b2134b13382",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/components/MediaItemThumb.test.ts",
+   "line": 24,
+   "explanation": "This comment still says the icon composable reads Vuetify's theme, but `useProviderIcon` only reads `isDark` from `useThemePreference`. The same outdated comment was removed from `EditorialMediaCard.test.ts` in this PR.",
+   "fix": "Remove the comment here too."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The setup dialog draws its form fields through ConfigEntryRow, and no settings field uses a Vuetify component any more, so no Vuetify overlay can open from it. The guard that blocks closing while a submit is running is kept.",
+   "file": "src/components/SetupFlowDialog.vue",
+   "line": 93
+  },
+  {
+   "fact": "The provider settings dialog only holds EditConfig, whose fields use the app's own controls, so the removed outside-press handlers had nothing left to catch.",
+   "file": "src/components/settings/providers/ProviderSettingsDialog.vue",
+   "line": 25
+  },
+  {
+   "fact": "Dropdowns in both dialogs come from the app's own select component, not a Vuetify menu.",
+   "file": "src/views/settings/fields/SelectField.vue",
+   "line": 92
+  },
+  {
+   "fact": "DSPSlider renders a plain div with its own padding and no v-card-text element, so the removed hlp-frequency style matched nothing.",
+   "file": "src/components/dsp/DSPSlider.vue",
+   "line": 2
+  },
+  {
+   "fact": "The engine picker draws ConfigEntryField, which no longer renders a Vuetify input, so the removed v-input details selector matched nothing.",
+   "file": "src/components/settings/ai/AIEngineSettingControl.vue",
+   "line": 10
+  },
+  {
+   "fact": "Nothing in the repository refers to the removed IconProps and ButtonProps types, the isInVuetifyOverlay helper or _variables.scss any more.",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "The removed Vuetify code has no remaining users, and both dialogs keep working without the overlay check. One minor point about an outdated test comment.",
+ "request_id": "frontend-3850-issue-8165973823",
+ "seconds": 84.58275513400002,
+ "credits": 74.24136
+}
