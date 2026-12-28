@@ -1,0 +1,109 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "69af9d00e0bcaa0214b29d0124b294c736dfaa32",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Joining a waiting or ready session with no checks run lands on the turn step. Turning the phone then runs keepingOtherMicrophone, which sets yielded because the other phone is still connected, so this phone never opens its microphone despite the confirmed takeover. No test joins by link with a connected capture. It is a problem rather than critical because it needs a second phone already recording before any check, sessions already underway take over correctly, and the page offers a visible Reconnect button that recovers.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 188
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The page that opens after confirming tracks the connection itself: recordingFor is null while remote, start() returns early, and the setup and microphone card say a direct connection is needed. A switch to remote while the confirmation is open is rare and ends in a clear message, with nothing recorded.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 105
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "asked does count refused previews, so leaving after one ends the other device's preview. It needs the server to refuse a preview on a joined phone while the other device is still listening, and the only effect is that a preview stops, which can be started again.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 53
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Optional: use one Nav.RoomCorrection route, with the module switching between the link page and the measurement, unless that ends up more complicated.",
+    "raised_by": [
+     "review-5027219920"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Opening the same link again while its error page is still open must check the speaker again.",
+    "raised_by": [
+     "pullreview-6488465470",
+     "review-5039878439"
+    ],
+    "settled_by": [
+     "review-5046690938",
+     "review-5046722224"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "After a reconnect, wait a limited time for a newly added or unhidden speaker before saying it isn't listed.",
+    "raised_by": [
+     "pullreview-6490850569",
+     "review-5041925182"
+    ],
+    "settled_by": [
+     "review-5046691363",
+     "review-5046722377"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034488084"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The link handling is in good shape, with one issue to fix when switching microphones.\n\n**Requested changes**\n\n1. [PROBLEM] Before the first check, choosing \u201cUse this phone\u201d leaves the other phone recording (see the comment on `RoomCorrectionViewModel.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 188,
+    "body": "[PROBLEM] If someone joins a waiting or ready session while another phone is already recording, the app asks them to turn their phone. Once they do, it keeps using the other phone as the microphone despite their confirmation, so they have to reconnect and confirm again. Remember their choice through the turn step, and add a test that joins a ready session with another microphone connected, turns the phone and verifies that it takes over.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone or iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Opens room correction links from the web app's QR code in the mobile app, to start a measurement for a player or use the phone as the microphone of a running one (part of #1618).",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a confirmed microphone takeover is lost at the turn step when another phone is already connected. The rest of the link handling holds up, and the author tested it on an Android phone and an iPhone."
+ },
+ "request_id": "mobile-app-1635-push-69af9d00e0bc",
+ "seconds": 67.89341851500001,
+ "credits": 73.41612
+}
