@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e170f8a838cb2b19193e056e126e8672178f36a0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 228,
+   "explanation": "Editing the DSP while an untouched track plays restarts playback for nothing: no live DSP handler covers the copied stream, so `hand_over_dsp` returns None and the queue is resumed. The user hears an interruption, and the track still plays without DSP.",
+   "fix": "Skip the restart when the current item plays untouched, and make sure a next item that is already prepared or streaming still gets the new DSP config."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_audio_buffer` now returns None for an untouched item only when no user is passed. The two preparation callers (queue_loader.py:566 and stream_feeder.py:103) ignore the result, and the caller that reads the audio passes a user.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1482
+  },
+  {
+   "fact": "The new copy branch for MP4 without a codec does not catch existing HLS encodes, because `encode_format_of` always sets the codec type.",
+   "file": "music_assistant/controllers/streams/hls_stream.py",
+   "line": 203
+  },
+  {
+   "fact": "`plays_original` defaults to False on `PlayableFormat`, so existing players do not get the setting and keep their normal stream.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 244
+  },
+  {
+   "fact": "`probe_audio_stream` now also returns a bit rate. The existing caller applies it through `apply_stream_info`, which only overwrites the bit rate when one was found.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 545
+  },
+  {
+   "fact": "A CUE sheet track, which is only a part of its file, never qualifies: it uses the CUSTOM stream type and the check requires LOCAL_FILE.",
+   "file": "music_assistant/controllers/streams/original_file.py",
+   "line": 260
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a DSP edit restarts an untouched track without any effect on it. No critical issues or problems found.",
+ "request_id": "server-9544-issue-8164058222",
+ "seconds": 312.578370894,
+ "credits": 235.40474
+}
