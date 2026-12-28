@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d392ccb27211ec5665a3c1bbe96ad0eb31bcb1f2",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1838,
+   "explanation": "Liking a track outside the library already schedules `provider.library_add()` through `add_item_to_library()`, and this schedules a second add. The first write bypasses the new lock and can finish after a subsequent unlike, leaving the track liked on the service; route both paths through a single ordered write instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1794,
+   "explanation": "The confirmed removal updates the cached listing without coordinating with an ongoing library sync, which subsequently overwrites it with its own snapshot. If that snapshot still contains the removed track, liking it again on the service will not restore the heart because the next sync considers it previously listed."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1867,
+   "explanation": "The marker includes only the explicit owner, although an unowned account's eligibility also depends on which people it serves. When a shared account becomes a single-person account, the unchanged marker can skip the sync that should import that person's likes; include the effective recipient in the marker."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1796,
+   "explanation": "This comprehension walks the entire previous track listing without yielding on every confirmed unlike, contrary to the repository's event-loop rule for potentially large library listings. Use cooperative iteration or move the filtering off the event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3411,
+   "explanation": "The new `_write_library_like` and `_add_library_like` private helpers have multiline docstrings with parameter lists. Reduce each to a single-line description and keep any necessary implementation explanation in the code."
+  }
+ ],
+ "request_id": "server-9535-issue-8156221999",
+ "seconds": 30.830217470999983,
+ "credits": 42.7786
+}
