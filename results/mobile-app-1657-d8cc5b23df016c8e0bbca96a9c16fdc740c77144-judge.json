@@ -1,0 +1,108 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d8cc5b23df016c8e0bbca96a9c16fdc740c77144",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It is true that endOAuthFlow leaves the pending sign-in stored after a dismissal or a launch failure. Real harm is unlikely: it needs an older server without the code flow, a sign-in dismissed in the last 10 minutes, and a foreign callback link with a token that is valid on that same server. The callback is still checked for age and server, and it works once. A new sign-in overwrites the pending one, and a logout or a successful sign-in clears it. Before this PR any token was accepted at any time.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 352
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "acceptOAuthGrant sets autoLoginBlocked to false before spendOAuthGrant compares the server, and the mismatch path never restores it. The next AwaitingAuth(NotStarted) can then use a saved token after a logout. It is not critical: the user has to start a sign-in, change servers and then finish the old browser page within 10 minutes, and only a login already saved on the device for the connected server is used. The code form already behaved this way.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 559
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The PR extends a multi-line docstring on the private spendOAuthGrant, while the team's guidelines ask for one line on private methods. This is style only.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 545
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Older servers keep working.",
+    "status": "met",
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:352 stores a pending sign-in for the access token form too; covered by the test `an access token completes a started sign-in once` in AuthenticationManagerTest.kt."
+   },
+   {
+    "requirement": "`Pkce.kt`, pending login persisted with a lifetime, `OAuthCallback` with `code` and `state`, `auth/exchange`.",
+    "status": "met",
+    "evidence": "This PR extends the persisted pending sign-in and its 10-minute lifetime to both callback forms: composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/PendingSignIn.kt and AuthenticationManager.kt:508. The tests for a restart and for an expired sign-in cover it. The rest of this item is in the base branch."
+   },
+   {
+    "requirement": "Tests.",
+    "status": "met",
+    "evidence": "composeApp/src/commonTest/kotlin/io/music_assistant/client/auth/AuthenticationManagerTest.kt covers unsolicited, mismatched, repeated, restarted, expired and other-server token callbacks, and a sign-in after a dismissed one."
+   },
+   {
+    "requirement": "`AuthMethod` and `AuthPolicy` models, fallback from `auth/providers`, schema gate.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to mobile-app#1656 and mobile-app#1659; this PR covers only the callback rules."
+   },
+   {
+    "requirement": "Generic \"Sign in with {name}\" buttons; the password tab follows the policy.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to mobile-app#1656 and mobile-app#1659."
+   },
+   {
+    "requirement": "Remote sessions through the `n.` hand-back.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to mobile-app#1656; this PR does not change how the hand-back is chosen."
+   },
+   {
+    "requirement": "iOS tokens move to the Keychain.",
+    "status": "not-applicable",
+    "evidence": "The backlog item says this is separate from the issue."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! Both forms of browser sign-in now have consistent safeguards and good test coverage. There's one issue left with keeping users signed out.\n\n**Requested changes**\n\n1. [PROBLEM] A rejected sign-in from another server can turn automatic sign-in back on after logout (see the comment on `AuthenticationManager.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 559,
+    "body": "[PROBLEM] If someone switches servers before finishing a browser sign-in, the app rejects the sign-in here but has already turned automatic sign-in back on. The next time the app connects, it can use a saved login even though the user logged out. Only allow automatic sign-in again after this server check passes, and extend the test for a different server to check that automatic sign-in stays blocked.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The callback rules of the mobile sign-in: a persisted pending sign-in for both callback forms that expires after 10 minutes, works once and only completes on the server it was started on, with unit tests.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a callback refused for the wrong server still lifts the logout block. The parts of the backlog item this PR covers are met."
+ },
+ "request_id": "mobile-app-1657-push-d8cc5b23df01",
+ "seconds": 71.91833093599996,
+ "credits": 58.29218
+}
