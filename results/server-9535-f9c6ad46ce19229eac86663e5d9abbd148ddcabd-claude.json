@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f9c6ad46ce19229eac86663e5d9abbd148ddcabd",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1731,
+   "explanation": "On the Home Assistant add-on, `list_users` always includes the Home Assistant system user, so a source without an owner counts two users in a home with one person. Sources added by an admin have no owner by default, so there library tracks get no hearts and hearts are never sent to the service.",
+   "fix": "Leave the Home Assistant system user (service role) out of the count and add a test with one person plus that user. Make sure the like is still recorded for the real user."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1749,
+   "explanation": "A library track can have two mappings on the same account, such as the single and album version of a song, and removing the heart calls this once per mapping. The first call takes the track out of the saved listing, so a later second call returns here and leaves its mapping marked as in the library. The next sync no longer checks that track, so it stays in the Music Assistant library after it was removed from the service.",
+   "fix": "Once the removals are confirmed, clear `in_library` on all of the track's mappings for this instance in one step, and add a test with two mappings on one account."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3445,
+   "explanation": "If a user removes a heart and sets it again before the service confirms the removal, the new like still sees the track as in the library and only sends `library_add`. The older removal then finishes and marks the track as not in the library, so a liked track disappears from the Music Assistant library until a later sync restores it.",
+   "fix": "Run the like writes for a track in order, and skip `unlist_library_track` when the user has liked the track again in the meantime."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only sources that set `library_tracks_are_likes` take the new path. The base default is False and only Spotify, Tidal and Qobuz override it, so other services still go through `set_favorite`.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 644
+  },
+  {
+   "fact": "Spotify, Tidal and Qobuz declare no FAVORITE_*_EDIT feature, so skipping `set_favorite` for their tracks drops no write that worked before.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1842
+  },
+  {
+   "fact": "Renaming `_user_ids_of_source` to `user_ids_of_source` is safe: its two existing callers in this file were updated and no reference to the old name remains in the server code or tests.",
+   "file": "music_assistant/controllers/music/favorites.py",
+   "line": 346
+  },
+  {
+   "fact": "The new marker suffix only applies to track syncs of sources whose library tracks are likes, so other sources keep their stored marker and get no extra full sync.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1817
+  }
+ ],
+ "unread": [],
+ "summary": "One critical point and two problems. Hearts don't sync for sources without an owner on the Home Assistant add-on, and removing a heart can leave a track's library state wrong in two cases.",
+ "request_id": "server-9535-issue-8155113293",
+ "seconds": 270.15345937899997,
+ "credits": 156.91872
+}
