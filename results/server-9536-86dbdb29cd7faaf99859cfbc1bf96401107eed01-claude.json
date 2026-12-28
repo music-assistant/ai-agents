@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "86dbdb29cd7faaf99859cfbc1bf96401107eed01",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1569,
+   "explanation": "The setting is offered when any attached protocol can glide, but volume commands go to the player's own protocol by default when that has a volume control. A player with its own volume control and a linked Sendspin output then shows a switch that does nothing unless the volume control is set to follow the protocol.",
+   "fix": "Offer it only when the protocol the volume control resolves to can glide, or say in the description that it depends on the selected volume control."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 494,
+   "explanation": "The new private methods `_set_volume` and `_set_protocol_volume` have multi-line docstrings with parameter lists, while the review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`smooth` defaults to False in `_handle_cmd_volume_set`, so its internal callers that do not pass it (controller announcements and their restore, volume limit enforcement, fake mute) still set the level at once.",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 522
+  },
+  {
+   "fact": "`set_volume_instantly` on a group player is redirected to the group volume, which can still glide on members. Room correction rejects group players before it starts a session, so it does not rely on an instant group change.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 309
+  },
+  {
+   "fact": "Sendspin calibration only accepts normal players and stereo pairs, so its switch to `set_volume_instantly` never takes the group volume path.",
+   "file": "music_assistant/providers/sendspin/calibration_session.py",
+   "line": 52
+  },
+  {
+   "fact": "The other `cmd_volume_set` callers, such as Spotify Connect, AirPlay receiver and Yandex, only glide when the setting is on, the player plays unmuted and the protocol in control declares the feature. The setting is off by default, so existing players keep the old behavior.",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 654
+  },
+  {
+   "fact": "`cancel_task` removes the tracked task before cancelling it, so a new glide can start under the same task id without being dropped as a duplicate.",
+   "file": "music_assistant/mass.py",
+   "line": 1180
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: the setting can show on players where it has no effect by default, and two private docstrings are longer than the guidelines ask. The description says this needs a models release with `SMOOTH_VOLUME`, and the diff does not change the models pin, so that has to be in place before merge.",
+ "request_id": "server-9536-issue-8154309734",
+ "seconds": 188.19060760999997,
+ "credits": 130.95648
+}
