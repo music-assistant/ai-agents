@@ -98,7 +98,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
 ## Hardware hand-offs
 
-- [support#7579 HomePod AirPlay playback still drops every few minutes on 2.11.1 (follow-up to #6323, possibly #6974)](https://github.com/music-assistant/support/issues/7579) · NEEDS_HARDWARE_TEST · 7 days · HomePod playback drops on both AirPlay modes on 2.11.1. Asked for a same-VLAN playback test before attributing the failures to an AirPlay bug.
+- [support#7579 HomePod AirPlay playback still drops every few minutes on 2.11.1 (follow-up to #6323, possibly #6974)](https://github.com/music-assistant/support/issues/7579) · NEEDS_HARDWARE_TEST · 8 days · HomePod playback drops on both AirPlay modes on 2.11.1. Asked for a same-VLAN playback test before attributing the failures to an AirPlay bug.
 - [support#7661 Sonos: SYMFONISK Bookshelf (S21) drops every second FLAC HLS segment, then skips through the queue](https://github.com/music-assistant/support/issues/7661) · NEEDS_HARDWARE_TEST · 3 days · SYMFONISK S21 skips through albums on FLAC over HLS but plays uncompressed audio reliably. Asked the reporter to retest compressed playback on the offered Sonos firmware update.
 
 ## Waiting on reporters
