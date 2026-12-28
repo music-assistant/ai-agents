@@ -6,33 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Dropping the stored link does not schedule a duplicate check for the old player, and a merge is refused while both players hold a DLNA protocol. It needs one specific reconnect order after an upgrade, and the check runs again when a protocol of either player attaches or refreshes.",
-    "file": "music_assistant/controllers/players/protocol_linking.py",
-    "line": 108
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Step 1 still names only attached protocols, while the stored zone of an away native or control protocol can now rule a link out too. The matching section of the same README does describe this.",
-    "file": "music_assistant/controllers/players/README.md",
-    "line": 305
-   },
-   {
-    "ids": [
      "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "_store_protocol always writes identifiers as a list of [type, value] pairs, and the migration appends a pair of the same shape. The half-written list exists only in a migration robustness test, and nothing shows it arising in normal use. Matching against other players already unpacked stored identifiers the same way before this change.",
+    "reason": "The server always writes these identifiers as complete [type, value] pairs, and the migration only appends another pair. A half-written list exists only in the migration test or a hand-edited settings file, and the same unpacking already ran on this data when searching for a match. It has no plausible way to happen in normal use.",
     "file": "music_assistant/controllers/players/protocol_linking.py",
-    "line": 655
+    "line": 654
    },
    {
     "ids": [
@@ -40,21 +20,44 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The team's guidelines ask for one-line docstrings on private functions, and this one has several lines. It is style only, and neighbouring migration helpers do the same.",
+    "reason": "The new private helper has a multi-line docstring, while the team's guidelines ask for one line on private methods. This is style only.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 2923
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A merge is refused while both players have a DLNA record, and dropping the stored link schedules no new duplicate check for the old player. It needs a specific reconnect order after an upgrade, only leaves an extra player, and a later attach or a manual merge fixes it.",
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 108
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Step 1 and the attached_only description in _can_attach_to still name only attached protocols. The README section on identifier matching does describe the new rule for a protocol that is away, so this is a small wording gap.",
+    "file": "music_assistant/controllers/players/README.md",
+    "line": 305
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Check which port the headphone zone announces in its _sonos._tcp record, and which name the player info returns on that port.",
+    "point": "Check which port the headphone zone announces over mDNS and which name the player info returns on that port, as the duplicate name may come from always reading port 1443.",
     "raised_by": [
      "issue-7060573008",
      "issue-7520133886"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7520426913",
+     "pullreview-6525121669"
+    ],
+    "status": "addressed"
    },
    {
     "point": "The rename would also hit zones 2-4 of an Amp Multi, which aren't headphone zones.",
@@ -62,12 +65,13 @@
      "issue-7060573008"
     ],
     "settled_by": [
-     "issue-7520426913"
+     "issue-7520426913",
+     "pullreview-6525121669"
     ],
     "status": "addressed"
    },
    {
-    "point": "An extra Sonos zone stored without a zone identifier was treated as the main zone, so its own renderer could end up on a separate player.",
+    "point": "An extra Sonos zone stored without a zone identifier can lose its own DLNA renderer to a separate player after an upgrade.",
     "raised_by": [
      "review-5068338021"
     ],
@@ -77,7 +81,7 @@
     "status": "addressed"
    },
    {
-    "point": "A zone merged with a Home Assistant player could get a new player after a restart, because a missing zone counted as the main zone.",
+    "point": "A secondary zone merged with a Home Assistant player can end up on a new player after a restart, because a missing zone counts as the main zone.",
     "raised_by": [
      "review-5068338026"
     ],
@@ -107,7 +111,7 @@
     "status": "addressed"
    },
    {
-    "point": "Use the recovered zone when searching for a new match too, and add a restart test for that discovery order.",
+    "point": "Use the recovered zone when searching for a new match too, and add a restart test for the main zone's renderer reconnecting first.",
     "raised_by": [
      "review-5068400146"
     ],
@@ -125,7 +129,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @jrhubott! This looks good. The headphone zone stays separate from the speaker even when its DLNA renderer reconnects first after an upgrade.\n\nAll our earlier requests are addressed. The upgrade now fills in missing Sonos zones, using the protocol ID when no identifiers were saved. Music Assistant also checks the saved zone when looking for a new match. Extra zones keep their own DLNA renderers, and zones merged with a Home Assistant player keep their original player after a restart.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @jrhubott! This looks good. The headphone zone\u2019s DLNA renderer now stays separate from the speaker even when it reconnects first after an upgrade.\n\nAll earlier requests are addressed. The upgrade step safely fills in missing Sonos zones even for players without saved identifiers, and it\u2019s safe to run again. The restart tests cover the different reconnect orders and confirm that a zone merged with a Home Assistant player keeps its original player and settings.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -139,9 +143,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: three minor findings are confirmed and one is rejected. A maintainer's question about the port and name the headphone zone announces is still open."
+  "summary": "No blocking findings, only three minor ones, and all earlier requested changes are fixed. The PR is labelled backport-to-stable but now adds a settings migration, which the recorded standards say not to backport, so a maintainer should check that label."
  },
- "request_id": "server-7901-push-7e02c89e1492",
- "seconds": 56.567183895000014,
- "credits": 57.98362
+ "request_id": "server-7901-refresh-7e02c89e1492-2612280210",
+ "seconds": 67.13895724199999,
+ "credits": 65.6612
 }
