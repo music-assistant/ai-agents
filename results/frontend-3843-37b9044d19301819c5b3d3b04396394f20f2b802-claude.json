@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "37b9044d19301819c5b3d3b04396394f20f2b802",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/views/BrowseView.test.ts",
+   "line": 436,
+   "explanation": "The `VBreadcrumbs: true` stub here and at line 233 no longer matches anything, because the heading doesn't render `v-breadcrumbs` any more. It is a leftover of the Vuetify component this PR removes.",
+   "fix": "Remove `VBreadcrumbs: true` from both stub lists."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Dropping `exact: true` is safe: ancestor links set `aria-current-value=\"false\"`, so crumbs that share a route and differ only by query are not announced as the current page.",
+   "file": "src/components/ToolbarHeadingTrail.vue",
+   "line": 31
+  },
+  {
+   "fact": "Browse marks only its last crumb as disabled and gives every crumb a route, so ancestors stay links and the last one renders as the current page.",
+   "file": "src/views/BrowseView.vue",
+   "line": 106
+  },
+  {
+   "fact": "Settings leaves `to` undefined for pages the user may not open, and the new trail renders such crumbs as plain text.",
+   "file": "src/views/settings/Settings.vue",
+   "line": 278
+  },
+  {
+   "fact": "The trail has `BreadcrumbList` as its single root, so `$el` is still the scrolling list element that the fit and scroll code reads.",
+   "file": "src/components/ToolbarHeadingTrail.vue",
+   "line": 2
+  }
+ ],
+ "unread": [],
+ "summary": "The breadcrumb replacement keeps the links, the phone folding and the scrolling working for both Browse and Settings. One minor point: leftover Vuetify stubs in the Browse tests.",
+ "request_id": "frontend-3843-issue-8158724646",
+ "seconds": 43.08219031,
+ "credits": 38.76508
+}
