@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "55ccd2562e01930c743cb5b87d4c457e6380b26f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 371,
+   "explanation": "No caller passes the `onError` parameter of `send`, so the parameter and the `else onError(error)` branch do nothing. Errors are already shown through the state.",
+   "fix": "Remove `onError` and its branch, and add it in the PR that first needs it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new session event is decoded inside the existing SerializationException guard, so a malformed payload is logged and dropped instead of ending the message collector.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Event.kt",
+   "line": 110
+  },
+  {
+   "fact": "The general event collector handles events in a `when` used as a statement on specific event types, so the new session event passes through it without effect.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1498
+  },
+  {
+   "fact": "The new CaptureSocket port is bound in the same shared module that includes roomCorrectionModule, so the new view model factory can resolve it wherever that module is loaded.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 366
+  },
+  {
+   "fact": "Session events are moved to a separate unlimited queue, so waiting for the start answer in the handler does not block the coroutine that also reads the server's answers.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/FollowEvents.kt",
+   "line": 19
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: an unused error callback in the view model. The earlier fixes for reconnecting, early updates, the microphone check and refused volumes are in place and have tests.",
+ "request_id": "mobile-app-1625-push-55ccd2562e01",
+ "seconds": 201.74183044799997,
+ "credits": 132.8422
+}
