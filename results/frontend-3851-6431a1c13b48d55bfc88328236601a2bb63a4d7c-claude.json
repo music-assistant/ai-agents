@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6431a1c13b48d55bfc88328236601a2bb63a4d7c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/components/settings/ProviderRow.test.ts",
+   "line": 552,
+   "explanation": "This test checks that a list row has no outline by asserting that `border-border` is absent. The PR removes that class from the `outline` item variant, so the assertion now passes even if the row gets an outline back.",
+   "fix": "Assert what removes the line instead, for example `expect(root.classes()).toContain(\"border-0\")`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new default line colour is a plain element rule without !important, while every Tailwind utility is !important, so any line that names its own colour keeps it.",
+   "file": "src/styles/style.css",
+   "line": 2
+  },
+  {
+   "fact": "--foreground-rgb is defined for both the light and the dark theme, so the default line colour follows the theme.",
+   "file": "src/styles/style.css",
+   "line": 121
+  },
+  {
+   "fact": "The quiz radio replaces the base `border` with `border-2` and relied on the `border-input` removed from RadioGroupItem; it now names that colour itself.",
+   "file": "src/components/music-quiz/MusicQuizPlaybackControls.vue",
+   "line": 220
+  },
+  {
+   "fact": "The list row of ProviderRow uses the default Item variant, which loses `border-transparent`, but it sets `border-0`, so no line appears.",
+   "file": "src/components/settings/providers/ProviderRow.vue",
+   "line": 288
+  },
+  {
+   "fact": "Button merges the caller's classes after the variant's with cn(), so a caller's own text colour replaces the new `text-foreground` of the outline variant.",
+   "file": "src/components/ui/button/Button.vue",
+   "line": 37
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: an existing test no longer guards what it describes. No functional problems found by reading the code; the visual result was not checked in a browser.",
+ "request_id": "frontend-3851-issue-8165974503",
+ "seconds": 264.267279075,
+ "credits": 172.99156
+}
