@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f80e9a333c85008b6fc8d981fa8fad46fcd4f474",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 595,
+   "explanation": "When an artist search returns 20 or more tracks, this loop sends one more search per unmatched title to each capped provider, so one call with 200 titles can trigger about 200 searches per service. Each asks for 50 results, which Spotify's developer session pages 10 at a time (up to 5 requests per search); cap the fallback searches per call well below 200 and use a small limit for these exact-title lookups.",
+   "principle": "Keep load on music services low: one user action must not fan out into a request per track, and an N+1 against a rate-limited provider API is not allowed.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 69,
+   "explanation": "This adds a hand-written in-memory cache of provider tracks with its own TTL, ordering and eviction, although `mass.cache` already provides keyed storage with expiration. Candidates are also lost on every restart, which forces new provider searches; storing them through `mass.cache` under a per-user key would remove most of this code.",
+   "principle": "Route cached provider data, including parsed media items, through `mass.cache` / `@use_cache` instead of a hand-rolled cache layer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+  }
+ ],
+ "request_id": "server-8786-push-f80e9a333c85",
+ "seconds": 166.65945377900005,
+ "credits": 160.96874
+}
