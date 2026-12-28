@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7b49d0994884645e4732e6088a5d0eb119bb514a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "item_start_us now returns the next pass of an item while another item plays. Its only caller looks up the start of the item being shown and already handles a start in the future, so a skip back to an earlier item gets its new start.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 3858
+  },
+  {
+   "fact": "skip_to is only tried for another item of the same queue. When it returns False, play_media still runs the old cancel and start path, so seeks, restarts, other sources and refused skips cut as before.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1847
+  },
+  {
+   "fact": "A session whose queue opened another session now waits before it ends, instead of ending at once. The wait stops when the audio left reaches the last-audio lead or the commit task ends, and a new playback can still cancel it.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1732
+  },
+  {
+   "fact": "The commit loop does not place a SkipCrossfade as an announcement, so the overlay needs no pending or not_before_us attribute. The cut for the skip places it.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3796
+  },
+  {
+   "fact": "An item without audio is now recognized by _opening_item instead of an unchanged produced_us. The first real audio slice clears that field, so silence queued for a late fade-out does not count as the item's audio.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1643
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. The crossfade falls back to the existing cut when it cannot run, the earlier requested changes are in place, and the README and tests cover the new behavior.",
+ "request_id": "server-9506-issue-8135229952",
+ "seconds": 168.282513495,
+ "credits": 122.97946
+}
