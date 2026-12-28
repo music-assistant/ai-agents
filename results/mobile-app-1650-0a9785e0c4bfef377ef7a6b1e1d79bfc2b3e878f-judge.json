@@ -1,0 +1,141 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0a9785e0c4bfef377ef7a6b1e1d79bfc2b3e878f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "clearState() does leave the waiting coroutine running, but the player or session must stop and come back within the first 10 seconds after the tap. Past that point the wait ends as soon as either one stops. The user did ask for Play, and the short wait could already outlive a reset before this PR.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+    "line": 741
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The token is released before the send, so a failed send leaves the pending flag set. This needs the connection to fail again just as Play is sent, the 10-second timeout clears it, and a failed send left the flag set in the same way before this PR.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+    "line": 437
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The sequence is possible, but Play now stays pending and cancellable for its whole wait. Only the short gap between sending Play and its confirmation loses the spinner, and only after a stale playing update followed by a paused one. A duplicate Play also needs a tap in that gap.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+    "line": 438
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private methods sendOrQueueNow and awaitClear sit above the public methods sendOrDrop and clear. This is only a matter of ordering.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalCommandQueue.kt",
+    "line": 103
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep the session alive for the whole time Play is waiting.",
+    "raised_by": [
+     "review-5041481454"
+    ],
+    "settled_by": [
+     "review-5041752011",
+     "review-5041775202"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep Play marked as pending until the app sends or drops it, so a second tap cancels it.",
+    "raised_by": [
+     "review-5041481460"
+    ],
+    "settled_by": [
+     "review-5041753267",
+     "review-5041775354"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Document the new openChannel signature and ChannelRequest in the library changelog.",
+    "raised_by": [
+     "review-5041481466"
+    ],
+    "settled_by": [
+     "review-5041755135",
+     "review-5041775541"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A stale playing update or the app's own pause must not clear a waiting Play while playback is held.",
+    "raised_by": [
+     "review-5041897527"
+    ],
+    "settled_by": [
+     "review-5050596537",
+     "review-5050609918"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The test for silence before activation must reach that case instead of ending on a handshake timeout.",
+    "raised_by": [
+     "review-5041897536"
+    ],
+    "settled_by": [
+     "review-5050598168",
+     "review-5050636411"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep Play pending while it waits for the player to reconnect, whether or not playback is held, and add a test for that sequence.",
+    "raised_by": [
+     "review-5050638864",
+     "pullreview-6502020901"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! The recovery from stalled WebRTC connections and the longer wait for Play look good. All six earlier requests are fixed, and a maintainer will take it from here.\n\n- The app keeps the session alive throughout the wait for Play.\n- Play stays pending until the app sends or drops it. The 10-second wait for confirmation starts when the app sends Play.\n- The library changelog explains how to update `openChannel` and documents `ChannelRequest`.\n- While the app holds playback paused, neither an outdated \u201cplaying\u201d update nor the app's own pause clears a waiting Play.\n- The test for a server going silent before the connection becomes active now reaches that case.\n- When only the player is reconnecting, server updates no longer clear a waiting Play, and a second tap cancels it. A new test covers this sequence.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone with Bluetooth earbuds and a remote WebRTC connection",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes remain: all earlier requests are fixed and the remaining findings are minor. A test on real hardware is still unconfirmed."
+ },
+ "request_id": "mobile-app-1650-push-0a9785e0c4bf",
+ "seconds": 73.921923295,
+ "credits": 72.65534
+}
