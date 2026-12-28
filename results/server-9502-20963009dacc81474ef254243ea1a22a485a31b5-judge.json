@@ -6,41 +6,41 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The test does only check source strings, but the filter it covers is correct, and server tests cover the values it relies on (requires_redirect per transport and when the passkey method is listed). A search of the project config and controller tests found no browser test tooling, so exercising the rendered page would need new tooling. Optional improvement.",
+    "reason": "The test does only check strings in the page source, but the filter in login.html is correct and server tests cover the passkey method and starting its sign-in. The repository has no browser or JavaScript test runner, so a rendered click test would need new tooling for a small piece of script.",
     "file": "tests/controllers/webserver/test_passkey_sign_in_page.py",
     "line": 735
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The three new private helpers have multiline docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "reason": "The three new private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/webserver/auth.py",
-    "line": 3098
+    "line": 3102
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both new private methods have multiline docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "reason": "Both new private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/webserver/controller.py",
-    "line": 1692
+    "line": 1695
    },
    {
     "ids": [
-     "A4"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comments above showError and getChallenge describe what short, clearly named functions already show. Style only.",
+    "reason": "The comments above showError and getChallenge mostly restate what these short functions do. This is style only.",
     "file": "music_assistant/helpers/resources/passkey_sign_in.html",
     "line": 30
    }
@@ -49,69 +49,65 @@
    {
     "requirement": "server: a sign-in page on the server's own HTTPS address, so the desktop app, the mobile app and a browser on the local address can use a passkey of that address",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/controller.py:1655 serves the page and music_assistant/controllers/webserver/auth.py:1469 starts it; covered by test_a_client_on_another_address_signs_in and test_another_local_address_is_asked_about_first in tests/controllers/webserver/test_passkey_sign_in_page.py"
+    "evidence": "music_assistant/controllers/webserver/controller.py:1655 serves the page and music_assistant/controllers/webserver/auth.py:1469 starts the sign-in; covered by test_a_client_on_another_address_signs_in in tests/controllers/webserver/test_passkey_sign_in_page.py:203"
    },
    {
     "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id",
     "status": "not-applicable",
-    "evidence": "Ticked in the backlog item, done in music-assistant/models#550."
+    "evidence": "Delivered in music-assistant/models#550; this PR covers only the third server step."
    },
    {
     "requirement": "server: webauthn_credentials, register a passkey, list, rename and delete, RP ID rules",
     "status": "not-applicable",
-    "evidence": "Ticked in the backlog item, done in music-assistant/server#9489."
+    "evidence": "Delivered in music-assistant/server#9489."
    },
    {
     "requirement": "server: sign in with a passkey, passkeys count for the policy and last-method guards",
     "status": "not-applicable",
-    "evidence": "Ticked in the backlog item, done in music-assistant/server#9490."
+    "evidence": "Delivered in music-assistant/server#9490."
    },
    {
     "requirement": "frontend: Passkeys card in the profile",
     "status": "not-applicable",
-    "evidence": "This PR covers the third server step only; tracked in music-assistant/frontend#3810."
+    "evidence": "Separate PR music-assistant/frontend#3810."
    },
    {
     "requirement": "frontend: \"Sign in with a passkey\" on the login page",
     "status": "not-applicable",
-    "evidence": "This PR covers the third server step only; tracked in music-assistant/frontend#3815."
+    "evidence": "Separate PR music-assistant/frontend#3815."
    },
    {
-    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page, with the password switch and the addresses passkeys work on, with tests and screenshots",
+    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page",
     "status": "not-applicable",
-    "evidence": "This PR covers the third server step only; tracked in music-assistant/frontend#3816."
+    "evidence": "Separate PR music-assistant/frontend#3816."
    },
    {
-    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files on the remote app's address",
+    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files",
     "status": "not-applicable",
-    "evidence": "This PR covers the third server step only."
+    "evidence": "Outside this PR, which covers only the third server step."
    },
    {
     "requirement": "docs",
     "status": "not-applicable",
-    "evidence": "This PR covers the third server step only; it does update the webserver README."
+    "evidence": "A separate checklist item, outside this server step."
    }
   ],
   "human_points": [
    {
-    "point": "Behind a reverse proxy, one visitor's failed passkey attempts could block sign-in for everyone.",
+    "point": "Count failed passkey attempts separately for each pending sign-in, so visitors behind one reverse proxy do not block each other.",
     "raised_by": [
      "pullreview-6521969166",
      "review-5066886281"
     ],
-    "settled_by": [
-     "pullreview-6522134184"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The auth/signin_methods documentation should explain how clients on other addresses start a passkey sign-in.",
+    "point": "Explain in the auth/signin_methods documentation how clients on other addresses start passkey sign-in with auth/authorization_url when requires_redirect is true.",
     "raised_by": [
      "pullreview-6521969166"
     ],
-    "settled_by": [
-     "pullreview-6522134184"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -124,7 +120,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the server sign-in page requirement in backlog#196. Both earlier requests are now addressed.\n\nFailed passkey attempts are counted separately for each pending sign-in, so visitors behind the same reverse proxy no longer block each other. The `auth/signin_methods` documentation now explains how clients on other addresses can start passkey sign-in using `auth/authorization_url`.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the server sign-in page requirement in backlog#196. Both earlier requests are now addressed.\n\nFailed passkey attempts now count separately for each pending sign-in, so visitors behind the same reverse proxy no longer block each other. The `auth/signin_methods` documentation now explains that clients on other addresses should start passkey sign-in with `auth/authorization_url` when `requires_redirect` is true.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -134,13 +130,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server sign-in page on the server's own HTTPS address, so the desktop app, the mobile app and a browser on the local address can use a passkey of that address.",
+    "covers": "The server step of backlog#196 that adds a passkey sign-in page on the server's own HTTPS address, for the desktop app, the mobile app and browsers on the local address.",
     "draft": null
    }
   },
-  "summary": "The server sign-in page item of the spec is met and both earlier requested changes are fixed. Only minor style and test remarks remain, so no changes are requested."
+  "summary": "No requested changes: the server sign-in page item of backlog#196 is met and both earlier requests are fixed. Only minor style and test remarks remain."
  },
- "request_id": "server-9502-issue-8152884886",
- "seconds": 48.125168895,
- "credits": 50.95096
+ "request_id": "server-9502-issue-8152790242",
+ "seconds": 47.966753423000014,
+ "credits": 49.44954
 }
