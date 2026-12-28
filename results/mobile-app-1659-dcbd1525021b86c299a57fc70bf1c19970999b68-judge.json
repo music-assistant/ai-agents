@@ -6,60 +6,77 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper sits above the public startOAuthFlow, which the team's review guidelines list as a minor style point. The file already mixes private and public methods and the helper is next to the related canSignIn, so behaviour is not affected.",
+    "reason": "The private helper does sit above the public startOAuthFlow. The class already keeps private helpers next to their callers, so this is optional ordering with no effect on behaviour.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
     "line": 408
    }
   ],
   "spec": [
    {
-    "requirement": "The mobile app shows every redirect sign-in method the server offers.",
+    "requirement": "The app shows every redirect sign-in method the server offers.",
     "status": "met",
-    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationPanel.kt:124 shows a button for each redirect method. AuthenticationManager.kt:408 leaves out only methods that are unavailable or can't work on this connection."
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:408 keeps every available method that works on the connection; covered by the sign-in policy tests in AuthenticationManagerTest.kt."
    },
    {
     "requirement": "Older servers keep working.",
     "status": "met",
-    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:250 keeps auth/providers below schema 145 or when the schema is unknown. AuthenticationManagerTest.kt:1320 covers schemas 144 and 145."
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:250 keeps auth/providers below schema 145 or with an unknown schema; the test `the server schema picks the command that loads the sign-in methods` covers schemas 144 and 145."
    },
    {
     "requirement": "AuthMethod and AuthPolicy models, fallback from auth/providers, schema gate.",
     "status": "met",
-    "evidence": "The SignInOptions model and the available field are in client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/AuthClasses.kt, and the gate at schema 145 is in AppSignInSupport.kt. AppSignInSupportTest and AuthenticationManagerTest cover them."
+    "evidence": "SignInOptions and AuthProvider.available in client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/AuthClasses.kt, SIGN_IN_POLICY_MIN_SCHEMA in AppSignInSupport.kt, and the fallback at AuthenticationManager.kt:250."
    },
    {
-    "requirement": "Pkce.kt, pending login persisted with a lifetime, OAuthCallback with code and state, auth/exchange.",
+    "requirement": "Pkce.kt, pending login persisted with a lifetime, OAuthCallback with code and state, auth/exchange; the login completes with a one-time code.",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns this to mobile-app#1656. This PR covers only the sign-in policy."
+    "evidence": "The backlog item assigns this part to mobile-app#1656; this PR covers the sign-in policy only."
    },
    {
     "requirement": "Generic \"Sign in with {name}\" buttons; the password tab follows the policy.",
     "status": "met",
-    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:408 applies the policy, and AuthenticationPanel.kt:134 offers the way to the hidden form. AuthenticationManagerTest and AuthenticationPanelTest cover both."
+    "evidence": "The policy is applied at AuthenticationManager.kt:408 and the link to the hidden form is at composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationPanel.kt:134; covered by AuthenticationPanelTest.kt. The generic buttons themselves belong to mobile-app#1656."
    },
    {
     "requirement": "Remote sessions through the n. hand-back.",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns this to mobile-app#1656. This PR only applies the policy to the methods that can return to the app over Remote Access."
+    "evidence": "The backlog item assigns this part to mobile-app#1656."
    },
    {
     "requirement": "Tests.",
     "status": "met",
-    "evidence": "For this PR's part: AuthenticationManagerTest.kt:1320 onwards, AuthenticationViewModelTest, AuthenticationPanelTest, SignedOutRequestTest and AppSignInSupportTest. The item lists manual checks on Android and over Remote Access as still to do."
+    "evidence": "For the part this PR covers: AuthenticationManagerTest.kt, AuthenticationViewModelTest.kt, AuthenticationPanelTest.kt, AppSignInSupportTest.kt and SignedOutRequestTest.kt cover the schema gate, the policy, the hidden form and signed-out requests."
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Try the \"Sign in with Passkey\" browser flow once on a direct connection, also on Android.",
+    "raised_by": [
+     "issue-8164240560"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "This PR waits for the changes in #1656 and #1657.",
+    "raised_by": [
+     "issue-8164240560"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The login panel respects the server\u2019s sign-in policy without breaking sign-in on older servers or locking out administrators and users who sign in with a token.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The login panel follows the server\u2019s sign-in policy while keeping the password and token form within reach and preserving the sign-in options on older servers.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -67,15 +84,15 @@
    "device": "",
    "bugfix": false,
    "breaking": false,
-   "held": false,
+   "held": true,
    "board": {
-    "covers": "The sign-in policy part of backlog#192: loading auth/signin_methods from schema 145 with a fallback to auth/providers, and a password tab that follows the policy, with tests.",
+    "covers": "Covers the sign-in policy part of backlog#192: loading auth/signin_methods from schema 145 with a fallback to auth/providers, and a password tab that follows the policy, with unit tests.",
     "draft": null
    }
   },
-  "summary": "No requested changes; the policy part of the backlog item is met. The only finding is a minor method-ordering point."
+  "summary": "No requested changes; the policy part of the spec is met. A maintainer asked for a passkey sign-in test, also on Android, and said this PR waits for #1656 and #1657."
  },
- "request_id": "mobile-app-1659-push-dcbd1525021b",
- "seconds": 41.47308422500001,
- "credits": 43.98392
+ "request_id": "mobile-app-1659-refresh-dcbd1525021b-2612282116",
+ "seconds": 38.883088247,
+ "credits": 40.00598
 }
