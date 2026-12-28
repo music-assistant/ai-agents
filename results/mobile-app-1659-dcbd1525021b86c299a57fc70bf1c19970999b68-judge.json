@@ -1,0 +1,81 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "dcbd1525021b86c299a57fc70bf1c19970999b68",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helper sits above the public startOAuthFlow, which the team's review guidelines list as a minor style point. The file already mixes private and public methods and the helper is next to the related canSignIn, so behaviour is not affected.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 408
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "The mobile app shows every redirect sign-in method the server offers.",
+    "status": "met",
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationPanel.kt:124 shows a button for each redirect method. AuthenticationManager.kt:408 leaves out only methods that are unavailable or can't work on this connection."
+   },
+   {
+    "requirement": "Older servers keep working.",
+    "status": "met",
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:250 keeps auth/providers below schema 145 or when the schema is unknown. AuthenticationManagerTest.kt:1320 covers schemas 144 and 145."
+   },
+   {
+    "requirement": "AuthMethod and AuthPolicy models, fallback from auth/providers, schema gate.",
+    "status": "met",
+    "evidence": "The SignInOptions model and the available field are in client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/AuthClasses.kt, and the gate at schema 145 is in AppSignInSupport.kt. AppSignInSupportTest and AuthenticationManagerTest cover them."
+   },
+   {
+    "requirement": "Pkce.kt, pending login persisted with a lifetime, OAuthCallback with code and state, auth/exchange.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to mobile-app#1656. This PR covers only the sign-in policy."
+   },
+   {
+    "requirement": "Generic \"Sign in with {name}\" buttons; the password tab follows the policy.",
+    "status": "met",
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:408 applies the policy, and AuthenticationPanel.kt:134 offers the way to the hidden form. AuthenticationManagerTest and AuthenticationPanelTest cover both."
+   },
+   {
+    "requirement": "Remote sessions through the n. hand-back.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to mobile-app#1656. This PR only applies the policy to the methods that can return to the app over Remote Access."
+   },
+   {
+    "requirement": "Tests.",
+    "status": "met",
+    "evidence": "For this PR's part: AuthenticationManagerTest.kt:1320 onwards, AuthenticationViewModelTest, AuthenticationPanelTest, SignedOutRequestTest and AppSignInSupportTest. The item lists manual checks on Android and over Remote Access as still to do."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The login panel respects the server\u2019s sign-in policy without breaking sign-in on older servers or locking out administrators and users who sign in with a token.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The sign-in policy part of backlog#192: loading auth/signin_methods from schema 145 with a fallback to auth/providers, and a password tab that follows the policy, with tests.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes; the policy part of the backlog item is met. The only finding is a minor method-ordering point."
+ },
+ "request_id": "mobile-app-1659-push-dcbd1525021b",
+ "seconds": 41.47308422500001,
+ "credits": 43.98392
+}
