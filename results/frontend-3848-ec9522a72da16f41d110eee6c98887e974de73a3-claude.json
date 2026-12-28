@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ec9522a72da16f41d110eee6c98887e974de73a3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/PasskeyOfferDialog.vue",
+   "line": 2,
+   "explanation": "The dialog never sets `store.dialogActive`, so global shortcuts stay live behind it: Ctrl/Cmd+K opens the command center on top of the offer, and Space toggles playback once a click on the dialog's text moves focus off its buttons. The seasonal wrap dialog sets the flag for this reason.",
+   "fix": "Watch `open` and set `store.dialogActive` to it, and reset it on unmount while the dialog is open, as `SeasonalWrapDialog.vue` does."
+  },
+  {
+   "severity": "minor",
+   "file": ".github/pull_request_template.md",
+   "line": 39,
+   "explanation": "The PR ticks \"Maintenance / chore\", but it adds a dialog that users see after signing in. That box drives the label, so the release notes would list this under maintenance instead of features and enhancements.",
+   "fix": "Tick \"New feature\" or \"Enhancement to an existing feature\" in the PR description instead."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the password form emits a username and password. Token, ingress, guest, external and passkey sign-ins emit a token or user, so they never set the flag that leads to the offer.",
+   "file": "src/composables/useConnectFlow.ts",
+   "line": 259
+  },
+  {
+   "fact": "The flag is read and cleared in the initialization that follows the sign-in, so a later reconnect with the stored token does not offer a passkey again.",
+   "file": "src/App.vue",
+   "line": 413
+  },
+  {
+   "fact": "The seasonal wrap keeps its old conditions: `canOpenUnaskedDialog` holds the same four checks that were inline before (active dialog, shown dialog, fullscreen player, frameless view).",
+   "file": "src/helpers/shown_elements.ts",
+   "line": 19
+  },
+  {
+   "fact": "The profile's add button still reloads the list only after a passkey was added. The success and error toasts moved unchanged into `useAddPasskey`.",
+   "file": "src/components/profile/PasskeySettings.vue",
+   "line": 238
+  },
+  {
+   "fact": "The security page still hides passkeys and linked sign-ins for guest and service accounts. The only difference is that they are now also hidden while no user is set, when there is no account to manage.",
+   "file": "src/views/profile/SecuritySettings.vue",
+   "line": 99
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: the new dialog leaves global shortcuts active behind it, and the PR is labelled as maintenance although it adds a user-facing feature. No blocking problems found in the sign-in flow or the shared code.",
+ "request_id": "frontend-3848-issue-8164858478",
+ "seconds": 125.01340056000001,
+ "credits": 100.27476
+}
