@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f9c6ad46ce19229eac86663e5d9abbd148ddcabd",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1809,
+   "explanation": "Liking a track outside the library calls `add_item_to_library` before checking whether the account is shared. With sync back enabled, that method writes to visible household accounts, so one user's heart still adds the track to a shared Spotify, Tidal or Qobuz account despite the new single-user restriction."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3433,
+   "explanation": "Removals and additions run as independent background tasks, so quickly undoing an unlike can let the removal finish after the addition and leave the service unliked. The new undo test runs the queued coroutines sequentially, hiding this race; serialize writes per account and track."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1753,
+   "explanation": "Every confirmed unlike rebuilds the entire previous track listing synchronously on the event loop. This violates the repository's cooperative iteration requirement for unbounded library listings; move the filtering off the event loop or yield cooperatively."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3414,
+   "explanation": "The new private `_write_library_like` helper has a multi-line docstring with a parameter list. Reduce it to a single line in keeping with the project's private-method documentation convention."
+  }
+ ],
+ "request_id": "server-9535-issue-8155113293",
+ "seconds": 28.34450200599997,
+ "credits": 41.02316
+}
