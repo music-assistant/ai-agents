@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on the PR, and the author, a maintainer, decided to leave it: it needs the connection to drop during this one request, and reopening the page fixes it. LibraryAudiobooks.vue loads the artist types the same way.",
+    "reason": "Already raised on the PR and declined by a maintainer: it only happens if the connection drops during this one request, and reopening the page fixes it. LibraryAudiobooks.vue loads the artist types the same way.",
     "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
     "line": 139
    },
@@ -20,29 +20,29 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The code does show the section, with a total of 1 min, when a ranking request fails and the period has only empty buckets. That needs one statistics request to fail while the time series succeeds for someone without listening time, which is rare, and the next successful load corrects it.",
+    "reason": "The code allows it: a failed ranking makes the section visible, and formatTotalDuration shows at least 1 min for a zero total. It needs one ranking request to fail while the time series succeeds for someone with no listening time. The next successful reload clears it, and showing failed cards with their error is intended.",
     "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
     "line": 162
    },
    {
     "ids": [
      "A3",
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The shared loader does refresh the Discover teaser and the top items table for unfinished progress. The cost is small: at most one background reload about every two minutes, only while the view is active, and similar to the reloads finished tracks already cause. The cited standard is about fetch fan-out for hidden content and timers that run while paused or hidden, which this isn't.",
+    "reason": "The shared handler does refetch the Discover teaser and the non-track tabs for unfinished progress. The extra work is small: a few requests about every two minutes, only while the view is active, and in the background without a loading state. Finished tracks already trigger the same reload. The cited standard is about hidden content and timers that run while paused, which is not the case here.",
     "file": "src/composables/useStatistics.ts",
     "line": 204
    },
    {
     "ids": [
      "A4",
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The next progress slot is set when the refresh is scheduled, so a finished item that replaces a pending refresh can delay the next progress refresh to almost four minutes. The finished item itself refreshes the data after five seconds, so the only effect is listening time that is briefly behind.",
+    "reason": "The timing is right: nextProgressRefresh moves forward when the refresh is scheduled, so a finished item that replaces a pending refresh leaves the cancelled slot's cooldown in place. The only effect is that listening time can be up to about four minutes old instead of two, after a finished item replaces a pending refresh. It corrects itself.",
     "file": "src/composables/useStatistics.ts",
     "line": 215
    }
@@ -51,22 +51,22 @@
    {
     "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (frontend part).",
     "status": "met",
-    "evidence": "src/components/statistics/StatisticsAudiobooksSection.vue:6 and src/composables/useStatistics.ts:97; covered by tests/components/statistics/StatisticsAudiobooksSection.test.ts and tests/views/StatisticsView.test.ts"
+    "evidence": "src/components/statistics/StatisticsAudiobooksSection.vue:6 shows the chart over time and the four rankings, requested in src/composables/useStatistics.ts:97. Covered by tests/components/statistics/StatisticsAudiobooksSection.test.ts and tests/views/StatisticsView.test.ts."
    },
    {
     "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3754."
+    "evidence": "The backlog item assigns this to music-assistant/frontend#3754."
    },
    {
     "requirement": "Top radio stations by listening time.",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3763."
+    "evidence": "The backlog item assigns this to music-assistant/frontend#3763."
    },
    {
     "requirement": "Finished books, e.g. \"books finished this year\".",
     "status": "not-applicable",
-    "evidence": "The backlog item lists this as a separate PR that is not started."
+    "evidence": "The backlog item assigns this to music-assistant/frontend#3811."
    }
   ],
   "human_points": [],
@@ -86,13 +86,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The frontend part of the first checklist item in music-assistant/backlog#696: listening time per audiobook, podcast, author and narrator, and over time.",
+    "covers": "The frontend part of the first checklist item of music-assistant/backlog#696: listening time per audiobook, podcast, author and narrator, and over time.",
     "draft": null
    }
   },
-  "summary": "No changes are needed; only minor points remain. The frontend part of the first checklist item in the linked backlog item is met."
+  "summary": "No requested changes; three minor points remain and one finding was already settled on the PR. The frontend part of the first checklist item in backlog#696 is met."
  },
- "request_id": "frontend-3753-push-2b31281610f1",
- "seconds": 55.54785587699996,
- "credits": 52.30272
+ "request_id": "frontend-3753-refresh-2b31281610f1-2612280827",
+ "seconds": 71.65449972700002,
+ "credits": 61.57444
 }
