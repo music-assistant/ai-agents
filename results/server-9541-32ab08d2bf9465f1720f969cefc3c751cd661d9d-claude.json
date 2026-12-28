@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "32ab08d2bf9465f1720f969cefc3c751cd661d9d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify_connect/setup_flow.py",
+   "line": 58,
+   "explanation": "A Spotify Connect setup from before the engine choice has no stored backend and runs on go-librespot, but on reconfigure this line falls back to Soloist. The choice is now hidden under advanced settings for that setup, so pressing Next takes the user into the Soloist setup without showing that the engine changes; the README says such a setup gets the choice openly.",
+   "fix": "Without a stored backend, preselect go-librespot when `session.context.kind == \"reconfigure\"`, as the Spotify flow does, and add the `(\"reconfigure\", None, False)` case to the test."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/setup_flow.py",
+   "line": 367,
+   "explanation": "When a setup that runs on librespot tries Soloist and declines the download, Soloist becomes the preselected engine, so the choice is hidden and the message only points back to the consent step. The same happens in the Spotify Connect flow, although these setups should keep the choice in view.",
+   "fix": "Decide `advanced` from the engine the setup runs on (and platform support), not from the engine picked last."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [],
+ "unread": [],
+ "summary": "One problem: older Spotify Connect setups that run on go-librespot without a stored engine get the choice hidden and Soloist preselected on reconfigure. One minor point about the choice disappearing after the Soloist download is declined.",
+ "request_id": "server-9541-issue-8163284695",
+ "seconds": 71.91138831399999,
+ "credits": 87.54548
+}
