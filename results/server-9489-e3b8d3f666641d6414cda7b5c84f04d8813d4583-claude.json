@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e3b8d3f666641d6414cda7b5c84f04d8813d4583",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/passkeys.py",
+   "line": 231,
+   "explanation": "Several private helpers here (such as _get_relying_party, _add_challenge, _pop_challenge and _passkey_from_row) have multi-line docstrings with parameter lists. The review guidelines ask for one line on private methods.",
+   "fix": "Shorten the docstrings of the private helpers to one line each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "SignInPolicyManager.get_sign_in_options now requires a transport. Its only caller is the auth/signin_methods command, which passes it; the command itself takes no new parameter.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1301
+  },
+  {
+   "fact": "USER_LINKED_TABLES holds the four tables that user deletion and the orphan cleanup listed before, plus webauthn_credentials, so existing cleanup is unchanged.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 155
+  },
+  {
+   "fact": "The new table needs no DB_SCHEMA_VERSION bump: _create_database_tables runs at every start, before the version check, and uses CREATE TABLE IF NOT EXISTS.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2647
+  },
+  {
+   "fact": "_get_identity_user keeps its scope checks and return value. Only the text of its permission error changed, and nothing in the repository matches on the old text.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3291
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about docstring style; no functional problems found. API_SCHEMA_VERSION is 145 in the merged code, but schema.json has no base value for it and the last released number isn't available here, so whether the new commands still need a bump for the mobile app could not be checked.",
+ "request_id": "server-9489-issue-8150790805",
+ "seconds": 77.55579374399997,
+ "credits": 78.26076
+}
