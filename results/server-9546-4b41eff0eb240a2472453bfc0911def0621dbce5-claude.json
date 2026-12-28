@@ -1,10 +1,44 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.6",
  "head_sha": "4b41eff0eb240a2472453bfc0911def0621dbce5",
- "error": "exit",
  "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The Home Assistant sign-in was the only reader of the removed web server setting. It now reads its own create_users option, which is on by default as the old setting was.",
+   "file": "music_assistant/providers/hass_auth/__init__.py",
+   "line": 232
+  },
+  {
+   "fact": "The Ingress sign-in never read the removed setting: it always passes allow_create=True, so opening Music Assistant from the Home Assistant sidebar behaves as before.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 215
+  },
+  {
+   "fact": "A stored off survives the upgrade when hass_auth has no config yet: the migration writes that config, and startup leaves a builtin provider that already has one alone.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 601
+  },
+  {
+   "fact": "The migration removes the old key when it moves the value, so it runs once and does not undo an administrator switching the option on later.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2975
+  },
+  {
+   "fact": "The removed LoginProvider.allow_self_registration property has no remaining reader or override in the repository.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 487
+  },
+  {
+   "fact": "The web server setting was the only config entry in the account_access category, so removing that category's label leaves no entry without one.",
+   "file": "music_assistant/strings.json",
+   "line": 590
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. The setting moves to the Home Assistant sign-in method with the same default, a stored off is kept, and no schema bump is needed.",
  "request_id": "server-9546-issue-8164559371",
- "seconds": 46.416695555000004,
- "credits": 64.46312
+ "seconds": 65.102486642,
+ "credits": 97.17592
 }
