@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The extra fold into 3.0, 3.1, 4.0 or 4.1 only runs when a flow layout is passed, and only Sendspin creates one. Sendspin always returns a pull channel count, so the level offset is 0 on those streams. Other players with these layouts get a plain 5.1 stream without that fold.",
-    "file": "music_assistant/providers/sendspin/playback.py",
-    "line": 3119
+    "reason": "The extra fold into 3.0, 3.1, 4.0 or 4.1 only happens when a stream is built with a FlowLayout, and only Sendspin passes one. Sendspin's pull_channel_count() always returns a number, so _unfolded_level_offset returns 0.0 for it before any attenuation is computed. The 7.66 dB offset and the layout fold therefore never apply together. The README lists pulled streams having no offset as a known limit.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 6424
    },
    {
     "ids": [
@@ -21,94 +21,107 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter list, where the review guidelines ask for one line. This is style only.",
+    "reason": "The new private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. This is style only and optional.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 6408
+    "line": 6405
    }
   ],
   "spec": [
    {
-    "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "requirement": "5.1 and 7.1 play with volume normalisation.",
     "status": "met",
-    "evidence": "This PR covers the volume normalisation part only: music_assistant/controllers/streams/audio.py:6405, tested by test_surround_plays_as_loud_as_its_stereo_mix in tests/controllers/streams/test_multi_channel_normalization.py. Pulled Sendspin streams are a documented limit."
+    "evidence": "music_assistant/controllers/streams/audio.py:6405; tests/controllers/streams/test_multi_channel_normalization.py, test_surround_plays_as_loud_as_its_stereo_mix. Sendspin streams are a documented known limit."
    },
    {
-    "requirement": "It works for your own files, media servers (Plex, Jellyfin, Emby, OpenSubsonic), URLs and live sources. Streaming services stay stereo.",
+    "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade and DSP.",
     "status": "not-applicable",
-    "evidence": "The PR is part of the item and does not change which sources can play as surround."
+    "evidence": "The PR covers only the volume normalisation part of the backlog item."
    },
    {
-    "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player.",
+    "requirement": "It works for your own files, media servers, URLs and live sources; streaming services stay stereo.",
     "status": "not-applicable",
-    "evidence": "The PR does not change the placement or upmix of stereo music."
+    "evidence": "Source support is outside this PR, which only changes how loudness values are applied to surround audio."
+   },
+   {
+    "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer chosen per player.",
+    "status": "not-applicable",
+    "evidence": "Speaker placement and upmixing are not part of this PR."
    },
    {
     "requirement": "A player without surround keeps its stereo mix, also in a group with a surround player.",
     "status": "met",
-    "evidence": "Stereo streams get no level offset (music_assistant/controllers/streams/audio.py:6417), and pulled group streams keep the gain of the stereo mix, tested by test_a_pulled_stream_folds_to_the_level_of_the_stereo_mix."
+    "evidence": "music_assistant/controllers/streams/audio.py:6417 and 6424 give stereo and pulled streams no offset; test_a_pulled_stream_folds_to_the_level_of_the_stereo_mix covers the pulled stream."
    },
    {
-    "requirement": "Sendspin speakers can be combined into one surround player, as they can into a stereo pair today.",
+    "requirement": "Sendspin speakers can be combined into one surround player.",
     "status": "not-applicable",
-    "evidence": "The PR does not change how Sendspin speakers are combined."
+    "evidence": "The PR leaves Sendspin playback as it is and says so in its description."
    },
    {
-    "requirement": "Nothing changes for existing setups until you choose 5.1 or 7.1 for a player.",
-    "status": "not-applicable",
-    "evidence": "The PR does not change the output channel choice or its default. It does deliberately correct the level of surround tracks with a provider or tag loudness on stereo players, as its description says."
+    "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:6417 gives every stereo stream and stereo source no offset. The one intended correction is the stereo level of surround tracks with a loudness from tags or the provider, as the description states."
    }
   ],
   "human_points": [
    {
-    "point": "Update the streams README to cover the volume adjustment's use of pull_channel_count().",
+    "point": "Update the streams README to cover the use of pull_channel_count() by the volume adjustment.",
     "raised_by": [
      "pullreview-6522326405"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6523601147"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Keep the balance of surround albums where only some tracks have a loudness tag.",
+    "point": "Convert each track's loudness to its stereo-mix equivalent before averaging, so surround albums with partial loudness tags keep their balance.",
     "raised_by": [
-     "review-5068339643",
-     "pullreview-6523601147"
+     "pullreview-6523601147",
+     "review-5068339643"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6523785806"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Recognise ReplayGain tags that older versions wrote to surround files, or document the trade-off.",
+    "point": "Recognise ReplayGain tags that older versions wrote with the loudness of the stereo mix, or document the trade-off.",
     "raised_by": [
-     "review-5068339649",
-     "pullreview-6523601147"
+     "pullreview-6523601147",
+     "review-5068339649"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6523785806"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8136496055"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover the volume adjustment well, and 5.1 and 7.1 tracks now play at the same level as their stereo mixes.\n\nAll three earlier requests are addressed. The streams README now explains how the volume adjustment uses `pull_channel_count()`. Surround albums keep their balance when only some tracks have loudness tags because each track\u2019s loudness is converted to its stereo equivalent before averaging. Music Assistant also recognises older ReplayGain tags from the stored measurement, and both the PR description and the streams README explain what happens if that measurement is lost.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The volume adjustment is well tested and brings 5.1 and 7.1 tracks to the level of their stereo mixes.\n\nAll three earlier requests are addressed. The streams README explains how the volume adjustment uses `pull_channel_count()`. Surround albums keep their balance even when only some tracks have loudness tags. Music Assistant uses the stored measurement to recognise older ReplayGain tags, and the documentation explains what happens if that measurement is lost.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "5.1 or 7.1 surround sound system",
+   "device": "Sonos soundbar with surround speakers",
    "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers volume normalisation for 5.1 and 7.1 playback in backlog#494: surround tracks play as loud as their stereo mix.",
+    "covers": "Covers the volume normalisation part of music-assistant/backlog#494: 5.1 and 7.1 tracks play at the level of their stereo mix. Sendspin streams are left as they are for now.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the reported critical does not hold, and only a minor docstring point remains. All three earlier requested changes are fixed; a test on real hardware is not confirmed yet."
+  "summary": "No requested changes: the reported double attenuation can't happen, because the only streams folded into smaller layouts get no offset. One optional docstring style point remains, and the three earlier requests are fixed."
  },
- "request_id": "server-9507-issue-8130443687",
- "seconds": 58.28380901099996,
- "credits": 68.08828
+ "request_id": "server-9507-issue-8136501631",
+ "seconds": 57.39733887900002,
+ "credits": 60.62442
 }
