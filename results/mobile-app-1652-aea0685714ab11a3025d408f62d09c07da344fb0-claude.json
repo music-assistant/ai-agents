@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "aea0685714ab11a3025d408f62d09c07da344fb0",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The renamed parameter of `removeFavorite` breaks no caller: its only calls are in `favoriteClear`, and both pass a library id by position.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/FavoriteClear.kt",
+   "line": 37
+  },
+  {
+   "fact": "Item menus and the player reach the new clear path through `ActionsViewModel.onFavoriteChange`, which only delegates to `MainDataSource.setFavorite`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/viewmodel/ActionsViewModel.kt",
+   "line": 84
+  },
+  {
+   "fact": "The media session and the CarPlay like button clear through `toggleFavorite`, which calls the same `setFavorite` with null.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1082
+  },
+  {
+   "fact": "Siri only clears a favorite on servers without dislike support. That path needs no URI, so its synchronous success result still matches a request that can be formed.",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/KmpHelper.kt",
+   "line": 717
+  },
+  {
+   "fact": "A server refusal arrives as a successful transport result with an `error_code`, so checking `isError` as well as a missing answer rolls the heart back in both cases, for likes and dislikes too.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Answer.kt",
+   "line": 21
+  }
+ ],
+ "unread": [],
+ "summary": "No new findings. Clearing a favorite now uses the URI on server 2.11 and a looked-up library id on older servers, and the heart is restored when the server refuses the change.",
+ "request_id": "mobile-app-1652-push-aea0685714ab",
+ "seconds": 40.558964216999996,
+ "credits": 76.64672
+}
