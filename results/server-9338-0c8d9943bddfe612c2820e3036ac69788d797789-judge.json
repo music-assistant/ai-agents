@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This was already raised on the PR, and a maintainer (the author) answered it: rows come from the database thread in batches of 64, so the loop suspends between batches. The work per row is a small dictionary update on pre-grouped 15-minute buckets, and the existing time series reads rows the same way. A noticeable stall in normal use is not plausible.",
+    "reason": "Already raised on this PR and answered by a maintainer: the cursor fetches rows in batches of 64 from the database thread, so the loop suspends regularly. Rows are grouped into 15-minute buckets in SQL first, each round only does a small dictionary update, and the existing time-series and play-count statistics iterate the same way. A playback stall is not plausible in normal use.",
     "file": "music_assistant/controllers/statistics/time_series.py",
     "line": 522
    }
@@ -24,12 +24,12 @@
    {
     "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
     "status": "met",
-    "evidence": "Server part: music_assistant/controllers/statistics/time_series.py:168 adds the command and music_assistant/controllers/player_queues/playback_tracker.py:1055 records radio time. Covered by test_listening_time_activity_adds_track_lengths_and_sessions in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3754."
+    "evidence": "Server part: music_assistant/controllers/statistics/time_series.py:168, covered by test_listening_time_activity_adds_track_lengths_and_sessions in tests/controllers/statistics/test_controller.py. Radio sessions are covered in tests/controllers/player_queues/test_listening_session.py. The display is in music-assistant/frontend#3754."
    },
    {
     "requirement": "Top radio stations by listening time.",
     "status": "met",
-    "evidence": "Server part: music_assistant/controllers/statistics/time_series.py:285 groups listening time by station. Covered by test_listening_time_groups_session_seconds_by_item in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3763."
+    "evidence": "Server part: music_assistant/controllers/statistics/time_series.py:285, covered by test_listening_time_groups_session_seconds_by_item in tests/controllers/statistics/test_controller.py. The display is in music-assistant/frontend#3763."
    },
    {
     "requirement": "Finished books, e.g. \"books finished this year\".",
@@ -54,13 +54,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server part of listening time by weekday and hour, including radio, and of top radio stations by listening time (music-assistant/backlog#696).",
+    "covers": "The server side of listening time by weekday and hour, including radio, and of top radio stations by listening time (music-assistant/backlog#696).",
     "draft": null
    }
   },
   "summary": "No changes are needed. The server requirements for listening time by weekday and hour and for top radio stations are met."
  },
- "request_id": "server-9338-refresh-0c8d9943bddf-2612280651",
- "seconds": 37.10049405800001,
- "credits": 42.52814
+ "request_id": "server-9338-refresh-0c8d9943bddf-2612280827",
+ "seconds": 30.560501766,
+ "credits": 37.43462
 }
