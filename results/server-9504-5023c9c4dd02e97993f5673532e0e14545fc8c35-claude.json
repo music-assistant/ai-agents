@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5023c9c4dd02e97993f5673532e0e14545fc8c35",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/sign_in_policy.py",
+   "line": 169,
+   "explanation": "The docstring of the private method `_can_disable_password_login` grew from one line to a multi-line text that explains its two modes. The team keeps private-method docstrings to one line.",
+   "fix": "Keep the one-line summary and move the difference between switching off and staying off to a short comment at the `if self._password_login_enabled` branch."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The password sign-in only asks the policy for users who are not administrators, so administrators can still use their password while an identity provider is down.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 632
+  },
+  {
+   "fact": "The check for a user's last way in reads only the stored password_login_enabled setting, so the new meaning of can_disable_password_login does not affect unlinking.",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 441
+  },
+  {
+   "fact": "Only music sources are hidden from a restricted caller, so the policy sees every auth provider config whoever asks.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 985
+  },
+  {
+   "fact": "Configs without a known manifest are skipped by default, so the manifest lookup in the policy does not raise for a provider that is no longer available.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 134
+  },
+  {
+   "fact": "Built-in provider manifests are loaded before the webserver is set up, so an enabled auth provider counts during a start before it has loaded.",
+   "file": "music_assistant/mass.py",
+   "line": 375
+  },
+  {
+   "fact": "A linked Home Assistant account always has the provider_id homeassistant, which matches the id the policy uses for the hass_auth config.",
+   "file": "music_assistant/controllers/webserver/identities.py",
+   "line": 400
+  }
+ ],
+ "unread": [],
+ "summary": "Password sign-in now stays off during an outage or a start, and works again when the sign-in method is removed or disabled. One minor docstring point; no schema bump is needed.",
+ "request_id": "server-9504-issue-8153986815",
+ "seconds": 51.074729166,
+ "credits": 102.46986
+}
