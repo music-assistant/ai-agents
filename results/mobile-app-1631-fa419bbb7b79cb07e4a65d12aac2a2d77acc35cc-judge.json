@@ -1,0 +1,158 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fa419bbb7b79cb07e4a65d12aac2a2d77acc35cc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "With no current media the title falls back to \"Nothing is playing\", while the line below still says \"playing on <player>\". It is a small wording contradiction and nothing breaks.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/NowPlaying.kt",
+    "line": 91
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Setting the types does trigger one debounced search that reads the current query. It only sends something if the user types within 500 ms of the picker first opening, while the sheet and keyboard are still appearing. Later typing triggers nothing and reopening skips the call, so the worst case is one extra search.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/ChooseMusicSheet.kt",
+    "line": 63
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An older request that fails after a newer choice does set the error, and the newer success keeps it. This needs a refused or lost command plus a second tap before its answer. The effect is one toast about a request that really failed; the newer choice still applies and the next tap clears the error.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 48
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The order is possible because resuming doesn't wait for the preview cleanup. It needs the user to go back, wait for the open result to load, tap Continue and get the session answer, all before the server handles the queued end command. The result and saving are unaffected, and switching the correction again restores the preview, so this is not critical.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 503
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "On iOS, letters typed in the music picker after the first one are put in front of it.",
+    "raised_by": [
+     "issue-8029738842"
+    ],
+    "settled_by": [
+     "issue-8034486109"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Say whether this was tested on a real speaker that supports room correction, and what was tested.",
+    "raised_by": [
+     "issue-8012723468"
+    ],
+    "settled_by": [
+     "issue-8034485635"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The music picker should search only when the user submits the query.",
+    "raised_by": [
+     "review-5039419963"
+    ],
+    "settled_by": [
+     "review-5046687162"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Duplicate search results share a key and can crash the music picker.",
+    "raised_by": [
+     "review-5039419970"
+    ],
+    "settled_by": [
+     "review-5046687532"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The volume slider should keep the chosen volume until the player reports a new one.",
+    "raised_by": [
+     "review-5039419977"
+    ],
+    "settled_by": [
+     "review-5046687942"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Show the notice about quieter music only when the correction is on.",
+    "raised_by": [
+     "review-5039419987"
+    ],
+    "settled_by": [
+     "review-5046688516"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "The playback button should offer Stop for radio and other sources that can't be paused.",
+    "raised_by": [
+     "review-5048984120"
+    ],
+    "settled_by": [
+     "review-5049314436"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The volume slider should be disabled when the speaker is off, unreachable or not reporting a volume.",
+    "raised_by": [
+     "review-5049659753"
+    ],
+    "settled_by": [
+     "review-5050633435"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034485635"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good. All our earlier requests are resolved, and we have no further changes to ask for.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker that supports room correction",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Listening to a measured room correction in the app before saving it: choosing music, changing the volume and switching the correction off and on.",
+    "draft": null
+   }
+  },
+  "summary": "No changes to request: the four findings are all minor. Earlier requested changes are fixed or waived, and a maintainer confirmed a test on a real speaker."
+ },
+ "request_id": "mobile-app-1631-push-fa419bbb7b79",
+ "seconds": 85.729845877,
+ "credits": 76.5383
+}
