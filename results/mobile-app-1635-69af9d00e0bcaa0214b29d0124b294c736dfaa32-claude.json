@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "69af9d00e0bcaa0214b29d0124b294c736dfaa32",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 186,
+   "explanation": "If another phone is connected but has not started the test noise, confirming \"Use this phone\" opens the turn step, and turning the phone then sets `yielded` through `keepingOtherMicrophone`. The other phone keeps recording and this one says its microphone was taken over, although the link page said the other phone stops when you continue.",
+   "fix": "Remember that the user confirmed the takeover when joining through a link, and don't yield to the microphone that was already connected then. Add a test that joins a `ready` session with a connected capture and turns the phone."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only place that passes `goToRoomCorrection` pushes whatever destination it gets, so changing its parameters to a `RoomCorrectionDestination` is safe.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 237
+  },
+  {
+   "fact": "The player menu wraps its id and name in `RoomCorrectionDestination.Player` without an `opening`, so opening room correction from the menu still shows the saved corrections and starts nothing.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+   "line": 551
+  },
+  {
+   "fact": "`RoomCorrectionScreen` is only called from `RoomCorrection` in the same module, so making it internal breaks no caller.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionDestination.kt",
+   "line": 44
+  },
+  {
+   "fact": "`isGroup` defaults to false and the app's only production constructor call uses named arguments, so adding it before `pausedInGroup` shifts no argument.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/AppRoomCorrectionPlayers.kt",
+   "line": 21
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a confirmed microphone takeover does not happen when the user joins at the turn step while another phone is already connected. The rest of the link handling looks sound.",
+ "request_id": "mobile-app-1635-push-69af9d00e0bc",
+ "seconds": 108.561515697,
+ "credits": 108.54184
+}
