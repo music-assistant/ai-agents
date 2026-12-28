@@ -1,0 +1,89 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2b415f7dace1b2c5c4b4fb608f90a6772e5ebca4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 621,
+   "explanation": "A linked local-files copy can never be played. For a mapped album, filesystem_local returns library rows (provider \"library\", item_id = database id), so this records the database id. `_served_copy` compares that id with the file path in the mapping, finds nothing, and `_album_source` raises \"The selected album copy is unavailable\".",
+   "fix": "For library rows, take the item id from the track's mapping on the selected instance, as `album_listing` does, and add a test with a filesystem copy."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1344,
+   "explanation": "One unavailable track makes the whole selected album unplayable. `served` is filled only from the available `tracks`, but this check runs over all of `listing.tracks`, so a copy with a single region-blocked or greyed-out track raises MediaNotFoundError instead of playing the rest.",
+   "fix": "Check only the available `tracks`, and raise only when none of them can be served."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1287,
+   "explanation": "Any exact instance ID counts as an explicit choice of source, but provider search results, folder entries and saved automations carry such IDs too. Playing a saved album from a Spotify search result now locks it to Spotify, ignoring the prefer-local mode, the new source order and any fallback; if that account is offline, playback fails even when another copy is playable.",
+   "fix": "Pass the choice explicitly from the versions list, and keep normal library resolution for other provider URIs."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 230,
+   "explanation": "`get` now returns a provider item where `refresh_item` relied on the library item. Refreshing a linked copy by URI leaves `library_id` as None (controllers/music/controller.py:2019), so it returns early without updating the library album, its matches or its metadata. `metadata/update_metadata` with such a URI now raises RuntimeError.",
+   "fix": "Resolve a linked copy back to its library album in `refresh_item` and `update_metadata`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1358,
+   "explanation": "The library and favorite filters return nothing for a local-files copy. `favorites` is keyed by the file path from the mapping, while the listed tracks are library rows whose `item_id` is the database id, so no track matches. With the album setting \"library tracks\", playback reports that none of the tracks are in the library.",
+   "fix": "Match library rows by their mapping's item id on the selected instance."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 1945,
+   "explanation": "The strict choice is lost when a linked copy is added to a dynamic queue. The managed pool builds its items in `_picked_from` without `strict_album_source`, so this argument is always False there and another account or service can play the tracks.",
+   "fix": "Carry the choice through the managed pool, or drop the argument here and document that mixes don't keep it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/helpers.py",
+   "line": 314,
+   "explanation": "The key \"strict_album_source\" is a bare string here and twice in streams/audio.py, while the neighbouring `mixed_in` key uses a constant. A typo in one place would silently turn the restriction off.",
+   "fix": "Define a shared constant next to `ATTR_MIXED_IN`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`merge` defaults to None and the listing is then used unchanged, so the track, radio, podcast and audiobook versions listings behave as before.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3967
+  },
+  {
+   "fact": "Setting a favorite on a linked copy still reaches the library album, because a non-library result is looked up in the library again before the state is written.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1801
+  },
+  {
+   "fact": "`strict` defaults to False, so the existing callers of `_cached_provider_album` keep their fallback to another account of the service.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1128
+  },
+  {
+   "fact": "The new stream restrictions apply only when the queue item carries `strict_album_source`, so items queued without it keep the normal source selection.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4840
+  },
+  {
+   "fact": "`update_metadata` accepts only library items, so it relied on `get` returning the library album for a provider URI; see the finding on `get`.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 398
+  }
+ ],
+ "unread": [],
+ "summary": "Two critical points: linked local-files copies can't be played, and one unavailable track blocks a whole selected album. Three problems and two minor points cover implicit source locking, refreshes that skip the library album, and library filters.",
+ "request_id": "server-9526-issue-8145062351",
+ "seconds": 334.768291634,
+ "credits": 213.13604
+}
