@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9d70f78d3a9ffee50aec94fc46f69d63728b3aeb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3422,
+   "explanation": "`in_library` doesn't prove the service holds the like: album and playlist track imports set it, and so does a library add made with sync back off. A heart on such a Spotify track returns here with sync back on, so it never reaches Liked Songs.",
+   "fix": "Don't skip a like based on `in_library` alone. Track which tracks the service really listed, or send the add anyway unless `add_item_to_library` just sent it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2470,
+   "explanation": "A track that Music Assistant itself added also counts as newly liked at the source. On an account without an owner, if user B disliked a track and user A hearts it, the next sync calls `replace_from_provider` for every user the source serves and turns B's dislike into a like.",
+   "fix": "Leave tracks that Music Assistant added out of the replace path, for example by adding their id to the stored previous listing when the add is sent."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3430,
+   "explanation": "On an account without an owner, one user's dislike or removed heart takes the track out of the shared library even when another user still likes it. The next sync then finds it gone and `clear_likes` deletes the other user's like too, if no other source holds the track.",
+   "fix": "Before removing the track, check whether another user served by this source still likes it, and keep it if so."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2470,
+   "explanation": "If a user removes a heart in Music Assistant with sync back on and likes the track again in the service's app before the next daily sync, its id is still in the previous listing. The sync then only calls `record_from_provider`, which keeps the cleared state, so the heart doesn't come back as the PR promises, at this sync or later ones.",
+   "fix": "Remove the track's id from the stored previous listing once `library_remove` succeeds, and add a test for this sequence."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3405,
+   "explanation": "The private method `_write_library_like` has a multi-line docstring with a parameter list; the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`library_tracks_are_likes` defaults to False and only Spotify, Tidal and Qobuz override it, so other providers keep their current favorite and sync behavior.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 636
+  },
+  {
+   "fact": "Skipping `set_favorite` for tracks on the three services loses nothing: they declare LIBRARY_TRACKS_EDIT but not FAVORITE_TRACKS_EDIT, so the old path never wrote track favorites to them.",
+   "file": "music_assistant/providers/spotify/__init__.py",
+   "line": 35
+  },
+  {
+   "fact": "The new marker suffix only applies to track syncs of sources whose library tracks are likes, so existing installs run one full track sync there and other markers stay valid.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1776
+  }
+ ],
+ "unread": [],
+ "summary": "Four problems and one minor point. Some hearts never reach the service, users of a shared account can overwrite or lose each other's likes and dislikes, and a quick re-like in the service's app is missed.",
+ "request_id": "server-9535-issue-8149630561",
+ "seconds": 160.88512967499997,
+ "credits": 104.17268
+}
