@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e58213fea7779d6d45f6e76d9689a84fa4a7e3f3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/NowPlaying.kt",
+   "line": 91,
+   "explanation": "When the player has no current media, the title says \"Nothing is playing\" while the line below still says \"playing on <player>\". The two lines contradict each other whenever the result page opens on an idle player with nothing loaded.",
+   "fix": "Show only the player name on the second line when there is no current media."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "RoomCorrectionScreen gained a required playerControls parameter. Its only caller passes it, so no other call site breaks.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 245
+  },
+  {
+   "fact": "Saving now sends the selected version instead of the recommended one. The preview plays the same selected version, so the user saves what they heard.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 252
+  },
+  {
+   "fact": "The new session and result fields all have defaults, so session data without them still decodes.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 126
+  },
+  {
+   "fact": "Leaving a result still ends its preview. The request now goes through the preview queue, and leaving waits for its answer before the scope is cancelled.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 509
+  }
+ ],
+ "unread": [],
+ "summary": "The preview flow is sound and well tested, and the earlier requests are resolved. One minor point remains about contradictory text when nothing is playing.",
+ "request_id": "mobile-app-1631-push-e58213fea777",
+ "seconds": 144.013245767,
+ "credits": 127.62944
+}
