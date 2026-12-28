@@ -10,18 +10,18 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The extra lookups are real, but they only run while passwords are switched off and no administrator has a usable passkey. They are small local database reads, one round per enabled administrator, and stop at the first match. Installs have few administrators, so there is no noticeable effect in normal use. The login methods from the bulk lookup can't be reused as they are, because they leave out providers that aren't loaded.",
+    "reason": "The per-administrator lookup is real, but it only runs while passwords are switched off and no administrator has a usable passkey. It covers only enabled administrators, normally a handful, and stops at the first match. These are small reads from the local auth database, so a noticeable effect in normal use is unlikely. Reusing a bulk lookup is an optional clean-up.",
     "file": "music_assistant/controllers/webserver/sign_in_policy.py",
     "line": 192
    },
    {
     "ids": [
-     "B2",
-     "C1"
+     "A1",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of this private method grew to several lines, while the review guidelines keep private-method docstrings to one line. This is style only.",
+    "reason": "The docstring of this private method grew from one line to several, while the review guidelines ask for one line. This is style only.",
     "file": "music_assistant/controllers/webserver/sign_in_policy.py",
     "line": 169
    },
@@ -31,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private test helper has a multi-line docstring with a parameter list, which the review guidelines flag as minor. It does match the other helpers in this file.",
+    "reason": "The new private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point. It does match the other helpers in this file.",
     "file": "tests/controllers/webserver/test_sign_in_policy.py",
     "line": 161
    },
@@ -41,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private test helper has a multi-line docstring that lists self-explanatory parameters, which the review guidelines flag as minor.",
+    "reason": "The new private test helper documents self-explanatory parameters in a multi-line docstring, where the review guidelines ask for one line. This is style only.",
     "file": "tests/controllers/webserver/test_sign_in_policy.py",
     "line": 249
    }
@@ -50,37 +50,37 @@
    {
     "requirement": "Password sign-in stays the default.",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/sign_in_policy.py:49 and :59: password sign-in is enabled unless the stored setting switches it off."
+    "evidence": "music_assistant/controllers/webserver/sign_in_policy.py:59 keeps password sign-in enabled when no setting is stored."
    },
    {
     "requirement": "Sign in with your own provider, with presets for Authentik, Authelia, Keycloak, Pocket ID and Google.",
     "status": "not-applicable",
-    "evidence": "This PR only changes when password sign-in stays off."
+    "evidence": "The PR only changes when password sign-in stays switched off."
    },
    {
     "requirement": "Sign in with Apple or Google on every install, without registering anything.",
     "status": "not-applicable",
-    "evidence": "This PR only changes when password sign-in stays off."
+    "evidence": "Outside the scope the PR describes."
    },
    {
     "requirement": "Passkeys on the remote app and on installs with their own HTTPS domain.",
     "status": "not-applicable",
-    "evidence": "This PR doesn't change where passkeys work."
+    "evidence": "The PR does not change where passkeys work; it only uses an administrator's usable passkey in the policy."
    },
    {
     "requirement": "Sign in with Home Assistant also works on the remote app.",
     "status": "not-applicable",
-    "evidence": "This PR doesn't change the Home Assistant sign-in flow."
+    "evidence": "The PR does not change the Home Assistant sign-in itself."
    },
    {
     "requirement": "New people get an account when the admin allows it, with a default role.",
     "status": "not-applicable",
-    "evidence": "This PR doesn't change how accounts are created."
+    "evidence": "Outside the scope the PR describes."
    },
    {
     "requirement": "It works in the web app, the mobile app, the desktop app and the remote app.",
     "status": "not-applicable",
-    "evidence": "This PR only changes the server's password policy, not the client sign-in flows."
+    "evidence": "The PR changes only the server's password policy, not the client sign-in flows."
    }
   ],
   "human_points": [],
@@ -90,7 +90,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The distinction between a temporary outage and removing or disabling the last alternative sign-in method is clear, and administrators can still use their passwords in either case.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. During an outage, only administrators can still sign in with a password. Everyone can use passwords again if the last alternative sign-in method available to administrators is removed or disabled.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -100,13 +100,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Keeps password sign-in off while an administrator's identity provider or Home Assistant sign-in is temporarily unavailable; administrators can still use their password.",
+    "covers": "Keeps password sign-in off while an administrator's identity provider or Home Assistant sign-in is temporarily unavailable, as a follow-up to backlog#183.",
     "draft": null
    }
   },
-  "summary": "No critical issues or problems, only minor style and efficiency points. The change keeps password sign-in off during outages, with tests for the new behaviour."
+  "summary": "No critical issues or problems; only optional minor points remain. The PR covers the password policy part of the linked item, and password sign-in stays the default."
  },
- "request_id": "server-9504-issue-8153986815",
- "seconds": 34.054952125,
- "credits": 35.0164
+ "request_id": "server-9504-issue-8154149855",
+ "seconds": 38.414368397000004,
+ "credits": 36.54136
 }
