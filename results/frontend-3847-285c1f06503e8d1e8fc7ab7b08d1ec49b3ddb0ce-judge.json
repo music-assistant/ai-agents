@@ -10,76 +10,76 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The timer starts whenever the passkey is offered, whether or not the browser supports autofill. The cost is one clock comparison a second and a capability check every five minutes, with no server request, so users won't notice it.",
+    "reason": "A closed prompt (NotAllowedError) becomes null, and nothing asks again until the 5 minutes are over. A test covers this wait as intended behaviour, and the passkey button still works, so the effect is small.",
     "file": "src/composables/login/usePasskeyAutofill.ts",
-    "line": 43
+    "line": 65
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "A NotAllowedError becomes null, and nothing asks again until the five minutes are over. A test covers this wait as intended behaviour, and the passkey button still works for a retry, so the effect is small.",
-    "file": "src/composables/login/usePasskeyAutofill.ts",
-    "line": 65
+    "decision": "rejected",
+    "severity": null,
+    "reason": "In a browser without support, the timer only compares the clock each second and repeats a local capability check every 5 minutes. pickAutofilledPasskey returns before any server request, and the timer stops when the offer ends or the page goes away, so there is no noticeable effect.",
+    "file": "src/helpers/passkeys.ts",
+    "line": 139
    }
   ],
   "spec": [
    {
-    "requirement": "Frontend: the login page offers your passkey at the username field, without a click.",
+    "requirement": "frontend: the login page offers your passkey at the username field, without a click.",
     "status": "met",
-    "evidence": "src/composables/useConnectFlow.ts:122, src/composables/login/usePasskeyAutofill.ts:21 and src/components/login/LoginSignIn.vue:20; covered by 'picked at the username field' in tests/views/Login.test.ts"
+    "evidence": "src/composables/useConnectFlow.ts:122 and src/components/login/LoginSignIn.vue:20; covered by \"picked at the username field\" in tests/views/Login.test.ts and by tests/composables/usePasskeyAutofill.test.ts"
    },
    {
-    "requirement": "Models: PasskeyInfo and SignInOptions.passkey_rp_id.",
+    "requirement": "frontend: \"Sign in with a passkey\" on the login page (delivered earlier, stays unchanged).",
+    "status": "met",
+    "evidence": "src/helpers/passkeys.ts:122 still opens the browser's prompt when no passkey was picked; covered by \"makes way for the prompt of the button, without an error\" in tests/views/Login.test.ts"
+   },
+   {
+    "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/models#550, not this PR."
+    "evidence": "Delivered in music-assistant/models#550."
    },
    {
-    "requirement": "Server: webauthn_credentials, register, list, rename and delete passkeys, and RP ID rules.",
+    "requirement": "server: webauthn_credentials, register, list, rename and delete a passkey, and the RP ID rules.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/server#9489, not this PR."
+    "evidence": "Delivered in music-assistant/server#9489."
    },
    {
-    "requirement": "Server: sign in with a passkey, with passkeys counting for the policy and last-method guards.",
+    "requirement": "server: sign in with a passkey, and passkeys count for the policy and last-method guards.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/server#9490, not this PR."
+    "evidence": "Delivered in music-assistant/server#9490."
    },
    {
-    "requirement": "Server: a sign-in page on the server's own HTTPS address.",
+    "requirement": "server: a sign-in page on the server's own HTTPS address.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/server#9502, not this PR."
+    "evidence": "Delivered in music-assistant/server#9502."
    },
    {
-    "requirement": "Frontend: Passkeys card in the profile.",
+    "requirement": "frontend: Passkeys card in the profile.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/frontend#3810, not this PR."
+    "evidence": "Delivered in music-assistant/frontend#3810."
    },
    {
-    "requirement": "Frontend: \"Sign in with a passkey\" on the login page.",
+    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/frontend#3815, not this PR; the button's own prompt is kept at src/helpers/passkeys.ts:122."
+    "evidence": "Delivered in music-assistant/frontend#3816."
    },
    {
-    "requirement": "Frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page, with the password switch and passkey addresses.",
+    "requirement": "frontend: after a sign-in with a password, offer once to add a passkey.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/frontend#3816, not this PR."
+    "evidence": "Covered by a separate PR, music-assistant/frontend#3848."
    },
    {
-    "requirement": "Frontend: after a sign-in with a password, offer once to add a passkey.",
-    "status": "not-applicable",
-    "evidence": "Covered by music-assistant/frontend#3848, not this PR."
-   },
-   {
-    "requirement": "Mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files.",
+    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files.",
     "status": "not-applicable",
     "evidence": "Separate mobile app work, outside this PR."
    },
    {
-    "requirement": "Docs.",
+    "requirement": "docs for passkeys.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/music-assistant.io#1510, not this PR."
+    "evidence": "Covered by music-assistant/music-assistant.io#1510."
    }
   ],
   "human_points": [],
@@ -89,7 +89,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. It meets the backlog requirement, keeps the existing passkey button working and has tests for the main sign-in flows.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. It meets the autofill requirement in music-assistant/backlog#196, and the tests cover both autofill and the existing passkey button.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -99,13 +99,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The login page offers your passkey at the username field, without a click (the frontend#3847 item of backlog#196).",
+    "covers": "The login page offers your passkey at the username field, without a click (the frontend autofill item of music-assistant/backlog#196).",
     "draft": null
    }
   },
-  "summary": "No changes are needed: the passkey offer at the username field meets its backlog item. Two minor points remain, neither blocking."
+  "summary": "No changes requested: the passkey offer at the username field meets its backlog item and is well tested. One optional minor point remains about offering the passkey again after a closed prompt."
  },
- "request_id": "frontend-3847-issue-8164858001",
- "seconds": 27.792096512,
- "credits": 30.93128
+ "request_id": "frontend-3847-issue-8166250206",
+ "seconds": 40.877246517,
+ "credits": 38.53938
 }
