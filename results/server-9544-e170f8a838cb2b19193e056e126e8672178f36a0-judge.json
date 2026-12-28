@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e170f8a838cb2b19193e056e126e8672178f36a0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is documented, accepted behaviour for multi-channel streams: a member that joins a player playing 5.1 gets that stream until the next one starts, and a change of members alone never restarts a stream. Items that start after the join get the normal stream, because plays_original checks the channel count again each time. Swapping the kept stream halfway would also mix two different encodes in one playlist.",
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 852
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The three private methods do have multi-line docstrings with parameter lists, but the review guidelines class docstring style as a minor finding.",
+    "file": "music_assistant/controllers/streams/original_file.py",
+    "line": 199
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The copied stream registers no live DSP handler, so hand_over_dsp returns None and the queue is resumed, although the untouched track plays without DSP either way. It is a short interruption after a manual DSP edit, and no player declares the format yet.",
+    "file": "music_assistant/controllers/players/config_changes.py",
+    "line": 228
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A setting per player for Dolby Atmos files, off by default and only on players that support it.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/config/players.py:1358 adds the entry only for a player that declares the format, with an empty default (line 2191); covered by tests/controllers/config/test_play_original_formats_entry.py"
+   },
+   {
+    "requirement": "A switch per player for DSD files, off by default and only on players that support it.",
+    "status": "not-applicable",
+    "evidence": "The PR is part of the item and says it covers Dolby Atmos only for now."
+   },
+   {
+    "requirement": "For local files only. Streaming services keep the normal stream.",
+    "status": "met",
+    "evidence": "OriginalFiles._is_local_file in music_assistant/controllers/streams/original_file.py; test_a_streaming_provider_never_qualifies in tests/controllers/streams/test_original_file.py:445"
+   },
+   {
+    "requirement": "Without crossfade, DSP, volume normalisation or volume control from Music Assistant.",
+    "status": "met",
+    "evidence": "The compressed frames are copied without filters or an encoder; tests/controllers/streams/test_original_file.py:626 (crossfade) and :670 (DSP and volume normalisation)"
+   },
+   {
+    "requirement": "When the file, the player or a group does not match, the track gets the normal stream.",
+    "status": "met",
+    "evidence": "ItemDelivery.plays_original in music_assistant/controllers/streams/delivery.py:333; tests/controllers/streams/test_original_file.py:413, :499, :532 and :544"
+   },
+   {
+    "requirement": "Always per item, never in the flow stream, with seeking.",
+    "status": "met",
+    "evidence": "The file's frames go out unchanged in HLS segments rather than by range requests, and a start position maps to its frame; tests/controllers/streams/test_original_file.py:331 (start position) and :558 (continuous stream)"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The Dolby Atmos requirements in music-assistant/backlog#625 are covered and tested, with DSD and Sonos support left for separate PRs.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos soundbar with Dolby Atmos",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server side of Dolby Atmos passthrough for local files, with a per-player setting that is off by default. DSD passthrough and the Sonos provider are not part of this PR.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the Dolby Atmos part of the backlog item is met, and only two minor findings remain. No test on a real device is confirmed yet."
+ },
+ "request_id": "server-9544-issue-8164058222",
+ "seconds": 76.60709491,
+ "credits": 81.7762
+}
