@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e2c953c464c40bc9b5c160ad1d062133f25df23d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap is real: end() waits only for the preview answer, and onCleared then cancels the scope, so a queued second design can be dropped. It needs two changes and closing the page without saving while the first is still being designed. Save is disabled in that window, so no wrong profile is saved, and a resumed result shows the sound the server kept.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 117
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An older failed design does set the error while a newer one waits, and a later success keeps it. It needs a failed request with another change queued. The error only shows as a short toast, and the sound and the Save state still follow the latest change.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+    "line": 74
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Neither Segments, SoundCard nor setSound checks whether the tapped character is already selected, so tapping it again sends another design command for the same sound. The result stays correct and it is one extra request per tap.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/Segments.kt",
+    "line": 60
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The label and dB value are separate Text nodes and the Slider has no semantics of its own, so a screen reader does not get a name for either slider. The labels are still read just before each slider.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+    "line": 80
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep Save disabled until the server has answered every sound change, also when correction is switched off or back on, and add a test for it.",
+    "raised_by": [
+     "pullreview-6488453024",
+     "review-5039867737",
+     "pullreview-6490810758"
+    ],
+    "settled_by": [
+     "review-5046688977",
+     "review-5046723379"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034486592"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good, and the earlier timing issue is fixed. Save stays disabled until the server has responded to every sound change, even if someone switches room correction off or back on. The tests cover both a delayed response and a second change waiting to be sent.\n\nWe have no further changes to request. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker that supports room correction",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: adjusting the character, bass and treble of a room correction result in the app before saving it.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the four findings are all minor. The earlier Save timing issue is fixed, and the author tested the change on a real speaker."
+ },
+ "request_id": "mobile-app-1632-push-e2c953c464c4",
+ "seconds": 48.41334446900004,
+ "credits": 53.43228
+}
