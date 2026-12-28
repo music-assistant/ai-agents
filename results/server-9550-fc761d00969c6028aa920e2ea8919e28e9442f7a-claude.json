@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fc761d00969c6028aa920e2ea8919e28e9442f7a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 541,
+   "explanation": "A member that is powered off through a native or fake power control is still available, so it counts as taken out by the user and leaves `_dynamic_members`. In a group kept on with Fake power, the idle power off of each member (`_power_off_idle_player` -> `_handle_cmd_power` -> `cmd_ungroup`) removes the configured members one by one, and the next play skips them or fails with 'None of the members can play right now' until the group is power cycled.",
+   "fix": "Keep a member in `_dynamic_members` when it leaves because it was powered off, at least for the idle power off, and add a scenario for it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 856,
+   "explanation": "In a dynamic group kept on with Fake power, a member whose smart plug is switched off leaves `group_members` and is not listed again after a stop. `static_group_members` is now empty too, so `_members_to_power_on` (power.py:897) no longer finds it: later plays leave its plug off until the group is power cycled, while before this change they switched it on.",
+   "fix": "Let the power on of members also see the members the group kept but does not list, or list them again when a group that is on stops."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 521,
+   "explanation": "When a member drops off while the group plays, it is unlisted but stays in `_dynamic_members`, so a request to take it out is silently skipped here (and already filtered out by `_accept_removals`). It is listed again after the stop and plays at a later start, although GROUP-110 says an offline member the user takes out stays out; the test only covers an idle group.",
+   "fix": "Honor a user's removal of a member that is only in `_dynamic_members`, or limit the GROUP-110 text to an idle group."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 552,
+   "explanation": "An ungroup of the last member, or other media played on it, now removes it instead of stopping the group, but `set_members` neither stops the queue nor re-evaluates the playback state. If the speaker reports its stop only after the group published the empty list, the group seems to keep showing as playing until the 30 s poll plus the 10 s grace; whether that happens depends on the provider, and no test covers it.",
+   "fix": "When the last member is removed from a live stream, stop the group and its queue, as the sync group does with `_stop_queue`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "An ungroup of a member of a dynamic universal group now takes out only that member, because the whole session is released only for ids in static_group_members, which is now empty for these groups.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1654
+  },
+  {
+   "fact": "Media played on a member takes the dynamic branch when the group supports SET_MEMBERS and the member is not static, so the other members play on.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 737
+  },
+  {
+   "fact": "A source selected on a member falls through to cmd_ungroup when the member is not static, so the group is no longer stopped.",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 251
+  },
+  {
+   "fact": "An announcement to a member of a dynamic group no longer uses the lending path, which needs a static member; it removes the member and adds it back through cmd_set_members.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 926
+  },
+  {
+   "fact": "A Sendspin display offers Play only for groups that list it in static_group_members, so it no longer does for a dynamic universal group, as the description says.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 4216
+  },
+  {
+   "fact": "Groups with a fixed member list keep their behavior: they still fill static_group_members from the config, and _all_member_ids returns that list for them.",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 761
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems, both in dynamic groups kept on with Fake power: members that power off can be lost, or are no longer switched on at a later play. Two minor points concern removing an offline member while the group plays and removing the last member.",
+ "request_id": "server-9550-issue-8167762657",
+ "seconds": 418.824493175,
+ "credits": 238.88286
+}
