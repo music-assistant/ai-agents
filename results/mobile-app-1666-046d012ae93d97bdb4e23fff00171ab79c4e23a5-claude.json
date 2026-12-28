@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "046d012ae93d97bdb4e23fff00171ab79c4e23a5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/architecture.md",
+   "line": 924,
+   "explanation": "The text says iOS has neither fade because the scheduler gets no PCM, but that is only true for FLAC and Opus. With the PCM codec, `PassThroughDecoder` reports `outputCodec` PCM, so `SinkFormat.isPcm` is true and the scheduler creates a `FadeIn` on iOS too.",
+   "fix": "Say that iOS has no fade-out, and that the fade-in runs there only for a PCM stream, because the native player decodes FLAC and Opus."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production caller of `SinkHandle.pause` is the scheduler's flush step. It calls `flush` right after and runs on the audio thread, so the 50 ms wait does not block the main thread or the session reader.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/audio/Scheduler.kt",
+   "line": 121
+  },
+  {
+   "fact": "`FadeIn` changes the PCM array in place. This is safe with the pass-through PCM decoders, which can return the chunk's own array, because a chunk is decoded only on the iteration that consumes it and is never replayed.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/audio/Scheduler.kt",
+   "line": 268
+  },
+  {
+   "fact": "The drift corrector copies its carried frame from the input block before the fade scales the output, so the ramp does not leak into later interpolation.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/audio/DriftCorrector.kt",
+   "line": 71
+  },
+  {
+   "fact": "The fade is created only for PCM sink formats, so the encoded FLAC and Opus bytes passed to the iOS native player are never scaled.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/audio/Scheduler.kt",
+   "line": 240
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found: the fade-in and the pause wait are safe for the existing callers. One minor point: the architecture note is wrong about PCM streams on iOS.",
+ "request_id": "mobile-app-1666-push-046d012ae93d",
+ "seconds": 102.236436526,
+ "credits": 86.05438
+}
