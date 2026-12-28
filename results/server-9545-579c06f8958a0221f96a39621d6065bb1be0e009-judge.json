@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "579c06f8958a0221f96a39621d6065bb1be0e009",
+ "answer": {
+  "decisions": [],
+  "spec": [
+   {
+    "requirement": "A switch per player for Dolby Atmos files, off by default and only on players that support it.",
+    "status": "met",
+    "evidence": "music_assistant/providers/sonos/player.py:446 declares passthrough for the supported soundbars only; music_assistant/controllers/config/players.py:1358 offers the setting only to such players, and its default is an empty list. Covered by tests/providers/sonos/test_sample_rates.py and tests/controllers/config/test_passthrough_formats_entry.py."
+   },
+   {
+    "requirement": "A switch per player for DSD files, off by default and only on players that support it.",
+    "status": "not-applicable",
+    "evidence": "The PR is part of the backlog item and covers only Dolby Atmos on Sonos soundbars."
+   },
+   {
+    "requirement": "For local files only. Streaming services keep the normal stream.",
+    "status": "met",
+    "evidence": "_is_local_file in music_assistant/controllers/streams/passthrough.py; tests test_a_streaming_provider_never_qualifies and test_only_a_track_in_one_local_file_qualifies in tests/controllers/streams/test_passthrough.py."
+   },
+   {
+    "requirement": "Without crossfade, DSP, volume normalisation or volume control from Music Assistant.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/passthrough.py copies the compressed frames without decoding them; music_assistant/controllers/streams/audio.py:6763 disables normalisation; test_a_passed_through_item_is_never_crossfaded in tests/controllers/streams/test_passthrough.py covers crossfade."
+   },
+   {
+    "requirement": "When the file, the player or a group does not match, the track gets the normal stream.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:2101 keeps groups in stereo; tests test_a_group_gets_the_normal_stream, test_a_player_that_gets_company_gets_the_normal_stream and test_a_player_that_does_not_declare_the_format_gets_the_normal_stream in tests/controllers/streams/test_passthrough.py."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8164710205",
+    "issue-8165765730",
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. Dolby Atmos passthrough is off by default, and even when enabled on a supported Sonos soundbar, groups, other files and streaming services still play as before.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos soundbar with Dolby Atmos",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers Dolby Atmos passthrough of local files on supported Sonos soundbars, off by default. DSD passthrough and other players are not part of this PR.",
+    "draft": null
+   }
+  },
+  "summary": "No findings to raise. The Dolby Atmos part of the spec is met for Sonos soundbars, and the author tested it on a Beam (Gen 2)."
+ },
+ "request_id": "server-9545-issue-8167675840",
+ "seconds": 32.618130504999954,
+ "credits": 40.32798
+}
