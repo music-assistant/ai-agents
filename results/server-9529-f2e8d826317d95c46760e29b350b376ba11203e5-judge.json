@@ -1,0 +1,111 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f2e8d826317d95c46760e29b350b376ba11203e5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The clip is mixed in at its own level after the music was turned down. The pipeline input is then raised by 1/fold_scale and the fold lowers it by the same fold_scale, so the clip ends at its own level, the same as on a stereo member. Without an offset the fold still lowers the clip (4.65 dB for 5.1 on a 3.0 set), but this PR does not change that case. The 4.65 dB difference is therefore the normalized case being right, not a clip that is too loud.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 4741
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3397
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a long docstring with a parameter list that also explains the fold compensation. The guidelines ask for one line, with the rationale beside the calculation.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 4725
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The parameter lines of this small private helper only repeat its signature, so a one-line docstring is enough.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 4745
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "5.1 and 7.1 play with volume normalisation.",
+    "status": "met",
+    "evidence": "For Sendspin, the part this PR covers: music_assistant/providers/sendspin/playback.py:1870 and music_assistant/controllers/streams/audio.py:2103; tested by test_every_member_plays_a_normalized_item_as_loud_as_its_stereo_mix and test_a_set_plays_a_normalized_item_as_loud_as_its_stereo_mix."
+   },
+   {
+    "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade and DSP.",
+    "status": "not-applicable",
+    "evidence": "The PR is part of the item and only changes the level of surround audio."
+   },
+   {
+    "requirement": "It works for your own files, media servers, URLs and live sources; streaming services stay stereo.",
+    "status": "not-applicable",
+    "evidence": "The PR does not change which sources play in surround."
+   },
+   {
+    "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer chosen per player.",
+    "status": "not-applicable",
+    "evidence": "The PR does not change how stereo music is placed."
+   },
+   {
+    "requirement": "A player without surround keeps its stereo mix, also in a group with a surround player.",
+    "status": "met",
+    "evidence": "music_assistant/providers/sendspin/playback.py:1875 folds the stereo mix from the audio before it is turned down; tested by test_a_multi_channel_source_is_pulled_in_its_layout_and_sent_as_its_stereo_mix and test_every_member_plays_a_normalized_item_as_loud_as_its_stereo_mix."
+   },
+   {
+    "requirement": "Sendspin speakers can be combined into one surround player.",
+    "status": "not-applicable",
+    "evidence": "The PR does not change how speakers are combined, only the level such a set plays at."
+   },
+   {
+    "requirement": "Nothing changes for existing setups until 5.1 or 7.1 is chosen for a player.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/audio.py:6455 returns no offset for a source or stream of at most two channels."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The volume stays consistent across Sendspin players, even when a player joins mid-stream or has fewer speakers. Announcements keep their own volume.\n\nThis looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "Sendspin player with surround speakers",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Volume normalisation for 5.1 and 7.1 on Sendspin players: surround music plays as loud as its stereo mix, also in groups and on sets with fewer speakers.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the reported announcement level problem does not hold, and only minor docstring points remain. The parts of the spec this PR covers are met, but it has not been tried on a real player yet."
+ },
+ "request_id": "server-9529-issue-8147576935",
+ "seconds": 54.17803648099999,
+ "credits": 57.48488
+}
