@@ -1,0 +1,273 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2b2c25778f4554d588a345e6c03e4a2c709e2e74",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR: follow-up title searches were accepted because they cover only distinct unmatched titles on capped providers, stay within 200 tracks and five artists, use the search cache and throttling, and stop on a rate limit. The code still does this, and the count follows the user's own history, not the service's catalogue.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 601
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The extra search is real for titles without an album or MBID when the artist results already hold a title and artist match. It is one cached, throttled search per distinct title within the accepted batch limits, and it can also find other recordings when the match is ambiguous, so this is an optional saving.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 581
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR: the user-scoped temporary candidate cache was accepted as the fix for imports that repeated the search. It is bounded, expires after an hour and asks for a new search when an entry is gone. Provider searches themselves still use the normal search cache.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 69
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Library items get a copy of each shared-catalogue mapping for every other instance of the same streaming service, including unavailable ones, when they are added or updated. A correction task does the same for existing items. The lookup by the selected instance therefore normally finds the track, and account-specific IDs are deliberately left out.",
+    "file": "music_assistant/controllers/music/helpers.py",
+    "line": 365
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The size of this response was already raised and resolved with the compact track format. Input is limited to 200 tracks and five artists, and only tracks that pass the strict title, version and artist match are returned, so the lists stay short in normal use.",
+    "file": "music_assistant/providers/mcp_server/tools.py",
+    "line": 285
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helper sits above the public parse_title_and_version, against the public-first ordering standard. The module already mixes private and public functions, so this is only a small tidy-up.",
+    "file": "music_assistant/helpers/util.py",
+    "line": 762
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Live plays are stamped when they are recorded at the end, so a scrobble stamped at the start by another client can fall just outside the exclusive one-duration window. It needs a separate scrobbler reporting the same Music Assistant play, and how often that happens can't be shown from the code.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 419
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Are skipped play counts tracked?",
+    "raised_by": [
+     "issue-8101413625"
+    ],
+    "settled_by": [
+     "issue-8102450372"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Decide whether a whole Last.fm history may be searched and imported unattended; this was left to a maintainer.",
+    "raised_by": [
+     "review-4892572299",
+     "pullreview-6306189323",
+     "pullreview-6422233531",
+     "pullreview-6423077748",
+     "pullreview-6522655695"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Capped artist searches, including providers with limits of 20 or 25, must not leave tracks without a candidate.",
+    "raised_by": [
+     "review-4892146961",
+     "review-4892941190"
+    ],
+    "settled_by": [
+     "review-4892849554",
+     "review-4893038401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The description claimed unmatched plays could be imported, but no code did that.",
+    "raised_by": [
+     "pullreview-6304308562"
+    ],
+    "settled_by": [
+     "review-4892262087",
+     "review-4892299374"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Return compact track details from the MCP candidate search.",
+    "raised_by": [
+     "review-4986755419"
+    ],
+    "settled_by": [
+     "review-4986975117"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Import a found track by its ID and provider instead of repeating the search.",
+    "raised_by": [
+     "review-4986999076"
+    ],
+    "settled_by": [
+     "review-4987105693"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Default the event history to playable media types.",
+    "raised_by": [
+     "review-4987249569"
+    ],
+    "settled_by": [
+     "review-4987392583"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Detect duplicate plays with nearby timestamps, including plays recorded under the service domain or another visible account, and use the library duration when the result has none.",
+    "raised_by": [
+     "review-5067496569",
+     "review-5068052664",
+     "review-5068634417",
+     "review-5070775680"
+    ],
+    "settled_by": [
+     "review-5067784076",
+     "review-5068187232",
+     "review-5070737138",
+     "review-5071238729"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Save the track duration and the same provider value as live playback on imported plays.",
+    "raised_by": [
+     "review-5067496575",
+     "review-5070775685"
+    ],
+    "settled_by": [
+     "review-5067784175",
+     "review-5071238839"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Search one account per streaming service by default, and keep results from other sources when one is unavailable or fails.",
+    "raised_by": [
+     "review-5067496562",
+     "review-5068634416",
+     "review-5070775672"
+    ],
+    "settled_by": [
+     "review-5067784309",
+     "review-5070736824",
+     "review-5071238443"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Match title versions, album format suffixes, combined artist credits and featured artists with or without parentheses.",
+    "raised_by": [
+     "review-5067496580",
+     "review-5068052668",
+     "review-5071192863",
+     "review-5071820777",
+     "review-5072425593"
+    ],
+    "settled_by": [
+     "review-5067784419",
+     "review-5068187458",
+     "review-5071414258",
+     "review-5072095911",
+     "review-5072683339"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Clear the user's cached seasonal wraps after a successful import.",
+    "raised_by": [
+     "review-5068052665"
+    ],
+    "settled_by": [
+     "review-5068187315"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Document that the import needs an exact provider instance ID, or library for a library track.",
+    "raised_by": [
+     "review-5068312231",
+     "review-5068312246"
+    ],
+    "settled_by": [
+     "review-5068349870",
+     "review-5068350008"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Refresh artist availability in the play history events.",
+    "raised_by": [
+     "review-5070775679"
+    ],
+    "settled_by": [
+     "review-5071238555"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! This looks good. All earlier requested changes are fixed, including the last one: titles like `Track feat. Alice` now match when the music service lists Alice separately as an artist.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes remain, and all earlier ones are fixed. A maintainer still has to decide whether a whole Last.fm history may be searched and imported unattended."
+ },
+ "request_id": "server-8786-push-2b2c25778f45",
+ "seconds": 123.563149125,
+ "credits": 114.83496
+}
