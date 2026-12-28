@@ -6,78 +6,112 @@
   "decisions": [
    {
     "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The pending sign-in does stay after a dismissal, but completing it would take an unrequested callback within 10 minutes, carrying a token that is valid on the same server. That is not plausible in normal use. A new sign-in replaces the entry, and logout clears it. On Android a dismissal is only inferred from the app returning to the foreground, so clearing it there could break a real callback that arrives just after.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
-    "line": 504
-   },
-   {
-    "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "acceptOAuthGrant clears autoLoginBlocked before spendOAuthGrant compares the server, and the mismatch branch does not restore it. A later connect can then use a saved login after a logout. This needs a server switch during a browser sign-in and only uses a login already saved on the device, so it stays a problem, as already decided on this same commit.",
+    "reason": "acceptOAuthGrant sets autoLoginBlocked to false before spendOAuthGrant compares the servers, and the rejection path does not restore it, so a later reconnect can use a saved login. This was already raised as a problem on this same head and a maintainer agreed, so it keeps that severity and is not raised again.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
     "line": 516
    },
    {
     "ids": [
-     "C3"
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Cancelling or failing to open the browser does leave the pending sign-in stored. Harm needs an unrelated token callback to arrive within 10 minutes of a dismissed sign-in on an older server. The entry is used once, expires, is replaced by the next sign-in and is cleared on logout, so this is optional hardening rather than a failure in normal use.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 428
+   },
+   {
+    "ids": [
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR lengthens a private method's docstring that describes retry and cleanup internals, while the review guidelines ask for one line on private methods.",
+    "reason": "The docstring of the private spendOAuthGrant runs over several lines and describes retry and cleanup internals, while the team's guidelines ask for one line on private methods.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
     "line": 545
    }
   ],
   "spec": [
    {
+    "requirement": "The app shows every redirect sign-in method the server offers.",
+    "status": "not-applicable",
+    "evidence": "This PR covers only the rules for completing a browser sign-in; the backlog item places the methods and buttons in mobile-app#1656."
+   },
+   {
+    "requirement": "The app completes the login with a one-time code.",
+    "status": "met",
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:486 and the exchange at line 588"
+   },
+   {
     "requirement": "Older servers keep working.",
     "status": "met",
-    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:352 stores a pending sign-in for the access token form too; covered by the test `a direct sign-in below schema 142 spends the token of the callback`."
+    "evidence": "A pending sign-in is also stored for the access token form at composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:352; covered by the test `an access token completes a started sign-in once` in AuthenticationManagerTest.kt"
    },
    {
     "requirement": "AuthMethod and AuthPolicy models, fallback from auth/providers, schema gate.",
     "status": "not-applicable",
-    "evidence": "The PR covers only part of the item; the backlog item places this in mobile-app#1656 and mobile-app#1659."
+    "evidence": "Outside this PR; the backlog item places it in mobile-app#1656 and mobile-app#1659."
    },
    {
     "requirement": "Pkce.kt, pending login persisted with a lifetime, OAuthCallback with code and state, auth/exchange.",
     "status": "met",
-    "evidence": "This PR extends the persisted pending login and its lifetime to both callback forms: composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:352 and :508. The code exchange from the base branch still works, covered by `a sign-in started before a restart is completed after it`."
+    "evidence": "This PR extends the persisted pending sign-in and its lifetime to both callback forms: composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/PendingSignIn.kt:10 and AuthenticationManager.kt:508"
    },
    {
     "requirement": "Generic \"Sign in with {name}\" buttons; the password tab follows the policy.",
     "status": "not-applicable",
-    "evidence": "The PR covers only part of the item; the backlog item places this in mobile-app#1656 and mobile-app#1659."
+    "evidence": "Outside this PR; the backlog item places it in mobile-app#1656 and mobile-app#1659."
    },
    {
     "requirement": "Remote sessions through the n. hand-back.",
     "status": "not-applicable",
-    "evidence": "The PR covers only part of the item; the backlog item places this in mobile-app#1656."
+    "evidence": "Outside this PR; the backlog item places it in mobile-app#1656."
    },
    {
     "requirement": "Tests.",
     "status": "met",
-    "evidence": "For the part this PR covers, composeApp/src/commonTest/kotlin/io/music_assistant/client/auth/AuthenticationManagerTest.kt adds tests for unrequested, repeated, expired, restarted and other-server token callbacks. The remaining Android and Remote Access checks belong to the wider backlog item."
+    "evidence": "For the part this PR covers, AuthenticationManagerTest.kt tests unrequested, repeated, expired, restarted and other-server token callbacks. The Android and Remote Access checks of the wider item are still to do."
    },
    {
-    "requirement": "Separate from this issue: iOS tokens move to the Keychain.",
+    "requirement": "Moving iOS tokens to the Keychain stays separate from this issue.",
     "status": "not-applicable",
-    "evidence": "The backlog item says this is separate work."
+    "evidence": "The PR does not change how iOS tokens are stored."
    }
   ],
   "human_points": [
    {
-    "point": "A sign-in rejected because it was started on another server should not turn automatic sign-in back on after a logout, and the other-server test should check that.",
+    "point": "A sign-in rejected because it was started on another server must not turn automatic sign-in back on after a logout.",
     "raised_by": [
      "pullreview-6536338837",
      "review-5078729197"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Lift the logout block only when the session is Authenticated, so a refused exchange keeps it too, and add tests for a grant for another server and for a refused exchange.",
+    "raised_by": [
+     "pullreview-6536453554"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Save the connection route in the pending sign-in for both callback forms, so that after a restart the app does not connect to another server and drop the token.",
+    "raised_by": [
+     "pullreview-6536453554"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Test on Android before merge: a normal sign-in, and one where the app is killed while the browser is open.",
+    "raised_by": [
+     "pullreview-6536453554"
     ],
     "settled_by": [],
     "status": "open"
@@ -88,8 +122,8 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! Both forms of browser sign-in now have consistent safeguards and good test coverage. The one change we requested on this same commit is still open, and we have no new requests.\n\n**Requested changes**\n\n1. [PROBLEM] If someone switches servers during a browser sign-in, the app rejects the sign-in but can still use a saved login the next time it connects, even after logout. In `AuthenticationManager.kt:516`, turn automatic sign-in back on only after the server check passes, and extend the test for a different server to verify that automatic sign-in stays blocked.\n\nReply here if you'd like the technical details on any of these.",
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! Both forms of browser sign-in correctly reject unexpected, repeated and expired callbacks, and the tests cover those cases well. There are no new requested changes, but the PR isn't ready yet.\n\nThe earlier feedback is still open: when to allow automatic sign-in again after logout, saving the connection route for both forms of sign-in, and testing on Android.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -99,13 +133,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Keeps a pending sign-in with a 10-minute lifetime and a server check for every browser sign-in, including access token callbacks from older servers, with unit tests.",
+    "covers": "Completes only browser sign-ins the app started, once, within 10 minutes and on the same server, for both one-time codes and access tokens from older servers (part of backlog#192).",
     "draft": null
    }
   },
-  "summary": "One earlier problem is still open: a sign-in rejected for another server lifts the logout block. The part of the spec this PR covers is met, and there are no new requested changes."
+  "summary": "No new requested changes. The logout block problem and the maintainer's points on the saved route and Android testing are still open."
  },
- "request_id": "mobile-app-1657-refresh-d8cc5b23df01-2612282053",
- "seconds": 66.82941460699999,
- "credits": 51.00922
+ "request_id": "mobile-app-1657-refresh-d8cc5b23df01-2612282116",
+ "seconds": 44.89550013300001,
+ "credits": 39.13118
 }
