@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a84208b77ed392c15af9876169e4d3482faae6f3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/login/usePasskeySignIn.ts",
+   "line": 49,
+   "explanation": "Every unsuccessful result forgets the passkey, although the result's translation_key can tell a rejected passkey (`passkey_sign_in_failed`) from other failures such as `sign_in_expired`. If the server returns an expired challenge this way, for example after the automatic prompt was left open too long, a valid passkey stops opening by itself until the next successful passkey sign-in; only forget it when the passkey itself was refused.",
+   "principle": "Don't collapse distinct failures into a single outcome; handle them according to what actually went wrong.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/passkey_use.ts",
+   "line": 37,
+   "explanation": "`getServers` is a third copy of the same localStorage list parsing already in `getKnownServers` (known_servers.ts) and `getDeclined` (passkey_offer.ts), and the add-once logic is repeated as well. A small shared helper for a stored list would keep the handling of corrupt values in one place.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  }
+ ],
+ "request_id": "frontend-3862-issue-8184334472",
+ "seconds": 50.355488510000015,
+ "credits": 55.23818
+}
