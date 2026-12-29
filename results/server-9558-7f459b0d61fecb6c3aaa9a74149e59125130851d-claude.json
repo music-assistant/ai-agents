@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7f459b0d61fecb6c3aaa9a74149e59125130851d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/album_tracks.py",
+   "line": 495,
+   "explanation": "For a track outside the library, only ids mapped on the listed entry are kept. If one service lists the album as two albums (a CD and a hi-res edition), the second edition's id is dropped here and the album still plays the lowest id, although the README says the copy that ranks first plays.",
+   "fix": "Keep all of an instance's own entries for a non-library track and rank those too, or state in the README that only copies the track is mapped under take part."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new copy_ids field has an empty default, so code that builds an AlbumListing without it keeps working.",
+   "file": "music_assistant/controllers/music/media/album_tracks.py",
+   "line": 32
+  },
+  {
+   "fact": "Without recorded copy ids the resolver falls back to the single listed id, so library-tracks-only albums and albums outside the library choose as before.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1332
+  },
+  {
+   "fact": "mapped_album_listing calls _list without copy_ids, so its listed ids are unchanged and no copies are recorded.",
+   "file": "music_assistant/controllers/music/media/album_tracks.py",
+   "line": 100
+  },
+  {
+   "fact": "The ranking key ends in the item id, so iterating a set of copy ids still gives the same choice every time.",
+   "file": "music_assistant/controllers/streams/stream_sources.py",
+   "line": 396
+  },
+  {
+   "fact": "For an album id that is a folder, the filesystem provider hands back only the files in that folder or a disc folder below it, so a copy in another album's folder does not take part.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2944
+  }
+ ],
+ "unread": [],
+ "summary": "The per-track copy choice works for library tracks with several files on one source, and existing callers keep their behavior. One minor point: tracks outside the library that a service lists twice still play the lowest id.",
+ "request_id": "server-9558-issue-8170822618",
+ "seconds": 76.75287288199999,
+ "credits": 90.23418
+}
