@@ -6,64 +6,54 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private `_get_undecided` and `_validate_device_name` have multi-line docstrings with parameter and exception lists, while the review guidelines ask for one line on private methods. This is style only and has no effect on behaviour.",
+    "reason": "The private `_get_undecided` and the module-level `_validate_device_name` have multi-line docstrings with parameter and exception lists, while the review guidelines ask for one line on private methods. This is style only and does not affect behaviour.",
     "file": "music_assistant/controllers/webserver/device_sign_in.py",
     "line": 171
    }
   ],
   "spec": [
    {
-    "requirement": "Server: `auth/device/start` and `auth/device/poll` for the device.",
+    "requirement": "A device without a browser signs in by showing a QR code and a short code, approved by a user who is already signed in; the device is then signed in as that user.",
     "status": "met",
-    "evidence": "Both commands are in music_assistant/controllers/webserver/auth.py and work without being signed in; covered by test_an_approved_device_is_signed_in_once and test_start_returns_the_codes in tests/controllers/webserver/test_device_sign_in.py."
-   },
-   {
-    "requirement": "Server: `auth/device/get`, `approve` and `deny` for the user who approves.",
-    "status": "met",
-    "evidence": "music_assistant/controllers/webserver/device_sign_in.py:118; covered by test_the_user_sees_what_to_approve, test_a_denied_device_is_told_once and test_deciding_needs_a_sign_in."
-   },
-   {
-    "requirement": "The device gets a short code and a link for a QR code, to approve where the user is already signed in.",
-    "status": "met",
-    "evidence": "music_assistant/controllers/webserver/device_sign_in.py:94; covered by test_the_link_opens_the_web_app_with_the_code."
-   },
-   {
-    "requirement": "The device is then signed in as the user who approved.",
-    "status": "met",
-    "evidence": "poll_device_sign_in in music_assistant/controllers/webserver/auth.py creates the session for the approving user; covered by test_an_approved_device_is_signed_in_once."
+    "evidence": "music_assistant/controllers/webserver/auth.py:1758-1851; covered by test_an_approved_device_is_signed_in_once in tests/controllers/webserver/test_device_sign_in.py"
    },
    {
     "requirement": "Typing a password stays possible.",
     "status": "met",
-    "evidence": "The diff leaves `auth/login` unchanged; test_an_approved_device_is_signed_in_once also signs in with a password."
+    "evidence": "The PR only adds the auth/device/* commands and leaves the auth/login password sign-in unchanged (music_assistant/controllers/webserver/auth.py:1758)."
    },
    {
-    "requirement": "Models: the two models of a device sign-in.",
+    "requirement": "models: the two models of a device sign-in.",
     "status": "not-applicable",
     "evidence": "Covered by music-assistant/models#557; this PR is the server part."
    },
    {
-    "requirement": "Web: approve through the link of the QR code, or by entering the code under Profile > Security.",
+    "requirement": "server: `auth/device/start` and `poll` for the device, `auth/device/get`, `approve` and `deny` for the user who approves.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/webserver/auth.py:1758, 1775, 1808, 1823 and 1838; covered by tests/controllers/webserver/test_device_sign_in.py"
+   },
+   {
+    "requirement": "web: approve through the link of the QR code, or by entering the code under Profile > Security.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/frontend#3857; this PR is the server part."
+    "evidence": "Covered by music-assistant/frontend#3857; the PR says it is the server part."
    },
    {
     "requirement": "Apple TV: code and QR screen, polling, token in the Keychain, the password form as second option.",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/tvos#46; this PR is the server part."
+    "evidence": "Covered by music-assistant/tvos#46; the PR says it is the server part."
    },
    {
-    "requirement": "Docs.",
+    "requirement": "docs",
     "status": "not-applicable",
-    "evidence": "Covered by music-assistant/music-assistant.io#1524."
+    "evidence": "Covered by music-assistant/music-assistant.io#1524, which the PR description links."
    },
    {
-    "requirement": "Later: approve in the mobile app itself, and the same sign-in for other apps.",
+    "requirement": "later: approve in the mobile app itself, and the same sign-in for other apps.",
     "status": "not-applicable",
     "evidence": "The backlog item marks this as later work."
    }
@@ -75,7 +65,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the server requirements for music-assistant/backlog#199. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and covers everything music-assistant/backlog#199 asks for on the server side. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -85,13 +75,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server part of music-assistant/backlog#199: the commands for a device to start and poll a sign-in, and for a signed-in user to look it up, approve or deny it.",
+    "covers": "The server part: `auth/device/start` and `auth/device/poll` for the device, and `auth/device/get`, `auth/device/approve` and `auth/device/deny` for the user who approves.",
     "draft": null
    }
   },
-  "summary": "The server part of the device sign-in meets its spec. Only one minor docstring style point was confirmed, so no changes are requested."
+  "summary": "The server requirements are met and no changes are requested. The only confirmed finding is a minor docstring style point."
  },
- "request_id": "server-9563-issue-8184230749",
- "seconds": 46.38510445599999,
- "credits": 48.98278
+ "request_id": "server-9563-issue-8184682676",
+ "seconds": 26.536490829,
+ "credits": 31.54182
 }
