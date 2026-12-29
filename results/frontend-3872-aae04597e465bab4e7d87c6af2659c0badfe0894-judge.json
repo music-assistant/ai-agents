@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The info popover does still show the raw count (\"Channels: 6\"), but that is a correct, labelled file property, shown the same way for stereo (\"Channels: 2\"). The PR replaces the \"6 channels\" wording, which this line never used, and the backlog item has no requirement for it. Using the layout name here too would be an optional consistency improvement.",
+    "reason": "It is true that the source and output popovers still show the raw count, as in \"Channels: 6\". That is a correct, labelled number next to the other raw file facts, not the \"6 channels\" wording the PR replaces. The format lines and the internal format summary do show 5.1 and 7.1. Using the layout in the popover too would be a small consistency gain; nothing is wrong or broken without it.",
     "file": "src/composables/useAudioProcessingDetails.ts",
     "line": 1388
    }
@@ -19,63 +19,74 @@
    {
     "requirement": "Nothing changes for existing setups until you choose 5.1 or 7.1 for a player.",
     "status": "met",
-    "evidence": "The only source file changed is src/composables/useAudioProcessingDetails.ts, which builds display text; playback and player settings are untouched."
+    "evidence": "The PR only changes how the audio details are drawn, in src/composables/useAudioProcessingDetails.ts; playback and player settings are untouched. Mono and stereo labels stay the same (src/composables/useAudioProcessingDetails.ts:1345), covered by the channel label tests in tests/composables/useAudioProcessingDetails.test.ts."
    },
    {
     "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP.",
     "status": "not-applicable",
-    "evidence": "The PR is only part of music-assistant/backlog#494 and covers how the audio details describe a passed-through stream."
+    "evidence": "The PR is part of the item and only covers how the audio details show a passed-through or surround stream."
    },
    {
     "requirement": "It works for your own files, media servers (Plex, Jellyfin, Emby, OpenSubsonic), URLs and live sources. Streaming services stay stereo.",
     "status": "not-applicable",
-    "evidence": "Outside this display-only part of the backlog item."
+    "evidence": "Source support is outside this display-only PR."
    },
    {
     "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player.",
     "status": "not-applicable",
-    "evidence": "Outside this display-only part of the backlog item."
+    "evidence": "Playback and upmixing are outside this display-only PR."
    },
    {
     "requirement": "A player without surround keeps its stereo mix, also in a group with a surround player.",
     "status": "not-applicable",
-    "evidence": "Outside this display-only part of the backlog item."
+    "evidence": "Mixing and grouping are outside this display-only PR."
    },
    {
     "requirement": "Sendspin speakers can be combined into one surround player, as they can into a stereo pair today.",
     "status": "not-applicable",
-    "evidence": "Outside this display-only part of the backlog item."
+    "evidence": "Combining speakers is outside this display-only PR."
    },
    {
     "requirement": "A Sonos Beam (Gen 2) soundbar plays 5.1 music in surround.",
     "status": "not-applicable",
-    "evidence": "Outside this display-only part of the backlog item; the PR changes no playback code."
+    "evidence": "The PR only draws the server's report of such a stream; it doesn't change playback on the soundbar."
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Approval was refused because the PR says it wasn't tested on real hardware. A maintainer decided no device check is needed, as only the display of the server's report changes.",
+    "raised_by": [
+     "issue-8193023476"
+    ],
+    "settled_by": [
+     "issue-8194547776"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The audio details now make it clear when a stream reaches the speaker unchanged, and the tests cover the new behavior. This looks good to us. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The audio details make it clear when a stream reaches the speaker unchanged, and the new tests cover both the direct signal path and the surround labels.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": true,
+   "author_says_untested": false,
    "device": "",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Audio details for a surround file passed to the speaker untouched: shows the direct signal path, the source's quality name and the 5.1 or 7.1 layout.",
+    "covers": "Covers how the audio details show surround and passed-through streams: a direct signal path row, matching source and output names, and 5.1/7.1 labels. Surround playback itself is not part of it.",
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems; one optional wording point was downgraded to minor. The PR covers only the audio details display for its backlog item."
+  "summary": "No changes are needed: the display changes are correct and tested. The rest of the linked surround item is outside this PR."
  },
- "request_id": "frontend-3872-issue-8192834508",
- "seconds": 37.981402128,
- "credits": 39.52898
+ "request_id": "frontend-3872-refresh-aae04597e465-2612291749",
+ "seconds": 52.570338478,
+ "credits": 42.46256
 }
