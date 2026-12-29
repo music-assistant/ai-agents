@@ -1,0 +1,177 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "23df1f099fcbb98f01ea70ffb5a55eb81dcbe8ea",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "sibling_instance_mappings adds in_library=None copies for the other accounts of a streaming service, and the own-account choice never looks at in_library. Nicovideo is a multi-instance streaming provider that doesn't mark mylists as unique, so a viewer's own account wins for another user's mylist. A private mylist then lists as empty, and an edit goes to an account that can't make it, where the failure is only logged. _select_provider_id on its own ranks in-library mappings first, so this comes from the new selection. The new tests only use in_library=True mappings on a non-streaming server.",
+    "file": "music_assistant/controllers/music/media/playlists.py",
+    "line": 2846
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method has a multiline docstring, while the review guidelines ask for one line on private methods. Style only.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 2594
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helper has a multiline docstring with a parameter list, which the review guidelines flag as minor.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 4152
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The three new private selection helpers have multiline docstrings with parameter lists, which the review guidelines flag as minor.",
+    "file": "music_assistant/controllers/music/media/playlists.py",
+    "line": 2828
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Check every item removed along with an album or artist before deleting anything.",
+    "raised_by": [
+     "review-5079996685",
+     "pullreview-6537840290"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Release the shared models with the owner field first, use that version and restore the exact field comparison in the test.",
+    "raised_by": [
+     "review-5079996687",
+     "pullreview-6537840290",
+     "pullreview-6538027830",
+     "pullreview-6538148077",
+     "pullreview-6538352476"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Apply the ownership check to the remove command of each media type and to removing the last source link.",
+    "raised_by": [
+     "pullreview-6537893202",
+     "pullreview-6538027830",
+     "pullreview-6538148077"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Edit a playlist that several accounts list through an account the user may change.",
+    "raised_by": [
+     "pullreview-6537893202",
+     "pullreview-6538027830"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Copy a playlist by service name to an account the user may change.",
+    "raised_by": [
+     "review-5080267372",
+     "pullreview-6538148077"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Create a playlist by service name on an account the user can write to, also when the first account is hidden.",
+    "raised_by": [
+     "review-5081229857",
+     "pullreview-6539270550"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Let other tasks run while collecting the items removed with an album or artist.",
+    "raised_by": [
+     "review-5081229863",
+     "pullreview-6539270550"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Let other tasks run while checking who owns the items removed with an album or artist.",
+    "raised_by": [
+     "review-5081361117",
+     "pullreview-6539421957"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "After an edit, drop the saved tracks of every account linked to the playlist.",
+    "raised_by": [
+     "review-5081417243",
+     "pullreview-6539488332"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Prefer the user's own account over an account without an owner when listing and editing a playlist.",
+    "raised_by": [
+     "review-5081485488",
+     "pullreview-6539568264"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The ownership checks are consistent across playlist changes and library removals, with one issue left in how Music Assistant chooses an account for shared playlists. All earlier requested changes are fixed, including the last one: the user's own account now takes priority over an account without an owner, with a test covering the case where the latter comes first.\n\n**Requested changes**\n\n1. [PROBLEM] Music Assistant can use the wrong streaming account for a shared playlist, making it appear empty and causing edits to fail (see the comment on `playlists.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/playlists.py",
+    "line": 2846,
+    "body": "[PROBLEM] Music Assistant prefers the user's own account even when it only has a link copied automatically from another account on the same streaming service. With two Nicovideo accounts, that makes another user's shared private mylist appear empty and sends edits to an account that can't make them. If any playlist links have `in_library` set to something other than `None`, choose only among those links for viewing and editing, and add a test with two accounts on the same streaming service where the user's own link has `in_library=None`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem is left: a shared playlist can be listed and edited through the user's own account when that account only has an automatic copy of the link. The earlier requested changes are fixed."
+ },
+ "request_id": "server-9548-issue-8172960027",
+ "seconds": 72.42235392200001,
+ "credits": 71.99182
+}
