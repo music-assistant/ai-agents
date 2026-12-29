@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "754bbf6d74360e12272c79900b13f3cff9bc5411",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/login/usePasskeySignIn.ts",
+   "line": 49,
+   "explanation": "Every unsuccessful answer makes the browser forget the passkey, whatever the reason. If the server answers with a temporary reason such as `rate_limited` or `sign_in_expired`, a working passkey is forgotten and the prompt stops opening by itself until the next successful passkey sign-in. Whether the server uses those keys for passkeys can't be settled from this repository.",
+   "fix": "Only forget it when `result.translation_key` is `passkey_sign_in_failed`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/profile/PasskeySettings.vue",
+   "line": 254,
+   "explanation": "Removing a passkey in the profile doesn't clear the remembered use. If the user also deleted it from their device and someone else on the server still has a passkey, the login page keeps opening a prompt they can't answer in each new tab, because closing the prompt doesn't forget it either.",
+   "fix": "Call `forgetPasskeyUse` after a removal that leaves the user without a passkey for this address."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The passkey sign-in sets `isAuthenticating` before its first await, so the username field's request stays off when `isDeciding` is cleared and the two requests don't compete.",
+   "file": "src/composables/login/usePasskeySignIn.ts",
+   "line": 39
+  },
+  {
+   "fact": "`canOpenByItself` holds the same conditions `getMethodToOpen` checked before, only inverted, so the administrator's auto-launch method opens in the same cases and still goes first.",
+   "file": "src/composables/login/useSignInStep.ts",
+   "line": 165
+  },
+  {
+   "fact": "`signInWith` calls `preventAutoLaunch` before it starts the passkey sign-in, so the prompt opens by itself at most once per tab for every caller of `showSignIn`.",
+   "file": "src/composables/useConnectFlow.ts",
+   "line": 283
+  },
+  {
+   "fact": "Both users of `useAddPasskey` (the profile card and the offer dialog) only use its boolean result, which is unchanged; remembering the passkey is an extra step after a successful registration.",
+   "file": "src/composables/useAddPasskey.ts",
+   "line": 24
+  }
+ ],
+ "unread": [],
+ "summary": "The passkey prompt opens in the intended cases and stays closed in the excluded ones, with good test coverage. Two minor points remain about when the browser should forget a remembered passkey.",
+ "request_id": "frontend-3862-issue-8184603918",
+ "seconds": 94.09217314399999,
+ "credits": 74.51772
+}
