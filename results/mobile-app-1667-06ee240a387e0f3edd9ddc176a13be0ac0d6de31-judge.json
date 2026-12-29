@@ -10,49 +10,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The guide tells every user to tap the QR code icon, but the F-Droid build hides it. The Remote ID can still be typed, and the F-Droid store text says so.",
-    "file": "docs/app-documentation/connection-to-server-webrtc.md",
-    "line": 15
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The asset links file lists two certificates and the submission steps don't mention adding the F-Droid one. It can only be added once F-Droid has a signing key for the app, and until then users can enable the links by hand.",
-    "file": "docs/F-DROID.md",
-    "line": 50
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The fallback folder list doesn't name play, fdroid or testPlay. Whether the Kotlin extension already reports them can't be settled by reading, and at most a few small files would go unlinted.",
-    "file": "build.gradle.kts",
-    "line": 87
-   },
-   {
-    "ids": [
-     "A4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The plan still names testDebugUnitTest, while the other project docs now use testPlayDebugUnitTest. Only an internal planning document is affected.",
-    "file": ".claude/player-sources-plan.md",
-    "line": 166
+    "reason": "The comment says Android binds WearDataLayerLink, but now only the play flavor does. The fdroid flavor also uses the no-op fallback. Only the comment is out of date.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+    "line": 187
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The split is enabled for the whole Gradle call, so an unflavored assembleRelease would also limit the F-Droid APK to arm64. No workflow or project doc runs that: F-Droid runs assembleFdroidRelease, which doesn't match any of the conditions, and the release workflow builds only the Play bundle.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "F-Droid builds only assembleFdroidRelease, which matches none of the split conditions, so its APK stays universal. No workflow or doc runs assembleRelease or builds both release flavors together.",
     "file": "androidApp/build.gradle.kts",
-    "line": 95
+    "line": 93
    },
    {
     "ids": [
@@ -60,7 +30,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The step before it runs assembleDebug, which builds the fdroid flavor and fails on unresolved dependencies. The build file declares no release-only dependencies, so a release-only resolution failure that also hides a Google library isn't plausible in normal use.",
+    "reason": "The preceding step in the same job builds both debug flavors, so an unresolved shared or fdroid dependency normally fails the job before this check. The report also still prints the coordinates of a dependency marked FAILED, so the grep matches a direct Google library.",
     "file": ".github/workflows/check-pr-android.yml",
     "line": 42
    },
@@ -70,9 +40,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A clean build does download the icon font and metadata again, because the version marker is in the build directory. The task predates this PR, and the build already needs network access for its Gradle dependencies, so nothing here shows the download would break it. The recipe is stated as untested, and the documented steps test it before submission.",
+    "reason": "A clean build does download the font and metadata again, because the version marker is in the build directory. This task is unchanged by the PR, fetches a pinned version of assets that are already committed, and runs in a Gradle build that needs the network for its dependencies anyway. Nothing shows that it blocks the F-Droid build, and the PR says the recipe is untested.",
     "file": "composeApp/build.gradle.kts",
-    "line": 220
+    "line": 217
    },
    {
     "ids": [
@@ -80,17 +50,46 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment says Android binds WearDataLayerLink and names only iOS as the no-op case, but the fdroid flavor now uses the no-op too. The code itself is correct.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
-    "line": 187
+    "reason": "The guide mentions the QR code icon without saying that the F-Droid build has none. Typing the Remote ID is already described as the main step.",
+    "file": "docs/app-documentation/connection-to-server-webrtc.md",
+    "line": 15
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The app asks Android to verify its links, and assetlinks.json lists two certificates with no documented step to add the F-Droid one. That fingerprint is only known after publication, and users can enable the links by hand.",
+    "file": "docs/F-DROID.md",
+    "line": 50
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The fallback list omits the play, fdroid and testPlay folders. Whether the Kotlin extension already reports them can't be settled by reading the code, so this is only a precaution.",
+    "file": "build.gradle.kts",
+    "line": 87
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The plan still names testDebugUnitTest, while the flavored task is testPlayDebugUnitTest. It is an internal planning document.",
+    "file": ".claude/player-sources-plan.md",
+    "line": 166
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Correct the privacy text in the F-Droid listing and the store descriptions so it names the signaling server, the relay and the public image hosts.",
+    "point": "Describe the signaling server, relay and public image hosts in the store privacy text.",
     "raised_by": [
-     "pullreview-6537370180",
      "review-5079593226"
     ],
     "settled_by": [
@@ -100,9 +99,8 @@
     "status": "addressed"
    },
    {
-    "point": "Add tests that the QR scan button shows when a scanner is bound and stays hidden without one.",
+    "point": "Add UI tests that check the QR scan button shows with a scanner and stays hidden without one.",
     "raised_by": [
-     "pullreview-6537869366",
      "review-5080022499"
     ],
     "settled_by": [
@@ -112,9 +110,8 @@
     "status": "addressed"
    },
    {
-    "point": "Remove the unused camera permission from the F-Droid build.",
+    "point": "Remove the unused camera permission from the F-Droid build and keep the camera features optional.",
     "raised_by": [
-     "pullreview-6541222148",
      "review-5082878641"
     ],
     "settled_by": [
@@ -132,7 +129,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @formatBCE! The split between the Play and F-Droid builds looks good, and all three earlier requests are addressed. The F-Droid, Play and App Store descriptions now match the privacy policy, the tests cover both QR scan button states and confirm that the Play build provides a scanner, and the F-Droid build no longer declares the camera permission.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @formatBCE! The split between the Play and F-Droid builds looks good, and you've addressed all three earlier requests. The store descriptions now match the privacy policy, the tests check when the QR scan button appears and confirm that Play provides a scanner, and the F-Droid build no longer declares the camera permission.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -146,9 +143,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the remaining points are minor, and all three earlier requests are fixed. The author tested both builds with the Wear OS app."
+  "summary": "No critical issues or problems remain, only minor documentation and tooling points. All three earlier requested changes are fixed, and the author tested both builds with the Wear OS app."
  },
- "request_id": "mobile-app-1667-push-06ee240a387e",
- "seconds": 60.572093655,
- "credits": 60.01544
+ "request_id": "mobile-app-1667-refresh-06ee240a387e-2612290842",
+ "seconds": 75.72998447399999,
+ "credits": 58.9769
 }
