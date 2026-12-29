@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "67be291bad3823a792ec18c7b343e2146fc05d00",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/wled_audio_sync/provider.py",
+   "line": 117,
+   "explanation": "If the selected address disappears (e.g. a new DHCP lease), the provider fails to load and the user can't pick another one, although the error tells them to. For a provider that isn't loaded, `get_provider_config_entries` (controllers/config/providers.py:265-271) returns only the default entries, and the Reconfigure flow only asks for the port, so the zone stays broken until the address returns or the instance is removed and re-added.",
+   "fix": "Offer the network interface in `setup_flow.py` so Reconfigure can change it, or log a warning and fall back to Automatic so the provider loads and the setting stays reachable. Update the error text to match."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "With Automatic, `source_ip` is None and `local_addr` is None, which is the asyncio default, so existing installs keep sending as before.",
+   "file": "music_assistant/providers/wled_audio_sync/bridge.py",
+   "line": 101
+  }
+ ],
+ "unread": [],
+ "summary": "One critical point: when the selected address no longer exists, the provider fails to load and its network interface setting can't be reached to change it. The default Automatic path keeps the current behavior.",
+ "request_id": "server-9568-push-67be291bad38",
+ "seconds": 107.48893921899997,
+ "credits": 85.01966
+}
