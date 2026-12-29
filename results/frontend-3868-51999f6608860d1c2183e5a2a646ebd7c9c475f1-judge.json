@@ -1,0 +1,138 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "51999f6608860d1c2183e5a2a646ebd7c9c475f1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "ListingRows draws every loaded row in one render and each focusHandle caller waits for nextTick first, so the slot helper and frame retry have no clear use left. They are harmless, so removing them is optional cleanup.",
+    "file": "src/composables/usePlaylistTrackReorder.ts",
+    "line": 237
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Plain rows are in the page once nextTick resolves, so the reworded comment no longer gives the real reason for the extra animation frame. The wait still runs before paint and causes no wrong behaviour.",
+    "file": "src/composables/useListingWindow.ts",
+    "line": 101
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The top-level ref import has no remaining use; the only other ref in the file is imported separately inside a mock.",
+    "file": "tests/components/ItemsListing.test.ts",
+    "line": 20
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#246: `v-virtual-scroll` in `ItemsListing.vue` replaced with a plain list that draws every loaded row.",
+    "status": "met",
+    "evidence": "src/components/ItemsListing.vue:307 and src/components/ListingRows.vue:3"
+   },
+   {
+    "requirement": "backlog#246: `v-infinite-scroll` replaced with `useInfiniteScroll` or an intersection observer.",
+    "status": "not-applicable",
+    "evidence": "The PR says it only covers the rows; loading more rows is handled in frontend#3867."
+   },
+   {
+    "requirement": "backlog#246: Move `MediaItemThumb.vue` off Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which only covers the rows of ItemsListing.vue."
+   },
+   {
+    "requirement": "backlog#246: Move `ListviewItem.vue` off Vuetify.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which only covers the rows of ItemsListing.vue."
+   },
+   {
+    "requirement": "backlog#246: `MediaItemImages.vue`, `Chapters.vue`, `PanelviewItem.vue`, and the grid and dividers of `ItemsListing.vue`.",
+    "status": "not-applicable",
+    "evidence": "Already ticked off in the backlog item and not part of this PR."
+   },
+   {
+    "requirement": "backlog#246: No `<v-*>` remains in the listed files.",
+    "status": "not-applicable",
+    "evidence": "This is the end state of the whole item; this PR covers only the virtual scroller, which no longer appears in src/."
+   },
+   {
+    "requirement": "backlog#246: Paging, retry and end states still work.",
+    "status": "met",
+    "evidence": "The paging wrapper at src/components/ItemsListing.vue:224 is unchanged; tests/components/ItemsListing.test.ts:1198, 1263 and 1311 cover paging and retry."
+   },
+   {
+    "requirement": "backlog#246: Selection still works.",
+    "status": "met",
+    "evidence": "The row selection bindings are kept at src/components/ItemsListing.vue:364; tests/components/ItemsListing.test.ts:889, 913 and 999 cover selection."
+   },
+   {
+    "requirement": "backlog#246: Scroll restoration still works.",
+    "status": "met",
+    "evidence": "The scroll position is still saved and restored at src/components/ItemsListing.vue:2446 and 2704, and all restored rows are now drawn in one render."
+   },
+   {
+    "requirement": "backlog#246: Long-list performance still works.",
+    "status": "met",
+    "evidence": "src/components/ListingRows.vue:3 draws every loaded row, which the backlog item says the old scroller already did; the description reports about the same time as before."
+   },
+   {
+    "requirement": "backlog#236: Look and interaction stay the same.",
+    "status": "met",
+    "evidence": "The row content and its bindings are unchanged at src/components/ItemsListing.vue:311-366, and the description has before and after screenshots."
+   },
+   {
+    "requirement": "backlog#236: Small PRs with before and after screenshots, in light and dark, at a narrow and a wide width.",
+    "status": "met",
+    "evidence": "The description has before and after screenshots in light at a wide width and in dark on a phone."
+   },
+   {
+    "requirement": "backlog#236: Remove the `.v-*` selectors and `--v-theme-*` variables in the files touched.",
+    "status": "not-applicable",
+    "evidence": "The remaining selectors at src/components/ItemsListing.vue:30 style the toolbar, which still uses Vuetify and is outside this PR."
+   },
+   {
+    "requirement": "backlog#236: All icons come from one set.",
+    "status": "not-applicable",
+    "evidence": "This PR changes no icons."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This looks good and meets the virtual scrolling part of music-assistant/backlog#246. Paging, selection and returning to the same spot in a list all still work.\n\nNo changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the `v-virtual-scroll` step of `ItemsListing.vue` in backlog#246, part of backlog#236. Replacing `v-infinite-scroll` and the other components are not included.",
+    "draft": null
+   }
+  },
+  "summary": "The plain list replaces Vuetify's virtual scroller and meets its part of the spec. Only optional cleanup remains, with no changes requested."
+ },
+ "request_id": "frontend-3868-push-51999f660886",
+ "seconds": 46.911716501,
+ "credits": 40.32538
+}
