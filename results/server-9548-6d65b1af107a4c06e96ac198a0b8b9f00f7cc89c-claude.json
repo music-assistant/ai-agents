@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6d65b1af107a4c06e96ac198a0b8b9f00f7cc89c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/models/test_provider.py",
+   "line": 37,
+   "explanation": "The server now sends `owner` in the provider list, but the pinned `music-assistant-models` 1.1.281 doesn't define it on `ProviderInstance`. Adding `owner` by hand to the expected fields hides that mismatch, so clients using the shared models can't read the new field.",
+   "fix": "Release the models change first, update the pin in `pyproject.toml` and `requirements_all.txt`, and restore the exact comparison with the model's fields."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 446,
+   "explanation": "Creating a playlist by service name can still fail for a non-streaming service such as OpenSubsonic. If the first loaded account is another user's private one, `resolve_visible_provider` raises `ProviderUnavailableError` before `_select_writable_account` runs, even when the caller has their own account, which contradicts the new docstring and README.",
+   "fix": "When the destination is a service name, choose among the accounts the caller may write to before resolving a single provider."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The library sync removes items through the media controller's own `remove_item_from_library`, which has no ownership check, so sync cleanup is not refused.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1943
+  },
+  {
+   "fact": "Removing the last mapping internally calls the unchecked controller removal; only the API command in `controller.py` checks ownership, so provider and metadata cleanups keep working.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1899
+  },
+  {
+   "fact": "The smart playlist provider still uses the checked removal when it is uninstalled, but its items are on a plugin, and only configured music sources count in the ownership check.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1940
+  },
+  {
+   "fact": "Listing and editing a library playlist resolve through the same account selection, so the positions a user sees match the copy an edit changes.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2829
+  },
+  {
+   "fact": "Saving a queue as a playlist passes no destination, so it goes to the builtin provider and is not affected by the ownership of music services.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1285
+  }
+ ],
+ "unread": [],
+ "summary": "One problem and one minor point: the shared models still don't define the `owner` field the server sends, and creating a playlist by service name can still fail for non-streaming services. Unlinking an item's last source now checks ownership, and copying a playlist by service name now picks an account the user may change.",
+ "request_id": "server-9548-issue-8169222646",
+ "seconds": 93.62891824999997,
+ "credits": 101.89452
+}
