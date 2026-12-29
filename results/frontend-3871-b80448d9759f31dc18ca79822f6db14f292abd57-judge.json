@@ -8,9 +8,9 @@
     "ids": [
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The gap is real: leave guards run before this global guard, so one that waits, such as the unsaved-changes prompt in EditConfig.vue:616, outlasts the zero-delay reset. It needs unsaved settings behind the open player, and there the page only changes after the user chooses to discard. Back is held back on ordinary pages, and tests cover that for the app's own history and Home Assistant's.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The timer can expire while an earlier guard waits, but the maintainer who wrote the PR said on the PR that this is on purpose and matches main. With unsaved settings, the page only changes after the user confirms discarding. Keeping the flag longer would cancel that confirmed navigation. The API-initialization wait is a short startup or reconnect case. The point was also already raised on the PR.",
     "file": "src/layouts/default/PlayerOSD/PlayerFullscreenPanel.vue",
     "line": 66
    },
@@ -20,93 +20,88 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This is a deliberate change that the author, a maintainer, states in the description. The backlog item and the maintainer's decision in backlog#236 only ask that Back does nothing while the player is open; neither mentions Forward.",
+    "reason": "The PR description states that Forward is no longer held back, so this is a deliberate choice by a maintainer. The recorded decision for the migration only asks that browser Back does nothing while the player is open, and that is kept.",
     "file": "src/layouts/default/PlayerOSD/PlayerFullscreenPanel.vue",
     "line": 65
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#247: Replace the fullscreen v-dialog with a small panel of our own, using Teleport and Transition.",
+    "requirement": "backlog#247: replace the fullscreen v-dialog in PlayerFullscreen.vue with a small panel of our own, using Teleport and Transition.",
     "status": "met",
-    "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreenPanel.vue:2 and its use in src/layouts/default/PlayerOSD/PlayerFullscreen.vue:2"
+    "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreenPanel.vue:2 and src/layouts/default/PlayerOSD/PlayerFullscreen.vue:2"
    },
    {
-    "requirement": "backlog#247: Keep the z-index layering.",
+    "requirement": "backlog#247: keep the z-index layering.",
     "status": "met",
-    "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreenPanel.vue:19 keeps 9000; the player select (9001-9002), dialogs (9999) and menus (10000) stay above it"
+    "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreenPanel.vue:19 keeps 9000, matching the stacking order in src/styles/global.css"
    },
    {
-    "requirement": "backlog#247: Keep swipe to dismiss.",
+    "requirement": "backlog#247: keep swipe to dismiss.",
     "status": "met",
-    "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue:19 still uses PanelDragHandle, and the watcher at line 775 clears its inline styles on reopening"
+    "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue:19 keeps PanelDragHandle with its dismiss handler"
    },
    {
-    "requirement": "backlog#247: Keep Escape and Back.",
+    "requirement": "backlog#247 and the maintainer's comment on #236: keep Escape, and browser Back keeps doing nothing while the fullscreen player is open.",
     "status": "met",
-    "evidence": "Escape: src/layouts/default/PlayerOSD/PlayerFullscreen.vue:1395. Back: src/layouts/default/PlayerOSD/PlayerFullscreenPanel.vue:64-68, tested in tests/layouts/PlayerFullscreenPanel.test.ts and tests/plugins/homeassistant_history.test.ts"
+    "evidence": "Escape: src/layouts/default/PlayerOSD/PlayerFullscreen.vue:1395. Back: src/layouts/default/PlayerOSD/PlayerFullscreenPanel.vue:68, tested in tests/layouts/PlayerFullscreenPanel.test.ts and tests/plugins/homeassistant_history.test.ts"
    },
    {
-    "requirement": "backlog#247: Keep focus working so menus and dialogs can open above the player.",
+    "requirement": "backlog#247: keep focus so menus and dialogs can open above the player.",
     "status": "met",
-    "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreenPanel.vue:49-59 only moves focus on the first Tab and does not trap it; tested in tests/layouts/PlayerFullscreenPanel.test.ts"
+    "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreenPanel.vue:49 only moves focus on the first Tab and doesn't trap it; tested in tests/layouts/PlayerFullscreenPanel.test.ts"
    },
    {
-    "requirement": "backlog#247: Update the .v-overlay hooks in global.css and SetupFlowDialog.vue.",
+    "requirement": "backlog#247: update the .v-overlay hooks in global.css and SetupFlowDialog.vue.",
     "status": "met",
-    "evidence": "src/styles/global.css:266-272 no longer refers to the overlay wrapper, and no .v-overlay hook remains in global.css or src/components/SetupFlowDialog.vue"
+    "evidence": "No .v-overlay hook remains in src/styles/global.css or src/components/SetupFlowDialog.vue"
    },
    {
-    "requirement": "backlog#247: No <v-*> remains under src/layouts/default/PlayerOSD/.",
+    "requirement": "backlog#247: no <v-*> remains under src/layouts/default/PlayerOSD/.",
     "status": "met",
-    "evidence": "A search of src/layouts/default/PlayerOSD/ finds no Vuetify component tags"
+    "evidence": "A search for <v- in src/layouts/default/PlayerOSD/ finds nothing"
    },
    {
-    "requirement": "backlog#247: The earlier checklist items for PlayBtn.vue, Icon.vue, PlayerTrackDetails.vue and the content of PlayerFullscreen.vue.",
+    "requirement": "backlog#247: move PlayBtn.vue, Icon.vue, PlayerTrackDetails.vue and the content of PlayerFullscreen.vue off Vuetify.",
     "status": "not-applicable",
-    "evidence": "Already ticked in backlog#247; this PR covers the overlay item"
+    "evidence": "Already checked off in backlog#247; this PR covers the overlay"
    },
    {
-    "requirement": "backlog#236: Browser Back keeps doing nothing while the fullscreen player is open.",
+    "requirement": "backlog#236: look and interaction stay the same unless an issue names a redesign.",
     "status": "met",
-    "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreenPanel.vue:64-68, with tests for the app's own history and Home Assistant's"
+    "evidence": "The slide, layering, swipe, Escape and Back are kept in src/layouts/default/PlayerOSD/PlayerFullscreenPanel.vue. The PR description states the deliberate change that Forward is no longer held back."
    },
    {
-    "requirement": "backlog#236: Look and interaction stay the same, unless an issue names a redesign.",
+    "requirement": "backlog#236: include before and after screenshots, in light and dark, at a narrow and a wide width.",
     "status": "met",
-    "evidence": "The description's before and after screenshots and the kept slide, swipe, Escape and focus handling; the author, a maintainer, states the Back and Forward differences in the description"
+    "evidence": "The PR description has all of these screenshots"
    },
    {
-    "requirement": "backlog#236: Small PRs, each with before and after screenshots in light and dark, at a narrow and a wide width.",
+    "requirement": "backlog#236: remove the .v-* selectors and --v-theme-* variables in the touched files.",
     "status": "met",
-    "evidence": "The PR description has all four pairs; the PR changes 228 lines"
+    "evidence": "A search of src/layouts/default/PlayerOSD/, src/components/QualityDetailsBtn.vue and src/styles/global.css finds none"
    },
    {
-    "requirement": "backlog#236: Move all other pages, shared components and icons, and handle the other maintainer notes on hidden colours, spacings, onboarding and icon fonts.",
+    "requirement": "backlog#236: move every other page and shared component, move all icons to one set, and remove Vuetify.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the fullscreen player overlay from backlog#247"
+    "evidence": "Tracked in the other sub-issues; this PR covers only the fullscreen player overlay"
+   },
+   {
+    "requirement": "Maintainer's comment on #236: hidden colours and spacings, first-time setup on a phone, and plugin mdi-* names.",
+    "status": "not-applicable",
+    "evidence": "These concern other parts of the migration, not the fullscreen player overlay"
    }
   ],
   "human_points": [
    {
-    "point": "In the Home Assistant app panel, Back changed the page behind the open fullscreen player.",
+    "point": "In the Home Assistant app panel, Back changed the page behind the open fullscreen player; detect it through the router's history and add a test with Home Assistant's history.",
     "raised_by": [
      "pullreview-6547648976",
-     "review-5088051463"
-    ],
-    "settled_by": [
-     "review-5088303295",
-     "review-5088339965"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Add a regression test for Back that uses Home Assistant's history.",
-    "raised_by": [
      "review-5088051463",
      "review-5088339965"
     ],
     "settled_by": [
+     "review-5088303295",
      "review-5088378024",
      "review-5088453785"
     ],
@@ -119,7 +114,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @pierosavi! This looks good and meets the fullscreen player requirements in backlog#247. The earlier issue with Back in Home Assistant is fixed and covered by a regression test.\n\nA maintainer will take it from here.",
+  "review": "Thanks @pierosavi! This looks good and meets the fullscreen player requirements in backlog#247. Pressing Back in Home Assistant no longer changes the page behind the open player, and the new test covers that fix.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -129,13 +124,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the last open item of backlog#247, replacing the fullscreen player's v-dialog with our own panel, as part of the Vuetify removal in backlog#236.",
+    "covers": "Replaces the fullscreen player's Vuetify dialog with its own panel, the last open checklist item of backlog#247 and part of the Vuetify migration in backlog#236.",
     "draft": null
    }
   },
-  "summary": "The new fullscreen player panel meets the overlay item of backlog#247, and the earlier Back problem in Home Assistant is fixed and tested. No changes are requested."
+  "summary": "No changes are needed: the new fullscreen player panel meets the overlay requirements of backlog#247. The earlier issue with Back in Home Assistant is fixed and tested."
  },
- "request_id": "frontend-3871-push-b80448d9759f",
- "seconds": 110.25724078599995,
- "credits": 72.14432
+ "request_id": "frontend-3871-refresh-b80448d9759f-2612291709",
+ "seconds": 81.016529754,
+ "credits": 57.04302
 }
