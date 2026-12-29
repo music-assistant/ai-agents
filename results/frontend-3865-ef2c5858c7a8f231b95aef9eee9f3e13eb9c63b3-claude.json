@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ef2c5858c7a8f231b95aef9eee9f3e13eb9c63b3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/styles/style.css",
+   "line": 76,
+   "explanation": "This rule comes after Tailwind's utilities with equal specificity and `!important`, so it also beats responsive overrides on the same element. The onboarding dialog fills the phone screen and sets `max-sm:rounded-none`, but its base `rounded-lg` keeps the corners at 8px; Vuetify already causes this today, and this rule would keep it after Vuetify's classes are off.",
+   "fix": "In `OnboardingDialog.vue`, replace the base class with `rounded-[8px]`, so `max-sm:rounded-none` can win once Vuetify's classes are off."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`style.css` is imported before the app and the plugins that load Vuetify's stylesheet, and the new rules use the sizes the PR lists for Vuetify, so nothing should look different while Vuetify's classes are on.",
+   "file": "src/main.ts",
+   "line": 11
+  },
+  {
+   "fact": "The `--radius-*` tokens are unchanged, so places that use them directly, such as `rounded-(--radius-lg)`, keep their sizes.",
+   "file": "src/styles/style.css",
+   "line": 17
+  },
+  {
+   "fact": "The onboarding list squares its items through a descendant selector, which has higher specificity than the new plain rules, so its items stay square.",
+   "file": "src/components/onboarding/OnboardingList.vue",
+   "line": 5
+  },
+  {
+   "fact": "The onboarding dialog is the only place found that combines a base corner class covered by the new rules with a responsive corner override on the same element.",
+   "file": "src/components/onboarding/OnboardingDialog.vue",
+   "line": 9
+  }
+ ],
+ "unread": [],
+ "summary": "The four rules keep today's corner sizes and should change nothing visible now. One minor point: they would also keep an existing override problem on the full-screen onboarding dialog on phones.",
+ "request_id": "frontend-3865-push-ef2c5858c7a8",
+ "seconds": 67.65797044899999,
+ "credits": 50.0012
+}
