@@ -1,0 +1,138 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "934d2d9a1ef2c9777fb85a4401f147b9cd6eb8ac",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "F-Droid builds with assembleFdroidRelease, which matches none of the split conditions, so its APK stays universal. No workflow or documented F-Droid step uses assembleRelease or a combined Play and F-Droid call.",
+    "file": "androidApp/build.gradle.kts",
+    "line": 93
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The step before it runs assembleDebug, which builds the fdroid debug variant with the same implementation dependencies. An unresolved dependency would normally fail the job there, before the report is read.",
+    "file": ".github/workflows/check-pr-android.yml",
+    "line": 42
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It is true that CI never builds the F-Droid release variant, but the pull request states this as an open check and docs/F-DROID.md requires a test build of the recipe before the first submission. PR checks don't build the Play release variant either. A CI step would be a useful extra.",
+    "file": ".github/workflows/check-pr-android.yml",
+    "line": 42
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment says Android binds WearDataLayerLink, but only the play flavor does now. The fdroid flavor also uses the no-op fallback.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+    "line": 193
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The explicit fallback list has no flavor directories. Whether the Kotlin source sets above it already cover them can't be settled by reading, so this is only an optional safeguard.",
+    "file": "build.gradle.kts",
+    "line": 87
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The guide mentions the QR code icon without saying that the F-Droid build hides it. The F-Droid store description already explains this, so the impact is small.",
+    "file": "docs/app-documentation/connection-to-server-webrtc.md",
+    "line": 15
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The plan still names testDebugUnitTest, while the flavored task is testPlayDebugUnitTest. It only affects an internal planning document.",
+    "file": ".claude/player-sources-plan.md",
+    "line": 166
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Describe the signaling server, relay and public image hosts in the store listing's privacy text.",
+    "raised_by": [
+     "review-5079593226"
+    ],
+    "settled_by": [
+     "review-5079640470"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add tests that the QR scan button shows with a scanner and stays hidden without one.",
+    "raised_by": [
+     "review-5080022499"
+    ],
+    "settled_by": [
+     "review-5080203146"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Remove the unused camera permission from the F-Droid build.",
+    "raised_by": [
+     "review-5082878641"
+    ],
+    "settled_by": [
+     "issue-8178369164"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8178369164"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! The split between the Play and F-Droid builds looks good, and all three earlier requests are resolved. The store descriptions now explain which services the app connects to during remote access, the tests cover when the QR scan button appears or stays hidden and confirm that Play includes a scanner, and the F-Droid build no longer declares the camera permission.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone with a paired Wear OS watch",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the remaining confirmed points are minor. All three earlier requests are fixed, and the author tested both builds with the Wear OS app."
+ },
+ "request_id": "mobile-app-1667-push-934d2d9a1ef2",
+ "seconds": 67.31490099900003,
+ "credits": 56.18604
+}
