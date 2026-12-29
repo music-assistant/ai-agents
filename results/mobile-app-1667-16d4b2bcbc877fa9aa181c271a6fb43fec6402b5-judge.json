@@ -12,7 +12,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The shared manifest does declare CAMERA for the F-Droid build, which has no scanner. Nothing in that build requests the permission and the camera feature is marked as not required, so this is an unnecessary declaration and not broken behaviour.",
+    "reason": "The shared manifest declares CAMERA, so the fdroid build lists a permission it has no scanner for. Nothing in that flavor opens the scanner or requests the permission, and the camera feature is marked as not required, so no functionality breaks. It is an optional cleanup.",
     "file": "androidApp/src/main/AndroidManifest.xml",
     "line": 13
    },
@@ -22,7 +22,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "F-Droid builds with assembleFdroidRelease alone, which does not match the split condition, so its APK stays universal. No workflow or documented command runs assembleRelease or builds both release flavors in one call.",
+    "reason": "F-Droid builds with assembleFdroidRelease alone, which matches none of the split conditions, so its APK stays universal. The release workflow runs only bundlePlayRelease. No documented or automated build combines both release flavors in one call.",
     "file": "androidApp/build.gradle.kts",
     "line": 93
    },
@@ -44,7 +44,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The user guide tells everyone to tap the QR code icon, which the F-Droid build hides. Typing the Remote ID is already described, and the F-Droid store text explains the difference.",
+    "reason": "The user guide tells everyone to tap the QR code icon, which the F-Droid build hides. The F-Droid store text already explains this, so the impact is small.",
     "file": "docs/app-documentation/connection-to-server-webrtc.md",
     "line": 15
    },
@@ -55,7 +55,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The plan still names testDebugUnitTest, while the flavored task used everywhere else is testPlayDebugUnitTest.",
+    "reason": "The plan still names testDebugUnitTest, while the flavored unit test task is testPlayDebugUnitTest, as the other docs in this PR now say.",
     "file": ".claude/player-sources-plan.md",
     "line": 166
    },
@@ -65,7 +65,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The index's maintenance rules ask for new documents to be added, and docs/F-DROID.md is not listed there.",
+    "reason": "The index's own maintenance rules ask for new documents to be added, and its table of other documentation has no entry for docs/F-DROID.md.",
     "file": ".claude/README.md",
     "line": 37
    },
@@ -73,17 +73,17 @@
     "ids": [
      "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The named list is only a fallback. The code first adds the directories of every source set in the Kotlin extension, and nothing shows that the flavor source sets are missing from it. The finding itself says this could not be confirmed.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The explicit fallback list omits play, fdroid and testPlay. Whether the Kotlin extension's source sets already cover them can't be settled by reading, so this is at most an optional safeguard for a few small files.",
     "file": "build.gradle.kts",
-    "line": 77
+    "line": 87
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The F-Droid listing said the app connects only to the user's own server; describe the signaling server, the relay and the public image hosts, and update the store listing source text to match.",
+    "point": "The F-Droid listing said the app connects only to the user's own server; describe the signaling server, relay and public image hosts, and update the store listing source text.",
     "raised_by": [
      "pullreview-6537370180",
      "review-5079593226"
@@ -95,7 +95,7 @@
     "status": "addressed"
    },
    {
-    "point": "Add UI tests that check the QR scan button shows with a scanner bound and stays hidden without one.",
+    "point": "Add UI tests that the QR scan button shows with a scanner and stays hidden without one, so a missing scanner doesn't go unnoticed.",
     "raised_by": [
      "pullreview-6537869366",
      "review-5080022499"
@@ -113,7 +113,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @formatBCE! The split between the Play and F-Droid builds looks good. Both earlier requests are addressed: the privacy text in the F-Droid listing and store descriptions now matches the privacy policy, and the new tests cover when the QR scan button should appear and when it should stay hidden.\n\nA maintainer will take it from here.",
+  "review": "Thanks @formatBCE! The split between the Play and F-Droid builds looks good, and both earlier requests are now addressed.\n\nThe F-Droid listing and both store descriptions now explain how remote access uses the signaling server, the relay and public image hosts. The new tests check that the QR scan button appears only when a scanner is available and that the Play build provides one.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -127,9 +127,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: only minor manifest, comment and documentation points remain, and both earlier requested changes are fixed. A test of the QR scanner and watch link on a real device is not yet confirmed."
+  "summary": "No requested changes: the remaining confirmed points are minor, and both earlier requests are fixed. A test on a real device is still unconfirmed."
  },
  "request_id": "mobile-app-1667-push-16d4b2bcbc87",
- "seconds": 60.17694713700001,
- "credits": 56.60104
+ "seconds": 53.542199764,
+ "credits": 52.93318
 }
