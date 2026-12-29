@@ -1,0 +1,89 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7b28f7e659f8a6a9195f0047d3e5fb3b732a34c8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "On Android 12 and older, the notification shows only the first two custom actions (`take(2)` on line 68). With the player switcher now third, people with several players lose it for podcasts and audiobooks, and the edited test accepts that loss.",
+   "fix": "Build the long-form notification actions separately: keep both seek buttons and the switcher, and leave out Previous when there are several players. Update the test to check that layout."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 72,
+   "explanation": "On Android 12 and older, the long-form button order is Previous, seek back, Play, seek forward, Next. Compact positions 0, 2 and 4 therefore still show Previous, Play and Next in the collapsed notification, so the seek controls aren't primary there.",
+   "fix": "Use positions 1, 2 and 3 for this order, adjust them if Previous is left out, and update the tests."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 106,
+   "explanation": "On Android 13 and newer, the media card is drawn from the session. This removes Next and Previous for podcasts and audiobooks without adding replacements, so people can't change episode or book from the card, even with one player.",
+   "fix": "Add Next and Previous as custom actions after the seek buttons on the phone, handle them in `onCustomAction`, and leave out only Previous when the player switcher needs the slot."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 252,
+   "explanation": "`refreshPlaybackState` reads the cached state and writes the session without the lock its sibling entry points use. When a car host unbinds during an error, it can read the old error, then write it after `clearErrorState` has restored playback, leaving the session in the error state until the next update.",
+   "fix": "Mark `refreshPlaybackState` as `@Synchronized`."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 110,
+   "explanation": "Android's default handling of a double press on a single-button wired headset checks that Next is advertised before skipping. With it removed on the phone, that press likely does nothing for podcasts and audiobooks, as `wheelSeek` only handles the dedicated Next and Previous keys. This depends on Android code outside the repository, so it needs a check on a real headset.",
+   "fix": "Test a double press on a wired headset, and handle it for long-form content if it is ignored."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 98,
+   "explanation": "The comment says long-form content keeps Next and Previous advertised on every surface, but the code below removes them on the phone.",
+   "fix": "Say that the phone leaves them out for long-form content and that hardware skip keys are handled by `wheelSeek`."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 34,
+   "explanation": "The comment still says the player switcher always leads, but it now comes after the seek buttons for long-form content. The class comment in `MediaSessionActionsTest.kt` makes the same outdated claim.",
+   "fix": "Mention the long-form exception in both comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `surface` parameter defaults to the phone, but the only production caller of `sessionTransportActions` passes the surface explicitly, so the car keeps Next and Previous.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 688
+  },
+  {
+   "fact": "Dedicated Next and Previous media keys are handled in `onMediaButtonEvent` before the default handling, so they seek in long-form content without relying on the advertised actions.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 559
+  },
+  {
+   "fact": "The Android 12 and older notification buttons call the transport controls directly, so the expanded Next and Previous buttons don't check the advertised actions in app code.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+   "line": 205
+  },
+  {
+   "fact": "Under a car host the source always reports a single player, so moving the player switcher doesn't change the car's settled action order.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 469
+  },
+  {
+   "fact": "A phone or car change now republishes the cached playback state, so a paused audiobook gets the right layout even when its playback data is unchanged.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 236
+  }
+ ],
+ "unread": [],
+ "summary": "The controls now refresh when the car connects or disconnects, and dedicated headset skip keys seek in long-form content. Four problems remain: the missing player switcher and wrong compact buttons on Android 12 and older, no track buttons on Android 13 and newer, and an unsynchronized refresh.",
+ "request_id": "mobile-app-1610-push-7b28f7e659f8",
+ "seconds": 101.673706337,
+ "credits": 68.48338
+}
