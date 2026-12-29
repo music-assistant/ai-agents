@@ -1,0 +1,110 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5f8b9bbf70df01251d007f7a1af888f451ec1e89",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "When a member of a playing or powered-on group becomes unreachable, the controller drops it from the member list by itself. The user then has no listed offline member to take out, apart from a very short race. Taking out an offline member of an idle group is remembered and has a test. Once the speaker is back and listed, it can be taken out normally.",
+    "file": "music_assistant/controllers/players/group_commands.py",
+    "line": 303
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The behaviour behind this, a dynamic group kept on with Fake power control not switching a missing member's plug on, was already waived by the maintainer as intended and equal to a sync group. Waiting for members after a stop is still tested for the dynamic universal group, and so is calling off that wait with a clear.",
+    "file": "tests/scenarios/test_group_power_on.py",
+    "line": 1071
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of this private method spans several lines and lists its internal steps. The length was there before; the PR only rewords it.",
+    "file": "music_assistant/providers/universal_group/player.py",
+    "line": 696
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The behaviour is real: a power on merges the configured members back, also one taken out while the group was off. But a sync group applies its configured members at power on in the same way, the PR sets out to match it, and GROUP-111 and its test describe a power on as bringing configured members back. It is at most a small gap in the wording of GROUP-108.",
+    "file": "music_assistant/providers/universal_group/player.py",
+    "line": 295
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Switching off a speaker that stays reachable takes it out of a dynamic group for later starts.",
+    "raised_by": [
+     "review-5080084066",
+     "pullreview-6537938000"
+    ],
+    "settled_by": [
+     "review-5080127208"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A dynamic group kept on with Fake power control does not switch a member's smart plug back on when playback restarts.",
+    "raised_by": [
+     "review-5080084072",
+     "pullreview-6537938000"
+    ],
+    "settled_by": [
+     "review-5080127349"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A configured speaker that left and is off at its plug was not switched on by the first power on of the group.",
+    "raised_by": [
+     "issue-8178000066"
+    ],
+    "settled_by": [
+     "issue-8179906171"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8177872369"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good, and the tests cover the new group membership scenarios well. The smart plug issue is fixed too: a speaker from the group's settings that left and was switched off at its plug now comes back the first time you switch the group off and on.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Universal Group of speakers from different brands",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: two minor points remain, and the earlier smart plug problem is fixed. The author tested the previous commit on real speakers, but not with a speaker on a smart plug or with two groups that share a speaker."
+ },
+ "request_id": "server-9550-issue-8179907923",
+ "seconds": 103.73317854599998,
+ "credits": 92.00938
+}
