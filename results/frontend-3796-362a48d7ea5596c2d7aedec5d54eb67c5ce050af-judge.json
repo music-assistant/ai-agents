@@ -1,0 +1,178 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "362a48d7ea5596c2d7aedec5d54eb67c5ce050af",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Neither consumer passes `imageClass` or listens to `load`/`error`, and both pass the default `loading=\"lazy\"`. It is harmless unused API. A maintainer already asked for unused props and events to be removed, so it is not raised again.",
+    "file": "src/components/MediaImage.vue",
+    "line": 40
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment mostly restates the assertion right below it, which checks that the placeholder is still there with `opacity-0`. Optional cleanup.",
+    "file": "tests/components/MediaImage.test.ts",
+    "line": 27
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment repeats the one in the shared component's test and describes the assertion that follows it. Optional cleanup.",
+    "file": "tests/components/MediaItemThumb.test.ts",
+    "line": 97
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "MediaItemThumb.vue: replace `v-img`, `useTheme` and the `.v-avatar` CSS.",
+    "status": "met",
+    "evidence": "src/components/MediaItemThumb.vue:2 uses a plain div with MediaImage, and the theme comes from `isDark` (line 51). No Vuetify component or `.v-avatar` CSS remains."
+   },
+   {
+    "requirement": "MediaItemThumb.vue: keep lazy loading, placeholders, square sizing and fallbacks; a plain `<img>` isn't enough.",
+    "status": "met",
+    "evidence": "src/components/MediaItemThumb.vue:3-29 and src/components/MediaImage.vue:3-27; covered by tests/components/MediaItemThumb.test.ts and tests/components/MediaImage.test.ts."
+   },
+   {
+    "requirement": "MediaItemImages.vue: use a CSS grid instead of `v-row`/`v-col`, and drop `v-hover`.",
+    "status": "met",
+    "evidence": "Already done before this PR and kept: src/components/MediaItemImages.vue:13 uses a CSS grid and the file has no Vuetify components."
+   },
+   {
+    "requirement": "Keep the thumbs and images looking and behaving the same.",
+    "status": "met",
+    "evidence": "src/components/MediaItemThumb.vue:3 caps the size at its container, and src/components/MediaImage.vue:9 and :17 keep the crossfade. Covered by tests/components/MediaItemThumb.test.ts."
+   },
+   {
+    "requirement": "No `<v-*>` remains in the files this PR covers.",
+    "status": "met",
+    "evidence": "src/components/MediaItemThumb.vue:1-31 and src/components/MediaItemImages.vue:1-73 contain no Vuetify components."
+   },
+   {
+    "requirement": "Chapters.vue, PanelviewItem.vue and ListviewItem.vue: move to shadcn-vue.",
+    "status": "not-applicable",
+    "evidence": "Already ticked off in backlog#246 and not touched by this PR."
+   },
+   {
+    "requirement": "ItemsListing.vue: replace `v-infinite-scroll` and `v-virtual-scroll`, keeping paging, retry and end states, selection, scroll restoration and long-list performance.",
+    "status": "not-applicable",
+    "evidence": "This PR covers only MediaItemThumb and MediaItemImages; the backlog item plans separate PRs for ItemsListing."
+   },
+   {
+    "requirement": "`InfoHeader` isn't ported.",
+    "status": "met",
+    "evidence": "pr.diff does not touch InfoHeader."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Put `loading` before `:src` so WebKit lazy loads again.",
+    "raised_by": [
+     "pullreview-6528569729"
+    ],
+    "settled_by": [
+     "issue-8165241501"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Remove the unused props and events. `thumbnail` is gone, but `imageClass` and the `load` and `error` events on MediaImage are still unused.",
+    "raised_by": [
+     "pullreview-6528569729"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Remove the `absolute inset-0` that does nothing.",
+    "raised_by": [
+     "pullreview-6528569729"
+    ],
+    "settled_by": [
+     "issue-8165241501"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Is it intended that the fade is gone?",
+    "raised_by": [
+     "pullreview-6528569729"
+    ],
+    "settled_by": [
+     "issue-8165241501"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Let the blurred picture fade out instead of removing it at once, with `motion-safe:transition-opacity`. The code now does this, but the maintainer hasn't come back to accept it.",
+    "raised_by": [
+     "issue-8165241501"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Limit the thumbnail to its container so artwork on narrow AI Radio cards isn't cropped.",
+    "raised_by": [
+     "pullreview-6515618873",
+     "review-5061517244",
+     "review-5061517261"
+    ],
+    "settled_by": [
+     "review-5062006923",
+     "review-5062007014"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Artwork should not fade for people who have turned animations off.",
+    "raised_by": [
+     "pullreview-6541216715",
+     "review-5082874085"
+    ],
+    "settled_by": [
+     "review-5083145696"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! This looks good. Lazy loading, placeholders, square sizing and fallbacks all work as before. Thumbnails now fit narrow AI Radio cards without cropping the artwork, and the crossfade is back for everyone who hasn't turned animations off.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Moves MediaItemThumb.vue off Vuetify's v-img and shares a new MediaImage component with MediaItemImages.vue. The remaining ItemsListing.vue work is not covered.",
+    "draft": null
+   }
+  },
+  "summary": "No blocking issues, and the parts of the backlog item this PR covers are met. Two maintainer points remain open: unused props and events are still in MediaImage, and the crossfade fix awaits the maintainer's confirmation."
+ },
+ "request_id": "frontend-3796-push-362a48d7ea55",
+ "seconds": 49.86238892899996,
+ "credits": 39.9333
+}
