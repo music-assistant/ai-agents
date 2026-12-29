@@ -6,23 +6,41 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The set is built once per removal command, not per affected item. It only covers the configured music sources, usually a handful, and reads in-memory config without I/O. That can't noticeably hold up the event loop, and using may_write_to_source keeps the ownership rule in one place.",
+    "reason": "The set is built once per removal request, not per removed item. An install has only a handful of music sources, and each check only reads configuration already in memory, so the repeated work has no noticeable effect in normal use. The loops that can grow large already yield to the event loop.",
     "file": "music_assistant/controllers/music/controller.py",
     "line": 1941
    },
    {
     "ids": [
-     "A2",
-     "A3",
-     "A4"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "These new private helpers have multi-line docstrings, most with parameter lists, while the team's review guidelines ask for one line on private methods. This is style only and doesn't affect behaviour.",
+    "reason": "The new private method has a multi-line docstring where the team's review guidelines ask for one line.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 2594
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helper has a multi-line docstring with a parameter list, which the review guidelines flag as minor.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 4152
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The three new private selection helpers have multi-line docstrings with parameter lists, which the review guidelines flag as minor.",
     "file": "music_assistant/controllers/music/media/playlists.py",
     "line": 2828
    }
@@ -30,10 +48,10 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Removing an album or artist must check every item removed with it before anything is deleted.",
+    "point": "Check every item removed along with an album or artist before deleting anything.",
     "raised_by": [
-     "pullreview-6537840290",
-     "review-5079996685"
+     "review-5079996685",
+     "pullreview-6537840290"
     ],
     "settled_by": [
      "pullreview-6538027830"
@@ -41,9 +59,10 @@
     "status": "addressed"
    },
    {
-    "point": "Release the shared models with the owner field first, use that version here and restore the exact field comparison in the test.",
+    "point": "Release the shared models change with the owner field first, use that version and restore the exact field comparison in the test.",
     "raised_by": [
      "review-5079996687",
+     "pullreview-6537840290",
      "pullreview-6538027830",
      "pullreview-6538148077",
      "pullreview-6538352476"
@@ -54,7 +73,7 @@
     "status": "addressed"
    },
    {
-    "point": "The per-type remove commands and removing the last source link must check ownership too.",
+    "point": "Apply the ownership check to the remove command of each media type and to removing the last source link.",
     "raised_by": [
      "pullreview-6537893202",
      "pullreview-6538027830",
@@ -66,7 +85,7 @@
     "status": "addressed"
    },
    {
-    "point": "A playlist on two accounts must be edited through an account the user can change.",
+    "point": "Edit a playlist that is on two accounts through an account the user may change.",
     "raised_by": [
      "pullreview-6537893202",
      "pullreview-6538027830"
@@ -77,7 +96,7 @@
     "status": "addressed"
    },
    {
-    "point": "Copying a playlist by service name must choose an account the user can change.",
+    "point": "Choose an account the user may change when a playlist is copied to a service by name.",
     "raised_by": [
      "review-5080267372",
      "pullreview-6538148077"
@@ -88,9 +107,10 @@
     "status": "addressed"
    },
    {
-    "point": "Creating a playlist by service name must consider the user's own account when the first account is hidden from them.",
+    "point": "Choose an account the user may write to when a playlist is created by service name.",
     "raised_by": [
-     "review-5081229857"
+     "review-5081229857",
+     "pullreview-6539270550"
     ],
     "settled_by": [
      "pullreview-6539421957"
@@ -98,9 +118,10 @@
     "status": "addressed"
    },
    {
-    "point": "Collecting the items removed with an album or artist must let other tasks run.",
+    "point": "Yield to the event loop while collecting the items removed with an album or artist.",
     "raised_by": [
-     "review-5081229863"
+     "review-5081229863",
+     "pullreview-6539270550"
     ],
     "settled_by": [
      "pullreview-6539421957"
@@ -108,9 +129,10 @@
     "status": "addressed"
    },
    {
-    "point": "Checking who owns the items removed with an album or artist must let other tasks run.",
+    "point": "Yield to the event loop while checking who owns the items removed with an album or artist.",
     "raised_by": [
-     "review-5081361117"
+     "review-5081361117",
+     "pullreview-6539421957"
     ],
     "settled_by": [
      "pullreview-6539488332"
@@ -118,9 +140,10 @@
     "status": "addressed"
    },
    {
-    "point": "After an edit to a shared playlist, every linked account must drop its saved tracks.",
+    "point": "Clear the saved track list of every account linked to a shared playlist after an edit.",
     "raised_by": [
-     "review-5081417243"
+     "review-5081417243",
+     "pullreview-6539488332"
     ],
     "settled_by": [
      "pullreview-6539568264"
@@ -128,9 +151,10 @@
     "status": "addressed"
    },
    {
-    "point": "The user's own account must come before an account without an owner.",
+    "point": "Prefer the user's own account over an account without an owner when listing and editing a playlist.",
     "raised_by": [
-     "review-5081485488"
+     "review-5081485488",
+     "pullreview-6539568264"
     ],
     "settled_by": [
      "pullreview-6539644000"
@@ -138,13 +162,15 @@
     "status": "addressed"
    },
    {
-    "point": "An account that only has a copied playlist link must not be preferred for listing and editing.",
+    "point": "Skip accounts that only have a copied link when choosing where to list and edit a playlist.",
     "raised_by": [
-     "review-5081550799"
+     "review-5081550799",
+     "pullreview-6539644000"
     ],
     "settled_by": [
      "review-5081587081",
-     "review-5081604048"
+     "review-5081604048",
+     "pullreview-6539735417"
     ],
     "status": "addressed"
    }
@@ -157,7 +183,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Music Assistant now applies the same ownership rule to playlist changes and library removals, with tests covering both.\n\nAll earlier requested changes are fixed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The ownership checks are consistent across playlist changes and library removals, and the tests cover both.\n\nAll earlier requested changes are fixed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -171,9 +197,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the ownership rule covers playlist changes and library removals, and all earlier points are fixed. Only minor docstring style remarks remain."
+  "summary": "No requested changes: the ownership rule is applied consistently and all earlier requested changes are fixed. Only minor docstring style points remain."
  },
- "request_id": "server-9548-issue-8179911805",
- "seconds": 57.96574186500004,
- "credits": 65.57398
+ "request_id": "server-9548-push-b11b28bd999d",
+ "seconds": 44.574340826,
+ "credits": 57.7797
 }
