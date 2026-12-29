@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7f459b0d61fecb6c3aaa9a74149e59125130851d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method has a multi-line docstring with a parameter list; the review guidelines ask for one line on private methods. Style only.",
+    "file": "music_assistant/controllers/player_queues/media_resolver.py",
+    "line": 1570
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private test helper has a multi-line docstring with a parameter list, where one line is enough. Style only.",
+    "file": "tests/controllers/player_queues/test_media_resolver_origin.py",
+    "line": 454
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "For a track outside the library, only ids mapped on the listed entry are kept, so a second edition's separate entry is not ranked. This is limited to non-library tracks of an album one service lists twice, and the track still plays as before; the README wording is slightly broader than the code.",
+    "file": "music_assistant/controllers/music/media/album_tracks.py",
+    "line": 495
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A player or Sendspin set that plays more than two channels gets the surround copy, a stereo player the stereo copy.",
+    "status": "met",
+    "evidence": "For the album part this PR covers: music_assistant/controllers/player_queues/media_resolver.py:1331 ranks the copies with the queue's policy, which is set from the player's channels at music_assistant/controllers/streams/stream_sources.py:337. Covered by the surround and stereo player cases at tests/controllers/player_queues/test_media_resolver_origin.py:485."
+   },
+   {
+    "requirement": "Automatic, no setting. A source you picked yourself, \"prefer local\" and your own accounts still come first; quality decides after that.",
+    "status": "met",
+    "evidence": "The PR adds no setting and leaves the order of sources unchanged (music_assistant/controllers/streams/stream_sources.py:366). Copies within one source rank on channels, then quality (music_assistant/controllers/streams/stream_sources.py:355)."
+   },
+   {
+    "requirement": "Also for an album that has both copies on one source.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/media_resolver.py:1563, covered for two folders and for one folder at tests/controllers/player_queues/test_media_resolver_origin.py:485."
+   },
+   {
+    "requirement": "A group that plays in stereo gets the stereo copy.",
+    "status": "not-applicable",
+    "evidence": "This PR covers only the choice between copies on one source. It uses the channel count the base branch determines for the queue (music_assistant/controllers/streams/audio.py:2121)."
+   },
+   {
+    "requirement": "server: the source selection ranks on the channels of the player, for tracks, albums and the upgrade to a better source.",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR, which is stacked on #9557 and reuses the channel ranking already in its base branch (music_assistant/controllers/streams/stream_sources.py:355)."
+   },
+   {
+    "requirement": "server: an album with two copies of a track on one source picks by that rule.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/media/album_tracks.py:495 keeps the listed copies and music_assistant/controllers/player_queues/media_resolver.py:1331 ranks them. Tested at tests/controllers/player_queues/test_media_resolver_origin.py:485, 517 and 533. The description states that the choice is unchanged with \"Only tracks in your library\" set."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The album playback requirements in music-assistant/backlog#790 are met, with unit tests covering both stereo and surround players.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the task that an album with two copies of a track on one source picks the copy by the player's channels, then quality. The general channel ranking is not part of this PR.",
+    "draft": null
+   }
+  },
+  "summary": "No critical findings or problems, only three minor points. The part of the backlog item this PR covers is met and tested."
+ },
+ "request_id": "server-9558-issue-8170822618",
+ "seconds": 60.58282753100002,
+ "credits": 48.44404
+}
