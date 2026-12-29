@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f8fc1e654a6c89b56448d272f74867ae990ccdc6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".github/workflows/check-pr-ios.yml",
+   "line": 112,
+   "explanation": "The new comment says this step normally takes 6-16 minutes, but the job comment at line 34 says a whole normal run takes 11-15 minutes. A single step can't normally outlast the job, so one of the ranges is wrong, which makes the two limits harder to tune later.",
+   "fix": "Correct whichever range is out of date, or drop the duration from the step comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only automated caller of the script is this workflow step. It passes no arguments and relies only on the exit status, which still fails on a failed build, a failed second boot or a failed test.",
+   "file": ".github/workflows/check-pr-ios.yml",
+   "line": 114
+  },
+  {
+   "fact": "Splitting the test run is safe because both xcodebuild calls share the same project, scheme, destination and signing settings, so test-without-building uses the products of build-for-testing.",
+   "file": "scripts/test-ios.sh",
+   "line": 58
+  },
+  {
+   "fact": "The shared scheme's test action includes the iosAppTests target and uses the Debug configuration, so the build and test phases cover the same test bundle.",
+   "file": "iosApp/iosApp.xcodeproj/xcshareddata/xcschemes/iosApp.xcscheme",
+   "line": 26
+  }
+ ],
+ "unread": [],
+ "summary": "The parallel boot, its time limit and the single retry look correct from reading the code, and test failures still fail the step. One minor point about contradictory durations in the workflow comments.",
+ "request_id": "mobile-app-1674-push-f8fc1e654a6c",
+ "seconds": 30.628865845000007,
+ "credits": 22.22392
+}
