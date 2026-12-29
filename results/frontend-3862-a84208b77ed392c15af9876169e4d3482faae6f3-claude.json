@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a84208b77ed392c15af9876169e4d3482faae6f3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/login/useSignInStep.ts",
+   "line": 112,
+   "explanation": "The prompt sets isAuthenticating before the form shows, so the username field starts disabled. The one-time focus in LoginSignIn.vue (lines 165-172) then runs on a disabled input and stops, so after closing the prompt the username no longer has the focus it normally gets.",
+   "fix": "In LoginSignIn.vue, wait until the field is enabled before focusing it and stopping the observer."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "useSignInStep is only called here, and this call passes the new required canAskForPasskey option.",
+   "file": "src/composables/useConnectFlow.ts",
+   "line": 123
+  },
+  {
+   "fact": "The automatic prompt goes through signInWith, which calls preventAutoLaunch before the passkey request starts, so it opens at most once per tab.",
+   "file": "src/composables/useConnectFlow.ts",
+   "line": 280
+  },
+  {
+   "fact": "The username field only asks for a passkey while isAuthenticating is false, and the prompt sets it synchronously before the login step shows, so the two requests don't overlap.",
+   "file": "src/composables/useConnectFlow.ts",
+   "line": 138
+  },
+  {
+   "fact": "Both users of useAddPasskey (PasskeySettings.vue and PasskeyOfferDialog.vue) keep the same result and toasts; the use is only remembered after a passkey was added.",
+   "file": "src/composables/useAddPasskey.ts",
+   "line": 24
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the username field loses its automatic focus when the passkey prompt opens by itself. The conditions for opening the prompt and the hand-over to the username field hold up, and both are covered by tests.",
+ "request_id": "frontend-3862-issue-8184334472",
+ "seconds": 85.448612112,
+ "credits": 78.74234
+}
