@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8bb4d500a7ecb49d438c731dca11e619f914df03",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 601,
+   "explanation": "When an artist search returns 20 or more tracks, this fallback sends one provider search per unmatched title. With 200 titles allowed per request, one call can trigger up to about 200 searches on every capped provider; cap the fallback at a small number and leave the remaining titles as incomplete (None) for an explicit `search_by_title` call.",
+   "principle": "Never make a per-item API call inside a loop over a listing (N+1), and never turn an N+1 against a rate-limited provider API into a large burst of requests.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 481,
+   "explanation": "This writes listening that happened outside Music Assistant into `play_history` as ordinary completed plays, so it feeds top items, listening time and seasonal wraps. Nothing explicitly marks the rows as imported, so they cannot be reliably filtered out or undone; agree on the change in meaning first, and at least record the import origin.",
+   "principle": "Prior project discussion: a play in the history means Music Assistant played it, and importing outside listening into `play_history` was questioned because it changes that meaning and the statistics built on it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/8024#issuecomment-7062132328"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 84,
+   "explanation": "The docstring describes internal search strategy, such as the artist-and-title fallback after possible truncation and the temporary candidate cache, in one dense paragraph. Shorten it to what a caller needs: input limits, the meaning of None versus an empty result, and that candidates expire.",
+   "principle": "Docstrings tell the caller what the method does and do not explain its inner workings.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1140,
+   "explanation": "The existing comment explaining this condition was removed, and the docstring no longer says that a track crediting several artists must name them all. That rule still applies and the condition is now harder to read, so keep the comment and add the `allow_primary_only` case to it.",
+   "principle": "Respect existing comments from authors and do not remove them unless needed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8786-push-8bb4d500a7ec",
+ "seconds": 114.20939377,
+ "credits": 127.17724
+}
