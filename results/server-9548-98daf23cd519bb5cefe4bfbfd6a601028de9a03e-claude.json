@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "98daf23cd519bb5cefe4bfbfd6a601028de9a03e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2815,
+   "explanation": "When a playlist is on both the user's own account and an account without an owner on the same media server, both count as writable and the tie is broken by instance id, so the edit can go through the ownerless account. On OpenSubsonic only the playlist's owner may edit it, so the change then fails with a permission error although the user's own account could make it; the `several-writable` test only covers the case where the own account sorts first.",
+   "fix": "Try the mappings on sources the user owns first, then those without an owner, as `_select_writable_account` does, and add a test where the ownerless account sorts first."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The ownership check sits in the new `remove_library_item` API handler, while `remove_item_from_library` of a media controller stays unchecked, so library sync and provider cleanups that call it directly keep working.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 577
+  },
+  {
+   "fact": "The Audiobookshelf cleanups that used the now checked `music.remove_item_from_library` call the media controller directly, so they are not refused because of the current user.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 655
+  },
+  {
+   "fact": "The only provider still calling the checked `music.remove_item_from_library` is smart_playlist, for its own plugin playlists; a plugin is not a music source, so the new source ownership check never refuses them.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 301
+  },
+  {
+   "fact": "Listing a library playlist falls back to the previous source selection when the user has no usable writable account, so shared playlists can still be viewed and played.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2830
+  },
+  {
+   "fact": "The new `owner` field sent to clients comes with an API_SCHEMA_VERSION bump from 145 to 146.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: an edit can go through an account without an owner instead of the user's own account. The earlier requested changes are resolved, including the shared models update to 1.1.282.",
+ "request_id": "server-9548-issue-8171797384",
+ "seconds": 125.309326426,
+ "credits": 128.70904
+}
