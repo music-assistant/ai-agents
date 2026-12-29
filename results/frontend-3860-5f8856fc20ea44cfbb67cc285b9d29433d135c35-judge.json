@@ -10,81 +10,66 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The two selectors are there, but the PR didn't add or change that line. They match classes the shared Toolbar still renders through v-toolbar, so they work and are needed for the title and append layout. This PR covers the grid and dividers step; the selectors can go when Toolbar itself is moved off Vuetify. DetailAdminCard.vue, which is ticked off in backlog#246, still has the same kind of toolbar selector.",
+    "reason": "The two selectors exist, but they style Toolbar, which still renders v-toolbar, so they work and are needed today. This PR doesn't add them and covers only the grid and dividers step. Replacing them means changing the shared Toolbar, which belongs with its own migration.",
     "file": "src/components/ItemsListing.vue",
     "line": 30
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#246: ItemsListing.vue, grid and dividers moved off Vuetify.",
+    "requirement": "backlog#246: ItemsListing.vue, grid and dividers step",
     "status": "met",
-    "evidence": "src/components/ItemsListing.vue:186 and src/components/ItemsListing.vue:261 use plain flex containers; no v-row, v-col or v-divider remains in the file."
+    "evidence": "src/components/ItemsListing.vue:186 and src/components/ItemsListing.vue:261 use plain elements; no v-row, v-col or v-divider remains in the file"
    },
    {
-    "requirement": "backlog#246: ItemsListing.vue, v-infinite-scroll replaced.",
+    "requirement": "backlog#246: ItemsListing.vue, replace v-infinite-scroll",
     "status": "not-applicable",
-    "evidence": "A separate step in the backlog item; this PR covers only the grid and dividers."
+    "evidence": "A separate PR in the item's checklist; this PR covers only the grid and dividers"
    },
    {
-    "requirement": "backlog#246: ItemsListing.vue, v-virtual-scroll replaced with a plain list.",
+    "requirement": "backlog#246: ItemsListing.vue, replace v-virtual-scroll",
     "status": "not-applicable",
-    "evidence": "A separate step in the backlog item; this PR covers only the grid and dividers."
+    "evidence": "A separate PR in the item's checklist; this PR covers only the grid and dividers"
    },
    {
-    "requirement": "backlog#246: MediaItemThumb.vue and ListviewItem.vue moved off Vuetify.",
+    "requirement": "backlog#246: MediaItemThumb.vue and ListviewItem.vue",
     "status": "not-applicable",
-    "evidence": "Separate checklist items that this PR doesn't cover."
+    "evidence": "Separate PRs in the item's checklist; this PR doesn't touch these files"
    },
    {
-    "requirement": "backlog#246: MediaItemImages.vue, Chapters.vue and PanelviewItem.vue moved off Vuetify.",
+    "requirement": "backlog#246: MediaItemImages.vue, DetailAdminCard.vue, Chapters.vue and PanelviewItem.vue",
     "status": "not-applicable",
-    "evidence": "Already ticked off in the backlog item and not part of this PR."
+    "evidence": "Already ticked in the item's checklist; this PR doesn't touch these files"
    },
    {
-    "requirement": "backlog#246: No <v-*> remains in these files.",
-    "status": "not-applicable",
-    "evidence": "The end state after all the steps; the remaining scroll components in ItemsListing.vue have their own steps."
-   },
-   {
-    "requirement": "backlog#246: Paging, retry and end states, selection, scroll restoration and long-list performance still work.",
+    "requirement": "backlog#246: paging, retry and end states, selection, scroll restoration and long-list performance still work",
     "status": "met",
-    "evidence": "The scroll, retry and selection code is unchanged; cards keep data-listing-index and the select handler (src/components/ItemsListing.vue:274)."
+    "evidence": "The scroller and selection code are unchanged; cards keep data-listing-index, which the scroll lookup uses (src/components/ItemsListing.vue:277 and src/components/ItemsListing.vue:1080)"
    },
    {
-    "requirement": "backlog#236: Every page and shared component uses the new components.",
-    "status": "not-applicable",
-    "evidence": "The goal of the whole migration; this PR covers one step."
-   },
-   {
-    "requirement": "backlog#236: All icons come from one set.",
-    "status": "not-applicable",
-    "evidence": "This PR doesn't change icons."
-   },
-   {
-    "requirement": "backlog#236: Look and interaction stay the same.",
+    "requirement": "backlog#236: look and interaction stay the same",
     "status": "met",
-    "evidence": "The col-N classes set width, max-width, flex-basis and padding themselves (src/components/ItemsListing.vue:2871). Every ItemsListing in src/views sets library-toolbar, so the removed divider was never shown."
+    "evidence": "The column classes set width, flex-basis and padding themselves (src/components/ItemsListing.vue:2871), and the row keeps its negative margin and wrapping (src/components/ItemsListing.vue:264); column tests at tests/components/ItemsListing.test.ts:1470"
    },
    {
-    "requirement": "backlog#236: Small PR with before and after screenshots, in light and dark, at a narrow and a wide width.",
+    "requirement": "backlog#236: small PR with before and after screenshots, in light and dark, at a narrow and a wide width",
     "status": "met",
-    "evidence": "The PR changes 50 lines, and its description has before and after images for desktop and phone, in light and dark."
+    "evidence": "50 lines changed; the PR description has desktop and phone screenshots in light and dark"
    },
    {
-    "requirement": "backlog#236: Remove the .v-* selectors and --v-theme-* variables in the files you touch, for the grid and dividers.",
+    "requirement": "backlog#236: remove the .v-* selectors and --v-theme-* variables in touched files, for the grid and dividers this PR replaces",
     "status": "met",
-    "evidence": "The .v-divider selector is gone from src/views/PlaylistDetails.vue:34, and ItemsListing.vue has no row, column or divider selectors or --v-theme-* variables."
+    "evidence": "The .v-divider selector is gone from src/views/PlaylistDetails.vue:34; no --v-theme-* variables remain in either touched component"
    },
    {
-    "requirement": "backlog#236: Remove the .v-* selectors in the files you touch, for the toolbar.",
+    "requirement": "backlog#236: remove the .v-* selectors in touched files, for the shared toolbar",
     "status": "not-applicable",
-    "evidence": "The toolbar selectors at src/components/ItemsListing.vue:30 depend on the shared Toolbar, which still renders v-toolbar and is outside the grid and dividers step."
+    "evidence": "src/components/ItemsListing.vue:30 styles Toolbar, which still renders v-toolbar (src/components/Toolbar.vue:3) and is outside the grid and dividers step"
    },
    {
-    "requirement": "backlog#236: Replace v-progress-circular with ui/spinner.",
+    "requirement": "backlog#236: all icons come from one set, and every other page and shared component uses the new components",
     "status": "not-applicable",
-    "evidence": "The touched files don't use v-progress-circular."
+    "evidence": "Covered by the other tracks of the item; this PR covers one step of backlog#246"
    }
   ],
   "human_points": [],
@@ -94,7 +79,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good. The cards and loading placeholders keep their original sizes, and this completes the grid and dividers step of [backlog#246](https://github.com/music-assistant/backlog/issues/246).\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @stvncode! This looks good. The library cards and loading placeholders keep the same layout, and this completes the grid and dividers step of [backlog#246](https://github.com/music-assistant/backlog/issues/246).\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -104,13 +89,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The grid and dividers step of ItemsListing.vue in backlog#246, part of backlog#236. Replacing the infinite scroll and virtual scroll is left for later PRs.",
+    "covers": "The grid and dividers step of ItemsListing.vue in backlog#246, which is part of backlog#236.",
     "draft": null
    }
   },
-  "summary": "No changes needed: the grid and dividers step of backlog#246 is met and the layout keeps its column sizes. The remaining toolbar selectors are a minor cleanup for when the shared Toolbar moves off Vuetify."
+  "summary": "No changes needed: the card grid keeps its layout without Vuetify, and the grid and dividers step of backlog#246 is met. The remaining toolbar selectors are a minor point for the toolbar's own migration."
  },
- "request_id": "frontend-3860-issue-8182755420",
- "seconds": 54.777220371,
- "credits": 41.16686
+ "request_id": "frontend-3860-push-5f8856fc20ea",
+ "seconds": 55.096935721999984,
+ "credits": 43.37128
 }
