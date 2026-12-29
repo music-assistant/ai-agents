@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Both scans are cheap in-memory passes that run once per guest action: a URI comparison per item, and a section scan that stops at the first item without the attribute. Normal queues won't hold the event loop for anything near the few hundred milliseconds the standard is about. The same request already does full synchronous passes over the queue in load and index_by_id. Yielding during the scan would also let the queue change between reading it and inserting.",
+    "reason": "Both scans are cheap in-memory checks over items the queue already holds, run once per guest request, so they take nowhere near the few hundred milliseconds that make playback stutter. _find_section_end stops at the first item outside the section. The queue controller already walks the full list the same way in load and index_by_id. Suspending inside the scan would also let other queue changes land between the duplicate check and the insert.",
     "file": "music_assistant/providers/party/__init__.py",
     "line": 1044
    }
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @luismanuel001! This looks good. The new tests cover where guest requests land, duplicate checks and track boosts on queues longer than 500 tracks.\n\nA maintainer will take it from here.",
+  "review": "Thanks @luismanuel001! This looks good. The new tests cover where guest requests land, how duplicates are handled and how boosted tracks move on queues longer than 500 tracks.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -37,9 +37,9 @@
     "draft": null
    }
   },
-  "summary": "Party now handles queues longer than 500 tracks correctly, with tests for placement, duplicates and boosts. No changes are needed."
+  "summary": "No changes needed. Party now places requests, checks duplicates and boosts tracks against the full queue, with tests for queues longer than 500 tracks."
  },
- "request_id": "server-9566-refresh-b0e4301f9719-2612290958",
- "seconds": 31.661659005999994,
- "credits": 35.15738
+ "request_id": "server-9566-refresh-b0e4301f9719-2612292050",
+ "seconds": 25.333929163000008,
+ "credits": 32.02952
 }
