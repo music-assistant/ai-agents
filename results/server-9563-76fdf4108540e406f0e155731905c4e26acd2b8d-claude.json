@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "76fdf4108540e406f0e155731905c4e26acd2b8d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/device_sign_in.py",
+   "line": 170,
+   "explanation": "The private `_get_undecided` and `_validate_device_name` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. `_get_undecided` also repeats the `:raises:` lists of its three public callers.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`build_join_url` keeps its signature and passes `join={code}` to the new helper, which has the same three address branches, so the party and music quiz callers get the same URLs as before.",
+   "file": "music_assistant/helpers/guest_access.py",
+   "line": 99
+  },
+  {
+   "fact": "The removed `JOIN_CODE_CHARSET` has no references left in the repository. Its only use now takes `SHORT_CODE_CHARSET`, which holds the same characters, so join codes keep their format.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2667
+  },
+  {
+   "fact": "Keys in `_SECRET_KEYS` are matched as a whole, so adding `device_code` hides that key only and leaves look-alikes such as `country_code` readable.",
+   "file": "music_assistant/helpers/api.py",
+   "line": 898
+  },
+  {
+   "fact": "`API_SCHEMA_VERSION` goes from 146 to 147 in the diff and is 147 in the merged code, so the bump for the new commands that the Apple TV app uses is not lost.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "The device sign-in meets the server requirements of the linked backlog item, and the shared helpers it changes keep their behavior for existing callers. One minor docstring point.",
+ "request_id": "server-9563-issue-8184230749",
+ "seconds": 66.78045059899999,
+ "credits": 70.7061
+}
