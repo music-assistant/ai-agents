@@ -10,17 +10,17 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "True that a dismissal leaves the pending sign-in stored, but harm needs someone to open a crafted link with a valid access token within 10 minutes of dismissing a sign-in. The pending entry is single-use, expires, and is tied to the server it was started on. On Android a return to the app does not prove the browser sign-in was abandoned, so clearing it there could break a sign-in the user goes back to finish.",
+    "reason": "True that a dismissed or failed browser launch leaves the pending sign-in stored. The impact is small: a stray token must arrive within 10 minutes, with no newer sign-in or logout in between, and be valid on the same server the user started on, because the server ID is checked before the token is sent. It is also used up once. That is unlikely in normal use, so clearing it on dismissal is optional tidying.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
-    "line": 428
+    "line": 352
    },
    {
     "ids": [
      "B2"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "acceptOAuthGrant still clears autoLoginBlocked before spendOAuthGrant checks the server. This was already raised on the PR, and maintainer formatBCE accepted that it is fixed in #1659 because the stack merges together, so it is not raised again. The code of #1659 is not part of this check.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this PR and decided: the block is still lifted before the server check here, but a maintainer settled that #1659 fixes it, because the stack merges together (issue-8177099435).",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
     "line": 516
    },
@@ -30,56 +30,46 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method's docstring spans several lines and describes internals, while the review guidelines ask for one line on private methods.",
+    "reason": "The PR lengthens a multi-line docstring on a private method that explains retry and cleanup internals, while the team's guidelines ask for one line on private methods.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
     "line": 545
    }
   ],
   "spec": [
    {
-    "requirement": "The app completes the login with a one-time code.",
-    "status": "met",
-    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:486; the test `an access token does not complete a sign-in that waits for a code` also checks that the code still completes it."
-   },
-   {
     "requirement": "Older servers keep working.",
     "status": "met",
-    "evidence": "composeApp/src/commonTest/kotlin/io/music_assistant/client/auth/AuthenticationManagerTest.kt:969 covers an access token sign-in on schema 141."
-   },
-   {
-    "requirement": "The app shows every redirect sign-in method the server offers.",
-    "status": "not-applicable",
-    "evidence": "The backlog item assigns this to mobile-app#1656; this PR only covers the callback rules."
-   },
-   {
-    "requirement": "`AuthMethod` and `AuthPolicy` models, fallback from `auth/providers`, schema gate.",
-    "status": "not-applicable",
-    "evidence": "The backlog item assigns this to mobile-app#1656 and #1659."
+    "evidence": "requestOAuthUrl stores a pending sign-in without a state when no PKCE challenge is used (composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:352); covered by the test `an access token completes a started sign-in once` in AuthenticationManagerTest.kt."
    },
    {
     "requirement": "`Pkce.kt`, pending login persisted with a lifetime, `OAuthCallback` with `code` and `state`, `auth/exchange`.",
     "status": "met",
-    "evidence": "The base branch holds most of this; this PR extends the persisted pending login to access tokens at composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:352. Restart and expiry are covered by AuthenticationManagerTest.kt:999 and :1013."
+    "evidence": "This PR extends the pending login and its lifetime to both callback forms (AuthenticationManager.kt:352 and the expiry check in acceptOAuthGrant); covered by the restart, expiry and other-server tests in AuthenticationManagerTest.kt. The rest of this item is in #1656."
+   },
+   {
+    "requirement": "`AuthMethod` and `AuthPolicy` models, fallback from `auth/providers`, schema gate.",
+    "status": "not-applicable",
+    "evidence": "The PR covers only part of the item; the backlog item assigns this to #1656 and #1659."
    },
    {
     "requirement": "Generic \"Sign in with {name}\" buttons; the password tab follows the policy.",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns this to mobile-app#1656 and #1659."
+    "evidence": "The PR covers only part of the item; the backlog item assigns this to #1656 and #1659."
    },
    {
     "requirement": "Remote sessions through the `n.` hand-back.",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns this to mobile-app#1656."
+    "evidence": "The PR covers only part of the item; the backlog item assigns this to #1656."
    },
    {
     "requirement": "Tests.",
     "status": "met",
-    "evidence": "For this PR's part, AuthenticationManagerTest.kt covers unrequested, repeated, expired, restarted and other-server access token callbacks. The manual Android check is tracked as an open maintainer request."
+    "evidence": "For the part this PR covers, AuthenticationManagerTest.kt adds unit tests for unrequested, repeated, expired, restarted and other-server token callbacks. The Android check a maintainer asked for is listed as an open point."
    }
   ],
   "human_points": [
    {
-    "point": "Lift the logout block only when the session is authenticated, with tests for a grant for another server and a refused exchange.",
+    "point": "Lift the logout block only when the session is authenticated, and test that it stays after a grant for another server and after a refused exchange.",
     "raised_by": [
      "pullreview-6536453554"
     ],
@@ -89,7 +79,7 @@
     "status": "addressed"
    },
    {
-    "point": "Save the connection route for both callback forms so a sign-in completes after a restart.",
+    "point": "Save the connection route with the pending sign-in, so a restart also works for the access token form.",
     "raised_by": [
      "pullreview-6536453554"
     ],
@@ -107,7 +97,7 @@
     "status": "open"
    },
    {
-    "point": "A rejected sign-in from another server turns automatic sign-in back on after logout.",
+    "point": "A sign-in rejected because it was started on another server still turns automatic sign-in back on after a logout.",
     "raised_by": [
      "pullreview-6536338837",
      "review-5078729197"
@@ -124,23 +114,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Both forms of browser sign-in have consistent safeguards, and the new tests cover unexpected, repeated and expired sign-ins as well as sign-ins for a different server.\n\nThis PR still turns automatic sign-in back on before checking the server, but we've accepted the fix in #1659 because the PRs will merge together.\n\nThe Android check is still open before merge: please test a normal sign-in and one where the app is killed while the browser is open.\n\nNo new changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Both forms of browser sign-in now have the same safeguards, with good test coverage.\n\nNo new changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "",
-   "bugfix": true,
+   "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Browser sign-in callback rules for backlog#192: a persisted, single-use pending sign-in with a 10-minute lifetime and a server check, for both one-time codes and access tokens.",
+    "covers": "Part of backlog#192: the pending browser sign-in is saved with a 10-minute lifetime for both callback forms, and only a sign-in the app started can complete, once and on the same server.",
     "draft": null
    }
   },
-  "summary": "No new requested changes. The logout block point is accepted as fixed in #1659, and the maintainer's request for an Android test before merge is still open."
+  "summary": "No new requested changes; two minor points remain and the logout-block issue is settled through #1659. The Android check a maintainer asked for before merge is still open."
  },
  "request_id": "mobile-app-1657-push-e6c17c1b64b4",
- "seconds": 55.225450462000026,
- "credits": 37.68908
+ "seconds": 47.816166503999995,
+ "credits": 40.11982
 }
