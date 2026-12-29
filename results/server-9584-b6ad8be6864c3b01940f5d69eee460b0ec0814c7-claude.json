@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b6ad8be6864c3b01940f5d69eee460b0ec0814c7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/theaudiodb/__init__.py",
+   "line": 456,
+   "explanation": "The bypass only skips the local cache: TheAudioDB lookups go through the caching provider proxy, and unlike the aggregate request (`refresh=1`), relayed requests carry no refresh marker. A forced refresh can therefore still get an older proxy copy (`X-Cache: HIT`); how long the proxy keeps one can't be settled from this repository.",
+   "fix": "Check how long the proxy keeps TheAudioDB answers. If that is long, pass a forced refresh on to it for relayed requests too, if the proxy supports that."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The artist metadata lookup sets the bypass explicitly from force_refresh, so a regular background update still reads the kept TheAudioDB and Wikipedia answers. The album and track lookups do the same.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 381
+  },
+  {
+   "fact": "Refresh item ends in one forced metadata update of that single library item, so the extra requests don't grow with the catalogue.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2181
+  },
+  {
+   "fact": "TheAudioDB requests still pass through the provider's throttler when the cache is bypassed.",
+   "file": "music_assistant/providers/theaudiodb/__init__.py",
+   "line": 469
+  },
+  {
+   "fact": "Wikipedia and Wikidata requests still pass through throttle_with_retries when the cache is bypassed.",
+   "file": "music_assistant/providers/wikipedia/__init__.py",
+   "line": 185
+  }
+ ],
+ "unread": [],
+ "summary": "The change makes forced refreshes skip the local cache for TheAudioDB and Wikipedia, while other metadata updates keep using it. One minor point: TheAudioDB answers may still come from the provider proxy's own cache.",
+ "request_id": "server-9584-issue-8199495915",
+ "seconds": 70.200688141,
+ "credits": 88.29888
+}
