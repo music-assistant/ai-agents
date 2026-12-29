@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "723d6979b898bebb51131aeec2c1d577e579ee40",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/discovery/NsdMdnsBrowser.kt",
+   "line": 66,
+   "explanation": "If the address lookup of a found server times out or fails with an error other than \"already active\", it is dropped and not retried during that search. At home, one lost answer can then switch the app to away mode after 8 seconds and save this device as the selected player, usually until the app returns to the foreground or the network changes.",
+   "fix": "Retry a failed or timed-out lookup a few times while the service is still listed, and release the lookup turn between tries."
+  },
+  {
+   "severity": "minor",
+   "file": "docs/app-documentation/local-sendspin-player-settings.md",
+   "line": 12,
+   "explanation": "The new setting is listed under \"You can change these settings when the player is on or off\", but its switch can't be turned on while the local player is off.",
+   "fix": "Say that the local player must be on before this setting can be turned on."
+  },
+  {
+   "severity": "minor",
+   "file": "docs/app-documentation/players-pager.md",
+   "line": 31,
+   "explanation": "This page describes the options in the menu of the Players list, but not the new \"Show all players\" option. A user who sees only this device in the list won't find the reason or the way back here.",
+   "fix": "Add a bullet for \"Show all players\" that links to the \"Only This Device When Away\" section."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/HomeDetector.kt",
+   "line": 39,
+   "explanation": "The class comment is a long description of how the search works inside, and this line runs far past the wrapping of the rest. A caller mainly needs to know what home, away and unknown mean and when the value updates.",
+   "fix": "Shorten the comment to what a caller needs and wrap this line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The displayed players can now include an unreachable local player, but all three playback signals go through one helper that requires `isSelectable`, so the media service and the Wi-Fi lock behave as before.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/PlaybackSignals.kt",
+   "line": 29
+  },
+  {
+   "fact": "The media session list is also built from the displayed players, but a player needs `isAvailable` to be eligible, so an unreachable local player is never presented there.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1927
+  },
+  {
+   "fact": "The mDNS browsers now end with an error when a search fails. The existing server discovery catches it and shows an empty list, so the connect screen doesn't break.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/ServerDiscovery.kt",
+   "line": 49
+  },
+  {
+   "fact": "The iOS Shortcuts list reads `shortcutPlayers`, which turns the away filter off, so users can still choose other players while away.",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+   "line": 56
+  },
+  {
+   "fact": "The new `localOnly` option defaults to false, so existing uses of the player list options keep their behavior.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/PlayerListOptions.kt",
+   "line": 23
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found. Four minor points: a failed address lookup on Android isn't retried, two gaps in the user docs, and an overlong class comment.",
+ "request_id": "mobile-app-1677-push-723d6979b898",
+ "seconds": 215.20692204499994,
+ "credits": 159.92622
+}
