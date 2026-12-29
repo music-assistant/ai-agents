@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e2d97c05a9ad6377b815d10e72683bb16f928903",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 7234,
+   "explanation": "Calling get_audio_stream directly bypasses MusicProvider.acquire_stream_slot, allowing live overlays to exceed the provider's concurrent-stream limit. Hold a provider stream slot for the lifetime of the overlay and fall back to music-only playback when none is available."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1596,
+   "explanation": "The timeout resets on every yielded chunk, including empty bytes. A provider repeatedly yielding empty chunks can stall the music indefinitely, and one that yields them synchronously can monopolize the event loop; enforce the deadline between nonempty chunks and suspend cooperatively when skipping empty ones."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1582,
+   "explanation": "The new private helper's multiline docstring and parameter list conflict with the review guidelines. Reduce it to a single-line description of the helper's contract."
+  }
+ ],
+ "request_id": "server-9571-issue-8190594014",
+ "seconds": 24.920646667,
+ "credits": 27.20072
+}
