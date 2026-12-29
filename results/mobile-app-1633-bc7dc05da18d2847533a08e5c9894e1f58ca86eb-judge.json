@@ -6,23 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The previews channel is conflated, so an \"off\" request replaces a precision pick that still waits behind an earlier preview. The server never learns of the pick, and select(false) leaves pickedOff false. The next session event then resets the version to result.selected, which On and Save use. Tapping Reset or two precision steps and then Off, while a preview is unanswered, is enough. No test covers it.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this head as comment 5079587160. The code here still behaves this way, but a maintainer (formatBCE) replied that it is fixed with a test in #1646, that the whole stack merges together and that this PR stays as it is. It is waived for this PR and not raised again. The fix in #1646 is not part of these files, so it was not checked here.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
     "line": 120
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "save returns without feedback while the preview switches, and the name page only disables Save on state.busy. The result and sound pages already block Save while switching, so it takes a switch from another device while the name page is open. A second tap then works.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 272
    },
    {
     "ids": [
@@ -30,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The card is indeed shown without checking for choices, but nothing shows that a normal result offers neither an option nor a precision step. If it did, the user would only see a note and a disabled button in a card that starts collapsed.",
+    "reason": "The card is indeed shown without checking whether shownOptions and offeredSteps are both empty. That needs a result for which the server offers no known option and no allowed precision step, and nothing shows this happens in normal use. The effect would be cosmetic: a collapsed card with a note and a disabled button.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundStep.kt",
     "line": 71
    },
@@ -40,20 +30,33 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Restoring every option the result offers is the documented purpose of the reset, which goes back to the recommended settings. The harm needs a newer client to change an option unknown to this app on the same unsaved result, which is not normal use.",
+    "reason": "Resetting every option the result offers is the documented purpose of resetAdvanced, and the button promises the recommended settings. The case also needs a future server option this app does not know, changed from a newer client during the same unsaved session, which is not a realistic problem today.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
     "line": 140
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The name page enables Save on !state.busy only, while save() returns silently when the preview is switching. The result and sound pages already block Save while switching, so this mostly needs another device to start a switch while the name page is open, and a second tap works once the switch is done.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
+    "line": 188
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Reword the \"correct more strongly\" setting to \"correct stronger\" or \"stronger correction\".",
+    "point": "Reword \"correct more strongly\" to \"correct stronger\" or \"stronger correction\".",
     "raised_by": [
      "issue-7978324231"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7989235217",
+     "review-5080810742"
+    ],
+    "status": "addressed"
    },
    {
     "point": "Keep Save disabled until the server has answered every outstanding request for a new correction.",
@@ -82,7 +85,7 @@
     "status": "addressed"
    },
    {
-    "point": "Make the note about quieter playback follow the picked precision, also while the correction is off.",
+    "point": "The note about quieter playback should follow the picked precision, also while the correction is off.",
     "raised_by": [
      "pullreview-6496887536"
     ],
@@ -93,13 +96,25 @@
     "status": "addressed"
    },
    {
-    "point": "Make \"Reset advanced settings\" also restore options that are hidden at that moment.",
+    "point": "Reset advanced settings should also restore options that are currently hidden.",
     "raised_by": [
      "review-5079062468",
      "pullreview-6536739830"
     ],
     "settled_by": [
-     "review-5079503005"
+     "review-5079503005",
+     "review-5079552110"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Turning the correction off right after picking a precision can make the app forget that choice.",
+    "raised_by": [
+     "review-5079587160",
+     "pullreview-6537363049"
+    ],
+    "settled_by": [
+     "review-5080810742"
     ],
     "status": "waived"
    }
@@ -112,15 +127,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The code is well structured and the new logic has tests. There's one small fix left.\n\n**Requested changes**\n\n1. [PROBLEM] Turning correction off right after choosing a precision level can make the app forget that choice (see the comment on `ResultPreview.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
-    "line": 120,
-    "body": "[PROBLEM] If someone picks a precision level and taps Off while the server is still answering an earlier preview request, the app sends Off instead of the new precision choice. The next update from the server restores the old precision, so turning correction back on or saving uses the wrong version. When turning correction off, remember the user's choice if it differs from the one the server has selected.",
-    "suggestion": "        pickedOff = !on && (pickedOff || state.value.variant != session.result?.selected)"
-   }
-  ],
+  "review": "Thanks @maximmaxim345! Looks good, and the new logic has tests. No further changes are needed here.\n\nSave now stays disabled until the server has answered every request for a new correction, tags wrap below switch titles on narrow phones, and the note about quieter playback matches the selected precision even when correction is off.\n\nThe fix for losing a precision choice when turning correction off is in #1646, along with a test. Since the whole stack will merge together, there's no need to make that change here.\n\nA maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -129,13 +137,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Part of #1618: advanced room correction settings (what gets corrected and how precisely, with a reset) and a mono speaker switch in the measurement setup.",
+    "covers": "",
     "draft": null
    }
   },
-  "summary": "One problem: a precision pick can be lost when the correction is switched off while an earlier preview is still unanswered. The earlier requests are fixed or waived, and the author tested on real devices."
+  "summary": "No requested changes remain. The one open point from the last review was settled by a maintainer, who says it is fixed in #1646, and only two minor findings are left."
  },
- "request_id": "mobile-app-1633-push-bc7dc05da18d",
- "seconds": 96.18851711499997,
- "credits": 77.35678
+ "request_id": "mobile-app-1633-refresh-bc7dc05da18d-2612290136",
+ "seconds": 60.84105591699999,
+ "credits": 57.66016
 }
