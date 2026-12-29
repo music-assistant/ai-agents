@@ -12,27 +12,27 @@
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Joining a waiting or ready session with no checks run lands on the turn step. Turning the phone then runs keepingOtherMicrophone, which sets yielded because the other phone is still connected, so this phone never opens its microphone despite the confirmed takeover. No test joins by link with a connected capture. It is a problem rather than critical because it needs a second phone already recording before any check, sessions already underway take over correctly, and the page offers a visible Reconnect button that recovers.",
+    "reason": "The code does this: leaving the turn step with another microphone connected sets `yielded`, so the confirmed takeover doesn't happen. The user can still take the microphone back by hand, so it is a problem, not a critical. It was already raised on this head, and a maintainer decided this PR stays as it is because the fix is in #1646, which merges with the stack. That fix isn't in the files here, so it wasn't checked.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 188
+    "line": 110
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The page that opens after confirming tracks the connection itself: recordingFor is null while remote, start() returns early, and the setup and microphone card say a direct connection is needed. A switch to remote while the confirmation is open is rare and ends in a clear message, with nothing recorded.",
+    "reason": "It needs a switch to a remote connection during the short time the confirmation page is open, and the next page handles that. It follows the connection live, keeps the microphone closed while remote, disables the start button and shows why, and the microphone opens again on a direct connection.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 105
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "asked does count refused previews, so leaving after one ends the other device's preview. It needs the server to refuse a preview on a joined phone while the other device is still listening, and the only effect is that a preview stops, which can be started again.",
+    "reason": "`used` does count refused previews, but this needs a joined phone whose only preview request was refused while the other device is still listening. The effect is only that a preview stops, which can be turned on again. No measurement or result is lost.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
     "line": 53
    }
@@ -40,17 +40,19 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Optional: use one Nav.RoomCorrection route, with the module switching between the link page and the measurement, unless that ends up more complicated.",
+    "point": "Optional: use one `Nav.RoomCorrection` route, with the module switching between the link page and the measurement.",
     "raised_by": [
      "review-5027219920"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "review-5031210989",
+     "review-5080809140"
+    ],
+    "status": "addressed"
    },
    {
-    "point": "Opening the same link again while its error page is still open must check the speaker again.",
+    "point": "Opening the same link again while its error page is open should check the speaker again.",
     "raised_by": [
-     "pullreview-6488465470",
      "review-5039878439"
     ],
     "settled_by": [
@@ -60,9 +62,8 @@
     "status": "addressed"
    },
    {
-    "point": "After a reconnect, wait a limited time for a newly added or unhidden speaker before saying it isn't listed.",
+    "point": "Wait a limited time for a newly added or unhidden speaker to appear after a reconnect before showing an error.",
     "raised_by": [
-     "pullreview-6490850569",
      "review-5041925182"
     ],
     "settled_by": [
@@ -70,6 +71,16 @@
      "review-5046722377"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Choosing \"Use this phone\" before the first check should take the microphone over from the other phone once this phone is turned.",
+    "raised_by": [
+     "review-5079622185"
+    ],
+    "settled_by": [
+     "review-5080809140"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
@@ -80,15 +91,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The link handling is in good shape, with one issue to fix when switching microphones.\n\n**Requested changes**\n\n1. [PROBLEM] Before the first check, choosing \u201cUse this phone\u201d leaves the other phone recording (see the comment on `RoomCorrectionViewModel.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 188,
-    "body": "[PROBLEM] If someone joins a waiting or ready session while another phone is already recording, the app asks them to turn their phone. Once they do, it keeps using the other phone as the microphone despite their confirmation, so they have to reconnect and confirm again. Remember their choice through the turn step, and add a test that joins a ready session with another microphone connected, turns the phone and verifies that it takes over.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @maximmaxim345! This looks good, and no further changes are needed in this PR.\n\nChoosing \u201cUse this phone\u201d before the first check can still leave the other phone recording. As agreed, this PR can stay as it is because #1646 includes the fix and a test, and the whole stack will merge together. We haven't checked that fix as part of this review.\n\nA maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -97,13 +101,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Opens room correction links from the web app's QR code in the mobile app, to start a measurement for a player or use the phone as the microphone of a running one (part of #1618).",
+    "covers": "",
     "draft": null
    }
   },
-  "summary": "One problem: a confirmed microphone takeover is lost at the turn step when another phone is already connected. The rest of the link handling holds up, and the author tested it on an Android phone and an iPhone."
+  "summary": "No new changes are needed. The known microphone takeover problem is still in this PR's code, but a maintainer accepted that because the fix is in #1646, which merges with the stack."
  },
- "request_id": "mobile-app-1635-push-69af9d00e0bc",
- "seconds": 67.89341851500001,
- "credits": 73.41612
+ "request_id": "mobile-app-1635-refresh-69af9d00e0bc-2612290136",
+ "seconds": 65.66897524599999,
+ "credits": 70.43612
 }
