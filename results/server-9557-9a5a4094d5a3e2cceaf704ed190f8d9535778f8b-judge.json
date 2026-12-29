@@ -1,0 +1,128 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9a5a4094d5a3e2cceaf704ed190f8d9535778f8b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The README says the source with the most fitting copies is chosen, but the ranking compares the share of each listing's copies that do not fit. For partial listings of unequal length the two differ. The streams README describes it correctly.",
+    "file": "music_assistant/controllers/player_queues/README.md",
+    "line": 889
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The behavior exists, but the description says an album with both copies on one source still picks by path and leaves that to #9558. It is also a separate task in the backlog item, so it is outside this PR and not a regression.",
+    "file": "music_assistant/controllers/music/media/album_tracks.py",
+    "line": 481
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 6551
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The short comment says the preview uses the same rules as a real join, which the construction below it does not make obvious.",
+    "file": "music_assistant/controllers/players/outputs.py",
+    "line": 137
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The search does ignore channels, so a lossy 5.1 copy can trigger a search whose stereo result is then ranked behind it. The right copy still plays. The upgrade setting is off by default, and the search runs at most once per queue item within 5 seconds. Services with a stored match are not searched again, and misses are remembered for a week. The cost is a limited, one-time delay.",
+    "file": "music_assistant/controllers/streams/source_selection.py",
+    "line": 411
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A player or Sendspin set that plays more than two channels gets the surround copy, a stereo player the stereo copy.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/stream_sources.py:355; covered by test_the_copy_whose_channels_fit_the_player_plays and tests/providers/sendspin/test_idle_pull_width.py"
+   },
+   {
+    "requirement": "Automatic, no setting. A source you picked yourself, \"prefer local\" and your own accounts still come first; quality decides after that.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/stream_sources.py:352; covered by test_rank_stream_sources_channels in tests/controllers/streams/test_stream_sources.py"
+   },
+   {
+    "requirement": "Also for an album that has both copies on one source.",
+    "status": "not-applicable",
+    "evidence": "The PR description leaves this part to #9558."
+   },
+   {
+    "requirement": "A group that plays in stereo gets the stereo copy.",
+    "status": "met",
+    "evidence": "Covered by test_the_sources_of_a_queue_are_ranked_for_stereo_on_a_group in tests/controllers/streams/test_stream_channel_count.py"
+   },
+   {
+    "requirement": "server: the source selection ranks on the channels of the player, for tracks, albums and the upgrade to a better source.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/stream_sources.py:232 (upgrade), :355 (tracks) and :375 (albums); covered by test_an_upgrade_leaves_the_copies_that_fit_ahead and test_an_album_plays_from_the_source_whose_channels_fit_the_player"
+   },
+   {
+    "requirement": "server: an album with two copies of a track on one source picks by that rule.",
+    "status": "not-applicable",
+    "evidence": "The PR description leaves this part to #9558."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "An album queued on an idle Sendspin surround group could play in stereo for the entire album; work out the channels from the member that would lead and the members' layouts, and add a test for a group that hasn't formed yet.",
+    "raised_by": [
+     "pullreview-6538853654",
+     "review-5080878266"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. Source selection takes the player's channels into account consistently for tracks, albums and upgrades, with good test coverage.\n\nThe earlier issue with idle Sendspin groups is fixed. Music Assistant now checks which member would lead the group and which members would join, so queuing an album on an idle surround group no longer locks it into stereo. The new tests cover this case too.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "5.1 surround Sendspin speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Source selection ranks on the player's channels for tracks, albums and the upgrade to a better source (backlog#790). An album with both copies on one source is left to #9558.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the parts of the spec this PR covers are met and the earlier idle-group problem is fixed. Only minor points remain, and it has not been tested on a real speaker."
+ },
+ "request_id": "server-9557-issue-8171157940",
+ "seconds": 65.57957200499999,
+ "credits": 70.62054
+}
