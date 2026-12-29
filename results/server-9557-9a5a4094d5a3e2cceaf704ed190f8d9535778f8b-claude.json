@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9a5a4094d5a3e2cceaf704ed190f8d9535778f8b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 889,
+   "explanation": "This says the album plays from the source with the most copies whose channels fit, but `_container_key` ranks by the share of copies that fit. A source with 8 of 8 fitting copies beats one with 9 of 12, so the text describes a different choice; the streams README has it right.",
+   "fix": "Write \"the source with the largest share of copies whose channels fit\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A group that is not formed now answers for the member that would lead and the members that would join it, so an idle Sendspin surround group is no longer ranked as stereo.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 282
+  },
+  {
+   "fact": "The new `joining` argument of `pull_channel_count` defaults to empty, so the existing callers in the streams controller and the Sendspin session keep their behavior. The only overrides, Sendspin and sync group, both accept it.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 762
+  },
+  {
+   "fact": "The only caller of `read_stream_source_policy` that passes no queue reads just the mode, so the stereo default for a missing queue does not affect it.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1468
+  },
+  {
+   "fact": "`queue_item_channel_count` still asks for the one codec of the queue item through the shared helper, so the width of a player that does not pull its audio is worked out as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2116
+  },
+  {
+   "fact": "`rank_provider_mappings` callers outside playback pass no policy and so rank for stereo. They only use the order to look up stored analysis or list candidates that are ranked again later, so no copy is lost.",
+   "file": "music_assistant/controllers/streams/stream_sources.py",
+   "line": 255
+  }
+ ],
+ "unread": [],
+ "summary": "The source selection follows the player's channels for tracks, albums and upgrades, and a group that is not formed yet is now judged by what it will play. One minor documentation point remains.",
+ "request_id": "server-9557-issue-8171157940",
+ "seconds": 160.10551474200003,
+ "credits": 149.83012
+}
