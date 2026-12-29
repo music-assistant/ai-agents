@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3c2674465a167f0e2dab6ff41e0bf7175925593b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/api/LocalPlayerConfig.kt",
+   "line": 44,
+   "explanation": "The validation accepts `player = false` with a source on `LEGACY_9`, but `SendspinPlayerImpl` strips the source on that wire. This leaves neither role available and still sends legacy player state; reject source-only configurations on legacy endpoints."
+  },
+  {
+   "severity": "critical",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 248,
+   "explanation": "Switching to `player = false` during playback restarts the connection but leaves the existing audio pipeline running. Buffered audio continues playing, and if the source-only connection becomes active before the buffer empties, the starvation watcher never aborts the old stream, leaving the sink open and playback status stuck."
+  },
+  {
+   "severity": "problem",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 485,
+   "explanation": "Player state is omitted, but a configured `VolumeControl` remains active in source-only mode. This unnecessarily collects volume changes, sends redundant source states and allows player commands that the connection never advertised to change the device volume."
+  },
+  {
+   "severity": "problem",
+   "file": "sendspin-kmp/src/commonTest/kotlin/io/music_assistant/sendspin/source/PcmChunkerTest.kt",
+   "line": 22,
+   "explanation": "Both new tests pass if the chunker drops every input block: an empty output has zero stale chunks and satisfies `all` on an empty list. Assert the expected chunk counts and the first resumed timestamp so the tests also verify that audio is emitted."
+  },
+  {
+   "severity": "minor",
+   "file": "sendspin-kmp/src/commonTest/kotlin/io/music_assistant/sendspin/source/PcmChunkerTest.kt",
+   "line": 12,
+   "explanation": "Move the private `block` helper below the public test methods to follow the review guidelines."
+  }
+ ],
+ "request_id": "mobile-app-1673-push-3c2674465a16",
+ "seconds": 26.668123432,
+ "credits": 66.6368
+}
