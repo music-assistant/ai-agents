@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2d00db9ce9dad9a082dcc1e47c50dda1b65b21e9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The link comes from the QR code the device shows, so a code of the wrong length needs a hand-edited or damaged link. A short code still opens the form with the typed part visible, a prompt for the code and Continue disabled. An overlong one is cut to eight characters and looked up, and the user must still check the device name and code before allowing it.",
+    "file": "src/composables/useDeviceSignIn.ts",
+    "line": 36
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Failures are not swallowed: every one sets a visible error in the dialog, which stays open, with the server's reason or a general message. The global toast is suppressed on purpose to avoid showing it twice, the network share form also keeps its error in the form, and tests cover the shown error for lookup, allow and deny.",
+    "file": "src/composables/useDeviceSignIn.ts",
+    "line": 103
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "What we build: a device without a browser is approved on your phone or in the web app, where you are already signed in, and is then signed in as you.",
+    "status": "met",
+    "evidence": "Web app part: src/composables/useDeviceSignIn.ts looks up, approves and denies the code, and src/components/DeviceSignInDialog.vue shows the device, code and account; covered by tests/components/DeviceSignInDialog.test.ts."
+   },
+   {
+    "requirement": "Typing a password stays possible.",
+    "status": "met",
+    "evidence": "The PR leaves the web app's password sign-in in place; tests/views/Login.test.ts covers a password sign-in with a device code in the address. The password form on the Apple TV is in music-assistant/tvos#46."
+   },
+   {
+    "requirement": "models: the two models of a device sign-in.",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/models#557, not this PR."
+   },
+   {
+    "requirement": "server: auth/device/start and poll for the device, auth/device/get, approve and deny for the user who approves.",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/server#9563, not this PR."
+   },
+   {
+    "requirement": "web: approve through the link of the QR code, or by entering the code under Profile > Security.",
+    "status": "met",
+    "evidence": "The link is picked up at src/App.vue:458 and the card is at src/views/profile/SecuritySettings.vue:7; covered by tests/App.test.ts, tests/components/DeviceSignIn.test.ts and tests/components/DeviceSignInDialog.test.ts."
+   },
+   {
+    "requirement": "Apple TV: code and QR screen, polling, token in the Keychain, the password form as second option.",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/tvos#46, not this PR."
+   },
+   {
+    "requirement": "docs",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/music-assistant.io#1524, not this PR."
+   },
+   {
+    "requirement": "later: approve in the mobile app itself, and the same sign-in for other apps.",
+    "status": "not-applicable",
+    "evidence": "The backlog item marks this as later work."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and meets the web app requirements in music-assistant/backlog#199. No changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The web app part of music-assistant/backlog#199: approve or deny a device sign-in through the QR code's link, or by entering the code under Profile > Security.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed. The web app part of the linked backlog item is met and covered by tests."
+ },
+ "request_id": "frontend-3857-issue-8185374700",
+ "seconds": 42.203871486,
+ "credits": 48.05038
+}
