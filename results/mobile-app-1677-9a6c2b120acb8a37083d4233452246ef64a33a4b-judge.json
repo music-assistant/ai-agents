@@ -1,0 +1,141 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9a6c2b120acb8a37083d4233452246ef64a33a4b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "MassServiceBrowser only logs the .failed state and IosMdnsBrowser has no error path, so the flow stays open without a value and the give-up timer settles on AWAY after 8 s. The KDoc says a failed search leaves the value as it is, and this PR made only the Android browser pass the failure on.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/HomeDetector.kt",
+    "line": 109
+   },
+   {
+    "ids": [
+     "A2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "AppIntentsHelper.players reads displayedPlayers, which holds only the local player while away. The Shortcuts picker then offers no other player, and AppIntentsBridge falls back to the raw id as the name of a saved one. Running a saved shortcut still works, because PlayLinkRunner reads playersData.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 446
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The link is only the default network's handle plus the cellular flag. Under an always-on VPN the handle can stay the same when the Wi-Fi below it changes, so the link equals homeLink again and onInputs skips the search. Remote users of a self-hosted server often run such a VPN.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/utils/NetworkMonitor.android.kt",
+    "line": 32
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "pageable now keeps an unavailable local player while away, so a stale queue item keeps doesAnythingHavePlayableItem true while isSessionEligible rejects the player. It needs a lasting loss of the audio link while away, and the effect is a lingering notification.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/PlayerData.kt",
+    "line": 109
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "lookFor starts its 3 s timeout only after a first value. Android sends an empty list at once, but the iOS browser emits only from browseResultsChangedHandler, with no initial empty value. On a network without servers the presence can stay UNKNOWN, so the switch is disabled and the explanation never shows.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/HomeDetector.kt",
+    "line": 78
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The old HOME value can stay after a resume on another network, but it was set because this server is visible at home. Turning the setting on then does not cause the always-away state that the check prevents, so the harm is small.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/LocalOnlyAwayViewModel.kt",
+    "line": 39
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Resolves are serialized only within one browse, so a clash is possible before API 34. The detector searches only while the setting is on and home isn't found yet, and both searches must resolve at the same moment with this settings screen open, which is a narrow window.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/HomeDetector.kt",
+    "line": 78
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The page lists the option among settings that can be changed with the player off, but the switch can be turned on only while the local player is enabled.",
+    "file": "docs/app-documentation/local-sendspin-player-settings.md",
+    "line": 12
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @formatBCE! The opt-in setting is nicely contained, with tests for both home detection and the player lists. Home detection still has gaps on iOS and on Android with a VPN, and the away setting affects iOS Shortcuts too.\n\n**Requested changes**\n\n1. [PROBLEM] On iOS, a failed server search can switch the app to away mode even at home (see the comment on `HomeDetector.kt`).\n2. [PROBLEM] On iOS, the setting can stay disabled indefinitely without explaining why (see the comment on `HomeDetector.kt`).\n3. [PROBLEM] On Android, an always-on VPN can leave the app in home mode after the user switches to another Wi-Fi network (see the comment on `NetworkMonitor.android.kt`).\n4. [PROBLEM] While away, users can no longer choose other players in iOS Shortcuts (see the comment on `MainDataSource.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/HomeDetector.kt",
+    "line": 109,
+    "body": "[PROBLEM] On iOS, the browser logs a failed search but never tells the home detector it failed. After eight seconds the app assumes the user is away and saves this device as the selected player. Pass the error through the iOS browser and end the search with that error, as Android does, so a failed search leaves the home status unchanged.",
+    "suggestion": null
+   },
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/HomeDetector.kt",
+    "line": 78,
+    "body": "[PROBLEM] The timeout starts only after the first result, but on a network with no visible servers the iOS browser may never send one. That leaves the switch disabled without showing the explanation. Start the search with an initial `false` value, for example with `onStart { emit(false) }`, so the timeout starts immediately.",
+    "suggestion": null
+   },
+   {
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/utils/NetworkMonitor.android.kt",
+    "line": 32,
+    "body": "[PROBLEM] With an always-on VPN, Android can report the same network even after the phone joins a different Wi-Fi network. The app then assumes it's still at home and skips the server search. Track the network underneath the VPN, or repeat the search whenever the app returns to the foreground or the network changes while a VPN is the default connection.",
+    "suggestion": null
+   },
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 446,
+    "body": "[PROBLEM] The iOS Shortcuts picker also uses this filtered player list. While away, users can choose only this device, and saved shortcuts for other players show an ID instead of the player name. Build the Shortcuts list without applying the away filter.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Four problems need attention: two gaps in the iOS server search, a stale home state behind an Android VPN, and a narrowed iOS Shortcuts player picker. There is no linked spec, and nobody has raised points on the PR."
+ },
+ "request_id": "mobile-app-1677-push-9a6c2b120acb",
+ "seconds": 118.31962701999998,
+ "credits": 73.636
+}
