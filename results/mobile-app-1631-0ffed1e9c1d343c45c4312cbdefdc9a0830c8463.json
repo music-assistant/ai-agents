@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0ffed1e9c1d343c45c4312cbdefdc9a0830c8463",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 42,
+   "explanation": "The preview request discards the successful session response and relies on a separate event for the switching status. If the response arrives before that event, the old session's `previewSwitching` can be false, so the page tells the user they hear the new correction while the speaker is still playing buffered audio."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 41,
+   "explanation": "A preview queued before another device starts a blind comparison is still sent after the comparison is reported. The comparison guard only runs when selecting or leaving, not when dequeuing the request, so a waiting choice can interrupt the other device's comparison."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 48,
+   "explanation": "An error from a superseded preview is published even when a newer choice is pending, and a successful newer request preserves that error through `error ?: current.error`. This can tell the user that changing the correction failed even though their latest choice succeeded."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/roomcorrection/PlayerVolume.kt",
+   "line": 30,
+   "explanation": "The optimistic volume is reset only when the reported volume changes. If the volume command fails or the speaker rejects it and remains at the original level, the slider and number continue showing the requested volume indefinitely rather than the actual volume."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt",
+   "line": 216,
+   "explanation": "The new music-picker tests verify searching and listing but never select a result. Add a test that taps a result and verifies immediate playback on the measured player with the existing queue preserved, since this is the central new playback behavior."
+  }
+ ],
+ "request_id": "mobile-app-1631-push-0ffed1e9c1d3",
+ "seconds": 30.533091419000016,
+ "credits": 42.79472
+}
