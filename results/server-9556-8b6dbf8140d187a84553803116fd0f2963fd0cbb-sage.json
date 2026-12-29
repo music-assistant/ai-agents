@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8b6dbf8140d187a84553803116fd0f2963fd0cbb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/util.py",
+   "line": 652,
+   "explanation": "`_SEARCH_PATTERN` also contains `feat`/`featuring`/`ft`, which can now match anywhere in the \" - \" part, so \"Suite - Homecoming feat. Alice\" is cut to \"Suite\" instead of \"Suite - Homecoming\" (the bare-credit strip further down already handled it). Different parts by the same artist then share one title key in recency and `compare_track_title`; allow the feat words only at the start of the part, use `_VERSION_PATTERN` for the any-word match, and add a test.",
+   "principle": "Fix a problem at its root cause and correct owning location, not with a change to a broadly-shared helper with wide blast radius.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/util.py",
+   "line": 652,
+   "explanation": "The version word has no closing `\\b`, and it is now tried on every word of the part, so ordinary words that merely start with one (\"Lives\", \"Edith\", \"Discovery\") cut real titles: \"Hamilton - Who Lives, Who Dies, Who Tells Your Story\" becomes \"Hamilton\", where it was left intact before. This helper also feeds track matching, radio metadata lookup, AcoustID and the music quiz, so match whole words (listing wanted forms such as \"mixed\" explicitly) and add a negative test.",
+   "principle": "Fix a problem at its root cause and correct owning location, not with a change to a broadly-shared helper with wide blast radius.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "server-9556-issue-8170549917",
+ "seconds": 44.679343449,
+ "credits": 47.23182
+}
