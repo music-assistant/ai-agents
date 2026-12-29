@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "fbdd0503a8d37ba37b7316d2212b29163b1c1b39",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 607,
+   "explanation": "The first headset press still falls through to Android's default handler, which schedules a play/pause toggle. Consuming only the second press leaves that toggle pending, so a double press can seek forward and also pause or resume playback."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 289,
+   "explanation": "Republishing lastData immediately after a surface change pairs the previous player's cached metadata and controls with the new surface. When connecting to Android Auto while a remote player is selected, the car can receive remote-player state until the local writer catches up or the 1.5-second block debounce expires."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt",
+   "line": 148,
+   "explanation": "Each awaitControls call acquires another reference-counted session without releasing it. Cancelling managerScope in teardown does not cancel the independent writerScope, leaving the session and its collectors alive after these tests."
+  },
+  {
+   "severity": "problem",
+   "file": "docs/ANDROID-AUTO.md",
+   "line": 255,
+   "explanation": "The documentation incorrectly says standard skip actions remain advertised to headsets and Bluetooth remotes. There is one shared playback state, and the phone layout removes those flags for every controller, so remotes that rely on advertised capabilities may not offer skip controls."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt",
+   "line": 573,
+   "explanation": "The added comment describes recording seek commands, but the following handler processes play_pause and records no seek commands. Remove this unrelated and misleading comment."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "The KDoc includes an unexplained reviewer-model attribution and PR number rather than documenting the layout constraint itself. Remove that attribution and clarify that long-form phone layouts can show four custom actions, unlike the two stated above."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 278,
+   "explanation": "The new private refreshPlaybackState method precedes public members and has a multi-line implementation-oriented docstring. Move it alongside the private writers and shorten the documentation to one line."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaNotificationManager.kt",
+   "line": 81,
+   "explanation": "The new private-method KDoc repeats the ordering and compact-index implementation in several lines. A one-line description of the returned notification actions is sufficient."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt",
+   "line": 128,
+   "explanation": "The new private assertion helpers sit above public tests, and expectLongFormPausedPhoneLayout has a multi-line implementation-oriented docstring. Move the helpers below the tests and shorten the docstring."
+  }
+ ],
+ "request_id": "mobile-app-1610-push-fbdd0503a8d3",
+ "seconds": 31.97594502700001,
+ "credits": 55.1374
+}
