@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b8dbbf05e5410aa9b08b6236843963c3ea0af9fd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+   "line": 49,
+   "explanation": "Tapping the character that is already selected sends another design request for the same sound, so Save is disabled and \"Updating\" shows until the server answers, although nothing changed. The sliders and the Off/On switch already skip an unchanged choice.",
+   "fix": "Only call onChange when the tapped preset differs from sound.preset."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new design and follows_speaker fields have defaults, so existing constructors and sessions without these fields still work.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 130
+  },
+  {
+   "fact": "pageOf takes changingSound with a default of false, so callers that don't pass it still get the result page.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionPage.kt",
+   "line": 37
+  },
+  {
+   "fact": "CorrectionSwitch defaults compact to false, so the existing result page keeps its label and height.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CorrectionSwitch.kt",
+   "line": 26
+  },
+  {
+   "fact": "Save stays disabled while any sound change is unanswered, because updating is derived from the count of requested and answered designs, also after the correction is switched off.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 50
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: tapping the selected character again triggers a needless redesign. The earlier Save timing issue is fixed and covered by tests.",
+ "request_id": "mobile-app-1632-push-b8dbbf05e541",
+ "seconds": 100.272572816,
+ "credits": 91.39146
+}
