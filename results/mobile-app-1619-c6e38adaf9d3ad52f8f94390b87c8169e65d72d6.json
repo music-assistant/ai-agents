@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c6e38adaf9d3ad52f8f94390b87c8169e65d72d6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 69,
+   "explanation": "Closing and reopening the same player's dialog while a save is pending resets the saving flag, but the save continues in viewModelScope. The reopened dialog can therefore submit another whole-config save before the first finishes, reintroducing the lost-change bug."
+  },
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 219,
+   "explanation": "Unlike the initial read, the failed-save reload unconditionally replaces the config with the GET response. If another client's update arrives while that request is pending, the older response overwrites it and the next toggle can save the stale configuration back to the server."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModel.kt",
+   "line": 155,
+   "explanation": "A successful preset save restores the entire pre-request state, including upToDate=true. If the connection drops while the request is pending, this can re-enable editing before the reconnect read finishes, or overwrite the refreshed config and presets if it has already finished."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/ui/compose/home/players/DspSettingsViewModelTest.kt",
+   "line": 304,
+   "explanation": "The new public test is placed below the private preset helper. Move it alongside the other tests so private helpers remain below public methods."
+  }
+ ],
+ "request_id": "mobile-app-1619-push-c6e38adaf9d3",
+ "seconds": 25.014533548000003,
+ "credits": 83.30056
+}
