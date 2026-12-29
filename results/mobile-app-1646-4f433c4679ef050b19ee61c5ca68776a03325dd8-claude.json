@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4f433c4679ef050b19ee61c5ca68776a03325dd8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/room-correction.md",
+   "line": 67,
+   "explanation": "This still says that unsaved changes of a saved correction are always discarded when the user leaves the page. `release` now keeps them while another device runs a blind comparison, so the note no longer matches the code.",
+   "fix": "Add the exception: the changes stay open while another device compares blindly."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt",
+   "line": 222,
+   "explanation": "The test `finishing with all recommended spots does not ask again` only moved further down the file, with no change to its content. This makes the diff larger and looks like an edited test.",
+   "fix": "Put the test back where it was and add the new virtual bass tests next to it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "SoundStep is the only caller of SoundCard, and it passes both new parameters, so the changed signature affects no other page.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundStep.kt",
+   "line": 68
+  },
+  {
+   "fact": "The advanced settings show and count only options that have a text in OPTION_TEXTS. Virtual bass has none there, so leaving it out of the reset matches what the advanced card shows.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/AdvancedChoices.kt",
+   "line": 123
+  },
+  {
+   "fact": "The switch shows only when the server lists virtual_bass in the available options, so a server without the option gets no new control.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundCard.kt",
+   "line": 93
+  },
+  {
+   "fact": "takingOver is set again each time a session begins, from whether another microphone was connected at that moment, so it does not carry over to a later measurement.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 641
+  },
+  {
+   "fact": "When release skips the discard during a blind comparison on another device, it can fall through to preview.end(), which returns early in that case, so the comparison is not interrupted.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 156
+  }
+ ],
+ "unread": [],
+ "summary": "The virtual bass switch and the microphone and precision fixes look correct and are covered by tests. Two minor points: an outdated line in the internal documentation and a test that was moved without need.",
+ "request_id": "mobile-app-1646-push-4f433c4679ef",
+ "seconds": 96.107715179,
+ "credits": 86.02064
+}
