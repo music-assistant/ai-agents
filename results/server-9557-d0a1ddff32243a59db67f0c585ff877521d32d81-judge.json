@@ -11,7 +11,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The extra search is real, but needs the optional upgrade quality setting and a lossy surround copy ranked first. It runs once per queue item within a fixed time budget, recent misses are remembered, and it can still find a better surround copy. The right copy plays either way.",
+    "reason": "The extra search is real: a lossy 5.1 copy that ranks first on channels still counts as below the upgrade quality, and the search ignores channels. It needs the upgrade setting, which is off by default, a surround player and a library track with a lossy 5.1 copy. It runs once per queue item within one time budget, skips services that recently had no match, and still plays the right copy.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 5032
    },
@@ -22,7 +22,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The README says the source with the most fitting copies wins, but the container key compares the share of copies that do not fit.",
+    "reason": "The README says the source with the most fitting copies wins, but the ranking key compares the share of copies that do not fit. The streams README words it correctly.",
     "file": "music_assistant/controllers/player_queues/README.md",
     "line": 889
    },
@@ -32,7 +32,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The option text promises the highest quality copy, while channel fit now ranks before quality. It is a small wording gap that breaks nothing.",
+    "reason": "The option text still says the highest quality copy plays, while a copy whose channels fit now ranks ahead of a better one. This only shows for tracks that have both a stereo and a surround copy.",
     "file": "music_assistant/controllers/streams/strings.json",
     "line": 25
    },
@@ -42,9 +42,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The PR description leaves an album with both copies on one source to #9558, so it is outside this PR's scope. The earlier review of this same head already accepted that split.",
-    "file": "music_assistant/controllers/music/media/album_tracks.py",
-    "line": 47
+    "reason": "The PR description explicitly leaves an album with both copies on one source to #9558, and the earlier review of this same commit accepted that split. That part of the backlog item is outside this PR.",
+    "file": "music_assistant/controllers/streams/stream_sources.py",
+    "line": 375
    },
    {
     "ids": [
@@ -52,7 +52,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper has a multi-line docstring with a parameter list, which the team's review guidelines flag as minor.",
+    "reason": "The private helper has a multi-line docstring with a parameter list, where the team's review guidelines ask for one line. Style only.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 6551
    },
@@ -62,7 +62,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper has a multi-line docstring with a parameter list, which the team's review guidelines flag as minor.",
+    "reason": "The private helper has a multi-line docstring with a parameter list, where the team's review guidelines ask for one line. Style only.",
     "file": "music_assistant/controllers/streams/delivery.py",
     "line": 676
    }
@@ -71,12 +71,12 @@
    {
     "requirement": "A player or Sendspin set that plays more than two channels gets the surround copy, a stereo player the stereo copy.",
     "status": "met",
-    "evidence": "music_assistant/controllers/streams/stream_sources.py:384; tests/controllers/streams/test_stream_sources.py:416 and tests/controllers/streams/test_streamdetails_provider_attempts.py:345"
+    "evidence": "_fits_channels and _sort_key in music_assistant/controllers/streams/stream_sources.py; test_the_copy_whose_channels_fit_the_player_plays in tests/controllers/streams/test_streamdetails_provider_attempts.py and test_an_idle_multi_channel_player_is_prepared_for_its_layout in tests/providers/sendspin/test_idle_pull_width.py"
    },
    {
     "requirement": "Automatic, no setting. A source you picked yourself, \"prefer local\" and your own accounts still come first; quality decides after that.",
     "status": "met",
-    "evidence": "The sort key in music_assistant/controllers/streams/stream_sources.py puts channel fit after the pin, local sources and own accounts, and before quality; tests/controllers/streams/test_stream_sources.py:416"
+    "evidence": "_sort_key in music_assistant/controllers/streams/stream_sources.py ranks channels after the pin, local first and own accounts, and before quality; test_rank_stream_sources_channels in tests/controllers/streams/test_stream_sources.py"
    },
    {
     "requirement": "Also for an album that has both copies on one source.",
@@ -86,12 +86,12 @@
    {
     "requirement": "A group that plays in stereo gets the stereo copy.",
     "status": "met",
-    "evidence": "tests/controllers/streams/test_stream_channel_count.py:488; idle groups in tests/providers/sendspin/test_idle_pull_width.py:124"
+    "evidence": "test_the_sources_of_a_queue_are_ranked_for_stereo_on_a_group in tests/controllers/streams/test_stream_channel_count.py; test_an_idle_group_is_prepared_for_what_it_pulls_once_it_is_formed in tests/providers/sendspin/test_idle_pull_width.py"
    },
    {
     "requirement": "server: the source selection ranks on the channels of the player, for tracks, albums and the upgrade to a better source.",
     "status": "met",
-    "evidence": "tests/controllers/streams/test_stream_sources.py:416 (tracks), tests/controllers/player_queues/test_media_resolver_origin.py:428 (albums), tests/controllers/streams/test_stream_sources.py:598 (upgrade)"
+    "evidence": "_sort_key, _container_key and rank_stream_sources in music_assistant/controllers/streams/stream_sources.py; test_an_upgrade_leaves_the_copies_that_fit_ahead in tests/controllers/streams/test_stream_sources.py and test_an_album_plays_from_the_source_whose_channels_fit_the_player in tests/controllers/player_queues/test_media_resolver_origin.py"
    },
    {
     "requirement": "server: an album with two copies of a track on one source picks by that rule.",
@@ -101,12 +101,13 @@
   ],
   "human_points": [
    {
-    "point": "An album queued on an idle Sendspin surround group could play in stereo for the entire album; work out the group's width before it forms and add a test.",
+    "point": "An album queued on an idle Sendspin surround group was treated as stereo, because the group had no leader yet. The width should follow the member that would lead and the members that would join, with a test.",
     "raised_by": [
-     "review-5080878266",
-     "pullreview-6538853654"
+     "review-5080878266"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6539039378"
+    ],
     "status": "addressed"
    }
   ],
@@ -119,23 +120,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Source selection consistently matches the player's channels for tracks, albums and upgrades, with good test coverage.\n\nThe earlier issue with idle Sendspin surround groups is fixed. Queuing an album before the group starts playing no longer locks it into stereo, and tests cover that case.\n\nAlbums with both copies on the same source are left to #9558. The lab runs passed on real stereo devices, but playback on a real surround speaker remains untested.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Source selection consistently accounts for the player's channels across tracks, albums and upgrades, with good test coverage.\n\nThe earlier issue with idle Sendspin surround groups is fixed. Queuing an album before the group starts playing no longer locks it into stereo, and the tests cover that case.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin surround speaker",
+   "device": "Sendspin speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Ranks sources by the player's channels for tracks, albums and the upgrade to a better source (backlog#790). An album with both copies on one source is left to #9558.",
+    "covers": "Covers backlog#790 for tracks, albums across sources, upgrades to a better source, and groups. An album with both copies on one source is left to #9558.",
     "draft": null
    }
   },
-  "summary": "No blocking issues; only minor points remain. The part of the spec this PR covers is met, and albums with both copies on one source are left to #9558."
+  "summary": "No requested changes: only minor points remain, and the parts of the backlog item this PR covers are met. An album with both copies on one source is left to #9558."
  },
- "request_id": "server-9557-issue-8178508865",
- "seconds": 62.650111759,
- "credits": 58.10042
+ "request_id": "server-9557-refresh-d0a1ddff3224-2612290748",
+ "seconds": 48.05645845100001,
+ "credits": 57.06844
 }
