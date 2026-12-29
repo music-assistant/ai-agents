@@ -6,63 +6,63 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already raised on this same commit and waived by the maintainer: a speaker that is switched off leaves a group whose members can change, as in a Sync Group. The description now says so too.",
-    "file": "music_assistant/providers/universal_group/player.py",
-    "line": 538
-   },
-   {
-    "ids": [
      "A2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already raised on this same commit and waived by the maintainer: in a group kept on with Fake power control, a later play leaves the smart plug off, as in a Sync Group.",
-    "file": "music_assistant/providers/universal_group/player.py",
-    "line": 858
-   },
-   {
-    "ids": [
-     "B2"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "cmd_power switches on only the members the group lists, before power() adds the configured members that left. A configured speaker that left and is off at a plug that cuts its power is then filtered out by _capture_members, so the first power on neither switches it on nor lists it. This differs from the waived play case, whose waiver relies on a power cycle bringing the speaker back. It needs Fake power control and such a plug, and a second power cycle recovers it, so it is not critical.",
+    "reason": "cmd_power switches on only the members the group lists (group_members, and static_group_members, which is now empty for a dynamic group) before power() adds back the configured members that left. One that is off at a plug that cuts its power is then filtered out by _capture_members, so the first power on leaves it off. Switching such a speaker off in the app gets there: the ungroup runs before the plug goes off, so the speaker loses its place. GROUP-111 says it is back, and no test covers it with a plug. It needs a group with a power control and a speaker on such a plug, and a second power cycle recovers it, so it is not critical. The earlier waiver covers a play while the group stays on, not this.",
     "file": "music_assistant/providers/universal_group/player.py",
     "line": 294
    },
    {
     "ids": [
-     "A3",
-     "B1"
+     "A1",
+     "B3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A member that drops off a group that plays or is on is taken off the published list automatically, so a user normally no longer sees it there to remove. A removal request sent anyway is filtered out by _accept_removals. Once the group is idle and lists the speaker again, removing it works and is tested. Only the GROUP-110 text is broader than the behavior.",
+    "reason": "The code can't tell a user's removal from a dropout, but a member that goes offline while the group plays or is on is taken off the member list automatically, so there is normally nothing left for the user to remove. Only a removal in the short moment before that is affected. Removal from an idle group works and is tested.",
     "file": "music_assistant/providers/universal_group/player.py",
-    "line": 540
+    "line": 538
    },
    {
     "ids": [
-     "A4"
+     "B1",
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this same commit and waived by the maintainer: switching a speaker off takes it out of a group whose members can change, on purpose, as in a sync group. The description now says so too.",
+    "file": "music_assistant/providers/universal_group/player.py",
+    "line": 541
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this same commit and waived by the maintainer: a group that stays on leaves the plug off until it is switched off and on again, as a sync group does.",
+    "file": "music_assistant/providers/universal_group/player.py",
+    "line": 856
+   },
+   {
+    "ids": [
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "set_members stops the removed speaker but does not stop the group's stream or queue when no member is left. The poll and the idle grace clean this up later, so at worst the group shows as playing for a short while.",
+    "reason": "set_members only publishes the state after the last member is removed and does not re-evaluate playback. If the speaker reports its stop late, the group can show as playing until the next poll and the idle grace. It corrects itself.",
     "file": "music_assistant/providers/universal_group/player.py",
     "line": 552
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The docstring of this private method spans several lines and describes internal steps. The PR edits it but keeps that form.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The multi-line docstring was there before this PR, which only corrects the words that no longer held. Rewriting it is not needed here.",
     "file": "music_assistant/providers/universal_group/player.py",
     "line": 697
    }
@@ -70,7 +70,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A speaker that is switched off but stays reachable loses its place in the group and is skipped at later starts.",
+    "point": "Switching a speaker off while it stays reachable takes it out of the group, so later starts skip it.",
     "raised_by": [
      "review-5080084066"
     ],
@@ -80,7 +80,7 @@
     "status": "waived"
    },
    {
-    "point": "A group kept on with Fake power control no longer switches a speaker's smart plug back on when playback restarts.",
+    "point": "A group kept on with Fake power control does not switch a speaker's smart plug back on at the next play.",
     "raised_by": [
      "review-5080084072"
     ],
@@ -98,12 +98,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The tests cover joining and leaving well, and the results on real speakers are encouraging. One case still needs a fix when switching the group back on, separate from restarting playback while the group stays on.\n\n**Requested changes**\n\n1. [PROBLEM] With Fake power control, it can take two switches off and on to bring back a configured speaker that's off at its smart plug (see the comment on `player.py` at line 294).\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @marcelveldt! The tests cover a good range of cases for remembering which speakers joined or left. One issue remains when switching the group back on.\n\n**Requested changes**\n\n1. [PROBLEM] A speaker listed in the group\u2019s settings can stay off at its smart plug the first time you switch the group off and back on (see the comment on `player.py` at line 294).\n\nReply here if you'd like the technical details on any of these.",
   "inline": [
    {
     "file": "music_assistant/providers/universal_group/player.py",
     "line": 294,
-    "body": "[PROBLEM] If Music Assistant switches a configured speaker off, either manually or after it's been idle, the speaker leaves the group and its smart plug cuts the power. When you switch the group off and on, it restores that speaker to the list too late to turn its plug on, so the speaker misses out until you switch the group off and on again. Restore the configured speakers that left before deciding which plugs to turn on, and add a test that switches a speaker off in Music Assistant and brings it back by switching the group off and on once.",
+    "body": "[PROBLEM] If you switch off a speaker in the app while the group is on, it leaves the group and its smart plug cuts the power. When you switch the group off and back on, the group restores the speakers from its settings only after it has switched on the plugs, so this speaker stays off until you switch the group off and on a second time. Include the speakers from the group\u2019s settings before switching on the plugs, and add a test that the speaker comes back the first time.",
     "suggestion": null
    }
   ],
@@ -119,9 +119,9 @@
     "draft": null
    }
   },
-  "summary": "One problem remains: the first power on of a group with Fake power control does not bring back a configured speaker that left and is off at its smart plug. The two earlier points stay waived, and the author confirmed a test on real speakers."
+  "summary": "One problem: switching the group on does not bring back a configured speaker that left and is off at a smart plug that cuts its power. The two earlier points are waived, and the author confirmed a test on real speakers, which did not cover a speaker on a smart plug."
  },
- "request_id": "server-9550-issue-8177873959",
- "seconds": 124.108068496,
- "credits": 90.16004
+ "request_id": "server-9550-refresh-fc761d00969c-2612290721",
+ "seconds": 137.14037048800003,
+ "credits": 95.42324
 }
