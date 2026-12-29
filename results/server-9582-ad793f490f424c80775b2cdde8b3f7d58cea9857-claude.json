@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ad793f490f424c80775b2cdde8b3f7d58cea9857",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only a stream with a passthrough file answers index.m3u8 with the multivariant playlist. Every other VOD HLS stream still returns playlist() there, so encoded FLAC and E-AC-3 items are unchanged.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2884
+  },
+  {
+   "fact": "The shared route pattern now also accepts media.m3u8 for flow, live item and live source urls. All three end in _serve_live_part, which answers it with a 404 before the part is parsed as a segment number.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3328
+  },
+  {
+   "fact": "Only index.m3u8 is treated as naming no start. media.m3u8 therefore resolves by its ?start= like the segments do, and reaches the kept stream its multivariant playlist came from, also after a repeat moved the start.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4586
+  },
+  {
+   "fact": "resolve_stream_url still hands out index.m3u8, and is_hls_url matches only that name on the url path, so the Sonos callers that add ?round= keep working.",
+   "file": "music_assistant/controllers/streams/hls_stream.py",
+   "line": 160
+  },
+  {
+   "fact": "The probed bit rate is stored in kbit/s, so multiplying it by 1000 gives BANDWIDTH in bits per second as HLS requires.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1733
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: the multivariant playlist is limited to passed through items, and other HLS streams keep their current playlist. Whether it makes the height speakers play still needs the hardware test the description mentions.",
+ "request_id": "server-9582-issue-8199152943",
+ "seconds": 78.755354339,
+ "credits": 87.724
+}
