@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ac0136c2ab64a54e07333a5c4581c5e1a0e7abc2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/ItemSelection.kt",
+   "line": 80,
+   "explanation": "A selected position that no longer exists stays selected: remove one song, select the last song before the list reloads, and the shorter list has nothing at that position. The bar still counts it while no row is marked, so \"Remove from playlist\" sends an outdated position and \"Add to playlist\" sends an unmarked song, which the comment says can't happen.",
+   "fix": "Also drop selected positions that are missing from the full, unfiltered playlist, while keeping those that only the text filter hides."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production caller of Request.Playlist.removeTracks passes the new uris argument, and builds positions and uris from the same filtered list, so they stay in the same order.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/viewmodel/ActionsViewModel.kt",
+   "line": 160
+  },
+  {
+   "fact": "The removed ItemDetailsViewModel.reload() has no callers left: the playlist removal callback now uses reloadPlaylistTracks.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
+   "line": 229
+  },
+  {
+   "fact": "The reload on every matching update event only loads tracks when the open item is a playlist that isn't dynamic, so album, artist, podcast and other pages keep their behavior.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 1069
+  },
+  {
+   "fact": "Lists other than playlists key their selection on the uri, so an item with the same key always has the same uri and the new check in offer() never deselects anything there.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/ItemSelection.kt",
+   "line": 117
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a selected position that disappears when the playlist gets shorter stays selected without a marked row. Sending the uris and reloading the tracks after a playlist update otherwise look correct and are covered by tests.",
+ "request_id": "mobile-app-1658-push-ac0136c2ab64",
+ "seconds": 160.36870024400002,
+ "credits": 122.45504
+}
