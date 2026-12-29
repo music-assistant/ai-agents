@@ -6,48 +6,48 @@
   "decisions": [
    {
     "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The disc icon is now a 16px outlined Lucide icon, while the description still says there is no visual change and lists outdated bullets. A maintainer already raised this on the PR, so it isn't raised again.",
+    "file": "src/components/ListviewItem.vue",
+    "line": 190
+   },
+   {
+    "ids": [
      "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The tooltip trigger is a bare image with an empty alt and no tabindex, role or label, while PanelviewItem.vue wraps the same badge in a focusable, labelled span. The old v-img had the same gap, so this is an optional improvement and not a regression.",
+    "reason": "The tooltip trigger is a bare image with an empty alt and no tabindex or label, while PanelviewItem.vue uses a focusable, labelled span. The old v-img wasn't focusable or labelled either, so this is an optional improvement, not a regression.",
     "file": "src/components/ListviewItem.vue",
     "line": 257
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The disc icon is now a 16px outlined Lucide icon, while the description still says there is no visual change and lists outdated bullets. This only concerns the description and screenshots, and a maintainer already raised the main points, so it isn't raised again.",
-    "file": "src/components/ListviewItem.vue",
-    "line": 190
    }
   ],
   "spec": [
    {
     "requirement": "ListviewItem.vue: replace v-item-group, the VTooltip import and the md:album font icon.",
     "status": "met",
-    "evidence": "src/components/ListviewItem.vue:190 uses the Lucide Disc icon and src/components/ListviewItem.vue:255 the shadcn Tooltip. No v-item-group, Vuetify import or md: icon remains in the file."
+    "evidence": "src/components/ListviewItem.vue:190 uses Lucide Disc, and lines 255-265 use the shadcn Tooltip. No v-item-group or Vuetify import remains in the file."
    },
    {
     "requirement": "No <v-*> remains in ListviewItem.vue.",
     "status": "met",
-    "evidence": "A search of src/components/ListviewItem.vue finds no <v- tags. The last button is now a shadcn Button at line 318."
+    "evidence": "A search of src/components/ListviewItem.vue finds no <v-*> tags. The touch play button is now the shared Button at line 318."
    },
    {
     "requirement": "Keep the media rows looking and behaving the same.",
     "status": "met",
-    "evidence": "src/components/ListviewItem.vue:264 keeps the tooltip below the badge, lines 321-332 keep the 40px button and 11px play icon, and src/components/MediaItemThumb.vue:9 keeps the hover and muted effects on artwork and placeholders. The disc icon at line 190 differs because the font icon had to be replaced; a maintainer asked for that to be shown and described."
+    "evidence": "src/components/ListviewItem.vue:264 keeps the tooltip below the badge, line 321 keeps the 40px play button, and src/components/MediaItemThumb.vue:9 keeps the hover and muted effects on artwork and placeholders. The disc icon at ListviewItem.vue:190 is smaller and outlined; the maintainer asked for it to be shown and described, not reverted."
    },
    {
-    "requirement": "MediaItemThumb.vue: replace v-img, useTheme and the .v-avatar CSS, keeping lazy loading, placeholders, square sizing and fallbacks.",
+    "requirement": "MediaItemThumb.vue: replace v-img, useTheme and the .v-avatar CSS.",
     "status": "not-applicable",
-    "evidence": "The PR covers only ListviewItem.vue. It adds just a class to src/components/MediaItemThumb.vue:9."
+    "evidence": "This PR covers only ListviewItem.vue. MediaItemThumb.vue only gets a class for the row's selectors."
    },
    {
-    "requirement": "MediaItemImages.vue and the CSS in DetailAdminCard.vue that targets Vuetify classes.",
+    "requirement": "MediaItemImages.vue and the DetailAdminCard.vue CSS that targets Vuetify classes.",
     "status": "not-applicable",
     "evidence": "Already ticked in backlog#246 and not part of this PR."
    },
@@ -62,19 +62,19 @@
     "evidence": "Already ticked in backlog#246 and not part of this PR."
    },
    {
-    "requirement": "ItemsListing.vue: replace the grid and dividers, v-infinite-scroll and v-virtual-scroll.",
+    "requirement": "ItemsListing.vue: grid and dividers, v-infinite-scroll and v-virtual-scroll.",
     "status": "not-applicable",
-    "evidence": "The PR covers only ListviewItem.vue and doesn't change ItemsListing.vue."
+    "evidence": "This PR covers only ListviewItem.vue."
    },
    {
     "requirement": "Paging, retry and end states, selection, scroll restoration and long-list performance still work.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change ItemsListing.vue or the selection code in ListviewItem.vue."
+    "evidence": "The PR doesn't change the listing logic or the selection code in ListviewItem.vue."
    }
   ],
   "human_points": [
    {
-    "point": "Update the screenshots to show the disc number, the hi-res badge with its tooltip, and the touch play button.",
+    "point": "Add screenshots that show the disc number, the hi-res badge with its tooltip, and the touch play button.",
     "raised_by": [
      "pullreview-6536781414"
     ],
@@ -90,7 +90,7 @@
     "status": "open"
    },
    {
-    "point": "Show the disc icon change from 24px filled to 16px outlined, and mention it in the description, which still says there is no visual change.",
+    "point": "Show the changed disc icon and mention it in the description, which says there is no visual change.",
     "raised_by": [
      "pullreview-6536781414"
     ],
@@ -106,7 +106,7 @@
     "status": "open"
    },
    {
-    "point": "Keep the touch play button at 40\u00d740px and round. The code now does this, but the maintainer hasn't confirmed it yet.",
+    "point": "Keep the touch play button at 40px and round.",
     "raised_by": [
      "review-5079096371"
     ],
@@ -114,7 +114,7 @@
     "status": "open"
    },
    {
-    "point": "Open the hi-res tooltip below the badge. The code now does this, but the maintainer hasn't confirmed it yet.",
+    "point": "Open the hi-res tooltip below the badge, as before.",
     "raised_by": [
      "review-5079096395"
     ],
@@ -122,7 +122,7 @@
     "status": "open"
    },
    {
-    "point": "Preferably merge #3796 first because it conflicts with this PR, or put the class directly on the v-img without a wrapper. The wrapper is gone, but the maintainer hasn't confirmed this yet.",
+    "point": "Preferably merge #3796 first because it conflicts with this PR; otherwise put the media-item-thumb class on the v-img and drop the wrapper.",
     "raised_by": [
      "review-5079096408"
     ],
@@ -130,8 +130,9 @@
     "status": "open"
    },
    {
-    "point": "Keep the mobile play icon at 11px inside its 22px circle.",
+    "point": "Keep the mobile play icon at 11px inside its circle.",
     "raised_by": [
+     "pullreview-6532423061",
      "review-5075518855"
     ],
     "settled_by": [
@@ -142,6 +143,7 @@
    {
     "point": "Keep the hover and muted effects on placeholders for items without artwork.",
     "raised_by": [
+     "pullreview-6532423061",
      "review-5075518874"
     ],
     "settled_by": [
@@ -156,7 +158,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! The code looks good and meets the requirements for `ListviewItem.vue` in backlog#246. A maintainer will take it from here.",
+  "review": "Thanks @dmoo500! This looks good and meets the requirements for `ListviewItem.vue` in backlog#246. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -166,13 +168,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the ListviewItem.vue item of backlog#246: replaces its remaining Vuetify elements, the VTooltip import and the md:album icon.",
+    "covers": "Covers the ListviewItem.vue item of backlog#246: replaces its remaining Vuetify icon, image, tooltip and button. MediaItemThumb.vue and the remaining ItemsListing.vue work are not covered.",
     "draft": null
    }
   },
-  "summary": "No code changes are needed, and the ListviewItem.vue part of backlog#246 is met. A maintainer's requests about the screenshots and description are still open, and their three inline points are fixed in the code but not yet confirmed by them."
+  "summary": "No blocking issues in the code, and the ListviewItem.vue part of backlog#246 is met. The maintainer's requests for new screenshots and an updated description are still open."
  },
- "request_id": "frontend-3832-refresh-fe9989e5abfa-2612291213",
- "seconds": 42.49227662400001,
- "credits": 36.30878
+ "request_id": "frontend-3832-refresh-fe9989e5abfa-2612291240",
+ "seconds": 53.546356823999986,
+ "credits": 41.89836
 }
