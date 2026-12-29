@@ -10,46 +10,41 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter list, which the review guidelines count as a minor style point. The neighbouring private method `_served_copy` is written the same way, and behaviour is not affected.",
+    "reason": "The new private method has a multi-line docstring with a parameter list, which the review guidelines call a minor style point. It matches the neighbouring private methods and has no effect on behaviour.",
     "file": "music_assistant/controllers/player_queues/media_resolver.py",
     "line": 1570
    }
   ],
   "spec": [
    {
-    "requirement": "A player or Sendspin set that plays more than two channels gets the surround copy, a stereo player the stereo copy.",
+    "requirement": "Server: an album with two copies of a track on one source picks by the channels-then-quality rule.",
     "status": "met",
-    "evidence": "For album copies on one source, `_best_served_copy` ranks with the queue's channel policy (music_assistant/controllers/player_queues/media_resolver.py:1330). Covered by test_an_album_plays_the_copy_of_each_track_that_ranks_first_on_its_source in tests/controllers/player_queues/test_media_resolver_origin.py, with surround and stereo player cases."
+    "evidence": "music_assistant/controllers/player_queues/media_resolver.py:1331 ranks the copies recorded at music_assistant/controllers/music/media/album_tracks.py:496; covered by test_an_album_plays_the_copy_of_each_track_that_ranks_first_on_its_source in tests/controllers/player_queues/test_media_resolver_origin.py. The two exceptions named in the description are outside this PR's scope."
+   },
+   {
+    "requirement": "A player that plays more than two channels gets the surround copy, a stereo player the stereo copy.",
+    "status": "met",
+    "evidence": "For albums with both copies on one source: music_assistant/controllers/player_queues/media_resolver.py:1578, with the surround player and stereo player cases in tests/controllers/player_queues/test_media_resolver_origin.py."
    },
    {
     "requirement": "Automatic, no setting. A source you picked yourself, \"prefer local\" and your own accounts still come first; quality decides after that.",
     "status": "met",
-    "evidence": "The PR adds no setting. The choice between sources still goes through `select_container_source` (music_assistant/controllers/player_queues/media_resolver.py:1350); the new ranking only compares copies within one source."
-   },
-   {
-    "requirement": "Also for an album that has both copies on one source.",
-    "status": "met",
-    "evidence": "The listing keeps every mapped copy id (music_assistant/controllers/music/media/album_tracks.py:495) and the resolver ranks them. Covered for two folders and for one folder by test_an_album_plays_the_copy_of_each_track_that_ranks_first_on_its_source. A maintainer left two editions of an album on one streaming service, for tracks not in the library, out of this PR."
+    "evidence": "No setting is added. The source is still chosen by select_container_source (music_assistant/controllers/player_queues/media_resolver.py:1350); the new ranking only picks among copies on one source."
    },
    {
     "requirement": "A group that plays in stereo gets the stereo copy.",
-    "status": "met",
-    "evidence": "The policy uses `queue_channel_count` (music_assistant/controllers/streams/audio.py:2121). Groups getting stereo is covered by tests/controllers/streams/test_stream_channel_count.py:272, and the stereo choice between album copies by the new resolver tests."
-   },
-   {
-    "requirement": "server: the source selection ranks on the channels of the player, for tracks, albums and the upgrade to a better source (music-assistant/server#9557).",
     "status": "not-applicable",
-    "evidence": "Ticked in the backlog item as done in music-assistant/server#9557; this PR is its follow-up."
+    "evidence": "The channel count of the queue comes from the existing policy (read_stream_source_policy in music_assistant/controllers/streams/stream_sources.py), which this PR reuses and does not change."
    },
    {
-    "requirement": "server: an album with two copies of a track on one source picks by that rule.",
-    "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/media_resolver.py:1330 picks the best-ranked copy per track. Covered by the new tests in tests/controllers/player_queues/test_media_resolver_origin.py and tests/controllers/music/test_album_playback_listing.py."
+    "requirement": "Server: the source selection ranks on the channels of the player, for tracks, albums and the upgrade to a better source.",
+    "status": "not-applicable",
+    "evidence": "Ticked in the backlog item as done in music-assistant/server#9557; this PR is the follow-up."
    }
   ],
   "human_points": [
    {
-    "point": "With two editions of an album on one streaming service, a track outside the library can still play the lower-quality copy.",
+    "point": "Two editions of an album on one streaming service: for a track outside the library, the second copy's ID is dropped, so the lower-quality copy can play.",
     "raised_by": [
      "review-5081029123"
     ],
@@ -65,7 +60,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. It meets the album playback requirements of music-assistant/backlog#790 within the scope you've described, with unit tests covering both stereo and surround players.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. It meets the album playback requirement in music-assistant/backlog#790 within the scope you've outlined, with unit tests covering both stereo and surround players.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -75,13 +70,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the remaining server task of music-assistant/backlog#790: an album with two copies of a track on one source plays the copy that fits the player's channels, then the best quality.",
+    "covers": "An album with two or more copies of a track on one source plays the copy that fits the player's channels, then the best quality.",
     "draft": null
    }
   },
-  "summary": "No requested changes; the album part of music-assistant/backlog#790 is met. The only confirmed finding is a minor docstring style point, left out of the review."
+  "summary": "No requested changes; the album requirement of the backlog item is met within the PR's stated scope. The only finding is a minor docstring style point."
  },
- "request_id": "server-9558-issue-8178862773",
- "seconds": 45.10153231800001,
- "credits": 44.7205
+ "request_id": "server-9558-push-d5f0371e7cfa",
+ "seconds": 30.417459900999987,
+ "credits": 34.3008
 }
