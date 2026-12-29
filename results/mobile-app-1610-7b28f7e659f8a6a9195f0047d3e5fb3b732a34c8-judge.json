@@ -12,7 +12,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already requested on the previous head and still open. notificationActions() keeps only the first two actions, so with the switcher third it never reaches the notification on Android 12 and older. The edited test accepts that loss. It keeps its earlier severity.",
+    "reason": "notificationActions() still keeps only the first two custom actions, and the switcher is now third for long-form content. With several players it disappears on Android 12 and older, and the edited test accepts that. Already requested on this PR and still open; it keeps its earlier severity.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
     "line": 45
    },
@@ -23,7 +23,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already requested on the previous head and still open. The long-form order is Previous, seek back, Play, seek forward, Next, and compact positions 0, 2 and 4 are passed straight to setShowActionsInCompactView, so the collapsed notification shows the track buttons. It keeps its earlier severity.",
+    "reason": "SEEK_PAIR orders the buttons as Previous, seek back, Play, seek forward, Next, and MediaNotificationManager passes 0, 2 and 4 to the compact view. The collapsed notification therefore shows Previous, Play and Next. Already requested on this PR and still open; it keeps its earlier severity.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
     "line": 72
    },
@@ -35,7 +35,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already requested on the previous head and still open. Both skip actions are cleared for long-form content on the phone, and sessionActions() adds no Next or Previous replacement, so the Android 13+ media card cannot change item even with one player. It keeps its earlier severity.",
+    "reason": "Both skip actions are cleared for long-form content on the phone and sessionActions() adds no replacement, so the Android 13+ media card cannot change episode or book. Already requested on this PR and still open; it keeps its earlier severity.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
     "line": 109
    },
@@ -46,29 +46,9 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "refreshPlaybackState() is the only entry point that reads the cached state and writes the session without the lock. unbindAutoHost() changes the surface, which triggers this refresh on another thread, and then calls clearErrorState(). The refresh can therefore write the old error after playback was restored.",
+    "reason": "unbindAutoHost() changes the surface, which starts the refresh on another thread, and then calls the synchronized clearErrorState(). The unlocked refresh can read the old error and write it after playback was restored. Already requested on this head.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
     "line": 252
-   },
-   {
-    "ids": [
-     "C4"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The cached data is what the session already shows when the car connects, so publishing it again exposes no new remote-player details. The local player's data replaces it through the normal debounced update, and controls already target the local player through currentPlayer(). The missing lock is covered separately.",
-    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
-    "line": 343
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Handling these key presses directly was one of the fixes offered in an earlier review of this PR, because the phone no longer advertises Next and Previous for long-form content. It belongs to this change and is not unrelated work.",
-    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
-    "line": 618
    },
    {
     "ids": [
@@ -76,9 +56,29 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The new tests cover only the pure action and ordering functions. Neither the refresh on a car connection change nor the skip keys seeking outside the car is tested, although both fix problems found earlier in this PR. AndroidAutoSessionIsolationTest already has a fake car connection to build on.",
+    "reason": "The new tests cover only the pure action functions. AndroidAutoSessionIsolationTest has a fake car connection but never checks a republish, and no test sends a media key. Already requested on this head.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
     "line": 236
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is not unrelated: the phone no longer advertises Next and Previous for long-form content, so the keys need direct handling. An earlier review on this PR offered exactly this as a fix.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 618
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The refresh rewrites the data the session already held, including the switch-player action, so it does not newly expose the remote player. The session showed that same data until the debounced local update before this change too. The missing lock is covered by a separate decision.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 255
    },
    {
     "ids": [
@@ -86,9 +86,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "wheelSeek handles only the dedicated Next and Previous keys, so a double press on a single-button headset goes to Android's default handling, which depends on Next being advertised. This affects a narrow group and needs a check on a real headset.",
+    "reason": "wheelSeek handles only the dedicated Next and Previous keys, so a double press on a single-button headset falls through to Android's default handling while Next is not advertised. The effect depends on platform code outside the repository and needs a check on a device.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
-    "line": 612
+    "line": 616
    },
    {
     "ids": [
@@ -98,7 +98,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The KDoc says Next and Previous stay advertised on every surface for long-form content, but the code below removes both on the phone.",
+    "reason": "The KDoc says Next and Previous stay advertised on every surface, but the code below removes both on the phone.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
     "line": 98
    },
@@ -109,7 +109,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The KDoc still says switch-player always leads, but long-form content now puts it after the seek pair. The test class comment makes the same outdated claim.",
+    "reason": "The KDoc still says switch-player always leads, but it now follows the seek pair for long-form content.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
     "line": 34
    }
@@ -125,34 +125,73 @@
     "status": "open"
    },
    {
-    "point": "Keep the player switcher in podcast and audiobook notifications on Android 12 and older.",
+    "point": "Keep the player switcher in the long-form notification on Android 12 and older.",
     "raised_by": [
      "review-5026994116",
-     "pullreview-6472381969"
+     "pullreview-6472381969",
+     "pullreview-6540073050"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Show seek back, Play and seek forward in the collapsed notification on Android 12 and older.",
+    "point": "Show seek back, Play and seek forward in the collapsed long-form notification on Android 12 and older.",
     "raised_by": [
      "review-5026994120",
-     "pullreview-6472381969"
+     "pullreview-6472381969",
+     "pullreview-6540073050"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Add Next and Previous as custom buttons on the phone's media card on Android 13 and newer.",
+    "point": "Add Next and Previous as custom buttons for long-form content on Android 13 and newer.",
     "raised_by": [
      "review-5026994125",
-     "pullreview-6472381969"
+     "pullreview-6472381969",
+     "pullreview-6540073050"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Refresh the controls when Android Auto connects or disconnects, even if the playback data is unchanged.",
+    "point": "The playback refresh must not run at the same time as other playback updates and bring back an old error.",
+    "raised_by": [
+     "review-5000220251",
+     "review-5081909137",
+     "pullreview-6540073050"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add tests for the refresh on a car connection change and for headset keys seeking outside the car.",
+    "raised_by": [
+     "review-5081909144",
+     "pullreview-6540073050"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Say whether this was tested on a real Android phone with Android Auto and a Bluetooth headset.",
+    "raised_by": [
+     "issue-7908877002"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep dedicated Next and Previous buttons on headsets and car stereos working for podcasts and audiobooks.",
+    "raised_by": [
+     "review-4999589103",
+     "pullreview-6438207121"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Refresh the controls when Android Auto connects or disconnects, even if the playback data stays the same.",
     "raised_by": [
      "review-4999589121",
      "pullreview-6438207121",
@@ -162,56 +201,22 @@
     "status": "addressed"
    },
    {
-    "point": "Keep headset and car stereo Next and Previous buttons working for podcasts and audiobooks.",
-    "raised_by": [
-     "review-4999589103",
-     "pullreview-6438207121"
-    ],
-    "settled_by": [
-     "pullreview-6472381969"
-    ],
-    "status": "addressed"
-   },
-   {
     "point": "Restore the car connection listener so both connection changes are picked up.",
     "raised_by": [
      "review-5000220245",
      "pullreview-6439007189"
     ],
-    "settled_by": [
-     "pullreview-6472381969"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Remove the extra playback refresh from the earlier version, when the phone and car shared one layout.",
-    "raised_by": [
-     "review-5000220251",
-     "pullreview-6439007189"
-    ],
-    "settled_by": [
-     "pullreview-6472381969"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Give the seek buttons the main spots in the phone notification on Android 13 and newer.",
+    "point": "Give the seek buttons the main spots in the phone's media card on Android 13 and newer.",
     "raised_by": [
      "review-5000220257",
      "pullreview-6439007189"
     ],
-    "settled_by": [
-     "pullreview-6472381969"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Say whether this was tested on a real Android phone with Android Auto and a Bluetooth headset.",
-    "raised_by": [
-     "issue-7908877002"
-    ],
     "settled_by": [],
-    "status": "open"
+    "status": "addressed"
    }
   ],
   "hardware": {
@@ -220,21 +225,8 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @andykelk! The controls now refresh when Android Auto connects or disconnects while playback is paused, the car connection listener is back, and dedicated Next and Previous buttons on headsets and car stereos now seek through podcasts and audiobooks. The seek buttons also take the main spots on Android 13 and newer, but three earlier requests about the phone layout are still open, and the new refresh needs a couple of changes.\n\n**Requested changes**\n\n1. [PROBLEM] On Android 12 and older, podcast and audiobook notifications still lose the player switcher because only the first two custom buttons are kept and the switcher comes third. At `MediaSessionActions.kt:45`, leave out Previous instead and update the test that now accepts the missing switcher.\n2. [PROBLEM] On Android 12 and older, the collapsed notification still shows Previous, Play and Next for podcasts and audiobooks. Change the compact layout at `MediaSessionActions.kt:72` to show seek back, Play and seek forward.\n3. [PROBLEM] On Android 13 and newer, the phone\u2019s media card still has neither Next nor Previous for podcasts and audiobooks, even with just one player. At `SharedMediaSessionManager.kt:109`, add both as custom buttons after the seek buttons, leaving out only Previous when the player switcher needs the space.\n4. [PROBLEM] Disconnecting Android Auto can bring back an error after playback has recovered (see the comment on `SharedMediaSessionManager.kt:252`).\n5. [PROBLEM] Tests don\u2019t cover refreshing controls when the car connection changes or seeking with headset buttons outside the car (see the comment on `SharedMediaSessionManager.kt:236`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
-    "line": 252,
-    "body": "[PROBLEM] If Android Auto disconnects during a playback error, this refresh can read the old error and put it back after playback has recovered. The phone then shows the error until the next update. Use the same lock as the other playback updates so the refresh and the error reset can\u2019t run at the same time.",
-    "suggestion": "    @Synchronized\n    private fun refreshPlaybackState() {"
-   },
-   {
-    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
-    "line": 236,
-    "body": "[PROBLEM] The current tests won\u2019t catch the controls staying on the wrong layout when Android Auto connects or disconnects while playback is paused. They also won\u2019t catch headset Next and Previous buttons no longer seeking through podcasts and audiobooks outside Android Auto. Add tests for both behaviors, using the simulated car connection in `AndroidAutoSessionIsolationTest` to check that the controls refresh even when playback details haven\u2019t changed.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @andykelk! The seek buttons now take the main spots on Android 13 and newer, and dedicated Next and Previous buttons on headsets and car stereos seek through podcasts and audiobooks. The car connection listener is back and the controls refresh when Android Auto connects or disconnects while paused. Five earlier requests remain open, with no new ones.\n\n**Requested changes**\n\n1. [PROBLEM] On Android 12 and older, people with several players lose the player switcher for podcasts and audiobooks because the notification keeps only the first two custom buttons. At `MediaSessionActions.kt:45`, use this expanded row instead: **Seek back, Play, Seek forward, Next, Switch player** (omit Previous), and update the test that currently accepts the missing switcher.\n2. [PROBLEM] On Android 12 and older, the collapsed notification still shows Previous, Play and Next for podcasts and audiobooks. At `MediaSessionActions.kt:72`, show **Seek back, Play, Seek forward** regardless of player count, and keep the single-player expanded row as **Previous, Seek back, Play, Seek forward, Next**.\n3. [PROBLEM] On Android 13 and newer, the phone's media card has neither Next nor Previous for podcasts and audiobooks, even with one player. At `SharedMediaSessionManager.kt:109`, use **Seek back, Seek forward, Next, Previous** as the custom buttons with one player and **Seek back, Seek forward, Switch player, Next** with several; don't reuse that list unchanged on Android 12 and older or add those extra buttons to Android Auto, since both already have standard track buttons.\n4. [PROBLEM] If Android Auto disconnects during a playback error, the phone can show the old error again after playback has recovered. At `SharedMediaSessionManager.kt:252`, use the same lock as the other playback updates so the refresh can't run while the error is being cleared.\n5. [PROBLEM] The tests wouldn't catch the controls staying on the wrong layout after a car connection change or headset buttons no longer seeking outside Android Auto. Add tests for `SharedMediaSessionManager.kt:236` that check the controls refresh when Android Auto connects or disconnects without any change in playback details, and that headset Next and Previous seek through podcasts and audiobooks outside Android Auto.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -247,9 +239,9 @@
     "draft": null
    }
   },
-  "summary": "Three earlier requested changes to the phone's podcast and audiobook controls are still open. The new refresh on car connection changes also needs a lock and tests."
+  "summary": "Five earlier requests are still open: three on the phone layout, one on locking the refresh and one on missing tests. Nothing new needs raising, and a test on real hardware is not confirmed yet."
  },
- "request_id": "mobile-app-1610-push-7b28f7e659f8",
- "seconds": 101.36753623100003,
- "credits": 65.87604
+ "request_id": "mobile-app-1610-refresh-7b28f7e659f8-2612290453",
+ "seconds": 95.32539338799998,
+ "credits": 63.09006
 }
