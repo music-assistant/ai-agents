@@ -10,37 +10,37 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This is the point raised on the earlier head and waived by a maintainer after measuring it: the slowest starter asked for a 1.5 s clip 0.7 to 0.9 s before the first speaker was done, and all 22 clips played. The group also holds the announcement until play_media has returned for every member. The code behind it still works as described then, so that decision stands.",
+    "reason": "The group does skip stream.stop() for an ended stream, but it drops its own reference first, so any new request gets a 404. Only a request already between the check and the start of its response could still get audio, a very short window, and the group's stop also goes to the members of its stream. Not a realistic problem in normal use.",
+    "file": "music_assistant/providers/universal_group/player.py",
+    "line": 254
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this PR and waived by the maintainer, who measured it with a slow-starting Chromecast Audio: all 22 short clips played in full without a 404. The group also holds the announcement until play_media returned for every member, so only a window of a few tenths of a second is left.",
     "file": "music_assistant/providers/universal_group/player.py",
     "line": 924
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The estimate does use wall-clock time, so a stall of all members makes it too high. But the group has no pause of its own (a pause falls back to stop), so this needs every member to stop reading at once, for example when each is paused on the device, and then another speaker to join. The joining speaker then starts ahead of the others, which is what every late joiner already did on dev.",
+    "reason": "The estimate does count time in which no member reads. But the group has no pause feature, so pausing it stops the stream; this needs every member to stall or be paused on the device itself, then resume, and another member to join later. That member then starts with less or no kept audio, at worst at the head of the stream as it did before this PR.",
     "file": "music_assistant/providers/universal_group/ugp_stream.py",
     "line": 218
    },
    {
     "ids": [
-     "B1"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The group only calls stream.stop() when the stream is not done, so the kept audio of an ended stream is not cleared. It only matters for a request already between the has_audio_for check and its subscription when the group stops, a very short window, and the group also sends its members a stop.",
-    "file": "music_assistant/providers/universal_group/player.py",
-    "line": 259
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helpers _handed_out and _serve stand above the public tests of the class and have multi-line docstrings with parameter lists. This is style only, and other test classes in this file also put helpers first.",
+    "reason": "The private test helpers _handed_out and _serve come before the public tests and have multi-line docstrings with parameter lists, which the team's review guidelines flag as minor.",
     "file": "tests/providers/universal_group/test_universal_group.py",
     "line": 2163
    }
@@ -48,10 +48,10 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A slower speaker can miss a very short announcement when the first speaker finishes it before the slower one asks for the stream. The maintainer measured it on real speakers and left it as is.",
+    "point": "A slower speaker can miss a very short announcement when the first speaker finishes it and goes idle before the slower one asks for it.",
     "raised_by": [
-     "review-5087755156",
-     "pullreview-6547280206"
+     "pullreview-6547280206",
+     "review-5087755156"
     ],
     "settled_by": [
      "review-5088124716"
@@ -68,12 +68,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover late starts, streams that have ended and streams stopped by the user, and the recordings from real speakers show a clear improvement. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover late starts, streams that finish naturally and playback stopped by the user, and your recordings from real speakers show a clear improvement in both announcements and music playback.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "WiiM speaker in a Universal Group",
+   "device": "WiiM speaker in a Universal Group with a faster speaker",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -82,9 +82,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the late-start handling holds up against the code, and the remaining points are minor. The short-announcement timing point was already waived by a maintainer after tests on real speakers."
+  "summary": "No requested changes: the short-announcement timing point was already waived by the maintainer, and only minor points remain. The change was tested on real speakers."
  },
- "request_id": "server-9570-issue-8192237359",
- "seconds": 77.873892778,
- "credits": 65.35388
+ "request_id": "server-9570-push-3525578db90f",
+ "seconds": 52.74813949699998,
+ "credits": 54.53836
 }
