@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5f8b9bbf70df01251d007f7a1af888f451ec1e89",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A dynamic universal group now publishes no static members, so a play on one member removes only that member instead of stopping or powering off the whole group. A fixed group still takes the dissolve branch.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 737
+  },
+  {
+   "fact": "Ungroup only releases the whole session for a static member. A member of a dynamic group falls through to a removal of that one player, which set_members accepts and remembers.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1654
+  },
+  {
+   "fact": "The power on of a group collects switched-off members from group_members plus static_group_members. power(False) now lists all members, including configured ones that left, so the next power on finds a configured member at its plug without the static list.",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 314
+  },
+  {
+   "fact": "can_start_playback reads both current and static members. An idle dynamic group without a pinned power state lists all its members again on release, so the empty static list does not make it look unplayable.",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 859
+  },
+  {
+   "fact": "A Sendspin display offers Play only for groups that list it as a static member, so it no longer offers it for a dynamic universal group. The PR describes this change, and dynamic sync groups already publish an empty static list.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 4224
+  },
+  {
+   "fact": "on_config_updated reads the cached is_dynamic, which is safe because set_config clears the protocol's cache and the config change handlers call it first.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 2266
+  },
+  {
+   "fact": "The Chromecast and Sonos callers of leave_shared_stream only call it when another app or source took the speaker over, so dropping the member from a dynamic group for later starts matches the intended behavior.",
+   "file": "music_assistant/providers/chromecast/player.py",
+   "line": 1112
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The power-on problem with a configured member that left is fixed: the group lists it from the switch-off on, and a scenario test covers it.",
+ "request_id": "server-9550-issue-8179907923",
+ "seconds": 228.673733483,
+ "credits": 155.26186
+}
