@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "23df1f099fcbb98f01ea70ffb5a55eb81dcbe8ea",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2846,
+   "explanation": "The user's own account wins even when its mapping is only an automatic copy (in_library=None) that sibling_instance_mappings adds for other accounts of a streaming service. Nicovideo doesn't mark its own mylists as unique, so another user's shared private mylist is now read through the viewer's account, where it shows as empty, and edits go to an account that can't change it.",
+   "fix": "When any mapping of the playlist has in_library set, choose the edit and listing account only among those mappings. Add a test with two accounts of one streaming service where the user's own mapping has in_library=None."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The remaining internal caller of the now-checked music.remove_item_from_library is the smart playlist cleanup. Its playlists are mapped to a plugin, and the ownership check only counts configured music sources, so the cleanup is not refused by it.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1940
+  },
+  {
+   "fact": "Library sync and provider cleanup call the media controllers' own remove_item_from_library and remove_provider_mapping, which have no ownership check, so they work as before.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 579
+  },
+  {
+   "fact": "Audiobookshelf's own removals now call the media controller directly, so the user in whose request they run can't cause them to be refused.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 655
+  },
+  {
+   "fact": "Callers without a current user skip the new account choice and keep the previous provider selection.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2838
+  },
+  {
+   "fact": "The genre controller registers its own remove command, so removing a genre doesn't go through the ownership check.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 1415
+  },
+  {
+   "fact": "The new owner field sent to clients comes with an API schema bump from 145 to 146, which is still in place in the merged code.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: preferring the user's own account also picks automatically copied mappings, which breaks shared private playlists on Nicovideo. The ownership checks on library removals, playlist creation and copying look consistent.",
+ "request_id": "server-9548-issue-8172960027",
+ "seconds": 152.36472344600003,
+ "credits": 145.5399
+}
