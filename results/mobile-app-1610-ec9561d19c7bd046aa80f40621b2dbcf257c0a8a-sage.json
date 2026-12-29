@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ec9561d19c7bd046aa80f40621b2dbcf257c0a8a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 110,
+   "explanation": "With multiple players, `order()` returns back/play/switch/forward/next, so compact indices 1, 2, 3 show Play, Switch player and Seek forward, and Seek back is missing from the collapsed pre-API-33 notification. This contradicts the PR's goal and the KDoc (\"Seek back / Play / Seek forward\"), and the edited multi-player test asserts the wrong result; derive the indices from the actual row (0, 1, 3 here).",
+   "principle": "Bugs and broken functionality must be fixed before merge, and a test edited to pass must not hide a regression.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 106,
+   "explanation": "The KDoc says long-form keeps standard Next/Previous advertised on every surface, but this branch removes both flags whenever no projection host is active. That also covers Wear, Assistant and Bluetooth hosts, which this file says read the mask to decide what the app can do, so they may treat skip as unsupported; correct the contract or keep the flags for those hosts.",
+   "principle": "Docstrings must tell the caller accurately what the method does, and comments must describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 629,
+   "explanation": "Dropping the `autoHostActive` check makes headset and Bluetooth Next/Previous keys seek in audiobooks and podcasts everywhere, where outside the car they used to change the item. This is a separate user-visible change from the notification layout, and the description does not mention it and says there are no additional changes; move it to its own PR or restore the car-only gate.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt",
+   "line": 157,
+   "explanation": "This test does not cover the new `refreshPlaybackState()`: with no local player, the existing `sessionBlocked` writer already clears the session on connect and restores the phone layout on disconnect, so it should pass without the new collector. Add a case with a local player paused on an audiobook that expects the car layout (standard skip flags plus only the seek pair) after connecting.",
+   "principle": "Add or update tests that cover new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "\"(reviewer model, PR #1610)\" records the review history of this change and tells a future reader nothing about the behavior. Remove it and keep only the reason for the slot order.",
+   "principle": "Comments describe current behavior, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 120,
+   "explanation": "`previous` is nullable, but the only production caller and all tests pass a non-null value, so the null branches in both layouts are dead code. Make it `T` and drop the `?.let` handling.",
+   "principle": "Avoid speculative flexibility; prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "mobile-app-1610-push-ec9561d19c7b",
+ "seconds": 90.04694336599994,
+ "credits": 77.71126
+}
