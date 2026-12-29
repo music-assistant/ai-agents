@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d2b8bb893ea7b7c628cf5cadf49733ef23658d2f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2831,
+   "explanation": "Users now list the same media-server playlist through different accounts, but after an edit `_after_tracks_change` and `_refresh_provider_playlist_tracks` only clear or refresh the provider cache of the account that was edited. When MEMBER edits through their own account, OWNER's listing is rebuilt from their account's stale `get_playlist_tracks` cache (3 hours on OpenSubsonic and Plex, 1 hour on Jellyfin), so OWNER sees and plays the old tracks and a move sent without `uri` can hit the wrong item; call `forget_playlist_tracks` for every mapped account of the playlist after a change.",
+   "principle": "Reviews cover correctness and bugs: a change must not leave other users with outdated playlist contents or positions after an edit.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9548-issue-8172456575",
+ "seconds": 95.58889794299999,
+ "credits": 120.10788
+}
