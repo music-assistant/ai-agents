@@ -6,111 +6,111 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Clearing ACTION_SKIP_TO_NEXT for long-form content on the phone disables Android's default double press of a headset's play/pause button, which only skips while that flag is set. mediaButtonSeek handles only the dedicated Next and Previous keys. It also contradicts docs/ANDROID-AUTO.md:150, which says the transport actions are advertised in every state. The flags were removed to give the seek buttons the main spots, so the double press should be handled directly.",
+    "reason": "The phone layout clears ACTION_SKIP_TO_NEXT for long-form content, and Android only turns a headset play/pause double press into Next while that flag is set. mediaButtonSeek handles only the dedicated Next and Previous keys, so the double press does nothing. This was already raised on this same head and is still open.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
     "line": 109
    },
    {
     "ids": [
-     "A1",
-     "B3"
+     "A2",
+     "B4",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring says Next and Previous stay advertised on every surface, but the code below it removes both on the phone.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+    "line": 98
+   },
+   {
+    "ids": [
+     "A3",
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already decided on earlier heads: the review asked to keep the skip flags or handle these key presses directly for podcasts and audiobooks, then accepted seeking and asked for a test of it. It is needed because the phone layout drops the skip flags, so it is not an unrelated change.",
+    "reason": "Seeking with the dedicated headset keys outside the car is needed because the phone layout no longer advertises the skip actions. An earlier review on this PR asked for those key presses to be handled directly, and later reviews accepted the result and asked for a test. It belongs to this change.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
     "line": 629
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The session already holds the previous player's metadata until the local player's data arrives or the existing 1.5-second block applies, so the refresh only changes the button layout. Button presses target the local player at once through currentPlayer(). The refresh was raised before, then explicitly requested again once the phone and car layouts differed.",
+    "reason": "The refresh rewrites data the session already holds, so the remote player's details were there before it ran. The local-player writer or the existing 1.5-second block then replaces them. The refresh was requested in earlier reviews and is synchronized with the other writers.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
     "line": 267
    },
    {
     "ids": [
-     "A3",
+     "B3",
      "C5"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "awaitControls acquires the session on every call and nothing releases it, so the writer scope outlives the test. Each test builds its own manager, and nothing shows this breaking another test, so it is test cleanup only.",
+    "reason": "awaitControls acquires the session on every call and nothing releases it, so the writer scope outlives the test. Each test builds its own manager and no resulting failure is shown, so this is test cleanup.",
     "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt",
-    "line": 149
+    "line": 148
    },
    {
     "ids": [
      "A4",
-     "B2",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The docstring says Next and Previous stay advertised on every surface for long-form content, but the code removes both on the phone.",
-    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
-    "line": 98
-   },
-   {
-    "ids": [
-     "A5",
-     "B4",
+     "B5",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring refers to a reviewer model and a PR number, which is history rather than a description of the code.",
+    "reason": "The docstring refers to a reviewer and a PR number instead of only describing the current code.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
     "line": 45
    },
    {
     "ids": [
-     "B5"
+     "A5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment mentions a budget of two custom buttons, but this branch returns three with multiple players. The order matters because NotificationLayout.order treats the first and last as the seek pair.",
+    "reason": "The comment mentions a budget of two custom buttons, but this branch returns three with multiple players. The order matters because order() treats the first and last entries as the seek pair.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
     "line": 98
    },
    {
     "ids": [
-     "A6"
+     "A6",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The only production caller always passes a non-null Previous action, so the null branches are never used.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+    "line": 120
+   },
+   {
+    "ids": [
+     "B6"
     ],
     "decision": "confirmed",
     "severity": "minor",
     "reason": "The team's guidelines ask for private-method docstrings of at most one line, and this one repeats what NotificationLayout already documents.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaNotificationManager.kt",
-    "line": 81
+    "line": 82
    },
    {
     "ids": [
-     "A7"
+     "B7"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The buttons variable is no longer used, because the assertion repeats the same list.",
+    "reason": "The assertion repeats the list literal, so the buttons variable declared just above it is unused.",
     "file": "androidApp/src/test/kotlin/io/music_assistant/client/services/MediaSessionActionsTest.kt",
     "line": 257
-   },
-   {
-    "ids": [
-     "B6",
-     "C4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The only production caller always passes a non-null Previous button, so the null branches are unused.",
-    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
-    "line": 120
    }
   ],
   "spec": [],
@@ -124,18 +124,9 @@
     "status": "open"
    },
    {
-    "point": "Test the change on a real Android phone with Android Auto and a Bluetooth headset, and say what was tested.",
+    "point": "Keep dedicated Next and Previous buttons on headsets and car stereos working for podcasts and audiobooks.",
     "raised_by": [
-     "issue-7908877002"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Keep the dedicated Next and Previous buttons on headsets and car stereos working for podcasts and audiobooks.",
-    "raised_by": [
-     "review-4999589103",
-     "pullreview-6438207121"
+     "review-4999589103"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -144,26 +135,23 @@
     "point": "Refresh the controls when Android Auto connects or disconnects while playback is paused.",
     "raised_by": [
      "review-4999589121",
-     "pullreview-6438207121",
      "pullreview-6472381969"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Restore the car connection listener so the car controls only the local player.",
+    "point": "Restore the car connection listener so the session is limited to the right player.",
     "raised_by": [
-     "review-5000220245",
-     "pullreview-6439007189"
+     "review-5000220245"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Remove the extra playback refresh; a later review asked for a refresh again because the phone and car layouts now differ.",
+    "point": "Remove the extra playback refresh; a later review asked for a refresh again once the phone and car layouts differed.",
     "raised_by": [
-     "review-5000220251",
-     "pullreview-6439007189"
+     "review-5000220251"
     ],
     "settled_by": [
      "pullreview-6472381969"
@@ -173,18 +161,15 @@
    {
     "point": "Give the seek buttons the main spots in the phone notification on Android 13 and newer.",
     "raised_by": [
-     "review-5000220257",
-     "pullreview-6439007189"
+     "review-5000220257"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Keep the player switcher in podcast and audiobook notifications on Android 12 and older by leaving out Previous.",
+    "point": "Keep the player switcher in long-form notifications on Android 12 and older by leaving out Previous.",
     "raised_by": [
-     "review-5026994116",
-     "pullreview-6472381969",
-     "pullreview-6540073050"
+     "review-5026994116"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -193,42 +178,43 @@
     "point": "Show Seek back, Play and Seek forward in the collapsed notification on Android 12 and older, including with multiple players.",
     "raised_by": [
      "review-5026994120",
-     "review-5082331114",
-     "pullreview-6472381969",
-     "pullreview-6540073050",
-     "pullreview-6540571281"
+     "review-5082331114"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Add Next and Previous as custom buttons on Android 13 and newer, leaving out only Previous when the player switcher needs the space.",
+    "point": "Add custom Next and Previous buttons to the phone's media card on Android 13 and newer.",
     "raised_by": [
-     "review-5026994125",
-     "pullreview-6472381969",
-     "pullreview-6540073050"
+     "review-5026994125"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Synchronize the refresh so it cannot bring back an error that was already cleared.",
+    "point": "Synchronize the refresh so it can't bring back an error after playback has recovered.",
     "raised_by": [
-     "review-5081909137",
-     "pullreview-6540073050"
+     "review-5081909137"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Add tests for headset seeking outside the car and for refreshing the controls on a car connection change, including with a paused local player.",
+    "point": "Test the refresh on car connection changes, including with a local player, and headset seeking outside the car.",
     "raised_by": [
      "review-5081909144",
-     "pullreview-6540073050",
      "pullreview-6540571281"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Handle a double press of a headset's play/pause button for podcasts and audiobooks on the phone, and update the Android Auto documentation.",
+    "raised_by": [
+     "review-5082757746"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -237,15 +223,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @andykelk! The phone and Android Auto layouts now work as intended for podcasts and audiobooks, and the earlier code requests are fixed. One headset control still needs attention.\n\n**Requested changes**\n\n1. [PROBLEM] Double-pressing a headset\u2019s play/pause button does nothing for podcasts and audiobooks outside Android Auto (see the comment on `SharedMediaSessionManager.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
-    "line": 109,
-    "body": "[PROBLEM] Android only treats a double press of a headset\u2019s play/pause button as Next when the app tells it Next is available. With that action disabled for podcasts and audiobooks on the phone, the double press does nothing because the app handles only dedicated Next and Previous buttons. Keep Next disabled for the phone layout, but handle double presses of `KEYCODE_HEADSETHOOK` and `KEYCODE_MEDIA_PLAY_PAUSE` directly in `onMediaButtonEvent` to seek forward, and update the [Android Auto documentation](https://github.com/music-assistant/mobile-app/blob/HEAD/docs/ANDROID-AUTO.md) to explain when the standard track controls are unavailable.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @andykelk! The phone and Android Auto layouts now work as intended for podcasts and audiobooks. One headset issue from the last review remains open; the other earlier requests are fixed or no longer apply.\n\n**Requested changes**\n\n1. [PROBLEM] Outside Android Auto, double-pressing a headset\u2019s play/pause button does nothing for podcasts and audiobooks because Android no longer treats it as Next and the app handles only dedicated Next and Previous buttons. In `SharedMediaSessionManager.kt:109`, handle the double press directly in `onMediaButtonEvent` to seek forward, and update the [Android Auto documentation](https://github.com/music-assistant/mobile-app/blob/HEAD/docs/ANDROID-AUTO.md) to explain when the standard track controls are unavailable.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -258,9 +237,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier code requests are fixed. One problem remains: double-pressing play/pause on a headset does nothing for podcasts and audiobooks outside Android Auto, and a test on real hardware is still unconfirmed."
+  "summary": "One problem is still open from the last review: a headset play/pause double press does nothing for long-form content on the phone. The other confirmed findings are minor, and no test on real hardware is recorded yet."
  },
- "request_id": "mobile-app-1610-push-ce387d327268",
- "seconds": 72.61675568599998,
- "credits": 60.05338
+ "request_id": "mobile-app-1610-issue-8176185588",
+ "seconds": 85.07062303699999,
+ "credits": 67.84766
 }
