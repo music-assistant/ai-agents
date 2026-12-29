@@ -582,5 +582,153 @@
    "my review of this commit raised a critical or a problem that no maintainer waived"
   ],
   "backport_applies": null
+ },
+ {
+  "request_id": "mobile-app-1603-push-1d39a1d0f405",
+  "attempt": 1,
+  "time": "2026-12-29T09:58:28Z",
+  "talk_at": "2026-12-29T09:47:44Z",
+  "action": "push",
+  "requested_by": "",
+  "head_sha": "1d39a1d0f405d452d478e1264acdcb929b1fbf47",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "1d988b8bcc8bb0731912430ab138747da7501393",
+   "mode": "full"
+  },
+  "still_open": [
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:106: Snapshots are only replaced after a completed handshake and are never cleared on NotConfigured, RemoteOnly or Unauthorized. This was already requested as a problem at this line, the code still has i",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:388: Skipping needs the player feature or a listed active source with the flag. The phone ignores both while a queue plays. A listed queue entry that carries the flag still works, so this affects players",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:257: loadQueueItems sets queueId without checking the selection, and a switch to a player with no queue emits nothing that replaces the pending reload. The old rows and their play and remove actions can",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:295: queue_updated only updates the queue state and never reloads the 100-item window. This was already requested and is still open.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:187: request() only logs a failure. The removed row and the play/pause flip are never restored or reloaded, and a refused command need not produce a server event that corrects them.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:215: selectPlayer(targetPlayerId) runs right after the request is launched, without its result. A maintainer already asked to follow the transfer only once it succeeds.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:248: The finally block protects the new socket with an identity check, but then fails every entry in the shared pending map. endLoop() doesn't wait for the old loop, so its late cleanup can fail the new con",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:202: attempt is set to 0 only when the loop starts and grows after every ended connection, including ones that authenticated and ran for a long time.",
+   "[problem] wearApp/src/main/AndroidManifest.xml:27: The manifest still says standalone, while the server and token come only from the Android phone app. This was already requested and is still open.",
+   "[problem] wearApp/build.gradle.kts:55: The release workflow writes the keystore to androidApp/ and names it relative to that folder, while file() here resolves against wearApp/. This was already requested and is still open.",
+   "[problem] wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt:82: fetchBytes returns null for timeouts and dropped links as well as missing covers, and loadThumbnail caches every null. A brief network drop, which is normal on a watch, leaves the row without a cover until evi",
+   "[problem] wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt:80: Only fetchBytes switches to the IO dispatcher, so the thumbnail decode runs in the caller's context. This was already requested and is still open.",
+   "[problem] wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/WearPlayerViewModel.kt:67: collect still finishes each cover load before it handles the next track. This was already requested and is still open.",
+   "[problem] wearApp/build.gradle.kts:33: The client module exposes ktor-client-webrtc and the packaging block doesn't exclude its native library. That makes the APK much larger but breaks no function. A maintainer already raised it as blocking and it stays open.",
+   "[problem] wearApp/build.gradle.kts:112: The extended icon pack is still a dependency for three icons, with minify off. A maintainer already asked to drop it.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:383: Any active source becomes the queue id, and a player without one can end up with no queue. The phone separates external sources with Player.externalSource. A maintainer already raised this.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:214: connection is set before auth finishes and request() only checks that it isn't null. A maintainer already raised this."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "hardware": {
+   "needed": true,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "Exclude the unused WebRTC native library from the watch APK (blocking).",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Replace the three extended Material icons with drawables and drop the dependency.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Handle the queue id like the phone does, and treat a non-queue active source as external.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Follow a playback transfer only once the request succeeds.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Block commands until the connection is authenticated, except auth itself.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Fix the shared mutable state in MaSession.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Is the author leaving this PR as it is, and should it be closed?",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Resolve the release signing file from androidApp/.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Mark the watch app as non-standalone.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Clear players, queues and queue items after sign-out or a rejected sign-in.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Reload the queue window when the current track falls outside it.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Decode queue thumbnails off the UI thread.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Cancel the previous cover load when the track changes.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ]
  }
 ]
