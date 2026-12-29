@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ca08249aa9082a41fe4fb6671ac8a5440386e379",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/device_sign_in.py",
+   "line": 170,
+   "explanation": "The private helpers `_get_undecided` and `_validate_device_name` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "build_join_url still passes `join=<code>` to the extracted helper, which keeps the same order of addresses and the same URL forms, so the links of the party and music_quiz providers are unchanged.",
+   "file": "music_assistant/helpers/guest_access.py",
+   "line": 99
+  },
+  {
+   "fact": "JOIN_CODE_CHARSET has no references left in the repo. Join codes now use SHORT_CODE_CHARSET, which holds the same characters.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2667
+  },
+  {
+   "fact": "Secret keys are matched on the whole name, so adding `device_code` hides only values under that key in redacted API messages.",
+   "file": "music_assistant/helpers/api.py",
+   "line": 898
+  },
+  {
+   "fact": "API_SCHEMA_VERSION goes from 146 to 147, which covers the new commands that the separately shipped Apple TV app uses.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found in the device sign-in flow, and the API schema bump is in place. There is one optional point about docstring style.",
+ "request_id": "server-9563-issue-8172994536",
+ "seconds": 77.64635657699999,
+ "credits": 80.61882
+}
