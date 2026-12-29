@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5459c12a97276a76d13ee4bd45e5194f0684959c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/lyrics/useLyricsScroll.ts",
+   "line": 89,
+   "explanation": "`resetScroll()` runs on a track change but leaves `focusedLine` set, and it is otherwise only cleared by a blur event, which browsers such as Firefox and Safari don't reliably fire when the focused button is removed with the re-keyed viewport. After picking a line by keyboard and letting the next track start, `scheduleFollow()` keeps stopping the five-second timer once the user scrolls, and `tabStop` can point past the new lyrics so no line is tabbable; clear `focusedLine` when the lyrics or track change.",
+   "principle": "MUST guard UI actions against disconnected/empty/missing state",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 103,
+   "explanation": "The button uses `variant=\"overlay\"` but overrides its colours with hardcoded `bg-black/75`, `text-white` and `hover:bg-black/90`, so on a light palette it stays a black pill while the other active overlay controls become a white frosted box with dark text. Use the overlay tokens (`bg-overlay`, `text-overlay-foreground`), which the fullscreen player defines as the single source for overlay styling.",
+   "principle": "MUST keep new UI consistent with equivalent existing views: same spacing, icons, animations, fonts and interaction patterns, not one-off variants",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  }
+ ],
+ "request_id": "frontend-3643-push-5459c12a9727",
+ "seconds": 108.74809032400002,
+ "credits": 85.91844
+}
