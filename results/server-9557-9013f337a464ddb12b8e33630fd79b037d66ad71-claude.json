@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9013f337a464ddb12b8e33630fd79b037d66ad71",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6561,
+   "explanation": "An idle sync group has no leader until play_media forms it, so resolve_output_protocol() returns the group itself and this gives 2. The album source and the first item are chosen before that, so an idle Sendspin group with a 5.1 layout pins the whole album to the stereo source, although the README says such a group counts as surround.",
+   "fix": "For a group that is not formed yet, work out the width from the member that would lead it and the members' layouts, and add a test for an idle Sendspin sync group."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4952,
+   "explanation": "Stream details that have not expired are reused without checking what the player plays now. After transfer_queue from a stereo to a 5.1 player, the current item (and a next one that was already prepared) keeps the stereo copy even without a pin, while the README only names albums as keeping their copies.",
+   "fix": "Drop the stream details of items without a valid buffer when a queue moves to a player of another width, or document the limit."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5032,
+   "explanation": "With an upgrade quality of lossless, a lossy 5.1 copy that wins on a 5.1 player still starts search_better_copy. A stereo match it finds can no longer go ahead of the 5.1 copy, so the search can delay the start and send requests to the services for a copy that won't play.",
+   "fix": "Skip the search when the chosen copy is surround on a surround target, or only count a match whose channels fit."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 889,
+   "explanation": "This says the source with the most fitting copies wins, but _container_key compares the share of copies that do not fit. A listing with 5 of 5 fitting copies beats one with 8 of 10.",
+   "fix": "Write \"the source with the largest share of copies whose channels fit\", as the streams README does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The playlist code calls read_stream_source_policy without a queue and only reads its mode, so the new surround field does not affect it.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1468
+  },
+  {
+   "fact": "queue_item_channel_count still passes only the codec of the queue item to the shared helper, so the width of an item's buffer is worked out as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2116
+  },
+  {
+   "fact": "rank_provider_mappings now puts stereo copies first under the default policy. The smart fades lookup still reads the streamed copy first through its pin and then falls through to the other copies, so only the order of the fallbacks changes.",
+   "file": "music_assistant/controllers/player_queues/smart_fade_ordering.py",
+   "line": 320
+  },
+  {
+   "fact": "The audio metadata lookup tries every copy until one has analysis, so the new stereo-first order can change which copy's values are shown but never loses a result.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1064
+  },
+  {
+   "fact": "item_delivery uses the extracted _deliveries_in_parts, which has the same filter as the code it replaces, so how items are delivered does not change.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 111
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: an idle Sendspin sync group is ranked as stereo, which pins a whole album to the stereo source. Three minor points cover reused stream details after a queue move, a needless search for a better copy, and README wording.",
+ "request_id": "server-9557-issue-8170621855",
+ "seconds": 153.077713896,
+ "credits": 144.6776
+}
