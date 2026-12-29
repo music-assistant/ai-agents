@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8bb4d500a7ecb49d438c731dca11e619f914df03",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/constants.py",
+   "line": 75,
+   "explanation": "The PR adds three API commands that clients outside the bundled frontend can call, but leaves `API_SCHEMA_VERSION` at 147. If the last release (nightlies included) already shipped 147, those clients can't tell whether the commands exist; the files here don't show the released number.",
+   "fix": "Compare with the latest release tag and bump to 148 only if that release already has 147 (https://github.com/music-assistant/server/pull/7930#issuecomment-6993863191)."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1140,
+   "explanation": "The rewrite drops the inline comment and the docstring sentence saying that a track crediting several artists must have all credited names matched. That rule still applies, and the condition is now harder to follow.",
+   "fix": "Restore the short comment above the return and keep that sentence in the docstring, next to the new parameter."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only other production caller of `compare_artist_credit` doesn't pass `allow_primary_only`, so it keeps the default, which gives the same result as the old condition.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2497
+  },
+  {
+   "fact": "Without `strip_bare_artist_credits`, `parse_title_and_version` handles the whole title as one segment, so existing callers keep the old parsing. Only the history matching passes the new flag.",
+   "file": "music_assistant/helpers/util.py",
+   "line": 837
+  },
+  {
+   "fact": "`StatisticsController` calls `super().__init__`, and both new mixin initializers pass the call on, so the candidate cache and the pending wrap invalidations are always set up.",
+   "file": "music_assistant/controllers/statistics/controller.py",
+   "line": 25
+  },
+  {
+   "fact": "`_get_seasonal_wrap` is called with the user ID as its first positional argument, so dropping the cache by user ID clears that user's wraps for every season and time zone and leaves other users' wraps alone.",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 95
+  },
+  {
+   "fact": "`get_play_history` passes its `media_types` value unchanged to the extracted row query, which keeps the old default types, limits and ordering. Only the new events command defaults to playable types.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 224
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found, only two minor points: check whether the new API commands need a schema bump, and restore a dropped explanation in `compare_artist_credit`. Whether a whole Last.fm history may be searched and imported unattended is still for a maintainer to decide.",
+ "request_id": "server-8786-push-8bb4d500a7ec",
+ "seconds": 167.084984578,
+ "credits": 208.81852
+}
