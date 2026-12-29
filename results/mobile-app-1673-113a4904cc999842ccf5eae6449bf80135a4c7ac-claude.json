@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "113a4904cc999842ccf5eae6449bf80135a4c7ac",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/api/LocalPlayerConfig.kt",
+   "line": 10,
+   "explanation": "The class KDoc lists the fields that restart the connection but leaves out `player`. It also says the audio pipeline is untouched, which is no longer true when `player` changes to false, because that ends the playback.",
+   "fix": "Add [player] to the list and say that a change of it to false ends the playback."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The app builds LocalPlayerConfig with named arguments and does not set `player`, so it keeps the default `true` and still offers the player role.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 856
+  },
+  {
+   "fact": "`offersPlayer` is set inside collectLatest, which first cancels the previous connection and waits for it to end, so an old connection cannot report a state that differs from its hello.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 254
+  },
+  {
+   "fact": "SourceEncoding is the only production user of PcmChunker, so the new drop after a capture time jump affects only the PCM source stream.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/source/SourceEncoding.kt",
+   "line": 61
+  },
+  {
+   "fact": "The Android playback capture reads 20 ms blocks, the same length as a PCM chunk, so full reads leave no remainder for the new jump check to drop.",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/share/PlaybackCapture.kt",
+   "line": 175
+  }
+ ],
+ "unread": [],
+ "summary": "The default player behavior is unchanged, and the source-only mode and the capture time fix look correct. One minor documentation point remains.",
+ "request_id": "mobile-app-1673-push-113a4904cc99",
+ "seconds": 58.640425285000006,
+ "credits": 70.45978
+}
