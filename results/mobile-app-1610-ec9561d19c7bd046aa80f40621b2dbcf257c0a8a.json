@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ec9561d19c7bd046aa80f40621b2dbcf257c0a8a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 143,
+   "explanation": "With multiple players, the row becomes Seek back / Play / Switch player / Seek forward / Next, so compact indices 1, 2, 3 hide Seek back on Android 12 and older. Put the switcher first so both seek controls flank Play in compact view, and correct the new test that explicitly expects the broken layout."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 630,
+   "explanation": "Removing the Android Auto guard also remaps physical headset Next/Previous keys to seeking during long-form playback outside the car. This changes hardware controls beyond the requested notification layout, preventing users from navigating episodes with those keys."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 270,
+   "explanation": "Republishing lastData immediately on a surface change can publish the remote phone player's metadata and controls to Android Auto before the local-player writer catches up or the 1.5-second block takes effect. Include the surface in the playback writer's deduplication instead, so layout changes are published with the corresponding player's data."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt",
+   "line": 147,
+   "explanation": "Each awaitControls call acquires another session reference without releasing it. The new test leaks three references and the independent IO writer scope, which cancelling managerScope does not stop."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt",
+   "line": 180,
+   "explanation": "The new integration test exercises blocking and unblocking without a local player, so it would pass even without the new surface-refresh collector because liftBlockFromSession already restores cached playback. Add a paused local-player case that verifies the actual car controls and their return to the phone layout without a playback update."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "Remove the reviewer-model and PR-number reference from the action-order documentation. The comment should describe the current four-slot constraint rather than the review history."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 98,
+   "explanation": "The documentation says standard Next/Previous are advertised on every surface, but the implementation explicitly removes both flags on phones. Document the actual surface-specific behavior."
+  }
+ ],
+ "request_id": "mobile-app-1610-push-ec9561d19c7b",
+ "seconds": 27.729627002999962,
+ "credits": 35.42764
+}
