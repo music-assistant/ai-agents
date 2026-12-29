@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4e322b74f9246e7d927d386d67b239cb36f3039c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/HomeDetector.kt",
+   "line": 117,
+   "explanation": "The settings screen and home detector can browse independently at the same time. Before Android API 34, concurrent NSD resolutions fail with FAILURE_ALREADY_ACTIVE, so one browse can miss the home server and incorrectly switch playback to the phone or prevent enabling the setting."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/discovery/NsdMdnsBrowser.kt",
+   "line": 48,
+   "explanation": "The browser still emits an empty list immediately after requesting discovery rather than waiting for onDiscoveryStarted. This starts the away timeout before Android confirms discovery is running, contrary to the new browser contract, and can incorrectly mark the device away when discovery startup is delayed."
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/LocalOnlyAwayViewModel.kt",
+   "line": 39,
+   "explanation": "WhileSubscribed retains the last presence indefinitely, and lookFor delays its first negative result by three seconds. Returning to settings after leaving home can therefore briefly enable the switch using a stale HOME result, even though the server is no longer visible."
+  }
+ ],
+ "request_id": "mobile-app-1677-push-4e322b74f924",
+ "seconds": 32.266361937,
+ "credits": 38.39848
+}
