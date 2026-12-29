@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0d769f83bd38f6c995f66906e330bc7142aba759",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/MediaImage.vue",
+   "line": 40,
+   "explanation": "Nothing passes `imageClass` or listens to the `load` and `error` events, and both callers only ever use `loading=\"lazy\"`. The maintainer review of 28 December asked for unused props and events to be removed, but these are still there.",
+   "fix": "Remove `imageClass` and both emits, hardcode `loading=\"lazy\"`, and drop the two `emitted` assertions in `MediaImage.test.ts`."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/MediaImage.test.ts",
+   "line": 63,
+   "explanation": "The source-change test only checks that the placeholder exists, but it now stays in the DOM after loading. The test would still pass if the loading state were never reset.",
+   "fix": "Assert that after the source changes the placeholder no longer has `opacity-0` and the new image does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The root is capped with `max-h-full max-w-full`, so callers that ask for more than their container offers, such as ShowCard with 320, still shrink to fit.",
+   "file": "src/components/MediaItemThumb.vue",
+   "line": 3
+  },
+  {
+   "fact": "No `MediaItemThumb` caller in `src/` passes the removed `thumbnail` prop, and its old default of true gave the same 256 image size for non-numeric sizes.",
+   "file": "src/components/MediaItemThumb.vue",
+   "line": 86
+  },
+  {
+   "fact": "ListviewItem's thumbnail styles now target `.media-item-thumb`. The only other `.v-img` selector in `src/` is in PlayerFullscreen, which doesn't use `MediaItemThumb` and still renders its own `v-img`.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 1672
+  },
+  {
+   "fact": "If artwork fails to load, `imageLoaded` stays false, so the broken image stays hidden and the default cover remains visible in thumbnails.",
+   "file": "src/components/MediaImage.vue",
+   "line": 22
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: sizing, lazy loading, fallbacks and the crossfade hold up for the callers checked. Two minor points remain: unused props and events in `MediaImage`, and a test that doesn't verify the loading state reset.",
+ "request_id": "frontend-3796-push-0d769f83bd38",
+ "seconds": 67.23784839300001,
+ "credits": 59.94428
+}
