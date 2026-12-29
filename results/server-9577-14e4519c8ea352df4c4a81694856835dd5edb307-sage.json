@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "14e4519c8ea352df4c4a81694856835dd5edb307",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1288,
+   "explanation": "`not has_stream_error` also blocks the `is_playing=False` report. A track announced as now playing whose source fails mid-stream, after which the queue stops, is therefore never cleared, and a now-playing display keeps showing it. Apply the stream-error guard only to the `is_playing` branch: a stop report that is not fully played cannot cause a scrobble (`test_a_stream_error_is_not_announced_as_stopped` currently locks in the stuck state).",
+   "principle": "Review for correctness and bugs, and judge whether the change actually resolves the reported problem: now-playing consumers must get accurate status updates.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 940,
+   "explanation": "The README says scrobblers also receive the reports that do not count as a play, with stream errors as the only exception. The code also withholds non-counting reports that are already `fully_played`, such as the start of a track of 10 seconds or less or a resume in the last 10 seconds, so this exception should be documented too.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9577-push-14e4519c8ea3",
+ "seconds": 133.90949058500001,
+ "credits": 93.446
+}
