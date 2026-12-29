@@ -1,0 +1,104 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "14e4519c8ea352df4c4a81694856835dd5edb307",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A track is announced at its start and the source can set stream_error later. When playback then stops, `not has_stream_error` also drops the is_playing=False report, so nothing clears the display unless another track follows. A stop report that is not fully played cannot cause a scrobble, so suppressing it is not needed.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1288
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The behaviour is real, but it only affects tracks of 10 seconds or less and resumes in the last 10 seconds, so a display is out of date for a few seconds at most. The PR chooses this on purpose to avoid an early scrobble, and tests it.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1288
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "From 5 seconds on, a stop is sent through the record_play path. The gap only remains for a track under about 15 seconds that is stopped or paused within its first 5 seconds, which is rare in normal use.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1354
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The README names stream errors as the only exception, while non-counting reports that are already fully played are withheld too. This only concerns very short tracks and the last seconds of a track.",
+    "file": "music_assistant/controllers/player_queues/README.md",
+    "line": 940
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of this private test helper spans several lines and describes its mocking, while the team's guidelines ask for one line on private methods.",
+    "file": "tests/controllers/player_queues/test_scrobble_dispatch.py",
+    "line": 187
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Scrobbler providers receive a report immediately when the track changes, so now-playing updates don't lag behind playback.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:384 and :1287; covered by test_a_new_current_item_is_announced_without_counting_a_play in tests/controllers/player_queues/test_scrobble_dispatch.py"
+   },
+   {
+    "requirement": "The change is inconsequential for existing scrobbler providers, which ignore incomplete play reports.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/scrobbler.py:73 only scrobbles fully played reports, and the added reports all require `not fully_played` (music_assistant/controllers/player_queues/playback_tracker.py:1288)"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @jnware! This meets the requirements in music-assistant/backlog#793 without adding extra scrobbles. There's one case left to fix.\n\n**Requested changes**\n\n1. [PROBLEM] A now-playing display can keep showing a track after a stream error stops playback (see the comment on `playback_tracker.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1288,
+    "body": "[PROBLEM] If a track has already been announced as playing and the stream then fails, the error check blocks the stop notification too. The display keeps showing that track until another one plays. Apply the error check only to notifications that a track is playing, and update `test_a_stream_error_is_not_announced_as_stopped` and the README sentence about stream errors to match.",
+    "suggestion": "            ((is_playing and not has_stream_error) or stopped_playing) and not fully_played"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Scrobbler plugins get a report as soon as a track starts, and when playback stops or pauses, so now-playing updates no longer lag. The Tuneshine plugin itself is not part of this PR.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a track that fails mid-stream is never reported as stopped to scrobblers. The linked backlog item is met."
+ },
+ "request_id": "server-9577-push-14e4519c8ea3",
+ "seconds": 51.550964908000026,
+ "credits": 45.50702
+}
