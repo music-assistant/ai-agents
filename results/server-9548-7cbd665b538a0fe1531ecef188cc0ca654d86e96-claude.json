@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7cbd665b538a0fe1531ecef188cc0ca654d86e96",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3073,
+   "explanation": "`music/remove_provider_mapping` still has no ownership check. An administrator who removes the only mapping of an item held by another user's music source deletes the whole library item (`media/base.py:1899`), which the description and README say is refused.",
+   "fix": "In this API command, refuse removing a mapping that is in the library of a source the caller may not write to, and run `check_library_removal_allowed` when it is the item's last mapping. Leave the media controller method unchecked for internal callers, and add a test."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/models/test_provider.py",
+   "line": 37,
+   "explanation": "The server sends `owner`, but `music-assistant-models` is still pinned to 1.1.281, and the test adds the field by hand. The test therefore passes whether or not the model defines `owner`, so it no longer catches a mismatch between the two.",
+   "fix": "Release the models change first, update the pin in `pyproject.toml` and `requirements_all.txt`, and restore the exact comparison with the model's fields."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The per-type remove commands now go through `remove_library_item`, which checks ownership first. The controllers' `remove_item_from_library` stays unchecked, so sync and provider cleanup that call it directly behave as before.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2602
+  },
+  {
+   "fact": "The smart playlist provider still calls the checked removal when it is removed, but its playlists are mapped to a plugin. Only configured music sources count in the new ownership check, so it does not refuse them.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1940
+  },
+  {
+   "fact": "Listing a library playlist falls back to the previous source selection when the caller has no writable, available source, so shared playlists can still be viewed and played.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2823
+  },
+  {
+   "fact": "Playlist edits without a current user, and edits of playlists Music Assistant composes itself, keep the previous source selection.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2799
+  },
+  {
+   "fact": "`_write_target_mappings` now uses `may_write_to_source`, which applies the same rule as before: the caller's own sources, plus visible sources without an owner.",
+   "file": "music_assistant/helpers/provider_access.py",
+   "line": 206
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems remain: removing a provider mapping bypasses the ownership rule, and the models release with `owner` is not pinned yet. The per-type remove commands and the choice of account for shared playlists now follow the rule.",
+ "request_id": "server-9548-issue-8168561169",
+ "seconds": 89.06972901799999,
+ "credits": 99.58954
+}
