@@ -7,43 +7,43 @@
    {
     "ids": [
      "A1",
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Neither caller passes imageClass or listens to load or error, and both pass loading=\"lazy\", which is already the default. This is harmless extra surface. A maintainer already raised unused props and events on the PR, so it is not raised again.",
-    "file": "src/components/MediaImage.vue",
-    "line": 40
-   },
-   {
-    "ids": [
-     "A2",
      "B1",
-     "C1"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The placeholder renders whenever placeholderSrc is set, so this assertion passes even without the reset. The reset itself is covered in MediaItemThumb.test.ts, which checks that the new image has opacity-0 after the artwork changes, so only this test is weak.",
+    "reason": "The placeholder image renders whenever placeholderSrc is set, so this assertion holds even if the loading state is never reset. The reset itself works, and MediaItemThumb.test.ts checks that the new image has opacity-0 after a source change, so this is only a weak assertion.",
     "file": "tests/components/MediaImage.test.ts",
     "line": 63
    },
    {
     "ids": [
-     "B3"
+     "A2",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "No mountThumb call passes size, and the sizing test calls mount directly. It is a small leftover in a test helper.",
+    "reason": "Neither caller passes imageClass or listens to load or error, and both pass the default loading value. This is harmless unused API. A maintainer already raised unused props and events, so it isn't raised again.",
+    "file": "src/components/MediaImage.vue",
+    "line": 40
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No mountThumb call passes size, and the sizing test mounts the component directly. This is small test cleanup only.",
     "file": "tests/components/MediaItemThumb.test.ts",
     "line": 48
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment repeats the one in MediaImage.test.ts and mostly restates the assertion below it. This is only a comment style point.",
+    "reason": "The comment restates the opacity-0 assertion right below it and repeats the comment in MediaImage.test.ts.",
     "file": "tests/components/MediaItemThumb.test.ts",
     "line": 97
    }
@@ -52,22 +52,22 @@
    {
     "requirement": "MediaItemThumb.vue: replace v-img, useTheme and the .v-avatar CSS.",
     "status": "met",
-    "evidence": "src/components/MediaItemThumb.vue:2 uses a plain container with MediaImage; no v-img, useTheme or .v-avatar CSS remains in the file."
+    "evidence": "src/components/MediaItemThumb.vue:2 uses a div with MediaImage; the .v-avatar style block is removed and the theme comes from useThemePreference (line 50)."
    },
    {
-    "requirement": "MediaItemThumb.vue: keep lazy loading, placeholders, square sizing and fallbacks; a plain <img> isn't enough.",
+    "requirement": "MediaItemThumb.vue: keep lazy loading, placeholders, square sizing and fallbacks; a plain img isn't enough.",
     "status": "met",
-    "evidence": "src/components/MediaItemThumb.vue:3 and src/components/MediaImage.vue:3; covered by tests/components/MediaItemThumb.test.ts (cover and icon placeholders, lazy loading, fallback image, square sizing)."
+    "evidence": "src/components/MediaImage.vue:3-27 and src/components/MediaItemThumb.vue:3-29; covered by tests/components/MediaItemThumb.test.ts."
    },
    {
-    "requirement": "Keep the media rows, thumbs and listings looking and behaving the same.",
+    "requirement": "Keep the media thumbs and images looking and behaving the same.",
     "status": "met",
-    "evidence": "src/components/MediaItemThumb.vue:3 caps the thumb to its container, src/components/MediaImage.vue:9 keeps the crossfade, and src/components/ListviewItem.vue:651 moves the thumbnail styles to the new class."
+    "evidence": "src/components/MediaItemThumb.vue:3 caps the size to the container, src/components/MediaImage.vue:9 and :18 crossfade the images, and src/components/ListviewItem.vue:650, :690 and :769 target the new class."
    },
    {
-    "requirement": "MediaItemImages.vue and the CSS in DetailAdminCard.vue that targets Vuetify classes: use a CSS grid and drop v-hover.",
-    "status": "met",
-    "evidence": "Already ticked in the backlog item; src/components/MediaItemImages.vue:13 keeps the CSS grid and the PR adds no Vuetify component."
+    "requirement": "MediaItemImages.vue and the DetailAdminCard.vue CSS: CSS grid instead of v-row/v-col, and no v-hover.",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item; this PR only moves the MediaItemImages previews to the shared image component."
    },
    {
     "requirement": "Chapters.vue: ui/item rows.",
@@ -75,24 +75,29 @@
     "evidence": "Already ticked in the backlog item and not touched by this PR."
    },
    {
-    "requirement": "PanelviewItem.vue: v-tooltip and v-btn.",
+    "requirement": "PanelviewItem.vue: replace v-tooltip and v-btn.",
     "status": "not-applicable",
     "evidence": "Already ticked in the backlog item and not touched by this PR."
    },
    {
-    "requirement": "ListviewItem.vue: v-item-group, the VTooltip import and the md:album font icon.",
+    "requirement": "ListviewItem.vue: replace v-item-group, the VTooltip import and the md:album font icon.",
     "status": "not-applicable",
-    "evidence": "Separate part of the backlog item; this PR only updates the thumbnail selectors in this file."
+    "evidence": "Outside this PR's scope; it only updates the thumbnail selectors in this file."
    },
    {
-    "requirement": "ItemsListing.vue: grid and dividers, v-infinite-scroll and v-virtual-scroll.",
+    "requirement": "ItemsListing.vue: grid and dividers, v-infinite-scroll and v-virtual-scroll, over 3 PRs.",
     "status": "not-applicable",
-    "evidence": "Separate PRs in the backlog item; the file is not touched by this PR."
+    "evidence": "Separate PRs in the backlog item; this file is not touched here."
    },
    {
-    "requirement": "No <v-*> remains in these files, and paging, retry and end states, selection, scroll restoration and long-list performance still work.",
+    "requirement": "InfoHeader isn't ported.",
+    "status": "met",
+    "evidence": "The diff doesn't touch InfoHeader."
+   },
+   {
+    "requirement": "Done when: no v-* remains in these files, and paging, retry and end states, selection, scroll restoration and long-list performance still work.",
     "status": "not-applicable",
-    "evidence": "This is the end state of the whole backlog item. This PR covers the media thumbnails, and MediaItemThumb.vue and MediaItemImages.vue have no <v-*> left."
+    "evidence": "This is the end state of the whole backlog item. No v-* remains in MediaItemThumb.vue or MediaItemImages.vue; the listing files are separate PRs."
    }
   ],
   "human_points": [
@@ -130,7 +135,7 @@
     "status": "addressed"
    },
    {
-    "point": "Let the blurred picture fade out instead of removing it at once, with motion-safe:transition-opacity so it stays still when animations are off.",
+    "point": "Let the blurred picture fade out as the cover fades in instead of removing it at once, and keep it still for people who turned animations off.",
     "raised_by": [
      "issue-8165241501"
     ],
@@ -138,13 +143,16 @@
     "status": "open"
    },
    {
-    "point": "Thumbnails no longer shrink to fit their container, so narrow AI Radio cards crop the artwork.",
+    "point": "Thumbnails no longer shrink to fit their container, which crops the artwork on narrow AI Radio cards.",
     "raised_by": [
+     "pullreview-6515618873",
      "review-5061517244",
      "review-5061517261"
     ],
     "settled_by": [
+     "review-5061986955",
      "review-5062006923",
+     "review-5061987031",
      "review-5062007014"
     ],
     "status": "addressed"
@@ -152,9 +160,11 @@
    {
     "point": "Artwork still fades for people who have turned animations off.",
     "raised_by": [
+     "pullreview-6541216715",
      "review-5082874085"
     ],
     "settled_by": [
+     "review-5083049579",
      "review-5083145696"
     ],
     "status": "addressed"
@@ -166,7 +176,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This looks good. Lazy loading, placeholders, square sizing and fallbacks all work as before, and the crossfade respects the reduced-motion setting.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @dmoo500! This looks good. Lazy loading, placeholders, square sizing and fallbacks all work as before.\n\nBoth earlier issues are fixed: thumbnails now fit narrow AI Radio cards without cropping the artwork, and the crossfade respects the reduced-motion setting.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -176,13 +186,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the MediaItemThumb.vue part of backlog#246: v-img is replaced with a shared MediaImage component, which MediaItemImages.vue now uses too. The remaining ListviewItem.vue and ItemsListing.vue work is not included.",
+    "covers": "Covers the MediaItemThumb.vue part of backlog#246 and moves the MediaItemImages.vue previews to the same shared image component. ListviewItem.vue and ItemsListing.vue are left for other PRs.",
     "draft": null
    }
   },
-  "summary": "The thumbnail refactor meets its part of backlog#246, and only minor test and cleanup points were found. The maintainer's crossfade request looks fixed in the code but still needs their confirmation."
+  "summary": "Only minor test and cleanup points remain, and the thumbnail part of the backlog item is met. The maintainer's crossfade request is implemented but not yet accepted by that maintainer."
  },
- "request_id": "frontend-3796-refresh-0d769f83bd38-2612291213",
- "seconds": 61.937536077000004,
- "credits": 51.2022
+ "request_id": "frontend-3796-refresh-0d769f83bd38-2612291240",
+ "seconds": 50.12600728699999,
+ "credits": 43.3167
 }
