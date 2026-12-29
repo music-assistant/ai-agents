@@ -1,0 +1,141 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a84208b77ed392c15af9876169e4d3482faae6f3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The prompt sets isAuthenticating before the login step shows, so the username field starts disabled. The one-time focus then runs on a disabled input and its observer stops. Closing the prompt leaves the field without its usual focus, which costs one extra click or tap.",
+    "file": "src/composables/login/useSignInStep.ts",
+    "line": 112
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Every unsuccessful answer forgets the passkey, whatever its translation_key says. A failure unrelated to the passkey would therefore turn the automatic prompt off until the next successful passkey sign-in. The button and the offer at the username field keep working, so the effect is small.",
+    "file": "src/composables/login/usePasskeySignIn.ts",
+    "line": 49
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "getServers repeats the stored-list parsing of getKnownServers and getDeclined. The copies are a few lines each, so a shared helper is an optional cleanup.",
+    "file": "src/helpers/passkey_use.ts",
+    "line": 37
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Not a realistic failure of this change. The login flow already depends on unguarded storage writes: connecting stores the server address or remote ID, and signInWith writes to sessionStorage before the passkey request. With writes blocked, the user doesn't get as far as this line. The new value is a short list of server IDs, written only when it changes, so it is very unlikely to be what fills the storage.",
+    "file": "src/helpers/remembered_connection.ts",
+    "line": 31
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "frontend: the login page opens the passkey prompt by itself in a browser that used a passkey for the server before.",
+    "status": "met",
+    "evidence": "src/composables/login/useSignInStep.ts:112 opens the prompt and src/helpers/passkey_use.ts keeps the use per server; covered by 'with a prompt that opens by itself' in tests/views/Login.test.ts"
+   },
+   {
+    "requirement": "What we build: sign in with a passkey on the Music Assistant account in every browser, on the remote app and on installs with their own HTTPS domain, and in the mobile and desktop app.",
+    "status": "not-applicable",
+    "evidence": "This PR covers only the prompt that opens by itself on the login page; the rest belongs to the other checklist items."
+   },
+   {
+    "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id.",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/models#550."
+   },
+   {
+    "requirement": "server: webauthn_credentials, register, list, rename and delete a passkey, RP ID rules.",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/server#9489."
+   },
+   {
+    "requirement": "server: sign in with a passkey, passkeys count for the policy and last-method guards.",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/server#9490."
+   },
+   {
+    "requirement": "server: a sign-in page on the server's own HTTPS address.",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/server#9502."
+   },
+   {
+    "requirement": "frontend: Passkeys card in the profile.",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/frontend#3810."
+   },
+   {
+    "requirement": "frontend: \"Sign in with a passkey\" on the login page.",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/frontend#3815."
+   },
+   {
+    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page.",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/frontend#3816."
+   },
+   {
+    "requirement": "frontend: the login page offers your passkey at the username field, without a click.",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/frontend#3847."
+   },
+   {
+    "requirement": "frontend: after a sign-in with a password, offer once to add a passkey.",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/frontend#3848."
+   },
+   {
+    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files on the remote app's address.",
+    "status": "not-applicable",
+    "evidence": "Separate open item, outside this PR."
+   },
+   {
+    "requirement": "docs.",
+    "status": "not-applicable",
+    "evidence": "Tracked in music-assistant/music-assistant.io#1510 and music-assistant/music-assistant.io#1520."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. It meets the requirement in music-assistant/backlog#196, and the tests cover both when the passkey prompt should open and when it should stay closed.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The login page opens the passkey prompt by itself in a browser that used a passkey for the server before (frontend item of music-assistant/backlog#196).",
+    "draft": null
+   }
+  },
+  "summary": "No changes needed: the automatic passkey prompt meets its backlog item and is well tested. Only optional minor points remain."
+ },
+ "request_id": "frontend-3862-issue-8184334472",
+ "seconds": 46.636932169999994,
+ "credits": 50.39134
+}
