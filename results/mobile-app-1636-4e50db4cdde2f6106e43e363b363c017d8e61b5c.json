@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4e50db4cdde2f6106e43e363b363c017d8e61b5c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 92,
+   "explanation": "When Android initially reports no routed device, polling can identify the external microphone without updating `watchRoute`'s separate `started` variable. If the first routing callback then comes from unplugging that microphone, the listener accepts the built-in microphone as its initial route and continues streaming its samples with the external calibration."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 249,
+   "explanation": "Choosing `PHONE_ELSEWHERE` leaves the preparation step without calling `keepingOtherMicrophone`. If another phone connected during preparation, this choice immediately opens a new capture and takes over its recording instead of yielding, unlike turning the phone over."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+   "line": 55,
+   "explanation": "If the server accepts an upload but its response cannot be decoded as `MicrophoneCalibration`, returning null makes `send` report success without selecting the file, refreshing the list or showing an error. The user can retry and create duplicate stored files without knowing the first upload succeeded."
+  }
+ ],
+ "request_id": "mobile-app-1636-push-4e50db4cdde2",
+ "seconds": 27.712886979999993,
+ "credits": 62.64056
+}
