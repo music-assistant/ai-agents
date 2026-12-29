@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b11b28bd999d2f64e5310d5cfa30a911068ccbbd",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Internal callers without a current user, and playlists Music Assistant composes itself, still get their account from _select_provider_id, so background listings and edits of those keep their old account choice.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2840
+  },
+  {
+   "fact": "Listing falls back to _select_provider_id when the user may write to no account or none of those is available, so a playlist that is only shared with the user can still be listed and played.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2875
+  },
+  {
+   "fact": "The ownership check sits in the API-facing remove_library_item. The controllers' own remove_item_from_library stays unchecked, so library sync and provider cleanup calling it directly are not refused.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 577
+  },
+  {
+   "fact": "Audiobookshelf now removes a playlist that is gone from its server through the unchecked media controller, so this cleanup does not fail for a user who may not remove the item.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 655
+  },
+  {
+   "fact": "The smart playlist provider still removes its playlists through the checked command, but the source check only counts configured music sources, so mappings on a plugin alone are never refused by it.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1936
+  },
+  {
+   "fact": "Playlist migration creates its destination with the exact account id and strict_provider_instance, so the new choice of account by service name can't redirect a queued copy.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1340
+  },
+  {
+   "fact": "The new owner field sent to clients comes with an API_SCHEMA_VERSION bump from 145 to 146.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. The ownership rule is applied consistently to playlist edits, playlist creation and copying, and library removals, and internal cleanup still works without the check.",
+ "request_id": "server-9548-issue-8179911805",
+ "seconds": 87.16727595000002,
+ "credits": 118.29574
+}
