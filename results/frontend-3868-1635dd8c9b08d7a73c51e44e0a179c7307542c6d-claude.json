@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1635dd8c9b08d7a73c51e44e0a179c7307542c6d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/components/ItemsListing.test.ts",
+   "line": 20,
+   "explanation": "The top-level `ref` import is no longer used: the removed scroller stub was its last user, and the column mock at line 213 imports its own. The lint config has the unused-variable rules turned off, so CI won't catch it.",
+   "fix": "Remove `ref` from the import."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/usePlaylistTrackReorder.ts",
+   "line": 237,
+   "explanation": "`scrollRowSlotIntoView` and the 10-frame retry in `focusHandle` existed for rows the scroller had not rendered yet. The plain list has every row in the page after `nextTick`, so a keyboard move finds its handle at once; the PR rewords the comments around this fallback and drops the listing test that exercised it, but keeps the code.",
+   "fix": "Remove the slot helper, the retry and the `data-reorder-slot` style in `ItemsListing.vue`, here or in a follow-up."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new component renders every item in one synchronous `v-for`, so code that looks up a row after `nextTick` finds it. The remaining frame waits in the letter jump and in loading rows above are harmless.",
+   "file": "src/components/ListingRows.vue",
+   "line": 3
+  },
+  {
+   "fact": "The URI key is only used when a letter index loader is set. Only the library tracks, artists and albums views pass one, so playlists that hold a track twice keep index keys and get no duplicate keys.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 309
+  },
+  {
+   "fact": "Drag positions are computed from a fixed 56px row height, and the track row sets that height itself with `h-14`, so dropping the scroller's `item-height` does not shift the drop targets.",
+   "file": "src/components/track-table/TrackTableRow.vue",
+   "line": 8
+  },
+  {
+   "fact": "Row lookup for letter jumps uses `data-listing-index` within the list container, which the row components still carry, and not any element or class of the old scroller.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 1081
+  }
+ ],
+ "unread": [],
+ "summary": "The plain list is a sound replacement for the virtual scroller, and I found no behavior that breaks. Two minor cleanup points: an unused test import and a fallback for unrendered rows that is no longer needed.",
+ "request_id": "frontend-3868-issue-8187697386",
+ "seconds": 63.61278198300002,
+ "credits": 70.57396
+}
