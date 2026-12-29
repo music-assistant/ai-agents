@@ -6,60 +6,55 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The module does hold reactive state and is not a pure function, but README.md asks for a composable when stateful logic is shared by two or more components, and only MenuItemIcon uses this. src/helpers already holds a similar cached lazy loader (visualizer/presetLibrary.ts). Nothing breaks and the module is tested, so moving it is optional.",
+    "reason": "The module does hold reactive state in src/helpers, which the project's guidelines describe as the place for pure functions. The composables rule is about stateful logic shared by components, though, and only MenuItemIcon uses this. src/helpers already has a similar load-once module with cached state (visualizer/presetLibrary.ts). The module is small, tested and works, so moving it is optional.",
     "file": "src/helpers/mdi_font.ts",
     "line": 4
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The diff drops the deprecation notice of glob@11.1.0 while its version stays the same, which is unrelated to removing the icon font. It is lockfile metadata only and does not affect what is installed.",
+    "reason": "The diff drops the deprecation line for glob@11.1.0 while its version stays the same. This is harmless lockfile metadata churn that doesn't change what is installed.",
     "file": "pnpm-lock.yaml",
     "line": 3445
    }
   ],
   "spec": [
    {
+    "requirement": "Base reset: add Tailwind preflight or a small matching reset while Vuetify is still loaded.",
+    "status": "not-applicable",
+    "evidence": "Already ticked in backlog#374; this PR covers only the icon fonts."
+   },
+   {
+    "requirement": "Vuetify's own classes: replace the line, corner and text colour classes and switch off the utilities, color pack and theme classes.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR, which covers only the icon fonts."
+   },
+   {
     "requirement": "Icon fonts: remove `material-design-icons-iconfont` once `ListviewItem.vue` no longer uses it.",
     "status": "met",
-    "evidence": "The package is gone from package.json and pnpm-lock.yaml, its import and the md icon set are gone from src/plugins/vuetify.ts, and nothing in src refers to it, including src/components/ListviewItem.vue."
+    "evidence": "Removed from package.json, pnpm-lock.yaml and src/plugins/vuetify.ts; a search of the source finds no remaining use."
    },
    {
     "requirement": "Icon fonts: load `@mdi/font` only when a plugin icon needs it.",
     "status": "met",
-    "evidence": "src/helpers/mdi_font.ts:13 imports the stylesheet on demand, called from src/components/MenuItemIcon.vue only for named icons; covered by src/helpers/mdi_font.test.ts and tests/components/MenuItemIcon.test.ts."
+    "evidence": "src/helpers/mdi_font.ts:13 imports it on demand and src/components/MenuItemIcon.vue:21 triggers that only for named icons; covered by src/helpers/mdi_font.test.ts and tests/components/MenuItemIcon.test.ts."
    },
    {
-    "requirement": "Icon fonts: `@mdi/font` goes completely with #788.",
+    "requirement": "Icon fonts: remove `@mdi/font` completely with #788.",
     "status": "not-applicable",
-    "evidence": "Left to #788; this PR covers only the removal of the unused font and the on-demand loading."
+    "evidence": "The backlog item leaves this to #788."
    },
    {
-    "requirement": "Base reset: add Tailwind preflight or a small reset that matches Vuetify's.",
+    "requirement": "Remove Vuetify, its configuration, dependencies and test references, so that the search for vuetify returns nothing.",
     "status": "not-applicable",
-    "evidence": "Already ticked in backlog#374 and outside this PR, which covers only the icon fonts."
-   },
-   {
-    "requirement": "Vuetify's own classes: replace the line, corner and text colour classes and switch off `$utilities`, `$color-pack` and the theme classes.",
-    "status": "not-applicable",
-    "evidence": "Outside this PR, which covers only the icon fonts."
-   },
-   {
-    "requirement": "Remove Vuetify: its plugin files, packages, config entries and test usage.",
-    "status": "not-applicable",
-    "evidence": "Outside this PR, which covers only the icon fonts."
-   },
-   {
-    "requirement": "Done when: a grep for vuetify returns nothing, and the type check, lint, tests and build pass.",
-    "status": "not-applicable",
-    "evidence": "This is the end state of the whole backlog item; this PR covers only the icon fonts."
+    "evidence": "A separate step in backlog#374; this PR covers only the icon fonts."
    }
   ],
   "human_points": [],
@@ -79,13 +74,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The icon fonts part of backlog#374: removes material-design-icons-iconfont and loads @mdi/font only when a plugin icon needs it.",
+    "covers": "Covers the icon fonts step of backlog#374: removes material-design-icons-iconfont and loads @mdi/font only when a plugin icon needs it.",
     "draft": null
    }
   },
-  "summary": "No requested changes; the icon font part of backlog#374 is met. Two optional minor points remain, on file placement and lockfile churn."
+  "summary": "No changes are needed; two minor points remain. The icon font requirements in backlog#374 are met, and the rest of that item is outside this PR."
  },
- "request_id": "frontend-3874-issue-8196851207",
- "seconds": 53.053040514,
- "credits": 43.11796
+ "request_id": "frontend-3874-refresh-58c27fb48071-2612291915",
+ "seconds": 52.22120909099999,
+ "credits": 46.71822
 }
