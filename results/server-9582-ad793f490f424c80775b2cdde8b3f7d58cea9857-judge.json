@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ad793f490f424c80775b2cdde8b3f7d58cea9857",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The route overview still lists only index.m3u8, init.mp4 and the segments. The same README does explain media.m3u8 in its passthrough section, which this PR adds, so only the short list is incomplete.",
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 310
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Only the multivariant playlist of a passed through item names media.m3u8, and resolve_stream_url always hands out index.m3u8, so no player asks an ordinary VOD stream for it. If one did, it would get that stream's valid segment playlist, which does no harm.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 2887
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The multivariant playlist names a single stream, so a player has no other variant to choose by BANDWIDTH. The value is the probed bit rate of the file, or the codec's highest configured rate when that is unknown. Nothing shows a player failing on the small difference from container overhead or a varying rate.",
+    "file": "music_assistant/controllers/streams/hls_stream.py",
+    "line": 435
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A switch per player for Dolby Atmos files and one for DSD files, off by default and only on players that support it.",
+    "status": "not-applicable",
+    "evidence": "This PR covers only the playlist that announces Atmos. It does not change the player setting or add DSD."
+   },
+   {
+    "requirement": "For local files first; a streaming service's own stream is never handed on as it came.",
+    "status": "met",
+    "evidence": "Unchanged by this PR: music_assistant/controllers/streams/passthrough.py `_is_local_file`, covered by tests/controllers/streams/test_passthrough.py:571"
+   },
+   {
+    "requirement": "A player that can play such a file itself gets the original audio, untouched.",
+    "status": "met",
+    "evidence": "tests/controllers/streams/test_passthrough.py:405 fetches the item through both playlists and compares its frames with those of the file"
+   },
+   {
+    "requirement": "Without crossfade, DSP, volume normalisation or volume control from Music Assistant.",
+    "status": "met",
+    "evidence": "Unchanged by this PR: tests/controllers/streams/test_passthrough.py:752 (crossfade) and tests/controllers/streams/test_passthrough.py:796 (DSP)"
+   },
+   {
+    "requirement": "When the file, the player or a group does not match, the track gets the normal stream.",
+    "status": "met",
+    "evidence": "tests/controllers/streams/test_passthrough.py:435 checks that an encoded item has no multivariant playlist; tests/controllers/streams/test_passthrough.py:625 and tests/controllers/streams/test_passthrough.py:658 cover the player and the group"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The code looks good, and the playlist change is limited to Dolby Atmos passthrough as intended. We have no requested changes, so a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "Sonos Atmos soundbar with height speakers",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Announces Dolby Atmos in the HLS playlist of a passed through local file, so a player can recognise the format. DSD and streaming services are not part of it.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: one minor README gap is confirmed and two findings are rejected. Whether the height speakers play still has to be confirmed on a real device."
+ },
+ "request_id": "server-9582-issue-8199152943",
+ "seconds": 56.16948432299998,
+ "credits": 49.37098
+}
