@@ -1,0 +1,130 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1d39a1d0f405d452d478e1264acdcb929b1fbf47",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "wearApp/build.gradle.kts",
+   "line": 55,
+   "explanation": "`file(...)` resolves relative to `wearApp/`, but the release workflow writes `storeFile=upload-keystore.jks` relative to `androidApp/` and puts the keystore there. A signed Wear release build will therefore look for `wearApp/upload-keystore.jks` and fail; resolve the path against `androidApp/`.",
+   "principle": "Fix a problem at its root cause and correct owning location.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 236,
+   "explanation": "Command failures are only logged, and the optimistic changes are never rolled back or reloaded. A refused or timed-out play/pause or queue removal need not trigger a server event, so the watch can keep showing the wrong state, and `transferPlayback` selects the target player even when the transfer fails.",
+   "principle": "Never silently swallow errors; let them propagate instead of collapsing failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
+   "line": 82,
+   "explanation": "`fetchBytes` returns null for timeouts, dropped connections and HTTP errors alike, and that null is cached as \"no cover\". One brief network failure leaves a queue row without artwork until the entry is evicted or the process restarts; cache only a definitive miss.",
+   "principle": "Never collapse failures into a bool, None or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
+   "line": 80,
+   "explanation": "`loadThumbnail` is called from `produceState` on the main dispatcher, and only `fetchBytes` switches to IO, so each bitmap is decoded on the UI thread. This can cause jank while scrolling the queue on a watch; decode inside `withContext`, as `fetch` already does.",
+   "principle": "Never run blocking work such as image decoding on the event loop; move it to a worker thread.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1137#discussion_r1523626114"
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/WearPlayerViewModel.kt",
+   "line": 67,
+   "explanation": "`collect` waits for each artwork load to finish before handling the next URL. If the track changes during a slow fetch, the old track's cover and colours are applied to the new track, and the new cover waits up to the 15 s request timeout; use `collectLatest`.",
+   "principle": "Prior project decision: an overtaken async result must not be applied over newer state.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2690#discussion_r4184079865"
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+   "line": 202,
+   "explanation": "`attempt` is never reset after a successful handshake, so separate drops in one visible session keep increasing the backoff. After a few recovered drops, every later reconnect waits the full 15 s; reset the counter once a connection has authenticated.",
+   "principle": "Prior project decision: reconnect backoff is reset once a connection proves stable.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1888#discussion_r3373637250"
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/imageloader/ServerImageUrls.kt",
+   "line": 62,
+   "explanation": "`rebaseHttpServerImageUrl` copies the logic that still exists in `KtorServiceClient.rebaseServerImageUrl`, so the phone and watch can drift even though this file calls itself the one place these URLs are built. Have the phone's direct-connection path call this helper.",
+   "principle": "Prefer reusing shared helpers and extracting duplicated logic over reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/build.gradle.kts",
+   "line": 123,
+   "explanation": "No Wear source uses Coil, and the module's own docs explain why it is not used, yet the dependency is added to an APK built with minification off. Remove it.",
+   "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/res/drawable/ic_ma_play.xml",
+   "line": null,
+   "explanation": "This drawable is unused and duplicates `ic_badge.xml`. The Wear module's `ic_headphones`, `ic_queue` and `ic_speaker` drawables and its `volume_percent` string are also unreferenced; remove them.",
+   "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/QueueSheet.kt",
+   "line": 174,
+   "explanation": "The KDoc says the handle is the first item of the list and that the sheet stops below the clock, but the code draws the handle as an overlay and expands the sheet to offset 0. The `QueueHandle` KDoc repeats the outdated description.",
+   "principle": "Comments and docstrings must describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
+   "line": 3,
+   "explanation": "The comment says the server token is compiled in, but the token comes from the phone through the Wearable Data Layer. This is misleading in a file that governs backup of sensitive data.",
+   "principle": "Comments must describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/wear-app.md",
+   "line": 33,
+   "explanation": "The docs say a release phone app signed with a different key cannot link because the release `selfSigned` config uses the debug key. The `release` build type now uses the phone's release keystore, and only `selfSignedRelease` uses the debug key.",
+   "principle": "Documentation must describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/OutputScreen.kt",
+   "line": 41,
+   "explanation": "The KDoc says the current player is listed first, but `selectablePlayers` only filters the server's order, so the current player can be anywhere in the list. Sort it first or correct the KDoc.",
+   "principle": "Docstrings must tell the caller accurately what the function does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/MainActivity.kt",
+   "line": 94,
+   "explanation": "The KDoc says the notification permission is asked for once with no second ask, but this requests it on every `onCreate` while it is not granted. Remember that it was asked, or correct the comment.",
+   "principle": "Comments must describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
+   "line": 9,
+   "explanation": "Removing the explanatory comment here is unrelated to the Wear OS app, as are the similar removals in `ArtworkRequest.kt` and `Request.kt`. Restore them or move the cleanup to its own PR.",
+   "principle": "Keep pull requests single-purpose and move unrelated changes into their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "mobile-app-1603-push-1d39a1d0f405",
+ "seconds": 220.595519139,
+ "credits": 172.29478
+}
