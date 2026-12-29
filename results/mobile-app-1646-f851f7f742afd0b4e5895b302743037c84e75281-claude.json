@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f851f7f742afd0b4e5895b302743037c84e75281",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt",
+   "line": 222,
+   "explanation": "The existing test `finishing with all recommended spots does not ask again` is moved further down the file without any change to it. This adds unrelated churn to the diff and hides that only two tests are new here.",
+   "fix": "Leave the test where it was and only add the two virtual bass tests."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "SoundStep is the only caller of SoundCard and passes both new required parameters, so the changed signature breaks no other screen.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundStep.kt",
+   "line": 68
+  },
+  {
+   "fact": "The advanced settings only show and count options that have a text in OPTION_TEXTS. virtual_bass has none, so leaving it out of resetAdvanced matches what the advanced card shows.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/AdvancedChoices.kt",
+   "line": 123
+  },
+  {
+   "fact": "takingOver is set again each time a session begins, from whether another microphone was connected at that moment, so a takeover choice does not carry over to the next measurement.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 641
+  },
+  {
+   "fact": "A version kept while the correction is off is only used when the session previews no version, and turning the correction on clears the flag, so a version that plays on the server still wins.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 176
+  }
+ ],
+ "unread": [],
+ "summary": "The virtual bass switch and the three fixes hold up against the code and are covered by tests and documentation. One minor point about a test that was moved without need.",
+ "request_id": "mobile-app-1646-push-f851f7f742af",
+ "seconds": 89.02051661999997,
+ "credits": 84.6318
+}
