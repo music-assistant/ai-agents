@@ -1,0 +1,155 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "44b76d51c4fbf3489d46c7b3cda1c3d4a0cc89ee",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "loadData returns at once while loading is true, so loadAllItems loops on resolved promises and the pending response never gets a turn. Ctrl+A is guarded by loading, but the selection bar and toolbar actions are not, and loadAllAbove returns immediately when baseOffset is 0. The loop exists on the base branch too, but this PR changes its call.",
+    "file": "src/composables/useItemsListing.ts",
+    "line": 286
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The fake observer's observe() never reports an intersection, and scrollToEnd() fires the callback by hand. The tests would still pass if the observer were not re-created after a load, so the stuck-spinner fix from the description has no regression test.",
+    "file": "src/components/ItemsListing.vue",
+    "line": 1107
+   },
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The top-level ref and SetupContext imports have no remaining uses; the ref calls at lines 216-218 use the import inside the mock.",
+    "file": "tests/components/ItemsListing.test.ts",
+    "line": 20
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "ItemsListing.vue: replace v-infinite-scroll with useInfiniteScroll or an intersection observer.",
+    "status": "met",
+    "evidence": "src/components/ItemsListing.vue:1107"
+   },
+   {
+    "requirement": "ItemsListing.vue: replace v-virtual-scroll with a plain list.",
+    "status": "met",
+    "evidence": "src/components/ItemsListing.vue:281"
+   },
+   {
+    "requirement": "No <v-*> remains in ItemsListing.vue.",
+    "status": "met",
+    "evidence": "src/components/ItemsListing.vue has no Vuetify tags left; the last two were replaced at lines 224 and 281."
+   },
+   {
+    "requirement": "Paging, retry and end states still work.",
+    "status": "met",
+    "evidence": "src/components/ItemsListing.vue:352; tests/components/ItemsListing.test.ts:1179, 1282, 1307 and 1350"
+   },
+   {
+    "requirement": "Selection still works.",
+    "status": "met",
+    "evidence": "The selection code is unchanged (src/components/ItemsListing.vue:2776) and covered by tests/components/ItemsListing.test.ts:921. The select-all hang during a running load already exists on the base branch."
+   },
+   {
+    "requirement": "Scroll restoration still works.",
+    "status": "met",
+    "evidence": "src/components/ItemsListing.vue:2689; tests/components/ItemsListing.test.ts:2367 covers restoring the cached items"
+   },
+   {
+    "requirement": "Long-list performance still works.",
+    "status": "met",
+    "evidence": "src/components/ItemsListing.vue:281 renders every loaded row, which the backlog item says the old list already did."
+   },
+   {
+    "requirement": "Keep the listings looking and behaving the same.",
+    "status": "met",
+    "evidence": "src/components/ItemsListing.vue:224-371 keeps the same row components, retry, spinner and load-more controls; the small differences are listed in the PR description."
+   },
+   {
+    "requirement": "ItemsListing.vue: grid and dividers.",
+    "status": "not-applicable",
+    "evidence": "Already ticked off in backlog#246; not part of this PR."
+   },
+   {
+    "requirement": "MediaItemThumb.vue: replace v-img, useTheme and the .v-avatar CSS.",
+    "status": "not-applicable",
+    "evidence": "This PR covers only the scrolling in ItemsListing.vue."
+   },
+   {
+    "requirement": "MediaItemImages.vue and the related CSS in DetailAdminCard.vue.",
+    "status": "not-applicable",
+    "evidence": "Already ticked off in backlog#246; not part of this PR."
+   },
+   {
+    "requirement": "Chapters.vue: ui/item rows.",
+    "status": "not-applicable",
+    "evidence": "Already ticked off in backlog#246; not part of this PR."
+   },
+   {
+    "requirement": "PanelviewItem.vue: replace v-tooltip and v-btn.",
+    "status": "not-applicable",
+    "evidence": "Already ticked off in backlog#246; not part of this PR."
+   },
+   {
+    "requirement": "ListviewItem.vue: replace v-item-group, the VTooltip import and the md:album icon.",
+    "status": "not-applicable",
+    "evidence": "This PR covers only the scrolling in ItemsListing.vue."
+   },
+   {
+    "requirement": "InfoHeader isn't ported.",
+    "status": "not-applicable",
+    "evidence": "The PR doesn't touch InfoHeader."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @pierosavi! This meets the scrolling requirements in backlog#246 and is nearly ready. There are two changes we'd like to see first.\n\n**Requested changes**\n\n1. [PROBLEM] Choosing \u201cSelect all\u201d while a page is loading can freeze the tab (see the comment on `useItemsListing.ts`).\n2. [PROBLEM] The tests wouldn't catch the loading spinner getting stuck again on short lists or after a jump to the end (see the comment on `ItemsListing.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/useItemsListing.ts",
+    "line": 286,
+    "body": "[PROBLEM] If someone chooses \u201cSelect all\u201d while a page is loading, the list keeps trying to load the next page without giving the current response a chance to come through, freezing the tab. This also happens on the base branch. Wait for the current page to finish loading before requesting the next one, following the example in `useListingWindow.ts`.",
+    "suggestion": null
+   },
+   {
+    "file": "src/components/ItemsListing.vue",
+    "line": 1107,
+    "body": "[PROBLEM] The tests trigger the observer by hand, so they'd still pass if it stopped watching the end of the list after a page loaded. That could leave users staring at a spinner when the list doesn't fill the screen or they jump straight to the end. To meet our [regression test standard](https://github.com/music-assistant/frontend/pull/2041#discussion_r3556742779), add a test where the fake observer reports that the end is visible every time `observe()` is called, and check that pages keep loading automatically until there are no more.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the two remaining ItemsListing.vue items of backlog#246: replacing v-infinite-scroll with an intersection observer and v-virtual-scroll with a plain list.",
+    "draft": null
+   }
+  },
+  "summary": "The PR meets its part of backlog#246. Two problems remain: \"Select all\" can hang the tab during a running load, and the automatic paging fix has no regression test."
+ },
+ "request_id": "frontend-3867-push-44b76d51c4fb",
+ "seconds": 91.67621943700004,
+ "credits": 69.91164
+}
