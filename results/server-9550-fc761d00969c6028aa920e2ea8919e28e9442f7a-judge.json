@@ -9,9 +9,9 @@
      "A1",
      "B1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "A power off through native, fake or non-cutting control runs cmd_ungroup while the member is still available, so dropped_off is false and it leaves _dynamic_members. The idle power off takes the same path in a group kept on with Fake power control. Later starts skip the speaker, although the description says a speaker that is switched off keeps its place. The tests only cover a plug that cuts power.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this same commit and waived by the maintainer: a reachable speaker that is switched off leaves on purpose, as in a sync group with changeable members. The current description says the same.",
     "file": "music_assistant/providers/universal_group/player.py",
     "line": 538
    },
@@ -19,9 +19,9 @@
     "ids": [
      "A2"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "In a group kept on with Fake power control, _release_members does not list a dropped member again after a stop. _members_to_power_on only looks at group_members and static_group_members, and the latter is now empty for dynamic groups. A later play therefore no longer switches the member's plug on, which it did before this change.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this same commit and waived by the maintainer: a sync group also leaves the plug off in this case, and switching the group off and on brings the speaker back.",
     "file": "music_assistant/providers/universal_group/player.py",
     "line": 858
    },
@@ -32,9 +32,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The gap exists, but a member that drops off is taken off the published list at once, so the user normally has no listed member to remove while the group plays or is on. It is listed again after a stop, or after a power off for a group kept on, and can be taken out then.",
-    "file": "music_assistant/providers/universal_group/player.py",
-    "line": 538
+    "reason": "A member that goes offline in an active group is taken off the published list automatically, so a user normally has no listed member left to remove, and a later removal request is filtered out as not in the group. The speaker can be removed once it is back or while the group is idle, which is tested. What remains is a small gap in the GROUP-110 wording.",
+    "file": "music_assistant/controllers/players/grouping_plan.py",
+    "line": 2045
    },
    {
     "ids": [
@@ -42,7 +42,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The order is as described: cmd_power switches on the published members before power() restores the configured ones. It needs a group with its own power control, a configured member that left earlier, and that member being off at a plug that cuts its power. The member is kept, and another power cycle of the group switches it on.",
+    "reason": "The order is as described: members are powered on before the configured ones are restored. It only matters when a configured speaker was taken out, its power-cutting plug was then switched off, and a group with its own power control is switched on. The speaker keeps its place, is listed again at the next group power off, and is switched on at the power on after that. The sync group also restores its configured members only after this step.",
     "file": "music_assistant/providers/universal_group/player.py",
     "line": 294
    },
@@ -52,7 +52,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "set_members only publishes the empty list and does not re-evaluate playback or stop the queue. If the speaker reports its stop late, the group can show as playing until the next poll and the idle grace end it. It recovers by itself.",
+    "reason": "Removing the last member stops that speaker but does not end the group stream or queue directly. If the speaker reports its stop late, the group can show as playing until the 30 s poll and the 10 s idle grace end it. It corrects itself and depends on report timing.",
     "file": "music_assistant/providers/universal_group/player.py",
     "line": 552
    },
@@ -62,38 +62,46 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of this private method spans several lines and explains internals. The PR edits it but the length was there before.",
+    "reason": "The private method's docstring spans several lines and describes internals, which the review guidelines list as a minor style point. The PR only rewords an existing docstring.",
     "file": "music_assistant/providers/universal_group/player.py",
     "line": 697
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Switching off a speaker that stays reachable takes it out of the group for later starts.",
+    "raised_by": [
+     "review-5080084066"
+    ],
+    "settled_by": [
+     "review-5080127208"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A group kept on with Fake power control does not switch a speaker's smart plug back on at the next play.",
+    "raised_by": [
+     "review-5080084072"
+    ],
+    "settled_by": [
+     "review-5080127349"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! The group now remembers which speakers joined or left across playback starts, and the tests cover those scenarios well. Two cases still leave speakers out of later playback after they're switched off.\n\n**Requested changes**\n\n1. [PROBLEM] Switching a speaker off normally makes it lose its place in the group (see the comment on `player.py` at line 538).\n2. [PROBLEM] A group kept on with Fake power control no longer switches a speaker\u2019s smart plug back on when playback restarts (see the comment on `player.py` at line 858).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/universal_group/player.py",
-    "line": 538,
-    "body": "[PROBLEM] When a speaker is switched off but stays reachable, the group treats it as if someone deliberately removed it and skips it on later starts. In a group kept on with Fake power control, switching off idle speakers can empty the group one by one until playback fails. Keep speakers in the group when they leave because they were switched off, and add a test for this scenario.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/universal_group/player.py",
-    "line": 858,
-    "body": "[PROBLEM] When Fake power control keeps a dynamic group on after playback stops, the group skips this step, so a speaker switched off at its smart plug stays off the member list. There's no longer a fixed list to find it in either, so pressing Play leaves the plug off until someone turns the group off and on again. Include speakers the group remembers but doesn't currently list when deciding which ones to power on, and add a test for this scenario.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good, and the tests cover the main cases for speakers joining and leaving a Universal Group. No changes requested. A maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker that plays in a Universal Group",
+   "device": "speaker in a Universal Group",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -102,9 +110,9 @@
     "draft": null
    }
   },
-  "summary": "Two problems: a member that is powered off normally loses its place in a dynamic Universal Group, and a group kept on with Fake power control no longer switches on a member that is off at its smart plug. No real-device test is confirmed yet."
+  "summary": "No requested changes: the two earlier points were waived by the maintainer, and the remaining points are minor. No comment or description confirms a test on real hardware yet."
  },
- "request_id": "server-9550-issue-8167762657",
- "seconds": 95.75248529600003,
- "credits": 81.42536
+ "request_id": "server-9550-issue-8172195962",
+ "seconds": 100.964572853,
+ "credits": 86.30454
 }
