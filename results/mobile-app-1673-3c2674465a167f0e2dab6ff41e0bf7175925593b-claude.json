@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3c2674465a167f0e2dab6ff41e0bf7175925593b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/api/LocalPlayerConfig.kt",
+   "line": 44,
+   "explanation": "The check accepts `player = false` with a source on a `LEGACY_9` endpoint, but `SendspinPlayerImpl` drops the source on that wire. The client then connects with neither library role, and `reportLegacyState` still sends a `player` state for a role it did not offer.",
+   "fix": "Also reject or fail a source-only config when the endpoint's wire is not a spec wire, or document that `player = false` needs one."
+  },
+  {
+   "severity": "minor",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/api/LocalPlayerConfig.kt",
+   "line": 10,
+   "explanation": "The class KDoc lists every field whose change restarts the connection, but the new `player` field is missing from it.",
+   "fix": "Add `[player]` to the list."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The app builds `LocalPlayerConfig` with named arguments and does not set `player`, so it keeps the default `true` and still offers the player role.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 856
+  },
+  {
+   "fact": "The hello builder already handles a null `playerSupport` with a safe call, so leaving the player role out also leaves out its support object.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/session/NoiseSession.kt",
+   "line": 360
+  },
+  {
+   "fact": "The Android capture reads blocks of 20 ms, the same length as a PCM chunk, so full blocks leave no held rest and the new jump check does not drop audio there.",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/share/PlaybackCapture.kt",
+   "line": 82
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: a source-only config is accepted on the 9.x wire, where the source role is not available, and the class KDoc omits the new field. The default behavior of the app does not change.",
+ "request_id": "mobile-app-1673-push-3c2674465a16",
+ "seconds": 80.758236251,
+ "credits": 82.63876
+}
