@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3525578db90f438d53db9514c9e9ffb850bcb8bf",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/universal_group/ugp_stream.py",
+   "line": 121,
+   "explanation": "`stop()` clears the kept audio so a late member gets nothing after a stop, but the group's `stop()`, `play_media()`, `on_detach()` and idle-grace release only call it when `not stream.done`, so the clear never runs for a stream that has already ended. A late member whose request passed `has_audio_for` and is still preparing its response (`_serve_ugp_stream` now holds its own `stream` reference) can therefore still be sent the whole announcement after the group was stopped; call `stream.stop()` whenever a stream exists, as it already returns early for an ended one.",
+   "principle": "Review for correctness and bugs, including what CI cannot see: the new test for a stop after the end calls `UGPStream.stop()` directly, a path the group itself never takes.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9570-issue-8192237359",
+ "seconds": 82.09269200099999,
+ "credits": 70.25516
+}
