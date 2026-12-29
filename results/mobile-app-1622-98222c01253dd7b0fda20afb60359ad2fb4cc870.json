@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "98222c01253dd7b0fda20afb60359ad2fb4cc870",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionProfilesViewModel.kt",
+   "line": 47,
+   "explanation": "An empty profile list marks the state as loaded even when `room_correction/get` returns UNSUPPORTED. On a partially supported server, the menu therefore shows no subtitle and the page says \u201cNo correction yet\u201d instead of asking the user to update the server."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionProfilesViewModel.kt",
+   "line": 158,
+   "explanation": "A failed setting reload preserves the previous owner and optimistic selection, so `loaded` remains true and both views ignore `settingError`. If a selection fails and the follow-up GET also fails, the page continues to identify the rejected correction as playing."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionProfilesViewModel.kt",
+   "line": 157,
+   "explanation": "Unlike the SET response, a GET response unconditionally overwrites newer setting events. A delayed refresh during reconnect or deletion can therefore undo a change received from another client and leave the wrong correction selected until another event arrives."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionProfilesViewModel.kt",
+   "line": 61,
+   "explanation": "Every profile update triggers another list request, including updates for unrelated players, even though the event already contains the complete profile list. Once the owner is known, filter events to the player and owner and consume their payload instead of issuing redundant requests."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionMenuOption.kt",
+   "line": 47,
+   "explanation": "A missing active profile is treated as Off even when the setting explicitly says correction is enabled. Since `resultAsEach` deliberately skips malformed profiles, an unreadable active profile alongside valid profiles produces a misleading Off subtitle."
+  }
+ ],
+ "request_id": "mobile-app-1622-push-98222c01253d",
+ "seconds": 28.983917724999998,
+ "credits": 48.1242
+}
