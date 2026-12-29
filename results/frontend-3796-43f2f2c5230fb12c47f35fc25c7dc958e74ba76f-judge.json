@@ -1,0 +1,194 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "43f2f2c5230fb12c47f35fc25c7dc958e74ba76f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The cover uses a plain `transition-opacity duration-300`, so it still fades with reduced motion on. The placeholder on line 9 fades too: its unguarded `duration-300` applies to the default transition property, `all`. No global reduced-motion rule in src overrides this, and NowPlayingCover.vue guards both classes with `motion-safe:`.",
+    "file": "src/components/MediaImage.vue",
+    "line": 18
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Neither user of MediaImage passes `imageClass` or listens to `load` or `error`, and both pass the default `loading` value. The leftover API is harmless, though. The maintainer who asked for unused props and events to go looked again while these were still there and named only the crossfade as left.",
+    "file": "src/components/MediaImage.vue",
+    "line": 40
+   },
+   {
+    "ids": [
+     "A3",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The placeholder is rendered whenever `placeholderSrc` is set, so this assertion passes without a reset. The impact is small because the artwork-change test in MediaItemThumb.test.ts checks that the new image has `opacity-0`, which does cover the reset.",
+    "file": "tests/components/MediaImage.test.ts",
+    "line": 63
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No call to `mountThumb` passes the new `size` argument; the sizing test calls `mount` directly.",
+    "file": "tests/components/MediaItemThumb.test.ts",
+    "line": 48
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "MediaItemThumb.vue: replace `v-img`, `useTheme` and the `.v-avatar` CSS.",
+    "status": "met",
+    "evidence": "src/components/MediaItemThumb.vue:2 uses a plain container with MediaImage; no Vuetify component, `useTheme` or `.v-avatar` CSS remains in the file."
+   },
+   {
+    "requirement": "MediaItemThumb.vue: keep lazy loading, placeholders, square sizing and fallbacks.",
+    "status": "met",
+    "evidence": "src/components/MediaItemThumb.vue:3-29 and src/components/MediaImage.vue:3-26; covered by tests/components/MediaItemThumb.test.ts."
+   },
+   {
+    "requirement": "Keep the media rows, thumbs and listings looking and behaving the same.",
+    "status": "met",
+    "evidence": "The size caps are at src/components/MediaItemThumb.vue:3, and the row hover and muted styles now target the new root at src/components/ListviewItem.vue:651."
+   },
+   {
+    "requirement": "MediaItemImages.vue and the CSS in DetailAdminCard.vue: use a CSS grid and drop `v-hover`.",
+    "status": "not-applicable",
+    "evidence": "Already ticked off in the backlog item; this PR only moves the images in MediaItemImages.vue to the shared component."
+   },
+   {
+    "requirement": "Chapters.vue: `ui/item` rows.",
+    "status": "not-applicable",
+    "evidence": "Already ticked off in the backlog item and not touched by this PR."
+   },
+   {
+    "requirement": "PanelviewItem.vue: replace `v-tooltip` and `v-btn`.",
+    "status": "not-applicable",
+    "evidence": "Already ticked off in the backlog item and not touched by this PR."
+   },
+   {
+    "requirement": "ListviewItem.vue: replace `v-item-group`, the `VTooltip` import and the `md:album` font icon.",
+    "status": "not-applicable",
+    "evidence": "Outside this PR's stated scope; only the thumbnail style selectors change here."
+   },
+   {
+    "requirement": "ItemsListing.vue: replace the grid, dividers, `v-infinite-scroll` and `v-virtual-scroll`.",
+    "status": "not-applicable",
+    "evidence": "Planned as separate PRs in the backlog item and not touched here."
+   },
+   {
+    "requirement": "InfoHeader isn't ported.",
+    "status": "met",
+    "evidence": "The diff doesn't touch InfoHeader."
+   },
+   {
+    "requirement": "Done when no `<v-*>` remains in these files, and paging, retry and end states, selection, scroll restoration and long-list performance still work.",
+    "status": "not-applicable",
+    "evidence": "This is the end state of the whole backlog item. MediaItemThumb.vue and MediaItemImages.vue have no `<v-*>` left; the listing work is outside this PR."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Put `loading` before `:src` so WebKit lazy loads again.",
+    "raised_by": [
+     "pullreview-6528569729"
+    ],
+    "settled_by": [
+     "issue-8147317663",
+     "issue-8165241501"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Remove the unused props and events and the `absolute inset-0` that does nothing.",
+    "raised_by": [
+     "pullreview-6528569729"
+    ],
+    "settled_by": [
+     "issue-8147317663",
+     "issue-8165241501"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The fade is gone; was that intended?",
+    "raised_by": [
+     "pullreview-6528569729"
+    ],
+    "settled_by": [
+     "issue-8147317663",
+     "issue-8165241501"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Let the blurred picture fade out while the cover fades in, and keep it still for people who turned animations off.",
+    "raised_by": [
+     "issue-8165241501"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Limit the thumbnail's width and height so artwork on narrow AI Radio cards isn't cropped.",
+    "raised_by": [
+     "pullreview-6515618873",
+     "review-5061517244",
+     "review-5061517261"
+    ],
+    "settled_by": [
+     "review-5061986955",
+     "review-5061987031",
+     "review-5062006923",
+     "review-5062007014"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! Lazy loading, placeholders, square sizing and fallbacks all work as before. The crossfade is back, with one accessibility issue left to fix.\n\n**Requested changes**\n\n1. [PROBLEM] Artwork still fades for people who have turned animations off (see the comment on `MediaImage.vue`).\n\nReply here if you'd like the technical details on this.",
+  "inline": [
+   {
+    "file": "src/components/MediaImage.vue",
+    "line": 18,
+    "body": "[PROBLEM] When artwork loads, both the cover and the blurred placeholder still fade even if the user has turned animations off. Use `motion-safe:transition-opacity motion-safe:duration-300` on both images, as in `NowPlayingCover.vue`. The placeholder on line 9 already has the first part, but its unguarded `duration-300` is enough to make it fade.",
+    "suggestion": "      class=\"media-image__image absolute inset-0 size-full motion-safe:transition-opacity motion-safe:duration-300\""
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Moves MediaItemThumb.vue off v-img and the leftover Vuetify CSS, and makes MediaItemImages.vue use the same shared image component.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: artwork still fades for people who turned animations off. The MediaItemThumb part of the backlog item is met."
+ },
+ "request_id": "frontend-3796-push-43f2f2c5230f",
+ "seconds": 65.077784694,
+ "credits": 38.76354
+}
