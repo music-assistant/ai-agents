@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fae444fd9643d062a519b20376fcd5e13e94a534",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/party/__init__.py",
+   "line": 672,
+   "explanation": "The PR also changes how the party plugin reads the queue, so duplicate checks, guest inserts and boosts work past the first 500 items, but the description lists only four commits and none of them covers this. The fix itself looks correct, but release notes or a check based on that list would miss it.",
+   "fix": "Add the party commit to the list in the description, or drop it if it wasn't meant for 2.11.4."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "For protocols that are away, attached_only now adds only the zone of the player's own native or control protocol. A protocol that reports no zone is not ruled out by it, because vetoes_device compares only what both sides report.",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 425
+  },
+  {
+   "fact": "The zone migration skips records that are not Sonos or already have a zone, and repairs missing or malformed values, so it can run again safely.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2858
+  },
+  {
+   "fact": "Dropping the get_playlist call is safe because get_playlist_tracks itself retries on the global session after a MediaNotFoundError and then remembers that choice.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1019
+  },
+  {
+   "fact": "_session_args still passes --single-track whenever a URI is given, so normal playback runs keep their arguments. Only the account release calls it without one.",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 745
+  },
+  {
+   "fact": "queue_data raises for an unknown queue where items() returned an empty list, but add_to_queue and boost_queue_item both check that the queue exists first.",
+   "file": "music_assistant/providers/party/__init__.py",
+   "line": 672
+  }
+ ],
+ "unread": [],
+ "summary": "The backported fixes look correct, with no critical issues or problems found. One minor point: the party plugin change is missing from the description's commit list.",
+ "request_id": "server-9524-push-fae444fd9643",
+ "seconds": 109.10525376299998,
+ "credits": 113.01598
+}
