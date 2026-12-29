@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e2d97c05a9ad6377b815d10e72683bb16f928903",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The live overlay calls get_audio_stream() directly, and neither this path nor get_overlay_mixed_stream takes a slot. The streams README says every source stream of a music provider holds one, and get_media_stream does so. It is a problem rather than critical: no sound effect provider in the repository that supplies overlays returns a CUSTOM stream from a limited service today, so no limit is exceeded yet.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 7234
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a provider that keeps yielding empty chunks without ever giving audio. The only `yield b\"\"` in the server is the unreachable placeholder in the base method, and the contract asks for raw PCM. A provider that stalls or fails is already handled by the timeout and the exception handler, both covered by tests.",
+    "file": "music_assistant/helpers/ffmpeg.py",
+    "line": 1596
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper _feed_live_overlay has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/helpers/ffmpeg.py",
+    "line": 1582
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This is well tested, especially the cases where the overlay stops or fails and the music needs to keep playing. There's one change we'd like to see before merging.\n\n**Requested changes**\n\n1. [PROBLEM] A live overlay can push a music provider over its limit for simultaneous streams (see the comment on `audio.py`).\n\nReply here if you'd like the technical details on this.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 7234,
+    "body": "[PROBLEM] No current overlay provider is affected, but if a music provider with a stream limit supplies a live overlay, the overlay won't count towards that limit even when all its slots are in use. As the [streams README](https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/streams/README.md) requires, reserve a stream slot for the queue and hold it for as long as the overlay plays. Set a time limit on the wait for a slot and keep playing the music without the overlay if none becomes available.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "speaker that plays a continuous stream",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a live overlay does not take a provider stream slot. The PR links no backlog item, and no test on a real device is confirmed yet."
+ },
+ "request_id": "server-9571-issue-8190594014",
+ "seconds": 74.03996800699997,
+ "credits": 61.40202
+}
