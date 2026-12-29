@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e31ac7b9428e99f031608bfc00a4c7d8a0bcb6bd",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 348,
+   "explanation": "A reconnect's session/get response unconditionally overwrites session events received while the request was in flight. A stale response can undo a cancellation or failure and reopen the microphone for an ended measurement."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 137,
+   "explanation": "Confirming replacement bypasses the direct-connection check in start(). If the connection switches to WebRTC while the confirmation is open, this cancels the existing measurement and starts a replacement that cannot use the microphone."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 150,
+   "explanation": "A successful level/start response starts the countdown even if a newer event already reported a live reading, cancellation or failure. The countdown can therefore reappear after the server has finished or ended the step."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/RoomCorrectionCapture.kt",
+   "line": 83,
+   "explanation": "The unbounded samples channel accumulates microphone audio whenever the socket stalls or sends more slowly than the recorder produces samples. Bound the backlog and fail the capture explicitly when it cannot keep up, rather than allowing memory use and audio latency to grow indefinitely."
+  }
+ ],
+ "request_id": "mobile-app-1625-push-e31ac7b9428e",
+ "seconds": 22.37984063700003,
+ "credits": 33.21484
+}
