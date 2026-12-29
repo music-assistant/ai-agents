@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cd2d59b7845821f9ed53c92bdf779bb7818fbae9",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed expect/actual isSystemInDarkTheme() has no callers left: App and InterfaceSettingsScreen now use ThemeSetting.isDark(), which calls the Compose foundation function. Theme.kt already imported the foundation version.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/theme/ThemeSetting.kt",
+   "line": 14
+  },
+  {
+   "fact": "SystemAppearance changed its parameter from a Boolean to ThemeSetting. App is its only caller and passes the stored choice.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/App.kt",
+   "line": 107
+  },
+  {
+   "fact": "App passes the resolved darkness to AppTheme, so the system-theme default of AppTheme does not override the user's choice. The other callers found are in ItemDetailsScreen.kt and pass darkTheme = false explicitly.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/App.kt",
+   "line": 109
+  },
+  {
+   "fact": "A missing or unknown stored \"theme\" value falls back to FollowSystem, so users without an earlier choice keep the current behavior.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 98
+  },
+  {
+   "fact": "The activity calls enableEdgeToEdge in onCreate before setContent, so the view that SystemAppearance adds to the decor view comes after the one the PR says enableEdgeToEdge adds, and its bar look is applied last.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/MainActivity.kt",
+   "line": 42
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The theme choice is stored, applied to the app and the platform appearance, documented, and covered by persistence and Android system bar tests; the iOS part was checked by reading only.",
+ "request_id": "mobile-app-1687-push-cd2d59b78458",
+ "seconds": 101.43839586499999,
+ "credits": 83.50872
+}
