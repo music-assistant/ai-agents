@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e6fc3266bac6536a4f0f2bfd4a56d8d6f1f80c72",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 923,
+   "explanation": "The replay only works while the group still holds `self.stream`, but `_set_attributes` drops a done stream as soon as no member reports playing, and the first member that plays has already cancelled the idle grace. If a fast member finishes a 1.5 second sound before a slow member that still reports idle fetches it, the slow one gets a 404 and plays nothing; the \"after the others played it\" test misses this because it only exercises `UGPStream`, so keep an ended announcement for the grace window at group level too.",
+   "principle": "Fix a problem at its root cause and in the correct owning location",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  }
+ ],
+ "request_id": "server-9570-issue-8190568534",
+ "seconds": 94.974899321,
+ "credits": 73.68852
+}
