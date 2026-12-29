@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "113a4904cc999842ccf5eae6449bf80135a4c7ac",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 574,
+   "explanation": "StreamAction.Abort pauses and flushes the sink but never closes it. Switching from playback to source-only therefore retains the output handle and potentially audio focus indefinitely, even though the new connection will never need them. The transition test checks writes but not whether the handle was closed."
+  },
+  {
+   "severity": "problem",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 255,
+   "explanation": "offersPlayer only controls outgoing state, not incoming player streams. On SPEC_1_0, playerStreams remains true regardless of the offered roles, so an unexpected stream/start followed by audio can still open the sink in source-only mode. Gate player stream handling on offersPlayer as well."
+  },
+  {
+   "severity": "problem",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 254,
+   "explanation": "Switching to source-only with copy(player = false) retains any configured VolumeControl. The session continues collecting output levels and accepting volume and mute commands even though it no longer advertises those commands; clear the session volume when the player role is disabled."
+  },
+  {
+   "severity": "minor",
+   "file": "sendspin-kmp/src/commonTest/kotlin/io/music_assistant/sendspin/source/PcmChunkerTest.kt",
+   "line": 12,
+   "explanation": "The private block helper appears above the public test methods. Move it below the tests to follow the review convention."
+  }
+ ],
+ "request_id": "mobile-app-1673-push-113a4904cc99",
+ "seconds": 28.974457818999994,
+ "credits": 73.5096
+}
