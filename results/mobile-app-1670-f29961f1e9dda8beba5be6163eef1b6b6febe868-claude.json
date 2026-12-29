@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f29961f1e9dda8beba5be6163eef1b6b6febe868",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayLinkRunner.kt",
+   "line": 25,
+   "explanation": "The comment on `findPlayTarget` still says it serves \"play and players links\", but Home, Library and Search links now use it too.",
+   "fix": "Change it to \"play and page links\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only consumer of the pending destination handles every destination type. It selects the player for page links only, so a play link does not start a second lookup.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+   "line": 252
+  },
+  {
+   "fact": "The lookup runs in the ViewModel scope, so consuming the link, which restarts the effect, does not cancel it.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/HomeScreenViewModel.kt",
+   "line": 633
+  },
+  {
+   "fact": "The media notification opens the players link without a player. This keeps the selected player and now only ends a lookup that is still pending from an earlier link.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaNotificationManager.kt",
+   "line": 35
+  },
+  {
+   "fact": "The Open Page intent is the only caller of `AppIntentsBridge.open`, and it passes the new player argument.",
+   "file": "iosApp/iosApp/AppIntents/PlaybackIntents.swift",
+   "line": 85
+  }
+ ],
+ "unread": [],
+ "summary": "Page links and the Open Page shortcut select the player as described, and the new tests cover selection, the not-found message and cancellation. There is one minor point about an outdated comment.",
+ "request_id": "mobile-app-1670-push-f29961f1e9dd",
+ "seconds": 59.111181525999996,
+ "credits": 68.79084
+}
