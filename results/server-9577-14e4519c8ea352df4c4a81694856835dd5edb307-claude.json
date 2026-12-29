@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "14e4519c8ea352df4c4a81694856835dd5edb307",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1288,
+   "explanation": "A track is announced as playing at its start, but if its source fails midway (`stream_error` is set) and the queue then stops, `not has_stream_error` also drops the `is_playing=False` report. When no other track follows, such as after the last track, a now-playing display keeps showing the failed track until something else plays.",
+   "fix": "Apply the stream error check only to the playing report: `(is_playing and not has_stream_error) or stopped_playing`, still combined with `not fully_played`. Update `test_a_stream_error_is_not_announced_as_stopped` and the README sentence to match."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared helper only sends a now-playing update when `is_playing` is true and the track differs from the one already announced, so the added stop and pause reports send nothing to a service.",
+   "file": "music_assistant/helpers/scrobbler.py",
+   "line": 128
+  },
+  {
+   "fact": "The helper only scrobbles when `fully_played` is true, and the added reports all require `not fully_played`, so they never submit a scrobble themselves. The Last.fm, ListenBrainz, Subsonic and NetEase plugins all forward their reports to this helper.",
+   "file": "music_assistant/helpers/scrobbler.py",
+   "line": 73
+  },
+  {
+   "fact": "The `MEDIA_ITEM_PLAYED` event is still sent only when `record_play` is true, so external clients get the same events as before.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1271
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a track whose stream fails after it was announced is never reported as stopped, so a now-playing display can stay stuck on it. The existing scrobbler plugins and the external event are otherwise safe with the added reports.",
+ "request_id": "server-9577-push-14e4519c8ea3",
+ "seconds": 134.191195031,
+ "credits": 83.2499
+}
