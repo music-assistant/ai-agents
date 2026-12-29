@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d2b8bb893ea7b7c628cf5cadf49733ef23658d2f",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Media controllers' remove_item_from_library stays unchecked, so library sync and provider cleanup that call it directly work as before; only the API commands go through the ownership check.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 579
+  },
+  {
+   "fact": "The one provider still calling the checked music.remove_item_from_library is smart_playlist. Its playlists sit on a plugin, which is not a music source, so the ownership check never refuses them.",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 301
+  },
+  {
+   "fact": "The dependent-item queries select from the same album, track and audiobook link tables that the artist removal walks, so the check covers the items removed along with an artist.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 2256
+  },
+  {
+   "fact": "Playlist listing tries the edit target first and falls back to the old selection, so positions match the edited copy and shared playlists the user cannot edit stay readable.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2822
+  },
+  {
+   "fact": "Saving a queue as a playlist passes no provider, so it still goes to the builtin provider, whose playlists follow their own access record.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1285
+  },
+  {
+   "fact": "The new owner field is client-visible, and API_SCHEMA_VERSION goes from 145 to 146 to cover it.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "No open findings. The ownership checks are consistent across playlist changes, library removals and unlinking the last source, and the ownership check now lets other tasks run between items.",
+ "request_id": "server-9548-issue-8172456575",
+ "seconds": 65.556773157,
+ "credits": 96.4468
+}
