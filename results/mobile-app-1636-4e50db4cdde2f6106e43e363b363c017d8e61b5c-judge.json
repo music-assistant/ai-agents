@@ -1,0 +1,149 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4e50db4cdde2f6106e43e363b363c017d8e61b5c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "When Android identifies the input after the start, that is itself a routing change, so the listener stores the external microphone as the first input and a later unplug counts as a reroute. Missing it would take a route change in the instant between reading the routed device and adding the listener, which is not plausible in normal use. The author also reports that pulling the cable stopped the recording on a real phone.",
+    "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+    "line": 142
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Choosing the phone's microphone elsewhere does skip the yield check, but it did so before this PR too. It needs a second phone already recording for the same session while this one is still on the turn step, and the other phone can take the microphone back.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 250
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a server that accepts the file but answers without a valid calibration. The only required field is the calibration ID and unreadable answers are logged, so nothing shows this happening in normal use.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+    "line": 55
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "remove() does show the unreadable-file text for invalid_calibration and keeps the row, unlike pick(). It only happens when another device deleted the same file while this list was open. The file is already gone, so the harm is a wrong message and a stale row, which picking that row refreshes.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionCalibrationViewModel.kt",
+    "line": 76
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still names PlaylistFilePicker.ios.kt and only the playlist file, while the picker is now TextFilePicker.ios.kt and also reads calibration files. The declared API reason itself is unaffected.",
+    "file": "iosApp/iosApp/PrivacyInfo.xcprivacy",
+    "line": 22
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Continue needs a calibration on the session, while the intro words the file as optional. Going back still lets the user measure with the phone, so this is a wording improvement.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/CalibrationStep.kt",
+    "line": 83
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "After recording fails, the calibration step must not show the microphone as recording or let the user continue.",
+    "raised_by": [
+     "review-5039883069",
+     "pullreview-6488470663",
+     "pullreview-6490849471"
+    ],
+    "settled_by": [
+     "review-5046691822",
+     "review-5046724975"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "On Android, tell the calibration step which microphone is in use as soon as Android identifies it.",
+    "raised_by": [
+     "review-5039883073",
+     "pullreview-6488470663",
+     "pullreview-6490849471"
+    ],
+    "settled_by": [
+     "review-5046692265",
+     "review-5046725206"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Turning the phone while the microphone choices are open must not skip the choice.",
+    "raised_by": [
+     "review-5079124132",
+     "pullreview-6536815256"
+    ],
+    "settled_by": [
+     "review-5079503361",
+     "review-5079554333"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Say whether this was tested on a real phone with a USB measurement microphone, and what was tested.",
+    "raised_by": [
+     "issue-8014739255"
+    ],
+    "settled_by": [
+     "issue-8034488501"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034488501",
+    "review-5046692265",
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good, and we have no further changes to request. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone with a USB measurement microphone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Part of #1618: measuring a room with a calibrated microphone connected to the phone, including adding, picking and removing its calibration files.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the remaining points are minor, and the earlier requested changes are fixed. The author confirmed tests on a real Android phone and on iOS with a USB measurement microphone."
+ },
+ "request_id": "mobile-app-1636-push-4e50db4cdde2",
+ "seconds": 101.48923235900003,
+ "credits": 82.88648
+}
