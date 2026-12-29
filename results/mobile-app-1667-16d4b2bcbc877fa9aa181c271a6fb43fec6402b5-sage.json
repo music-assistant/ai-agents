@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "16d4b2bcbc877fa9aa181c271a6fb43fec6402b5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/AndroidManifest.xml",
+   "line": 13,
+   "explanation": "The CAMERA permission stays in the shared main manifest, so the `fdroid` APK still declares it although that flavor binds no QR scanner. Move it to a `src/play` manifest and, if a library manifest such as ktor-client-webrtc also adds it, remove it in `src/fdroid` with `tools:node=\"remove\"`.",
+   "principle": "The project's privacy policy documents CAMERA only for scanning a QR code during remote connection setup, a feature the fdroid flavor does not have (closest documented basis; no explicit manifest standard is on record).",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/HEAD/docs/PRIVACY-POLICY.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 179,
+   "explanation": "The comment still says \"Android binds WearDataLayerLink\" and names only iOS as using the no-op fallback. After this PR only the `play` flavor binds it, and `fdroid` relies on the same fallback, so the comment should say so.",
+   "principle": "Comments must describe the current behavior of the code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "docs/app-documentation/connection-to-server-webrtc.md",
+   "line": 15,
+   "explanation": "The user guide tells every user to tap the QR code icon, but this PR hides that icon in the F-Droid build. Add a short note that the F-Droid version has no scanner and the Remote ID must be typed.",
+   "principle": "Change the document of a feature in the same change as the code.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/HEAD/.claude/README.md"
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/player-sources-plan.md",
+   "line": 166,
+   "explanation": "This document still instructs running `:androidApp:testDebugUnitTest`, which no longer exists as a unit test task once the product flavors are added. Update it to `testPlayDebugUnitTest` like the other docs in this PR.",
+   "principle": "Change the document of a feature in the same change as the code, and describe the current code.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/HEAD/.claude/README.md"
+  },
+  {
+   "severity": "minor",
+   "file": "docs/F-DROID.md",
+   "line": 1,
+   "explanation": "The new document is not added to the documentation index in `.claude/README.md`, whose \"Other Documentation\" table lists the sibling developer docs under `docs/`. Add an entry so the flavor rule and release steps can be found.",
+   "principle": "Add a new document to the documentation index.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/HEAD/.claude/README.md"
+  }
+ ],
+ "request_id": "mobile-app-1667-push-16d4b2bcbc87",
+ "seconds": 116.86722510700002,
+ "credits": 91.88754
+}
