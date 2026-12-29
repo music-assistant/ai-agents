@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "863df8e897533491fb9a39905f3df3e2f34c19c6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 419,
+   "explanation": "Stored identifiers are now unpacked even when checking only attached protocols. The half-written identifiers explicitly preserved by the new migration test (e.g. `['uuid', [], None]`) raise during unpacking, preventing a returning renderer from registering; validate stored pairs before converting them."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2879,
+   "explanation": "A half-written entry such as `[\"zone\"]` or `[\"zone\", null]` counts as an existing zone, so the migration skips the repair and leaves the speaker without a usable zone. Require a complete pair with a nonempty zone value and repair malformed zone entries."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 552,
+   "explanation": "Cancelling the release while `asyncio.to_thread` prepares the data directory does not stop its worker thread. The next run can therefore prepare the same directory concurrently, allowing the cancelled release to overwrite normalization preferences or remove the new engine's endpoint files; wait for the worker to finish before releasing ownership."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2859,
+   "explanation": "The new private migration helper has a multiline docstring despite the project's preference for one-line private helper docstrings; the return convention is already clear from the surrounding migrations."
+  }
+ ],
+ "request_id": "server-9524-push-863df8e89753",
+ "seconds": 34.363138655000014,
+ "credits": 41.964
+}
