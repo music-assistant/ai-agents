@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The code matches the point: only the aggregate request adds refresh=1 on a forced refresh, while relayed TheAudioDB requests carry no such marker. An older proxy copy is therefore possible, but how long the proxy keeps answers can't be seen here. The PR still fixes the 90-day local cache, so this is an optional follow-up.",
-    "file": "music_assistant/controllers/provider_proxy/controller.py",
-    "line": 234
+    "reason": "TheAudioDB lookups go through the caching provider proxy, and only the aggregate request adds refresh=1. A relayed lookup carries no refresh marker, so a forced refresh can still get the proxy's older copy. How long the proxy keeps one can't be seen in this repository, and the 90-day local cache that caused the bug is now bypassed, so this stays minor.",
+    "file": "music_assistant/controllers/provider_proxy/routes.py",
+    "line": 241
    }
   ],
   "spec": [],
@@ -25,7 +25,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Only manual refreshes bypass the 90-day local cache, and both TheAudioDB and Wikipedia still respect their request limits. Tests cover both services.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Only manual refreshes of a single item skip the 90-day local cache, and both TheAudioDB and Wikipedia still respect their request limits. Tests cover both services.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "A small, tested fix that makes forced refreshes fetch from TheAudioDB and Wikipedia again. No changes are needed."
+  "summary": "No changes requested: forced refreshes now bypass the local cache for TheAudioDB and Wikipedia, with tests for both. One minor point about the proxy's own cache is confirmed but not raised."
  },
- "request_id": "server-9584-issue-8202127580",
- "seconds": 29.647212472000007,
- "credits": 34.99152
+ "request_id": "server-9584-refresh-b6ad8be6864c-2612292236",
+ "seconds": 37.37320365800002,
+ "credits": 44.2502
 }
