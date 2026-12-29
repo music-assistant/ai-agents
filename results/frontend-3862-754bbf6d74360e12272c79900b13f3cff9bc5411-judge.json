@@ -6,102 +6,64 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Every unsuccessful answer does forget the passkey, whatever its translation_key. The effect is small: the error is still shown, the passkey button and the username field offer keep working, and the next successful passkey sign-in remembers it again. The repository doesn't show that the server returns temporary reasons for passkeys.",
-    "file": "src/composables/login/usePasskeySignIn.ts",
-    "line": 49
-   },
-   {
-    "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Sign-in already needs a writable localStorage: right after the authenticated event, setToken writes the session token there without a guard, so sign-in fails the same way without this change. Other login helpers write the same way, and a full or blocked storage is not normal use.",
+    "reason": "Not a realistic failure of this change. The app already needs a writable localStorage to sign in: storing the session token right after a sign-in uses the same unguarded setItem, as do the existing passkey offer and known server helpers. Where storage is blocked or full, a normal sign-in already fails there.",
     "file": "src/plugins/auth.ts",
     "line": 149
    },
    {
     "ids": [
-     "C2"
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The code does forget the passkey on every unsuccessful answer, whatever the translation_key. The effect is small: the reason is still shown to the user, the button and the username field offer keep working, and the next successful passkey sign-in remembers it again. This repository doesn't show whether the server returns rate_limited or sign_in_expired for passkeys. No error is swallowed, so the cited standard doesn't apply.",
+    "file": "src/composables/login/usePasskeySignIn.ts",
+    "line": 49
+   },
+   {
+    "ids": [
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Removing a passkey doesn't clear the remembered use, so the prompt can still open once per tab while another user on the server has a passkey. Closing it shows the normal login page, so this is only a small annoyance.",
+    "reason": "removePasskey never clears the remembered use, and closing the prompt doesn't either. It only matters when the passkey is also gone from the device while the server still offers passkey sign-in. The prompt then opens once per tab and can be closed.",
     "file": "src/components/profile/PasskeySettings.vue",
     "line": 254
    }
   ],
   "spec": [
    {
-    "requirement": "frontend: the login page opens the passkey prompt by itself in a browser that used a passkey for the server before (music-assistant/frontend#3862).",
+    "requirement": "frontend: the login page opens the passkey prompt by itself in a browser that used a passkey for the server before (music-assistant/frontend#3862)",
     "status": "met",
-    "evidence": "src/composables/login/useSignInStep.ts:116 opens the prompt when src/helpers/passkey_use.ts remembers the server; covered by the tests under \"with a prompt that opens by itself\" in tests/views/Login.test.ts"
+    "evidence": "src/composables/login/useSignInStep.ts:116 opens the prompt when src/helpers/passkey_use.ts remembers a use for this server; covered by the tests under \"with a prompt that opens by itself\" in tests/views/Login.test.ts"
    },
    {
-    "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id.",
+    "requirement": "The other models, server and frontend checklist items of music-assistant/backlog#196",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/models#550, outside this PR."
+    "evidence": "Already ticked in the backlog item and delivered by the other PRs it links; this PR covers only the prompt that opens by itself."
    },
    {
-    "requirement": "server: register, list, rename and delete passkeys, with the RP ID rules.",
+    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files on the remote app's address",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9489, outside this PR."
+    "evidence": "Separate mobile app work, not covered by this frontend PR."
    },
    {
-    "requirement": "server: sign in with a passkey, and passkeys count for the policy and last-method guards.",
+    "requirement": "docs (music-assistant/music-assistant.io#1510, #1520, #1526)",
     "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9490, outside this PR."
-   },
-   {
-    "requirement": "server: a sign-in page on the server's own HTTPS address.",
-    "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/server#9502, outside this PR."
-   },
-   {
-    "requirement": "frontend: Passkeys card in the profile.",
-    "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/frontend#3810, outside this PR."
-   },
-   {
-    "requirement": "frontend: \"Sign in with a passkey\" on the login page.",
-    "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/frontend#3815, outside this PR."
-   },
-   {
-    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page.",
-    "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/frontend#3816, outside this PR."
-   },
-   {
-    "requirement": "frontend: the login page offers your passkey at the username field, without a click.",
-    "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/frontend#3847, outside this PR."
-   },
-   {
-    "requirement": "frontend: after a sign-in with a password, offer once to add a passkey.",
-    "status": "not-applicable",
-    "evidence": "Delivered in music-assistant/frontend#3848, outside this PR."
-   },
-   {
-    "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files on the remote app's address.",
-    "status": "not-applicable",
-    "evidence": "Separate mobile app item, outside this PR."
-   },
-   {
-    "requirement": "docs for passkeys.",
-    "status": "not-applicable",
-    "evidence": "Tracked in music-assistant/music-assistant.io#1510, #1520 and #1526, outside this PR."
+    "evidence": "Handled in the linked documentation PRs."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8184788510"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
@@ -115,13 +77,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The login page opens the passkey prompt by itself in a browser that used a passkey for the server before.",
+    "covers": "Covers the music-assistant/backlog#196 item for the login page opening the passkey prompt by itself in a browser that used a passkey for the server before. The mobile app and docs items are not part of it.",
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems; two minor points remain. The backlog requirement for this PR is met."
+  "summary": "No requested changes: the linked backlog requirement is met and tested. Two minor points remain about when the browser forgets a remembered passkey."
  },
- "request_id": "frontend-3862-issue-8184603918",
- "seconds": 58.39429876699995,
- "credits": 58.86746
+ "request_id": "frontend-3862-push-754bbf6d7436",
+ "seconds": 56.05117864500001,
+ "credits": 52.95926
 }
