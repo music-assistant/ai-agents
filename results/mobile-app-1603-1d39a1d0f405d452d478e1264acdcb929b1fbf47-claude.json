@@ -1,0 +1,158 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1d39a1d0f405d452d478e1264acdcb929b1fbf47",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "wearApp/build.gradle.kts",
+   "line": 33,
+   "explanation": "The maintainer's blocking APK size point is still open: `:client` exposes `ktor-client-webrtc`, and nothing here excludes its native library (about 43 MB across four ABIs), which the watch never uses.",
+   "fix": "Add `jniLibs { excludes += \"**/libjingle_peerconnection_so.so\" }` to the `packaging` block."
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/build.gradle.kts",
+   "line": 112,
+   "explanation": "`material-icons-extended` is still included for only three icons (`Speaker`, `SpeakerGroup`, `CompareArrows`). With minify off, the whole artifact ends up in the watch APK.",
+   "fix": "Add the missing icons as vector drawables, use the existing `ic_speaker`, and drop both material icons dependencies."
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/build.gradle.kts",
+   "line": 55,
+   "explanation": "The release `storeFile` is resolved against `wearApp/`, but the release workflow writes `upload-keystore.jks` into `androidApp/` and names it relative to that folder. A signed watch release build therefore can't find the keystore.",
+   "fix": "Use `rootProject.file(\"androidApp\").resolve(it as String)`."
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/src/main/AndroidManifest.xml",
+   "line": 27,
+   "explanation": "The app is marked standalone, but its server address and token only come from the Android phone app. Without that app, a user can't get past \"No server configured\".",
+   "fix": "Set the value to `false` and correct the comment above it."
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 383,
+   "explanation": "Any active source is treated as a queue id. With Spotify Connect or AirPlay active, the queue load and `player_queues/transfer` send the source id as a queue id, which the server refuses.",
+   "fix": "Use the player's own id when `activeSource` is null, and treat a listed non-queue source as external with no queue, like `Player.externalSource` on the phone."
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 215,
+   "explanation": "`transferPlayback` selects the target without waiting for the request's result. If the transfer is refused or the link drops, the watch controls the target while the music keeps playing on the original player.",
+   "fix": "Select the target only after the transfer request succeeds."
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 106,
+   "explanation": "Players, queues and queue items are only replaced on a new handshake, never cleared on `NotConfigured`, `RemoteOnly` or `Unauthorized`. After a phone sign-out, the last track stays on screen and the ongoing playback chip can stay visible.",
+   "fix": "Collect `session.state` and clear the players, queues and queue items in those states."
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 295,
+   "explanation": "`queue_updated` changes the current index but never reloads the 100-item window. Once playback passes the loaded items, the queue shows old tracks and marks none as playing.",
+   "fix": "Reload the window when the current item of the shown queue is no longer in the loaded items."
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+   "line": 214,
+   "explanation": "`connection` is published before `auth` completes, so `request()` accepts commands too early. The album page and buttons check `isConnected`, but an already queued volume or queue request can still go out unauthenticated during a reconnect and be refused.",
+   "fix": "Let `request()` send only on an authenticated connection, with a separate internal path for `auth`."
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+   "line": 248,
+   "explanation": "`pending` is shared by all connections, and the loop runs on `Dispatchers.Default` while start and stop run on the main thread. When a new server config replaces a loop, the old loop's late `failPending()` can fail the new connection's `auth` request and force a needless reconnect.",
+   "fix": "Keep the pending requests per connection, and confine the session's mutable state to one dispatcher."
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
+   "line": 80,
+   "explanation": "`fetchBytes` returns to the caller's context, so `decode` runs on the UI thread that `produceState` uses in each queue row. Scrolling can stutter as new rows appear.",
+   "fix": "Wrap the thumbnail decode in `withContext(Dispatchers.IO)`, as `fetch` does."
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/WearPlayerViewModel.kt",
+   "line": 67,
+   "explanation": "`collect` finishes each cover download before starting the next. After a quick skip, the cover of the skipped track can still load and show before the current one.",
+   "fix": "Use `collectLatest`."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
+   "line": 82,
+   "explanation": "A thumbnail that fails on a timeout or a dropped link is cached as null, just like a cover the server doesn't have. That row then stays without a cover until the entry is evicted or the app restarts.",
+   "fix": "Cache null only when the server answers that there is no image."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/build.gradle.kts",
+   "line": 29,
+   "explanation": "The watch version code is fixed at 1019 while the phone app is at 22, and the release bump only edits `androidApp/build.gradle.kts`. The documented +1000 offset has already drifted, and a second watch release would reuse the same code.",
+   "fix": "Derive both version codes from one shared value."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/build.gradle.kts",
+   "line": 123,
+   "explanation": "`coil.compose` isn't used anywhere in `wearApp`. `ic_headphones`, `ic_ma_play`, `ic_queue`, `ic_speaker` and the `volume_percent` string are unused too.",
+   "fix": "Remove the dependency and the unused resources, keeping `ic_speaker` if it replaces the Material icon."
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/imageloader/ServerImageUrls.kt",
+   "line": 62,
+   "explanation": "`rebaseHttpServerImageUrl` copies the rebase logic that `KtorServiceClient.rebaseServerImageUrl` still has, although the file calls itself the one place these URLs are built. A fix in one copy can miss the other.",
+   "fix": "Have the phone's direct-connection path call the shared function."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/QueueSheet.kt",
+   "line": 174,
+   "explanation": "The comment says the handle is the first item of the list, but the code draws it over the list, as the comment at line 310 says. `wear-app.md` line 438 repeats the outdated description.",
+   "fix": "Correct both descriptions and shorten the long comment."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
+   "line": 3,
+   "explanation": "The comment says the server token is compiled in, but it comes from the phone through the Data Layer.",
+   "fix": "Correct the comment."
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": null,
+   "explanation": "The PR removes existing explanatory comments here and in `SortConfig.kt` and `ArtworkRequest.kt`, which has nothing to do with the watch app.",
+   "fix": "Restore those comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The phone's direct connections still build image URLs with the same two builders, now shared. The schema check and the WebRTC paths are unchanged.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 249
+  },
+  {
+   "fact": "The moved opaque URL builder uses `ARTWORK_DECODE_SIZE` directly. The phone's `IMAGEPROXY_SIZE` is an alias of that constant, so the requested size is unchanged.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 982
+  }
+ ],
+ "unread": [],
+ "summary": "The phone-side change is safe, but the watch app still has one blocking APK size issue and eleven problems, including all six from the last review. The main ones are signing, sign-out state, external sources, transfers and the queue window.",
+ "request_id": "mobile-app-1603-push-1d39a1d0f405",
+ "seconds": 170.953360548,
+ "credits": 158.8744
+}
