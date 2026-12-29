@@ -1,0 +1,84 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1af2fc213d9054fe70739f5c3e9347d34be86fdc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Radio playback now calls get_hls_radio_source(), which uses get_hls_variants(). get_hls_substream() is no longer on the radio playback path, so this README bullet names the wrong function. The repository's standards require the README to be updated in the same PR.",
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 211
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "get_hls_radio_start() now raises MediaNotFoundError on a 404 and its docstring does not say so. Its only production caller already handles it, so this is only a documentation gap.",
+    "file": "music_assistant/controllers/streams/radio.py",
+    "line": 655
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs at least three variants with identical attributes and a master playlist that changes their order between restarts, which is not plausible in normal use. Even then playback uses another equivalent mirror and still falls back on a 404.",
+    "file": "music_assistant/controllers/streams/radio.py",
+    "line": 460
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new key sits directly under the comment for the start seconds key and has no comment of its own, unlike the other StreamDetails.data keys there.",
+    "file": "music_assistant/controllers/streams/constants.py",
+    "line": 445
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @mikkelke! The fallback looks sound, and the tests cover both startup and restart. There's just one documentation fix to make.\n\n**Requested changes**\n\n1. [PROBLEM] The streams README points to the wrong function for choosing an HLS radio playlist (see the comment on `music_assistant/controllers/streams/README.md`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 211,
+    "body": "[PROBLEM] When someone starts an HLS station, Music Assistant now uses `get_hls_radio_source()` to choose the playlist, not `get_hls_substream()` as this bullet says. Please update the reference in this PR so the README matches how radio playback works.",
+    "suggestion": "- **An HLS station**: `RadioStreams` picks the variant (`get_hls_radio_source()`) and where the stream starts: `HLS_RADIO_LIVE_START_SECONDS` behind the live edge, at least `HLS_RADIO_MIN_START_SEGMENTS` segments (`get_hls_radio_start()`), which leaves room for the burst. ffmpeg reads it at playback speed after a burst of `HLS_RADIO_INPUT_BURST` seconds, and makes up the time a slow segment cost at `HLS_RADIO_INPUT_CATCHUP` times that speed, so a slow segment does not starve the player, and loops the playlist, as such a station can otherwise stop after some minutes. When its provider sets no metadata callback of its own, the title is read from the playlist every 5 seconds, from the entry as far back as the stream started (`_update_hls_radio_metadata`), so it is the title of what plays."
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The HLS radio fallback is sound and tested. One problem remains: the streams README names the wrong function for picking a radio variant."
+ },
+ "request_id": "server-9567-push-1af2fc213d90",
+ "seconds": 44.414582102000054,
+ "credits": 35.28408
+}
