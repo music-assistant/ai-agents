@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The scans are single in-memory passes with one cheap comparison per item, and the section scan stops at the first item outside the section. Even on queues of many thousands of tracks that is far below the few hundred milliseconds the event-loop rule is about. The same insert already walks the full list in the queue controller's load, and index_by_id does so too. Suspending halfway would also let the queue change between reading it and inserting.",
+    "reason": "Both scans are cheap in-memory passes that run once per guest action: a URI comparison per item, and a section scan that stops at the first item without the attribute. Normal queues won't hold the event loop for anything near the few hundred milliseconds the standard is about. The same request already does full synchronous passes over the queue in load and index_by_id. Yielding during the scan would also let the queue change between reading it and inserting.",
     "file": "music_assistant/providers/party/__init__.py",
-    "line": 1016
+    "line": 1044
    }
   ],
   "spec": [],
@@ -23,7 +23,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @luismanuel001! This looks good. The new tests cover request placement, duplicate checks and boosts on queues longer than 500 tracks.\n\nA maintainer will take it from here.",
+  "review": "Thanks @luismanuel001! This looks good. The new tests cover where guest requests land, duplicate checks and track boosts on queues longer than 500 tracks.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -37,9 +37,9 @@
     "draft": null
    }
   },
-  "summary": "Party now uses the full queue for guest requests, duplicate checks and boosts, which fixes the misplacement on queues over 500 tracks. No changes are needed."
+  "summary": "Party now handles queues longer than 500 tracks correctly, with tests for placement, duplicates and boosts. No changes are needed."
  },
- "request_id": "server-9566-push-b0e4301f9719",
- "seconds": 31.99082021999999,
- "credits": 38.97544
+ "request_id": "server-9566-refresh-b0e4301f9719-2612290958",
+ "seconds": 31.661659005999994,
+ "credits": 35.15738
 }
