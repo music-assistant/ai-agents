@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fd4efac004f2da611e08bbd81500eab14fd2617a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 163,
+   "explanation": "`measure()` clears `settingVolume` before the command is sent. After \"Try again\", if the noise has stopped and the pending volume or the measure command is refused, the page switches from the volume step to the previous check's results although no new check started; let the `phone_check` session event change the page, since `showSession` already clears the flag once the volume can no longer change.",
+   "principle": "The measurement state comes from the `room_correction_session_updated` events, and from `session/get` after a reconnect, not from sending a command.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/main/.claude/room-correction.md"
+  },
+  {
+   "severity": "minor",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 66,
+   "explanation": "`Issue.cause` is never read, and the new `channels` field on line 13 is read only by a decoding test. Unknown JSON keys are already ignored, so add these fields in the PR that first uses them.",
+   "principle": "Prefer not introducing code without a real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/FractionBar.kt",
+   "line": 11,
+   "explanation": "`FractionBar` branches with `if (fraction == null) \u2026 else \u2026`, the Java-style null check the project guidelines rule out. Use `fraction?.let { \u2026 } ?: \u2026` instead.",
+   "principle": "Never write Java-style null checks; use Kotlin null-safety operators such as `?.let` with an elvis fallback.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/main/.claude/guidelines.md"
+  }
+ ],
+ "request_id": "mobile-app-1627-push-fd4efac004f2",
+ "seconds": 95.67966486899999,
+ "credits": 94.27286
+}
