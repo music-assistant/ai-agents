@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9a5a4094d5a3e2cceaf704ed190f8d9535778f8b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/stream_sources.py",
+   "line": 238,
+   "explanation": "A better-tier copy that does not fit no longer moves ahead, so `get_stream_details` still sees a first copy below the threshold and calls `search_better_copy`, which knows nothing about channels. With a lossy 5.1 file and a lossless stereo file on a surround player, starting the track now waits on a search of the other streaming services; that search stops at the first lossless match even if it is stereo, stores it, and the ranking then refuses it. Pass the channel requirement into the search, or skip it when only copies that do not fit can be found.",
+   "principle": "A change must fully resolve the linked issue, which asks for the channel rule to apply to the upgrade to a better source as well as to tracks and albums.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 889,
+   "explanation": "This says the source with \"the most copies\" whose channels fit is chosen, but `_container_key` ranks by the share of a source's copies that fit. Among partial listings, a source with 3 of 3 fitting copies beats one with 5 of 10; use \"the largest share of copies\", as the streams README does.",
+   "principle": "A README that a change makes wrong or incomplete must be corrected in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9557-issue-8171157940",
+ "seconds": 80.33784047099999,
+ "credits": 129.7376
+}
