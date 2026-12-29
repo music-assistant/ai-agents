@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8b6dbf8140d187a84553803116fd0f2963fd0cbb",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_SEARCH_PATTERN includes feat/featuring/ft, now tried on every word of the part and without a closing word boundary. 'Song - Part 2 feat. Alice' becomes 'Song'; the old pattern left it for the bare-credit strip, which gave 'Song - Part 2'. 'Suite - Light as a Feather' is also cut to 'Suite'. The standard parser keeps such names, so they reach recency and track matching. It is a real regression, but limited to titles of this shape, so a problem rather than a critical. The cited standard doesn't apply: this helper is the right place for the fix.",
+    "file": "music_assistant/helpers/util.py",
+    "line": 652
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Matching words that start with a version word is a stated choice of the PR, and the old pattern also had no closing boundary. The standard parser already removes a ' - ' part that contains such a word anywhere, even inside a longer word, so most provider names have lost these suffixes before this cleanup. What remains is mainly raw names, such as radio metadata.",
+    "file": "music_assistant/helpers/util.py",
+    "line": 840
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This fixes the reported smart shuffle repeat and the tests cover that case. There's one regression in how titles with featured artist credits are handled.\n\n**Requested changes**\n\n1. [PROBLEM] The title cleanup can make smart shuffle and track matching treat different songs by the same artist as the same song (see the comment on `util.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/helpers/util.py",
+    "line": 652,
+    "body": "[PROBLEM] Looking for `feat`, `featuring` or `ft` anywhere after the dash cuts `Song - Part 2 feat. Alice` down to `Song` instead of `Song - Part 2`. It even cuts `Suite - Light as a Feather` down to `Suite`, so smart shuffle can count a different track as already played. Keep matching version words anywhere after the dash, but only let a featured artist credit trigger removal of the whole part if it starts right after the dash, and add tests for both titles.",
+    "suggestion": "    rf\"\\s+-\\s+(?:\\d{{4}}\\b|(?:{_FEAT_PATTERN})\\b|(?:(?!\\s-\\s).)*?\\b(?:{_VERSION_PATTERN})).*$\","
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The fix works for the reported case. One problem remains: titles with a featured credit or a word starting with \"feat\" after the hyphen are now cut too far."
+ },
+ "request_id": "server-9556-issue-8170549917",
+ "seconds": 60.837800738,
+ "credits": 44.48128
+}
