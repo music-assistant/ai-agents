@@ -6,54 +6,69 @@
   "decisions": [],
   "spec": [
    {
-    "requirement": "Look and interaction stay the same, unless an issue names a redesign (#236).",
-    "status": "met",
-    "evidence": "src/components/SetupFlowDialog.vue:1159 still blocks escape and outside presses while a request is in flight. The removed styles and overlay check match nothing these forms draw; select lists are reka-ui popups (src/components/ui/select/SelectContent.vue:33)."
-   },
-   {
-    "requirement": "The work goes in small PRs, each with before and after screenshots (#236).",
-    "status": "met",
-    "evidence": "195 lines changed; the PR description has before and after screenshots, wide in light and on a phone in dark."
-   },
-   {
-    "requirement": "Remove the .v-* selectors and --v-theme-* variables in the files you touch (#236).",
-    "status": "met",
-    "evidence": "The .v-card-text rule is gone from src/components/dsp/DSPHighLowPass.vue and the .v-input__details selector from src/components/settings/ai/AIEngineSettingControl.vue:8."
-   },
-   {
-    "requirement": "Every page and shared component uses the new components (#236).",
+    "requirement": "#236: Every page and shared component uses the new components.",
     "status": "not-applicable",
-    "evidence": "This PR only removes unused leftovers; the remaining components are other parts of the item."
+    "evidence": "This PR only removes leftover code. The remaining Vuetify components, such as those in src/layouts/default/PlayerOSD/PlayerFullscreen.vue:12, belong to other parts of the item."
    },
    {
-    "requirement": "All icons come from one set (#236).",
+    "requirement": "#236: All icons come from one set.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR covers."
+    "evidence": "The PR does not change any icons."
    },
    {
-    "requirement": "Remove the Vuetify entry from src/vite-env.d.ts (#374).",
+    "requirement": "#236: Look and interaction stay the same, unless an issue names a redesign.",
     "status": "met",
-    "evidence": "The vuetify/lib/util/colors declaration is removed from src/vite-env.d.ts, and no Vuetify reference is left in that file."
+    "evidence": "src/components/SetupFlowDialog.vue:1160 still blocks dismissal while a request is in flight. The removed style selectors no longer match anything in the controls they targeted, for example src/components/dsp/DSPSlider.vue:2."
    },
    {
-    "requirement": "Update the test files that create, mock or query Vuetify, for the parts that no longer use it (#374).",
+    "requirement": "#236: The work goes in small PRs, each with before and after screenshots.",
     "status": "met",
-    "evidence": "Unneeded setup, mocks and stubs are removed, for example in tests/views/ConfigEntryField.test.ts and tests/layouts/Player.test.ts. Tests of parts that still use Vuetify are left for later."
+    "evidence": "The PR is size M, and its description has before and after screenshots for desktop in light theme and phone in dark theme."
    },
    {
-    "requirement": "Replace or switch off Vuetify's own classes (#374).",
-    "status": "not-applicable",
-    "evidence": "Outside the part this PR covers."
+    "requirement": "#236: Remove the .v-* selectors and --v-theme-* variables in the files you touch.",
+    "status": "met",
+    "evidence": "The .v-card-text selector is gone from src/components/dsp/DSPHighLowPass.vue and the .v-input__details selector from src/components/settings/ai/AIEngineSettingControl.vue:8."
    },
    {
-    "requirement": "Remove the icon fonts (#374).",
+    "requirement": "#374: Base reset.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR covers."
+    "evidence": "Already ticked in the backlog item and not part of this PR."
    },
    {
-    "requirement": "Remove the Vuetify plugin, dependency and build configuration (#374).",
+    "requirement": "#374: Replace Vuetify's own classes: default line and text colours, corner classes, and switching off its utilities, colour pack and theme classes.",
     "status": "not-applicable",
-    "evidence": "Later work: components such as src/components/Toolbar.vue:3 still draw Vuetify components."
+    "evidence": "Not part of this PR, which covers only leftover code that nothing uses."
+   },
+   {
+    "requirement": "#374: Remove the icon fonts.",
+    "status": "not-applicable",
+    "evidence": "Not part of this PR."
+   },
+   {
+    "requirement": "#374: Delete the Vuetify plugin and its styles, and remove its registration, theme code, packages and build config.",
+    "status": "not-applicable",
+    "evidence": "Left for later: Vuetify is still registered in src/plugins/index.ts:18 and used by the remaining components."
+   },
+   {
+    "requirement": "#374: Remove the Vuetify entry from src/vite-env.d.ts.",
+    "status": "met",
+    "evidence": "The vuetify/lib/util/colors declaration is removed from src/vite-env.d.ts, and nothing in src or tests references it."
+   },
+   {
+    "requirement": "#374: Remove the Vuetify entries from vitest.config.ts.",
+    "status": "not-applicable",
+    "evidence": "Left for later: other tests still load Vuetify, for example tests/layouts/Default.test.ts:10."
+   },
+   {
+    "requirement": "#374: Update the test files that create, mock or query Vuetify, for the tests whose subject no longer uses it.",
+    "status": "met",
+    "evidence": "The Vuetify setup is removed from the tests this PR covers, including tests/views/ConfigEntryField.test.ts, tests/views/EditCoreConfig.test.ts and tests/layouts/Player.test.ts. The remaining test files are outside this partial PR."
+   },
+   {
+    "requirement": "#374: A search for vuetify returns nothing, and the type check, lint, tests and build pass.",
+    "status": "not-applicable",
+    "evidence": "This is the end state of the whole backlog item, and this PR covers only part of it."
    }
   ],
   "human_points": [],
@@ -63,7 +78,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This looks good. Nothing depends on the removed Vuetify code, and the setup dialog still stays open while it waits for a response.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @stvncode! This looks good. Nothing relies on the removed Vuetify code, and users still can't accidentally close the setup dialog while it waits for a response.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -73,13 +88,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Removes unused Vuetify leftovers (overlay check, styles, types, an empty scss file) and Vuetify setup in tests that don't need it, as part of #374 and #236. Vuetify itself stays for now.",
+    "covers": "Part of #374 (under #236): removes unused Vuetify overlay checks, styles and types, and drops Vuetify setup from tests that no longer need it. Vuetify itself stays for now.",
     "draft": null
    }
   },
-  "summary": "No findings to decide and no changes requested. The removed Vuetify leftovers are unused, and the part of the backlog items this PR covers is met."
+  "summary": "No findings to raise. The removed Vuetify code is unreferenced, and the part of the backlog item this PR covers is met."
  },
- "request_id": "frontend-3850-issue-8181651071",
- "seconds": 35.81460504500001,
- "credits": 35.97048
+ "request_id": "frontend-3850-push-b6b2e8b788d3",
+ "seconds": 38.65569635199998,
+ "credits": 37.67204
 }
