@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "8bb4d500a7ecb49d438c731dca11e619f914df03",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 435,
+   "explanation": "Use the existing `join_task` helper instead of `asyncio.shield` for the import task. It provides the same cancellation isolation and avoids Python 3.14 reporting the task's exception through the event loop after the caller disconnects."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 619,
+   "explanation": "The fallback retains every full track returned by every title search until the entire batch finishes, potentially holding 10,000 tracks per provider for 200 unmatched titles. Filter each response against the requested metadata immediately and retain only matching candidates to avoid excessive memory use during large imports."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 605,
+   "explanation": "The MCP response advertises every same-ID provider mapping, but `_cache_history_candidates` only caches mappings belonging to the selected providers. A track with multiple same-ID mappings can therefore direct the caller to an instance that immediately rejects the import as expired; return only mappings eligible for import."
+  }
+ ],
+ "request_id": "server-8786-push-8bb4d500a7ec",
+ "seconds": 38.513481649,
+ "credits": 175.43936
+}
