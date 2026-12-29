@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b47b732cf7a711fda4781341c271a0277c0d6b02",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/api/LocalPlayerConfig.kt",
+   "line": 9,
+   "explanation": "The class KDoc lists the fields that restart the connection but leaves out the new `player` field. It also says the audio pipeline is untouched, which isn't true when `player` changes to `false`, because that ends the playback.",
+   "fix": "Add [player] to the list and say that changing it to false ends the playback."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The app builds its config with named arguments and does not pass `player`, so it keeps the default `true` and still offers the player role.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 856
+  },
+  {
+   "fact": "`SessionConfig.playerSupport` was already nullable and the hello builder reads it with a safe call, so leaving it out for a source-only connection is handled.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/session/NoiseSession.kt",
+   "line": 360
+  },
+  {
+   "fact": "`offersPlayer` is set inside `collectLatest`, which waits for the old connection's block to end before the new one starts, so an old connection cannot report a state that doesn't match its hello.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 255
+  },
+  {
+   "fact": "The Android capture takes its block times from a frame count and only moves its anchor after a disagreement of more than 100 ms, so normal reader jitter does not trigger the new 20 ms jump check in `PcmChunker`.",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/share/PlaybackCapture.kt",
+   "line": 141
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found: the default player path is unchanged, and the source-only mode and the capture-time fix are covered by tests. One minor documentation point remains.",
+ "request_id": "mobile-app-1673-push-b47b732cf7a7",
+ "seconds": 50.98640101999999,
+ "credits": 62.02278
+}
