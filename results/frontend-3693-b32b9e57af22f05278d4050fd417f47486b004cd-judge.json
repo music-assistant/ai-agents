@@ -7,50 +7,50 @@
    {
     "ids": [
      "A1",
-     "B2"
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR adds a new rule field, picker and rule tags to the UI, but the description has no screenshots or video. The project standards require them. This was requested earlier and is still open.",
+    "file": "src/components/smart_playlist/SmartPlaylistRuleRow.vue",
+    "line": 329
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Smart playlists are filtered out after the 20-result limit, so they can take up result slots. Hiding every valid playlist needs 20 or more smart playlists matching the same search, which is unlikely, and typing more of the name narrows it.",
+    "reason": "Smart playlists are filtered out after the limit of 20, so they can take up result slots. Eligible playlists are only hidden completely when at least 20 smart playlists match the search and fill the first page, which is unlikely, and a more specific search narrows the results.",
     "file": "src/components/smart_playlist/SmartPlaylistRuleValuePicker.vue",
     "line": 210
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The debounced count request does send over-limit rules without validating them. It only happens from the eleventh playlist on, the failure is caught and only clears the count, and saving still shows the localized message. The worst case is an extra server error toast.",
+    "reason": "The track count request does send rules with more than ten playlists, but the form catches the failure and clears the count, and saving is still blocked with a clear message. It only happens when someone adds an eleventh playlist, and nothing is lost.",
     "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
-    "line": 221
+    "line": 219
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The form always stores playlist names with the URIs, so the lookup only runs for rules saved without names. It would also have to fail just before the user edits and saves. Only the label is affected, the URI stays correct, and artists and albums already use the same fallback.",
+    "reason": "The form always saves playlist names with the URIs, so the lookup only runs for rules stored without names. It would also have to fail just before the user saves another edit. Only the label is affected, the URI is kept, and artists and albums already use the same fallback.",
     "file": "src/layouts/default/EditSmartPlaylistDialog.vue",
-    "line": 166
-   },
-   {
-    "ids": [
-     "B1",
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The PR adds a visible rule type, a picker and new rows in the rules view, but the description has no screenshots or video. The project standards require them, and this earlier request is still open.",
-    "file": "src/components/smart_playlist/SmartPlaylistRuleRow.vue",
-    "line": 329
+    "line": 167
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Try the feature and run pnpm lint:check and pnpm test:run, because the picker search did not work and CI failed.",
+    "point": "Actually try the feature, and run pnpm lint:check and pnpm test:run, because the picker never searched for playlists and CI failed.",
     "raised_by": [
      "issue-7886398994"
     ],
@@ -66,14 +66,13 @@
     "status": "open"
    },
    {
-    "point": "The playlist picker stays empty because the search only runs for artists and albums.",
+    "point": "The playlist picker stays empty when you type a search.",
     "raised_by": [
      "pullreview-6429984280",
      "review-4992783101"
     ],
     "settled_by": [
-     "pullreview-6441068069",
-     "issue-7958366213"
+     "pullreview-6441068069"
     ],
     "status": "addressed"
    },
@@ -91,7 +90,7 @@
     "status": "addressed"
    },
    {
-    "point": "Fix the formatting in the picker and its test so pnpm lint:check passes.",
+    "point": "Fix the formatting that makes pnpm lint:check fail.",
     "raised_by": [
      "pullreview-6429984280",
      "review-4992783107"
@@ -102,7 +101,7 @@
     "status": "addressed"
    },
    {
-    "point": "Move the playlist URI helpers to src/helpers/ and add tests for them.",
+    "point": "Move the playlist URI helpers to src/helpers/ and add their own tests.",
     "raised_by": [
      "pullreview-6429984280",
      "review-4992783117"
@@ -140,7 +139,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MrNuggelz! The playlist rules look good, and we don't need any further code changes. The picker now searches library playlists, the description links to [server PR #9230](https://github.com/music-assistant/server/pull/9230), the formatting is fixed, and the playlist URI helpers are in `src/helpers/` with their own tests. The new tests also cover saving and reopening playlist rules.\n\n**Requested changes**\n\n1. [PROBLEM] The PR description is still missing the [visual examples required for UI changes](https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327). Please add before and after screenshots or a short video showing the new playlist rule in both the editor and the rules view, including a view at phone width.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @MrNuggelz! The code looks good, and only the screenshots are still missing. The picker now searches library playlists, the description links to the server PR, the formatting is fixed, the playlist URI helpers are in `src/helpers/` with their own tests, and tests now cover saving and reopening playlist rules.\n\n**Requested changes**\n\n1. [PROBLEM] The PR description is still missing the [screenshots required for UI changes](https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327). Please add before and after screenshots showing the new playlist rule in both the rules form and the rules view, including a view at phone width.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -154,9 +153,9 @@
     "draft": null
    }
   },
-  "summary": "The playlist rules look sound and the earlier code requests are fixed. The only requested change left is before and after screenshots of the UI."
+  "summary": "The playlist rules look sound and the earlier code requests are fixed. The only requested change left is before and after screenshots, including a view at phone width."
  },
- "request_id": "frontend-3693-refresh-b32b9e57af22-2612291110",
- "seconds": 46.547469562,
- "credits": 49.62576
+ "request_id": "frontend-3693-refresh-b32b9e57af22-2612291118",
+ "seconds": 49.545880482000015,
+ "credits": 53.2094
 }
