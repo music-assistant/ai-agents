@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3cec2ea61abd357a7185d02c0613f7e8e6e453ef",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModelTest.kt",
+   "line": 1153,
+   "explanation": "This view model never sends the calibration list command, so making it fail here has no effect on the test. The \"[]\" result added for it at line 67 is unused too. Both suggest that the switch still depends on the calibration files.",
+   "fix": "Remove the error set at line 1153 and the calibration list entry at line 67."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/room-correction.md",
+   "line": 27,
+   "explanation": "The \"Older servers\" section still says `supportsRoomCorrection` is the only gate, but this PR adds a second one, `supportsKeepRecordings`. The new text at line 63 contradicts it.",
+   "fix": "Say that `supportsRoomCorrection` gates the feature and `supportsKeepRecordings` gates the \"Keep the recordings\" switch."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`Request.RoomCorrection.start` has a new required parameter, and its only caller in the repository passes it.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 583
+  },
+  {
+   "fact": "The new `RoomCorrectionProfile` fields come last and have defaults, so existing constructor calls still work and answers without these fields can still be read.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionProfile.kt",
+   "line": 13
+  },
+  {
+   "fact": "`SetupSettings` has new required parameters, and its only caller passes them. It passes null for the callback when the server doesn't support the switch, which hides it.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SetupStep.kt",
+   "line": 107
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: leftover calibration list setup in the tests and an outdated sentence in the module notes. The switch is gated on the server schema version and resets once a measurement starts.",
+ "request_id": "mobile-app-1637-push-3cec2ea61abd",
+ "seconds": 50.872653176,
+ "credits": 63.8318
+}
