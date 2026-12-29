@@ -6,23 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It needs a provider that keeps yielding empty chunks and never any audio. No provider in the repo does this, and the documented contract is to hand over raw PCM. A real stall, end or failure is handled by the 5 second timeout and the except branch, and tests cover all three.",
+    "reason": "It needs a provider that keeps yielding empty chunks and never any audio. No provider here does that: the only `yield b\"\"` is unreachable code in the base class. The documented contract is to hand over raw PCM, and a provider that really stalls is stopped by the 5 second timeout, which a test covers.",
     "file": "music_assistant/helpers/ffmpeg.py",
     "line": 1596
    },
    {
     "ids": [
-     "A2",
-     "A3",
-     "C1"
+     "B1",
+     "C2",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both new private helpers, _in_stream_slot and _feed_live_overlay, have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
+    "reason": "Both new private helpers, `_in_stream_slot` and `_feed_live_overlay`, have a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. This is style only.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 7280
    }
@@ -30,7 +30,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A live overlay of a music provider with a stream limit must count towards that limit, and the music must play on without the overlay when no slot is free.",
+    "point": "A live overlay must count towards its provider's limit for simultaneous streams, and the music must play on without it when no slot is free.",
     "raised_by": [
      "pullreview-6547269767",
      "review-5087746715"
@@ -49,12 +49,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The earlier stream limit issue is fixed: a live overlay now uses one of the music provider's stream slots for as long as it plays, and the music keeps playing without the overlay if no slot is free.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The music keeps playing even if a live overlay ends, fails or stalls.\n\nThe stream limit issue we raised is fixed: a live overlay now uses one of the provider's stream slots for as long as it plays. If no slot is free, the music continues without the overlay.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Sendspin or WiiM player",
+   "device": "WiiM or Sendspin player",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -63,9 +63,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: the only confirmed point is minor docstring style. The earlier stream limit problem is fixed, and the author tested the overlay on real players, on a build before that fix."
+  "summary": "No changes needed: only minor docstring style points remain, and the earlier stream limit problem is fixed. The author tested the live overlay on two real players, on the build before the stream limit change."
  },
- "request_id": "server-9571-refresh-c6b794676b35-2612291748",
- "seconds": 40.970944143,
- "credits": 42.50372
+ "request_id": "server-9571-issue-8194547538",
+ "seconds": 37.24935618000001,
+ "credits": 42.28536
 }
