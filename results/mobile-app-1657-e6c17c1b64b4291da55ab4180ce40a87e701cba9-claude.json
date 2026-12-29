@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e6c17c1b64b4291da55ab4180ce40a87e701cba9",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The public `handleOAuthCallback(token)` is removed and nothing in the repository still calls it. Android, the iOS auth session and the iOS deep-link handler all enter through `handleOAuthCallbackUrl`, so they share the pending sign-in check.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 453
+  },
+  {
+   "fact": "Access tokens now need a pending sign-in without a state. `requestOAuthUrl` stores one before it returns the browser URL, also when no PKCE challenge is used, so sign-ins on older servers still complete.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+   "line": 352
+  },
+  {
+   "fact": "The pending sign-in is stored as JSON with named fields, and the names are unchanged. Reordering them and making `state` and `codeVerifier` optional keeps an entry saved by the earlier version readable.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "line": 247
+  }
+ ],
+ "unread": [],
+ "summary": "No new findings: both callback forms now need a matching, unexpired pending sign-in and only complete on the server it was started on. The logout block is still lifted early in this PR, but a maintainer says that is fixed in #1659, which merges together with this one.",
+ "request_id": "mobile-app-1657-push-e6c17c1b64b4",
+ "seconds": 67.74495288000003,
+ "credits": 75.99852
+}
