@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9a6c2b120acb8a37083d4233452246ef64a33a4b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/utils/NetworkMonitor.android.kt",
+   "line": 32,
+   "explanation": "With an always-on VPN (Tailscale, for example) the default network is the VPN, whose handle can stay the same when the Wi-Fi under it changes. If the user goes from home to another Wi-Fi while the app is in the background, the link still equals `homeLink`, so `HomeDetector.onInputs` (line 98) skips the search and the app stays in HOME.",
+   "fix": "Make the link identity follow the network under the VPN, or search again on each foreground when the default network is a VPN."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/PlayerData.kt",
+   "line": 109,
+   "explanation": "`displayedPlayers` now keeps an unreachable local player while away, although its own comment says a stale queue must not keep the media service. If the audio link fails for good, its last queue item keeps `doesAnythingHavePlayableItem` true, so `MainMediaPlaybackService` stays up with an empty notification, because `isSessionEligible` rejects the unavailable player.",
+   "fix": "Keep the unreachable local player for the pager and the selection, but require `isSelectable` in the playback signals."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/AppIntentsHelper.kt",
+   "line": 56,
+   "explanation": "The Shortcuts player picker reads `displayedPlayers`, which holds only the phone while away. The user then can't pick another player for a shortcut, and a saved one shows its raw id as its name, although `architecture.md` says the App Intents still find every player.",
+   "fix": "Build the picker list from `playersData` without the away filter."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Closing the mDNS flow with an error when discovery fails is safe for the connect screen, because `musicAssistantServers()` catches it and emits an empty list.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/ServerDiscovery.kt",
+   "line": 45
+  },
+  {
+   "fact": "With the setting off, the player lists behave as before, because `localOnly` defaults to false and is set only in the LOCAL_ONLY mode.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 446
+  },
+  {
+   "fact": "Play links and intents that name another player still find it while away, because `PlayLinkRunner` reads the unfiltered `playersData`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 264
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: behind an always-on VPN on Android, the app can stay in home mode on another Wi-Fi. Two minor points concern the media service with an unreachable local player and the Shortcuts player picker.",
+ "request_id": "mobile-app-1677-push-9a6c2b120acb",
+ "seconds": 246.182832044,
+ "credits": 157.47546
+}
