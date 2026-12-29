@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3b7fadf187a10227d39ce38bf1460d7616b7ea46",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/components/ToolbarOverflowMenu.test.ts",
+   "line": 4,
+   "explanation": "This test mounts the real Toolbar with a full Vuetify instance, but neither the toolbar nor its overflow menu uses a Vuetify component any more. The leftover setup would hide a Vuetify component slipping back in.",
+   "fix": "Remove the two Vuetify imports and the `plugins: [createVuetify({ components })]` line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Dropping string icons is safe: the views that give the toolbar or a listing an icon pass components, and the one computed icon comes from a helper typed to return a Component.",
+   "file": "src/helpers/genre.ts",
+   "line": 78
+  },
+  {
+   "fact": "Dropping the `color` prop is safe: none of the nine components that render Toolbar still passes it, and Discover, which used a non-transparent colour, now sets the background with a class.",
+   "file": "src/views/HomeView.vue",
+   "line": 6
+  },
+  {
+   "fact": "The remaining `.v-toolbar` selectors in `src/` are in the fullscreen player, which renders its own `v-toolbar` and not the shared Toolbar, so the removed Vuetify markup does not affect them.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 31
+  },
+  {
+   "fact": "The detail banner's back and menu buttons keep their dark backdrop, because its selectors now target the new `toolbar-prepend` and `toolbar-append` classes and the buttons are still their direct children.",
+   "file": "src/components/details/DetailHero.vue",
+   "line": 342
+  }
+ ],
+ "unread": [],
+ "summary": "The title bar no longer uses Vuetify, and reading its callers turned up no broken usage. One minor point: a test still sets up Vuetify without needing it.",
+ "request_id": "frontend-3791-push-3b7fadf187a1",
+ "seconds": 138.90879974799998,
+ "credits": 101.3422
+}
