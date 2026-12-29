@@ -1,0 +1,141 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5459c12a97276a76d13ee4bd45e5194f0684959c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The track-change watcher calls resetScroll(), which leaves focusedLine set. Only onLineBlur clears it, and not every browser fires blur when the focused button is removed with the re-keyed viewport. A stale value makes scheduleFollow() stop the five-second timer on every later scroll, and tabStop can point past the end of a shorter song. The touching part doesn't hold: touchend is still delivered to the removed element and its viewport listener, which clears the flag.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 551
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "scheduleFollow() deliberately pauses the timer while a line has keyboard focus, as it does while a finger rests on the lyrics. Following again would scroll the focused line out of view. Moving focus away restarts the timer, and the 'Back to current lyric' button stays available.",
+    "file": "src/composables/lyrics/useLyricsScroll.ts",
+    "line": 53
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The button overrides the overlay variant with fixed black and white colours, so it ignores the light-palette overlay values set in PlayerFullscreen.vue. It stays readable, so this is only a visual inconsistency.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 103
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Asked whether the author had seen the earlier feature request for scrolling lyrics or had the same idea.",
+    "raised_by": [
+     "issue-7934795772"
+    ],
+    "settled_by": [
+     "issue-7954293731"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "When two lines are close together or share a timestamp, clicking the first lights up the second and the view stops following for five seconds.",
+    "raised_by": [
+     "issue-7934795772"
+    ],
+    "settled_by": [
+     "issue-7947430292",
+     "issue-7956904433"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The view scrolls back after five seconds even while a finger rests still on the lyrics.",
+    "raised_by": [
+     "issue-7956904433"
+    ],
+    "settled_by": [
+     "issue-7959132810"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "When the player reports back slightly late after a seek, the view stops following for five seconds.",
+    "raised_by": [
+     "issue-7956904433"
+    ],
+    "settled_by": [
+     "issue-7959132810"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Every lyric line was a tab stop, so keyboard users had to tab through the whole song to reach the playback controls.",
+    "raised_by": [
+     "pullreview-6339153069",
+     "review-4919867284"
+    ],
+    "settled_by": [
+     "review-4927188638",
+     "review-4927235632"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The description needed before and after screenshots or a short video of the UI change, including phone width.",
+    "raised_by": [
+     "pullreview-6339153069",
+     "pullreview-6441479969",
+     "issue-7914364446",
+     "issue-7915696411"
+    ],
+    "settled_by": [
+     "pullreview-6464059208"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @pierosavi! Scrolling and seeking look good overall. There's one small fix left for keyboard focus when the song changes.\n\n**Requested changes**\n\n1. [PROBLEM] Keeping track of a focused line from the previous song can stop lyrics from following playback and make them unreachable with Tab (see the comment on `LyricsViewer.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/LyricsViewer.vue",
+    "line": 551,
+    "body": "[PROBLEM] When the track or lyrics change, some browsers don't report that the old lyric line lost focus when it was removed. The viewer then still treats that line as focused, so it won't return to the current lyric five seconds after scrolling, and Tab can skip the lyrics entirely if the next song has fewer lines. Clear the remembered line here when resetting the scroll position.",
+    "suggestion": "    resetScroll();\n    focusedLine.value = undefined;"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the focused lyric line isn't cleared on a track change, which can stop lyrics from following again after scrolling. Earlier points are all settled."
+ },
+ "request_id": "frontend-3643-push-5459c12a9727",
+ "seconds": 70.87525545600002,
+ "credits": 52.03986
+}
