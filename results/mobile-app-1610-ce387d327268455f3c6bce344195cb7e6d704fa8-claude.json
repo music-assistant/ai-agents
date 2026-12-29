@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ce387d327268455f3c6bce344195cb7e6d704fa8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 108,
+   "explanation": "Android turns a double press of a headset's play/pause button into Next only while ACTION_SKIP_TO_NEXT is advertised. Removing that flag for podcasts and audiobooks on the phone makes the double press do nothing, because mediaButtonSeek only handles the dedicated Next and Previous keys.",
+   "fix": "Keep the flag removed for the phone layout, but detect a double press of KEYCODE_HEADSETHOOK and KEYCODE_MEDIA_PLAY_PAUSE in onMediaButtonEvent for long-form content and seek forward."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 98,
+   "explanation": "The docstring says long-form content keeps Next and Previous advertised on every surface, but the code below removes both on the phone. Headset keys work there because onMediaButtonEvent handles them, not because the flags are advertised.",
+   "fix": "Say that the phone drops both flags for long-form content and that onMediaButtonEvent handles the hardware keys."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "The docstring refers to a \"reviewer model\" and a PR number instead of only describing the code. The notificationActions comments also mention a limit of two custom buttons, although it returns three for long-form content with multiple players.",
+   "fix": "Remove the PR reference and state the actual rule: five buttons in total, with the player switcher replacing Previous."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 120,
+   "explanation": "The previous parameter is nullable, but the only production caller always passes a button, so the null branches in order() are never used. They make a small layout function harder to follow.",
+   "fix": "Make previous non-null and remove the null branches."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt",
+   "line": 148,
+   "explanation": "Each awaitControls call acquires the shared session, but nothing releases it. The session and its writer coroutines on Dispatchers.IO keep running after the test and can interfere with later tests.",
+   "fix": "Acquire the session once per test and release it in tearDown."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Dedicated Next and Previous keys still work without the skip flags, because onMediaButtonEvent handles them for long-form content before the default handling.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 574
+  },
+  {
+   "fact": "The only production call to sessionTransportActions passes the active surface, so Android Auto keeps the standard Next and Previous flags.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 701
+  },
+  {
+   "fact": "The older notification's Next button calls skipToNext directly, which still reaches onSkipToNext and changes the item.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+   "line": 205
+  },
+  {
+   "fact": "The new custom Next and Previous buttons have matching handlers in the session callback, so they change the item.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 583
+  },
+  {
+   "fact": "The refresh after a car connection change is synchronized like the error and playback updates, so it cannot restore an error that was already cleared.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 267
+  }
+ ],
+ "unread": [],
+ "summary": "The agreed phone and Android Auto layouts are in place, and the car connection refresh is now tested with a local player. One problem remains with double presses on headset play/pause buttons, plus four minor points.",
+ "request_id": "mobile-app-1610-push-ce387d327268",
+ "seconds": 114.67159315999999,
+ "credits": 86.22052
+}
