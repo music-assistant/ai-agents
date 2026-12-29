@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ce387d327268455f3c6bce344195cb7e6d704fa8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 632,
+   "explanation": "Removing the Android Auto guard changes physical headset and Bluetooth Next/Previous buttons from track navigation to seeking outside the car. This is a user-visible behavior change beyond the requested notification layout, and the new headset test explicitly locks it in."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 270,
+   "explanation": "Republishing lastData immediately on a car connection can publish the remote phone player's metadata and controls under the car layout before the local-player writer catches up. When no local player exists, this persists until the 1.5-second block debounce expires, undermining session isolation."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt",
+   "line": 149,
+   "explanation": "Each awaitControls call acquires another reference to the shared session without releasing it. Cancelling managerScope in teardown does not cancel the separate IO writerScope, so these tests leak active media sessions and collectors across tests."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 98,
+   "explanation": "The documentation says long-form content advertises standard Next/Previous on every surface, but the implementation explicitly removes both flags on the phone."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "The reference to a reviewer model and PR number is unnecessary implementation history. Document the four-slot constraint directly instead."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaNotificationManager.kt",
+   "line": 81,
+   "explanation": "The multi-line private-method docstring describes implementation details already expressed by NotificationLayout.order and compactIndices. Remove it or reduce it to one line."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/services/MediaSessionActionsTest.kt",
+   "line": 258,
+   "explanation": "The buttons variable became unused when the assertion was changed to repeat the same list literal. Use buttons as the expected value."
+  }
+ ],
+ "request_id": "mobile-app-1610-push-ce387d327268",
+ "seconds": 24.19066700900001,
+ "credits": 35.41692
+}
