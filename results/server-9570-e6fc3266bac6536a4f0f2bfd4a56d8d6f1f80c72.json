@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e6fc3266bac6536a4f0f2bfd4a56d8d6f1f80c72",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 924,
+   "explanation": "The first speaker reporting PLAYING cancels the idle grace, and `_set_attributes` clears the finished stream as soon as that speaker goes idle. A slower speaker requesting a 1.5-second announcement after the faster speaker finishes still gets a 404; retain the announcement through the startup grace for members that have not received it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/universal_group/ugp_stream.py",
+   "line": 171,
+   "explanation": "Draining the raw PCM queue marks a member finished before FFmpeg has necessarily encoded and delivered the audio to the speaker. A connection lost during delivery of a short announcement can therefore be refused on retry; record completion at the consumer-facing stream boundary instead."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/universal_group/test_universal_group.py",
+   "line": 2163,
+   "explanation": "The new `_handed_out` and `_serve` helpers precede the public tests and have multiline docstrings with parameter lists. Move them below the tests and use single-line private-method docstrings."
+  }
+ ],
+ "request_id": "server-9570-issue-8190568534",
+ "seconds": 25.367259184999995,
+ "credits": 70.34228
+}
