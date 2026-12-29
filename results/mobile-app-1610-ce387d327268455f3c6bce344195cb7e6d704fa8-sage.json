@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ce387d327268455f3c6bce344195cb7e6d704fa8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 109,
+   "explanation": "Clearing ACTION_SKIP_TO_NEXT/PREVIOUS whenever no car host is active affects every controller of the session, not just the phone card: Assistant/Gemini and AVRCP controllers read the same mask, and Android's default headset-hook double-press only skips when ACTION_SKIP_TO_NEXT is set, so it does nothing for audiobooks and podcasts. `mediaButtonSeek` does not cover this, because it only handles KEYCODE_MEDIA_NEXT/PREVIOUS.",
+   "principle": "The media session advertises its transport actions in every state, so that voice and transport control such as \"next\" work while the app has a session.",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/HEAD/docs/ANDROID-AUTO.md"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 98,
+   "explanation": "The KDoc says long-form keeps standard Next/Previous advertised on every surface so headsets and Bluetooth stereos work, but the code below removes both flags on the PHONE surface, which is also the one used with headsets and non-Android-Auto stereos. Correct it to match the actual behavior.",
+   "principle": "Docstrings must tell the caller what the method does, and comments must describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 629,
+   "explanation": "Dropping the `autoHostActive` condition makes earbud and Bluetooth Next/Previous keys seek instead of changing the item for all long-form playback outside the car. This is a separate user-visible change from the notification layout, and the PR description does not mention it; move it to its own PR or at least call it out explicitly.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "\"(reviewer model, PR #1610)\" records where the design came from in the review, which means nothing to a later reader of the code. Keep the four-slot rationale and drop the reference.",
+   "principle": "Comments describe current behavior, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 98,
+   "explanation": "The comment says the switcher is placed second so it \"survives the 2-custom budget\", but this branch returns three custom actions for multiple players and nothing truncates them. The order actually matters because `NotificationLayout.order` treats the first and last customs as the seek pair, which is what the comment should say.",
+   "principle": "Comments should explain complex code and describe its current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 120,
+   "explanation": "`previous` is nullable and both layouts have a branch for null, but the only production caller always passes a non-null action, and dropping Previous is decided by `middle.isEmpty()` instead. Make it non-null and remove the unused branches.",
+   "principle": "Prefer the simplest solution that works and avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "mobile-app-1610-push-ce387d327268",
+ "seconds": 86.926710068,
+ "credits": 80.43792
+}
