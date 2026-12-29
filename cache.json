@@ -542,7 +542,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -736,7 +736,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -860,7 +860,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -932,7 +932,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -1677,7 +1677,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": "PR must be open and not a draft",
    "schema": null,
    "auto_approved_at": null,
@@ -1755,7 +1755,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -1810,7 +1810,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -2009,15 +2009,17 @@
  },
  "frontend#3840": {
   "fingerprint": [
-   "2026-12-29T12:39:08Z",
+   "2026-12-29T13:23:03Z",
    "ab2f986269adaa5cc1513b4274f16b5ea16b7216",
-   "bab357642c786a12e82e25900a62666e21c4d80a",
+   "6603c2479725f3916ab01d445c1068b0d7ff7978",
    false,
    null,
    null,
    null,
    null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -2029,8 +2031,8 @@
    "head_sha": "ab2f986269adaa5cc1513b4274f16b5ea16b7216",
    "base": "main",
    "size": "M",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "ab2f986269adaa5cc1513b4274f16b5ea16b7216",
+   "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
@@ -2040,14 +2042,25 @@
    "schema": null,
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head"
+    "open maintainer point"
    ],
-   "open_points": [],
-   "hardware": null,
+   "open_points": [
+    {
+     "point": "Picking up the first visible track scrolls the list up right away, even when dragging down; only scroll towards the edge the track is dragged to, at both the top and the bottom.",
+     "raised_by": [
+      "stvncode"
+     ],
+     "team": true
+    }
+   ],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
    "spec": [],
    "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
+   "request_id": "frontend-3840-push-ab2f986269ad",
+   "reviewed_at": "2026-12-29T13:31:58Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-29T11:30:06Z",
    "support_issues": [],
@@ -2056,7 +2069,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3840\">frontend#3840</a> Fix sticky listing headers on landscape phones and when dragging tracks up (M, needs maintainer attention, not reviewed on this head)</summary>\n\n_Not reviewed on this head (ab2f986) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3840\">frontend#3840</a> Fix sticky listing headers on landscape phones and when dragging tracks up (M, almost ready, needs maintainer attention, open maintainer point)</summary>\n\n_Entry built in the 14:17 UTC, Dec 29 run from the review of ab2f986._\n\nBoth fixes are correct and no changes are requested. The drag-direction point is fixed in the code, but the maintainer who raised it hasn't confirmed that yet.\n\n**Human reviews**\n\n- Picking up the first visible track scrolls the list up right away, even when dragging down; only scroll towards the edge the track is dragged to, at both the top and the bottom. (raised by @stvncode)\n\n1 addressed.\n\n**Review per model**\n\n_GPT_\n\n- [problem] tests/composables/useListDragReorder.test.ts:121 The auto-scroll tests change document.body.scrollTop without restoring it, leaving subsequent tests in the same environment with a nonzero scroll position. Save and restore the original scroll position and overflow style rather than removing the body's entire style attribute.: rejected. The leftover scroll position affects no test. Each auto-scroll check sets scrollTop itself, the overflow style that makes the body a scroller is removed after each test, and the only test that runs later in the file doesn't depend on scrolling. The body has no style of its own to restore in this file, and the Vitest config doesn't turn off its default isolation between test files.\n\n_OHF-Sage_\n\n- [minor] src/components/ItemsListing.vue:2848 This visibly changes listing pages on landscape phones, where the toolbar now scrolls away instead of staying pinned, but the PR description has no before/after screenshots or video. Please add a landscape-phone capture, ideally also showing the new auto-scroll below the headers.: rejected. Already raised on this PR and waived by a maintainer, who said screenshots aren't needed for these two bug fixes. The media query it was about is unchanged in substance.\n- [minor] src/composables/usePlaylistTrackReorder.ts:311 The new tests pass a hardcoded `coveredTop: () =&gt; 112` to `useListDragReorder`, so nothing covers this callback, which reads the handle's scroll margin and connects the fix to playlists. If the selector or margin stopped matching, it would silently return 0 and bring the bug back; add a case to `usePlaylistTrackReorder.test.ts` with a handle that has a scroll margin.: confirmed. No test gives a reorder handle a scroll margin, so the callback that reads it for playlists isn't covered. It is a small read that matches the handle in TrackTableRow.vue and the margins in ItemsListing.vue, and the auto-scroll logic it feeds is tested, so this is optional.\n\n**Ready to post**\n\n```\nsrc/composables/usePlaylistTrackReorder.ts:311: No test gives a reorder handle a scroll margin, so the callback that reads it for playlists isn't covered. It is a small read that matches the handle in TrackTableRow.vue and the margins in ItemsListing.vue, and the auto-scroll logic it feeds is tested, so this is optional.\n```\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3845": {
@@ -2087,7 +2100,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -2365,70 +2378,19 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3858\">frontend#3858</a> Lokalise translations update (XL, not ready yet, needs maintainer attention, maintainer approved)</summary>\n\n_Entry built in the 12:22 UTC, Dec 29 run from the review of f54a38b._\n\nAll 11 translation problems from the previous review are still open on the same commit; the only new points are minor. The supplied diff is cut partway through sk_SK.json, so the later locale files were not fully reviewed.\n\n**Human reviews**\n\n- Italian artist listening time card shows only \"1\" when there are no completed plays. (raised by @Bot-MArley)\n- Dutch filter warning says the opposite of what happens in 5.1 or 7.1. (raised by @Bot-MArley)\n- Spanish channel count warning swaps the speaker name and the channel count. (raised by @Bot-MArley)\n- Danish account badge says nobody is signed in instead of that the account has no active sign-in method. (raised by @Bot-MArley)\n- Russian bass timing text says the correction increases the delay. (raised by @Bot-MArley)\n- Russian microphone check refers to a person's voice instead of the loudspeaker. (raised by @Bot-MArley)\n- Polish labels refer to gamers instead of music players. (raised by @Bot-MArley)\n- Polish disk space messages don't describe available space. (raised by @Bot-MArley)\n- Polish speaker group and calibration messages refer to people giving talks instead of loudspeakers. (raised by @Bot-MArley)\n- Polish text-to-speech settings translate the literal option name and mislabel the option key field. (raised by @Bot-MArley)\n- Polish room correction descriptions refer to written notes and people talking instead of bass tones and loudspeakers. (raised by @Bot-MArley)\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3858#pullrequestreview-6539219241\n\n**Review per model**\n\n_Claude_\n\n- [problem] src/translations/it.json:516 `statistics_artist_time_empty` is translated as \"1\". Italian users with no completed plays in the period see a bare \"1\" in the artist listening time card instead of the empty-state message.: confirmed. The Italian empty-state text is the literal \"1\"; English explains that no completed plays were found. Already raised on this same head and still open.\n- [problem] src/translations/nl.json:368 `multi_channel_skipped` says the filter only plays in 5.1 or 7.1, the same text as `multi_channel_only` on line 372. The English says the filter is skipped then, so the DSP warning tells Dutch users the opposite of what happens.: confirmed. The Dutch text is identical to multi_channel_only on line 372 and says the opposite of the English \"is skipped\". Already raised on this same head and still open.\n- [problem] src/translations/es.json:1244 `channel_count_misfit` has {0} and {1} swapped. MultiChannelPlayerDialog.vue passes the speaker name first and the channel count second, so Spanish users read \"No se pueden reproducir Kitchen canales a la vez en 3\".: confirmed. MultiChannelPlayerDialog.vue passes the speaker name first and the channel count second, but the Spanish text uses them the other way round. Already raised on this same head and still open.\n- [minor] src/translations/pl.json:1397 `remove_provider_confirm_auth` lost the closing quote and question mark after {0}, so the confirmation for removing a sign-in method runs the name into the next sentence and no longer asks a question.: downgraded as minor. The closing quote and question mark are missing after the provider name, but the text still says it removes the named provider, that nobody can sign in with it and that this can't be undone.\n- [minor] src/translations/pl.json:2874 Several Polish strings translate an audio speaker as a person giving a talk (\"prelegent\", \"mówca\"), for example here and on lines 1276, 2780 and 2908. Player support likewise became support for gamers (\"Wsparcie dla graczy\", line 97), which makes these screens confusing.: confirmed. Speakers are translated as people giving talks on lines 1276, 2780, 2874 and 2908, including in calibration instructions. Already raised as a problem on this same head and still open, as is the related wording about gamers.\n- [minor] src/translations/pl.json:234 `settings.dsp.channels.unknown` is translated as \"Brak głośnika\" (no speaker), while the English label means an unknown speaker. An unrecognized DSP channel is therefore shown as missing.: confirmed. \"Brak głośnika\" means no speaker, while English says \"Unknown speaker\". It only appears as the fallback for an unrecognized channel.\n- [minor] src/translations/da.json:4806 `statistics_wrap_longest_streak` is translated as \"Flest rigtige i træk\" (most correct in a row), which is the music quiz wording. In the listening recap it labels the longest run of listening days.: confirmed. The listening streak label reuses the quiz wording \"most correct in a row\"; English says \"Longest streak\". It is a wrong label in a recap, with no functional effect.\n- [minor] src/translations/ru_RU.json:4768 `bass_timing_text_single` says the correction increases (\"увеличивает\") the bass delay to {after} ms. The English says it brings the delay to that value, so Russian users are told the correction makes it worse.: confirmed. The Russian text says the correction increases the value, while English says it \"brings it to\" the new value. Already raised as a problem on this same head and still open.\n\n_GPT_\n\n- [problem] src/translations/it.json:516 The artist listening-time empty state displays the literal `1` instead of explaining that no qualifying plays were found. Supply an Italian translation or omit the key to retain the English fallback.: confirmed. The Italian empty-state text is the literal \"1\"; English explains that no completed plays were found. Already raised on this same head and still open.\n- [problem] src/translations/nl.json:368 `multi_channel_skipped` says the filter only operates during 5.1 or 7.1 playback, exactly the opposite of its intended meaning. It currently duplicates `multi_channel_only`.: confirmed. The Dutch text is identical to multi_channel_only on line 372 and says the opposite of the English \"is skipped\". Already raised on this same head and still open.\n- [problem] src/translations/es.json:1244 The channel-count error reverses the speaker name and requested channel count. `MultiChannelPlayerDialog.vue` passes the speaker name as `{0}` and the count as `{1}`, so the Spanish sentence needs `{1} canales a la vez en {0}`.: confirmed. MultiChannelPlayerDialog.vue passes the speaker name first and the channel count second, but the Spanish text uses them the other way round. Already raised on this same head and still open.\n- [problem] src/translations/da.json:1937 `Ingen er logget ind` means nobody is logged in, but `UserSignInBadges.vue` uses this badge to indicate that an account has no active sign-in method. This misrepresents the account's authentication status.: confirmed. The no_active_sign_in text says \"nobody is logged in\" instead of describing the account's missing sign-in method. Already raised on this same head and still open.\n- [minor] src/translations/da.json:4806 `Flest rigtige i træk` describes consecutive correct answers, not consecutive listening days. The seasonal listening summary should use a listening-streak label instead.: confirmed. The listening streak label reuses the quiz wording \"most correct in a row\"; English says \"Longest streak\". It is a wrong label in a recap, with no functional effect.\n- [problem] src/translations/pl.json:100 `Wsparcie dla graczy` means support for gamers rather than playback devices. The same confusion recurs throughout the new player settings, onboarding and device-management translations; use `odtwarzacze` for media players.: confirmed. \"Wsparcie dla graczy\" means support for gamers and appears on lines 97, 100, 561 and 956. Already raised on this same head and still open.\n- [minor] src/translations/pl.json:215 `Saldo` means an account balance, not stereo balance. Both the DSP parameter and filter type should use `Balans`.: confirmed. \"Saldo\" is an account balance, not stereo balance, and is used on lines 215 and 221. It is a wording error on a DSP label.\n- [problem] src/translations/pl.json:812 The storage indicators translate free space as being free of charge (`za darmo`) and free-of-total as `without` (`bez`). Use capacity wording such as `{0} wolnego miejsca` and `{0} wolne z {1}`.: confirmed. Line 812 says \"free of charge\" and line 813 says \"{0} without {1}\", so the disk space messages are misleading. Already raised as a problem on this same head and still open.\n- [problem] src/translations/pl.json:1276 The group validation message asks users to select a conference presenter (`prelegent`) rather than an audio speaker (`głośnik`). The same mistranslation occurs in the Sendspin calibration instructions and selected-speaker count.: confirmed. Speakers are translated as people giving talks on lines 1276, 2780, 2874 and 2908, including in calibration instructions. Already raised as a problem on this same head and still open, as is the related wording about gamers.\n- [minor] src/translations/pl.json:1397 The authentication-provider removal confirmation has an unmatched opening quotation mark and no question mark after the provider name, merging the confirmation question with its warning.: downgraded as minor. The closing quote and question mark are missing after the provider name, but the text still says it removes the named provider, that nobody can sign in with it and that this can't be undone.\n- [problem] src/translations/pl.json:2744 The TTS option key is translated as the keyboard's Option key, and the adjacent example translates the literal engine parameter `voice` to `głos`. This directs users to enter an unsupported configuration key.: confirmed. The label names the keyboard's Option key, and the example on line 2745 translates the literal option name \"voice\". Already raised on this same head and still open.\n- [minor] src/translations/pl.json:4002 `Sztuki teatralne według dekad` means theatrical plays by decade. This accessible chart summary describes music playback counts and should use `Odtworzenia według dekad`.: confirmed. \"Sztuki teatralne\" means theatrical plays, while English says \"Plays by decade\". It is a wording error in the chart's accessible summary.\n- [problem] src/translations/pl.json:4442 `Zacznij hałasować` instructs the user to start making noise, whereas the room-correction step requires starting the speaker's test noise. This can interfere with microphone calibration.: downgraded as minor. The heading is awkward, but the introduction on line 4430 says the speaker plays the noise, and the text below the heading says it plays for up to a minute. Users are unlikely to make noise themselves.\n- [problem] src/translations/pl.json:4673 The ringing-correction description talks about shortening written notes so the room continues functioning, rather than shortening lingering bass tones. The nearby speaker-bass and pair-cancellation descriptions likewise refer to human speakers and speech instead of acoustic processing.: confirmed. The description talks about shortening written notes so the room keeps functioning, and lines 4675 and 4679 refer to people talking. Already raised on this same head and still open.\n- [problem] src/translations/ru_RU.json:4471 The microphone check describes detecting a person's voice rather than the loudspeaker's test signal. The level-meter label at line 4429 makes the same mistake, potentially prompting users to speak during calibration.: confirmed. The Russian microphone check asks whether a talking person's voice is heard instead of the loudspeaker. Already raised on this same head and still open.\n- [problem] src/translations/ru_RU.json:4768 The single-channel bass timing explanation says correction increases the delay (`увеличивает`), even when the displayed corrected delay is smaller. Use neutral wording that reports the resulting delay without reversing the improvement.: confirmed. The Russian text says the correction increases the value, while English says it \"brings it to\" the new value. Already raised as a problem on this same head and still open.\n\n_OHF-Sage_\n\n- [problem] src/translations/it.json:516 `statistics_artist_time_empty` is translated as the literal \"1\". `StatisticsArtistTimeCard.vue` uses it as the empty-state text, so Italian users see a bare \"1\" instead of the message that no completed plays were found; correct or clear it in Lokalise so it falls back to English.: confirmed. The Italian empty-state text is the literal \"1\"; English explains that no completed plays were found. Already raised on this same head and still open.\n- [problem] src/translations/nl.json:368 `multi_channel_skipped` says the filter is only played while the player plays in 5.1 or 7.1, the opposite of the English \"This filter is skipped while the player plays in 5.1 or 7.1\". It is identical to `multi_channel_only` on line 372, so the DSP warning in `EditPlayerDsp.vue` misinforms Dutch users; fix it in Lokalise.: confirmed. The Dutch text is identical to multi_channel_only on line 372 and says the opposite of the English \"is skipped\". Already raised on this same head and still open.\n- [problem] src/translations/es.json:1244 `channel_count_misfit` swaps its placeholders. `MultiChannelPlayerDialog.vue` passes the speaker name as {0} and the channel count as {1}, so this renders as \"No se pueden reproducir Kitchen canales a la vez en 3\"; swap {0} and {1} in Lokalise.: confirmed. MultiChannelPlayerDialog.vue passes the speaker name first and the channel count second, but the Spanish text uses them the other way round. Already raised on this same head and still open.\n- [problem] src/translations/pl.json:1397 `remove_provider_confirm_auth` lost its closing quote and question mark after {0}, so the removal confirmation reads as one garbled sentence (`Usunąć \"Google Nikt nie może już się nim zalogować`). Restore `\"{0}\"?` in Lokalise.: downgraded as minor. The closing quote and question mark are missing after the provider name, but the text still says it removes the named provider, that nobody can sign in with it and that this can't be undone.\n- [minor] src/translations/da.json:4806 `statistics_wrap_longest_streak` is translated as \"Flest rigtige i træk\" (most correct in a row), which is the music quiz award text. `SeasonalWrapListenSlide.vue` shows it as the label for consecutive listening days, so it makes no sense there; correct it in Lokalise.: confirmed. The listening streak label reuses the quiz wording \"most correct in a row\"; English says \"Longest streak\". It is a wrong label in a recap, with no functional effect.\n- [minor] src/translations/pl.json:813 `free_of_total` is translated as \"{0} bez {1}\" (\"{0} without {1}\") instead of \"{0} free of {1}\", so the storage page shows a meaningless disk-space figure. The adjacent `free_space` has a similar error: \"za darmo\" means free of charge.: confirmed. Line 812 says \"free of charge\" and line 813 says \"{0} without {1}\", so the disk space messages are misleading. Already raised as a problem on this same head and still open.\n\n**Ready to post**\n\n```\nsrc/translations/da.json:4806: The listening streak label reuses the quiz wording \"most correct in a row\"; English says \"Longest streak\". It is a wrong label in a recap, with no functional effect.\n```\n\n```\nsrc/translations/pl.json:215: \"Saldo\" is an account balance, not stereo balance, and is used on lines 215 and 221. It is a wording error on a DSP label.\n```\n\n```\nsrc/translations/pl.json:1397: The closing quote and question mark are missing after the provider name, but the text still says it removes the named provider, that nobody can sign in with it and that this can't be undone.\n```\n\n```\nsrc/translations/pl.json:4002: \"Sztuki teatralne\" means theatrical plays, while English says \"Plays by decade\". It is a wording error in the chart's accessible summary.\n```\n\n```\nsrc/translations/pl.json:4442: The heading is awkward, but the introduction on line 4430 says the speaker plays the noise, and the text below the heading says it plays for up to a minute. Users are unlikely to make noise themselves.\n```\n\n```\nsrc/translations/pl.json:234: \"Brak głośnika\" means no speaker, while English says \"Unknown speaker\". It only appears as the fallback for an unrecognized channel.\n```\n\n</details>\n\n",
   "carried": false
  },
- "frontend#3863": {
-  "fingerprint": [
-   "2026-12-29T12:18:50Z",
-   "2c3670c11580dd44dd2f8af96803d43e92b94d1e",
-   "6575bc2884fa441235ea883ecfc60a282b0e6ec1",
-   false,
-   null,
-   null,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "frontend",
-   "number": 3863,
-   "title": "Fix the blank screen on older Cast receivers",
-   "author": "stvncode",
-   "draft": true,
-   "head_sha": "2c3670c11580dd44dd2f8af96803d43e92b94d1e",
-   "base": "main",
-   "size": "M",
-   "reviewed_head_sha": "2c3670c11580dd44dd2f8af96803d43e92b94d1e",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": true,
-   "approval_blocked": "PR must be open and not a draft; vite.config.ts is outside src, tests, public, docs and README.md",
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/frontend/pull/3863#pullrequestreview-6544679798",
-   "request_id": "frontend-3863-issue-8185080329",
-   "reviewed_at": "2026-12-29T12:18:53Z",
-   "status": "draft",
-   "attention_since": null,
-   "support_issues": [],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3863\">frontend#3863</a> Fix the blank screen on older Cast receivers (M, ready to merge, draft)</summary>\n\n_Entry built in the 12:22 UTC, Dec 29 run from the review of 2c3670c._\n\nNo findings to settle and no requested changes. The polyfills now load in their own chunk ahead of the rest of the app, with a test for the order.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3863#pullrequestreview-6544679798\n\n</details>\n\n",
-  "carried": false
- },
  "frontend#3864": {
   "fingerprint": [
    "2026-12-29T12:52:36Z",
    "ac2e7d115d6098a7bf3d06d67f2e998028590e0e",
-   "ad8395aab47446d13fd7a53f7dd178a105b734b2",
+   "ee37680bc27dd73e5fb4625ea59cf39d34c30818",
    false,
    "ac2e7d115d6098a7bf3d06d67f2e998028590e0e",
    null,
    null,
    null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -2446,7 +2408,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": "2026-12-29T12:30:22Z",
@@ -2461,79 +2423,79 @@
    },
    "spec": [
     {
-     "requirement": "frontend: on a touch screen the login page leaves the focus to your tap, so both fields offer the saved login or passkey the same way (music-assistant/frontend#3864)",
-     "status": "met",
-     "evidence": "src/components/login/LoginSignIn.vue:19 and :172 skip both ways of focusing the field on a touch screen; covered by the test \"leaves the focus to the user on a touch screen\" in tests/components/login/LoginSignIn.test.ts:123. The matching offer on both fields rests on the author's iPhone simulator check in the description."
-    },
-    {
-     "requirement": "What we build: sign in with a passkey on the Music Assistant account, in browsers and in the mobile and desktop app",
+     "requirement": "What we build: sign in with a passkey on the Music Assistant account in every browser and in the mobile and desktop app.",
      "status": "not-applicable",
-     "evidence": "The overall feature is spread over the item's other PRs; this PR covers only the touch screen focus."
+     "evidence": "This PR covers only the touch screen focus item; the rest is delivered by other PRs."
     },
     {
-     "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id",
+     "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id.",
      "status": "not-applicable",
      "evidence": "Covered by music-assistant/models#550."
     },
     {
-     "requirement": "server: webauthn_credentials, register a passkey, list, rename and delete, RP ID rules",
+     "requirement": "server: webauthn_credentials, register, list, rename and delete a passkey, RP ID rules.",
      "status": "not-applicable",
      "evidence": "Covered by music-assistant/server#9489."
     },
     {
-     "requirement": "server: sign in with a passkey, passkeys count for the policy and last-method guards",
+     "requirement": "server: sign in with a passkey, passkeys count for the policy and last-method guards.",
      "status": "not-applicable",
      "evidence": "Covered by music-assistant/server#9490."
     },
     {
-     "requirement": "server: a sign-in page on the server's own HTTPS address",
+     "requirement": "server: a sign-in page on the server's own HTTPS address.",
      "status": "not-applicable",
      "evidence": "Covered by music-assistant/server#9502."
     },
     {
-     "requirement": "frontend: Passkeys card in the profile",
+     "requirement": "frontend: Passkeys card in the profile.",
      "status": "not-applicable",
      "evidence": "Covered by music-assistant/frontend#3810."
     },
     {
-     "requirement": "frontend: \"Sign in with a passkey\" on the login page",
+     "requirement": "frontend: \"Sign in with a passkey\" on the login page.",
      "status": "not-applicable",
      "evidence": "Covered by music-assistant/frontend#3815."
     },
     {
-     "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page",
+     "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page.",
      "status": "not-applicable",
      "evidence": "Covered by music-assistant/frontend#3816."
     },
     {
-     "requirement": "frontend: the login page offers your passkey at the username field, without a click",
+     "requirement": "frontend: the login page offers your passkey at the username field, without a click.",
      "status": "not-applicable",
-     "evidence": "Covered by music-assistant/frontend#3847; the field's autocomplete value is unchanged at src/components/login/LoginSignIn.vue:20."
+     "evidence": "Covered by music-assistant/frontend#3847. This PR keeps the field's autocomplete=\"username webauthn\" (src/components/login/LoginSignIn.vue:20)."
     },
     {
-     "requirement": "frontend: after a sign-in with a password, offer once to add a passkey",
+     "requirement": "frontend: after a sign-in with a password, offer once to add a passkey.",
      "status": "not-applicable",
      "evidence": "Covered by music-assistant/frontend#3848."
     },
     {
-     "requirement": "frontend: the login page opens the passkey prompt by itself in a browser that used a passkey for the server before",
+     "requirement": "frontend: the login page opens the passkey prompt by itself in a browser that used a passkey for the server before.",
      "status": "not-applicable",
      "evidence": "Covered by music-assistant/frontend#3862."
     },
     {
-     "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files on the remote app's address",
-     "status": "not-applicable",
-     "evidence": "Separate open checklist item, outside this PR."
+     "requirement": "frontend: on a touch screen the login page leaves the focus to your tap, so both fields offer the saved login or passkey the same way.",
+     "status": "met",
+     "evidence": "src/components/login/LoginSignIn.vue:19 and :172 skip both automatic focus paths on a touch screen; tests/components/login/LoginSignIn.test.ts:123 covers it."
     },
     {
-     "requirement": "docs",
+     "requirement": "mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files.",
      "status": "not-applicable",
-     "evidence": "Tracked in music-assistant/music-assistant.io#1510, #1520 and #1526."
+     "evidence": "Separate open item, outside this PR."
+    },
+    {
+     "requirement": "docs for passkeys.",
+     "status": "not-applicable",
+     "evidence": "Handled in the music-assistant.io PRs the backlog item lists."
     }
    ],
    "posted": null,
-   "request_id": "frontend-3864-issue-8186014521",
-   "reviewed_at": "2026-12-29T12:53:43Z",
+   "request_id": "frontend-3864-push-ac2e7d115d60",
+   "reviewed_at": "2026-12-29T13:41:00Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-29T12:52:36Z",
    "support_issues": [],
@@ -2544,124 +2506,14 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3864\">frontend#3864</a> Don't focus the username field by itself on a touch screen (S, ready to merge, needs maintainer attention, approve requested, spec 1/1)</summary>\n\n_Entry built in the 13:17 UTC, Dec 29 run from the review of ac2e7d1._\n\nNo findings to settle and no changes needed. The touch screen item of backlog#196 is met and tested.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| frontend: on a touch screen the login page leaves the focus to your tap, so both fields offer the saved login or passkey the same way (music-assistant/frontend#3864) | met | src/components/login/LoginSignIn.vue:19 and :172 skip both ways of focusing the field on a touch screen; covered by the test \"leaves the focus to the user on a touch screen\" in tests/components/login/LoginSignIn.test.ts:123. The matching offer on both fields rests on the author's iPhone simulator check in the description. |\n| What we build: sign in with a passkey on the Music Assistant account, in browsers and in the mobile and desktop app | not-applicable | The overall feature is spread over the item's other PRs; this PR covers only the touch screen focus. |\n| models: PasskeyInfo and SignInOptions.passkey_rp_id | not-applicable | Covered by music-assistant/models#550. |\n| server: webauthn_credentials, register a passkey, list, rename and delete, RP ID rules | not-applicable | Covered by music-assistant/server#9489. |\n| server: sign in with a passkey, passkeys count for the policy and last-method guards | not-applicable | Covered by music-assistant/server#9490. |\n| server: a sign-in page on the server's own HTTPS address | not-applicable | Covered by music-assistant/server#9502. |\n| frontend: Passkeys card in the profile | not-applicable | Covered by music-assistant/frontend#3810. |\n| frontend: \"Sign in with a passkey\" on the login page | not-applicable | Covered by music-assistant/frontend#3815. |\n| frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page | not-applicable | Covered by music-assistant/frontend#3816. |\n| frontend: the login page offers your passkey at the username field, without a click | not-applicable | Covered by music-assistant/frontend#3847; the field's autocomplete value is unchanged at src/components/login/LoginSignIn.vue:20. |\n| frontend: after a sign-in with a password, offer once to add a passkey | not-applicable | Covered by music-assistant/frontend#3848. |\n| frontend: the login page opens the passkey prompt by itself in a browser that used a passkey for the server before | not-applicable | Covered by music-assistant/frontend#3862. |\n| mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files on the remote app's address | not-applicable | Separate open checklist item, outside this PR. |\n| docs | not-applicable | Tracked in music-assistant/music-assistant.io#1510, #1520 and #1526. |\n\n</details>\n\n",
-  "carried": false
- },
- "frontend#3865": {
-  "fingerprint": [
-   "2026-12-29T12:52:39Z",
-   "3ee41fde94da411bd03945534ea2ab89dd3bab77",
-   null,
-   false,
-   null,
-   null,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "frontend",
-   "number": 3865,
-   "title": "Set the size of rounded corners without Vuetify",
-   "author": "pierosavi",
-   "draft": true,
-   "head_sha": "3ee41fde94da411bd03945534ea2ab89dd3bab77",
-   "base": "main",
-   "size": "S",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": true,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
-   "support_issues": [],
-   "backlog": [
-    236,
-    374
-   ],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3865\">frontend#3865</a> Set the size of rounded corners without Vuetify (S, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (3ee41fd) yet._\n\n</details>\n\n",
-  "carried": false
- },
- "frontend#3866": {
-  "fingerprint": [
-   "2026-12-29T12:55:43Z",
-   "30c2628f7037f5d714a32031cc166c8ed40948a3",
-   null,
-   false,
-   null,
-   null,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "frontend",
-   "number": 3866,
-   "title": "Build the fullscreen player's content without Vuetify",
-   "author": "pierosavi",
-   "draft": true,
-   "head_sha": "30c2628f7037f5d714a32031cc166c8ed40948a3",
-   "base": "feat/scroll-synced-lyrics",
-   "size": "M",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
-   "support_issues": [],
-   "backlog": [
-    236,
-    247
-   ],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3866\">frontend#3866</a> Build the fullscreen player's content without Vuetify (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (30c2628) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3864\">frontend#3864</a> Don't focus the username field by itself on a touch screen (S, ready to merge, needs maintainer attention, approve requested, spec 1/1)</summary>\n\n_Entry built in the 14:17 UTC, Dec 29 run from the review of ac2e7d1._\n\nNo findings to raise. The touch screen focus requirement of the linked backlog item is met and tested.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| What we build: sign in with a passkey on the Music Assistant account in every browser and in the mobile and desktop app. | not-applicable | This PR covers only the touch screen focus item; the rest is delivered by other PRs. |\n| models: PasskeyInfo and SignInOptions.passkey_rp_id. | not-applicable | Covered by music-assistant/models#550. |\n| server: webauthn_credentials, register, list, rename and delete a passkey, RP ID rules. | not-applicable | Covered by music-assistant/server#9489. |\n| server: sign in with a passkey, passkeys count for the policy and last-method guards. | not-applicable | Covered by music-assistant/server#9490. |\n| server: a sign-in page on the server's own HTTPS address. | not-applicable | Covered by music-assistant/server#9502. |\n| frontend: Passkeys card in the profile. | not-applicable | Covered by music-assistant/frontend#3810. |\n| frontend: \"Sign in with a passkey\" on the login page. | not-applicable | Covered by music-assistant/frontend#3815. |\n| frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page. | not-applicable | Covered by music-assistant/frontend#3816. |\n| frontend: the login page offers your passkey at the username field, without a click. | not-applicable | Covered by music-assistant/frontend#3847. This PR keeps the field's autocomplete=\"username webauthn\" (src/components/login/LoginSignIn.vue:20). |\n| frontend: after a sign-in with a password, offer once to add a passkey. | not-applicable | Covered by music-assistant/frontend#3848. |\n| frontend: the login page opens the passkey prompt by itself in a browser that used a passkey for the server before. | not-applicable | Covered by music-assistant/frontend#3862. |\n| frontend: on a touch screen the login page leaves the focus to your tap, so both fields offer the saved login or passkey the same way. | met | src/components/login/LoginSignIn.vue:19 and :172 skip both automatic focus paths on a touch screen; tests/components/login/LoginSignIn.test.ts:123 covers it. |\n| mobile app: native passkeys on iOS and Android for app.music-assistant.io, with the association files. | not-applicable | Separate open item, outside this PR. |\n| docs for passkeys. | not-applicable | Handled in the music-assistant.io PRs the backlog item lists. |\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3867": {
   "fingerprint": [
-   "2026-12-29T13:01:07Z",
-   "44b76d51c4fbf3489d46c7b3cda1c3d4a0cc89ee",
-   null,
+   "2026-12-29T13:44:37Z",
+   "e666e1daad2a7a02fc072b64095bf389bc0eef6e",
+   "3eb9c1bee286e53fcf16654362e8773ef296e3f2",
    false,
    null,
    null,
@@ -2675,8 +2527,8 @@
    "number": 3867,
    "title": "Replace Vuetify scrolling in item listings",
    "author": "pierosavi",
-   "draft": true,
-   "head_sha": "44b76d51c4fbf3489d46c7b3cda1c3d4a0cc89ee",
+   "draft": false,
+   "head_sha": "449e96e07097396d008103b43b30146e878e3a4b",
    "base": "fix-sticky-headers",
    "size": "L",
    "reviewed_head_sha": null,
@@ -2698,8 +2550,8 @@
    "posted": null,
    "request_id": null,
    "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-29T13:44:31Z",
    "support_issues": [],
    "backlog": [
     246
@@ -2708,7 +2560,385 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3867\">frontend#3867</a> Replace Vuetify scrolling in item listings (L, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (44b76d5) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3867\">frontend#3867</a> Replace Vuetify scrolling in item listings (L, needs maintainer attention, not reviewed on this head)</summary>\n\n_Not reviewed on this head (449e96e) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "frontend#3868": {
+  "fingerprint": [
+   "2026-12-29T14:01:21Z",
+   "51999f6608860d1c2183e5a2a646ebd7c9c475f1",
+   "b14162b8211ff33884488fb2844be58d9d749c58",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [
+    "done"
+   ],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "frontend",
+   "number": 3868,
+   "title": "Draw the rows of a list without Vuetify",
+   "author": "stvncode",
+   "draft": false,
+   "head_sha": "51999f6608860d1c2183e5a2a646ebd7c9c475f1",
+   "base": "main",
+   "size": "M",
+   "reviewed_head_sha": "51999f6608860d1c2183e5a2a646ebd7c9c475f1",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "spec 7/7"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "backlog#246: `v-virtual-scroll` in `ItemsListing.vue` replaced with a plain list that draws every loaded row.",
+     "status": "met",
+     "evidence": "src/components/ItemsListing.vue:307 and src/components/ListingRows.vue:3"
+    },
+    {
+     "requirement": "backlog#246: `v-infinite-scroll` replaced with `useInfiniteScroll` or an intersection observer.",
+     "status": "not-applicable",
+     "evidence": "The PR says it only covers the rows; loading more rows is handled in frontend#3867."
+    },
+    {
+     "requirement": "backlog#246: Move `MediaItemThumb.vue` off Vuetify.",
+     "status": "not-applicable",
+     "evidence": "Outside this PR, which only covers the rows of ItemsListing.vue."
+    },
+    {
+     "requirement": "backlog#246: Move `ListviewItem.vue` off Vuetify.",
+     "status": "not-applicable",
+     "evidence": "Outside this PR, which only covers the rows of ItemsListing.vue."
+    },
+    {
+     "requirement": "backlog#246: `MediaItemImages.vue`, `Chapters.vue`, `PanelviewItem.vue`, and the grid and dividers of `ItemsListing.vue`.",
+     "status": "not-applicable",
+     "evidence": "Already ticked off in the backlog item and not part of this PR."
+    },
+    {
+     "requirement": "backlog#246: No `<v-*>` remains in the listed files.",
+     "status": "not-applicable",
+     "evidence": "This is the end state of the whole item; this PR covers only the virtual scroller, which no longer appears in src/."
+    },
+    {
+     "requirement": "backlog#246: Paging, retry and end states still work.",
+     "status": "met",
+     "evidence": "The paging wrapper at src/components/ItemsListing.vue:224 is unchanged; tests/components/ItemsListing.test.ts:1198, 1263 and 1311 cover paging and retry."
+    },
+    {
+     "requirement": "backlog#246: Selection still works.",
+     "status": "met",
+     "evidence": "The row selection bindings are kept at src/components/ItemsListing.vue:364; tests/components/ItemsListing.test.ts:889, 913 and 999 cover selection."
+    },
+    {
+     "requirement": "backlog#246: Scroll restoration still works.",
+     "status": "met",
+     "evidence": "The scroll position is still saved and restored at src/components/ItemsListing.vue:2446 and 2704, and all restored rows are now drawn in one render."
+    },
+    {
+     "requirement": "backlog#246: Long-list performance still works.",
+     "status": "met",
+     "evidence": "src/components/ListingRows.vue:3 draws every loaded row, which the backlog item says the old scroller already did; the description reports about the same time as before."
+    },
+    {
+     "requirement": "backlog#236: Look and interaction stay the same.",
+     "status": "met",
+     "evidence": "The row content and its bindings are unchanged at src/components/ItemsListing.vue:311-366, and the description has before and after screenshots."
+    },
+    {
+     "requirement": "backlog#236: Small PRs with before and after screenshots, in light and dark, at a narrow and a wide width.",
+     "status": "met",
+     "evidence": "The description has before and after screenshots in light at a wide width and in dark on a phone."
+    },
+    {
+     "requirement": "backlog#236: Remove the `.v-*` selectors and `--v-theme-*` variables in the files touched.",
+     "status": "not-applicable",
+     "evidence": "The remaining selectors at src/components/ItemsListing.vue:30 style the toolbar, which still uses Vuetify and is outside this PR."
+    },
+    {
+     "requirement": "backlog#236: All icons come from one set.",
+     "status": "not-applicable",
+     "evidence": "This PR changes no icons."
+    }
+   ],
+   "posted": null,
+   "request_id": "frontend-3868-push-51999f660886",
+   "reviewed_at": "2026-12-29T14:04:28Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-29T13:58:40Z",
+   "support_issues": [],
+   "backlog": [
+    236,
+    246
+   ],
+   "planned": [
+    {
+     "action": "board link",
+     "detail": "backlog#236",
+     "issue": 236,
+     "outcome": "dispatched"
+    },
+    {
+     "action": "board link",
+     "detail": "backlog#246",
+     "issue": 246,
+     "outcome": "dispatched"
+    }
+   ],
+   "if_undone": [
+    "board link"
+   ],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3868\">frontend#3868</a> Draw the rows of a list without Vuetify (M, ready to merge, needs maintainer attention, spec 7/7)</summary>\n\n_Entry built in the 14:17 UTC, Dec 29 run from the review of 51999f6._\n\nThe plain list replaces Vuetify's virtual scroller and meets its part of the spec. Only optional cleanup remains, with no changes requested.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#246: `v-virtual-scroll` in `ItemsListing.vue` replaced with a plain list that draws every loaded row. | met | src/components/ItemsListing.vue:307 and src/components/ListingRows.vue:3 |\n| backlog#246: `v-infinite-scroll` replaced with `useInfiniteScroll` or an intersection observer. | not-applicable | The PR says it only covers the rows; loading more rows is handled in frontend#3867. |\n| backlog#246: Move `MediaItemThumb.vue` off Vuetify. | not-applicable | Outside this PR, which only covers the rows of ItemsListing.vue. |\n| backlog#246: Move `ListviewItem.vue` off Vuetify. | not-applicable | Outside this PR, which only covers the rows of ItemsListing.vue. |\n| backlog#246: `MediaItemImages.vue`, `Chapters.vue`, `PanelviewItem.vue`, and the grid and dividers of `ItemsListing.vue`. | not-applicable | Already ticked off in the backlog item and not part of this PR. |\n| backlog#246: No `&lt;v-*&gt;` remains in the listed files. | not-applicable | This is the end state of the whole item; this PR covers only the virtual scroller, which no longer appears in src/. |\n| backlog#246: Paging, retry and end states still work. | met | The paging wrapper at src/components/ItemsListing.vue:224 is unchanged; tests/components/ItemsListing.test.ts:1198, 1263 and 1311 cover paging and retry. |\n| backlog#246: Selection still works. | met | The row selection bindings are kept at src/components/ItemsListing.vue:364; tests/components/ItemsListing.test.ts:889, 913 and 999 cover selection. |\n| backlog#246: Scroll restoration still works. | met | The scroll position is still saved and restored at src/components/ItemsListing.vue:2446 and 2704, and all restored rows are now drawn in one render. |\n| backlog#246: Long-list performance still works. | met | src/components/ListingRows.vue:3 draws every loaded row, which the backlog item says the old scroller already did; the description reports about the same time as before. |\n| backlog#236: Look and interaction stay the same. | met | The row content and its bindings are unchanged at src/components/ItemsListing.vue:311-366, and the description has before and after screenshots. |\n| backlog#236: Small PRs with before and after screenshots, in light and dark, at a narrow and a wide width. | met | The description has before and after screenshots in light at a wide width and in dark on a phone. |\n| backlog#236: Remove the `.v-*` selectors and `--v-theme-*` variables in the files touched. | not-applicable | The remaining selectors at src/components/ItemsListing.vue:30 style the toolbar, which still uses Vuetify and is outside this PR. |\n| backlog#236: All icons come from one set. | not-applicable | This PR changes no icons. |\n\n**Hourly actions:**\n\n- board link: backlog#236 (dispatched)\n- board link: backlog#246 (dispatched)\n\n**Review per model**\n\n_Claude_\n\n- [minor] src/composables/usePlaylistTrackReorder.ts:237 Every row is now in the page after `nextTick`, so `scrollRowSlotIntoView` and the `FOCUS_RENDER_FRAMES` retry only served rows the virtual scroller had not drawn yet. The PR rewords their comments and drops the test that covered this path, which leaves untested code without a clear use.: confirmed. ListingRows draws every loaded row in one render and each focusHandle caller waits for nextTick first, so the slot helper and frame retry have no clear use left. They are harmless, so removing them is optional cleanup.\n- [minor] tests/components/ItemsListing.test.ts:20 The top-level `ref` import is no longer used now that the windowed scroller stub is gone. The only other `ref` in this file is imported separately inside a mock, and lint doesn't report it because the unused-variable rules are off.: confirmed. The top-level ref import has no remaining use; the only other ref in the file is imported separately inside a mock.\n\n_GPT_\n\n- [minor] src/composables/usePlaylistTrackReorder.ts:235 The temporary scroll slot and ten-frame focus retry still implement a workaround for virtualization. ListingRows now renders every loaded row, and all focusHandle callers already wait for nextTick, so the fallback and its associated cleanup can be removed rather than just rewording the comments.: confirmed. ListingRows draws every loaded row in one render and each focusHandle caller waits for nextTick first, so the slot helper and frame retry have no clear use left. They are harmless, so removing them is optional cleanup.\n\n_OHF-Sage_\n\n- [minor] src/composables/usePlaylistTrackReorder.ts:29 `ListingRows` renders every loaded row, so a moved row's handle is already in the page after the `nextTick` that precedes `focusHandle`. The 10-frame retry, `scrollRowSlotIntoView` and the `[data-reorder-slot]` CSS in `ItemsListing.vue` only served the virtual scroller, and the PR rewords their comments and drops the test for that path instead of removing them.: confirmed. ListingRows draws every loaded row in one render and each focusHandle caller waits for nextTick first, so the slot helper and frame retry have no clear use left. They are harmless, so removing them is optional cleanup.\n- [minor] src/composables/useListingWindow.ts:101 The reworded comment says rows for changed items are drawn by the next animation frame, but the plain list has them in the page once `nextTick` resolves. It gives a reason for the `requestAnimationFrame` wait, and for the 3-attempt retry in `scrollToIndex`, that no longer applies; drop the waits if they are not needed, or state the real reason.: confirmed. Plain rows are in the page once nextTick resolves, so the reworded comment no longer gives the real reason for the extra animation frame. The wait still runs before paint and causes no wrong behaviour.\n\n**Ready to post**\n\n```\nsrc/composables/usePlaylistTrackReorder.ts:237: ListingRows draws every loaded row in one render and each focusHandle caller waits for nextTick first, so the slot helper and frame retry have no clear use left. They are harmless, so removing them is optional cleanup.\n```\n\n```\nsrc/composables/useListingWindow.ts:101: Plain rows are in the page once nextTick resolves, so the reworded comment no longer gives the real reason for the extra animation frame. The wait still runs before paint and causes no wrong behaviour.\n```\n\n```\ntests/components/ItemsListing.test.ts:20: The top-level ref import has no remaining use; the only other ref in the file is imported separately inside a mock.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "frontend#3869": {
+  "fingerprint": [
+   "2026-12-29T14:02:07Z",
+   "1956b8f36726d4785d3c24e180b9b607c0ba9026",
+   "b9c9f2fe78a8d67a4fd5cd041f40dc01dbcf947a",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [
+    "done"
+   ],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "frontend",
+   "number": 3869,
+   "title": "Show the cover of the fullscreen player without Vuetify",
+   "author": "stvncode",
+   "draft": false,
+   "head_sha": "1956b8f36726d4785d3c24e180b9b607c0ba9026",
+   "base": "main",
+   "size": "S",
+   "reviewed_head_sha": "1956b8f36726d4785d3c24e180b9b607c0ba9026",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "spec 3/3"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "backlog#247: replace `v-img` in the content of `PlayerFullscreen.vue`.",
+     "status": "met",
+     "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue:80 and :364 use NowPlayingCover; no `<v-img` is left in the file"
+    },
+    {
+     "requirement": "backlog#247: replace `v-card*` and `v-toolbar` in the content of `PlayerFullscreen.vue`.",
+     "status": "not-applicable",
+     "evidence": "The PR covers only the large cover, as one step of the item"
+    },
+    {
+     "requirement": "backlog#247: replace the `v-dialog fullscreen` overlay with a panel of our own, keeping layering, swipe, Escape, back and focus.",
+     "status": "not-applicable",
+     "evidence": "A separate checklist item; the PR covers only the large cover"
+    },
+    {
+     "requirement": "backlog#247: no `<v-*>` remains under `src/layouts/default/PlayerOSD/`.",
+     "status": "not-applicable",
+     "evidence": "This is the end state of the whole item; the PR covers only the large cover"
+    },
+    {
+     "requirement": "backlog#236 and #247: keep the look and interaction the same.",
+     "status": "met",
+     "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue:1684 keeps the same size in current browsers, and NowPlayingCover.vue:19 still emits the error that triggers the player icon fallback"
+    },
+    {
+     "requirement": "backlog#236: include before and after screenshots, in light and dark, at a narrow and a wide width.",
+     "status": "met",
+     "evidence": "The PR description has before and after screenshots of the wide player in light and the phone player in dark"
+    },
+    {
+     "requirement": "backlog#236: remove the `.v-*` selectors and `--v-theme-*` variables in the files you touch.",
+     "status": "not-applicable",
+     "evidence": "The `.v-img` selector for the replaced cover is gone (src/layouts/default/PlayerOSD/PlayerFullscreen.vue:1678); the remaining `.v-toolbar` selectors belong to the toolbar, which this PR doesn't cover"
+    },
+    {
+     "requirement": "backlog#236: all icons come from one set, and every other page and shared component uses the new components.",
+     "status": "not-applicable",
+     "evidence": "The PR covers only the large cover in the fullscreen player"
+    }
+   ],
+   "posted": null,
+   "request_id": "frontend-3869-push-1956b8f36726",
+   "reviewed_at": "2026-12-29T14:04:39Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-29T13:58:41Z",
+   "support_issues": [],
+   "backlog": [
+    236,
+    247
+   ],
+   "planned": [
+    {
+     "action": "board link",
+     "detail": "backlog#236",
+     "issue": 236,
+     "outcome": "dispatched"
+    },
+    {
+     "action": "board link",
+     "detail": "backlog#247",
+     "issue": 247,
+     "outcome": "dispatched"
+    }
+   ],
+   "if_undone": [
+    "board link"
+   ],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3869\">frontend#3869</a> Show the cover of the fullscreen player without Vuetify (S, ready to merge, needs maintainer attention, spec 3/3)</summary>\n\n_Entry built in the 14:17 UTC, Dec 29 run from the review of 1956b8f._\n\nNo changes are needed: the large cover moves off Vuetify and looks the same in current browsers. The only remaining point is a minor cosmetic one in old browsers without container units.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#247: replace `v-img` in the content of `PlayerFullscreen.vue`. | met | src/layouts/default/PlayerOSD/PlayerFullscreen.vue:80 and :364 use NowPlayingCover; no `&lt;v-img` is left in the file |\n| backlog#247: replace `v-card*` and `v-toolbar` in the content of `PlayerFullscreen.vue`. | not-applicable | The PR covers only the large cover, as one step of the item |\n| backlog#247: replace the `v-dialog fullscreen` overlay with a panel of our own, keeping layering, swipe, Escape, back and focus. | not-applicable | A separate checklist item; the PR covers only the large cover |\n| backlog#247: no `&lt;v-*&gt;` remains under `src/layouts/default/PlayerOSD/`. | not-applicable | This is the end state of the whole item; the PR covers only the large cover |\n| backlog#236 and #247: keep the look and interaction the same. | met | src/layouts/default/PlayerOSD/PlayerFullscreen.vue:1684 keeps the same size in current browsers, and NowPlayingCover.vue:19 still emits the error that triggers the player icon fallback |\n| backlog#236: include before and after screenshots, in light and dark, at a narrow and a wide width. | met | The PR description has before and after screenshots of the wide player in light and the phone player in dark |\n| backlog#236: remove the `.v-*` selectors and `--v-theme-*` variables in the files you touch. | not-applicable | The `.v-img` selector for the replaced cover is gone (src/layouts/default/PlayerOSD/PlayerFullscreen.vue:1678); the remaining `.v-toolbar` selectors belong to the toolbar, which this PR doesn't cover |\n| backlog#236: all icons come from one set, and every other page and shared component uses the new components. | not-applicable | The PR covers only the large cover in the fullscreen player |\n\n**Hourly actions:**\n\n- board link: backlog#236 (dispatched)\n- board link: backlog#247 (dispatched)\n\n**Review per model**\n\n_GPT_\n\n- [problem] src/layouts/default/PlayerOSD/PlayerFullscreen.vue:1683 In browsers without container units, `width: 100%` fixes the cover width while `max-height: 100%` independently clamps its height. When the available space is wider than it is tall, such as on a landscape display, the cover box and its shadow remain rectangular despite `aspect-ratio: 1`, contrary to the intended square fallback.: downgraded as minor. The CSS reading is right: without container units, a wide, short space gives a rectangular box, because max-height clamps the height while the width stays 100%. The effect is only cosmetic and limited to old engines such as Chrome 92. The image uses object-contain, so the cover is still shown whole and undistorted, and only the shadow and rounded corners follow the wider box. Engines with container units use the square size set on the next two lines.\n\n**Ready to post**\n\n```\nsrc/layouts/default/PlayerOSD/PlayerFullscreen.vue:1683: The CSS reading is right: without container units, a wide, short space gives a rectangular box, because max-height clamps the height while the width stays 100%. The effect is only cosmetic and limited to old engines such as Chrome 92. The image uses object-contain, so the cover is still shown whole and undistorted, and only the shadow and rounded corners follow the wider box. Engines with container units use the square size set on the next two lines.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "frontend#3870": {
+  "fingerprint": [
+   "2026-12-29T14:02:07Z",
+   "74ffa4ce7e4b4ef7123c33069873377d60d62906",
+   "ef17d0d5887a4030838269c682855a604b87d05f",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [
+    "done"
+   ],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "frontend",
+   "number": 3870,
+   "title": "Build the title bar and text of the fullscreen player without Vuetify",
+   "author": "stvncode",
+   "draft": false,
+   "head_sha": "74ffa4ce7e4b4ef7123c33069873377d60d62906",
+   "base": "main",
+   "size": "M",
+   "reviewed_head_sha": "74ffa4ce7e4b4ef7123c33069873377d60d62906",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "spec 4/4"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "backlog#247: replace v-card* and v-toolbar in PlayerFullscreen.vue.",
+     "status": "met",
+     "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue:12 and :32 are plain elements; no v-card or v-toolbar remains in the file."
+    },
+    {
+     "requirement": "backlog#247: replace v-img in PlayerFullscreen.vue.",
+     "status": "not-applicable",
+     "evidence": "The PR covers only the panel, title bar, titles and text lines. The images remain at src/layouts/default/PlayerOSD/PlayerFullscreen.vue:87 and :384, and the item allows 1 or 2 PRs for the content."
+    },
+    {
+     "requirement": "backlog#247: replace the v-dialog overlay with a small panel of our own, and update the .v-overlay hooks.",
+     "status": "not-applicable",
+     "evidence": "A separate checklist item, outside what this PR says it covers."
+    },
+    {
+     "requirement": "backlog#247: no <v-*> remains under src/layouts/default/PlayerOSD/.",
+     "status": "not-applicable",
+     "evidence": "The end state of the whole track; this PR covers part of it."
+    },
+    {
+     "requirement": "backlog#247 and #236: look and interaction stay the same.",
+     "status": "met",
+     "evidence": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue:1487 keeps the scrolling, shadow and fade, and lines 14 and 33 keep the attributes swipe to dismiss relies on. The description notes one small difference in Windows' high contrast mode."
+    },
+    {
+     "requirement": "backlog#236: small PRs, each with before and after screenshots.",
+     "status": "met",
+     "evidence": "The PR description has before and after screenshots of the wide layout in dark and the phone layout in light."
+    },
+    {
+     "requirement": "backlog#236: remove the .v-* selectors and --v-theme-* variables in the files touched.",
+     "status": "met",
+     "evidence": "The v-toolbar selectors are gone from src/layouts/default/PlayerOSD/PlayerFullscreen.vue. The .v-img selector at line 1706 still styles the images left for a later PR."
+    },
+    {
+     "requirement": "backlog#236: every page and shared component uses the new components, and all icons come from one set.",
+     "status": "not-applicable",
+     "evidence": "The goal of the whole migration; this PR covers one part of the fullscreen player."
+    }
+   ],
+   "posted": null,
+   "request_id": "frontend-3870-push-74ffa4ce7e4b",
+   "reviewed_at": "2026-12-29T14:04:06Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-29T13:58:42Z",
+   "support_issues": [],
+   "backlog": [
+    236,
+    247
+   ],
+   "planned": [
+    {
+     "action": "board link",
+     "detail": "backlog#236",
+     "issue": 236,
+     "outcome": "dispatched"
+    },
+    {
+     "action": "board link",
+     "detail": "backlog#247",
+     "issue": 247,
+     "outcome": "dispatched"
+    }
+   ],
+   "if_undone": [
+    "board link"
+   ],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3870\">frontend#3870</a> Build the title bar and text of the fullscreen player without Vuetify (M, ready to merge, needs maintainer attention, spec 4/4)</summary>\n\n_Entry built in the 14:17 UTC, Dec 29 run from the review of 74ffa4c._\n\nNo changes needed; the PR meets the part of backlog#247 it covers. The one minor finding was rejected because the comment explains the fixed pixel height.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| backlog#247: replace v-card* and v-toolbar in PlayerFullscreen.vue. | met | src/layouts/default/PlayerOSD/PlayerFullscreen.vue:12 and :32 are plain elements; no v-card or v-toolbar remains in the file. |\n| backlog#247: replace v-img in PlayerFullscreen.vue. | not-applicable | The PR covers only the panel, title bar, titles and text lines. The images remain at src/layouts/default/PlayerOSD/PlayerFullscreen.vue:87 and :384, and the item allows 1 or 2 PRs for the content. |\n| backlog#247: replace the v-dialog overlay with a small panel of our own, and update the .v-overlay hooks. | not-applicable | A separate checklist item, outside what this PR says it covers. |\n| backlog#247: no &lt;v-*&gt; remains under src/layouts/default/PlayerOSD/. | not-applicable | The end state of the whole track; this PR covers part of it. |\n| backlog#247 and #236: look and interaction stay the same. | met | src/layouts/default/PlayerOSD/PlayerFullscreen.vue:1487 keeps the scrolling, shadow and fade, and lines 14 and 33 keep the attributes swipe to dismiss relies on. The description notes one small difference in Windows' high contrast mode. |\n| backlog#236: small PRs, each with before and after screenshots. | met | The PR description has before and after screenshots of the wide layout in dark and the phone layout in light. |\n| backlog#236: remove the .v-* selectors and --v-theme-* variables in the files touched. | met | The v-toolbar selectors are gone from src/layouts/default/PlayerOSD/PlayerFullscreen.vue. The .v-img selector at line 1706 still styles the images left for a later PR. |\n| backlog#236: every page and shared component uses the new components, and all icons come from one set. | not-applicable | The goal of the whole migration; this PR covers one part of the fullscreen player. |\n\n**Hourly actions:**\n\n- board link: backlog#236 (dispatched)\n- board link: backlog#247 (dispatched)\n\n**Review per model**\n\n_GPT_\n\n- [minor] src/layouts/default/PlayerOSD/PlayerFullscreen.vue:31 The comment restates what `h-[64px]` already expresses. Remove it or explain why the header must retain a fixed height.: rejected. The comment doesn't just restate the class: it says why the height is in pixels, so the bar stays 64px when the browser's font size changes. That is the explanation the finding asks for.\n\n</details>\n\n",
   "carried": false
  },
  "local-audio-addon#69": {
@@ -3784,7 +4014,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3837,7 +4067,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4048,7 +4278,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4100,7 +4330,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4152,7 +4382,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4205,7 +4435,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4710,7 +4940,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4738,15 +4968,17 @@
  },
  "server#8786": {
   "fingerprint": [
-   "2026-12-29T13:16:13Z",
+   "2026-12-29T13:22:38Z",
    "8bb4d500a7ecb49d438c731dca11e619f914df03",
-   "73f5089cb36e56b97997b02b709093f60ec916a5",
+   "0a148e6d2df675e72251b0242bb4c915aac511fd",
    false,
    null,
    null,
    null,
    null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -4758,34 +4990,35 @@
    "head_sha": "8bb4d500a7ecb49d438c731dca11e619f914df03",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "8bb4d500a7ecb49d438c731dca11e619f914df03",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
-   "schema": null,
+   "approval_blocked": "XL PRs are never auto-approved; music_assistant/controllers/statistics/history.py is outside providers; music_assistant/controllers/statistics/wrap.py is outside providers; music_assistant/helpers/compare.py is outside providers; music_assistant/helpers/util.py is outside providers; tests/controllers/statistics/test_controller.py is outside providers; tests/controllers/statistics/test_wrap.py is outside providers; tests/helpers/test_helpers.py is outside providers",
+   "schema": {},
    "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
+   "badges": [],
    "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "waiting for author",
-   "attention_since": null,
+   "posted": "https://github.com/music-assistant/server/pull/8786#pullrequestreview-6545463564",
+   "request_id": "server-8786-push-8bb4d500a7ec",
+   "reviewed_at": "2026-12-29T13:22:40Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-29T13:22:40Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8786\">server#8786</a> Add historical play import to statistics and MCP (XL, waiting for author, not reviewed on this head)</summary>\n\n_Not reviewed on this head (8bb4d50) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8786\">server#8786</a> Add historical play import to statistics and MCP (XL, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 14:17 UTC, Dec 29 run from the review of 8bb4d50._\n\nNo requested changes; only optional minor points remain, and all earlier requested changes are fixed. Whether a whole Last.fm history may be searched and imported unattended was left to a maintainer, and no decision is recorded on the PR.\n\n**Human reviews**\n\n25 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8786#pullrequestreview-6545463564\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/constants.py:75 The PR adds three API commands that clients outside the bundled frontend can call, but leaves `API_SCHEMA_VERSION` at 147. If the last release (nightlies included) already shipped 147, those clients can't tell whether the commands exist; the files here don't show the released number.: rejected. The rule one-api-schema-bump-per-release says to compare with the latest release tag before asking for a bump. The released number isn't available here, and the finding itself says it can't tell whether a bump is needed.\n- [minor] music_assistant/helpers/compare.py:1140 The rewrite drops the inline comment and the docstring sentence saying that a track crediting several artists must have all credited names matched. That rule still applies, and the condition is now harder to follow.: confirmed. The comment explaining the return condition was removed, and the docstring no longer says that a track crediting several artists must name them all, although that rule still applies. The default behaviour is unchanged.\n\n_GPT_\n\n- [problem] music_assistant/controllers/statistics/history.py:435 Use the existing `join_task` helper instead of `asyncio.shield` for the import task. It provides the same cancellation isolation and avoids Python 3.14 reporting the task's exception through the event loop after the caller disconnects.: downgraded as minor. join_task fits here and avoids an extra event loop error report, but that only shows when the caller disconnects and the import then also fails. asyncio.shield already keeps the import running, create_task retrieves and logs the exception, and a test covers cancellation. The effect is limited to log noise.\n- [problem] music_assistant/controllers/statistics/history.py:619 The fallback retains every full track returned by every title search until the entire batch finishes, potentially holding 10,000 tracks per provider for 200 unmatched titles. Filter each response against the requested metadata immediately and retain only matching candidates to avoid excessive memory use during large imports.: downgraded as minor. The fallback does keep unfiltered tracks until the batch ends, but the amount is bounded by 200 titles and 50 results per search, and it is released when the request finishes. 10,000 tracks per provider needs every title to be unmatched and every search to return the maximum. Filtering earlier is an optional improvement.\n- [problem] music_assistant/providers/mcp_server/tools.py:605 The MCP response advertises every same-ID provider mapping, but `_cache_history_candidates` only caches mappings belonging to the selected providers. A track with multiple same-ID mappings can therefore direct the caller to an instance that immediately rejects the import as expired; return only mappings eligible for import.: rejected. No normal path was found that gives a search result several mappings with the same track ID. The provider search returns the provider's own results without adding mappings for sibling accounts; that happens in separate library matching code. Library items returned by a local source have a library ID that differs from their mapping IDs.\n\n_OHF-Sage_\n\n- [problem] music_assistant/controllers/statistics/history.py:601 When an artist search returns 20 or more tracks, this fallback sends one provider search per unmatched title. With 200 titles allowed per request, one call can trigger up to about 200 searches on every capped provider; cap the fallback at a small number and leave the remaining titles as incomplete (None) for an explicit `search_by_title` call.: rejected. Already decided earlier on this PR: the title fallback was accepted because it only searches distinct unmatched artist and title pairs, only on possibly capped providers, within the 200-track and five-artist limits. It uses the search cache, runs at most one request per provider at a time, and a rate limit ends the batch. The requests grow with the user's own history, not with the service's catalogue.\n- [problem] music_assistant/controllers/statistics/history.py:481 This writes listening that happened outside Music Assistant into `play_history` as ordinary completed plays, so it feeds top items, listening time and seasonal wraps. Nothing explicitly marks the rows as imported, so they cannot be reliably filtered out or undone; agree on the change in meaning first, and at least record the import origin.: downgraded as minor. It is true that imported rows carry no import marker. But feeding the statistics is the stated purpose of this PR, the import is explicit and previews by default, and it leaves library play counts and playback progress alone. The cited comment is a reservation about automatic syncing in another PR, not a recorded standard. Recording the origin would be a useful extra.\n- [minor] music_assistant/controllers/statistics/history.py:84 The docstring describes internal search strategy, such as the artist-and-title fallback after possible truncation and the temporary candidate cache, in one dense paragraph. Shorten it to what a caller needs: input limits, the meaning of None versus an empty result, and that candidates expire.: confirmed. The docstring is dense and describes the search strategy and the candidate cache. Part of it is useful to callers, so shortening it is optional.\n- [minor] music_assistant/helpers/compare.py:1140 The existing comment explaining this condition was removed, and the docstring no longer says that a track crediting several artists must name them all. That rule still applies and the condition is now harder to read, so keep the comment and add the `allow_primary_only` case to it.: confirmed. The comment explaining the return condition was removed, and the docstring no longer says that a track crediting several artists must name them all, although that rule still applies. The default behaviour is unchanged.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/statistics/history.py:481: It is true that imported rows carry no import marker. But feeding the statistics is the stated purpose of this PR, the import is explicit and previews by default, and it leaves library play counts and playback progress alone. The cited comment is a reservation about automatic syncing in another PR, not a recorded standard. Recording the origin would be a useful extra.\n```\n\n```\nmusic_assistant/controllers/statistics/history.py:84: The docstring is dense and describes the search strategy and the candidate cache. Part of it is useful to callers, so shortening it is optional.\n```\n\n```\nmusic_assistant/helpers/compare.py:1140: The comment explaining the return condition was removed, and the docstring no longer says that a track crediting several artists must name them all, although that rule still applies. The default behaviour is unchanged.\n```\n\n```\nmusic_assistant/controllers/statistics/history.py:435: join_task fits here and avoids an extra event loop error report, but that only shows when the caller disconnects and the import then also fails. asyncio.shield already keeps the import running, create_task retrieves and logs the exception, and a test covers cancellation. The effect is limited to log noise.\n```\n\n```\nmusic_assistant/controllers/statistics/history.py:619: The fallback does keep unfiltered tracks until the batch ends, but the amount is bounded by 200 titles and 50 results per search, and it is released when the request finishes. 10,000 tracks per provider needs every title to be unmatched and every search to return the maximum. Filtering earlier is an optional improvement.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8894": {
@@ -4913,7 +5146,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -5135,7 +5368,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5243,7 +5476,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -5307,7 +5540,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5437,7 +5670,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 13:17 UTC, Dec 29 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 14:17 UTC, Dec 29 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
   "carried": false
  },
  "server#9165": {
@@ -5694,7 +5927,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -6180,7 +6413,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -6735,7 +6968,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9516\">server#9516</a> Build(deps): Bump python-slugify from 9.1.3 to 9.2.1 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 13:17 UTC, Dec 29 run from the review of 3907b0d._\n\nA clean python-slugify bump with matching pins and no direct use of the package in the server's code. No changes are requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9516#pullrequestreview-6522877598\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n**Review per model**\n\n_GPT_\n\n- [problem] pr.md:11 The PR title uses the conventional-commit prefix `Build(deps):`, which the repository's review standards prohibit. Rename it to `Bump python-slugify from 9.1.3 to 9.2.1`.: rejected. The title is generated by Dependabot, and the project's own PR title check deliberately skips bot authors because they generate their own titles. The title rule is aimed at people's PRs, and the title has no effect on the code.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9516\">server#9516</a> Build(deps): Bump python-slugify from 9.1.3 to 9.2.1 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 14:17 UTC, Dec 29 run from the review of 3907b0d._\n\nA clean python-slugify bump with matching pins and no direct use of the package in the server's code. No changes are requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9516#pullrequestreview-6522877598\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n**Review per model**\n\n_GPT_\n\n- [problem] pr.md:11 The PR title uses the conventional-commit prefix `Build(deps):`, which the repository's review standards prohibit. Rename it to `Bump python-slugify from 9.1.3 to 9.2.1`.: rejected. The title is generated by Dependabot, and the project's own PR title check deliberately skips bot authors because they generate their own titles. The title rule is aimed at people's PRs, and the title has no effect on the code.\n\n</details>\n\n",
   "carried": false
  },
  "server#9520": {
@@ -6906,7 +7139,7 @@
    "if_undone": [],
    "backport": true
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9522\">server#9522</a> Keep SiriusXM Xtra tracks playable after a queue refill (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 13:17 UTC, Dec 29 run from the review of f2f9221._\n\nThe fix keeps queued SiriusXM Xtra tracks playable after a refill and has a regression test. The only finding, a minor one, was rejected as unproven, so there are no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9522#pullrequestreview-6524829909\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/siriusxm/streaming.py:162 `client.get_stream` runs for every playlist, key and segment request, and `get_queue_track` describes that same call as re-tuning the station. The aiosxm source isn't in this repo, so I couldn't confirm whether it returns a cached stream; if it doesn't, each audio segment adds a tune request to SiriusXM.: rejected. Not shown to happen: the finding itself says it could not confirm that get_stream re-tunes on each call, and the aiosxm source is not available here to settle it. The PR's account of the bug, where a refill moves the cursor the proxy's track routes search from, fits a stream shared between calls. Nothing in the repo shows extra tune requests per segment.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9522\">server#9522</a> Keep SiriusXM Xtra tracks playable after a queue refill (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 14:17 UTC, Dec 29 run from the review of f2f9221._\n\nThe fix keeps queued SiriusXM Xtra tracks playable after a refill and has a regression test. The only finding, a minor one, was rejected as unproven, so there are no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9522#pullrequestreview-6524829909\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/siriusxm/streaming.py:162 `client.get_stream` runs for every playlist, key and segment request, and `get_queue_track` describes that same call as re-tuning the station. The aiosxm source isn't in this repo, so I couldn't confirm whether it returns a cached stream; if it doesn't, each audio segment adds a tune request to SiriusXM.: rejected. Not shown to happen: the finding itself says it could not confirm that get_stream re-tunes on each call, and the aiosxm source is not available here to settle it. The PR's account of the bug, where a refill moves the cursor the proxy's track routes search from, fits a stream shared between calls. Nothing in the repo shows extra tune requests per segment.\n\n</details>\n\n",
   "carried": false
  },
  "server#9524": {
@@ -7248,9 +7481,7 @@
    null,
    null,
    null,
-   [
-    "done"
-   ],
+   [],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -7290,7 +7521,7 @@
    "if_undone": [],
    "backport": true
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9551\">server#9551</a> ⬆️ Update music-assistant-frontend to 2.17.405.post4 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 00:40 UTC, Dec 29 run from the review of dac5109._\n\nA frontend version bump to 2.17.405.post4 with matching pins in both files. There are no findings and no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9551#pullrequestreview-6538021873\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9551\">server#9551</a> ⬆️ Update music-assistant-frontend to 2.17.405.post4 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 14:17 UTC, Dec 29 run from the review of dac5109._\n\nA frontend version bump to 2.17.405.post4 with matching pins in both files. There are no findings and no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9551#pullrequestreview-6538021873\n\n</details>\n\n",
   "carried": false
  },
  "server#9561": {
@@ -7351,7 +7582,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9561\">server#9561</a> ⬆️ Update music-assistant-models to 1.1.282 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 13:17 UTC, Dec 29 run from the review of 4c720f0._\n\nA models version bump with matching pins in both dependency files. No findings and no changes requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9561#pullrequestreview-6539626558\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9561\">server#9561</a> ⬆️ Update music-assistant-models to 1.1.282 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 14:17 UTC, Dec 29 run from the review of 4c720f0._\n\nA models version bump with matching pins in both dependency files. No findings and no changes requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9561#pullrequestreview-6539626558\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n</details>\n\n",
   "carried": false
  },
  "server#9562": {
@@ -7612,9 +7843,9 @@
  },
  "server#9568": {
   "fingerprint": [
-   "2026-12-29T13:11:20Z",
-   "67be291bad3823a792ec18c7b343e2146fc05d00",
-   null,
+   "2026-12-29T14:12:23Z",
+   "43bf77adc540a531ee41954d68f4b378e33655c7",
+   "f67a741a0cbced6e2514ead6ca85196f33119db9",
    false,
    null,
    null,
@@ -7628,48 +7859,38 @@
    "number": 9568,
    "title": "Add network interface setting to WLED Audio Sync",
    "author": "netmindz",
-   "draft": false,
-   "head_sha": "67be291bad3823a792ec18c7b343e2146fc05d00",
+   "draft": true,
+   "head_sha": "43bf77adc540a531ee41954d68f4b378e33655c7",
    "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "67be291bad3823a792ec18c7b343e2146fc05d00",
-   "verdict": "not ready yet",
+   "reviewed_head_sha": null,
+   "verdict": null,
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": {},
+   "schema": null,
    "auto_approved_at": null,
-   "badges": [],
+   "badges": [
+    "not reviewed on this head"
+   ],
    "open_points": [],
-   "hardware": {
-    "needed": true,
-    "ok": false
-   },
+   "hardware": null,
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9568#pullrequestreview-6545415762",
-   "request_id": "server-9568-push-67be291bad38",
-   "reviewed_at": "2026-12-29T13:18:25Z",
-   "status": "waiting for author",
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
    "attention_since": null,
    "support_issues": [],
    "backlog": [],
-   "planned": [
-    {
-     "action": "ask hardware",
-     "detail": "the author hasn't said whether it was tested on real hardware",
-     "text": "@netmindz Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real WLED device? If so, please say what you tested. If you have a WLED device, the Music Assistant DEV SERVER app is an easy way to try this PR with it: stop your Music Assistant app, install the DEV app, set its server_repo option to pr-9568 and start it (see [its README](https://github.com/music-assistant/home-assistant-addon/blob/main/music_assistant_dev/README.md)).",
-     "outcome": "posted https://github.com/music-assistant/server/pull/9568#issuecomment-8186851707"
-    }
-   ],
-   "if_undone": [
-    "ask hardware"
-   ],
+   "planned": [],
+   "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9568\">server#9568</a> Add network interface setting to WLED Audio Sync (M, not ready yet, waiting for author)</summary>\n\n_Entry built in the 13:17 UTC, Dec 29 run from the review of 67be291._\n\nOne critical point: when the selected network address disappears, the provider fails to load and the user can't choose another address without removing the instance. A test on a real WLED device is still needed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9568#pullrequestreview-6545415762\n\n**Hourly actions:**\n\n- ask hardware: the author hasn't said whether it was tested on real hardware (posted https://github.com/music-assistant/server/pull/9568#issuecomment-8186851707)\n\n  ```\n  @netmindz Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real WLED device? If so, please say what you tested. If you have a WLED device, the Music Assistant DEV SERVER app is an easy way to try this PR with it: stop your Music Assistant app, install the DEV app, set its server_repo option to pr-9568 and start it (see [its README](https://github.com/music-assistant/home-assistant-addon/blob/main/music_assistant_dev/README.md)).\n  ```\n\n**Review per model**\n\n_Claude_\n\n- [critical] music_assistant/providers/wled_audio_sync/provider.py:117 If the selected address disappears (e.g. a new DHCP lease), the provider fails to load and the user can't pick another one, although the error tells them to. For a provider that isn't loaded, `get_provider_config_entries` (controllers/config/providers.py:265-271) returns only the default entries, and the Reconfigure flow only asks for the port, so the zone stays broken until the address returns or the instance is removed and re-added.: confirmed. A stored address the host no longer has makes the bind fail, so the provider doesn't load. For an instance that isn't loaded, get_provider_config_entries returns only the server default entries, and the WLED setup flow used by Reconfigure asks only for the port. The user can't follow the error's advice to choose another interface. A changed DHCP lease is enough to trigger this.\n\n_GPT_\n\n- [critical] music_assistant/providers/wled_audio_sync/bridge.py:101 Binding `local_addr` selects the UDP source address but does not reliably select the outgoing multicast interface across operating systems. Set `IP_MULTICAST_IF` on the socket before connecting when an address is configured, otherwise packets can still leave on the wrong network.: rejected. On Linux, the platform of the supported installs (HAOS add-on and the maintained container images), a multicast send from a socket bound to a local address goes out on the interface that holds that address. IP_MULTICAST_IF isn't needed there, and other platforms are outside the project's supported installs.\n- [critical] music_assistant/providers/wled_audio_sync/provider.py:117 A stale address prevents the provider from loading, but the config controller only exposes provider-specific settings for loaded instances, and WLED's reconfigure flow only offers the port. Users therefore cannot select another address as instructed; expose the interface in the reconfigure flow so they can recover without deleting the instance.: confirmed. A stored address the host no longer has makes the bind fail, so the provider doesn't load. For an instance that isn't loaded, get_provider_config_entries returns only the server default entries, and the WLED setup flow used by Reconfigure asks only for the port. The user can't follow the error's advice to choose another interface. A changed DHCP lease is enough to trigger this.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9568\">server#9568</a> Add network interface setting to WLED Audio Sync (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (43bf77a) yet._\n\n</details>\n\n",
   "carried": false
  },
  "support#6763": {
