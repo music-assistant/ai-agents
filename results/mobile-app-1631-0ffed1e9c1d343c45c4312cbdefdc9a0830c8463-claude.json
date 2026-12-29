@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0ffed1e9c1d343c45c4312cbdefdc9a0830c8463",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/volume-control.md",
+   "line": 49,
+   "explanation": "This line says the volume sliders are only in the player card and the group sheet, but the room correction result page now has one too. Someone changing the slider rules from this doc would miss `PlayerVolume.kt`.",
+   "fix": "Add the room correction result page (`PlayerVolume`) to the list, and note that it always controls the player's own volume."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`RoomCorrectionScreen` has one caller, and it passes the new required `playerControls` argument.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+   "line": 241
+  },
+  {
+   "fact": "Saving now uses `selected` instead of `recommended`. The preview plays `result.selected` as well, so the saved version is the one the user hears.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 252
+  },
+  {
+   "fact": "The new session and result fields all have defaults, so a session that lacks them still decodes.",
+   "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+   "line": 126
+  },
+  {
+   "fact": "Leaving a result now ends the preview through the same one-at-a-time channel as the switch, so an earlier choice cannot reach the server after the end request.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 509
+  }
+ ],
+ "unread": [],
+ "summary": "The preview flow holds up and the earlier requests remain resolved. One minor documentation point: the volume control doc doesn't list the new slider.",
+ "request_id": "mobile-app-1631-push-0ffed1e9c1d3",
+ "seconds": 105.701632708,
+ "credits": 97.31998
+}
