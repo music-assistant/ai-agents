@@ -1,0 +1,134 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c4ff88d2cd18aa0e3e6b56bf48cb699d362a56d6",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on an earlier head: this is the earlier point about a page changing the session's address, fixed by only letting a page from the selected server start a capture. Another page's session would only matter if the selected server's page then recorded without setting its own session on connect, which isn't plausible in normal use.",
+    "file": "src-tauri/src/lib.rs",
+    "line": 1746
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The command has no origin check, but it only returns input names, IDs and channel counts, never audio. The existing list_audio_devices command is open to the same pages in the same way. Limiting it to the selected server would be optional hardening.",
+    "file": "src-tauri/src/lib.rs",
+    "line": 1730
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loop can't see a stop while a send is stalled, but stop_capture aborts the task after three seconds, which drops the input. The delay is short, bounded and needs a stalled connection.",
+    "file": "src-tauri/src/room_correction.rs",
+    "line": 266
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs an interface with 64 or more channels whose default config offers fewer. That is not a realistic room measurement setup, and nothing shows such an input occurs. The channels of the default config stay available even then.",
+    "file": "src-tauri/src/room_correction.rs",
+    "line": 345
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "save_connected_server matches on the exact canonical address, so an http entry saved earlier stays next to the new https one. The launcher then shows the server twice, but both entries work and the old one can be removed.",
+    "file": "src-tauri/src/initial_navigation.rs",
+    "line": 439
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An input whose description or configs can't be read is skipped without a log line. That makes a missing microphone harder to diagnose, but doesn't break recording with other inputs.",
+    "file": "src-tauri/src/room_correction.rs",
+    "line": 79
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Only a page from the server the user selected may start a recording.",
+    "raised_by": [
+     "review-5039559689",
+     "pullreview-6488092989"
+    ],
+    "settled_by": [
+     "review-5046693660",
+     "review-5046729148"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Refuse to start recording while the app window is hidden.",
+    "raised_by": [
+     "review-5039559691",
+     "pullreview-6488092989"
+    ],
+    "settled_by": [
+     "review-5046694138",
+     "review-5046729359"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Recording must work after the selected server redirects from HTTP to HTTPS on the same host.",
+    "raised_by": [
+     "review-5046725876",
+     "pullreview-6496836569"
+    ],
+    "settled_by": [
+     "review-5047706802",
+     "review-5047752651"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good. All three earlier requests are fixed, and we have no further changes to request.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "computer microphone or audio interface",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: only minor points remain, and the three earlier requests are fixed in the code. The author measured a speaker on macOS with a real audio interface and microphone."
+ },
+ "request_id": "desktop-app-294-push-c4ff88d2cd18",
+ "seconds": 66.55137952800004,
+ "credits": 50.55944
+}
