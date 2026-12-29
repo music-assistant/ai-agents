@@ -1,0 +1,415 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8bb4d500a7ecb49d438c731dca11e619f914df03",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided earlier on this PR: the title fallback was accepted because it only searches distinct unmatched artist and title pairs, only on possibly capped providers, within the 200-track and five-artist limits. It uses the search cache, runs at most one request per provider at a time, and a rate limit ends the batch. The requests grow with the user's own history, not with the service's catalogue.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 594
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It is true that imported rows carry no import marker. But feeding the statistics is the stated purpose of this PR, the import is explicit and previews by default, and it leaves library play counts and playback progress alone. The cited comment is a reservation about automatic syncing in another PR, not a recorded standard. Recording the origin would be a useful extra.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 481
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring is dense and describes the search strategy and the candidate cache. Part of it is useful to callers, so shortening it is optional.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 84
+   },
+   {
+    "ids": [
+     "A4",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment explaining the return condition was removed, and the docstring no longer says that a track crediting several artists must name them all, although that rule still applies. The default behaviour is unchanged.",
+    "file": "music_assistant/helpers/compare.py",
+    "line": 1140
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "join_task fits here and avoids an extra event loop error report, but that only shows when the caller disconnects and the import then also fails. asyncio.shield already keeps the import running, create_task retrieves and logs the exception, and a test covers cancellation. The effect is limited to log noise.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 435
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fallback does keep unfiltered tracks until the batch ends, but the amount is bounded by 200 titles and 50 results per search, and it is released when the request finishes. 10,000 tracks per provider needs every title to be unmatched and every search to return the maximum. Filtering earlier is an optional improvement.",
+    "file": "music_assistant/controllers/statistics/history.py",
+    "line": 619
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No normal path was found that gives a search result several mappings with the same track ID. The provider search returns the provider's own results without adding mappings for sibling accounts; that happens in separate library matching code. Library items returned by a local source have a library ID that differs from their mapping IDs.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3825
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The rule one-api-schema-bump-per-release says to compare with the latest release tag before asking for a bump. The released number isn't available here, and the finding itself says it can't tell whether a bump is needed.",
+    "file": "music_assistant/constants.py",
+    "line": 75
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Are skipped play counts tracked?",
+    "raised_by": [
+     "issue-8101413625"
+    ],
+    "settled_by": [
+     "issue-8102450372"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The artist-only search misses tracks when provider results are capped.",
+    "raised_by": [
+     "pullreview-6304308562",
+     "review-4892146961",
+     "review-4892299374"
+    ],
+    "settled_by": [
+     "review-4892810126",
+     "review-4892849554"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The description claimed that unmatched plays could be imported.",
+    "raised_by": [
+     "pullreview-6304308562"
+    ],
+    "settled_by": [
+     "review-4892262087",
+     "review-4892299374"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The capped-result threshold must also cover providers with limits below 50.",
+    "raised_by": [
+     "pullreview-6305270995",
+     "review-4892941190"
+    ],
+    "settled_by": [
+     "review-4893005625",
+     "review-4893038401"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The MCP candidate search should return compact track details.",
+    "raised_by": [
+     "pullreview-6422233531",
+     "review-4986755419"
+    ],
+    "settled_by": [
+     "review-4986964082",
+     "review-4986975117"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The import should look up the chosen candidate by ID and provider instead of repeating the search.",
+    "raised_by": [
+     "pullreview-6422529258",
+     "review-4986999076"
+    ],
+    "settled_by": [
+     "review-4987072811",
+     "review-4987105693"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "History events should default to playable media types.",
+    "raised_by": [
+     "pullreview-6422821635",
+     "review-4987249569"
+    ],
+    "settled_by": [
+     "review-4987366247",
+     "review-4987392583"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Plays of the same track with slightly different times should be flagged as possible duplicates.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496569"
+    ],
+    "settled_by": [
+     "review-5067771140",
+     "review-5067784076"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Imported plays should save the track's duration.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496575"
+    ],
+    "settled_by": [
+     "review-5067771288",
+     "review-5067784175"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The default search should use one account per streaming service.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496562"
+    ],
+    "settled_by": [
+     "review-5067771290",
+     "review-5067784309"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Matching should compare the title and version separately.",
+    "raised_by": [
+     "pullreview-6522655695",
+     "review-5067496580"
+    ],
+    "settled_by": [
+     "review-5067771292",
+     "review-5067784419"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The duplicate check should cover plays recorded under the service's domain.",
+    "raised_by": [
+     "pullreview-6523279873",
+     "review-5068052664"
+    ],
+    "settled_by": [
+     "review-5068174372",
+     "review-5068187232"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "An import should clear the user's cached seasonal wraps.",
+    "raised_by": [
+     "pullreview-6523279873",
+     "review-5068052665"
+    ],
+    "settled_by": [
+     "review-5068174410",
+     "review-5068187315"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Album matching should tolerate a missing EP or Single suffix.",
+    "raised_by": [
+     "pullreview-6523279873",
+     "review-5068052668"
+    ],
+    "settled_by": [
+     "review-5068174505",
+     "review-5068187458"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The import API documentation should require an exact provider instance ID or library.",
+    "raised_by": [
+     "pullreview-6523570084",
+     "review-5068312231"
+    ],
+    "settled_by": [
+     "review-5068338118",
+     "review-5068349870"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The MCP documentation should tell clients which provider ID to pass to the import.",
+    "raised_by": [
+     "pullreview-6523570084",
+     "review-5068312246"
+    ],
+    "settled_by": [
+     "review-5068338121",
+     "review-5068350008"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "One unavailable source should not stop the default search.",
+    "raised_by": [
+     "pullreview-6523934734",
+     "review-5068634416"
+    ],
+    "settled_by": [
+     "review-5070718996",
+     "review-5070736824"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The duplicate check should use the library track's duration when the search result has none.",
+    "raised_by": [
+     "pullreview-6523934734",
+     "review-5068634417"
+    ],
+    "settled_by": [
+     "review-5070718999",
+     "review-5070737138"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A source that fails during the default search should not discard matches from other sources.",
+    "raised_by": [
+     "pullreview-6526470245",
+     "review-5070775672"
+    ],
+    "settled_by": [
+     "review-5071218114",
+     "review-5071238443"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "History events should refresh artist availability.",
+    "raised_by": [
+     "pullreview-6526470245",
+     "review-5070775679"
+    ],
+    "settled_by": [
+     "review-5071218265",
+     "review-5071238555"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The duplicate check should cover other accounts on the same service.",
+    "raised_by": [
+     "pullreview-6526470245",
+     "review-5070775680"
+    ],
+    "settled_by": [
+     "review-5071218399",
+     "review-5071238729"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Imports should save the same provider value as live playback.",
+    "raised_by": [
+     "pullreview-6526470245",
+     "review-5070775685"
+    ],
+    "settled_by": [
+     "review-5071218542",
+     "review-5071238839"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Combined artist credits should match separately listed artists.",
+    "raised_by": [
+     "pullreview-6526992085",
+     "review-5071192863"
+    ],
+    "settled_by": [
+     "review-5071394743",
+     "review-5071414258"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Featured artists named in the history title should match separately listed artists.",
+    "raised_by": [
+     "pullreview-6527786983",
+     "review-5071820777"
+    ],
+    "settled_by": [
+     "review-5072066303",
+     "review-5072095911"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Featured artist credits without parentheses should also match.",
+    "raised_by": [
+     "pullreview-6528554838",
+     "review-5072425593"
+    ],
+    "settled_by": [
+     "review-5072656407",
+     "review-5072683339"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! This looks good. The history import is well structured and well tested, and all the earlier requested changes are fixed.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes; only optional minor points remain, and all earlier requested changes are fixed. Whether a whole Last.fm history may be searched and imported unattended was left to a maintainer, and no decision is recorded on the PR."
+ },
+ "request_id": "server-8786-push-8bb4d500a7ec",
+ "seconds": 107.62102226500002,
+ "credits": 99.52052
+}
