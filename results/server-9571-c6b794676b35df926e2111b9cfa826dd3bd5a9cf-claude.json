@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c6b794676b35df926e2111b9cfa826dd3bd5a9cf",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 7280,
+   "explanation": "The docstring of the private method `_in_stream_slot` runs over several lines and lists its parameters, while the review guidelines ask for one line on private methods. `_feed_live_overlay` in `music_assistant/helpers/ffmpeg.py` does the same.",
+   "fix": "Shorten both docstrings to one line and keep the existing inline comments for the reasoning."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The flow stream and the single item stream are the only production callers of `get_overlay_mixed_stream`. Both pass the same arguments as before and get the same PCM format and chunk size back.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3677
+  },
+  {
+   "fact": "A file or URL overlay still gets `-stream_loop -1` and the trim of its silent start, because both are only left out when `live_format` is set.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1546
+  },
+  {
+   "fact": "The `CUSTOM` branch does not change overlays from local files: the filesystem provider returns sound effects as `LOCAL_FILE` and only uses `CUSTOM` for CUE tracks.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5308
+  },
+  {
+   "fact": "A live overlay of a music provider now takes a stream slot without waiting and holds it until its generator closes, so it counts towards the provider's stream limit.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 7290
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about docstring style. Live overlays now count towards the provider's stream limit, and file and URL overlays keep their existing behavior.",
+ "request_id": "server-9571-issue-8191126600",
+ "seconds": 120.998372735,
+ "credits": 94.03522
+}
