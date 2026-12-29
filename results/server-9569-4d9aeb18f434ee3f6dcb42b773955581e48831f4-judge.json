@@ -7,22 +7,22 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "account_is_idle returns False for any device in the answer, including Music Assistant's own, which playing_elsewhere explicitly treats as free. If Spotify still names that device when the release checks, the release is skipped and _account_unreleased is cleared without a retry, so the fix silently does nothing. The code can't show how often Spotify does this, and the new tests don't cover it.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this same commit: the maintainer waived it on purpose. The same device name can belong to another Music Assistant server playing on the account, and a release would cut its music. He also reports that Spotify had dropped the device before the check runs.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 1362
    },
    {
     "ids": [
-     "B1",
-     "C2"
+     "A2",
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A rejected pause doesn't raise: the client resolves the waiter on any command_result for that command. Only a missing acknowledgement or a lost connection skips deactivate, right after activate was acknowledged on the same connection. Tolerating it as the Spotify Connect backend does would be sturdier, but this is unlikely in normal use.",
+    "reason": "The pause does come before deactivate without a guard, but the client never raises on a rejected command: any command_result resolves the wait. Only a missing acknowledgement or a lost connection raises, and deactivate would fail on a lost connection too. That leaves an unlikely timeout in a best-effort release, so tolerating it as the Spotify Connect backend does is optional hardening.",
     "file": "music_assistant/providers/spotify/backends/soloist.py",
     "line": 598
    },
@@ -30,40 +30,47 @@
     "ids": [
      "B2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The cancel has to land while the worker thread does a few small file operations, once per release and 5 seconds after the last run. To remove the new endpoint files, that thread would also have to outlast the next run's own preparation, sink creation and engine spawn. That isn't plausible in normal use.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The reconnect loop does suppress every exception without logging it, so a release that never connects only shows up as a timeout in the debug log. Playback doesn't depend on it and the event handler is trivial, so narrower exceptions with a debug log are a nice-to-have.",
     "file": "music_assistant/providers/spotify/backends/soloist.py",
-    "line": 552
+    "line": 583
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The reconnect loop suppresses every exception without logging it, so a release that never connects shows up only as a timeout. Nothing that plays depends on it, so this only affects diagnosis.",
+    "reason": "Cancelling asyncio.to_thread does leave the worker running, but it only removes two files and rewrites a few small preference files. A new run would have to cancel the release during that brief step, 5 seconds after the last run, and its own preparation would then have to overlap. The endpoint files are removed first, well before a new engine is spawned and publishes its own. This is too unlikely in normal use to require a change.",
     "file": "music_assistant/providers/spotify/backends/soloist.py",
-    "line": 583
+    "line": 552
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Treat the account as idle when Spotify still lists Music Assistant's own playback device, so the release isn't skipped.",
+    "raised_by": [
+     "pullreview-6547193718",
+     "review-5087684295"
+    ],
+    "settled_by": [
+     "review-5088087355"
+    ],
+    "status": "waived"
+   }
+  ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8191715199"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The approach is sound and well tested, with one case left to cover.\n\n**Requested changes**\n\n1. [PROBLEM] Devices can stay unavailable in the Spotify app if Spotify still lists Music Assistant as the playback device after the music stops (see the comment on `provider.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/spotify/provider.py",
-    "line": 1362,
-    "body": "[PROBLEM] This check treats \u201cMusic Assistant Playback\u201d as another device using the account, even though the check for playback elsewhere already excludes it. If Spotify still reports that device after playback stops, Music Assistant skips releasing the account and won't try again until the next playback session ends. Treat the account as idle when Spotify reports Music Assistant's own device and add that case to `test_an_account_is_idle_only_when_spotify_says_so`.",
-    "suggestion": "        device = (playback or {}).get(\"device\") or {}\n        return playback is not None and (not device or device.get(\"name\") == SOLOIST_DEVICE_NAME)"
-   }
-  ],
+  "review": "Thanks @marcelveldt! This looks good. The fix restores device selection in the Spotify app without interrupting playback elsewhere or getting in the way of new music.\n\nWe've dropped the earlier request about Music Assistant's playback device because another server on the same account could be using that name. No changes are needed. A maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -76,9 +83,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: the idle check counts Music Assistant's own playback device as in use, which can skip the account release. The PR links no backlog item, so there is no spec to check."
+  "summary": "No requested changes: the only earlier point was waived by the maintainer, and the remaining findings are minor. The author confirmed the fix with real speakers and the real Spotify app."
  },
- "request_id": "server-9569-issue-8190406453",
- "seconds": 75.06336920900003,
- "credits": 61.14406
+ "request_id": "server-9569-issue-8191910322",
+ "seconds": 43.02716154700002,
+ "credits": 50.2619
 }
