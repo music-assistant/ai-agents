@@ -1,0 +1,114 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "06ee240a387e0f3edd9ddc176a13be0ac0d6de31",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "docs/app-documentation/connection-to-server-webrtc.md",
+   "line": 15,
+   "explanation": "The user guide tells everyone to tap the QR code icon, but the F-Droid build has no such icon. F-Droid users who follow the guide will look for a button that isn't there.",
+   "fix": "Add a short note that the F-Droid version has no QR scanner, so the Remote ID must be typed. The `CAMERA` row in `docs/PRIVACY-POLICY.md` could say that the F-Droid version doesn't request this permission."
+  },
+  {
+   "severity": "minor",
+   "file": "docs/F-DROID.md",
+   "line": 50,
+   "explanation": "F-Droid signs with its own key, but `.well-known/assetlinks.json` lists only two existing certificates and the submission steps don't mention adding a third. Without it, `https://www.music-assistant.io/app/...` links won't verify on F-Droid installs, so users must enable them by hand.",
+   "fix": "Add a step to put the F-Droid signing certificate fingerprint in `.well-known/assetlinks.json` and on the website once the app is published."
+  },
+  {
+   "severity": "minor",
+   "file": "build.gradle.kts",
+   "line": 87,
+   "explanation": "The explicit list of Android source folders for Detekt doesn't include the new `play`, `fdroid` and `testPlay` folders. If the Kotlin extension doesn't report them for `androidApp`, `detektAll` skips the new files without failing; reading the code alone doesn't settle whether it does.",
+   "fix": "Add `play`, `fdroid` and `testPlay` to the list."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/player-sources-plan.md",
+   "line": 166,
+   "explanation": "This plan still tells contributors to run `:androidApp:testDebugUnitTest`. With the two flavors, the unit test task is now `testPlayDebugUnitTest`, as the other project docs already say.",
+   "fix": "Change the command to `./gradlew :androidApp:testPlayDebugUnitTest`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Removing the WatchLink binding from androidModule() is safe because its only consumer uses getOrNull and falls back to a no-op link.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 192
+  },
+  {
+   "fact": "The Play app keeps its watch link and QR scanner because MyApplication loads storeModule() next to androidModule(), and the play version binds both.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/MyApplication.kt",
+   "line": 23
+  },
+  {
+   "fact": "iOS keeps the QR scan button because iosModule() binds EasyQrScanner, with the same scanner settings the screen used before.",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/IosModule.kt",
+   "line": 40
+  },
+  {
+   "fact": "The Connect screen is the only user of QrScanner in shared code, and it shows the button and dialog only when a scanner is bound.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/ConnectScreen.kt",
+   "line": 604
+  },
+  {
+   "fact": "Tagging a commit on top of main doesn't break the next release's range, because the previous tag is found by name and not by whether main can reach it.",
+   "file": ".github/workflows/android-release.yml",
+   "line": 53
+  },
+  {
+   "fact": "The extra changelog commit in the tag range adds no issue labels, because the script keeps only merged PRs linked to each commit.",
+   "file": ".github/scripts/label-released-issues.sh",
+   "line": 21
+  }
+ ],
+ "unread": [
+  {
+   "file": "fastlane/metadata/android/en-US/images/featureGraphic.png",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/icon.png",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/3.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/4.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/5.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/6.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/7.jpg",
+   "why": "a binary image, not opened"
+  },
+  {
+   "file": "fastlane/metadata/android/en-US/images/phoneScreenshots/8.jpg",
+   "why": "a binary image, not opened"
+  }
+ ],
+ "summary": "The split between the Play and F-Droid builds looks sound, and the points raised earlier are addressed. Four minor points remain, about documentation, link verification and lint coverage.",
+ "request_id": "mobile-app-1667-push-06ee240a387e",
+ "seconds": 176.14533786599998,
+ "credits": 119.80818
+}
