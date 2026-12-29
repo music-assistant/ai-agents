@@ -6,34 +6,34 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "isVolumeStepOnly excludes isGrouped, so a step-only leader with members skips the step branch and gets a disabled slider or no volume control. The pivot row sends player-level commands, so the exclusion isn't needed there. A maintainer already raised this and the code is unchanged.",
+    "reason": "isVolumeStepOnly excludes isGrouped, which is true for a leader with members. The pivot row then falls through to a disabled slider, or to no control without a level, although its actions are player-level VolumeUp and VolumeDown. The leader test in GroupSettingsVolumeTest has no bound members, so it misses this. The maintainer already raised it.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/GroupSettings.kt",
     "line": 276
    },
    {
     "ids": [
-     "B2",
-     "C4"
+     "A4",
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "VolumeStepButtons has no enabled state, so the buttons stay clickable when a step-only pivot powers off. This only shows when the panel is already open at that moment, because the button that opens it is disabled for a powered-off player. A maintainer already raised it as a smaller point.",
+    "reason": "VolumeStepButtons takes no enabled state, so the buttons stay clickable if a step-only pivot powers off while its panel is open. The button that opens the panel is disabled for a powered-off player, so this only happens in that short window. The maintainer already raised it as a smaller point.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/GroupSettings.kt",
     "line": 604
    },
    {
     "ids": [
-     "A1",
-     "C2"
+     "A2",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A bound child means the player has group members, so isVolumeStepOnly is false and the step buttons are hidden. The usesGroupVolume branches there are dead code. A maintainer already asked to remove them.",
+    "reason": "The buttons only show for isVolumeStepOnly, which excludes groups and leaders. A bound child means the player has group members, so usesGroupVolume is always false here and the group branches cannot run. The maintainer already raised it.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayersPager.kt",
     "line": 1181
    },
@@ -45,15 +45,15 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The KDoc says the player reports no level, but the property never checks volumeLevel, and the group sheet comment says the server does report one for step controls. A maintainer already raised this.",
+    "reason": "The KDoc says the player reports no level, but the property never checks volumeLevel, and GroupSettings says the server can report one for a step control. The maintainer already raised it.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/Player.kt",
-    "line": 133
+    "line": 138
    },
    {
     "ids": [
-     "A2",
+     "A5",
      "B4",
-     "C5"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
@@ -63,11 +63,11 @@
    },
    {
     "ids": [
-     "C6"
+     "A6"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The feature relies on the volume_step value, which the maintainer says exists only in unmerged upstream changes. No later comment says they merged, and no screenshots were added. Both points were already raised by the maintainer and are still open.",
+    "reason": "The app relies on the volume_step feature from the server. The author now says the models PR has merged, but the server PR still has to be made ready, and no screenshots appear in the conversation. The maintainer already raised both.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/server/Enums.kt",
     "line": 37
    }
@@ -75,7 +75,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Create an issue first and compare ways to implement this before opening the PR.",
+    "point": "Create an issue first and compare ways to implement this before the PR.",
     "raised_by": [
      "issue-7656860178"
     ],
@@ -85,7 +85,55 @@
     "status": "addressed"
    },
    {
-    "point": "Show the UI/UX: add screenshots or a short recording of the expanded player, the key overlay and the group sheet with a step-only player.",
+    "point": "Keep the PR in draft until the upstream models and server PRs are both merged, and link the server version that ships them.",
+    "raised_by": [
+     "issue-7665141836",
+     "issue-7784514708"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Narrow the step gate so players with a settable volume but no level, and groups without a group volume, get no step buttons.",
+    "raised_by": [
+     "issue-7665141836"
+    ],
+    "settled_by": [
+     "issue-7784514708"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Give a step-only leader with bound members step buttons in the group sheet, with its own rule for the pivot row.",
+    "raised_by": [
+     "issue-7665141836",
+     "issue-7784514708"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The step icons draw nothing until the icon table has loaded, and nothing at all if loading fails.",
+    "raised_by": [
+     "issue-7665141836"
+    ],
+    "settled_by": [
+     "issue-7784514708"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Point 5 and the two small points of the first detailed maintainer review.",
+    "raised_by": [
+     "issue-7665141836"
+    ],
+    "settled_by": [
+     "issue-7784514708"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add screenshots or a short recording of the expanded player, the key overlay and the group sheet with a step-only player.",
     "raised_by": [
      "issue-7656860178",
      "issue-7784514708"
@@ -94,18 +142,9 @@
     "status": "open"
    },
    {
-    "point": "Keep the PR in draft until models#517 and server#8934 are merged, and link the server version that ships them.",
+    "point": "Asked whether the work on this PR is continuing.",
     "raised_by": [
-     "issue-7665141836",
-     "issue-7784514708"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "The step gate is too wide: use the server's rule of VOLUME_STEP without VOLUME_SET.",
-    "raised_by": [
-     "issue-7665141836"
+     "issue-7780585527"
     ],
     "settled_by": [
      "issue-7784514708"
@@ -113,36 +152,7 @@
     "status": "addressed"
    },
    {
-    "point": "A step-only leader with bound members needs step buttons in the group sheet, so give the pivot row its own rule.",
-    "raised_by": [
-     "issue-7665141836",
-     "issue-7784514708"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "The step icons draw nothing until the icon font table has loaded, and no fallback is passed.",
-    "raised_by": [
-     "issue-7665141836"
-    ],
-    "settled_by": [
-     "issue-7784514708"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Point 5 and the two small points of the first maintainer review, which the maintainer later marked as done.",
-    "raised_by": [
-     "issue-7665141836"
-    ],
-    "settled_by": [
-     "issue-7784514708"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "VolumeStepButtons has no enabled state, so a powered-off step-only pivot gets live buttons.",
+    "point": "Give VolumeStepButtons an enabled state, so a powered-off step-only pivot has no live buttons.",
     "raised_by": [
      "issue-7784514708"
     ],
@@ -158,18 +168,9 @@
     "status": "open"
    },
    {
-    "point": "Make the KDoc of isVolumeStepOnly and the docs match the rule, which does not check for a reported level.",
+    "point": "Make the KDoc of isVolumeStepOnly and the docs match the rule, which does not check the level.",
     "raised_by": [
      "issue-7784514708"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Is the author still working on this? The first ping was followed by an update; the latest one has no reply yet.",
-    "raised_by": [
-     "issue-7780585527",
-     "issue-8176130269"
     ],
     "settled_by": [],
     "status": "open"
@@ -181,12 +182,12 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @TomKeyte! There have been no new commits since the last review, so the PR isn't ready yet. We have no new requests, but the earlier ones still stand.\n\n**Requested changes**\n\nA step-only group leader with members still has no volume buttons in the group sheet. The PR is also waiting on the models and server changes, the screenshots or recording, and the smaller code and documentation fixes from our previous feedback.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @TomKeyte! This is heading in the right direction, but the PR isn't ready to merge yet. Thanks for confirming that the models PR has merged.\n\n**Requested changes**\n\nNo new requests. The following points from our earlier feedback are still open:\n\n1. A player that can only adjust volume in steps still loses its +/- buttons in the group sheet when it leads a group with members. Show the buttons on the leader's own row even when it has members.\n2. Please add screenshots or a short recording showing the expanded player, the volume key overlay and the group sheet with a step-only player.\n3. Please address the smaller points from our earlier comment: disable the step buttons when the player powers off, remove the unused group volume paths from the expanded player's step buttons, and correct the documentation to reflect that a step-only player can report a volume level.\n4. Please keep this PR in draft until the server PR is ready and merged, and link the server version that ships the feature.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Android phone with a step-only player",
+   "device": "Android phone with a player that only steps its volume",
    "bugfix": false,
    "breaking": false,
    "held": true,
@@ -195,9 +196,9 @@
     "draft": null
    }
   },
-  "summary": "No new requested changes, but the maintainer's open points still apply: the step-only leader in the group sheet, the unmerged upstream changes, the missing screenshots and a few smaller fixes."
+  "summary": "Nothing new to request, but the step-only leader in the group sheet, the screenshots and several smaller maintainer points are still open. The PR also waits on the upstream server change."
  },
- "request_id": "mobile-app-1538-refresh-287117c63cae-2612290617",
- "seconds": 71.830269313,
- "credits": 58.78264
+ "request_id": "mobile-app-1538-refresh-287117c63cae-2612290814",
+ "seconds": 62.369994448,
+ "credits": 56.60854
 }
