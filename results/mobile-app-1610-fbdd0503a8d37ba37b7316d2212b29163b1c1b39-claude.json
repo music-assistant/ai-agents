@@ -1,0 +1,84 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fbdd0503a8d37ba37b7316d2212b29163b1c1b39",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 611,
+   "explanation": "Double-pressing a headset's play/pause button during a podcast or audiobook on the phone seeks forward but also pauses playback. The first press goes to Android, which waits about 300 ms before toggling play/pause; returning true here hides the second press from Android, so that pending toggle is never cancelled.",
+   "fix": "After seeking, pass the second press to `super.onMediaButtonEvent(mediaButtonEvent)` instead of returning true: Android then cancels the pending toggle and, with Next not advertised, does nothing else. Use `ViewConfiguration.getDoubleTapTimeout()` instead of 400 ms so both windows match, and add a test that sends two presses through the session and checks that playback only seeks."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 99,
+   "explanation": "The function comment says podcasts and audiobooks keep Next and Previous advertised on every surface, but the code below removes both on the phone. The comment inside the function also suggests hardware remotes still see them, although there is only one session.",
+   "fix": "Say that the phone layout drops both actions for long-form content and that `onMediaButtonEvent` handles the headset keys."
+  },
+  {
+   "severity": "minor",
+   "file": "docs/ANDROID-AUTO.md",
+   "line": 255,
+   "explanation": "The new text says Next and Previous stay advertised to headsets and Bluetooth remotes, but on the phone they are removed for the whole session. Those keys work only because the app handles the key presses itself.",
+   "fix": "Say that only the car layout advertises them, and that the app handles dedicated headset and Bluetooth keys directly."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt",
+   "line": 573,
+   "explanation": "The new comment describes seek commands, but it sits above the `play_pause` handler, which only sets the player to paused. It is misleading and unrelated to the code.",
+   "fix": "Remove the comment."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "The comment refers to a \"reviewer model\" and the PR number, which describes the review history instead of the current code.",
+   "fix": "Remove \"(reviewer model, PR #1610)\" and keep the reason about the four custom slots."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 120,
+   "explanation": "`previous` is nullable and `order` has branches for a missing value, but its only production caller always passes a button. The extra branches are never used.",
+   "fix": "Make `previous` non-null and remove the null branches."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt",
+   "line": 149,
+   "explanation": "Each `awaitControls` call acquires the shared session again, and nothing releases it. The session and its background writer therefore keep running after the test ends.",
+   "fix": "Acquire the session once per test and release it in `tearDown`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The playback writer is the only production caller of `notificationActions` and `notificationLayout`, and it derives the layout from the same action list, so the seek layout always receives both seek buttons.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 422
+  },
+  {
+   "fact": "The older notification's Next and Previous buttons call the transport controls directly, so they still change the item and are not turned into seeks by the media key handling.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+   "line": 205
+  },
+  {
+   "fact": "The new custom Next and Previous actions have matching handlers in the session callback.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 623
+  },
+  {
+   "fact": "Media key seeking applies only to long-form content, so Next and Previous keys keep their default handling for music.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 134
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: double-pressing a headset's play/pause button during a podcast or audiobook seeks forward but also pauses playback. The six minor points cover inaccurate comments and docs, unused branches and test cleanup.",
+ "request_id": "mobile-app-1610-push-fbdd0503a8d3",
+ "seconds": 110.760275781,
+ "credits": 86.24976
+}
