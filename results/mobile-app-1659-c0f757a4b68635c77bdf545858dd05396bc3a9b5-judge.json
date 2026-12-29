@@ -1,0 +1,113 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c0f757a4b68635c77bdf545858dd05396bc3a9b5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A maintainer said on the PR that the launch screen fix belongs here because the stack merges together. The logout block change is small, tested and about the same refused sign-ins, which the policy makes a normal outcome, so it is not unrelated work.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 209
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helper sits above the public startOAuthFlow, which the review guidelines list as a minor style point. It does follow the private helpers already placed there.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
+    "line": 410
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The fixtures sit with the sign-in policy tests that use them, and the file already places helpers such as signInClient and loadedProviderIds between tests. Moving them has no practical benefit.",
+    "file": "composeApp/src/commonTest/kotlin/io/music_assistant/client/auth/AuthenticationManagerTest.kt",
+    "line": 1543
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Models for the sign-in methods and policy, fallback from auth/providers, and a schema gate.",
+    "status": "met",
+    "evidence": "SignInOptions in client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/AuthClasses.kt, the schema 145 gate in AppSignInSupport.kt, and the choice of command in composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:253"
+   },
+   {
+    "requirement": "PKCE, pending login persisted with a lifetime, OAuthCallback with code and state, and auth/exchange.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to mobile-app#1656."
+   },
+   {
+    "requirement": "Generic \"Sign in with {name}\" buttons; the password tab follows the policy.",
+    "status": "met",
+    "evidence": "The buttons come from mobile-app#1656. The policy is applied in AuthenticationManager.kt:410 and the link to the hidden form is in composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationPanel.kt:134"
+   },
+   {
+    "requirement": "Remote sessions through the n. hand-back.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to mobile-app#1656."
+   },
+   {
+    "requirement": "Tests, for the sign-in policy part that this PR covers.",
+    "status": "met",
+    "evidence": "The sign-in policy tests in AuthenticationManagerTest.kt:1393, the hidden password form tests in AuthenticationViewModelTest.kt, and AuthenticationPanelTest.kt. The remaining Android and Remote Access checks are tracked in the backlog item."
+   },
+   {
+    "requirement": "Older servers keep working.",
+    "status": "met",
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:253 keeps auth/providers below schema 145 or with an unknown schema; the test at AuthenticationManagerTest.kt:1393 covers schemas 144 and 145."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Try \"Sign in with Passkey\" once on a direct connection, also on Android.",
+    "raised_by": [
+     "issue-8164240560"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "This PR waits for the changes in #1656 and #1657.",
+    "raised_by": [
+     "issue-8164240560"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The login panel respects the server\u2019s sign-in policy while keeping the password and token form accessible and sign-in unchanged on older servers.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": true,
+   "board": {
+    "covers": "backlog#192: loads the sign-in methods and policy from auth/signin_methods on schema 145 or higher, falls back to auth/providers, and makes the password tab follow the policy, with unit tests.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes; the sign-in policy part of the backlog item is met. A maintainer's request to try passkey sign-in is still open, and the PR waits for #1656 and #1657."
+ },
+ "request_id": "mobile-app-1659-push-c0f757a4b686",
+ "seconds": 52.047532297000004,
+ "credits": 53.59998
+}
