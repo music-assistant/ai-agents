@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The check does treat an unloaded session list as no open changes. It only matters if changes to another correction were left open by a killed app, and the user taps Adjust before the list arrives or after only that request failed. The list loads on connect and session events also fill it, so this is a narrow window.",
+    "reason": "The check does treat a session list that hasn't loaded as no open changes. This only matters if changes to another correction were left open by an app that was closed, and the user taps Adjust before the list loads or after it failed. The list is requested as soon as the connection is ready, so the window is small.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 288
    },
@@ -18,9 +18,9 @@
     "ids": [
      "A2"
     ],
-    "decision": "downgraded",
-    "severity": "problem",
-    "reason": "release() discards every edit session before it reaches preview.end(), which deliberately leaves another device's blind comparison running. Open edits are now offered on other devices, so an edit can be shared this way. It needs two devices on one edit and the saved correction stays intact, so it is not critical.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this same head commit as a problem and waived by maintainer formatBCE: it is fixed with a test in #1646, and the whole stack merges together.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 570
    },
@@ -28,11 +28,11 @@
     "ids": [
      "A3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "A missing started_at would show a 1970 date, but nothing in the code or the PR shows a server that leaves it out. Nearly every field of this model has a default. The effect would be one wrong date in a text, and continuing or discarding would still work.",
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/OpenMeasurementCard.kt",
-    "line": 54
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Nothing in the files shows a server that leaves out started_at for an unsaved result. The zero default matches the decoding defaults used for most fields of this model, so the 1970 date is speculative.",
+    "file": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/roomcorrection/RoomCorrectionSession.kt",
+    "line": 52
    },
    {
     "ids": [
@@ -40,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The rewritten docstring of the private release function spans two lines of text, while the review guidelines ask for one line on private methods.",
+    "reason": "The docstring of the private release function spans two lines of text, while the review guidelines ask for one line on private methods. This is style only.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 561
    }
@@ -56,17 +56,25 @@
     "status": "open"
    },
    {
-    "point": "Only ask about discarding changes while the adjustment session can still be saved, and add a test for it.",
+    "point": "Only ask to discard changes while the adjustment session can still be saved, and add a test for it.",
     "raised_by": [
-     "pullreview-6488473602",
-     "review-5039885701",
-     "pullreview-6490842099"
+     "review-5039885701"
     ],
     "settled_by": [
      "review-5046690452",
      "review-5046721331"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Keep the adjustment session open when leaving it while another device runs a blind comparison, and add a test for it.",
+    "raised_by": [
+     "review-5081349054"
+    ],
+    "settled_by": [
+     "review-5081766516"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
@@ -77,15 +85,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! Adjusting a saved correction works as expected, and the code is in good shape. There's one change needed when two devices share an adjustment.\n\n**Requested changes**\n\n1. [PROBLEM] Leaving an adjustment on one device cuts off a blind comparison running on another (see the comment on `RoomCorrectionViewModel.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 570,
-    "body": "[PROBLEM] When two devices have the same adjustment open, leaving it on one discards the session and stops the blind comparison on the other. Keep the session open while another device is comparing, just as the app does for a new measurement. Please add a test that the comparison can continue.",
-    "suggestion": "            session.profileId != null && !preview.state.value.comparingElsewhere ->"
-   }
-  ],
+  "review": "Thanks @maximmaxim345! The app now only asks users to discard changes while they can still save them, and the new test covers what happens when the adjustment ends. This looks good, and a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -94,13 +95,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "",
+    "covers": "Adjusting a saved room correction in the app and saving the changes in place, without measuring again (part of #1618).",
     "draft": null
    }
   },
-  "summary": "One problem: leaving an adjustment ends a blind comparison that another device runs on it. The earlier requested change is fixed, and the author tested the main flow on real hardware."
+  "summary": "No requested changes: two minor points remain, one finding is speculative, and the blind comparison point was already waived by a maintainer. The author tested the change on real hardware."
  },
- "request_id": "mobile-app-1634-push-b8545128afd8",
- "seconds": 84.714076506,
- "credits": 68.77372
+ "request_id": "mobile-app-1634-refresh-b8545128afd8-2612290425",
+ "seconds": 54.47607718699999,
+ "credits": 54.29684
 }
