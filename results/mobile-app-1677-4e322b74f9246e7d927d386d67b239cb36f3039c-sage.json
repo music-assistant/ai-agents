@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4e322b74f9246e7d927d386d67b239cb36f3039c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/PlayerData.kt",
+   "line": 109,
+   "explanation": "`pageable` now admits an unreachable local player in `localOnly` mode, and `displayedPlayers` uses it to feed `doesAnythingHavePlayableItem` and `isAnythingPlaying`. If the phone's audio link drops while away, its retained queue item keeps the Android media service running, although `isSessionEligible` rejects the player and leaves the notification without content; a stale playing state would also hold the Wi-Fi lock. This breaks the guarantee documented on `displayedPlayers`, so keep the unreachable-player exception in the pager and selection only, or filter on `isSelectable` in the playback signals.",
+   "principle": "Fix a problem in its correct owning location, not with a change to a broadly shared helper with wide blast radius.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "mobile-app-1677-push-4e322b74f924",
+ "seconds": 144.004932194,
+ "credits": 100.20908
+}
