@@ -12,7 +12,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "chooseMicrophone changes measuringWith without keepingOtherMicrophone. When another phone's microphone is already connected and the session is still ready, the page goes from PREPARE to LEVEL, recordingFor is set and this phone opens its microphone. The turn and session-update paths both guard against this, and no test covers skipping in this case. It needs two phones on one measurement and the user can take the recording back, so it is a problem rather than a critical.",
+    "reason": "chooseMicrophone leaves the turn step without keepingOtherMicrophone, unlike phoneTurned and showSession, so skipping while another phone's microphone is connected takes the recording over without asking. It needs two phones on one measurement, so it is not critical. It was already raised on this same head, and a maintainer decided this PR stays as it is because the fix is in #1646.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
     "line": 187
    },
@@ -23,7 +23,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "IntroStep only gets state.busy while start() returns silently on a remote connection, so the button can do nothing. The setup step already blocks remote connections, so this needs the connection to switch during the short time the intro is open, and going back shows the notice.",
+    "reason": "The intro button only checks busy, while start() returns silently on a remote connection. The setup step already blocks remote connections, so this only happens if the connection switches during the short time the intro is open. Nothing is lost, and going back to the setup shows the notice.",
     "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionScreen.kt",
     "line": 135
    },
@@ -34,7 +34,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The intro says the volume is set in the next step, but the PREPARE page comes first and the volume step follows it. This is only a small wording error.",
+    "reason": "After the intro comes the turn step (step 1), and the volume is set in step 2, so 'in the next step' is slightly wrong. It is only a wording issue.",
     "file": "room-correction/src/commonMain/composeResources/values/strings.xml",
     "line": 67
    },
@@ -44,7 +44,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The policy text now covers the motion sensor, but the date at the top still says 22 December 2026, while the policy says the date is updated with every change.",
+    "reason": "The PR adds the motion sensor text but leaves the 'Last updated' date at 22 December 2026, although the policy says the date is updated with each change.",
     "file": "docs/PRIVACY-POLICY.md",
     "line": 57
    }
@@ -52,7 +52,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Use the device's physical orientation to decide when to move on, and its orientation relative to the screen only to decide whether to flip the content.",
+    "point": "Use the device's physical orientation to decide when to move on from the turn step, and its orientation relative to the screen only to flip the content.",
     "raised_by": [
      "review-5039419242",
      "pullreview-6487924320",
@@ -65,15 +65,37 @@
     "status": "addressed"
    },
    {
-    "point": "A phone waiting at the turn step must not take over recording when another phone continues the same measurement and starts the test noise.",
+    "point": "Say whether this was tested on a real iPhone or Android phone, and what was tested.",
+    "raised_by": [
+     "issue-8012719916"
+    ],
+    "settled_by": [
+     "issue-8034485006"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A phone waiting at the turn step must not take over the recording when another phone continues the same measurement.",
     "raised_by": [
      "review-5079071654",
      "pullreview-6536750450"
     ],
     "settled_by": [
-     "review-5079502699"
+     "review-5079502699",
+     "review-5079553167"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Skipping the turn step can take over the recording from another connected phone without asking; use the same check as when the phone is turned over, and add a test.",
+    "raised_by": [
+     "review-5079581761",
+     "pullreview-6537356884"
+    ],
+    "settled_by": [
+     "review-5080812087"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
@@ -85,15 +107,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! The flow works well overall, and both earlier issues are fixed. How you hold the device now determines when the app moves on, while screen orientation only affects whether the content flips, and a waiting phone no longer takes over recording when another phone continues the measurement, even if you turn the waiting phone over later.\n\n**Requested changes**\n\n1. [PROBLEM] Skipping the turn step can still take over recording from another phone without asking (see the comment on `RoomCorrectionViewModel.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
-    "line": 187,
-    "body": "[PROBLEM] If another phone's microphone is already connected to the same measurement, tapping \u201cMy microphone is somewhere else, skip\u201d switches recording to this phone without asking. Use the same check as when the user turns the phone over to keep the other phone's microphone in use, and add a test for skipping while it's connected.",
-    "suggestion": "        _state.update { it.copy(measuringWith = microphone).keepingOtherMicrophone(it) }"
-   }
-  ],
+  "review": "Thanks @maximmaxim345! This looks good. The app now uses how the device is held to decide when to move on, and a waiting phone no longer takes over recording when another phone continues the measurement.\n\nThe fix and test for skipping the turn step are in #1646. Since these PRs will merge together, no changes are needed here. A maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -102,13 +117,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "",
+    "covers": "Covers part of #1618: an explanation of how measuring works before each measurement, and a step to turn the phone upside down, with pages that flip to stay readable.",
     "draft": null
    }
   },
-  "summary": "One problem: skipping the turn step can take over the recording from another connected phone without asking. Both earlier requested changes are fixed."
+  "summary": "No changes are requested. The one remaining problem, skipping the turn step while another phone records, was waived here by a maintainer, who says it is fixed in #1646; the other findings are minor."
  },
- "request_id": "mobile-app-1630-push-f5e1d946b010",
- "seconds": 53.495722159000024,
- "credits": 50.31148
+ "request_id": "mobile-app-1630-refresh-f5e1d946b010-2612290136",
+ "seconds": 58.88227830000001,
+ "credits": 42.67446
 }
