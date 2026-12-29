@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b47b732cf7a711fda4781341c271a0277c0d6b02",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 574,
+   "explanation": "`StreamAction.Abort` clears the buffer and pauses the sink but does not close it. Switching from playback to source-only therefore leaves the output handle and Android audio focus held indefinitely, contrary to the documented closed-sink behavior."
+  },
+  {
+   "severity": "problem",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 254,
+   "explanation": "The source-only session retains `key.volume`, so it still collects output levels, sends redundant state reports on volume changes, and accepts volume and mute commands it never advertised. Set the session volume to null when the player role is disabled."
+  },
+  {
+   "severity": "problem",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 255,
+   "explanation": "`offersPlayer` gates outgoing state but not incoming player streams. On the supported rc1 wire, `playerStreams` is always true, so a player stream sent to a source-only connection can still open the sink and play audio; gate stream handling on the offered role as well."
+  }
+ ],
+ "request_id": "mobile-app-1673-push-b47b732cf7a7",
+ "seconds": 35.695495965999996,
+ "credits": 75.93656
+}
