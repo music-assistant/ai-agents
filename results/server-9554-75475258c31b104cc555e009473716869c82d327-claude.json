@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "75475258c31b104cc555e009473716869c82d327",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_playlist_tracks used get_playlist only to learn which session to use. Its own fallback retries on the global session after a MediaNotFoundError and remembers the playlist, so dropping the call is safe.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1050
+  },
+  {
+   "fact": "A developer session that gets a playlist without its items still raises MediaNotFoundError in the snapshot request, so a first read without get_playlist still reaches the global session.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2047
+  },
+  {
+   "fact": "The stored flag is only ever set to True, with a 90-day expiry. Normal reads already honored it, so a refresh now picks the same session as a normal read.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2077
+  },
+  {
+   "fact": "The playlist controller only uses the returned tracks of each page, and fetches playlist details separately when it needs them, so it does not rely on the dropped details request.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1918
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The dropped details request is covered by the existing fallback to the global session, and the new test checks that refreshing an unchanged playlist takes one request on either session.",
+ "request_id": "server-9554-issue-8169688480",
+ "seconds": 56.32898664299999,
+ "credits": 63.15954
+}
