@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "44b76d51c4fbf3489d46c7b3cda1c3d4a0cc89ee",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useItemsListing.ts",
+   "line": 286,
+   "explanation": "Choosing \"Select all\" while a scrolled-in page is still loading can hang the tab: loadNextPage returns at once because loadData bails out while `loading` is true, so this loop spins on resolved promises and the pending response is never handled. The base branch has the same loop, but this PR rewrites the call and also makes short lists page on their own.",
+   "fix": "Wait for the running load first, e.g. `if (loading.value) await until(loading).toBe(false)`, as loadAbove in useListingWindow.ts does."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/ItemsListing.test.ts",
+   "line": 20,
+   "explanation": "The top-level `ref` and `type SetupContext` imports are no longer used now that the scroller stubs are gone; the remaining `ref` calls use a local import inside the mock.",
+   "fix": "Remove both from the vue import."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "loadNextPage and retryLoad lost their callback arguments. In src only ItemsListing.vue uses them from outside the composable, as plain click handlers and from the observer, so no caller still waits for a done status.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 1116
+  },
+  {
+   "fact": "Automatic paging stops after a failed load, because the observer has no target while loadError is set and loadNextPage also returns early; only the retry button clears it.",
+   "file": "src/composables/useItemsListing.ts",
+   "line": 264
+  },
+  {
+   "fact": "A page that comes back empty at the default limit of 50 marks the listing as fully loaded, so lists that do not fill the screen stop paging by themselves. The loaders in the views pass the offset on.",
+   "file": "src/composables/useItemsListing.ts",
+   "line": 18
+  },
+  {
+   "fact": "LibraryGenres is the only view that turns infinite scroll off; the observer has no target there, so its pages still load only through the Load more button.",
+   "file": "src/views/LibraryGenres.vue",
+   "line": 24
+  },
+  {
+   "fact": "Dropping the animation-frame waits is safe because the plain list renders every loaded row in the same Vue update, so nextTick is enough before measuring or scrolling.",
+   "file": "src/composables/useListingWindow.ts",
+   "line": 85
+  },
+  {
+   "fact": "Drag positions computed from the index still match, because every track table row has a fixed height of 56px (h-14).",
+   "file": "src/components/track-table/TrackTableRow.vue",
+   "line": 7
+  }
+ ],
+ "unread": [],
+ "summary": "The Vuetify scrollers are replaced cleanly, and paging, retry and letter jumps hold up when read through. One problem, a possible hang in Select all that also exists on the base branch, and one minor cleanup.",
+ "request_id": "frontend-3867-push-44b76d51c4fb",
+ "seconds": 201.364921318,
+ "credits": 130.29416
+}
