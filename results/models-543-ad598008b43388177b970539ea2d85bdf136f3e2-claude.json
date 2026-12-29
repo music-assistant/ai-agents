@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ad598008b43388177b970539ea2d85bdf136f3e2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/unique_list.py",
+   "line": 31,
+   "explanation": "The description says items are added through `append()` and only need `==`, but `UniqueList(other)` puts them in a set, so `extend()` and `set()` now raise a TypeError for unhashable items, which they accepted before. Every item type these models declare for a UniqueList is hashable, so this only affects other uses of the class.",
+   "fix": "Loop over `other` and call `self.append(item)`, as the description says, or correct the description to say that items must be hashable."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The constructor already puts items in a set, so any list built from a non-empty iterable already needed hashable items. The new requirement only affects lists filled solely through append(), extend() or set().",
+   "file": "music_assistant_models/unique_list.py",
+   "line": 21
+  },
+  {
+   "fact": "The only extend() call on a UniqueList in the package is in set(), and nothing in the package calls set(). Callers in the server repository can't be checked from here.",
+   "file": "music_assistant_models/unique_list.py",
+   "line": 36
+  },
+  {
+   "fact": "Media items and item mappings hash on their uri. The subclasses reuse this hash explicitly, so artists, authors, narrators and folder items work with the new code.",
+   "file": "music_assistant_models/media_items/media_item.py",
+   "line": 117
+  },
+  {
+   "fact": "Player sources define a hash, as do sound modes and player options, so the UniqueList fields on Player work with the new code.",
+   "file": "music_assistant_models/player.py",
+   "line": 212
+  }
+ ],
+ "unread": [],
+ "summary": "The fix correctly drops items repeated in the input of extend() and set(), and the tests cover it. One minor point: items must now be hashable, which contradicts the description.",
+ "request_id": "models-543-push-ad598008b433",
+ "seconds": 37.347546663,
+ "credits": 26.70972
+}
