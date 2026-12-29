@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9013f337a464ddb12b8e33630fd79b037d66ad71",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6561,
+   "explanation": "A sync group that is not formed yet has no leader, so `resolve_output_protocol()` returns the group itself, `pull_channel_count(None)` is None and the GROUP check in `stream_channel_count()` gives 2. An album queued on an idle Sendspin group with a 5.1/7.1 layout is resolved before `play_media` forms the group, so it is ranked for stereo and stays pinned to the stereo source, although the spec and the streams README say such a set gets the surround copy.",
+   "principle": "A change must resolve the linked issue completely; one that leaves part of the issue unaddressed does not meet the project's review standard (Linked issues).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/stream_sources.py",
+   "line": 237,
+   "explanation": "The ranking now refuses an upgrade whose channels do not fit while another copy fits, but `search_better_copy()` / `discover_alternative_provider_mappings()` still stop at the first match that reaches the quality tier, whatever its channels. With a lossy 5.1 copy on a 5.1 player, a stereo FLAC match ends the once-per-item search, is then ranked behind the original, and a fitting lossless 5.1 copy on the next service is never looked for; pass the channel requirement to the search as well.",
+   "principle": "Fix a problem at its root cause and correct owning location: the search for an upgrade has to apply the same rule as the ranking that uses its result.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 889,
+   "explanation": "This says the source with \"the most copies\" whose channels fit is chosen, but `_container_key` ranks on the share of fitting copies, so a source with 5 of 5 fitting beats one with 10 of 20. Say \"the largest share of copies\", as the streams README does.",
+   "principle": "A change that makes a controller README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9557-issue-8170621855",
+ "seconds": 108.05041304600002,
+ "credits": 119.10624
+}
