@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "67be291bad3823a792ec18c7b343e2146fc05d00",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "A stored address the host no longer has makes the bind fail, so the provider doesn't load. For an instance that isn't loaded, get_provider_config_entries returns only the server default entries, and the WLED setup flow used by Reconfigure asks only for the port. The user can't follow the error's advice to choose another interface. A changed DHCP lease is enough to trigger this.",
+    "file": "music_assistant/providers/wled_audio_sync/provider.py",
+    "line": 117
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "On Linux, the platform of the supported installs (HAOS add-on and the maintained container images), a multicast send from a socket bound to a local address goes out on the interface that holds that address. IP_MULTICAST_IF isn't needed there, and other platforms are outside the project's supported installs.",
+    "file": "music_assistant/providers/wled_audio_sync/bridge.py",
+    "line": 101
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @netmindz! Keeping Automatic as the default works well for existing installations. There's one issue with recovering a zone after a network change.\n\n**Requested changes**\n\n1. [CRITICAL] If the selected address disappears, users can't choose a replacement through the zone's settings (see the comment on `provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/wled_audio_sync/provider.py",
+    "line": 117,
+    "body": "[CRITICAL] If the host gets a new IP address, the provider can fail to load because the old address is no longer available. The error tells users to choose another interface, but the Network interface setting disappears when the provider isn't loaded, and Reconfigure only asks for the port. Either let users choose an interface in Reconfigure and update the error to point them there, or log a warning and fall back to Automatic so the provider still loads.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "WLED device",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical point: when the selected network address disappears, the provider fails to load and the user can't choose another address without removing the instance. A test on a real WLED device is still needed."
+ },
+ "request_id": "server-9568-push-67be291bad38",
+ "seconds": 86.402793191,
+ "credits": 66.0378
+}
