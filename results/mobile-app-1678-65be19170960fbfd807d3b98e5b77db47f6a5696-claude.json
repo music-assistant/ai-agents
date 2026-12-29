@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "65be19170960fbfd807d3b98e5b77db47f6a5696",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
+   "line": 704,
+   "explanation": "The texts of `settings_local_only_away_hint` and `settings_local_only_away_not_found` (line 705) change under their existing keys. `docs/CONTRIBUTING.md` asks for a new key when a text changes, because translators don't see a changed text, so translations could keep the old meaning without the mDNS explanation.",
+   "fix": "Add new keys for both texts, remove the old keys, and update the imports and uses in `SendspinSettingsScreen.kt`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The switch can only write the setting when a server ID is known: `setEnabled` does nothing without one, and `hasServer` comes from the same `serverId` flow. Removing the HOME condition therefore can't store a setting without a server.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/LocalOnlyAwayViewModel.kt",
+   "line": 46
+  },
+  {
+   "fact": "The home detector watches a server whenever its setting and the local player are on, and never assumes that the server was found when the setting was turned on. Turning it on while away therefore starts from UNKNOWN and follows the normal search.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 348
+  },
+  {
+   "fact": "The removed string `settings_local_only_away_not_found_enable` has no references left in the repository. The settings screen, its only user in the diff, now always uses `settings_local_only_away_not_found`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/screens/SendspinSettingsScreen.kt",
+   "line": 291
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: two changed texts keep their old translation keys, against the contribution rules. Allowing the switch to be turned on while away is otherwise consistent with the home detection code, and a new test covers it.",
+ "request_id": "mobile-app-1678-push-65be19170960",
+ "seconds": 62.430197099,
+ "credits": 48.02388
+}
