@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d0a1ddff32243a59db67f0c585ff877521d32d81",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/stream_sources.py",
+   "line": 238,
+   "explanation": "With `upgrade_below_quality` set, a lossy 5.1 copy now stays first on a surround player even when a better stereo copy exists, so `_get_stream_details` still sees it below the threshold and calls `search_better_copy`. That search ignores channels, so it can query the other streaming services and delay the start by up to 5 seconds for a stereo match this ranking then refuses to use; make the search channel-aware or skip it when only a copy that fits could win.",
+   "principle": "Avoid unnecessary API calls to music services (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/2740#issuecomment-3605673772"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 889,
+   "explanation": "The README says the album source is the one with \"the most copies whose channels fit\", but `_container_key` ranks by the share of copies that fit, so a source with fewer fitting copies can win. Say \"the largest share of copies\", as the streams README does.",
+   "principle": "A change that makes a controller README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/strings.json",
+   "line": 25,
+   "explanation": "The `best_quality` option still tells users it will \"Play the highest quality copy\", but channel fit now ranks before quality, so a lossy 5.1 copy beats a hi-res stereo one on a surround player and a stereo copy beats a better 5.1 one elsewhere. The option descriptions should mention that the copy matching the player's channels comes first, since there is no setting that explains it.",
+   "principle": "Review covers docs the change makes wrong, including user-facing text that could mislead.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9557-issue-8173558166",
+ "seconds": 117.938092449,
+ "credits": 152.14126
+}
