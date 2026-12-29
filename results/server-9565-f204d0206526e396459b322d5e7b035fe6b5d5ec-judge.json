@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A player can offer only 5.1 or only 7.1, but the options list then shows just that layout, so the user can't pick a wrong one. The text still explains correctly what a surround choice does. The repository's review instructions say to flag wording only when it is genuinely confusing or could mislead someone into an error.",
-    "file": "music_assistant/strings.json",
-    "line": 217
+    "reason": "The option list shows only the layouts the player offers, so nobody can pick a missing one. The previous text also named both layouts. The repository's instructions ask to flag wording only when it is confusing or could lead to an error, and this does neither.",
+    "file": "music_assistant/controllers/config/players.py",
+    "line": 2170
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The helper runs once for the translation key and again for the Stereo upmix entry. It is a small set comparison run when the settings are built, so this is optional tidying with no effect on behaviour.",
+    "reason": "The same helper runs here and again at line 1352 for the same player. It is a cheap check over a short list, so reusing the result is an optional tidy-up.",
     "file": "music_assistant/controllers/config/players.py",
     "line": 2175
    }
@@ -29,37 +29,37 @@
    {
     "requirement": "Nothing changes for existing setups until you choose 5.1 or 7.1 for a player.",
     "status": "met",
-    "evidence": "music_assistant/controllers/config/players.py:2168: only the translation key changes; the options, default and stored values are built as before. Covered by test_a_stereo_player_keeps_the_setting_it_had and test_a_stored_layout_stays_a_choice in tests/controllers/config/test_output_channels_entry.py."
+    "evidence": "music_assistant/controllers/config/players.py:2168: only the translation key and the texts change; the entry's key, option values and default come from the same code as before."
    },
    {
     "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP.",
     "status": "not-applicable",
-    "evidence": "The PR covers only the help text of the output channel mode; the choices already exist and are unchanged."
+    "evidence": "The PR covers only the help text of the output channel mode; the choices themselves already exist and are unchanged."
    },
    {
-    "requirement": "It works for your own files, media servers, URLs and live sources. Streaming services stay stereo.",
+    "requirement": "It works for your own files, media servers (Plex, Jellyfin, Emby, OpenSubsonic), URLs and live sources. Streaming services stay stereo.",
     "status": "not-applicable",
-    "evidence": "The PR is part of the item and doesn't change any source or stream handling."
+    "evidence": "Outside this PR, which changes only help texts and which one is shown."
    },
    {
     "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change the upmixer, only when the help text refers to its setting."
+    "evidence": "Outside this PR; the Stereo upmix setting itself is unchanged."
    },
    {
     "requirement": "A player without surround keeps its stereo mix, also in a group with a surround player.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change playback or grouping."
+    "evidence": "Outside this PR; no playback code changes."
    },
    {
     "requirement": "Sendspin speakers can be combined into one surround player, as they can into a stereo pair today.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change the Sendspin provider."
+    "evidence": "Outside this PR; no Sendspin code changes."
    },
    {
     "requirement": "A Sonos Beam (Gen 2) soundbar plays 5.1 music in surround.",
     "status": "not-applicable",
-    "evidence": "The PR doesn't change Sonos playback, only the help text such a player shows."
+    "evidence": "Outside this PR; only the help text for this kind of player changes, not its playback."
    }
   ],
   "human_points": [],
@@ -69,7 +69,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The help text now explains what each player supports without pointing users to settings they don't have. The tests cover all three cases, and the available options, defaults and saved settings stay unchanged.\n\nLooks good! A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The help text matches each player's capabilities and only mentions \"Stereo upmix\" when that setting is available. The tests cover all three versions of the text, and the options, defaults and saved settings stay unchanged.\n\nLooks good! A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -79,13 +79,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Clearer help text for the output channel mode in the multi-channel audio item, matched to whether a player offers stereo only, 5.1 or 7.1 with \"Stereo upmix\", or surround only for surround music.",
+    "covers": "Clearer help text for the output channel mode, matched to stereo players, players with 5.1 or 7.1 and Stereo upmix, and players that play surround only for surround music.",
     "draft": null
    }
   },
-  "summary": "The help text now matches what each player offers, with no change to settings or playback. No changes are requested; one optional tidy-up was confirmed as minor."
+  "summary": "The help text now matches each player's choices, and stored settings are unaffected. No changes are requested; one optional tidy-up was left out of the review."
  },
- "request_id": "server-9565-issue-8180699662",
- "seconds": 38.81447844200002,
- "credits": 34.817
+ "request_id": "server-9565-issue-8181248401",
+ "seconds": 31.344779179,
+ "credits": 30.73482
 }
