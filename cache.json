@@ -2626,9 +2626,9 @@
  },
  "mobile-app#1610": {
   "fingerprint": [
-   "2026-12-29T06:45:36Z",
-   "ce387d327268455f3c6bce344195cb7e6d704fa8",
-   "eafb110b353103c8104a28bd8767e029e230f848",
+   "2026-12-29T23:14:30Z",
+   "fbdd0503a8d37ba37b7316d2212b29163b1c1b39",
+   "1f46eb6136a71ae686442ec9152658bb70b769f0",
    false,
    null,
    null,
@@ -2645,10 +2645,10 @@
    "title": "Make seek controls primary in long-form media notifications",
    "author": "andykelk",
    "draft": false,
-   "head_sha": "ce387d327268455f3c6bce344195cb7e6d704fa8",
+   "head_sha": "fbdd0503a8d37ba37b7316d2212b29163b1c1b39",
    "base": "main",
    "size": "L",
-   "reviewed_head_sha": "ce387d327268455f3c6bce344195cb7e6d704fa8",
+   "reviewed_head_sha": "fbdd0503a8d37ba37b7316d2212b29163b1c1b39",
    "verdict": "not ready yet",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -2676,14 +2676,6 @@
       "Bot-MArley"
      ],
      "team": false
-    },
-    {
-     "point": "Handle double presses of a headset's play/pause button for podcasts and audiobooks on the phone, and update the Android Auto documentation.",
-     "raised_by": [
-      "Bot-MArley",
-      "Bot-MArley"
-     ],
-     "team": false
     }
    ],
    "hardware": {
@@ -2691,9 +2683,9 @@
     "ok": false
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/mobile-app/pull/1610#pullrequestreview-6541082019",
-   "request_id": "mobile-app-1610-issue-8176185588",
-   "reviewed_at": "2026-12-29T07:10:02Z",
+   "posted": "https://github.com/music-assistant/mobile-app/pull/1610#pullrequestreview-6552755571",
+   "request_id": "mobile-app-1610-push-fbdd0503a8d3",
+   "reviewed_at": "2026-12-29T23:14:32Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -2702,7 +2694,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1610\">mobile-app#1610</a> Make seek controls primary in long-form media notifications (L, not ready yet, waiting for author, open maintainer point, first-time contributor)</summary>\n\n_Entry built in the 07:18 UTC, Dec 29 run from the review of ce387d3._\n\nOne problem is still open from the previous review: a headset play/pause double press does nothing for podcasts and audiobooks on the phone. The other earlier code requests are fixed, and no test on a real device is confirmed yet.\n\n**Human reviews**\n\n- Resolve the bot's review comments. (raised by @formatBCE)\n- Say whether this was tested on a real Android phone with Android Auto and a Bluetooth headset, and what was tested. (raised by @Bot-MArley)\n- Handle double presses of a headset's play/pause button for podcasts and audiobooks on the phone, and update the Android Auto documentation. (raised by @Bot-MArley, @Bot-MArley)\n\n10 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1610#pullrequestreview-6541082019\n\n**Review per model**\n\n_Claude_\n\n- [problem] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:108 Android turns a double press of a headset's play/pause button into Next only while ACTION_SKIP_TO_NEXT is advertised. Removing that flag for podcasts and audiobooks on the phone makes the double press do nothing, because mediaButtonSeek only handles the dedicated Next and Previous keys.: confirmed. The Next flag is cleared for long-form content on the phone, and mediaButtonSeek only handles KEYCODE_MEDIA_NEXT and KEYCODE_MEDIA_PREVIOUS. A double press of a headset's play/pause button goes to Android's default handling, which only skips when Next is advertised, so it does nothing. This was already raised on this same commit and is still open.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:98 The docstring says long-form content keeps Next and Previous advertised on every surface, but the code below removes both on the phone. Headset keys work there because onMediaButtonEvent handles them, not because the flags are advertised.: confirmed. The docstring says Next and Previous stay advertised on every surface for long-form content, but the code below it removes both on the phone.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45 The docstring refers to a \"reviewer model\" and a PR number instead of only describing the code. The notificationActions comments also mention a limit of two custom buttons, although it returns three for long-form content with multiple players.: confirmed. The docstring refers to a reviewer model and a PR number, which says nothing about how the code behaves. The four-slot limit is enough.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:120 The previous parameter is nullable, but the only production caller always passes a button, so the null branches in order() are never used. They make a small layout function harder to follow.: confirmed. The only production caller always passes a Previous action, so the null branches in order() are never used.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:148 Each awaitControls call acquires the shared session, but nothing releases it. The session and its writer coroutines on Dispatchers.IO keep running after the test and can interfere with later tests.: downgraded as minor. Each awaitControls call acquires the session and nothing releases it, so its writer keeps running after the test. This is test cleanup only: each test builds its own manager, and no resulting failure is shown.\n\n_GPT_\n\n- [problem] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:632 Removing the Android Auto guard changes physical headset and Bluetooth Next/Previous buttons from track navigation to seeking outside the car. This is a user-visible behavior change beyond the requested notification layout, and the new headset test explicitly locks it in.: rejected. Seeking with the dedicated headset keys outside the car is part of this change: the first review asked for those presses to be handled directly once the flags were removed, and later reviews accepted seeking and asked for a test of it.\n- [problem] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:270 Republishing lastData immediately on a car connection can publish the remote phone player's metadata and controls under the car layout before the local-player writer catches up. When no local player exists, this persists until the 1.5-second block debounce expires, undermining session isolation.: rejected. The cached data is what the session already shows at that moment, so the refresh only changes the button layout and exposes no new player data. The wait before blocking the session existed before this PR, and an earlier review asked for this refresh.\n- [problem] androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:149 Each awaitControls call acquires another reference to the shared session without releasing it. Cancelling managerScope in teardown does not cancel the separate IO writerScope, so these tests leak active media sessions and collectors across tests.: downgraded as minor. Each awaitControls call acquires the session and nothing releases it, so its writer keeps running after the test. This is test cleanup only: each test builds its own manager, and no resulting failure is shown.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:98 The documentation says long-form content advertises standard Next/Previous on every surface, but the implementation explicitly removes both flags on the phone.: confirmed. The docstring says Next and Previous stay advertised on every surface for long-form content, but the code below it removes both on the phone.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45 The reference to a reviewer model and PR number is unnecessary implementation history. Document the four-slot constraint directly instead.: confirmed. The docstring refers to a reviewer model and a PR number, which says nothing about how the code behaves. The four-slot limit is enough.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaNotificationManager.kt:81 The multi-line private-method docstring describes implementation details already expressed by NotificationLayout.order and compactIndices. Remove it or reduce it to one line.: confirmed. The docstring on this private method spans several lines and repeats what NotificationLayout already documents. One line is enough.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/services/MediaSessionActionsTest.kt:258 The buttons variable became unused when the assertion was changed to repeat the same list literal. Use buttons as the expected value.: confirmed. The buttons variable is no longer used because the assertion repeats the same list.\n\n_OHF-Sage_\n\n- [problem] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:109 Clearing ACTION_SKIP_TO_NEXT/PREVIOUS whenever no car host is active affects every controller of the session, not just the phone card: Assistant/Gemini and AVRCP controllers read the same mask, and Android's default headset-hook double-press only skips when ACTION_SKIP_TO_NEXT is set, so it does nothing for audiobooks and podcasts. `mediaButtonSeek` does not cover this, because it only handles KEYCODE_MEDIA_NEXT/PREVIOUS.: confirmed. The Next flag is cleared for long-form content on the phone, and mediaButtonSeek only handles KEYCODE_MEDIA_NEXT and KEYCODE_MEDIA_PREVIOUS. A double press of a headset's play/pause button goes to Android's default handling, which only skips when Next is advertised, so it does nothing. This was already raised on this same commit and is still open.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:98 The KDoc says long-form keeps standard Next/Previous advertised on every surface so headsets and Bluetooth stereos work, but the code below removes both flags on the PHONE surface, which is also the one used with headsets and non-Android-Auto stereos. Correct it to match the actual behavior.: confirmed. The docstring says Next and Previous stay advertised on every surface for long-form content, but the code below it removes both on the phone.\n- [problem] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:629 Dropping the `autoHostActive` condition makes earbud and Bluetooth Next/Previous keys seek instead of changing the item for all long-form playback outside the car. This is a separate user-visible change from the notification layout, and the PR description does not mention it; move it to its own PR or at least call it out explicitly.: rejected. Seeking with the dedicated headset keys outside the car is part of this change: the first review asked for those presses to be handled directly once the flags were removed, and later reviews accepted seeking and asked for a test of it.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45 \"(reviewer model, PR #1610)\" records where the design came from in the review, which means nothing to a later reader of the code. Keep the four-slot rationale and drop the reference.: confirmed. The docstring refers to a reviewer model and a PR number, which says nothing about how the code behaves. The four-slot limit is enough.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:98 The comment says the switcher is placed second so it \"survives the 2-custom budget\", but this branch returns three custom actions for multiple players and nothing truncates them. The order actually matters because `NotificationLayout.order` treats the first and last customs as the seek pair, which is what the comment should say.: confirmed. The comment mentions a budget of two custom buttons, but this branch returns three with multiple players and nothing cuts them. The order matters because the layout treats the first and last custom buttons as the seek pair.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:120 `previous` is nullable and both layouts have a branch for null, but the only production caller always passes a non-null action, and dropping Previous is decided by `middle.isEmpty()` instead. Make it non-null and remove the unused branches.: confirmed. The only production caller always passes a Previous action, so the null branches in order() are never used.\n\n**Ready to post**\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:98: The docstring says Next and Previous stay advertised on every surface for long-form content, but the code below it removes both on the phone.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45: The docstring refers to a reviewer model and a PR number, which says nothing about how the code behaves. The four-slot limit is enough.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:98: The comment mentions a budget of two custom buttons, but this branch returns three with multiple players and nothing cuts them. The order matters because the layout treats the first and last custom buttons as the seek pair.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:120: The only production caller always passes a Previous action, so the null branches in order() are never used.\n```\n\n```\nandroidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:149: Each awaitControls call acquires the session and nothing releases it, so its writer keeps running after the test. This is test cleanup only: each test builds its own manager, and no resulting failure is shown.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/MediaNotificationManager.kt:81: The docstring on this private method spans several lines and repeats what NotificationLayout already documents. One line is enough.\n```\n\n```\nandroidApp/src/test/kotlin/io/music_assistant/client/services/MediaSessionActionsTest.kt:257: The buttons variable is no longer used because the assertion repeats the same list.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1610\">mobile-app#1610</a> Make seek controls primary in long-form media notifications (L, not ready yet, waiting for author, open maintainer point, first-time contributor)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of fbdd050._\n\nOne critical issue: double-pressing a headset's play/pause button on long-form content seeks forward but also toggles playback. The earlier layout and refresh requests are fixed, and a test on real hardware is still unconfirmed.\n\n**Human reviews**\n\n- Resolve the bot's review comments. (raised by @formatBCE)\n- Say whether this was tested on a real Android phone with Android Auto and a Bluetooth headset, and what was tested. (raised by @Bot-MArley)\n\n11 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1610#pullrequestreview-6552755571\n\n**Review per model**\n\n_Claude_\n\n- [problem] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:611 Double-pressing a headset's play/pause button during a podcast or audiobook on the phone seeks forward but also pauses playback. The first press goes to Android, which waits about 300 ms before toggling play/pause; returning true here hides the second press from Android, so that pending toggle is never cancelled.: confirmed. The first press reaches super.onMediaButtonEvent, where Android (minSdk is 28) schedules a play/pause toggle after its double-tap timeout. The second press returns true without reaching Android, so the toggle is never cancelled and a double press both seeks and pauses or resumes. The app's 400 ms window is also longer than Android's roughly 300 ms one. The tests only check the headsetDoublePress predicate.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:99 The function comment says podcasts and audiobooks keep Next and Previous advertised on every surface, but the code below removes both on the phone. The comment inside the function also suggests hardware remotes still see them, although there is only one session.: confirmed. The KDoc says Next and Previous stay advertised on every surface, but the function removes both for the phone.\n- [minor] docs/ANDROID-AUTO.md:255 The new text says Next and Previous stay advertised to headsets and Bluetooth remotes, but on the phone they are removed for the whole session. Those keys work only because the app handles the key presses itself.: downgraded as minor. The single session drops both skip flags for every controller while the phone layout is active, so the text about headsets and Bluetooth remotes is wrong. Dedicated keys are still handled in onMediaButtonEvent, so this is a wording error in the documentation.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:573 The new comment describes seek commands, but it sits above the `play_pause` handler, which only sets the player to paused. It is misleading and unrelated to the code.: confirmed. The added comment about seek commands sits above the play_pause handler, which has nothing to do with seeking.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45 The comment refers to a \"reviewer model\" and the PR number, which describes the review history instead of the current code.: confirmed. The KDoc records where the decision came from instead of only describing the layout constraint.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:120 `previous` is nullable and `order` has branches for a missing value, but its only production caller always passes a button. The extra branches are never used.: confirmed. The only production caller and all tests pass a non-null previous, so the null branches are unused.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:149 Each `awaitControls` call acquires the shared session again, and nothing releases it. The session and its background writer therefore keep running after the test ends.: downgraded as minor. awaitControls acquires the session on every call and tearDown never releases it, so the writer scope outlives the test. This is test cleanup only and has no effect on the app.\n\n_GPT_\n\n- [critical] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:607 The first headset press still falls through to Android's default handler, which schedules a play/pause toggle. Consuming only the second press leaves that toggle pending, so a double press can seek forward and also pause or resume playback.: confirmed. The first press reaches super.onMediaButtonEvent, where Android (minSdk is 28) schedules a play/pause toggle after its double-tap timeout. The second press returns true without reaching Android, so the toggle is never cancelled and a double press both seeks and pauses or resumes. The app's 400 ms window is also longer than Android's roughly 300 ms one. The tests only check the headsetDoublePress predicate.\n- [problem] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:289 Republishing lastData immediately after a surface change pairs the previous player's cached metadata and controls with the new surface. When connecting to Android Auto while a remote player is selected, the car can receive remote-player state until the local writer catches up or the 1.5-second block debounce expires.: rejected. The refresh rewrites the cached data the session already shows, so the previous player's details were there before it ran. It only changes the control layout until the local writer or the block takes over. It was also requested in an earlier review so that paused playback gets the right layout.\n- [problem] androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:148 Each awaitControls call acquires another reference-counted session without releasing it. Cancelling managerScope in teardown does not cancel the independent writerScope, leaving the session and its collectors alive after these tests.: downgraded as minor. awaitControls acquires the session on every call and tearDown never releases it, so the writer scope outlives the test. This is test cleanup only and has no effect on the app.\n- [problem] docs/ANDROID-AUTO.md:255 The documentation incorrectly says standard skip actions remain advertised to headsets and Bluetooth remotes. There is one shared playback state, and the phone layout removes those flags for every controller, so remotes that rely on advertised capabilities may not offer skip controls.: downgraded as minor. The single session drops both skip flags for every controller while the phone layout is active, so the text about headsets and Bluetooth remotes is wrong. Dedicated keys are still handled in onMediaButtonEvent, so this is a wording error in the documentation.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:573 The added comment describes recording seek commands, but the following handler processes play_pause and records no seek commands. Remove this unrelated and misleading comment.: confirmed. The added comment about seek commands sits above the play_pause handler, which has nothing to do with seeking.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45 The KDoc includes an unexplained reviewer-model attribution and PR number rather than documenting the layout constraint itself. Remove that attribution and clarify that long-form phone layouts can show four custom actions, unlike the two stated above.: confirmed. The KDoc records where the decision came from instead of only describing the layout constraint.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:278 The new private refreshPlaybackState method precedes public members and has a multi-line implementation-oriented docstring. Move it alongside the private writers and shorten the documentation to one line.: confirmed. The private method sits above public members and has a multi-line docstring about internals, which the team's style guidance flags as minor.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaNotificationManager.kt:81 The new private-method KDoc repeats the ordering and compact-index implementation in several lines. A one-line description of the returned notification actions is sufficient.: confirmed. The private method's docstring runs over several lines and explains internals, where one line is enough.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:128 The new private assertion helpers sit above public tests, and expectLongFormPausedPhoneLayout has a multi-line implementation-oriented docstring. Move the helpers below the tests and shorten the docstring.: confirmed. The new private helpers sit above public tests, and one has a multi-line docstring.\n\n_OHF-Sage_\n\n- [critical] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:608 The first press still goes to `super.onMediaButtonEvent`, where Android starts its own pending single-tap timer (about 300 ms). The second press is consumed here without cancelling that timer, so a double press on long-form content seeks forward and also toggles play/pause. The 400 ms window is also longer than Android's, and the tests only cover the `headsetDoublePress` predicate, not this callback sequence.: confirmed. The first press reaches super.onMediaButtonEvent, where Android (minSdk is 28) schedules a play/pause toggle after its double-tap timeout. The second press returns true without reaching Android, so the toggle is never cancelled and a double press both seeks and pauses or resumes. The app's 400 ms window is also longer than Android's roughly 300 ms one. The tests only check the headsetDoublePress predicate.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:98 The KDoc says long-form content keeps Next/Previous advertised on every surface, but the function removes both flags for `MediaSurface.PHONE`. The inline comment below it also suggests hardware remotes still see the flags, although the single session publishes only one action mask at a time.: confirmed. The KDoc says Next and Previous stay advertised on every surface, but the function removes both for the phone.\n- [minor] docs/ANDROID-AUTO.md:255 The doc says `ACTION_SKIP_TO_NEXT/PREVIOUS` stay advertised to headsets and Bluetooth remotes while the phone layout is active. The shared session has one action mask, so they are removed for every controller unless a car host is active; dedicated keys work only because `onMediaButtonEvent` intercepts them.: downgraded as minor. The single session drops both skip flags for every controller while the phone layout is active, so the text about headsets and Bluetooth remotes is wrong. Dedicated keys are still handled in onMediaButtonEvent, so this is a wording error in the documentation.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45 The KDoc ends with \"(reviewer model, PR #1610)\", which records where the decision came from and tells a caller nothing about the function. Keep the four-slot reason and drop the review reference.: confirmed. The KDoc records where the decision came from instead of only describing the layout constraint.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:120 `previous` is nullable and `order` has branches for null in both layouts, but the only production caller and all tests pass a non-null value. Making it non-null removes the unused branches.: confirmed. The only production caller and all tests pass a non-null previous, so the null branches are unused.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:605 This new comment about seek commands sits above the `play_pause` handler, which has nothing to do with seeking, so it misdescribes the code below it. Remove it, since nothing else in this file changes.: confirmed. The added comment about seek commands sits above the play_pause handler, which has nothing to do with seeking.\n\n**Ready to post**\n\n```\nandroidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:148: awaitControls acquires the session on every call and tearDown never releases it, so the writer scope outlives the test. This is test cleanup only and has no effect on the app.\n```\n\n```\ndocs/ANDROID-AUTO.md:255: The single session drops both skip flags for every controller while the phone layout is active, so the text about headsets and Bluetooth remotes is wrong. Dedicated keys are still handled in onMediaButtonEvent, so this is a wording error in the documentation.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:98: The KDoc says Next and Previous stay advertised on every surface, but the function removes both for the phone.\n```\n\n```\nandroidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:605: The added comment about seek commands sits above the play_pause handler, which has nothing to do with seeking.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45: The KDoc records where the decision came from instead of only describing the layout constraint.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:120: The only production caller and all tests pass a non-null previous, so the null branches are unused.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:278: The private method sits above public members and has a multi-line docstring about internals, which the team's style guidance flags as minor.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/MediaNotificationManager.kt:81: The private method's docstring runs over several lines and explains internals, where one line is enough.\n```\n\n```\nandroidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:128: The new private helpers sit above public tests, and one has a multi-line docstring.\n```\n\n</details>\n\n",
   "carried": false
  },
  "mobile-app#1617": {
@@ -2807,6 +2799,113 @@
    "backport": false
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1685\">mobile-app#1685</a> Add Sendspin players to the iPhone AirPlay menu (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (c0608c2) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "mobile-app#1687": {
+  "fingerprint": [
+   "2026-12-29T23:03:50Z",
+   "d1601649e15b5ce176fe32a4ce373b1a2629cf6b",
+   "5dddceb9b410953251f412eb5e6c180309a2acee",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "mobile-app",
+   "number": 1687,
+   "title": "Bring back the theme setting",
+   "author": "formatBCE",
+   "draft": false,
+   "head_sha": "d1601649e15b5ce176fe32a4ce373b1a2629cf6b",
+   "base": "main",
+   "size": "L",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1687\">mobile-app#1687</a> Bring back the theme setting (L, waiting for author, not reviewed on this head)</summary>\n\n_Not reviewed on this head (d160164) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "mobile-app#1688": {
+  "fingerprint": [
+   "2026-12-29T22:40:38Z",
+   "85cebe8c7a4ae041459b2b8fc4760b373055225a",
+   "ec1b103415bbb364191cdb0cfc48828ea45b37de",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [
+    "done"
+   ],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "mobile-app",
+   "number": 1688,
+   "title": "Make the buffered part of the seek bar easier to see",
+   "author": "formatBCE",
+   "draft": false,
+   "head_sha": "85cebe8c7a4ae041459b2b8fc4760b373055225a",
+   "base": "main",
+   "size": "S",
+   "reviewed_head_sha": "85cebe8c7a4ae041459b2b8fc4760b373055225a",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": "dependency bumps and PRs outside server, frontend and models are approved by the hourly review; outside server, frontend and models, only dependency bumps by dependabot/renovate/musicassistant-bot are approved",
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/mobile-app/pull/1688#pullrequestreview-6552412396",
+   "request_id": "mobile-app-1688-push-85cebe8c7a4a",
+   "reviewed_at": "2026-12-29T22:40:40Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-29T22:40:40Z",
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1688\">mobile-app#1688</a> Make the buffered part of the seek bar easier to see (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of 85cebe8._\n\nThe buffered part of the seek bar now looks the same on the plain track and the waveform. No changes are needed; the only finding is minor.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1688#pullrequestreview-6552412396\n\n**Review per model**\n\n_Claude_\n\n- [minor] composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayerItems.kt:130 `REST_TRACK_ALPHA` repeats the value of the shared `INACTIVE_ALPHA` (0.4) in `ui/Utils.kt`, which `inactive()` uses for the volume slider's inactive track in `PlayersPager.kt`. If the shared value changes later, the seek bar will no longer match the volume slider.: confirmed. REST_TRACK_ALPHA repeats the 0.4 of the shared INACTIVE_ALPHA, which the volume slider still uses through inactive(). The values match today, so nothing looks wrong; reusing the constant is optional cleanup.\n\n**Ready to post**\n\n```\ncomposeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayerItems.kt:130: REST_TRACK_ALPHA repeats the 0.4 of the shared INACTIVE_ALPHA, which the volume slider still uses through inactive(). The values match today, so nothing looks wrong; reusing the constant is optional cleanup.\n```\n\n</details>\n\n",
   "carried": false
  },
  "models#538": {
@@ -2997,7 +3096,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3050,7 +3149,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3261,7 +3360,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3313,7 +3412,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3365,7 +3464,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3418,7 +3517,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3549,7 +3648,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3601,7 +3700,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3658,7 +3757,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3710,7 +3809,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -3923,7 +4022,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4129,7 +4228,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -4351,7 +4450,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4459,7 +4558,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -4523,7 +4622,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4653,7 +4752,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 22:17 UTC, Dec 29 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
   "carried": false
  },
  "server#9165": {
@@ -4910,7 +5009,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
@@ -5396,7 +5495,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5951,7 +6050,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9516\">server#9516</a> Build(deps): Bump python-slugify from 9.1.3 to 9.2.1 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 22:17 UTC, Dec 29 run from the review of 3907b0d._\n\nA clean python-slugify bump with matching pins and no direct use of the package in the server's code. No changes are requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9516#pullrequestreview-6522877598\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n**Review per model**\n\n_GPT_\n\n- [problem] pr.md:11 The PR title uses the conventional-commit prefix `Build(deps):`, which the repository's review standards prohibit. Rename it to `Bump python-slugify from 9.1.3 to 9.2.1`.: rejected. The title is generated by Dependabot, and the project's own PR title check deliberately skips bot authors because they generate their own titles. The title rule is aimed at people's PRs, and the title has no effect on the code.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9516\">server#9516</a> Build(deps): Bump python-slugify from 9.1.3 to 9.2.1 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of 3907b0d._\n\nA clean python-slugify bump with matching pins and no direct use of the package in the server's code. No changes are requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9516#pullrequestreview-6522877598\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n**Review per model**\n\n_GPT_\n\n- [problem] pr.md:11 The PR title uses the conventional-commit prefix `Build(deps):`, which the repository's review standards prohibit. Rename it to `Bump python-slugify from 9.1.3 to 9.2.1`.: rejected. The title is generated by Dependabot, and the project's own PR title check deliberately skips bot authors because they generate their own titles. The title rule is aimed at people's PRs, and the title has no effect on the code.\n\n</details>\n\n",
   "carried": false
  },
  "server#9520": {
@@ -6061,14 +6160,14 @@
    "if_undone": [],
    "backport": true
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9522\">server#9522</a> Keep SiriusXM Xtra tracks playable after a queue refill (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 22:17 UTC, Dec 29 run from the review of f2f9221._\n\nThe fix keeps queued SiriusXM Xtra tracks playable after a refill and has a regression test. The only finding, a minor one, was rejected as unproven, so there are no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9522#pullrequestreview-6524829909\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/siriusxm/streaming.py:162 `client.get_stream` runs for every playlist, key and segment request, and `get_queue_track` describes that same call as re-tuning the station. The aiosxm source isn't in this repo, so I couldn't confirm whether it returns a cached stream; if it doesn't, each audio segment adds a tune request to SiriusXM.: rejected. Not shown to happen: the finding itself says it could not confirm that get_stream re-tunes on each call, and the aiosxm source is not available here to settle it. The PR's account of the bug, where a refill moves the cursor the proxy's track routes search from, fits a stream shared between calls. Nothing in the repo shows extra tune requests per segment.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9522\">server#9522</a> Keep SiriusXM Xtra tracks playable after a queue refill (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of f2f9221._\n\nThe fix keeps queued SiriusXM Xtra tracks playable after a refill and has a regression test. The only finding, a minor one, was rejected as unproven, so there are no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9522#pullrequestreview-6524829909\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/siriusxm/streaming.py:162 `client.get_stream` runs for every playlist, key and segment request, and `get_queue_track` describes that same call as re-tuning the station. The aiosxm source isn't in this repo, so I couldn't confirm whether it returns a cached stream; if it doesn't, each audio segment adds a tune request to SiriusXM.: rejected. Not shown to happen: the finding itself says it could not confirm that get_stream re-tunes on each call, and the aiosxm source is not available here to settle it. The PR's account of the bug, where a refill moves the cursor the proxy's track routes search from, fits a stream shared between calls. Nothing in the repo shows extra tune requests per segment.\n\n</details>\n\n",
   "carried": false
  },
  "server#9524": {
   "fingerprint": [
-   "2026-12-29T17:58:48Z",
-   "fa86546ca0bc9e12348d1cc62250c5fb4e13558d",
-   "d84606626f48359e7466b47106ab1424623e9e1b",
+   "2026-12-29T22:51:50Z",
+   "fae444fd9643d062a519b20376fcd5e13e94a534",
+   "2c875c11f2374143fa0371a3de18e714920a3d19",
    false,
    null,
    null,
@@ -6085,10 +6184,10 @@
    "title": "[Backport to stable] 2.11.4",
    "author": "marcelveldt",
    "draft": false,
-   "head_sha": "fa86546ca0bc9e12348d1cc62250c5fb4e13558d",
+   "head_sha": "fae444fd9643d062a519b20376fcd5e13e94a534",
    "base": "stable",
-   "size": "L",
-   "reviewed_head_sha": "fa86546ca0bc9e12348d1cc62250c5fb4e13558d",
+   "size": "XL",
+   "reviewed_head_sha": "fae444fd9643d062a519b20376fcd5e13e94a534",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -6105,9 +6204,9 @@
     "ok": false
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9524#pullrequestreview-6549125478",
-   "request_id": "server-9524-push-fa86546ca0bc",
-   "reviewed_at": "2026-12-29T17:58:51Z",
+   "posted": "https://github.com/music-assistant/server/pull/9524#pullrequestreview-6552525278",
+   "request_id": "server-9524-push-fae444fd9643",
+   "reviewed_at": "2026-12-29T22:51:53Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -6116,7 +6215,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9524\">server#9524</a> [Backport to stable] 2.11.4 (L, almost ready, waiting for author)</summary>\n\n_Entry built in the 18:20 UTC, Dec 29 run from the review of fa86546._\n\nThe backport looks good, with no requested changes. A test on real Sonos hardware is still unconfirmed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9524#pullrequestreview-6549125478\n\n**Review per model**\n\n_GPT_\n\n- [critical] music_assistant/providers/spotify/backends/soloist.py:552 Cancelling the release task does not stop an already-running `asyncio.to_thread` worker. A new run can consequently prepare the same directory concurrently, letting the cancelled release delete the new engine's endpoint files or overwrite its normalization preferences; wait for the worker to finish before allowing another run to start.: rejected. The overlap needs a new run to start in the few milliseconds the release's worker spends on small files, 5 s after the last run. A worker that is still queued is cancelled with its task. A running one removes the endpoint files as its first step, long before the new engine, which is spawned only after its own preparation and sink creation, publishes its endpoint. This is not a plausible failure in normal use.\n- [critical] music_assistant/controllers/players/protocol_linking.py:417 The attached-only path now unpacks and converts every stored identifier, including malformed entries that the new migration explicitly preserves (such as `None` or an empty list). Such a record can raise during reconnection instead of protecting the speaker's stored player; validate the entries and extract only valid zones on this path.: rejected. The server only stores identifiers as well-formed [type, value] pairs, and the new migration appends a pair of the same shape. Malformed entries appear only in a migration test with made-up data. The existing matching path already parsed the same stored list in the same way.\n- [minor] music_assistant/controllers/config/migrations.py:2859 The new private migration helper has a multiline docstring for a simple operation. Use a single-line docstring consistent with the review guidelines.: confirmed. The private helper has a multi-line docstring where the review guidelines ask for one line. This is style only.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/config/migrations.py:2859: The private helper has a multi-line docstring where the review guidelines ask for one line. This is style only.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9524\">server#9524</a> [Backport to stable] 2.11.4 (XL, almost ready, waiting for author)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of fae444f._\n\nNo changes are requested; two minor points remain, about the description's commit list and a docstring. A test on real Sonos hardware is still unconfirmed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9524#pullrequestreview-6552525278\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/party/__init__.py:672 The PR also changes how the party plugin reads the queue, so duplicate checks, guest inserts and boosts work past the first 500 items, but the description lists only four commits and none of them covers this. The fix itself looks correct, but release notes or a check based on that list would miss it.: downgraded as minor. The party change is indeed missing from the description's commit list. But this PR bundles separate fixes for a stable release by design, and the change is a correct, tested fix: items() returns at most 500 items, so longer queues were only partly read. Only the list in the description needs completing, not the code.\n\n_GPT_\n\n- [critical] music_assistant/controllers/players/protocol_linking.py:418 The attached-only path now unpacks every stored identifier, including malformed entries such as `[\"uuid\", [], None]` that the new migration explicitly preserves. This raises during protocol registration when the speaker is away; validate identifier pairs before unpacking them and ignore invalid entries.: rejected. Protocol registration stores identifiers only as well-formed [type, value] pairs, and the migration appends a pair of the same shape. The malformed list exists only in a migration test with hand-made data, and no way for it to occur in normal use was shown. The path that isn't attached-only already unpacked the same stored values before this PR.\n- [problem] music_assistant/providers/party/__init__.py:672 The Party queue changes and their accompanying tests are unrelated to any of the four fixes listed for this stable backport. Remove them or explicitly include the corresponding fix in the release scope so it can be reviewed as an intentional backport.: downgraded as minor. The party change is indeed missing from the description's commit list. But this PR bundles separate fixes for a stable release by design, and the change is a correct, tested fix: items() returns at most 500 items, so longer queues were only partly read. Only the list in the description needs completing, not the code.\n- [minor] music_assistant/controllers/config/migrations.py:2859 The new private migration helper has a multiline docstring despite the project's one-line convention for private helpers. Condense it to a single sentence describing the migration and its return value.: confirmed. The new private helper has a multi-line docstring, while the review guidelines ask for one line on private methods. This is style only.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/party/__init__.py:672 The party plugin change (reading the whole queue via `queue_data()` instead of the 500-item `items()` page, plus rewritten tests) belongs to none of the four commits listed in the description, which cover only Sonos/DLNA zones, Spotify and Tidal. List the commit/PR it was picked from, or drop it from this backport, so that an untracked behavior change does not reach stable.: downgraded as minor. The party change is indeed missing from the description's commit list. But this PR bundles separate fixes for a stable release by design, and the change is a correct, tested fix: items() returns at most 500 items, so longer queues were only partly read. Only the list in the description needs completing, not the code.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/party/__init__.py:672: The party change is indeed missing from the description's commit list. But this PR bundles separate fixes for a stable release by design, and the change is a correct, tested fix: items() returns at most 500 items, so longer queues were only partly read. Only the list in the description needs completing, not the code.\n```\n\n```\nmusic_assistant/controllers/config/migrations.py:2859: The new private helper has a multi-line docstring, while the review guidelines ask for one line on private methods. This is style only.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9527": {
@@ -6449,7 +6548,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9561\">server#9561</a> ⬆️ Update music-assistant-models to 1.1.282 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 22:17 UTC, Dec 29 run from the review of 4c720f0._\n\nA models version bump with matching pins in both dependency files. No findings and no changes requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9561#pullrequestreview-6539626558\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9561\">server#9561</a> ⬆️ Update music-assistant-models to 1.1.282 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of 4c720f0._\n\nA models version bump with matching pins in both dependency files. No findings and no changes requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9561#pullrequestreview-6539626558\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n</details>\n\n",
   "carried": false
  },
  "server#9562": {
@@ -6707,8 +6806,8 @@
  },
  "server#9573": {
   "fingerprint": [
-   "2026-12-29T21:14:41Z",
-   "bb718979fb0d4d922520168dd3cdbf59d12cc089",
+   "2026-12-29T23:14:52Z",
+   "d4099e7ab65f934d874f78acec50a3b08994e2f4",
    "46f3609964d49e8bb047a7da43ecde71d1c63e42",
    false,
    null,
@@ -6724,29 +6823,28 @@
    "title": "Bring a speaker back into its Sync Group after it lost its connection",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "bb718979fb0d4d922520168dd3cdbf59d12cc089",
+   "head_sha": "d4099e7ab65f934d874f78acec50a3b08994e2f4",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": "bb718979fb0d4d922520168dd3cdbf59d12cc089",
-   "verdict": "almost ready",
+   "reviewed_head_sha": null,
+   "verdict": null,
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": {},
+   "schema": null,
    "auto_approved_at": null,
-   "badges": [],
+   "badges": [
+    "not reviewed on this head"
+   ],
    "open_points": [],
-   "hardware": {
-    "needed": true,
-    "ok": false
-   },
+   "hardware": null,
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9573#pullrequestreview-6551457753",
-   "request_id": "server-9573-issue-8199710823",
-   "reviewed_at": "2026-12-29T21:10:55Z",
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
    "status": "draft",
    "attention_since": null,
    "support_issues": [
@@ -6757,7 +6855,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9573\">server#9573</a> Bring a speaker back into its Sync Group after it lost its connection (L, almost ready, draft)</summary>\n\n_Entry built in the 22:17 UTC, Dec 29 run from the review of bb71897._\n\nNo changes to request: the remaining points are minor, and the earlier points are fixed or waived. A test on real hardware is not confirmed yet.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9573#pullrequestreview-6551457753\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/sync_group/player.py:830 The first removal of an offline member counts as a lost connection unless the automatic cleanup already recorded it as away, which it does not for a speaker that was offline before the group played, or that its leader released just before it went offline. If a group kept on by Fake power control then loses its leader while paused, it lists that speaker again, but the user's first attempt to take it out silently does nothing.: downgraded as minor. The code does treat the first removal of an offline member as a lost connection when that member was never recorded as away. It only shows in a narrow case: Fake power control keeps the group on without a leader, and the speaker was already offline before that. While the group has a leader, it lists only the leader's live members, so there is nothing to take out, and a maintainer already waived a direct API call for that case. A second removal works, and a group that is neither on nor in a session removes the member at once.\n\n_GPT_\n\n- [critical] music_assistant/providers/sync_group/player.py:830 The first removal of an unavailable member is always treated as a disconnect, even if the user explicitly requested it. If a speaker was already offline when the group was switched on, it has no entry in `_away_member_ids`, so removing it succeeds without actually removing it and it rejoins when it returns; distinguish automatic disconnect cleanup from explicit removal instead of counting requests.: downgraded as minor. The code does treat the first removal of an offline member as a lost connection when that member was never recorded as away. It only shows in a narrow case: Fake power control keeps the group on without a leader, and the speaker was already offline before that. While the group has a leader, it lists only the leader's live members, so there is nothing to take out, and a maintainer already waived a direct API call for that case. A second removal works, and a group that is neither on nor in a session removes the member at once.\n- [minor] music_assistant/providers/airplay/provider.py:588 Shorten the new private helper's docstring to one line without a parameter list, as required by the review guidelines.: confirmed. The new private method has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. This is style only.\n- [minor] tests/scenarios/test_member_left_by_itself.py:108 The new `_come_back` private helper has a multiline docstring with parameter descriptions; use a single-line docstring instead.: confirmed. The new private test helper has a multi-line docstring with parameter descriptions. This is style only, in test code.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/sync_group/README.md:116 \"A member the user takes out while it is away stays out\" does not hold while the group plays: the group then lists only the leader's live members, so the controller's `_accept_removals` drops the removal before `set_members` sees it, and `_rejoin_members` adds the speaker again once it is back. GROUP-61 in SCENARIOS.md describes exactly that, so limit this sentence to a group that is switched on without playing, or make the removal work during playback too.: downgraded as minor. The sentence is broader than the behaviour, because a direct API removal during playback is dropped and the speaker rejoins. In normal use a playing group doesn't list an offline speaker, so a user can't take it out then. The maintainer waived that case and had GROUP-61 in SCENARIOS.md describe it. The sentence also directly follows the one about a group that Fake power control keeps on, where it holds for a member that dropped off while the group was on. Clearer wording would be nice to have.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/sync_group/player.py:830: The code does treat the first removal of an offline member as a lost connection when that member was never recorded as away. It only shows in a narrow case: Fake power control keeps the group on without a leader, and the speaker was already offline before that. While the group has a leader, it lists only the leader's live members, so there is nothing to take out, and a maintainer already waived a direct API call for that case. A second removal works, and a group that is neither on nor in a session removes the member at once.\n```\n\n```\nmusic_assistant/providers/airplay/provider.py:588: The new private method has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. This is style only.\n```\n\n```\ntests/scenarios/test_member_left_by_itself.py:108: The new private test helper has a multi-line docstring with parameter descriptions. This is style only, in test code.\n```\n\n```\nmusic_assistant/providers/sync_group/README.md:116: The sentence is broader than the behaviour, because a direct API removal during playback is dropped and the speaker rejoins. In normal use a playing group doesn't list an offline speaker, so a user can't take it out then. The maintainer waived that case and had GROUP-61 in SCENARIOS.md describe it. The sentence also directly follows the one about a group that Fake power control keeps on, where it holds for a member that dropped off while the group was on. Clearer wording would be nice to have.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9573\">server#9573</a> Bring a speaker back into its Sync Group after it lost its connection (L, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (d4099e7) yet._\n\n</details>\n\n",
   "carried": false
  },
  "server#9575": {
@@ -6942,11 +7040,11 @@
  },
  "server#9578": {
   "fingerprint": [
-   "2026-12-29T20:48:11Z",
+   "2026-12-29T22:39:36Z",
    "8686a90b48d750b75f13ba663dfe465a64923401",
-   "32b4082ae98b557e60af34a893b60f72f4c0f609",
+   "44ec3d43445ef60f9a2c44ec4d3f99eb16e89d59",
    false,
-   null,
+   "8686a90b48d750b75f13ba663dfe465a64923401",
    null,
    null,
    null,
@@ -6958,7 +7056,7 @@
    "number": 9578,
    "title": "Fix artists not being added to your Qobuz favorites",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "head_sha": "8686a90b48d750b75f13ba663dfe465a64923401",
    "base": "dev",
    "size": "S",
@@ -6969,10 +7067,12 @@
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": "PR must be open and not a draft",
+   "approval_blocked": null,
    "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
+   "auto_approved_at": "2026-12-29T22:39:36Z",
+   "badges": [
+    "approve requested"
+   ],
    "open_points": [],
    "hardware": {
     "needed": false,
@@ -6980,28 +7080,28 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/9578#pullrequestreview-6551052036",
-   "request_id": "server-9578-issue-8198961060",
-   "reviewed_at": "2026-12-29T20:35:27Z",
-   "status": "draft",
-   "attention_since": null,
+   "request_id": "server-9578-refresh-8686a90b48d7-2612292236",
+   "reviewed_at": "2026-12-29T22:42:36Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-29T22:42:36Z",
    "support_issues": [
     7721
    ],
    "backlog": [],
    "planned": [],
    "if_undone": [],
-   "backport": false
+   "backport": true
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9578\">server#9578</a> Fix artists not being added to your Qobuz favorites (S, ready to merge, draft)</summary>\n\n_Entry built in the 22:17 UTC, Dec 29 run from the review of 8686a90._\n\nA small, correct fix for adding Qobuz artists to the favorites, with tests. No changes are needed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9578#pullrequestreview-6551052036\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9578\">server#9578</a> Fix artists not being added to your Qobuz favorites (S, ready to merge, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of 8686a90._\n\nA focused fix for adding artists to the Qobuz favorites, with unit tests for artists, albums and tracks. No changes are needed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9578#pullrequestreview-6551052036\n\n</details>\n\n",
   "carried": false
  },
  "server#9579": {
   "fingerprint": [
-   "2026-12-29T20:48:13Z",
+   "2026-12-29T22:39:42Z",
    "9116dddd93f39fbf3eb83c019ff442a488a06795",
-   "b777407c21d03eff937138ee390abda31f7c7228",
+   "26ce281531a182d136f65195d60b2e8bb87de360",
    false,
-   null,
+   "9116dddd93f39fbf3eb83c019ff442a488a06795",
    null,
    null,
    null,
@@ -7013,7 +7113,7 @@
    "number": 9579,
    "title": "Fix \"&copy\" showing instead of © in Qobuz reviews and biographies",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "head_sha": "9116dddd93f39fbf3eb83c019ff442a488a06795",
    "base": "dev",
    "size": "S",
@@ -7024,10 +7124,12 @@
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": "PR must be open and not a draft",
+   "approval_blocked": null,
    "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
+   "auto_approved_at": "2026-12-29T22:39:42Z",
+   "badges": [
+    "approve requested"
+   ],
    "open_points": [],
    "hardware": {
     "needed": false,
@@ -7035,8 +7137,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/9579#pullrequestreview-6551070314",
-   "request_id": "server-9579-issue-8198995829",
-   "reviewed_at": "2026-12-29T20:37:08Z",
+   "request_id": "server-9579-refresh-9116dddd93f3-2612292236",
+   "reviewed_at": "2026-12-29T22:42:58Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-29T12:08:41Z",
    "support_issues": [
@@ -7045,18 +7147,18 @@
    "backlog": [],
    "planned": [],
    "if_undone": [],
-   "backport": false
+   "backport": true
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9579\">server#9579</a> Fix \"&amp;copy\" showing instead of © in Qobuz reviews and biographies (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 22:17 UTC, Dec 29 run from the review of 9116ddd._\n\nSmall, tested fix for HTML codes in Qobuz texts. No changes are needed; the only finding is an optional cache refresh.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9579#pullrequestreview-6551070314\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/qobuz/__init__.py:118 Parsed artists and albums are cached for up to 30 days under this checksum, which the PR leaves unchanged. Items cached before the update can therefore keep showing \"&amp;copy\" until their entry expires or is refreshed.: downgraded as minor. True: get_artist and get_album cache parsed items for 30 days under an unchanged checksum, so already cached texts keep showing \"&amp;copy\" until they expire. But this is cosmetic, clears by itself, and the constant's comment asks for a bump when the shape of parsed items changes, which it doesn't here. Bumping would also refetch every cached Qobuz item, so it is optional.\n\n_GPT_\n\n- [problem] music_assistant/providers/qobuz/__init__.py:816 The parsed-item cache checksum is unchanged, so existing cached artists and albums bypass the new decoding and can continue displaying `&amp;copy` for up to 30 days after upgrading. Bump `PARSED_ITEM_CACHE_CHECKSUM` to invalidate those entries.: downgraded as minor. True: get_artist and get_album cache parsed items for 30 days under an unchanged checksum, so already cached texts keep showing \"&amp;copy\" until they expire. But this is cosmetic, clears by itself, and the constant's comment asks for a bump when the shape of parsed items changes, which it doesn't here. Bumping would also refetch every cached Qobuz item, so it is optional.\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/qobuz/__init__.py:893 The parsed description changes here and in `_parse_artist`, but `PARSED_ITEM_CACHE_CHECKSUM` stays at `instance_id_provider_v2`, so albums and artists already cached by `get_album`/`get_artist` keep showing \"&amp;copy\" for up to 30 days after the update. Bump the checksum so cached items are parsed again.: downgraded as minor. True: get_artist and get_album cache parsed items for 30 days under an unchanged checksum, so already cached texts keep showing \"&amp;copy\" until they expire. But this is cosmetic, clears by itself, and the constant's comment asks for a bump when the shape of parsed items changes, which it doesn't here. Bumping would also refetch every cached Qobuz item, so it is optional.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/qobuz/__init__.py:118: True: get_artist and get_album cache parsed items for 30 days under an unchanged checksum, so already cached texts keep showing \"&amp;copy\" until they expire. But this is cosmetic, clears by itself, and the constant's comment asks for a bump when the shape of parsed items changes, which it doesn't here. Bumping would also refetch every cached Qobuz item, so it is optional.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9579\">server#9579</a> Fix \"&amp;copy\" showing instead of © in Qobuz reviews and biographies (S, ready to merge, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of 9116ddd._\n\nThe fix is correct and tested, with no changes requested. The only point is minor: items already cached may show the old text until their cache entry expires.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9579#pullrequestreview-6551070314\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/qobuz/__init__.py:118 Parsed artists and albums are cached for up to 30 days under this checksum, which the PR leaves unchanged. Items cached before the update can therefore keep showing \"&amp;copy\" until their entry expires or is refreshed.: downgraded as minor. The checksum is unchanged, so artists and albums already cached can keep showing \"&amp;copy\" until their entry expires, at most 30 days for full items. It is cosmetic and clears by itself. The comment above the constant asks for a bump when the shape of parsed items changes, and here only a text value changes. Bumping it would also make all cached Qobuz items be fetched again as they are used, so it is optional.\n\n_GPT_\n\n- [problem] music_assistant/providers/qobuz/__init__.py:816 The parsed-item cache checksum is unchanged, so existing cached artists and albums bypass the new decoding and can continue displaying `&amp;copy` for up to 30 days after upgrading. Bump `PARSED_ITEM_CACHE_CHECKSUM` to invalidate those entries.: downgraded as minor. The checksum is unchanged, so artists and albums already cached can keep showing \"&amp;copy\" until their entry expires, at most 30 days for full items. It is cosmetic and clears by itself. The comment above the constant asks for a bump when the shape of parsed items changes, and here only a text value changes. Bumping it would also make all cached Qobuz items be fetched again as they are used, so it is optional.\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/qobuz/__init__.py:893 The parsed description changes here and in `_parse_artist`, but `PARSED_ITEM_CACHE_CHECKSUM` stays at `instance_id_provider_v2`, so albums and artists already cached by `get_album`/`get_artist` keep showing \"&amp;copy\" for up to 30 days after the update. Bump the checksum so cached items are parsed again.: downgraded as minor. The checksum is unchanged, so artists and albums already cached can keep showing \"&amp;copy\" until their entry expires, at most 30 days for full items. It is cosmetic and clears by itself. The comment above the constant asks for a bump when the shape of parsed items changes, and here only a text value changes. Bumping it would also make all cached Qobuz items be fetched again as they are used, so it is optional.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/qobuz/__init__.py:118: The checksum is unchanged, so artists and albums already cached can keep showing \"&amp;copy\" until their entry expires, at most 30 days for full items. It is cosmetic and clears by itself. The comment above the constant asks for a bump when the shape of parsed items changes, and here only a text value changes. Bumping it would also make all cached Qobuz items be fetched again as they are used, so it is optional.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9580": {
   "fingerprint": [
-   "2026-12-29T20:48:16Z",
+   "2026-12-29T23:15:00Z",
    "c6efe0f33988448bf71565ea9612763948ea45e2",
-   "ed7cebbbd663ec75d624e5913b39ed82b4bb2fea",
+   "6af46349ee466f97ef94d79832ea412f9acdbb72",
    false,
-   null,
+   "c6efe0f33988448bf71565ea9612763948ea45e2",
    null,
    null,
    null,
@@ -7068,31 +7170,30 @@
    "number": 9580,
    "title": "Fix stereo pairs and home theater sets missing from speaker sync",
    "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "c6efe0f33988448bf71565ea9612763948ea45e2",
+   "draft": false,
+   "head_sha": "a0fb48bb37f90e7b57ea2f21918c893fd67195db",
    "base": "dev",
    "size": "S",
-   "reviewed_head_sha": "c6efe0f33988448bf71565ea9612763948ea45e2",
-   "verdict": "almost ready",
+   "reviewed_head_sha": null,
+   "verdict": null,
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": {},
+   "schema": null,
    "auto_approved_at": null,
-   "badges": [],
+   "badges": [
+    "not reviewed on this head"
+   ],
    "open_points": [],
-   "hardware": {
-    "needed": true,
-    "ok": false
-   },
+   "hardware": null,
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9580#pullrequestreview-6551074142",
-   "request_id": "server-9580-issue-8199007375",
-   "reviewed_at": "2026-12-29T20:37:29Z",
-   "status": "draft",
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "waiting for author",
    "attention_since": null,
    "support_issues": [
     7744
@@ -7102,7 +7203,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9580\">server#9580</a> Fix stereo pairs and home theater sets missing from speaker sync (S, almost ready, draft)</summary>\n\n_Entry built in the 22:17 UTC, Dec 29 run from the review of c6efe0f._\n\nNo requested changes: the fix lists device-synced stereo pairs and home theater sets in speaker sync and keeps sets built from Sendspin speakers out. A test on real hardware is not confirmed yet.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9580#pullrequestreview-6551074142\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9580\">server#9580</a> Fix stereo pairs and home theater sets missing from speaker sync (S, waiting for author, not reviewed on this head)</summary>\n\n_Not reviewed on this head (a0fb48b) yet._\n\n</details>\n\n",
   "carried": false
  },
  "server#9582": {
@@ -7191,16 +7292,16 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9582\">server#9582</a> Announce Dolby Atmos in the stream of a passthrough track (M, almost ready, draft, spec 4/4)</summary>\n\n_Entry built in the 22:17 UTC, Dec 29 run from the review of ad793f4._\n\nNo requested changes: one minor README gap is confirmed and two findings are rejected. Whether the height speakers play still has to be confirmed on a real device.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A switch per player for Dolby Atmos files and one for DSD files, off by default and only on players that support it. | not-applicable | This PR covers only the playlist that announces Atmos. It does not change the player setting or add DSD. |\n| For local files first; a streaming service's own stream is never handed on as it came. | met | Unchanged by this PR: music_assistant/controllers/streams/passthrough.py `_is_local_file`, covered by tests/controllers/streams/test_passthrough.py:571 |\n| A player that can play such a file itself gets the original audio, untouched. | met | tests/controllers/streams/test_passthrough.py:405 fetches the item through both playlists and compares its frames with those of the file |\n| Without crossfade, DSP, volume normalisation or volume control from Music Assistant. | met | Unchanged by this PR: tests/controllers/streams/test_passthrough.py:752 (crossfade) and tests/controllers/streams/test_passthrough.py:796 (DSP) |\n| When the file, the player or a group does not match, the track gets the normal stream. | met | tests/controllers/streams/test_passthrough.py:435 checks that an encoded item has no multivariant playlist; tests/controllers/streams/test_passthrough.py:625 and tests/controllers/streams/test_passthrough.py:658 cover the player and the group |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9582#pullrequestreview-6551148310\n\n**Waiting:**\n\n- board link: question: the Board link run for backlog#625 failed (https://github.com/music-assistant/ai-agents/actions/runs/52616091056)\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/controllers/streams/controller.py:2887 This also serves `media.m3u8` for non-passthrough VOD streams, where that URL previously returned 404. Restrict the new playlist endpoint to passthrough streams and test that ordinary VOD streams reject it, as live streams already do.: rejected. Only the multivariant playlist of a passed through item names media.m3u8, and resolve_stream_url always hands out index.m3u8, so no player asks an ordinary VOD stream for it. If one did, it would get that stream's valid segment playlist, which does no harm.\n- [problem] music_assistant/controllers/streams/hls_stream.py:435 HLS `BANDWIDTH` describes the peak segment bit rate, including container overhead, not the source audio's average bit rate. Using the latter can understate the bandwidth required for variable-rate files; advertise a conservative peak estimate instead.: rejected. The multivariant playlist names a single stream, so a player has no other variant to choose by BANDWIDTH. The value is the probed bit rate of the file, or the codec's highest configured rate when that is unknown. Nothing shows a player failing on the small difference from container overhead or a varying rate.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/streams/README.md:310 The route overview still lists only `/index.m3u8`, `/init.mp4` and `/&lt;n&gt;.m4s` as the parts of an HLS stream, but this PR adds `/media.m3u8` to the same route pattern. Add it here, noting that live HLS streams answer it with a 404, so the list matches the routes.: confirmed. The route overview still lists only index.m3u8, init.mp4 and the segments. The same README does explain media.m3u8 in its passthrough section, which this PR adds, so only the short list is incomplete.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/streams/README.md:310: The route overview still lists only index.m3u8, init.mp4 and the segments. The same README does explain media.m3u8 in its passthrough section, which this PR adds, so only the short list is incomplete.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9582\">server#9582</a> Announce Dolby Atmos in the stream of a passthrough track (M, almost ready, draft, spec 4/4)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of ad793f4._\n\nNo requested changes: one minor README gap is confirmed and two findings are rejected. Whether the height speakers play still has to be confirmed on a real device.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A switch per player for Dolby Atmos files and one for DSD files, off by default and only on players that support it. | not-applicable | This PR covers only the playlist that announces Atmos. It does not change the player setting or add DSD. |\n| For local files first; a streaming service's own stream is never handed on as it came. | met | Unchanged by this PR: music_assistant/controllers/streams/passthrough.py `_is_local_file`, covered by tests/controllers/streams/test_passthrough.py:571 |\n| A player that can play such a file itself gets the original audio, untouched. | met | tests/controllers/streams/test_passthrough.py:405 fetches the item through both playlists and compares its frames with those of the file |\n| Without crossfade, DSP, volume normalisation or volume control from Music Assistant. | met | Unchanged by this PR: tests/controllers/streams/test_passthrough.py:752 (crossfade) and tests/controllers/streams/test_passthrough.py:796 (DSP) |\n| When the file, the player or a group does not match, the track gets the normal stream. | met | tests/controllers/streams/test_passthrough.py:435 checks that an encoded item has no multivariant playlist; tests/controllers/streams/test_passthrough.py:625 and tests/controllers/streams/test_passthrough.py:658 cover the player and the group |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9582#pullrequestreview-6551148310\n\n**Waiting:**\n\n- board link: question: the Board link run for backlog#625 failed (https://github.com/music-assistant/ai-agents/actions/runs/52616091056)\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/controllers/streams/controller.py:2887 This also serves `media.m3u8` for non-passthrough VOD streams, where that URL previously returned 404. Restrict the new playlist endpoint to passthrough streams and test that ordinary VOD streams reject it, as live streams already do.: rejected. Only the multivariant playlist of a passed through item names media.m3u8, and resolve_stream_url always hands out index.m3u8, so no player asks an ordinary VOD stream for it. If one did, it would get that stream's valid segment playlist, which does no harm.\n- [problem] music_assistant/controllers/streams/hls_stream.py:435 HLS `BANDWIDTH` describes the peak segment bit rate, including container overhead, not the source audio's average bit rate. Using the latter can understate the bandwidth required for variable-rate files; advertise a conservative peak estimate instead.: rejected. The multivariant playlist names a single stream, so a player has no other variant to choose by BANDWIDTH. The value is the probed bit rate of the file, or the codec's highest configured rate when that is unknown. Nothing shows a player failing on the small difference from container overhead or a varying rate.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/streams/README.md:310 The route overview still lists only `/index.m3u8`, `/init.mp4` and `/&lt;n&gt;.m4s` as the parts of an HLS stream, but this PR adds `/media.m3u8` to the same route pattern. Add it here, noting that live HLS streams answer it with a 404, so the list matches the routes.: confirmed. The route overview still lists only index.m3u8, init.mp4 and the segments. The same README does explain media.m3u8 in its passthrough section, which this PR adds, so only the short list is incomplete.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/streams/README.md:310: The route overview still lists only index.m3u8, init.mp4 and the segments. The same README does explain media.m3u8 in its passthrough section, which this PR adds, so only the short list is incomplete.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9584": {
   "fingerprint": [
-   "2026-12-29T20:57:13Z",
+   "2026-12-29T22:39:49Z",
    "b6ad8be6864c3b01940f5d69eee460b0ec0814c7",
-   "5ba2011cbfe8a94d1cec7915438523bbf9d997ee",
+   "5287a249fcc06602a426a04fce1dff3c4ed65066",
    false,
-   null,
+   "b6ad8be6864c3b01940f5d69eee460b0ec0814c7",
    null,
    null,
    null,
@@ -7212,7 +7313,7 @@
    "number": 9584,
    "title": "Fix refreshing an item not picking up new data from TheAudioDB and Wikipedia",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "head_sha": "b6ad8be6864c3b01940f5d69eee460b0ec0814c7",
    "base": "dev",
    "size": "M",
@@ -7223,10 +7324,12 @@
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": "PR must be open and not a draft; must touch exactly one provider, touches ['theaudiodb', 'wikipedia']",
+   "approval_blocked": "must touch exactly one provider, touches ['theaudiodb', 'wikipedia']",
    "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
+   "auto_approved_at": "2026-12-29T22:39:49Z",
+   "badges": [
+    "approve requested"
+   ],
    "open_points": [],
    "hardware": {
     "needed": false,
@@ -7234,8 +7337,8 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/9584#pullrequestreview-6551308388",
-   "request_id": "server-9584-issue-8199495915",
-   "reviewed_at": "2026-12-29T20:57:16Z",
+   "request_id": "server-9584-refresh-b6ad8be6864c-2612292236",
+   "reviewed_at": "2026-12-29T22:43:23Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-28T15:21:43Z",
    "support_issues": [
@@ -7246,7 +7349,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9584\">server#9584</a> Fix refreshing an item not picking up new data from TheAudioDB and Wikipedia (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 22:17 UTC, Dec 29 run from the review of b6ad8be._\n\nForced refreshes now skip the local cache for TheAudioDB and Wikipedia, with tests for both. No changes are requested; one minor point about the proxy's own cache remains.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9584#pullrequestreview-6551308388\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/theaudiodb/__init__.py:456 The bypass only skips the local cache: TheAudioDB lookups go through the caching provider proxy, and unlike the aggregate request (`refresh=1`), relayed requests carry no refresh marker. A forced refresh can therefore still get an older proxy copy (`X-Cache: HIT`); how long the proxy keeps one can't be settled from this repository.: confirmed. Forced refreshes add refresh=1 only to the proxy's aggregate request. TheAudioDB requests relayed through the proxy carry no such marker, so the proxy may answer from its own cache. How long it keeps a copy can't be seen in this repository, so the effect is unproven. The change still removes the 90-day local cache as a cause.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/theaudiodb/__init__.py:456: Forced refreshes add refresh=1 only to the proxy's aggregate request. TheAudioDB requests relayed through the proxy carry no such marker, so the proxy may answer from its own cache. How long it keeps a copy can't be seen in this repository, so the effect is unproven. The change still removes the 90-day local cache as a cause.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9584\">server#9584</a> Fix refreshing an item not picking up new data from TheAudioDB and Wikipedia (M, ready to merge, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of b6ad8be._\n\nNo changes requested: forced refreshes now bypass the local cache for TheAudioDB and Wikipedia, with tests for both. One minor point about the proxy's own cache is confirmed but not raised.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9584#pullrequestreview-6551308388\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/theaudiodb/__init__.py:456 The bypass only skips the local cache: TheAudioDB lookups go through the caching provider proxy, and unlike the aggregate request (`refresh=1`), relayed requests carry no refresh marker. A forced refresh can therefore still get an older proxy copy (`X-Cache: HIT`); how long the proxy keeps one can't be settled from this repository.: confirmed. TheAudioDB lookups go through the caching provider proxy, and only the aggregate request adds refresh=1. A relayed lookup carries no refresh marker, so a forced refresh can still get the proxy's older copy. How long the proxy keeps one can't be seen in this repository, and the 90-day local cache that caused the bug is now bypassed, so this stays minor.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/provider_proxy/routes.py:241: TheAudioDB lookups go through the caching provider proxy, and only the aggregate request adds refresh=1. A relayed lookup carries no refresh marker, so a forced refresh can still get the proxy's older copy. How long the proxy keeps one can't be seen in this repository, and the 90-day local cache that caused the bug is now bypassed, so this stays minor.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9585": {
@@ -7301,6 +7404,167 @@
    "backport": false
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9585\">server#9585</a> Test build: play over DLNA on a HiFi Rose without resetting the next track (S, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (07a70c9) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9586": {
+  "fingerprint": [
+   "2026-12-29T23:01:32Z",
+   "56f0440e1278c103ef5fc54f5b97556efb0fe164",
+   "3b2d933132202208076a47e5c50305847c5e3e64",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9586,
+   "title": "Fix the Home Assistant profile picture not loading on the local network",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "56f0440e1278c103ef5fc54f5b97556efb0fe164",
+   "base": "dev",
+   "size": "L",
+   "reviewed_head_sha": "56f0440e1278c103ef5fc54f5b97556efb0fe164",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": "PR must be open and not a draft; music_assistant/controllers/webserver/README.md is outside providers; music_assistant/controllers/webserver/auth.py is outside providers; music_assistant/controllers/webserver/helpers/auth_middleware.py is outside providers; music_assistant/controllers/webserver/helpers/auth_providers.py is outside providers; music_assistant/helpers/api.py is outside providers; tests/controllers/webserver/test_ingress_auth.py is outside providers; tests/helpers/test_redact_secrets.py is outside providers; must touch exactly one provider, touches ['hass', 'hass_auth']",
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/9586#pullrequestreview-6552624189",
+   "request_id": "server-9586-issue-8202583534",
+   "reviewed_at": "2026-12-29T23:01:34Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [
+    7728
+   ],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9586\">server#9586</a> Fix the Home Assistant profile picture not loading on the local network (L, ready to merge, draft)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of 56f0440._\n\nThe fix looks sound and has good test coverage. Only minor points remain, so there are no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9586#pullrequestreview-6552624189\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/webserver/helpers/auth_providers.py:855 The thumbnail helper re-encodes the picture without applying or keeping its EXIF orientation. A phone photo used as `/local/alice.jpg`, which the browser showed upright from its Home Assistant address, can now be stored sideways.: confirmed. The thumbnail helper never applies the EXIF orientation and saves the JPEG without it, so a rotated phone photo under /local/ can be stored sideways. It is cosmetic, and the helper already behaved this way.\n- [minor] music_assistant/providers/hass_auth/__init__.py:200 `ExternalIdentity.avatar_url` is documented as \"https only\" in `login_flow.py`, but it now holds a relative Home Assistant path here. Code that later uses the field as a URL would get a broken picture.: confirmed. The field is documented as https only but now holds a Home Assistant path. Nothing breaks: this provider's own resolve_user passes the path to get_or_create_ha_user, so it is never stored as a URL. Only the field's comment is out of date.\n- [minor] music_assistant/controllers/webserver/helpers/auth_providers.py:804 The new private helpers, from `_schedule_ha_picture` to `_takes_ha_picture`, have multi-line docstrings with parameter lists. The review guidelines ask for one-line docstrings on private methods.: confirmed. The four new private helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line. This is style only.\n\n_GPT_\n\n- [critical] music_assistant/controllers/webserver/helpers/auth_providers.py:877 The migration checks only the URL path, so a manually entered picture on another host with the same path or an `/api/image/serve/` prefix is silently overwritten. Verify that the URL belongs to the connected Home Assistant before replacing it.: rejected. The /api/image/serve/ prefix is Home Assistant's own image path, and the other branch needs exactly the same path as the user's current picture. A typed address on an unrelated host matching either is not plausible in normal use. Ordinary typed addresses are kept, which a test covers.\n- [minor] music_assistant/controllers/webserver/helpers/auth_providers.py:805 The four new private helpers have multiline docstrings with parameter lists. Use one-line docstrings for private helpers as required by the review guidelines.: confirmed. The four new private helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line. This is style only.\n- [minor] tests/controllers/webserver/test_ingress_auth.py:914 The three new private test helpers have multiline docstrings with parameter lists. Replace them with concise one-line docstrings.: confirmed. The three new private test helpers have multi-line docstrings with parameter lists. This is style only.\n\n_OHF-Sage_\n\n- [problem] music_assistant/controllers/webserver/helpers/auth_providers.py:840 `except Exception` covers the image read, the database read and the user update, and reports every failure only at debug level, so a real bug or a failed database write looks the same as an unreachable picture. Catch the expected fetch and conversion errors (e.g. `ClientError`, `TimeoutError`, `OSError`, `MediaNotFoundError`, `ProviderUnavailableError`, `InvalidDataError`) and let the rest surface through the task's own exception logging.: downgraded as minor. The broad catch is deliberate and carries a stated reason, as the repository does for other best-effort background work. It also sets the retry delay for any failure, which stops a read on every Ingress request. What remains is that an unexpected error is only logged at debug level.\n- [minor] music_assistant/providers/hass_auth/__init__.py:200 This puts a Home Assistant-relative path in `ExternalIdentity.avatar_url`, which is documented as `# https only` in `login_flow.py` and is stored as-is by `_create_user_for_identity` for other providers. Use a separate field for the path, or update the field's documented contract to allow it.: confirmed. The field is documented as https only but now holds a Home Assistant path. Nothing breaks: this provider's own resolve_user passes the path to get_or_create_ha_user, so it is never stored as a URL. Only the field's comment is out of date.\n- [minor] music_assistant/controllers/webserver/helpers/auth_providers.py:805 The new private helpers `_schedule_ha_picture`, `_store_ha_picture`, `_read_ha_picture` and `_takes_ha_picture` each have a multi-line docstring with a parameter list that mostly restates the typed signature. A one-line docstring is enough for each.: confirmed. The four new private helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line. This is style only.\n\n**Ready to post**\n\n```\nmusic_assistant/helpers/images.py:812: The thumbnail helper never applies the EXIF orientation and saves the JPEG without it, so a rotated phone photo under /local/ can be stored sideways. It is cosmetic, and the helper already behaved this way.\n```\n\n```\nmusic_assistant/providers/hass_auth/__init__.py:200: The field is documented as https only but now holds a Home Assistant path. Nothing breaks: this provider's own resolve_user passes the path to get_or_create_ha_user, so it is never stored as a URL. Only the field's comment is out of date.\n```\n\n```\nmusic_assistant/controllers/webserver/helpers/auth_providers.py:805: The four new private helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line. This is style only.\n```\n\n```\nmusic_assistant/controllers/webserver/helpers/auth_providers.py:840: The broad catch is deliberate and carries a stated reason, as the repository does for other best-effort background work. It also sets the retry delay for any failure, which stops a read on every Ingress request. What remains is that an unexpected error is only logged at debug level.\n```\n\n```\ntests/controllers/webserver/test_ingress_auth.py:914: The three new private test helpers have multi-line docstrings with parameter lists. This is style only.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9587": {
+  "fingerprint": [
+   "2026-12-29T23:12:25Z",
+   "9bfaf4986460d8fb47fea4aaab7c94f82ca73f7f",
+   "c706cfe0f66e17ab3627d162d62479513d1fee13",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9587,
+   "title": "Play a sync group over the output its leader prefers",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "9bfaf4986460d8fb47fea4aaab7c94f82ca73f7f",
+   "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": "9bfaf4986460d8fb47fea4aaab7c94f82ca73f7f",
+   "verdict": "not ready yet",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/9587#pullrequestreview-6552736809",
+   "request_id": "server-9587-issue-8202854520",
+   "reviewed_at": "2026-12-29T23:12:28Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9587\">server#9587</a> Play a sync group over the output its leader prefers (M, not ready yet, draft)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of 9bfaf49._\n\nOne critical regression: a group whose members have different outputs can silently lose a speaker when its leader has a preferred output. No backlog item is linked, and no test on a real device is confirmed yet.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9587#pullrequestreview-6552736809\n\n**Review per model**\n\n_Claude_\n\n- [critical] music_assistant/controllers/players/grouping_plan.py:1438 The leader's preference is applied per member, so a mixed group can now silently lose a speaker: if the leader prefers Sendspin, A has AirPlay and Sendspin and B only AirPlay, adding A then B puts A on Sendspin, B then switches the group to AirPlay, and `_of_domain` drops A without a log line. Before this change both joined on AirPlay, and B then A still works, so the result now depends on the order, which the players README rules out.: confirmed. The members are placed one by one. A member with both outputs is put on the leader's preferred Sendspin. A later AirPlay-only member finds no Sendspin output, so _select_grouping switches the group to AirPlay without moving the first one. protocol_leg then filters the first member's Sendspin id out through _of_domain, without a log line. Before this change both joined over AirPlay. Nothing in the join puts the dropped member back, and the new test only uses members that have both outputs.\n\n_GPT_\n\n- [critical] music_assistant/controllers/players/grouping_plan.py:1438 If the leader prefers Sendspin, the first member supports both Sendspin and AirPlay, and the second supports only AirPlay, this selects Sendspin first and then switches to AirPlay. `_of_domain` drops the first member instead of moving it to AirPlay, so a group that previously played on all speakers now loses one; select a shared protocol across the batch or remap earlier members when switching.: confirmed. The members are placed one by one. A member with both outputs is put on the leader's preferred Sendspin. A later AirPlay-only member finds no Sendspin output, so _select_grouping switches the group to AirPlay without moving the first one. protocol_leg then filters the first member's Sendspin id out through _of_domain, without a log line. Before this change both joined over AirPlay. Nothing in the join puts the dropped member back, and the new test only uses members that have both outputs.\n- [minor] music_assistant/controllers/players/grouping_plan.py:1430 The expanded private-method docstring should be a single line without parameter descriptions, e.g. `Return the leader's preferred compatible output pair, falling back to protocol priority.`: confirmed. The PR lengthens the docstring of a private method that already had a parameter list; the team's review guidelines ask for one line there.\n\n_OHF-Sage_\n\n- [critical] music_assistant/controllers/players/grouping_plan.py:1438 The leader's preference is applied per member, without checking that the rest of the group can use that output. If the leader prefers Sendspin, Kitchen has AirPlay and Sendspin, and a later member has only AirPlay, Kitchen is put on Sendspin, the later member switches the group to AirPlay, and `_of_domain` in `protocol_leg` silently drops Kitchen's Sendspin id. With AirPlay first by priority, both joined over AirPlay before this change; pick a preferred output all the members can use (or re-translate members already picked when the protocol switches), and add a mixed-member test in both orders.: confirmed. The members are placed one by one. A member with both outputs is put on the leader's preferred Sendspin. A later AirPlay-only member finds no Sendspin output, so _select_grouping switches the group to AirPlay without moving the first one. protocol_leg then filters the first member's Sendspin id out through _of_domain, without a log line. Before this change both joined over AirPlay. Nothing in the join puts the dropped member back, and the new test only uses members that have both outputs.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/players/grouping_plan.py:1430: The PR lengthens the docstring of a private method that already had a parameter list; the team's review guidelines ask for one line there.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9588": {
+  "fingerprint": [
+   "2026-12-29T23:13:04Z",
+   "39fe1c2a1885abe50acf98755188e55ba738ff41",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9588,
+   "title": "Resume the right song when a speaker group switches to Sendspin",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "39fe1c2a1885abe50acf98755188e55ba738ff41",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": "39fe1c2a1885abe50acf98755188e55ba738ff41",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/9588#pullrequestreview-6552788780",
+   "request_id": "server-9588-issue-8202998796",
+   "reviewed_at": "2026-12-29T23:18:09Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9588\">server#9588</a> Resume the right song when a speaker group switches to Sendspin (S, almost ready, draft)</summary>\n\n_Entry built in the 23:17 UTC, Dec 29 run from the review of 39fe1c2._\n\nNo requested changes: the old Sendspin leader drops its stale song after a leader switch, and a test covers it. No test on real hardware is confirmed yet.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9588#pullrequestreview-6552788780\n\n</details>\n\n",
   "carried": false
  },
  "support#6763": {
