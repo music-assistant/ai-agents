@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "43f2f2c5230fb12c47f35fc25c7dc958e74ba76f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/MediaImage.vue",
+   "line": 18,
+   "explanation": "The artwork image uses a plain `transition-opacity`, while the placeholder on line 9 uses `motion-safe:transition-opacity`. Users who prefer reduced motion still get the 300ms fade-in, while the placeholder disappears instantly; use `motion-safe:` here too, as `NowPlayingCover.vue` does.",
+   "principle": "Keep new UI consistent with equivalent existing views, including animations.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1564#issuecomment-4045693528"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/MediaImage.vue",
+   "line": 40,
+   "explanation": "Neither consumer (`MediaItemThumb`, `MediaItemImages`) passes `imageClass` or listens to the `load`/`error` emits, and both pass only `loading=\"lazy\"`, which is already the default. Drop this unused API and add it when a caller needs it.",
+   "principle": "Avoid speculative flexibility; prefer not introducing abstractions without real consumers.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/MediaImage.test.ts",
+   "line": 63,
+   "explanation": "This test is meant to cover the loading-state reset, but the placeholder `<img>` is rendered whenever `placeholderSrc` is set, so the assertion passes even if the `src` watcher is removed. Assert that the placeholder no longer has `opacity-0` and that the new image does.",
+   "principle": "Unit tests must cover the edge cases of the behavior they ship with.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/MediaItemThumb.test.ts",
+   "line": 48,
+   "explanation": "The new `size` parameter of `mountThumb` is never passed by any test; the sizing test calls `mount` directly instead. Remove the parameter or use the helper in that test.",
+   "principle": "Prefer the simplest solution that works and keep the code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  }
+ ],
+ "request_id": "frontend-3796-push-43f2f2c5230f",
+ "seconds": 108.83063611800002,
+ "credits": 85.36202
+}
