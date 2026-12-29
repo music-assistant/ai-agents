@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c4ff88d2cd18aa0e3e6b56bf48cb699d362a56d6",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src-tauri/src/room_correction.rs",
+   "line": 119,
+   "explanation": "The capture destination comes from the session supplied to `configure_sendspin`, not the selected server validated by `start_room_correction_capture`. Validate the session's server origin against the selected server before streaming microphone audio, so the recording cannot be sent to a different destination."
+  },
+  {
+   "severity": "problem",
+   "file": "src-tauri/src/lib.rs",
+   "line": 1731,
+   "explanation": "`list_audio_inputs` has no selected-server or caller check, although both capabilities grant it to every HTTP and HTTPS origin. Unrelated pages loaded in the webview, including sign-in pages, can enumerate microphone names, stable device identifiers and channel counts."
+  },
+  {
+   "severity": "problem",
+   "file": "src-tauri/src/room_correction.rs",
+   "line": 266,
+   "explanation": "Once a frame send stalls, the loop cannot receive a stop request until the send finishes or the task is aborted three seconds later. This keeps the microphone active after hiding the window or logging out; the existing stalled-connection test never queues a frame, so it misses this case."
+  },
+  {
+   "severity": "problem",
+   "file": "src-tauri/src/room_correction.rs",
+   "line": 345,
+   "explanation": "The ALSA plugin heuristic applies on every platform and treats every input supporting 64 or more channels as a plugin. A real multichannel interface offering a smaller default configuration will consequently hide valid recording channels from the wizard."
+  }
+ ],
+ "request_id": "desktop-app-294-push-c4ff88d2cd18",
+ "seconds": 28.596084609000002,
+ "credits": 35.70232
+}
