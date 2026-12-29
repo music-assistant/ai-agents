@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7012a29a9a86a71e98f31862e68d9f6dc7238350",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "room-correction/src/androidMain/kotlin/io/music_assistant/client/data/roomcorrection/AudioRecordMeasurementMicrophone.kt",
+   "line": 148,
+   "explanation": "AudioEffect.setEnabled(false) can return an error without throwing, for example when another client controls the effect. The recorder only logs the resulting state and continues even if processing remains enabled, producing an invalid room measurement."
+  },
+  {
+   "severity": "critical",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 202,
+   "explanation": "Checking only the port type cannot distinguish the bottom microphone from other built-in microphones. If iOS rejects the preferred data source or switches it during recording, this check still succeeds and the measurement can use the wrong microphone or combine multiple microphones."
+  },
+  {
+   "severity": "problem",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 197,
+   "explanation": "The unlimited channel retains every PCM chunk when the consumer falls behind, such as during a stalled socket write. Use a bounded buffer and explicitly fail the measurement on overflow rather than accumulating stale audio indefinitely."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/iosMain/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophone.kt",
+   "line": 199,
+   "explanation": "The private helpers precede the internal saveSession method. Move saveSession above the private methods to follow the project's method ordering convention."
+  },
+  {
+   "severity": "minor",
+   "file": "room-correction/src/iosTest/kotlin/io/music_assistant/client/data/roomcorrection/AvAudioMeasurementMicrophoneTest.kt",
+   "line": 20,
+   "explanation": "The private set and record helpers precede the public test methods. Move them below the tests to follow the project's method ordering convention."
+  }
+ ],
+ "request_id": "mobile-app-1624-push-7012a29a9a86",
+ "seconds": 27.303275008000014,
+ "credits": 31.32648
+}
