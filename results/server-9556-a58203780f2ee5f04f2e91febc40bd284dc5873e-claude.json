@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a58203780f2ee5f04f2e91febc40bd284dc5873e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Recency keys for both the playlog rows and the candidate tracks are built by the same _song_keys helper at runtime, so both sides get the new title cleanup and no stored key goes stale.",
+   "file": "music_assistant/controllers/music/recency.py",
+   "line": 193
+  },
+  {
+   "fact": "compare_track_title cleans both titles with the same function before comparing, so its callers (track matching, share, MusicBrainz, ListenBrainz, local files and trivia) never compare an old-style title with a new-style one.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 743
+  },
+  {
+   "fact": "The Last.fm lookup compares a cleaned name with a library track name. Standard title parsing already removes a spaced hyphen suffix that holds a version word anywhere, so the wider suffix match brings the two closer together.",
+   "file": "music_assistant/helpers/util.py",
+   "line": 841
+  },
+  {
+   "fact": "The AcoustID lookup normalizes the library title and the MusicBrainz title through the same helper, so both sides change together.",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 1637
+  },
+  {
+   "fact": "The free-text quiz check cleans both the submitted and the expected answer, so hyphenated titles stay comparable.",
+   "file": "music_assistant/providers/music_quiz/matching.py",
+   "line": 29
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The title cleanup now handles the reported suffix, keeps hyphenated words intact and only counts a featured artist credit right after the dash, with tests for each case.",
+ "request_id": "server-9556-issue-8170879790",
+ "seconds": 65.34574852099999,
+ "credits": 55.26584
+}
