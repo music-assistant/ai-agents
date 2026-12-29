@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2d39a0c1b61ecfd659740fc7c9bc4218f64886b1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/constants.py",
+   "line": 445,
+   "explanation": "`STREAMDETAILS_HLS_VARIANT_KEY` has no comment of its own and sits directly under the one for `STREAMDETAILS_HLS_START_SECONDS_KEY`, so that comment seems to cover both. The other `StreamDetails.data` keys here each say what they hold.",
+   "fix": "Add a short comment, such as: `# StreamDetails.data key with the url of the backup HLS variant a radio station plays, preferred when it restarts.`"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/radio.py",
+   "line": 636,
+   "explanation": "`get_hls_radio_start()` now raises `MediaNotFoundError` on a 404, while every other failed request still returns the default start. The docstring doesn't mention this, so a new caller could miss that it has to handle it.",
+   "fix": "Add `:raises MediaNotFoundError: If the media playlist returns 404.` to the docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_hls_substream() still returns the first, highest-bandwidth variant. Without a preferred url, get_hls_variants() always puts that one first, so the BBC Sounds, format probe and non-radio HLS callers get the same result as before.",
+   "file": "music_assistant/controllers/streams/radio.py",
+   "line": 407
+  },
+  {
+   "fact": "The new MediaNotFoundError from get_hls_radio_start() is caught by its only non-test caller, get_hls_radio_source(), which falls back to the preferred url when every variant returns 404.",
+   "file": "music_assistant/controllers/streams/radio.py",
+   "line": 474
+  },
+  {
+   "fact": "hls_start_seconds is still written to the stream details data before radio playback starts, so the SiriusXM, BBC Sounds and ARD Audiothek code that reads it keeps working.",
+   "file": "music_assistant/controllers/streams/radio.py",
+   "line": 483
+  },
+  {
+   "fact": "keep_title_state() was renamed to keep_radio_state(). Its only caller was updated and no reference to the old name remains.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5901
+  }
+ ],
+ "unread": [],
+ "summary": "The backup playlist fallback works at startup and on restart, and other HLS callers keep their behavior. There are only two minor documentation points.",
+ "request_id": "server-9567-push-2d39a0c1b61e",
+ "seconds": 61.936127643000006,
+ "credits": 66.6025
+}
