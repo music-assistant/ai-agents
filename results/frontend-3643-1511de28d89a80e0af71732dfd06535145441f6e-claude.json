@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1511de28d89a80e0af71732dfd06535145441f6e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/lyrics/useLyricsScroll.ts",
+   "line": 89,
+   "explanation": "resetScroll doesn't clear focusedLine, and Firefox and Safari fire no blur event when a focused element is removed. If a lyric has keyboard focus when the track changes, the old index stays: scrolling the next song never returns to the current line by itself, and Tab can't reach the lyrics if that index is a break or past the end.",
+   "fix": "Clear focusedLine when the lyrics or media item change and when the line buttons are removed, but not in resumeFollowing, where the line can still have focus. Add a test for a track change with a focused line."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 103,
+   "explanation": "The 'Back to current lyric' button is centred with -translate-x-1/2. PlayerTimeline.vue notes that Android TV's Chrome ignores the standalone translate property this emits, so there the button starts at the middle and sits off-centre to the right.",
+   "fix": "Centre it without translate, for example with inset-x-0 mx-auto w-fit instead of left-1/2 -translate-x-1/2."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Both party view uses of LyricsViewer leave out interactive and canSeek, so they get no scroll handling, line buttons or return button and only follow playback.",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 164
+  },
+  {
+   "fact": "The synced-content class is kept on the lyrics content, so the party view's :deep() padding rules still apply, and the scroll position is measured from the rendered line, which includes that padding.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 47
+  },
+  {
+   "fact": "playerCommandSeek only gains an optional third argument and now returns the promise it used to drop. Existing callers pass two arguments, so they send the same command and keep the global error toast.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2606
+  }
+ ],
+ "unread": [],
+ "summary": "Scrolling and seeking hold up well, and the party views keep following playback without the new controls. One problem remains with stale keyboard focus after a track change, plus one minor point about centring the button on Android TV.",
+ "request_id": "frontend-3643-push-1511de28d89a",
+ "seconds": 162.451574176,
+ "credits": 92.88858
+}
