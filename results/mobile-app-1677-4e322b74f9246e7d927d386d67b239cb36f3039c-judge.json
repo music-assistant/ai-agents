@@ -1,0 +1,130 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4e322b74f9246e7d927d386d67b239cb36f3039c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Resolves are serialized only within one browse. The home search can run alongside the browse on the Sendspin settings or connect screen, and before API 34 the second resolve fails and is not retried. After 8 seconds a device at home then counts as away and the local player is saved as the selection. It needs an older Android version and overlapping searches, so it is a problem rather than a critical.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/discovery/NsdMdnsBrowser.kt",
+    "line": 69
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The empty list is sent before onDiscoveryStarted, which differs from the browser contract. Discovery normally starts almost at once compared with the 8-second timeout, a failed start ends the search with an error, and a late answer still restores home.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/discovery/NsdMdnsBrowser.kt",
+    "line": 54
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The old HOME value can remain for about three seconds after returning to the screen. It only lets the user turn on the setting for a server that was visible earlier, and the home detector still decides separately whether the device is away.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/LocalOnlyAwayViewModel.kt",
+    "line": 39
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "In local-only mode pageable admits an unreachable local player, and displayedPlayers feeds the media service signals without checking reachability. A retained queue item keeps the service running, and a stale playing state keeps the Wi-Fi lock, while isSessionEligible rejects the same player. This breaks the guarantee documented on displayedPlayers.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/PlayerData.kt",
+    "line": 109
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A failed iOS server search must not switch the app to away mode.",
+    "raised_by": [
+     "review-5082269444"
+    ],
+    "settled_by": [
+     "issue-8175659124"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The setting must explain why it is disabled when the iOS browser sends no result.",
+    "raised_by": [
+     "review-5082269451"
+    ],
+    "settled_by": [
+     "issue-8175659124"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Android must notice a Wi-Fi change underneath an always-on VPN.",
+    "raised_by": [
+     "review-5082269457"
+    ],
+    "settled_by": [
+     "issue-8175659124"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The iOS Shortcuts picker must keep the other players while away.",
+    "raised_by": [
+     "review-5082269461"
+    ],
+    "settled_by": [
+     "issue-8175659124"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @formatBCE! The opt-in away mode is well contained and tested, and all four earlier requests are fixed. Two Android issues still need attention.\n\n**Requested changes**\n\n1. [PROBLEM] On Android 13 and older, overlapping server searches can switch the app to away mode while the user is at home (see the comment on `HomeDetector.kt`).\n2. [PROBLEM] While away, a disconnected local player can keep Android's media service running and Wi-Fi awake (see the comment on `PlayerData.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/HomeDetector.kt",
+    "line": 117,
+    "body": "[PROBLEM] On Android 13 and older, if the Sendspin settings or connect screen is already looking up a server's address, the home search can lose its turn without retrying. After eight seconds, the app can decide the user is away even at home and save this device as the selected player. In `NsdMdnsBrowser.kt` at line 69, queue address lookups across all searches so only one runs at a time, and start each lookup's timeout after it gets its turn.",
+    "suggestion": null
+   },
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/PlayerData.kt",
+    "line": 109,
+    "body": "[PROBLEM] While away, the local player stays on this list even if its audio connection drops. An item left in its queue can then keep Android's media service running, and an outdated playing status can keep Wi-Fi awake. Keep the player visible and selected, but filter players using `isSelectable` in `PlaybackSignals.kt` so unreachable players don't affect the media service.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems need fixing: overlapping server searches on older Android versions can wrongly mark the device as away, and an unreachable local player can keep the media service and Wi-Fi lock active. The four earlier requested changes are fixed."
+ },
+ "request_id": "mobile-app-1677-push-4e322b74f924",
+ "seconds": 130.50190344799995,
+ "credits": 88.70478
+}
