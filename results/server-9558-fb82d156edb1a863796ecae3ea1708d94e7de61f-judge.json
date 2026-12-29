@@ -1,0 +1,103 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fb82d156edb1a863796ecae3ea1708d94e7de61f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The gap is real. When two albums of one source list a track that has no library row, the merged entry carries only its own mapping, so the other copy's id is dropped and the lowest id still plays. This can happen in normal use: a library album can be linked to two editions on one streaming service, and album tracks are not added to the library by default. It is not critical: tracks in the library work, the old choice is kept rather than broken, and the backlog item is about library tracks.",
+    "file": "music_assistant/controllers/music/media/album_tracks.py",
+    "line": 80
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. Style only.",
+    "file": "music_assistant/controllers/player_queues/media_resolver.py",
+    "line": 1571
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is a deliberate limit, stated in the PR description and the README. It applies only when albums are set to play just their library tracks, where the source listings that show which copies belong to the album are not fetched. The behaviour there is unchanged.",
+    "file": "music_assistant/controllers/music/media/album_tracks.py",
+    "line": 93
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A player or Sendspin set that plays more than two channels gets the surround copy, a stereo player the stereo copy.",
+    "status": "met",
+    "evidence": "For albums: music_assistant/controllers/player_queues/media_resolver.py:1563 ranks the copies under the queue's policy; covered by test_an_album_plays_the_copy_of_each_track_that_ranks_first_on_its_source for both player types."
+   },
+   {
+    "requirement": "Automatic, no setting. A source you picked yourself, \"prefer local\" and your own accounts still come first; quality decides after that.",
+    "status": "met",
+    "evidence": "The PR adds no setting. The album's source is still chosen by select_container_source (music_assistant/controllers/streams/stream_sources.py:282); the new ranking only picks among the copies on one source."
+   },
+   {
+    "requirement": "Also for an album that has both copies on one source.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/media_resolver.py:1563, for library tracks; tests cover two folders in either order and one folder with both files."
+   },
+   {
+    "requirement": "A group that plays in stereo gets the stereo copy.",
+    "status": "met",
+    "evidence": "The album choice uses read_stream_source_policy for the queue (music_assistant/controllers/streams/stream_sources.py:311); test_the_sources_of_a_queue_are_ranked_for_stereo_on_a_group covers groups."
+   },
+   {
+    "requirement": "server: the source selection ranks on the channels of the player, for tracks, albums and the upgrade to a better source.",
+    "status": "not-applicable",
+    "evidence": "Already in the base branch this PR is stacked on (#9557); this PR covers the choice between copies on one source."
+   },
+   {
+    "requirement": "server: an album with two copies of a track on one source picks by that rule.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/media_resolver.py:1563, for library tracks; covered by test_an_album_plays_the_copy_of_each_track_that_ranks_first_on_its_source and test_a_track_the_surround_folder_lacks_plays_from_the_stereo_folder."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This meets the album playback requirements in music-assistant/backlog#790 for library tracks. There's one gap left for tracks outside the library.\n\n**Requested changes**\n\n1. [PROBLEM] When one source lists a track outside the library on two editions of an album, Music Assistant can still play the lower-quality copy (see the comment on `album_tracks.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/album_tracks.py",
+    "line": 80,
+    "body": "[PROBLEM] If a library album links to both the CD and hi-res editions on one service, merging the listings for a track outside the library drops the second copy's ID. The copy with the lowest ID then plays even if the other one would sound better. Keep each matching entry with its own source ID so Music Assistant can compare both copies, and add a test with two editions on the same source.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Server: an album with two copies of a track on one source plays the copy that fits the player's channels, then the best quality. The channel ranking itself is in #9557.",
+    "draft": null
+   }
+  },
+  "summary": "The album requirements are met for library tracks. One problem remains: a track outside the library that a source lists through two editions still plays the copy with the lowest id."
+ },
+ "request_id": "server-9558-issue-8171158383",
+ "seconds": 104.80601229199999,
+ "credits": 84.64072
+}
