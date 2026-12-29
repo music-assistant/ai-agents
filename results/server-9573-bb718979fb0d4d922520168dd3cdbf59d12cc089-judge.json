@@ -11,19 +11,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The gap is real but narrow. While the group has a leader it lists only that leader's live members, so the controller drops the removal of an offline speaker before set_members sees it. It takes a group kept on by Fake power control, without a leader, and a speaker the automatic cleanup never recorded as away. Then the first removal does nothing, but a second one works. The usual removal of an offline speaker from a switched-on group is covered by a test.",
+    "reason": "The code does treat the first removal of an offline member as a lost connection when that member was never recorded as away. It only shows in a narrow case: Fake power control keeps the group on without a leader, and the speaker was already offline before that. While the group has a leader, it lists only the leader's live members, so there is nothing to take out, and a maintainer already waived a direct API call for that case. A second removal works, and a group that is neither on nor in a session removes the member at once.",
     "file": "music_assistant/providers/sync_group/player.py",
     "line": 830
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "While the group plays, the app doesn't list an offline speaker, so the user has nothing to take out. The maintainer settled that case on the PR and GROUP-61 describes it. The sentence follows the one about a switched-on group that plays nothing, where it normally holds. Naming that condition would be clearer, but the text doesn't mislead in normal use.",
-    "file": "music_assistant/providers/sync_group/README.md",
-    "line": 116
    },
    {
     "ids": [
@@ -31,7 +21,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "reason": "The new private method has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. This is style only.",
     "file": "music_assistant/providers/airplay/provider.py",
     "line": 588
    },
@@ -41,9 +31,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private test helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line.",
+    "reason": "The new private test helper has a multi-line docstring with parameter descriptions. This is style only, in test code.",
     "file": "tests/scenarios/test_member_left_by_itself.py",
     "line": 108
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The sentence is broader than the behaviour, because a direct API removal during playback is dropped and the speaker rejoins. In normal use a playing group doesn't list an offline speaker, so a user can't take it out then. The maintainer waived that case and had GROUP-61 in SCENARIOS.md describe it. The sentence also directly follows the one about a group that Fake power control keeps on, where it holds for a member that dropped off while the group was on. Clearer wording would be nice to have.",
+    "file": "music_assistant/providers/sync_group/README.md",
+    "line": 116
    }
   ],
   "spec": [],
@@ -60,14 +60,12 @@
     "status": "waived"
    },
    {
-    "point": "A paused or idle dynamic Sync Group kept on by Fake power control can lose speakers for good when they disconnect after the leader.",
+    "point": "A paused or idle dynamic Sync Group with Fake power control switched on can lose speakers for good when they disconnect after the leader.",
     "raised_by": [
      "review-5089290552",
      "pullreview-6549175612"
     ],
-    "settled_by": [
-     "pullreview-6550487041"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -77,7 +75,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good, and the scenario tests cover the main reconnection cases well.\n\nThe earlier issue is fixed: a paused or idle dynamic Sync Group with Fake power control enabled now keeps speakers in the group even if they disconnect after the leader.\n\nWe have no changes to request. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good, and the scenario tests cover the main reconnection cases well.\n\nThe earlier issue is fixed: with Fake power control enabled, a paused or idle dynamic Sync Group now keeps its speakers even when the leader disconnects first.\n\nWe have no changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -91,9 +89,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are requested; only minor points remain. The earlier requested change is fixed, and a test on a real speaker is not yet confirmed."
+  "summary": "No changes to request: the remaining points are minor, and the earlier points are fixed or waived. A test on real hardware is not confirmed yet."
  },
- "request_id": "server-9573-issue-8199710823",
- "seconds": 67.50319316100001,
- "credits": 69.52978
+ "request_id": "server-9573-issue-8197552185",
+ "seconds": 70.632456011,
+ "credits": 74.3571
 }
