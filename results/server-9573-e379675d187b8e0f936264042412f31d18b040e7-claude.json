@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e379675d187b8e0f936264042412f31d18b040e7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 824,
+   "explanation": "While a dynamic group plays, the user can't take out an offline member: if the leader still lists it, `dropped_off` keeps it like the automatic cleanup does; otherwise `_accept_removals` (grouping_plan.py:2036) silently filters the request out, as `group_members` no longer lists it. The speaker rejoins the music once it is back, contrary to \"A speaker the user takes out stays out\" and GROUP-61.",
+   "fix": "Tell a requested removal apart from the availability cleanup (ChangeKind.LEAVE): keep the member only for the cleanup, and let a request for a member the group still tracks reach the group and drop it. Extend test_an_offline_member_is_removed_from_a_group_player to bring Office back while the group plays and check that it stays out."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The re-add now also runs for dynamic groups, but skips members noted as having left by themselves, so a speaker taken out in a vendor app is not pulled back before it is dropped.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2632
+  },
+  {
+   "fact": "An online member the user removes is still deleted from the tracked member list, which is the list a dynamic group re-adds from, so it stays out.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 866
+  },
+  {
+   "fact": "When every remaining member is offline, the debounced re-form finds no leader and stops the queue, so keeping offline members does not leave the queue running.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2775
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a user can't take an offline speaker out of a playing dynamic group, so it rejoins once it is back. The rest of the change holds up on reading.",
+ "request_id": "server-9573-issue-8192094030",
+ "seconds": 187.55499026799998,
+ "credits": 132.8875
+}
