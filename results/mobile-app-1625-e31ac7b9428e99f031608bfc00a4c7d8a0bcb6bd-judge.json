@@ -1,0 +1,185 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e31ac7b9428e99f031608bfc00a4c7d8a0bcb6bd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The client handles answers and events in the order they arrive on one connection, so a stale result needs the server to send an older session/get snapshot after a newer event, in the brief moment after a reconnect. The design also names session/get as a source of state after a reconnect. A guard would be optional hardening.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 348
+   },
+   {
+    "ids": [
+     "A2",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The countdown does start without checking the session again, but this needs a reading, an end or a restart while level/start is still unanswered. The effect is a countdown that clears itself within three seconds, or at the next session update that no longer needs it. It does not start noise or open the microphone.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 150
+   },
+   {
+    "ids": [
+     "A3",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No caller passes onError, and sessionCommand has only stopLevel as a caller. This is a small optional cleanup with no effect on behaviour.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+    "line": 371
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A reconnect keeps the same connection type. Changing from direct to remote goes through the server switcher, which disconnects first, and that disconnect clears the room correction page and its open question.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/TopLevelNavRoot.kt",
+    "line": 141
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The backlog does not grow without end on a stalled link: runCapture fails the capture after 12 seconds without a server message, which ends the recorder. Audio from before ready is dropped, and measuring only runs over a direct connection, where a link that stays slower than one microphone stream is not realistic.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 87
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Follow the session events off the main thread while still subscribing before the get is sent, and make the same change in #1628.",
+    "raised_by": [
+     "review-5027207078"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the original failure reason when the app reconnects after a measurement failed.",
+    "raised_by": [
+     "review-5039433185",
+     "pullreview-6487940275",
+     "pullreview-6490816774"
+    ],
+    "settled_by": [
+     "review-5046681132",
+     "review-5046706463"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Listen for session updates before sending the start request.",
+    "raised_by": [
+     "review-5039433204",
+     "pullreview-6487940275",
+     "pullreview-6490816774"
+    ],
+    "settled_by": [
+     "review-5046681559",
+     "review-5046706663"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the microphone closed when the check for another recording phone fails.",
+    "raised_by": [
+     "review-5039433209",
+     "pullreview-6487940275",
+     "pullreview-6490816774"
+    ],
+    "settled_by": [
+     "review-5046682001",
+     "review-5046706886"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Do not start the test noise at the old volume after the server refused the chosen one.",
+    "raised_by": [
+     "review-5046747504",
+     "pullreview-6496862099"
+    ],
+    "settled_by": [
+     "review-5047704099",
+     "review-5047750027"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Clear an earlier volume error once the server accepts the latest volume.",
+    "raised_by": [
+     "review-5048993161",
+     "pullreview-6499614039"
+    ],
+    "settled_by": [
+     "review-5049314078",
+     "review-5049362434"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Send Stop without waiting for a volume change that is still on its way.",
+    "raised_by": [
+     "review-5079082361",
+     "pullreview-6536763570"
+    ],
+    "settled_by": [
+     "review-5079502399",
+     "review-5079552726"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm a test on a real Android phone or iPhone.",
+    "raised_by": [
+     "issue-8012704913"
+    ],
+    "settled_by": [
+     "issue-8034482034",
+     "issue-8034580018"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8034482034"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! This looks good, and all six earlier requests are now fixed. A maintainer will take it from here.\n\nReconnecting preserves the reason a measurement failed. The app listens for updates before asking the server to start, and the microphone stays off if the app can't check whether another phone is recording.\n\nIf the server rejects the chosen volume, the app tries again before playing the test noise. Accepting a new volume clears the earlier error, and Stop no longer waits for a volume change.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone or iPhone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the remaining confirmed points are minor, and all six earlier requests are fixed. One maintainer's point about the main thread was answered by the author but not yet accepted by that maintainer."
+ },
+ "request_id": "mobile-app-1625-push-e31ac7b9428e",
+ "seconds": 123.11981655000005,
+ "credits": 90.68516
+}
