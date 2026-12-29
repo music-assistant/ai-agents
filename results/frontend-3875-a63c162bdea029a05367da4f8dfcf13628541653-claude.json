@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a63c162bdea029a05367da4f8dfcf13628541653",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/login/LoginShell.vue",
+   "line": 3,
+   "explanation": "This comment says a class like mb-6 is also one of Vuetify, whose rule beats the phone variant, which is no longer true with the utilities off. Similar outdated comments remain in other files, such as src/components/ui/button/index.ts (lines 20 and 25), PlayerSettingsHeader.vue and ProviderRow.vue, and they tell contributors to keep workarounds that are no longer needed.",
+   "fix": "Remove or reword the comments about Vuetify's utility classes, here or in a follow-up. The workaround classes themselves can stay."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No Vuetify component tags, component imports or directives were found in src, so no Vuetify component there depends on the removed utility and colour classes.",
+   "file": "src/plugins/vuetify.scss",
+   "line": 4
+  },
+  {
+   "fact": "The active queue button in the player bar keeps its primary colour: it now sets data-active, which matches the global rule that outranks the muted .player-control-button colour.",
+   "file": "src/styles/style.css",
+   "line": 226
+  },
+  {
+   "fact": "Text on surfaces that got their colour from Vuetify's bg-* classes now inherits the app's own foreground colour, which is set on html and so also reaches dialogs and sheets rendered outside the app root.",
+   "file": "src/styles/global.css",
+   "line": 18
+  },
+  {
+   "fact": "The shared dialog header merges its classes with cn(), so callers passing text-left still replace the new text-center base, and the listen prompt stays centred through sm:text-center.",
+   "file": "src/components/ui/dialog/DialogHeader.vue",
+   "line": 13
+  },
+  {
+   "fact": "Empty has md:p-12 as its base, which now applies next to a caller's own py-*. The callers that set a smaller or larger vertical padding now repeat it for md, so they keep their look.",
+   "file": "src/components/ui/empty/Empty.vue",
+   "line": 15
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found by reading the code; nothing was run or rendered. One minor point: several comments still describe Vuetify utility classes that this PR switches off.",
+ "request_id": "frontend-3875-push-a63c162bdea0",
+ "seconds": 252.785866124,
+ "credits": 158.79856
+}
