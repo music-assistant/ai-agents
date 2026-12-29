@@ -6,45 +6,45 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The link comes from the QR code, which the server builds with a full code, so a code of the wrong length isn't expected in normal use. If one does turn up, the dialog opens on the code entry with the characters filled in and Continue disabled until the code is complete. Nothing is approved without the user checking the device and its code.",
+    "reason": "The device's QR link carries the server's own 8-character code, so a short or overlong code needs a hand-edited or damaged link. A short code still opens the entry form with the partial code filled in and Continue disabled. An overlong one is cut to 8 characters and checked by the server, and the user still has to compare the code and choose Allow. No plausible failure in normal use.",
     "file": "src/composables/useDeviceSignIn.ts",
     "line": 37
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The failures aren't swallowed: the dialog stays open and shows the server's reason, or a general message, next to the form, and clears it on the next try. The global toast is suppressed on purpose to avoid a duplicate, as other account calls do, and LocalFolderDialog also shows its errors inline. A second toast would only repeat the message.",
+    "reason": "Failures are not swallowed: every failed lookup, approval or denial shows the server's reason, or a general message, in the open dialog through FieldError, which has role=alert. The dialog stays open on failure, so a toast would repeat the same text. LocalFolderDialog.vue already uses this pattern, and the dialog tests cover the error texts.",
     "file": "src/components/DeviceSignInDialog.vue",
     "line": 67
    }
   ],
   "spec": [
    {
-    "requirement": "Web: approve a device through the link of the QR code.",
+    "requirement": "Web: approve through the link of the QR code.",
     "status": "met",
-    "evidence": "src/App.vue:456 takes the code from the address after sign-in and opens the dialog; covered by 'a link to sign in a device' in tests/App.test.ts."
+    "evidence": "src/App.vue:457 takes the code from the address after sign-in and opens the dialog; covered by 'a link to sign in a device' in tests/App.test.ts"
    },
    {
-    "requirement": "Web: approve a device by entering the code under Profile > Security.",
+    "requirement": "Web: approve by entering the code under Profile > Security.",
     "status": "met",
-    "evidence": "src/views/profile/SecuritySettings.vue:7 shows the card that opens the dialog; covered by tests/components/DeviceSignIn.test.ts and tests/components/DeviceSignInDialog.test.ts."
+    "evidence": "src/views/profile/SecuritySettings.vue:7 shows the card that opens the code dialog; covered by tests/components/DeviceSignIn.test.ts and tests/components/DeviceSignInDialog.test.ts"
    },
    {
     "requirement": "The device is signed in as the user who approves it.",
     "status": "met",
-    "evidence": "The web part is in src/composables/useDeviceSignIn.ts:67, which approves as the current user, and the dialog names that account; covered by tests/components/DeviceSignInDialog.test.ts. Issuing the token is server work."
+    "evidence": "The web part is in src/composables/useDeviceSignIn.ts:67, which approves as the current user, and the dialog names that account; covered by tests/components/DeviceSignInDialog.test.ts. Issuing the sign-in is in music-assistant/server#9563."
    },
    {
     "requirement": "Typing a password on the device stays possible.",
     "status": "not-applicable",
-    "evidence": "This is part of the device's own app; this PR covers only the web app."
+    "evidence": "This is part of the Apple TV app (music-assistant/tvos#46)."
    },
    {
     "requirement": "Models: the two models of a device sign-in.",
@@ -52,12 +52,12 @@
     "evidence": "Covered by music-assistant/models#557."
    },
    {
-    "requirement": "Server: the start, poll, get, approve and deny commands.",
+    "requirement": "Server: start and poll for the device, and get, approve and deny for the user who approves.",
     "status": "not-applicable",
     "evidence": "Covered by music-assistant/server#9563."
    },
    {
-    "requirement": "Apple TV: code and QR screen, polling, token in the Keychain and the password form as second option.",
+    "requirement": "Apple TV: code and QR screen, polling, token in the Keychain, the password form as second option.",
     "status": "not-applicable",
     "evidence": "Covered by music-assistant/tvos#46."
    },
@@ -89,13 +89,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The web part of music-assistant/backlog#199: approving a device through the link of its QR code, or by entering its code under Profile > Security.",
+    "covers": "The web part of music-assistant/backlog#199: approve or deny a device sign-in through the link of the QR code, or by entering the code under Profile > Security.",
     "draft": null
    }
   },
-  "summary": "No changes needed; the web app requirements of the backlog item are met."
+  "summary": "No changes needed: both findings were rejected after checking the code. The web app requirements of the linked backlog item are met."
  },
- "request_id": "frontend-3857-push-2d00db9ce9da",
- "seconds": 35.68764245900002,
- "credits": 47.38484
+ "request_id": "frontend-3857-issue-8185739091",
+ "seconds": 47.186929813000006,
+ "credits": 49.59266
 }
