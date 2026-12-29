@@ -6,173 +6,196 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Already raised on this same commit as a problem, and the code is unchanged. The release workflow writes storeFile relative to androidApp/, but file() here resolves it against wearApp/.",
+    "reason": "Already raised as a problem on this same head. The workflow writes storeFile relative to androidApp/, while file() here resolves it against wearApp/. It only affects release builds of the watch app.",
     "file": "wearApp/build.gradle.kts",
     "line": 55
    },
    {
     "ids": [
-     "B10",
-     "C2"
+     "A10",
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Already raised on this same commit as a problem, and the code is unchanged. The server and token only come from the Android phone app, yet the manifest declares the watch app standalone.",
+    "reason": "Already raised as a problem on this same head. The server and token only come from the Android phone app, so the standalone flag is wrong.",
     "file": "wearApp/src/main/AndroidManifest.xml",
     "line": 27
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Already raised on this same commit as a problem, and the code is unchanged. Only a completed handshake refreshes the data; nothing clears it on sign-out or a rejected token.",
+    "reason": "Already raised as a problem on this same head. Only a completed handshake reloads the data, and nothing clears it on sign-out or a rejected token.",
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
     "line": 106
    },
    {
     "ids": [
-     "C8"
+     "B4"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Already raised on this same commit as a problem, and the code is unchanged. QUEUE_UPDATED only updates the queue state and never reloads the 100-row window.",
+    "reason": "The state only changes to Reconnecting after the delay, so controls stay enabled with no connection. The attempt counter never resets after a successful connection, so later drops can wait up to 15 seconds. It recovers on reconnect, so it is not critical.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+    "line": 203
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The pending map is shared, but the old loop's cleanup would have to finish after the new socket has connected and sent a request. That window is narrow, and a failed authentication is retried.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+    "line": 248
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The row is removed locally first, and a failed request is only logged, with no reload. The queue itself is unharmed and a later reload restores the row, so it is not critical.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+    "line": 187
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "selectPlayer runs without waiting for the transfer result. A maintainer already asked to follow the transfer only once the request succeeds, so it is not raised again.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+    "line": 215
+   },
+   {
+    "ids": [
+     "B8"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Already raised as a problem on this same head. queue_updated changes the current index but does not reload the 100-row window.",
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
     "line": 295
    },
    {
     "ids": [
-     "C10"
+     "B9"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The stale selection is real, but only when no selectable player is left. There is then nothing else to control, and the selection recovers when a player returns.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+    "line": 347
+   },
+   {
+    "ids": [
+     "B10"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already raised on this same commit, and the code is unchanged. fetchBytes returns to the caller's context before the thumbnail is decoded.",
+    "reason": "Already raised on this same head. Only fetchBytes switches to Dispatchers.IO; the thumbnail decode runs in the caller's context.",
     "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
     "line": 80
    },
    {
     "ids": [
-     "C12"
+     "B11"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The size check does run after the body is buffered, but ordinary cover art is far below a size that would exhaust memory, and newer servers return a 512-pixel image through the proxy.",
+    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
+    "line": 102
+   },
+   {
+    "ids": [
+     "B12"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already raised on this same commit, and the code is unchanged. collect waits for each cover to load before it handles the next URL.",
+    "reason": "Already raised on this same head. collect finishes each cover load before it handles the next track's URL.",
     "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/WearPlayerViewModel.kt",
     "line": 67
    },
    {
     "ids": [
-     "C7"
+     "A3",
+     "B13",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The watch code is fixed at 1019 while the phone is at 22, so the documented +1000 offset is already wrong. The release workflow only bumps the phone's code.",
+    "file": "wearApp/build.gradle.kts",
+    "line": 29
+   },
+   {
+    "ids": [
+     "C1"
     ],
     "decision": "downgraded",
-    "severity": "problem",
-    "reason": "The selection moves to the target before the server answers the transfer. A maintainer already asked to follow the transfer only once the request succeeds, so it is not raised again.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 215
+    "severity": "minor",
+    "reason": "The rebasing logic is duplicated, but both copies currently behave the same for direct connections and the phone version also handles WebRTC. The cited standard is a preference, not a blocker.",
+    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+    "line": 284
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The commands and arguments duplicate what :client offers, but the names and arguments match today. The cited standard is a preference, not a blocker.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt",
+    "line": 8
    },
    {
     "ids": [
      "C4"
     ],
     "decision": "downgraded",
-    "severity": "problem",
-    "reason": "After a drop the state stays Connected until the backoff ends, so controls stay enabled while requests fail. The attempt counter is never reset after a successful connection, so later drops wait longer, up to 15 seconds. The next snapshot corrects the state, so this is not critical.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
-    "line": 203
-   },
-   {
-    "ids": [
-     "C6"
-    ],
-    "decision": "downgraded",
-    "severity": "problem",
-    "reason": "The row is removed before the request is sent, and a failure is only logged, with no rollback or reload. The list stays wrong until another queue reload, but the server's queue is unharmed.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 187
-   },
-   {
-    "ids": [
-     "A3",
-     "B3",
-     "C13"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The phone is at version code 22, so the documented +1000 offset would give 1022, not 1019. The release workflow only bumps the androidApp file, so watch releases would reuse the same code.",
-    "file": "wearApp/build.gradle.kts",
-    "line": 29
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": ":watchShared already depends on :client, whose public APICommands and Request.Player/Request.Queue builders cover commands and arguments that this module defines again by hand.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt",
-    "line": 8
-   },
-   {
-    "ids": [
-     "A1"
-    ],
-    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The direct-connection logic is duplicated, but the phone version also handles WebRTC and session state, so the helper is not a drop-in replacement. Both copies behave the same today.",
-    "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
-    "line": 284
-   },
-   {
-    "ids": [
-     "A4"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The parse catch wraps only a non-suspending parse and logs the dropped frame. request() rethrows cancellation, logs the error and returns it as a failure. The same pattern is used across the existing client code.",
+    "reason": "The parse catch could be narrower, but both places log the error, request() returns it as a failure, and cancellation is rethrown. Broad catches at network boundaries are common in this repository.",
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
     "line": 266
    },
    {
     "ids": [
-     "C5"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The pending map is shared, so late cleanup can fail a new connection's requests. It needs the old socket to finish after the new one has connected and sent a request, and a failed auth is retried automatically.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
-    "line": 248
-   },
-   {
-    "ids": [
+     "A2",
+     "A8",
      "C9"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The stale selection is real, but only when no other selectable player remains. A removed player does leave the list, and another selectable player is picked when there is one.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 342
+    "reason": "Coil is declared but never used in wearApp, and the listed drawables and the volume_percent string have no references.",
+    "file": "wearApp/build.gradle.kts",
+    "line": 123
    },
    {
     "ids": [
-     "C11"
+     "A4",
+     "C7"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The size check does run after the whole body is buffered, but it only matters for unusually large covers. Bounding the read is optional hardening.",
-    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
-    "line": 102
+    "reason": "The comment says the token is compiled in, but it comes from the phone over the Data Layer.",
+    "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
+    "line": 3
    },
    {
     "ids": [
      "A5",
-     "B5",
-     "C14"
+     "B14",
+     "C5"
     ],
     "decision": "confirmed",
     "severity": "minor",
@@ -186,91 +209,68 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The passage describes an earlier design instead of the current behavior.",
-    "file": ".claude/wear-app.md",
-    "line": 456
+    "reason": "The comment describes a weight with fill = false, but the title's modifier has no weight.",
+    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/NowPlayingScreen.kt",
+    "line": 172
    },
    {
     "ids": [
      "A7",
-     "B4"
+     "C8"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment says the token is compiled in, but it comes from the phone over the Data Layer.",
-    "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
-    "line": 3
-   },
-   {
-    "ids": [
-     "A8",
-     "B7"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The KDoc names a separate Wear copy of the commands, but wearApp has none.",
+    "reason": "The KDoc mentions a separate copy in the Wear module that does not exist.",
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt",
     "line": 5
    },
    {
     "ids": [
      "A9",
-     "B2",
-     "B8"
+     "B15",
+     "C10"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Nothing in the wearApp sources uses Coil, the three listed drawables or the volume_percent string.",
-    "file": "wearApp/build.gradle.kts",
-    "line": 123
-   },
-   {
-    "ids": [
-     "A10",
-     "B9",
-     "C15"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The diff removes explanatory comments in Request.kt, SortConfig.kt and ArtworkRequest.kt without changing the code they describe.",
+    "reason": "The diff removes explanatory comments in three phone and client files that the watch app does not need changed.",
     "file": "client/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
     "line": 1071
    },
    {
     "ids": [
-     "A11"
+     "C6"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Private restart() and endLoop() sit above the public request(). This is only a matter of ordering.",
+    "reason": "The passage describes an earlier design instead of only the current behaviour.",
+    "file": ".claude/wear-app.md",
+    "line": 456
+   },
+   {
+    "ids": [
+     "C11"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private restart() and endLoop() sit above the public request(). This is only an ordering point.",
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
     "line": 151
    },
    {
     "ids": [
-     "A12"
+     "C12"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new UI code has many multi-paragraph comments on layout details where shorter ones would do.",
+    "reason": "Many comments and KDoc blocks are much longer than needed to explain the code.",
     "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/QueueSheet.kt",
     "line": 150
-   },
-   {
-    "ids": [
-     "B6"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment describes a weight with fill = false, but the title's modifier only applies scrollingTitle.",
-    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/NowPlayingScreen.kt",
-    "line": 172
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Reduce the watch APK size by excluding the native WebRTC library (marked as blocking).",
+    "point": "Reduce the watch APK size by excluding the unused WebRTC native library.",
     "raised_by": [
      "issue-7878280252"
     ],
@@ -278,7 +278,7 @@
     "status": "open"
    },
    {
-    "point": "Replace the three extended Material icons with drawables and drop the material-icons-extended dependency.",
+    "point": "Replace the three extended Material icons with drawables and drop the dependency.",
     "raised_by": [
      "issue-7878280252"
     ],
@@ -286,7 +286,7 @@
     "status": "open"
    },
    {
-    "point": "Resolve a player's queue ID the way the phone does, including external sources and a null active source.",
+    "point": "Match the phone's queue ID handling, including external sources and players without an active source.",
     "raised_by": [
      "issue-7878280252"
     ],
@@ -294,7 +294,7 @@
     "status": "open"
    },
    {
-    "point": "Follow a playback transfer to the target player only once the request succeeds.",
+    "point": "Follow a playback transfer to the target player only after the request succeeds.",
     "raised_by": [
      "issue-7878280252"
     ],
@@ -302,7 +302,7 @@
     "status": "open"
    },
    {
-    "point": "Block requests other than auth until the connection is authenticated.",
+    "point": "Block commands until the connection is authenticated.",
     "raised_by": [
      "issue-7878280252"
     ],
@@ -318,14 +318,23 @@
     "status": "open"
    },
    {
-    "point": "Clarify what the watch app adds over the media notification, given the cost of supporting two separate apps.",
+    "point": "Clarify what the watch app adds over the media notification and whether a second app is worth supporting.",
     "raised_by": [
      "issue-7879291669"
     ],
     "settled_by": [
+     "issue-7886150424",
      "issue-7986413652"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Say whether the author is leaving this work for now and whether the PR should be closed.",
+    "raised_by": [
+     "issue-8176146511"
+    ],
+    "settled_by": [],
+    "status": "open"
    },
    {
     "point": "Resolve the watch signing file from androidApp/.",
@@ -346,7 +355,7 @@
     "status": "open"
    },
    {
-    "point": "Clear players, queues and queue items after sign-out or a rejected sign-in.",
+    "point": "Clear players and queues after sign-out or a rejected sign-in.",
     "raised_by": [
      "review-4991956595",
      "pullreview-6429015072"
@@ -355,7 +364,7 @@
     "status": "open"
    },
    {
-    "point": "Reload the queue window when the current track falls outside it.",
+    "point": "Reload the queue rows when the current track moves outside the loaded range.",
     "raised_by": [
      "review-4991956597",
      "pullreview-6429015072"
@@ -364,7 +373,7 @@
     "status": "open"
    },
    {
-    "point": "Decode queue thumbnails in the background.",
+    "point": "Decode queue thumbnails off the UI thread.",
     "raised_by": [
      "review-4991956600",
      "pullreview-6429015072"
@@ -373,7 +382,7 @@
     "status": "open"
    },
    {
-    "point": "Cancel superseded cover downloads when the track changes.",
+    "point": "Cancel the previous cover load when the track changes.",
     "raised_by": [
      "review-4991956602",
      "pullreview-6429015072"
@@ -391,30 +400,24 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @MrSnowflake! Basic playback controls work on real watches, but there are a few more issues with reconnecting, queue edits, release numbering and sharing commands with the phone app. The code hasn't changed since the last review, so the requests from that review and the earlier maintainer comments are still open and aren't repeated below.\n\n**Requested changes**\n\n1. [PROBLEM] After a connection drops, the watch still lets you use controls that won't work, and each new drop can take longer to recover from (see the comment on `MaSession.kt`).\n2. [PROBLEM] A track can disappear from the watch's queue even when the server fails to remove it (see the comment on `MaRepository.kt` at line 187).\n3. [PROBLEM] Future watch releases would keep using the same version number (see the comment on `wearApp/build.gradle.kts` at line 29).\n4. [PROBLEM] The watch duplicates commands and their arguments, so they can fall out of step with the phone app (see the comment on `ApiCommands.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @MrSnowflake! The watch app needs a few more changes before we can merge it. The code hasn't changed since the last review, so all six previous requests are still open, as are the earlier points about APK size, queue IDs and transfers, commands before sign-in completes, and shared session state.\n\n**Requested changes**\n\n1. [PROBLEM] After a connection drops, the watch can show enabled controls that ignore taps for up to 15 seconds (see the comment on `MaSession.kt`).\n2. [PROBLEM] A track can disappear from the watch's queue even though the server failed to remove it (see the comment on `MaRepository.kt`).\n3. [PROBLEM] The watch's version code is already out of step with the phone's and won't increase with future releases (see the comment on `wearApp/build.gradle.kts`).\n\nReply here if you'd like the technical details on any of these.",
   "inline": [
    {
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
     "line": 203,
-    "body": "[PROBLEM] When the connection drops, the watch still shows it as connected while waiting to retry, so you can tap controls but the commands fail. Show the watch as reconnecting before the wait starts. Reset the retry count after each successful connection so separate outages don't build up to a 15-second wait.",
-    "suggestion": null
+    "body": "[PROBLEM] When the connection drops, the watch still shows as connected while it waits to retry. The controls stay enabled, but taps during that wait are lost. Switch to the reconnecting state before starting the wait.",
+    "suggestion": "            _state.value = SessionState.Reconnecting(attempt)\n            delay(backoffMillis(attempt))"
    },
    {
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
     "line": 187,
-    "body": "[PROBLEM] The watch hides the track as soon as you tap remove, even though the server hasn't confirmed the change yet. If the request fails, the track stays in the playback queue but disappears from the watch. Restore it or reload the queue on failure.",
+    "body": "[PROBLEM] The watch hides the track as soon as someone removes it from the queue. If the request fails, the track can still play even though it's no longer visible on the watch. Reload the queue on failure so the track reappears.",
     "suggestion": null
    },
    {
     "file": "wearApp/build.gradle.kts",
     "line": 29,
-    "body": "[PROBLEM] The fixed version code of 1019 is already behind the phone's 22 plus the documented offset of 1000. The release workflow only increments the phone's code, so the next watch release would reuse 1019. Use a shared version code for both apps and add 1000 for the watch.",
-    "suggestion": null
-   },
-   {
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt",
-    "line": 8,
-    "body": "[PROBLEM] The watch defines its own command names and builds its own player and queue requests, so a change to the phone's commands could leave the watch sending outdated requests. The watch already depends on `:client`, so reuse its `APICommands` here and its `Request.Player` and `Request.Queue` builders in `MaRepository`, following the [project's guidance on reusing helpers](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).",
+    "body": "[PROBLEM] The phone's version code is 22, so the documented offset of 1000 puts the watch at 1022, not 1019. The release workflow only updates the phone's code, so future watch releases would reuse 1019. Use a shared version code for both apps and add 1000 for the watch.",
     "suggestion": null
    }
   ],
@@ -430,9 +433,9 @@
     "draft": null
    }
   },
-  "summary": "Four new problems need attention: the connection state after a drop, failed queue removals, the watch version code and duplicated commands. The earlier requested changes are still open because the code has not changed."
+  "summary": "Three new problems need attention: stale connection state, failed queue removals and the fixed watch version code. The six earlier requested changes and the maintainer's technical points are still open."
  },
- "request_id": "mobile-app-1603-refresh-1d988b8bcc8b-2612230940",
- "seconds": 157.495244931,
- "credits": 109.3472
+ "request_id": "mobile-app-1603-refresh-1d988b8bcc8b-2612290617",
+ "seconds": 205.35199232900004,
+ "credits": 138.1241
 }
