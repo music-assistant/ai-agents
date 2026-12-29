@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "951777a4c16fbbc55fd80ed31a6ef91329eba802",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/AndroidManifest.xml",
+   "line": 13,
+   "explanation": "The `CAMERA` permission is in the shared manifest, so the F-Droid build still requests it although it has no QR scanner, the only camera use in the app. F-Droid users would see a camera permission that the app never uses.",
+   "fix": "Add `androidApp/src/fdroid/AndroidManifest.xml` that removes `android.permission.CAMERA` with `tools:node=\"remove\"`, which also covers a copy merged in from a library."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/testPlay/kotlin/io/music_assistant/client/di/StoreModuleTest.kt",
+   "line": 10,
+   "explanation": "The test checks only the `QrScanner` binding. If the `play` module lost its `WatchLink` binding, `SharedModule` would silently use its no-op fallback and watch sync would stop without a failing test.",
+   "fix": "Also check that the `play` `storeModule()` binds a `WatchLink`."
+  },
+  {
+   "severity": "minor",
+   "file": "docs/app-documentation/connection-to-server-webrtc.md",
+   "line": 15,
+   "explanation": "The user guide tells everyone to tap the QR code icon, but the F-Droid build hides it. F-Droid users who follow this step will look for a button that isn't there.",
+   "fix": "Add that the F-Droid version has no QR scanner, so the Remote ID must be typed."
+  },
+  {
+   "severity": "minor",
+   "file": "docs/DEV-ENVIRONMENT.md",
+   "line": 32,
+   "explanation": "With the new flavors, `assembleSelfSignedRelease` builds and minifies both the `play` and `fdroid` APKs. A local performance test needs only one, and the other build commands in this file already name the `play` flavor.",
+   "fix": "Use `:androidApp:assemblePlaySelfSignedRelease`."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/player-sources-plan.md",
+   "line": 166,
+   "explanation": "This plan still says to run `:androidApp:testDebugUnitTest`. That task no longer exists once the app has flavors, so the command fails.",
+   "fix": "Change it to `:androidApp:testPlayDebugUnitTest`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Removing the `WatchLink` binding from `androidModule()` is safe for builds without one, because its only consumer uses `getOrNull` with a no-op fallback.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 192
+  },
+  {
+   "fact": "The Play app keeps its watch link and QR scanner, because `MyApplication` passes the flavor's `storeModule()` to `initKoin` together with the other modules.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/MyApplication.kt",
+   "line": 23
+  },
+  {
+   "fact": "iOS keeps QR scanning, because `iosModule()` binds `EasyQrScanner`, which passes the same scanner options as the code removed from `ConnectScreen`.",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/IosModule.kt",
+   "line": 40
+  },
+  {
+   "fact": "The generated changelog commit is reachable only from the tag, but the bump branch checks the file out from that tag, so `main` gets it when the bump PR merges.",
+   "file": ".github/workflows/android-release.yml",
+   "line": 267
+  }
+ ],
+ "unread": [],
+ "summary": "The flavor split keeps the Play and iOS behavior intact, and I found no blocking issues. Five minor points remain: an unused camera permission in the F-Droid build, a small test gap and three documentation updates.",
+ "request_id": "mobile-app-1667-push-951777a4c16f",
+ "seconds": 124.10051601599999,
+ "credits": 183.98234
+}
