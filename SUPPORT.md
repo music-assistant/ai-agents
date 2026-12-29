@@ -36,7 +36,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
   </details>
 
 - [support#7453 Apple Music: removing a favorite sets the song to "Suggest Less" (rating -1) and does not clear the favorite on the library copy](https://github.com/music-assistant/support/issues/7453) · NOTHING_TO_SAY · 15 days · Maintainer took over and said 2.11 fixes this. Reporter suspects from the rc9 code that library-copy favorites stay and will test on 2.11. No reply posted; flagged for the team.
-- [support#7491 SiriusXM Xtra channels stop after the first track: next tracks return HTTP 404](https://github.com/music-assistant/support/issues/7491) · held, NEEDS_REPORTER_INFO · 11 days · The Bob Seger content played fine, but it's unclear what kind it was. Asked whether it was an artist station, an Xtra channel or a live channel before narrowing the Xtra 404 cause.
+- [support#7491 SiriusXM Xtra channels stop after the first track: next tracks return HTTP 404](https://github.com/music-assistant/support/issues/7491) · held, NEEDS_REPORTER_INFO · 12 days · The Bob Seger content played fine, but it's unclear what kind it was. Asked whether it was an artist station, an Xtra channel or a live channel before narrowing the Xtra 404 cause.
 
   <details><summary>The held draft</summary>
 
@@ -116,6 +116,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
   </details>
 
+- [support#7735 Apple Music: allow more than 1 concurrent stream (Family plan accounts support several)](https://github.com/music-assistant/support/issues/7735) · NEEDS_DECISION · today · Reporter supplied Apple's Family subscription terms. Asked the Apple Music codeowner to decide on an opt-in three-stream limit before the reporter opens a PR.
 
 ## Hardware hand-offs
 
@@ -141,4 +142,5 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
 ## Answered today
 
-_None._
+- [support#7735 Apple Music: allow more than 1 concurrent stream (Family plan accounts support several)](https://github.com/music-assistant/support/issues/7735) · NEEDS_DECISION · today · Reporter supplied Apple's Family subscription terms. Asked the Apple Music codeowner to decide on an opt-in three-stream limit before the reporter opens a PR.
+- [support#7735 Apple Music: allow more than 1 concurrent stream (Family plan accounts support several)](https://github.com/music-assistant/support/issues/7735) · FEATURE_REQUEST · today · Family-plan concurrency feature request. Confirmed the fixed one-stream limit and requested Apple's documented allowance for a single Apple ID before considering a PR.
