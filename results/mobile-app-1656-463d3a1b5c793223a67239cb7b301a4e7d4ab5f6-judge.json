@@ -11,7 +11,7 @@
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "When the state doesn't match, the fallback calls endOAuthFlow, which ends whatever browser sign-in is active and shows the unrelated reason. This contradicts the updated settings-screen.md, and the new test only covers an idle manager. It is not critical: it needs a stale or forged callback during an active sign-in, gives no access, and leaves the real pending sign-in stored.",
+    "reason": "A refusal whose state doesn't match falls through to endOAuthFlow(reason), which ends a sign-in waiting for the browser and shows the unrelated text. That contradicts the PR's own documentation, and the new test only covers the idle state. It is not critical: it needs a stale or forged link during an active sign-in, gives no access, and leaves the pending sign-in stored, so the genuine callback can still complete it.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
     "line": 498
    },
@@ -21,7 +21,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The state must match the app's own pending sign-in, so a late refusal still shows the true reason for that sign-in. No code is exchanged, and the next sign-in attempt clears the message. Expiry only matters for spending a code.",
+    "reason": "The state still has to match the app's own pending sign-in, so a late refusal shows the true reason for a sign-in this user started. Nothing is exchanged, and the next sign-in attempt clears the message. The expiry check matters for codes, not for showing why a sign-in failed.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
     "line": 498
    },
@@ -31,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of the private method appRedirectTarget is longer than the one line the review guidelines ask for.",
+    "reason": "The docstring of the private method appRedirectTarget spans several lines, while the team's review guidelines ask for one line on private methods.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
     "line": 362
    },
@@ -41,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The rewritten docstring of the private method canSignIn is longer than the one line the review guidelines ask for.",
+    "reason": "The rewritten docstring of the private method canSignIn spans several lines, while the team's review guidelines ask for one line on private methods.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
     "line": 380
    },
@@ -51,56 +51,56 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The row still says Remote Access only, and section 5.8 says all other sessions keep the server callback flow. Direct connections now use PKCE from schema 142. This only affects an internal report.",
+    "reason": "The row still says Remote Access only, and section 5.8 says all other sessions keep the server callback flow, while direct connections now use PKCE from schema 142.",
     "file": ".claude/feature-parity-report.md",
     "line": 295
    }
   ],
   "spec": [
    {
-    "requirement": "The app shows every redirect sign-in method the server offers, with a generic \"Sign in with {name}\" button.",
+    "requirement": "Show every redirect sign-in method the server offers, with generic \"Sign in with {name}\" buttons.",
     "status": "met",
-    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationPanel.kt:123; covered by AuthenticationPanelTest, `every redirect method has a button in the order of the server`."
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/auth/AuthenticationPanel.kt:123; covered by AuthenticationPanelTest, `every redirect method has a button in the order of the server`"
    },
    {
-    "requirement": "Sign-in methods come from `auth/providers`, with a schema gate.",
+    "requirement": "Sign-in methods come from `auth/providers`, with a schema gate for the one-time code on direct connections.",
     "status": "met",
-    "evidence": "AuthenticationManager.kt:367 gates the redirect target by schema; AppSignInSupportTest covers schema 142 for direct connections."
+    "evidence": "client/src/commonMain/kotlin/io/music_assistant/client/data/model/server/AppSignInSupport.kt:17; covered by AppSignInSupportTest"
    },
    {
-    "requirement": "`AuthPolicy`, `auth/signin_methods` from schema 145, and the password tab following the policy.",
+    "requirement": "`AuthPolicy` model and `auth/signin_methods` from schema 145.",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns this part to mobile-app#1659."
+    "evidence": "The backlog item assigns this to mobile-app#1659."
    },
    {
-    "requirement": "PKCE and `auth/exchange` complete the sign-in on direct connections from schema 142.",
-    "status": "met",
-    "evidence": "AuthenticationManager.kt:575; AuthenticationManagerTest.kt:807 checks the exchange and its verifier."
+    "requirement": "The password tab follows the policy.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to mobile-app#1659."
    },
    {
-    "requirement": "The pending login is persisted with a lifetime.",
+    "requirement": "PKCE, a pending login persisted with a lifetime, `OAuthCallback` with `code` and `state`, and `auth/exchange` on direct connections from schema 142.",
     "status": "met",
-    "evidence": "PendingSignIn.kt sets a 10-minute lifetime; AuthenticationManagerTest.kt:853 covers the restart and line 891 covers expiry."
-   },
-   {
-    "requirement": "`OAuthCallback` carries `code` and `state`.",
-    "status": "met",
-    "evidence": "OAuthCallback.kt returns AuthorizationCode with both values, and refusals also carry the state; covered by OAuthCallbackTest."
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/PendingSignIn.kt:7; covered by AuthenticationManagerTest, including the direct exchange, restart and 10-minute expiry tests"
    },
    {
     "requirement": "Remote sessions use the `n.` hand-back for every method that can return to the remote app.",
     "status": "met",
-    "evidence": "AuthenticationManager.kt:367 and 386; AuthenticationManagerTest.kt:635 and 1084. Covered by unit tests; the author has not tried it over Remote Access yet."
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:366; covered by AuthenticationManagerTest, `a remote sign-in returns to the app and exchanges the code with its verifier`. Not yet tried over a real Remote Access connection."
    },
    {
     "requirement": "Older servers keep working.",
     "status": "met",
-    "evidence": "AuthenticationManagerTest.kt:833 covers a direct connection below schema 142, and line 692 covers a remote session on server 2.10."
+    "evidence": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt:372; covered by AuthenticationManagerTest, `a direct sign-in below schema 142 spends the token of the callback`"
    },
    {
-    "requirement": "Tests.",
+    "requirement": "Unit tests for the sign-in flow.",
     "status": "met",
-    "evidence": "Unit tests in AuthenticationManagerTest, AuthenticationPanelTest, OAuthCallbackTest, SignInErrorsTest, AppSignInSupportTest and AuthorizationUrlRequestTest."
+    "evidence": "AuthenticationManagerTest, OAuthCallbackTest, SignInErrorsTest, AuthorizationUrlRequestTest, AppSignInSupportTest and AuthenticationPanelTest"
+   },
+   {
+    "requirement": "iOS tokens move to the Keychain.",
+    "status": "not-applicable",
+    "evidence": "The backlog item lists this as separate from the issue."
    }
   ],
   "human_points": [
@@ -114,7 +114,7 @@
     "status": "addressed"
    },
    {
-    "point": "After a restart, the launch screen can hide a sign-in error until the user taps Cancel.",
+    "point": "The launch screen can hide a sign-in error after a restart until the user taps Cancel.",
     "raised_by": [
      "pullreview-6536354352",
      "review-5078741879"
@@ -129,12 +129,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This meets the requirements in scope for music-assistant/backlog#192, with one change still needed. Both earlier requests are now fixed: after a restart, the app reconnects to the server where sign-in started and the launch screen no longer hides sign-in errors.\n\n**Requested changes**\n\n1. [PROBLEM] A refusal from an earlier sign-in can interrupt the current one and show the wrong reason (see the comment on `AuthenticationManager.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @marcelveldt! This meets the backlog requirements in scope for this PR, with one change still needed. Both earlier issues are fixed: after a restart, the app reconnects to the server where sign-in started, and the launch screen no longer hides sign-in errors.\n\n**Requested changes**\n\n1. [PROBLEM] A refusal from a different sign-in attempt can interrupt the current one and show the wrong error (see the comment on `AuthenticationManager.kt`).\n\nReply here if you'd like the technical details on any of these.",
   "inline": [
    {
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/auth/AuthenticationManager.kt",
     "line": 498,
-    "body": "[PROBLEM] If a refusal from an earlier sign-in arrives while someone is signing in through the browser, the app ends the current sign-in and shows the earlier refusal's reason. Ignore refusals whose `state` doesn't match the pending sign-in, but keep the current fallback for those without a `state`. Add a test with a sign-in in progress, since the existing test only covers an idle app.",
+    "body": "[PROBLEM] While the app is waiting for the browser, a refusal from another sign-in attempt stops it waiting and shows the other attempt's error. Ignore refusals whose `state` doesn't match the pending sign-in, and keep this fallback only for replies without a `state`. Add a test with a sign-in in progress, since the current test only covers the case where the app isn't waiting for the browser.",
     "suggestion": null
    }
   ],
@@ -146,13 +146,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Sign-in buttons for every redirect method, PKCE with a one-time code on direct connections from schema 142, a pending sign-in that survives a restart, the Remote Access hand-back and unit tests. The sign-in policy is left to mobile-app#1659.",
+    "covers": "Sign-in buttons for every redirect method from `auth/providers`, one-time code sign-in on direct connections from schema 142 and over Remote Access, a pending sign-in that survives a restart, and unit tests. The sign-in policy is left to mobile-app#1659.",
     "draft": null
    }
   },
-  "summary": "One problem: a refusal for another sign-in can end the active one. The backlog requirements this PR covers are met."
+  "summary": "One problem: an unrelated refused callback can end an active sign-in and show its text. The backlog requirements in this PR's scope are met, and the two earlier points need no further work."
  },
- "request_id": "mobile-app-1656-push-463d3a1b5c79",
- "seconds": 119.52628853200002,
- "credits": 85.76318
+ "request_id": "mobile-app-1656-refresh-463d3a1b5c79-2612290654",
+ "seconds": 125.69034096099999,
+ "credits": 88.72098
 }
