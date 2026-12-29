@@ -1,0 +1,161 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1511de28d89a80e0af71732dfd06535145441f6e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The lyrics watcher calls resetScroll(), which leaves focusedLine set, and only a blur event clears it. A browser that sends no blur when the focused button is removed keeps the old index. scheduleFollow() then keeps stopping the return timer, and tabStop can point at a break or past the last line. The touch part is weaker: a later touchend resets that flag.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 551
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The button is centred with -translate-x-1/2, and PlayerTimeline.vue notes that Android TV's Chrome ignores the translate property this emits. The button would sit off-centre there but still work.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 103
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "scheduleFollow() deliberately pauses the return while a line has keyboard focus, so the focused line isn't scrolled away or hidden. Moving focus away restarts the timer, and both selecting a line and the return button resume following.",
+    "file": "src/composables/lyrics/useLyricsScroll.ts",
+    "line": 53
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The position is read every frame while playing, so a reported seek normally lands within the one-second window. A later report only delays following until the five-second timeout, which recovers by itself.",
+    "file": "src/composables/lyrics/useLyricsScroll.ts",
+    "line": 142
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Failures show an error toast, and a successful seek is visible at once in the lyrics and the timeline. No other seek in the app shows a success toast, including those in PlayerTimeline.vue, so adding one here would be inconsistent noise.",
+    "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+    "line": 862
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Asked whether the author had seen the earlier feature request for this or had the same idea.",
+    "raised_by": [
+     "issue-7934795772"
+    ],
+    "settled_by": [
+     "issue-7954293731"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "When two lines are close together or share a timestamp, clicking the first lights up the second and following stops for five seconds.",
+    "raised_by": [
+     "issue-7934795772"
+    ],
+    "settled_by": [
+     "issue-7947430292",
+     "issue-7956904433"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The view scrolls back after five seconds even while a finger rests on the lyrics.",
+    "raised_by": [
+     "issue-7956904433"
+    ],
+    "settled_by": [
+     "issue-7959132810"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Following stops for five seconds when the player reports its position slightly late after a seek.",
+    "raised_by": [
+     "issue-7956904433"
+    ],
+    "settled_by": [
+     "issue-7959132810"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Every lyric line was a tab stop, so keyboard users had to tab through the whole song to reach the playback controls.",
+    "raised_by": [
+     "pullreview-6339153069",
+     "review-4919867284"
+    ],
+    "settled_by": [
+     "review-4927188638",
+     "review-4927235632"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The description needed before and after screenshots or a short video of the UI change, including phone width.",
+    "raised_by": [
+     "pullreview-6339153069",
+     "pullreview-6441479969",
+     "issue-7914364446",
+     "issue-7915696411"
+    ],
+    "settled_by": [
+     "pullreview-6464059208"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @pierosavi! This is solid overall, with one keyboard focus issue left to fix.\n\n**Requested changes**\n\n1. [PROBLEM] When the song changes, focus left over from the previous song can stop lyrics from following playback and make them unreachable with Tab (see the comment on `LyricsViewer.vue`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/components/LyricsViewer.vue",
+    "line": 551,
+    "body": "[PROBLEM] When the lyrics change, Firefox and Safari may not tell us that the old line lost focus, so the viewer still treats that line as focused. After scrolling in the next song, the lyrics won't return to the current line automatically, and Tab skips the lyrics entirely if the old line number falls on a musical break or past the end of the song. Clear the remembered focus here and add a test that switches tracks while a lyric line has keyboard focus.",
+    "suggestion": "    resetScroll();\n    focusedLine.value = undefined;"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: the focused lyric line is not cleared on a track change, which can break the automatic return and keyboard access in some browsers. Earlier requests and points raised on the PR are settled."
+ },
+ "request_id": "frontend-3643-push-1511de28d89a",
+ "seconds": 94.13669280799996,
+ "credits": 69.4581
+}
