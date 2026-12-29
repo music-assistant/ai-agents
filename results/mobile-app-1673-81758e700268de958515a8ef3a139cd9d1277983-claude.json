@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "81758e700268de958515a8ef3a139cd9d1277983",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/api/LocalPlayerConfig.kt",
+   "line": 10,
+   "explanation": "The class KDoc lists the fields that restart the connection and says the audio pipeline is untouched. It leaves out `player`, and changing that to `false` also ends the playback, so the summary is now incomplete.",
+   "fix": "Add [player] to the list and say that changing it to false ends the playback."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The app builds its config with named arguments and does not pass `player`, so it keeps the default `true` and still offers the player role.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 856
+  },
+  {
+   "fact": "The hello builder already handles a null `playerSupport` with a safe call, so a source-only connection leaves out the player support object.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/session/NoiseSession.kt",
+   "line": 360
+  },
+  {
+   "fact": "The supervisor reports `Failed(IncompatibleProtocol)` for an unsupported endpoint before it opens a transport, so source-only on the 9.x wire never connects without a role.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/connection/ConnectionSupervisor.kt",
+   "line": 83
+  },
+  {
+   "fact": "The Android capture reads 20 ms blocks, the same length as a PCM chunk, so full reads leave no rest for the new 20 ms jump check to drop.",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/share/PlaybackCapture.kt",
+   "line": 177
+  }
+ ],
+ "unread": [
+  {
+   "file": "sendspin-kmp/api/sendspin-kmp.klib.api",
+   "why": "A generated API dump. All its changed parts were read in the diff, but the full file was not."
+  }
+ ],
+ "summary": "No blocking problems found: the source-only mode, the end of playback and the capture time fix hold up in the code and have focused tests. One minor documentation point remains.",
+ "request_id": "mobile-app-1673-push-81758e700268",
+ "seconds": 73.514436252,
+ "credits": 76.62368
+}
