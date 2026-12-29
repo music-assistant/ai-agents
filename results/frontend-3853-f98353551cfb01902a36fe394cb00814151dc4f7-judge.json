@@ -8,9 +8,9 @@
     "ids": [
      "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The create menu was already built once on mount for provider availability and features, and this PR only adds a filter to it. The view isn't kept alive, so reopening the page rebuilds the menu. It would take an ownership change while the page is open, and per the PR description the server refuses the write anyway.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The create menu is built once on mount, so an ownership change while the page is open isn't picked up. The list was already a mount-time snapshot for availability and features, ownership rarely changes while the page is open, reopening the page refreshes it, and per the PR the server refuses the write anyway.",
     "file": "src/views/LibraryPlaylists.vue",
     "line": 101
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Only the first item of a multi-selection is resolved, by existing design, and full items in a selection are each checked. A bare item mapping carries no membership data. Removal for one already sent its own ID instead of a library ID before this PR, so the gap isn't caused by the ownership check.",
+    "reason": "No normal path to this was found: multi-selections come from ItemsListing, whose listings load full media items with provider mappings, and each selected item is checked. Acting on the selected items' own identity in a multi-selection is existing, documented behaviour: removal sends each item's own id, so a bare mapping isn't a proper removal target anyway. A test covers a mixed selection with another user's item.",
     "file": "src/layouts/default/ItemContextMenu.vue",
     "line": 922
    }
@@ -64,9 +64,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed: both findings were rejected after checking the code, and the two earlier test requests are fixed."
+  "summary": "No changes are needed: the ownership checks are consistent and tested, and both earlier requests are fixed. One minor point about the create menu not refreshing while the page is open was left out of the review."
  },
- "request_id": "frontend-3853-refresh-f98353551cfb-2612290620",
- "seconds": 49.23902256200002,
- "credits": 55.63274
+ "request_id": "frontend-3853-refresh-f98353551cfb-2612290911",
+ "seconds": 49.27323831199999,
+ "credits": 56.348
 }
