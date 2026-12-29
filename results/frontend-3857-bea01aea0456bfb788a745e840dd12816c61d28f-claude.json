@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bea01aea0456bfb788a745e840dd12816c61d28f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/App.vue",
+   "line": 461,
+   "explanation": "The code is taken from the address on the first initialization, so a reconnect while the device question is still open runs this again without one. For a new member or an admin with an unfinished setup, the welcome or setup wizard then opens over the question, although the comment says these wait for the next visit.",
+   "fix": "Also skip the setup, the welcome and the offers while the device sign-in dialog is open."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Restoring the page after a failed connection only affects sign-ins on a direct connection; for Remote Access, restorePage does nothing because the callback page already returned to that path.",
+   "file": "src/composables/useExternalSignIn.ts",
+   "line": 329
+  },
+  {
+   "fact": "A dropped connection rejects every pending command, so the dialog, which can't be closed while busy, becomes usable again.",
+   "file": "src/plugins/api/index.ts",
+   "line": 4596
+  },
+  {
+   "fact": "Without a linked code, startup goes through the same setup, guest, dashboard, welcome and offer branches as before, and guest and service accounts never take the code.",
+   "file": "src/App.vue",
+   "line": 457
+  },
+  {
+   "fact": "Only the doc comment of canLinkSignIns changed; its result is the same for its existing callers in the passkey offer and the security settings.",
+   "file": "src/helpers/users.ts",
+   "line": 14
+  }
+ ],
+ "unread": [],
+ "summary": "The device sign-in flow, its error handling and the way the code survives signing in look sound. One minor point: a reconnect can open the welcome or setup wizard over the open question.",
+ "request_id": "frontend-3857-issue-8173017035",
+ "seconds": 122.022384236,
+ "credits": 103.47454
+}
