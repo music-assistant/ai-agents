@@ -6,23 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "There is one skip record per queue. prepare_next_audio_buffer loads the item after a prefetched track while the track before it still plays, which overwrites or clears that track's record. When items were skipped, update_items then calls update_next_item_on_player, whose lookup from the playing track returns the blocked item and enqueues it in place of the playable one. Nothing in the handover checks guards against this.",
+    "reason": "Already requested on this same head, and the code still does it. Only one skip record is kept, so a load that follows a later item replaces the record of the item still playing. get_next_item then no longer passes over the blocked track after the current one.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 2188
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "_index_of_next returns the plain next index without looking at the subscription skips, and _load_start_item now ends the start on ProviderSubscriptionError. Before this change the AudioError made the start move on to the next item, so Next in a mixed queue now stops playback.",
+    "reason": "Already requested on this same head, and the code still does it. Next picks the directly following index without looking at subscription skips, and _load_start_item ends the start on ProviderSubscriptionError instead of trying a later track.",
     "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 4043
+    "line": 3085
    },
    {
     "ids": [
@@ -30,18 +30,18 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "With repeat all, _get_next_index returns 0 for every index at or past the last one, so raising idx after the wrap keeps giving the first item until the lookahead limit raises QueueEmpty. The wrap logic itself is older, but the new skip relies on it and repeats the uncached subscription lookup on each pass. get_next_item walks the queue the same way.",
+    "reason": "Already requested on this same head, and the code still does it. With repeat all, _get_next_index returns 0 for every index at or past the last item, so raising idx after the wrap keeps trying the first track until the lookahead limit. get_next_item has the same traversal.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 2189
    },
    {
     "ids": [
-     "A3",
-     "B1"
+     "A1",
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment explaining why a stream limit is re-raised was removed although that branch did not change, and the repository's standards ask to keep existing comments unless removal is needed.",
+    "reason": "The diff removes the comment that explains the bare re-raise while the behavior of that branch is unchanged. The repository's standards ask to keep existing comments unless removing them is needed.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 2183
    }
@@ -49,20 +49,49 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Skip a track that needs a lapsed subscription without marking it unavailable, hand the player the next playable track, and keep the immediate error when someone starts the track directly.",
+    "point": "Skip a next track that needs a lapsed subscription without marking it unavailable, and hand the player the next playable track.",
     "raised_by": [
+     "pullreview-6540098044",
      "review-5081930716"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Update the player queues README to describe how a missing subscription is handled when loading the next track and when starting one directly.",
+    "point": "Update the player queues README to describe what happens when a subscription is missing.",
     "raised_by": [
+     "pullreview-6540098044",
      "review-5081930722"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "Remember subscription skips separately for each track they follow, so preparing a later track doesn't erase the skips for the current one.",
+    "raised_by": [
+     "pullreview-6540566593",
+     "review-5082327293"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Let Next move past tracks that need a lapsed subscription, keep the immediate error for a direct pick, and add a test.",
+    "raised_by": [
+     "pullreview-6540566593",
+     "review-5082327300"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "With repeat all on, continue the search from the track just tried instead of returning to the first track each time.",
+    "raised_by": [
+     "pullreview-6540566593",
+     "review-5082327305"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -71,31 +100,12 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @teancom! The subscription error and retry after renewal work as expected, and both earlier requests have been addressed. There are still three cases where a queue with tracks from multiple providers can stop or give the player a track it can't play.\n\n**Requested changes**\n\n1. [PROBLEM] Preparing tracks in advance can cause the player to get a blocked Nugs.net track instead of the next playable one (see the comment on `controller.py` at line 2188).\n2. [PROBLEM] Pressing Next stops playback if the following track needs a lapsed subscription (see the comment on `controller.py` at line 4043).\n3. [PROBLEM] With repeat all on, playback can get stuck on the first track rather than move on to a playable one (see the comment on `controller.py` at line 2189).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 2188,
-    "body": "[PROBLEM] The queue remembers only one set of skipped tracks, so preparing another track in advance can erase the skips that still matter for the current track. For example, in a queue of A, Nugs 1, B, Nugs 2, C, preparing C while A is still playing can give the player Nugs 1 instead of B. For the duration of playback, remember the skips separately for each track they follow and clear only the skips for the track you're loading from.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 4043,
-    "body": "[PROBLEM] Pressing Next follows the same path as picking a track directly, so a lapsed subscription stops the music even if there's a playable track further down the queue. Have Next skip past those tracks, but keep the immediate error when someone picks one directly. Please add a test for pressing Next in a queue with tracks from different providers.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 2189,
-    "body": "[PROBLEM] With repeat all on, the queue keeps returning to the first track after the last one finishes. If that first track needs a lapsed subscription, Music Assistant checks the subscription up to ten times and then stops, even if the second track is playable. Continue the search from the position of the track just tried, both here and in `get_next_item`.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @teancom! The subscription error and retry after renewal work as expected. The queue now skips tracks that need a lapsed subscription without marking them unavailable, and the player queues README reflects that behavior.\n\nThere are no new requests on this commit. The same three queue issues from the last review remain open in `music_assistant/controllers/player_queues/controller.py`:\n\n1. Preparing a later track can make the queue forget which tracks to skip after the current one (line 2188).\n2. Pressing Next stops playback when the following track needs a lapsed subscription (line 3085).\n3. With repeat all on, the queue keeps trying the first track if it's blocked instead of moving on to the next playable one (line 2189).\n\nWe understand your concern about the scope of the queue changes and that you've asked @marcelveldt for feedback on the approach before going further.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker that preloads the next track",
+   "device": "network speaker",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -104,9 +114,9 @@
     "draft": null
    }
   },
-  "summary": "The subscription error and renewal retry work, and both earlier requested changes are addressed. Three problems remain in mixed queues: a lost skip record during prefetch, Next stopping playback, and repeat all getting stuck on a blocked first track."
+  "summary": "Three earlier requested changes in the queue handling are still open on this commit, and there are no new ones. The author agrees they are valid and is waiting for a maintainer's view on the approach."
  },
- "request_id": "server-9564-push-5b9807427d48",
- "seconds": 86.10048521800002,
- "credits": 67.60402
+ "request_id": "server-9564-refresh-5b9807427d48-2612290553",
+ "seconds": 52.53265470500001,
+ "credits": 45.09054
 }
