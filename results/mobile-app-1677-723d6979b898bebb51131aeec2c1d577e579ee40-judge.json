@@ -1,0 +1,167 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "723d6979b898bebb51131aeec2c1d577e579ee40",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A lookup that times out after 5 seconds, or fails with anything other than 'already active', returns null and is not retried in that search. This needs a lost answer on the home network, and a new search on the next foreground or network change can correct it.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/discovery/NsdMdnsBrowser.kt",
+    "line": 66
+   },
+   {
+    "ids": [
+     "A2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The page lists the setting among those that can be changed with the player on or off, but the switch can only be turned on while the local player is enabled. This is a small documentation gap.",
+    "file": "docs/app-documentation/local-sendspin-player-settings.md",
+    "line": 12
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The Players list section describes the other menu options but not 'Show all players'. The option is documented on the local player settings page, so this is only a missing cross-reference.",
+    "file": "docs/app-documentation/players-pager.md",
+    "line": 31
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The class comment explains much of the search's internals, and this line runs well past the wrapping of the rest. It is a style point only.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/HomeDetector.kt",
+    "line": 39
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Android does emit the empty list right after requesting discovery, which doesn't match the documented browser contract. A wrong away result would need discovery to start so late that the 8 seconds run out, which is not plausible in normal use. A failed start closes the flow with an error, which cancels the timeout, and a late answer still switches back to home.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/discovery/NsdMdnsBrowser.kt",
+    "line": 63
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The last HOME value does stay until the new look reports after about 3 seconds. The user would have to return to this same screen on another network and flip the switch within that time. In the usual case the server was already seen at home, so the setting still works as intended and can be turned off anywhere.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/LocalOnlyAwayViewModel.kt",
+    "line": 39
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper sits between the two non-private methods, against the project's ordering standard. It has no effect on behaviour.",
+    "file": "iosApp/MassServiceBrowser.swift",
+    "line": 39
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "On iOS, a failed server search could switch the app to away mode at home.",
+    "raised_by": [
+     "review-5082269444"
+    ],
+    "settled_by": [
+     "issue-8175659124"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "On iOS, the setting could stay disabled without an explanation when the browser sends no result.",
+    "raised_by": [
+     "review-5082269451"
+    ],
+    "settled_by": [
+     "issue-8175659124"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "On Android, an always-on VPN could hide a change of Wi-Fi network and leave the app in home mode.",
+    "raised_by": [
+     "review-5082269457"
+    ],
+    "settled_by": [
+     "issue-8175659124"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The iOS Shortcuts player list was limited to this device while away.",
+    "raised_by": [
+     "review-5082269461"
+    ],
+    "settled_by": [
+     "issue-8175659124"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "On Android 13 and older, overlapping address lookups could make the app decide the user is away while at home.",
+    "raised_by": [
+     "review-5082686263"
+    ],
+    "settled_by": [
+     "issue-8177436789"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "While away, an unreachable local player could keep Android's media service running and Wi-Fi awake.",
+    "raised_by": [
+     "review-5082686270"
+    ],
+    "settled_by": [
+     "issue-8177436789"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @formatBCE! The opt-in away mode is well contained and tested, and it looks good. All six earlier requests are now fixed:\n\n- A failed server search on iOS no longer changes whether the app thinks you're home.\n- The settings explanation appears even when iOS returns no search results.\n- Android detects Wi-Fi changes even with a VPN active.\n- iOS Shortcuts still shows all players while away.\n- Android looks up one server address at a time across all searches and retries when the system is busy.\n- A disconnected local player no longer keeps Android's media service running or Wi-Fi awake.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the remaining findings are all minor, and the six earlier requested changes are fixed in the code. The PR links no backlog item."
+ },
+ "request_id": "mobile-app-1677-push-723d6979b898",
+ "seconds": 81.93758910199995,
+ "credits": 71.6945
+}
