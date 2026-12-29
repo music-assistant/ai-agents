@@ -428,5 +428,151 @@
    "my review of this commit raised a critical or a problem that no maintainer waived"
   ],
   "backport_applies": null
+ },
+ {
+  "request_id": "mobile-app-1603-refresh-1d988b8bcc8b-2612290617",
+  "attempt": 1,
+  "time": "2026-12-29T06:23:51Z",
+  "talk_at": "2026-12-29T06:18:42Z",
+  "action": "refresh",
+  "requested_by": "",
+  "head_sha": "1d988b8bcc8bb0731912430ab138747da7501393",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "1d988b8bcc8bb0731912430ab138747da7501393",
+   "mode": "full"
+  },
+  "still_open": [
+   "[problem] wearApp/build.gradle.kts:55: Already raised as a problem on this same head. The workflow writes storeFile relative to androidApp/, while file() here resolves it against wearApp/. It only affects release builds of the watch app.",
+   "[problem] wearApp/src/main/AndroidManifest.xml:27: Already raised as a problem on this same head. The server and token only come from the Android phone app, so the standalone flag is wrong.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:106: Already raised as a problem on this same head. Only a completed handshake reloads the data, and nothing clears it on sign-out or a rejected token.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:203: The state only changes to Reconnecting after the delay, so controls stay enabled with no connection. The attempt counter never resets after a successful connection, so later drops can wait up to 15 sec",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:187: The row is removed locally first, and a failed request is only logged, with no reload. The queue itself is unharmed and a later reload restores the row, so it is not critical.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:215: selectPlayer runs without waiting for the transfer result. A maintainer already asked to follow the transfer only once the request succeeds, so it is not raised again.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:295: Already raised as a problem on this same head. queue_updated changes the current index but does not reload the 100-row window.",
+   "[problem] wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt:80: Already raised on this same head. Only fetchBytes switches to Dispatchers.IO; the thumbnail decode runs in the caller's context.",
+   "[problem] wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/WearPlayerViewModel.kt:67: Already raised on this same head. collect finishes each cover load before it handles the next track's URL.",
+   "[problem] wearApp/build.gradle.kts:29: The watch code is fixed at 1019 while the phone is at 22, so the documented +1000 offset is already wrong. The release workflow only bumps the phone's code."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "hardware": {
+   "needed": true,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "Reduce the watch APK size by excluding the unused WebRTC native library.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Replace the three extended Material icons with drawables and drop the dependency.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Match the phone's queue ID handling, including external sources and players without an active source.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Follow a playback transfer to the target player only after the request succeeds.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Block commands until the connection is authenticated.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Address the shared mutable state in MaSession.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Say whether the author is leaving this work for now and whether the PR should be closed.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Resolve the watch signing file from androidApp/.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Mark the watch app as non-standalone.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Clear players and queues after sign-out or a rejected sign-in.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Reload the queue rows when the current track moves outside the loaded range.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Decode queue thumbnails off the UI thread.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Cancel the previous cover load when the track changes.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  }
 ]
