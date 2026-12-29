@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a309e2f1515a83b113ffec7306f2cdd18365c35d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/RoomCorrectionTest.kt",
+   "line": 222,
+   "explanation": "The existing test `finishing with all recommended spots does not ask again` is moved further down the file without any change to it. This adds unrelated churn to the diff and makes it look as if the test was edited.",
+   "fix": "Leave the test where it was and only add the two new virtual bass tests."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "SoundStep is the only caller of SoundCard, and it passes the new virtualBass and onVirtualBass parameters.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/SoundStep.kt",
+   "line": 68
+  },
+  {
+   "fact": "The advanced settings show and count only options that have a text in OPTION_TEXTS. Virtual bass has none, so it is neither listed there nor counted as an advanced change.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/AdvancedChoices.kt",
+   "line": 123
+  },
+  {
+   "fact": "takingOver is set again each time a session begins, so a choice to take over the microphone does not carry over to a later measurement.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/RoomCorrectionViewModel.kt",
+   "line": 641
+  },
+  {
+   "fact": "Turning the correction on always clears pickedOff, so a version kept while it was off does not override what the server reports afterwards.",
+   "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/ui/compose/roomcorrection/ResultPreview.kt",
+   "line": 125
+  }
+ ],
+ "unread": [],
+ "summary": "The virtual bass switch and the three fixes for the microphone and the picked precision hold up, and each has tests. There is one minor point about an existing test that was moved without need.",
+ "request_id": "mobile-app-1646-push-a309e2f1515a",
+ "seconds": 74.34986167200002,
+ "credits": 83.58694
+}
