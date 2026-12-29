@@ -1,0 +1,113 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ff96db5d269ccf8db4308d140b80fd3f27844210",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The two handshake sends only hand two small text frames to the socket's outgoing queue on a connection that has just opened. They don't wait for the server, so a stall here isn't plausible in normal use. The wait that depends on the server, for `ready`, has a 15 second limit, and a broken link ends the capture through the receiving side.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 90
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "When the handshake times out, only auth and hello have been sent, so the small error message is just a third queued frame and doesn't wait for the server. Once audio is streaming and could fill the queue, the 12 second silence watchdog ends the capture independently of any stalled send.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSession.kt",
+    "line": 84
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers `start` and `chunk` do sit above the public test methods. This is only a matter of ordering and is optional.",
+    "file": "room-correction/src/commonTest/kotlin/io/music_assistant/client/data/roomcorrection/CaptureSessionTest.kt",
+    "line": 24
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`CaptureLink` and `CaptureInbound` have the same members as `AnnouncementLink` and `LinkInbound` in composeApp, which this module doesn't depend on. Sharing them through `:client` is an optional refactor, and the small interface causes no wrong behaviour.",
+    "file": "room-correction/src/commonMain/kotlin/io/music_assistant/client/data/roomcorrection/CaptureLink.kt",
+    "line": 6
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "On iOS, a lost connection that Ktor reports as a cancellation must count as a connection failure, with a test for a drop before the server is ready.",
+    "raised_by": [
+     "review-5039413178",
+     "pullreview-6487917232",
+     "pullreview-6490792925"
+    ],
+    "settled_by": [
+     "review-5046679769",
+     "review-5046703485"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Closing a dead connection needs a time limit so that a failure or a cancel isn't held up, with a test where the close never returns.",
+    "raised_by": [
+     "review-5046729504",
+     "pullreview-6496841005"
+    ],
+    "settled_by": [
+     "review-5047703482",
+     "review-5047751261"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A connection that ends without a close message must be reported as a link failure, with a test.",
+    "raised_by": [
+     "review-5048979236",
+     "pullreview-6499597830"
+    ],
+    "settled_by": [
+     "review-5049313708",
+     "review-5049359623"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @maximmaxim345! The capture client looks good. It's well structured and well tested, and nothing in the app uses it yet.\n\nAll three earlier connection issues are fixed. On iOS, the client now recognises a lost connection even when Ktor reports it as a cancellation, both before the server is ready and while sending audio. It waits at most two seconds to close a dead connection and reports a connection failure if the stream ends without a close message.\n\nNo further changes needed. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the capture client for room correction: the protocol and session that stream microphone audio to the server. Starting a measurement comes in a later PR.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are requested, and the three earlier connection issues are fixed. Two optional minor points remain: helper order in a test and a link interface that duplicates an existing one."
+ },
+ "request_id": "mobile-app-1623-push-ff96db5d269c",
+ "seconds": 89.82415896800003,
+ "credits": 65.67124
+}
