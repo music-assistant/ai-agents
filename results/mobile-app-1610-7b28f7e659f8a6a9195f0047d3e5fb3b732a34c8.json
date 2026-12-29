@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7b28f7e659f8a6a9195f0047d3e5fb3b732a34c8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 108,
+   "explanation": "Removing both standard track actions without publishing custom Next/Previous replacements leaves Android 13+ phone notifications with no way to change tracks. The PR description only calls for omitting Previous with multiple players; Next should remain available, and single-player notifications should retain both."
+  },
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "Moving SWITCH_PLAYER behind both seek actions drops it from notificationActions(), which takes only two actions. On Android versions below 13, the notification therefore loses player switching entirely, contrary to the stated requirement; the modified test now accepts this regression."
+  },
+  {
+   "severity": "critical",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/services/MediaSessionActionsTest.kt",
+   "line": 216,
+   "explanation": "The new expectation preserves compact indices 0, 2 and 4, which select Previous, Play/Pause and Next rather than the seek controls. MediaNotificationManager passes these indices directly to setShowActionsInCompactView, so the compact notification below Android 13 still lacks the requested primary seek controls."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 251,
+   "explanation": "The new surface-change collector republishes cached playback independently of the synchronized session writers. Connecting Android Auto while a remote player is selected can therefore publish that remote player's metadata and switch-player action to the car before the debounced local-player update arrives, defeating sourcePlayerData's isolation guarantee."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 98,
+   "explanation": "The documentation says Next/Previous remain advertised on every surface, but the implementation explicitly removes both on the phone. Update the documentation to match the actual transport mask."
+  }
+ ],
+ "request_id": "mobile-app-1610-push-7b28f7e659f8",
+ "seconds": 26.654282472000006,
+ "credits": 25.40556
+}
