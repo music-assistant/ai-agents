@@ -1,0 +1,84 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4d9aeb18f434ee3f6dcb42b773955581e48831f4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "account_is_idle returns False for any device in the answer, including Music Assistant's own, which playing_elsewhere explicitly treats as free. If Spotify still names that device when the release checks, the release is skipped and _account_unreleased is cleared without a retry, so the fix silently does nothing. The code can't show how often Spotify does this, and the new tests don't cover it.",
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 1362
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A rejected pause doesn't raise: the client resolves the waiter on any command_result for that command. Only a missing acknowledgement or a lost connection skips deactivate, right after activate was acknowledged on the same connection. Tolerating it as the Spotify Connect backend does would be sturdier, but this is unlikely in normal use.",
+    "file": "music_assistant/providers/spotify/backends/soloist.py",
+    "line": 598
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The cancel has to land while the worker thread does a few small file operations, once per release and 5 seconds after the last run. To remove the new endpoint files, that thread would also have to outlast the next run's own preparation, sink creation and engine spawn. That isn't plausible in normal use.",
+    "file": "music_assistant/providers/spotify/backends/soloist.py",
+    "line": 552
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The reconnect loop suppresses every exception without logging it, so a release that never connects shows up only as a timeout. Nothing that plays depends on it, so this only affects diagnosis.",
+    "file": "music_assistant/providers/spotify/backends/soloist.py",
+    "line": 583
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach is sound and well tested, with one case left to cover.\n\n**Requested changes**\n\n1. [PROBLEM] Devices can stay unavailable in the Spotify app if Spotify still lists Music Assistant as the playback device after the music stops (see the comment on `provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/spotify/provider.py",
+    "line": 1362,
+    "body": "[PROBLEM] This check treats \u201cMusic Assistant Playback\u201d as another device using the account, even though the check for playback elsewhere already excludes it. If Spotify still reports that device after playback stops, Music Assistant skips releasing the account and won't try again until the next playback session ends. Treat the account as idle when Spotify reports Music Assistant's own device and add that case to `test_an_account_is_idle_only_when_spotify_says_so`.",
+    "suggestion": "        device = (playback or {}).get(\"device\") or {}\n        return playback is not None and (not device or device.get(\"name\") == SOLOIST_DEVICE_NAME)"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the idle check counts Music Assistant's own playback device as in use, which can skip the account release. The PR links no backlog item, so there is no spec to check."
+ },
+ "request_id": "server-9569-issue-8190406453",
+ "seconds": 75.06336920900003,
+ "credits": 61.14406
+}
