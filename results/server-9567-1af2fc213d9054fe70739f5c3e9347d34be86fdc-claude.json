@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1af2fc213d9054fe70739f5c3e9347d34be86fdc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 211,
+   "explanation": "This bullet still says `RadioStreams` picks the variant of an HLS station with `get_hls_substream()`. Radio playback now goes through `get_hls_radio_source()` and `get_hls_variants()`, and the new bullet above names neither, so the README points readers to the wrong function.",
+   "fix": "Name `get_hls_radio_source()` here as what picks the variant and the start, and mention `get_hls_variants()` in the redundancy bullet."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/constants.py",
+   "line": 445,
+   "explanation": "`STREAMDETAILS_HLS_VARIANT_KEY` sits directly under the comment for the start seconds key and has none of its own, while the other StreamDetails.data keys here each say what they hold. It isn't clear that it holds the URL of the backup playlist, kept across restarts.",
+   "fix": "Add a one-line comment saying it holds the URL of the backup media playlist a station switched to, which stays preferred on a restart."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_hls_substream()` still returns the best variant: it takes the first item of `get_hls_variants()` without a preferred URL, which keeps the old selection order. The callers in bbc_sounds, the audio probe and non-radio HLS playback therefore get the same result.",
+   "file": "music_assistant/controllers/streams/radio.py",
+   "line": 407
+  },
+  {
+   "fact": "`get_hls_radio_start()` now raises MediaNotFoundError on a 404 instead of returning the default start. Its only production caller catches it and falls back to the default start when every variant returns 404.",
+   "file": "music_assistant/controllers/streams/radio.py",
+   "line": 474
+  },
+  {
+   "fact": "The start seconds that siriusxm, bbc_sounds and ard_audiothek read from StreamDetails.data are still recorded under the same key before playback, now from the variant that was chosen.",
+   "file": "music_assistant/controllers/streams/radio.py",
+   "line": 483
+  },
+  {
+   "fact": "The renamed `keep_radio_state()` has one caller, the radio restart, and still keeps every title key it kept before. No reference to the old name is left.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5901
+  }
+ ],
+ "unread": [],
+ "summary": "The 404 fallback looks sound, and existing callers of the changed HLS helpers keep their behavior. One problem: the README still names the old variant selection function; one minor point about an undocumented constant.",
+ "request_id": "server-9567-push-1af2fc213d90",
+ "seconds": 76.04451170200002,
+ "credits": 64.49246
+}
