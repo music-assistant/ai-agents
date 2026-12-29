@@ -10,9 +10,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Abort does leave a paused, flushed sink handle open until the next stream or teardown, so the 'sink stays closed' doc is inaccurate after a switch from playback. But every normal stream end takes the same path and leaves the same idle state. Buffered audio stops and the status goes to Idle. The app doesn't use this switch, and the planned iOS extension only sends audio.",
+    "reason": "The scheduler does keep the paused, flushed sink handle after an abort, but it does the same after every normal stream end. The buffered audio stops and the status returns to Idle. The effect needs a switch to source-only after playback in the same process. The app never sets `player`, and the planned iOS extension only sends audio, so it never opens a sink.",
     "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/audio/Scheduler.kt",
-    "line": 126
+    "line": 122
    },
    {
     "ids": [
@@ -20,9 +20,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The volume control is kept in source-only mode, but the state report leaves out the player object and the hello offers no player role or commands. A server has no reason to send player commands to such a client, so the practical effect is limited to redundant state reports when the level changes.",
+    "reason": "The volume control is indeed not gated on the player flag. It only matters if a caller sets both `volume` and `player = false`, and a server has no reason to send player commands to a client without that role. Otherwise the only effect is an extra state message without a player object when the level changes.",
     "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
-    "line": 253
+    "line": 254
    },
    {
     "ids": [
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private block helper is above the public test methods, against the team's ordering convention. This is style only.",
+    "reason": "The private `block` helper is above the public test methods. This is only a matter of ordering.",
     "file": "sendspin-kmp/src/commonTest/kotlin/io/music_assistant/sendspin/source/PcmChunkerTest.kt",
     "line": 13
    },
@@ -41,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The class KDoc leaves player out of the fields that restart the connection and still says the audio pipeline is untouched, although a change to false ends the playback. The KDoc of the field itself, the README and the changelog describe it correctly.",
+    "reason": "The class KDoc leaves `player` out of the fields that restart the connection and says the audio pipeline is untouched, while a change to false ends the playback. The KDoc of the field itself, the README and the changelog describe this correctly.",
     "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/api/LocalPlayerConfig.kt",
     "line": 9
    }
@@ -49,30 +49,53 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A source-only configuration on a LEGACY_9 connection must be rejected or report a clear error.",
+    "point": "Set the player flag per connection, like `volume`, instead of reading `config.value?.player` in `reportSpecState`, so an old connection can't send a state that doesn't match its hello (not blocking).",
+    "raised_by": [
+     "issue-8174473144"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Confirm on a real Android phone, with this branch: normal local playback including a reconnect, and \"Play device audio here\" with start, stop and a pause in the source app.",
+    "raised_by": [
+     "issue-8174473144",
+     "issue-8171850442"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A source-only configuration on a `LEGACY_9` connection must be rejected or report a clear error.",
     "raised_by": [
      "pullreview-6538485647",
      "review-5080561142"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6538944814"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Turning off the player role during playback must end the stream, with a test for that switch.",
+    "point": "Turning off the player role during playback must end the stream, with a test for this switch.",
     "raised_by": [
      "pullreview-6538485647",
      "review-5080561147"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6538944814"
+    ],
     "status": "addressed"
    },
    {
-    "point": "The chunker tests must check the expected number of chunks and the first capture time after the pause.",
+    "point": "The chunker tests must check the number of chunks and that the first chunk after the pause starts at the resumed time.",
     "raised_by": [
      "pullreview-6538485647",
      "review-5080561149"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6538944814"
+    ],
     "status": "addressed"
    }
   ],
@@ -82,7 +105,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @cipi1965! This looks good. All three changes we asked for are now in place.\n\n- Source-only mode now reports a clear error before connecting to a server using `LEGACY_9`, and a test covers this case.\n- Turning off the player role during playback now stops the stream, clears the buffered audio and returns the status to Idle. A test covers this switch too.\n- Both audio tests now check how many chunks come out, and the pause test also checks that the first chunk after the pause starts at the time recording resumed.\n\nA maintainer will take it from here.",
+  "review": "Thanks @cipi1965! This looks good. The default player behavior stays the same, and audio recorded after a pause now gets the correct capture time.\n\nAll three earlier requests are addressed. Source-only mode now gives a clear error on `LEGACY_9`, turning off the player role during playback stops the stream, and the tests now check how many audio chunks come out and when the first one after a pause starts.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -92,13 +115,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "First of two PRs for #1639: the sendspin-kmp changes that the iOS system audio output needs (source role without the player role, correct capture times after a pause). The app feature follows in the second PR.",
+    "covers": "First of two PRs for #1639: the `sendspin-kmp` changes that the iOS system audio output needs (source role without the player role, correct capture time after a pause). The app feature follows in the second PR.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the three earlier points are fixed and only minor findings remain. No test on a real device is confirmed yet."
+  "summary": "No blocking findings, only minor ones, and the three earlier requested changes are fixed. A test on a real Android phone and one non-blocking maintainer nit are still open."
  },
- "request_id": "mobile-app-1673-push-81758e700268",
- "seconds": 79.08897896500002,
- "credits": 69.26418
+ "request_id": "mobile-app-1673-refresh-81758e700268-2612290453",
+ "seconds": 55.36658654600001,
+ "credits": 52.79736
 }
