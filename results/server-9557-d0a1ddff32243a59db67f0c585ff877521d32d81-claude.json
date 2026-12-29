@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d0a1ddff32243a59db67f0c585ff877521d32d81",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5032,
+   "explanation": "With an upgrade quality set, a surround player that picks a lossy 5.1 copy over a lossless stereo one now starts a search on other services, which can delay the start by up to 5 seconds. A stereo match, the usual result, is then never used because the 5.1 copy still fits better.",
+   "fix": "Skip the search when the chosen copy is surround and only ranks first because its channels fit, or when a copy that reaches the upgrade quality is already known."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 889,
+   "explanation": "The text says the source with the most fitting copies wins, but `_container_key` compares the share of copies that fit. A source with 8 of 12 fitting copies loses to one with 7 of 7.",
+   "fix": "Write \"the source with the largest share of copies whose channels fit\", as the streams README does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `joining` parameter of `pull_channel_count` defaults to empty, and the existing callers pass only the source channels, so their result for a player or a formed group is unchanged.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 763
+  },
+  {
+   "fact": "`queue_item_channel_count` still asks for the codec of the queue item itself; only the shared lookup moved into `_queue_channel_count`, so buffers of players outside idle sync groups keep their width.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2116
+  },
+  {
+   "fact": "An idle sync group is judged by the same leader selection, group compatibility and own-input rules that forming the group uses, so the predicted width matches what it pulls once formed.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 282
+  },
+  {
+   "fact": "`get_next_group_protocols` only reads a snapshot through the join rules and sends no command, so asking for the width does not change any grouping.",
+   "file": "music_assistant/controllers/players/outputs.py",
+   "line": 138
+  },
+  {
+   "fact": "The playlist controller calls `read_stream_source_policy` without a queue and reads only its mode, so the new surround field does not affect it.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1468
+  },
+  {
+   "fact": "Callers that rank without a policy now try stereo copies first, but the audio analysis and smart fade lookups go on to the next copy when one has no analysis, so they still find stored data.",
+   "file": "music_assistant/controllers/player_queues/smart_fade_ordering.py",
+   "line": 320
+  },
+  {
+   "fact": "Audio passthrough also needs the stream to have the channels of the file under the output channels setting, so a player that gets Atmos files is ranked as surround as well.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 479
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: a search for a better copy that usually can't help on surround players, and a README line that doesn't match the code. The source selection fits the player for tracks, albums, upgrades and idle groups; an album with both copies on one source is left to #9558, as the description says.",
+ "request_id": "server-9557-issue-8173558166",
+ "seconds": 109.21394135799999,
+ "credits": 114.13068
+}
