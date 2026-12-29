@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7b28f7e659f8a6a9195f0047d3e5fb3b732a34c8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "`notificationActions()` still does `take(2)`, so moving SWITCH_PLAYER behind both seek actions removes it from the notification on Android 9-12 (minSdk is 28, and below API 33 SystemUI draws only these actions). The description says switch-player stays visible, and the existing test `notification keeps the player switcher for multiple players` was renamed and rewritten to accept the loss.",
+   "principle": "A PR description must state what actually changed; here an existing control is lost on older Android versions, contrary to the description, and an edited test hides it.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 109,
+   "explanation": "This clears both skip actions for all long-form content on the phone and no custom next/previous action replaces them, so the API 33+ media card has no way to change episode or book, even with one player and free slots. The description says only previous track is omitted, and only with multiple players, so either publish next (and previous where it fits) as custom actions or correct the description.",
+   "principle": "A PR description must state what actually changed, so that the behavior being merged is the behavior that was reviewed.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 618,
+   "explanation": "Dropping the `autoHostActive` check makes hardware next/previous keys on earbuds, headsets and Bluetooth car stereos seek within long-form content instead of changing the item, including when the phone controls a remote player. This is a separate behavior change from the notification layout, and the description does not mention it and answers \"No\" to additional changes; split it out or disclose it.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated behavior changes into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 252,
+   "explanation": "`refreshPlaybackState()` reads `currentError`/`lastData` and writes the session without `@Synchronized`, unlike `updatePlaybackState`, `setErrorState`, `clearErrorState` and `liftBlockFromSession`. It runs on `managerScope` (Dispatchers.IO), so on a car connect or disconnect it can race those writers and overwrite a newer playback or error state with a stale one; add `@Synchronized`.",
+   "principle": "Prior project decision: a stale state update must not overwrite newer state.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2066#discussion_r3562517976"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 236,
+   "explanation": "The new tests cover only the pure action-mask and ordering functions. Nothing tests that the session is republished when the car connects or disconnects with unchanged playback data, or that media-button skip keys now seek outside the car; `AndroidAutoSessionIsolationTest` already has a fake `CarConnectionMonitor` that could drive the first case.",
+   "principle": "Add or update tests for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 98,
+   "explanation": "The KDoc says long-form keeps Next/Previous advertised \"on every surface\", but the code below removes both on PHONE, which is also the surface used with headsets and Bluetooth car stereos. Those keys work because `onMediaButtonEvent` intercepts them, not because the actions are advertised, so correct this and the inline comment at lines 107-108.",
+   "principle": "Docstrings must tell the caller what the method does, and comments must describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 43,
+   "explanation": "The `sessionActions` KDoc still says \"Switch-player always leads so a disappearing toggle never moves it under the user's finger\", but long-form content now puts it after the seek pair. Update the KDoc and the matching \"switch-player always leads when present\" text in the `MediaSessionActionsTest` class doc.",
+   "principle": "Comments and docstrings must describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1610-push-7b28f7e659f8",
+ "seconds": 101.47531744699998,
+ "credits": 75.74544
+}
