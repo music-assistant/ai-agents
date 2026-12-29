@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "362a48d7ea5596c2d7aedec5d54eb67c5ce050af",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/MediaImage.vue",
+   "line": 40,
+   "explanation": "No component uses `imageClass` or the `load` and `error` events, and both callers pass the default `loading=\"lazy\"`. @stvncode asked for unused props and events to be removed, but so far only `thumbnail` on `MediaItemThumb` is gone.",
+   "fix": "Remove `imageClass`, the `loading` prop (hardcode `loading=\"lazy\"` before `:src`) and both emits, along with the two test assertions on the emitted events."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No caller in `src/` passes the removed `thumbnail` prop, so the default 256px request for non-numeric sizes is unchanged.",
+   "file": "src/components/MediaItemThumb.vue",
+   "line": 86
+  },
+  {
+   "fact": "The root is capped at the size of its container, so ShowCard's 320px thumbnail still fits narrower cards.",
+   "file": "src/components/MediaItemThumb.vue",
+   "line": 3
+  },
+  {
+   "fact": "The root keeps the `media-item-thumb` class, so ListviewItem's `:deep()` rules for greyscale and hover blur still apply. No CSS in `src/` targets `v-img` or its inner elements.",
+   "file": "src/components/ListviewItem.vue",
+   "line": 653
+  },
+  {
+   "fact": "String sizes without a unit, such as \"40\", \"48\", \"50\" and \"56\", are still converted to pixels, so callers that pass them keep their dimensions.",
+   "file": "src/components/MediaItemThumb.vue",
+   "line": 74
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: thumbnail sizing, lazy loading, placeholders and fallbacks are preserved for all callers. One minor point remains: `MediaImage` still has unused props and events that a maintainer asked to remove.",
+ "request_id": "frontend-3796-push-362a48d7ea55",
+ "seconds": 88.466866377,
+ "credits": 59.3056
+}
