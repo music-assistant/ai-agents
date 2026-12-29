@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "edbc78be57e305ffe0a23051fbc65efdb7dbcf02",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 658,
+   "explanation": "A Sendspin bridge takes SMOOTH_VOLUME from the AirPlay player it rides on, but not its can_glide_volume, so this check is always true for it. With \"Follow protocol\" on a HomePod or Apple TV, a volume change while the group already plays but the AirPlay stream is still connecting can start up to ten overlapping commands over the slow control connection, which may finish out of order and leave an older level. This comes from reading the code only; how often it happens isn't confirmed.",
+   "fix": "Override can_glide_volume in SendspinPlayer to return the value of the protocol it rides on, and add a bridge test without a running AirPlay stream."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "can_glide_volume defaults to True, so protocols that already glide, such as Squeezelite and native Sendspin players, behave as before.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1029
+  },
+  {
+   "fact": "Without a stored choice, an own protocol that can set the volume keeps control, so limiting the setting to \"Follow protocol\" when only an audio protocol glides matches how commands are routed.",
+   "file": "music_assistant/models/player.py",
+   "line": 1892
+  },
+  {
+   "fact": "Every level sent to an AirPlay stream renews the window in which the device's own volume reports are ignored, so echoes of a glide aren't taken as changes made on the device.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 2410
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a Sendspin bridge doesn't follow the AirPlay player's check for whether its volume can glide right now. No other problems found.",
+ "request_id": "server-9552-issue-8169024389",
+ "seconds": 133.61085200900004,
+ "credits": 118.33912
+}
