@@ -120,7 +120,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
 ## Hardware hand-offs
 
-- [support#7579 HomePod AirPlay playback still drops every few minutes on 2.11.1 (follow-up to #6323, possibly #6974)](https://github.com/music-assistant/support/issues/7579) · NEEDS_HARDWARE_TEST · 8 days · HomePod playback drops on both AirPlay modes on 2.11.1. Asked for a same-VLAN playback test before attributing the failures to an AirPlay bug.
+- [support#7579 HomePod AirPlay playback still drops every few minutes on 2.11.1 (follow-up to #6323, possibly #6974)](https://github.com/music-assistant/support/issues/7579) · NEEDS_HARDWARE_TEST · 9 days · HomePod playback drops on both AirPlay modes on 2.11.1. Asked for a same-VLAN playback test before attributing the failures to an AirPlay bug.
 - [support#7708 Sync Group drops playback when any bridged audio player (Squeezelite or Cast/AirPlay) is grouped with a Sendspin visualizer (MA 2.11.2)](https://github.com/music-assistant/support/issues/7708) · NEEDS_HARDWARE_TEST · 2 days · Spotify also drops Squeezelite from mixed groups while radio remains stable. Asked for controlled Spotify and radio comparisons on the reporter's planned same-type speaker pairs.
 
 ## Waiting on reporters
@@ -139,10 +139,11 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 - [support#7720 Infinite Playlist is playing same songs](https://github.com/music-assistant/support/issues/7720) · NOT_A_BUG · today · Reporter questioned why only favorites are included. Explained the distinction between Deezer track and playlist synchronization and the library mix's selection criteria.
 - [support#7726 Sync group members missing after transferring the queue to another group (Sonos S1)](https://github.com/music-assistant/support/issues/7726) · LIKELY_CAUSE · today · Direct playback confirms House can play all four speakers. Suspect stale membership during transfer; asked whether Sonos shows the missing speakers as ungrouped or grouped but silent.
 - [support#7731 Spotify (Soloist): after stopping a queue, all devices stay unavailable in the Spotify app](https://github.com/music-assistant/support/issues/7731) · LIKELY_CAUSE · today · Spotify devices become unavailable after stopping Soloist queue playback. Identified a possible missing session release and asked whether the reporter's workaround consistently prevents it.
-- [support#7736 gPodder wil not sync](https://github.com/music-assistant/support/issues/7736) · NEEDS_REPORTER_INFO · today · Nextcloud gPodder sync fails fetching subscriptions. Asked for the HTTP response status from the server log, if available.
+- [support#7736 gPodder wil not sync](https://github.com/music-assistant/support/issues/7736) · NEEDS_REPORTER_INFO · today · The reporter confirmed only the task traceback is available. Explained provider-level debug logging and asked for the HTTP status from Nextcloud's access log.
 
 ## Answered today
 
+- [support#7736 gPodder wil not sync](https://github.com/music-assistant/support/issues/7736) · NEEDS_REPORTER_INFO · today · The reporter confirmed only the task traceback is available. Explained provider-level debug logging and asked for the HTTP status from Nextcloud's access log.
 - [support#7736 gPodder wil not sync](https://github.com/music-assistant/support/issues/7736) · NEEDS_REPORTER_INFO · today · Nextcloud gPodder sync fails fetching subscriptions. Asked for the HTTP response status from the server log, if available.
 - [support#7735 Apple Music: allow more than 1 concurrent stream (Family plan accounts support several)](https://github.com/music-assistant/support/issues/7735) · NEEDS_DECISION · today · Reporter supplied Apple's Family subscription terms. Asked the Apple Music codeowner to decide on an opt-in three-stream limit before the reporter opens a PR.
 - [support#7735 Apple Music: allow more than 1 concurrent stream (Family plan accounts support several)](https://github.com/music-assistant/support/issues/7735) · FEATURE_REQUEST · today · Family-plan concurrency feature request. Confirmed the fixed one-stream limit and requested Apple's documented allowance for a single Apple ID before considering a PR.
