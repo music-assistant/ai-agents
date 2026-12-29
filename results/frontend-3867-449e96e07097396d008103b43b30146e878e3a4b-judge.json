@@ -6,100 +6,89 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The top-level `ref` and `SetupContext` imports are no longer used: the only `ref` calls use the import inside the mock, and `SetupContext` appears nowhere else. It is harmless, and the unused-variable lint rules are off.",
+    "reason": "The top-level `ref` and `SetupContext` imports have no remaining use: the only `ref` calls use the local import inside the mock. This is harmless cleanup in a test file.",
     "file": "tests/components/ItemsListing.test.ts",
     "line": 21
    }
   ],
   "spec": [
    {
-    "requirement": "ItemsListing.vue: replace `v-infinite-scroll` with `useInfiniteScroll` or an intersection observer.",
+    "requirement": "ItemsListing.vue: `v-infinite-scroll` replaced with `useInfiniteScroll` or an intersection observer.",
     "status": "met",
-    "evidence": "src/components/ItemsListing.vue:1107 observes the end of the list with useIntersectionObserver"
+    "evidence": "src/components/ItemsListing.vue:1107; test \"keeps loading pages while the end of the list stays in view\" at tests/components/ItemsListing.test.ts:1317"
    },
    {
-    "requirement": "ItemsListing.vue: replace `v-virtual-scroll` with a plain list that draws every loaded row.",
+    "requirement": "ItemsListing.vue: `v-virtual-scroll` replaced with a plain list.",
     "status": "met",
-    "evidence": "src/components/ItemsListing.vue:281 renders the rows with a plain v-for"
+    "evidence": "src/components/ItemsListing.vue:282"
    },
    {
     "requirement": "No `<v-*>` remains in ItemsListing.vue.",
     "status": "met",
-    "evidence": "src/components/ItemsListing.vue: a search finds no `<v-` tags"
+    "evidence": "A search of src/components/ItemsListing.vue finds no `<v-*>` or `<V*>` component tags."
    },
    {
     "requirement": "Paging, retry and end states still work.",
     "status": "met",
-    "evidence": "tests/components/ItemsListing.test.ts:1317 (paging until the end), tests/components/ItemsListing.test.ts:1390 (end state), and the test \"retries the page that failed, not the one after it\" in the same file"
+    "evidence": "src/components/ItemsListing.vue:354 and src/composables/useItemsListing.ts:263; tests at tests/components/ItemsListing.test.ts:1292, 1317, 1347 and 1390"
    },
    {
-    "requirement": "Selection still works, including selecting every item.",
+    "requirement": "Selection still works.",
     "status": "met",
-    "evidence": "tests/composables/useItemsListing.test.ts:359 and tests/components/ItemsListing.test.ts:1041"
+    "evidence": "src/composables/useItemsListing.ts:287; tests at tests/composables/useItemsListing.test.ts:359 and tests/components/ItemsListing.test.ts:983"
    },
    {
     "requirement": "Scroll restoration still works.",
     "status": "met",
-    "evidence": "src/components/ItemsListing.vue:2696 restores the saved position; tests/components/ItemsListing.test.ts:2407 covers restoring the cached rows, not the scroll position"
+    "evidence": "The restore code at src/components/ItemsListing.vue:2696 still sets the saved scroll position, and the plain list renders all restored rows. Restoring cached items is tested at tests/components/ItemsListing.test.ts:2407."
    },
    {
-    "requirement": "Long-list performance still holds.",
+    "requirement": "Long-list performance still works.",
     "status": "met",
-    "evidence": "src/components/ItemsListing.vue:281 draws every loaded row, which the backlog item says the old list already did; based on reading the code, not measured"
+    "evidence": "src/components/ItemsListing.vue:282 renders every loaded row, which the backlog item says the old scroller already did. No performance measurement was run."
    },
    {
     "requirement": "ItemsListing.vue: grid and dividers.",
     "status": "not-applicable",
-    "evidence": "Already ticked in backlog#246; not part of this PR"
+    "evidence": "Already checked off in backlog#246 and not part of this PR."
    },
    {
-    "requirement": "MediaItemThumb.vue: replace `v-img`, `useTheme` and `.v-avatar` CSS, keeping lazy loading, placeholders, sizing and fallbacks.",
+    "requirement": "Move MediaItemThumb.vue off Vuetify, keeping lazy loading, placeholders, square sizing and fallbacks.",
     "status": "not-applicable",
-    "evidence": "This PR covers only the scrolling in ItemsListing.vue"
+    "evidence": "This PR covers only the scrolling in ItemsListing.vue."
    },
    {
-    "requirement": "ListviewItem.vue: replace `v-item-group`, the `VTooltip` import and the `md:album` font icon.",
+    "requirement": "Move MediaItemImages.vue, DetailAdminCard.vue CSS, Chapters.vue, PanelviewItem.vue and ListviewItem.vue off Vuetify.",
     "status": "not-applicable",
-    "evidence": "This PR covers only the scrolling in ItemsListing.vue"
-   },
-   {
-    "requirement": "MediaItemImages.vue and the related CSS in DetailAdminCard.vue.",
-    "status": "not-applicable",
-    "evidence": "Already ticked in backlog#246; not part of this PR"
-   },
-   {
-    "requirement": "Chapters.vue: `ui/item` rows.",
-    "status": "not-applicable",
-    "evidence": "Already ticked in backlog#246; not part of this PR"
-   },
-   {
-    "requirement": "PanelviewItem.vue: replace `v-tooltip` and `v-btn`.",
-    "status": "not-applicable",
-    "evidence": "Already ticked in backlog#246; not part of this PR"
+    "evidence": "Already checked off in backlog#246 and not part of this PR."
    }
   ],
   "human_points": [
    {
-    "point": "Choosing \"Select all\" while a page is loading can freeze the tab.",
+    "point": "\"Select all\" while a page is loading can freeze the tab.",
     "raised_by": [
-     "review-5086457589",
-     "pullreview-6545677557"
+     "pullreview-6545677557",
+     "review-5086457589"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6546477351"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Add a test that pages keep loading automatically while the end of the list stays visible.",
+    "point": "Add a test that pages keep loading while the end of the list stays visible, until there are no more.",
     "raised_by": [
-     "review-5086457603",
-     "pullreview-6545677557"
+     "pullreview-6545677557",
+     "review-5086457603"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6546477351"
+    ],
     "status": "addressed"
    }
   ],
@@ -109,7 +98,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @pierosavi! This looks good and meets the scrolling requirements in backlog#246. Both changes we requested are now in place.\n\n\u201cSelect all\u201d now waits for the current page to finish loading without freezing the tab, and a test covers that fix. A new test also checks that pages keep loading automatically while the end of the list stays visible, until there are no more pages.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @pierosavi! This looks good and meets the scrolling requirements in backlog#246. Both earlier requests are now addressed.\n\n\u201cSelect all\u201d now waits for the current page to load without freezing the tab, and a test covers that fix. Another test checks that pages keep loading automatically while the end of the list stays visible, until there are no more pages.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -123,9 +112,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: both earlier requested changes are fixed and the scrolling part of backlog#246 is met. Only a minor leftover of unused test imports remains."
+  "summary": "The scrolling requirements are met and both earlier requested changes are fixed. Only a minor cleanup of unused test imports remains."
  },
- "request_id": "frontend-3867-push-449e96e07097",
- "seconds": 66.589868808,
- "credits": 63.65042
+ "request_id": "frontend-3867-refresh-449e96e07097-2612291604",
+ "seconds": 46.02359182299999,
+ "credits": 47.02068
 }
