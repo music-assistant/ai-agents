@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e2d97c05a9ad6377b815d10e72683bb16f928903",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 7234,
+   "explanation": "The live overlay opens a provider source with `get_audio_stream()` without taking a slot from `MusicProvider.acquire_stream_slot()`, so a streaming music provider's overlay runs uncounted next to its other streams and can exceed `max_concurrent_streams`. Hold a slot for the queue while the overlay generator runs, with a bounded wait that falls back to music only.",
+   "principle": "Every source stream of a music provider holds one of its stream slots while it runs, so that the provider's concurrent-stream limit is not bypassed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/streams/README.md"
+  }
+ ],
+ "request_id": "server-9571-issue-8190594014",
+ "seconds": 95.88763712400001,
+ "credits": 90.2671
+}
