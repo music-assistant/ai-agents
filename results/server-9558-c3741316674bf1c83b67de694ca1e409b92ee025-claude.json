@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c3741316674bf1c83b67de694ca1e409b92ee025",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1563,
+   "explanation": "The new private method `_best_served_copy` has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Keep only the first sentence of the docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`listed_ids` is computed as before; the listed copies are only added next to it in the new `copy_ids` field, so readers of `listed_ids` see no change.",
+   "file": "music_assistant/controllers/music/media/album_tracks.py",
+   "line": 494
+  },
+  {
+   "fact": "`copy_ids` defaults to an empty dict, so listings built without it, such as those of `mapped_album_listing`, stay valid.",
+   "file": "music_assistant/controllers/music/media/album_tracks.py",
+   "line": 32
+  },
+  {
+   "fact": "When a listing has no `copy_ids` for a track, the resolver falls back to the single listed id, which keeps the old choice for library-only albums and for a source's own entries.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 1332
+  },
+  {
+   "fact": "For an album folder, the file source hands back each library track with only the files in that folder, so files of other albums do not enter `copy_ids`.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2954
+  }
+ ],
+ "unread": [],
+ "summary": "The album now plays the best-ranked copy of each track among those its source lists, as the spec asks, with tests for surround and stereo players. There is one minor docstring point.",
+ "request_id": "server-9558-issue-8173558540",
+ "seconds": 57.37558452900001,
+ "credits": 98.9935
+}
