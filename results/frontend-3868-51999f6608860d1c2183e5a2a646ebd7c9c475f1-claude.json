@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "51999f6608860d1c2183e5a2a646ebd7c9c475f1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/usePlaylistTrackReorder.ts",
+   "line": 237,
+   "explanation": "Every row is now in the page after `nextTick`, so `scrollRowSlotIntoView` and the `FOCUS_RENDER_FRAMES` retry only served rows the virtual scroller had not drawn yet. The PR rewords their comments and drops the test that covered this path, which leaves untested code without a clear use.",
+   "fix": "Remove the slot helper, the frame retry and the `[data-reorder-slot]` CSS in `ItemsListing.vue`, but keep the blur for a missing handle. Or do this in a follow-up."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/ItemsListing.test.ts",
+   "line": 20,
+   "explanation": "The top-level `ref` import is no longer used now that the windowed scroller stub is gone. The only other `ref` in this file is imported separately inside a mock, and lint doesn't report it because the unused-variable rules are off.",
+   "fix": "Remove `ref` from the `vue` import."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "ListingRows draws every item in the same render, so code that looks up a row after nextTick finds it without waiting for a later frame.",
+   "file": "src/components/ListingRows.vue",
+   "line": 3
+  },
+  {
+   "fact": "Rows are still keyed by uri only when the letter index is on, and by position otherwise, so playlists that list a track twice don't get duplicate keys.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 309
+  },
+  {
+   "fact": "Dragging takes row positions from the fixed row height and the list container, not from the scroller, so replacing the scroller doesn't change the drop position.",
+   "file": "src/composables/usePlaylistTrackReorder.ts",
+   "line": 307
+  },
+  {
+   "fact": "The scroll position after loading rows above is corrected one animation frame after nextTick, when the plain list has already drawn the new rows.",
+   "file": "src/composables/useListingWindow.ts",
+   "line": 92
+  }
+ ],
+ "unread": [],
+ "summary": "The plain list replaces the virtual scroller without a functional problem that I could find by reading the code. Two minor cleanup points remain: leftover code for rows that aren't drawn yet, and an unused test import.",
+ "request_id": "frontend-3868-push-51999f660886",
+ "seconds": 70.37603479,
+ "credits": 112.71496
+}
