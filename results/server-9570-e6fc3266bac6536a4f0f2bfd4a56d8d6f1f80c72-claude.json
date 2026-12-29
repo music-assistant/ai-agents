@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e6fc3266bac6536a4f0f2bfd4a56d8d6f1f80c72",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 791,
+   "explanation": "The first member that plays cancels the idle grace, so once it finishes a 1.5 second clip this branch drops the ended stream at once. A slower member that still reports idle and only then fetches the clip gets a 404 and plays nothing; whether a given speaker reports idle that long can't be settled by reading the code.",
+   "fix": "Keep an ended announcement stream until the start grace has passed or every member has had it, and add a group-level test where the first member goes idle before the second one asks."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "UGPStream is only created here, and the new announcement argument defaults to False, so other media only gets the time-based late start.",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 350
+  },
+  {
+   "fact": "get_shared_stream keeps its signature and still returns None for other media, so the streams controller falls through to its other sources as before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1405
+  },
+  {
+   "fact": "Snapcast closes the shared stream without reading it, so its check neither subscribes nor marks the member as finished.",
+   "file": "music_assistant/providers/snapcast/provider.py",
+   "line": 1014
+  },
+  {
+   "fact": "A member without a player id still gets nothing after the end of the stream, as before.",
+   "file": "music_assistant/providers/universal_group/ugp_stream.py",
+   "line": 117
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a very short announcement can still be missed by a slow member when the group drops the ended stream as soon as the first member finishes. The late-start logic and its callers otherwise look sound.",
+ "request_id": "server-9570-issue-8190568534",
+ "seconds": 217.10786563599999,
+ "credits": 141.42142
+}
