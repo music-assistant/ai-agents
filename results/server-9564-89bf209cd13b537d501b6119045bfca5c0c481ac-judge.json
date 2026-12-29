@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "ProviderSubscriptionError is an AudioError, so without the new clause load_next_queue_item would skip the item and try the next one; now it raises. The flow stream catches only QueueEmpty there, so the error ends the stream before the held crossfade tail is sent. The preload task also catches only QueueEmpty, so no next item is handed to the player. Playable tracks from other providers later in the queue are not reached.",
+    "reason": "load_next_queue_item now re-raises the subscription error instead of moving on to the next item. The flow stream catches only QueueEmpty around that call, so playable tracks from other providers later in the queue are never reached. This was already raised on this same head and the code is unchanged.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 2178
    },
@@ -22,38 +22,44 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The README says loading the next item marks each failing item as unavailable, and its list of errors that fail a start leaves out a missing subscription. The PR changes both behaviours, and the repository's standards require the README to be updated in the same PR.",
+    "reason": "The README still says loading the next item marks every failing item as unavailable, and it leaves a missing subscription out of the errors that fail a start. The project's standards require a README that a change makes wrong or incomplete to be updated in the same PR. This was already raised on this same head and is still open.",
     "file": "music_assistant/controllers/player_queues/README.md",
-    "line": 533
+    "line": 516
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Skip a Nugs.net track with a lapsed subscription when loading the next item, without marking it unavailable, so playable tracks from other providers still play. Keep the immediate error for an explicit start.",
+    "raised_by": [
+     "pullreview-6540098044",
+     "review-5081930716"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Update both passages in the player queues README to describe what happens when a subscription is missing.",
+    "raised_by": [
+     "pullreview-6540098044",
+     "review-5081930722"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
-   "needed": true,
+   "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @teancom! The subscription error is clear, and retrying after renewal works as expected. We need to keep queues with tracks from other providers playing when a subscription lapses.\n\n**Requested changes**\n\n1. [PROBLEM] Playback stops at a Nugs.net track even when there are playable tracks from other providers later in the queue (see the comment on `controller.py` at line 2178).\n2. [PROBLEM] The player queues README no longer describes what happens when a subscription is missing (see the comment on `controller.py` at line 4025).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 2178,
-    "body": "[PROBLEM] When the next track needs a lapsed Nugs.net subscription, flow playback cuts off the end of the current track held back for crossfading, and players that load the next track in advance get nothing to play. Skip the Nugs.net track without marking it unavailable, and make sure the player gets the next playable track instead. Keep the immediate error when someone explicitly starts the Nugs.net track.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 4025,
-    "body": "[PROBLEM] The `README.md` in this folder says every track that fails to load next is marked unavailable (line 516), and it leaves a missing subscription out of the errors that prevent playback from starting (lines 533\u2013535). Please update both passages in this PR to explain that the queue skips the track without marking it unavailable, but starting it directly reports the subscription error, as required by the [project's documentation standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @teancom! The error clearly explains when a Nugs.net subscription has lapsed, and playback works again on the first retry after renewal. Both earlier requests are still open, with no new ones.\n\n**Requested changes**\n\n1. [PROBLEM] When the queue reaches a Nugs.net track with a lapsed subscription, playback stops even if tracks from other providers could play next. In `music_assistant/controllers/player_queues/controller.py` at line 2178, skip that track without marking it unavailable, but keep the immediate error when someone starts it directly.\n2. [PROBLEM] In `music_assistant/controllers/player_queues/README.md`, line 516 says every track that fails to load next is marked unavailable, and lines 533\u2013535 omit a missing subscription as a reason playback can't start. Please update both passages in this PR to explain how skipping a track differs from starting it directly, as required by the [project's documentation standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "network speaker",
+   "device": "",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -62,9 +68,9 @@
     "draft": null
    }
   },
-  "summary": "The Nugs.net subscription check is sound, but a lapsed account now stops a mixed queue instead of moving on to playable tracks. The player queues README also needs updating."
+  "summary": "Two problems raised earlier on this same commit are still open: a lapsed subscription stops mixed queues, and the player queues README is out of date. There are no new findings."
  },
  "request_id": "server-9564-push-89bf209cd13b",
- "seconds": 68.46792511600003,
- "credits": 56.68634
+ "seconds": 33.937522785,
+ "credits": 33.60834
 }
