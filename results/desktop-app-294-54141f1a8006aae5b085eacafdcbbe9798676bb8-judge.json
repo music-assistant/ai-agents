@@ -8,69 +8,70 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The match does use the full URL, so an install that already has the http entry gets a second, https entry. Nothing is lost: the old entry stays listed, still works through the redirect and can be removed in the launcher. Before this change a redirected address wasn't saved at all, so few installs have both.",
-    "file": "src-tauri/src/initial_navigation.rs",
-    "line": 439
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Only the page of the selected server can start a capture. That trusted page also supplies the session address, and going back to the launcher clears the session. The earlier point on this was settled by the origin check.",
+    "file": "src-tauri/src/lib.rs",
+    "line": 1741
    },
    {
     "ids": [
      "A2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "An input whose description or configs can't be read is skipped without a log line. A log would help support, but skipping an unusable input is reasonable.",
-    "file": "src-tauri/src/room_correction.rs",
-    "line": 78
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This was already raised and settled on an earlier head. Only a page whose origin matches last_server_url can start a capture, and that selected server's own page sets the session address when it connects. Sending the audio elsewhere would need the trusted server itself to misbehave.",
-    "file": "src-tauri/src/lib.rs",
-    "line": 1740
-   },
-   {
-    "ids": [
-     "B2"
-    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The send is awaited inside the branch, so a stop waits for a stalled write. This needs a stalled connection with full socket buffers, and a stop aborts the task after 3 seconds, which releases the input. A stalled send ends by itself after 10 seconds. The delay is short and bounded.",
+    "reason": "The send is awaited inside the loop, so a stop waits while a write is stalled. That needs a connection so stuck that the socket buffers are full, and stop_capture aborts the task after 3 seconds, which drops the input. A server that ends the session normally is still reading, so the 10 second case is unlikely.",
     "file": "src-tauri/src/room_correction.rs",
     "line": 265
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The gap is only the brief origin and visibility checks before start takes the lock. The slow steps, including the macOS permission prompt and the connection, run after the capture is registered, where stop_session can cancel them. A user cancelling within that gap isn't plausible in normal use.",
+    "reason": "The gap is only the few quick checks before start takes the lock. Once start is waiting for or holds the lock, a later stop_session queues behind it and ends the capture. A cancel landing inside that gap isn't realistic in normal use.",
     "file": "src-tauri/src/room_correction.rs",
     "line": 156
    },
    {
     "ids": [
-     "B4"
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs an interface with 64 or more input channels whose default config at the same rate has fewer. That is very rare for a room measurement, and the default channels stay available. The limit is a deliberate, tested way to handle ALSA plugin inputs.",
+    "file": "src-tauri/src/room_correction.rs",
+    "line": 340
+   },
+   {
+    "ids": [
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The check isn't limited to ALSA, but it only matters for an input with at least 64 channels at the default rate whose default config has fewer. That is a rare setup for a room measurement, and the default channels stay available.",
+    "reason": "An existing http entry can stay next to the new https one, since entries are matched on the full address. No data is lost: the old entry still connects through the redirect, reconnecting adds no further entries, and the user can remove it in the launcher.",
+    "file": "src-tauri/src/initial_navigation.rs",
+    "line": 439
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An input whose description or configs can't be read is skipped without a log line, which makes a missing microphone harder to diagnose. Other inputs are still listed.",
     "file": "src-tauri/src/room_correction.rs",
-    "line": 340
+    "line": 78
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Only a page from the server the user selected may start a recording.",
+    "point": "Only a page from the server the user selected may start recording.",
     "raised_by": [
-     "review-5039559689"
+     "review-5039559689",
+     "pullreview-6488092989"
     ],
     "settled_by": [
      "review-5046693660",
@@ -81,7 +82,8 @@
    {
     "point": "Recording must not start while the app window is hidden.",
     "raised_by": [
-     "review-5039559691"
+     "review-5039559691",
+     "pullreview-6488092989"
     ],
     "settled_by": [
      "review-5046694138",
@@ -90,9 +92,10 @@
     "status": "addressed"
    },
    {
-    "point": "Recording must work after the selected server redirects from HTTP to HTTPS on the same host.",
+    "point": "Recording must work when the selected server redirects from HTTP to HTTPS on the same host.",
     "raised_by": [
-     "review-5046725876"
+     "review-5046725876",
+     "pullreview-6496836569"
     ],
     "settled_by": [
      "review-5047706802",
@@ -101,7 +104,7 @@
     "status": "addressed"
    },
    {
-    "point": "Fix the merge conflicts before the merge.",
+    "point": "Fix the merge conflicts before the PR is merged.",
     "raised_by": [
      "issue-8172979853"
     ],
@@ -117,12 +120,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @maximmaxim345! This looks good. All three earlier requests are fixed.\n\nOnly a page from the selected server can start recording, and only while the app window is visible. Recording also works when that server redirects from HTTP to HTTPS on the same host.\n\nA maintainer will take it from here.",
+  "review": "Thanks @maximmaxim345! This looks good, and all three earlier requests are fixed.\n\nOnly a page from the selected server can start recording, and only when the app window is visible. Recording also works when that server redirects from HTTP to HTTPS on the same host.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "computer with a microphone or audio interface",
+   "device": "computer microphone or audio interface",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -131,9 +134,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed in the code, and all three earlier requests are fixed. A maintainer's request to resolve merge conflicts is still open."
+  "summary": "No changes are requested, and the three earlier requests are fixed. The maintainer's request to resolve merge conflicts is still open."
  },
- "request_id": "desktop-app-294-refresh-54141f1a8006-2612290327",
- "seconds": 80.15539569,
- "credits": 56.67744
+ "request_id": "desktop-app-294-refresh-54141f1a8006-2612290331",
+ "seconds": 102.08157844700003,
+ "credits": 61.43202
 }
