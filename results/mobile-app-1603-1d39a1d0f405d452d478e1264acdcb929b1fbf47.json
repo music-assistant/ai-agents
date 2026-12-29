@@ -1,0 +1,88 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1d39a1d0f405d452d478e1264acdcb929b1fbf47",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 106,
+   "explanation": "The repository reloads snapshots on authentication but never clears them on sign-out, token rejection, or server changes. The previous account's players, queue, artwork and playing notification remain visible, and the cached track title can hide the sign-in prompt."
+  },
+  {
+   "severity": "critical",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 387,
+   "explanation": "The skip controls require a native player or source next/previous capability even when Music Assistant manages the queue. Unlike the phone's `transportState`, this disables skipping on players without native skip support even when their MA queue contains playable tracks."
+  },
+  {
+   "severity": "critical",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 257,
+   "explanation": "A pending debounced reload overwrites the current queue ID before checking whether that queue is still selected. Switching to a player with no active queue during the debounce interval lets the previous player's rows reappear and sends subsequent play or delete commands to that previous queue."
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 296,
+   "explanation": "A `queue_updated` event updates the current index but never moves the loaded 100-item window. Advancing or jumping outside that window without changing the queue contents leaves the watch showing unrelated rows with no way to reach the playing item."
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 187,
+   "explanation": "Removing a row optimistically has no rollback or reload on request failure. A refused deletion need not produce a `queue_items_updated` event, so the row disappears from the watch even though it remains in the server queue."
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+   "line": 215,
+   "explanation": "The target player is selected and persisted before the transfer request succeeds. If the server rejects the transfer or the connection drops, playback stays on the source while subsequent watch controls operate the wrong player."
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+   "line": 248,
+   "explanation": "A replaced connection unconditionally fails every pending request, including requests already registered by the replacement connection. Scope pending requests to their connection or finish tearing down the previous loop before starting another."
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+   "line": 202,
+   "explanation": "The retry counter never resets after a successful handshake. Independent connection drops during a long-running ambient session therefore accumulate until every reconnect waits 15 seconds, even after hours of successful playback."
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/src/main/AndroidManifest.xml",
+   "line": 27,
+   "explanation": "The app declares itself standalone even though its only configuration and authentication path requires the Android phone app. Users installing it without that companion cannot complete setup; the Wear standalone metadata should reflect that dependency."
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
+   "line": 102,
+   "explanation": "The artwork size limit is checked only after the entire response has been buffered into a byte array. Large original images from external providers can exhaust watch memory before the 8 MiB limit takes effect; bound the response while reading it."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/MainActivity.kt",
+   "line": 94,
+   "explanation": "The notification permission is requested on every activity creation while it is denied, despite the documented once-only behavior. Persist whether the permission has already been requested."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/QueueSheet.kt",
+   "line": 160,
+   "explanation": "The public docstring explains gesture and layout implementation details at length and describes the handle as a list item even though it is rendered separately. Keep the caller-facing contract concise and leave non-obvious implementation rationale beside the relevant code."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
+   "line": 3,
+   "explanation": "The comment incorrectly states that the server token is compiled into the app. The watch receives it through the Wearable Data Layer."
+  }
+ ],
+ "request_id": "mobile-app-1603-push-1d39a1d0f405",
+ "seconds": 43.46826191700001,
+ "credits": 101.49184
+}
