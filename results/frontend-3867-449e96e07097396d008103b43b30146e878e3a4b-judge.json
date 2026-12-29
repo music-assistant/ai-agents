@@ -7,11 +7,11 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The top-level `ref` and `SetupContext` imports have no remaining use: the only `ref` calls use the local import inside the mock. This is harmless cleanup in a test file.",
+    "reason": "The top-level `ref` and `SetupContext` imports are unused now that the scroller stubs are gone. The only remaining `ref` calls use the local import inside a mock. This is harmless test cleanup.",
     "file": "tests/components/ItemsListing.test.ts",
     "line": 21
    }
@@ -20,60 +20,55 @@
    {
     "requirement": "ItemsListing.vue: `v-infinite-scroll` replaced with `useInfiniteScroll` or an intersection observer.",
     "status": "met",
-    "evidence": "src/components/ItemsListing.vue:1107; test \"keeps loading pages while the end of the list stays in view\" at tests/components/ItemsListing.test.ts:1317"
+    "evidence": "src/components/ItemsListing.vue:1107 uses `useIntersectionObserver` on the end of the list; tests/components/ItemsListing.test.ts:1317 covers it."
    },
    {
     "requirement": "ItemsListing.vue: `v-virtual-scroll` replaced with a plain list.",
     "status": "met",
-    "evidence": "src/components/ItemsListing.vue:282"
-   },
-   {
-    "requirement": "No `<v-*>` remains in ItemsListing.vue.",
-    "status": "met",
-    "evidence": "A search of src/components/ItemsListing.vue finds no `<v-*>` or `<V*>` component tags."
-   },
-   {
-    "requirement": "Paging, retry and end states still work.",
-    "status": "met",
-    "evidence": "src/components/ItemsListing.vue:354 and src/composables/useItemsListing.ts:263; tests at tests/components/ItemsListing.test.ts:1292, 1317, 1347 and 1390"
-   },
-   {
-    "requirement": "Selection still works.",
-    "status": "met",
-    "evidence": "src/composables/useItemsListing.ts:287; tests at tests/composables/useItemsListing.test.ts:359 and tests/components/ItemsListing.test.ts:983"
-   },
-   {
-    "requirement": "Scroll restoration still works.",
-    "status": "met",
-    "evidence": "The restore code at src/components/ItemsListing.vue:2696 still sets the saved scroll position, and the plain list renders all restored rows. Restoring cached items is tested at tests/components/ItemsListing.test.ts:2407."
-   },
-   {
-    "requirement": "Long-list performance still works.",
-    "status": "met",
-    "evidence": "src/components/ItemsListing.vue:282 renders every loaded row, which the backlog item says the old scroller already did. No performance measurement was run."
+    "evidence": "src/components/ItemsListing.vue:281 renders the rows with a plain `v-for`."
    },
    {
     "requirement": "ItemsListing.vue: grid and dividers.",
     "status": "not-applicable",
-    "evidence": "Already checked off in backlog#246 and not part of this PR."
+    "evidence": "Already ticked in the backlog item; this PR covers only the two scrolling components."
    },
    {
-    "requirement": "Move MediaItemThumb.vue off Vuetify, keeping lazy loading, placeholders, square sizing and fallbacks.",
+    "requirement": "MediaItemThumb, MediaItemImages, DetailAdminCard, Chapters, PanelviewItem and ListviewItem moved off Vuetify.",
     "status": "not-applicable",
-    "evidence": "This PR covers only the scrolling in ItemsListing.vue."
+    "evidence": "Already ticked in the backlog item and outside this PR, which covers only ItemsListing.vue."
    },
    {
-    "requirement": "Move MediaItemImages.vue, DetailAdminCard.vue CSS, Chapters.vue, PanelviewItem.vue and ListviewItem.vue off Vuetify.",
-    "status": "not-applicable",
-    "evidence": "Already checked off in backlog#246 and not part of this PR."
+    "requirement": "Done when: no `<v-*>` remains in ItemsListing.vue.",
+    "status": "met",
+    "evidence": "A search of src/components/ItemsListing.vue finds no `<v-*>` tags."
+   },
+   {
+    "requirement": "Done when: paging, retry and end states still work.",
+    "status": "met",
+    "evidence": "src/components/ItemsListing.vue:352; tests/components/ItemsListing.test.ts:1292, 1317, 1347 and 1390."
+   },
+   {
+    "requirement": "Done when: selection still works.",
+    "status": "met",
+    "evidence": "src/composables/useItemsListing.ts:283; tests/composables/useItemsListing.test.ts:359 and tests/components/ItemsListing.test.ts:1041."
+   },
+   {
+    "requirement": "Done when: scroll restoration still works.",
+    "status": "met",
+    "evidence": "src/components/ItemsListing.vue:2696 still restores the saved scroll position, and the plain list renders all restored rows in the normal Vue update."
+   },
+   {
+    "requirement": "Done when: long-list performance still works.",
+    "status": "met",
+    "evidence": "src/components/ItemsListing.vue:281 renders every loaded row, which the backlog item says the old list already did. Judged from the code, not measured."
    }
   ],
   "human_points": [
    {
-    "point": "\"Select all\" while a page is loading can freeze the tab.",
+    "point": "\"Select all\" while a page is loading can freeze the tab; wait for the current page first.",
     "raised_by": [
-     "pullreview-6545677557",
-     "review-5086457589"
+     "review-5086457589",
+     "pullreview-6545677557"
     ],
     "settled_by": [
      "pullreview-6546477351"
@@ -81,10 +76,10 @@
     "status": "addressed"
    },
    {
-    "point": "Add a test that pages keep loading while the end of the list stays visible, until there are no more.",
+    "point": "Add a test that pages keep loading automatically while the end of the list stays visible.",
     "raised_by": [
-     "pullreview-6545677557",
-     "review-5086457603"
+     "review-5086457603",
+     "pullreview-6545677557"
     ],
     "settled_by": [
      "pullreview-6546477351"
@@ -98,7 +93,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @pierosavi! This looks good and meets the scrolling requirements in backlog#246. Both earlier requests are now addressed.\n\n\u201cSelect all\u201d now waits for the current page to load without freezing the tab, and a test covers that fix. Another test checks that pages keep loading automatically while the end of the list stays visible, until there are no more pages.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @pierosavi! This looks good and meets the scrolling requirements in backlog#246. No further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -108,13 +103,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Replaces `v-infinite-scroll` and `v-virtual-scroll` in `ItemsListing.vue` with an intersection observer and a plain list, the last two `ItemsListing.vue` steps of backlog#246.",
+    "covers": "Covers the last two ItemsListing.vue items of backlog#246: replacing `v-infinite-scroll` with an intersection observer and `v-virtual-scroll` with a plain list.",
     "draft": null
    }
   },
-  "summary": "The scrolling requirements are met and both earlier requested changes are fixed. Only a minor cleanup of unused test imports remains."
+  "summary": "No changes are requested; the scrolling requirements in backlog#246 are met. The only confirmed finding is a minor cleanup of unused test imports."
  },
- "request_id": "frontend-3867-refresh-449e96e07097-2612291604",
- "seconds": 46.02359182299999,
- "credits": 47.02068
+ "request_id": "frontend-3867-refresh-449e96e07097-2612291612",
+ "seconds": 43.902149305999956,
+ "credits": 49.52568
 }
