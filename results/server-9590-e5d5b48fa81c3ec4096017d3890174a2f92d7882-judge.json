@@ -1,0 +1,144 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e5d5b48fa81c3ec4096017d3890174a2f92d7882",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Throttled password attempts are answered with 401. The new 429 only comes from the limits on pending sign-ins and open one-time codes, so its description is inaccurate. The 400 text is also incomplete. The status codes themselves work and the error body gives the real reason, so this is a small wording fix.",
+    "file": "music_assistant/controllers/webserver/api_docs.py",
+    "line": 780
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a client that sends an empty challenge and also leaves out the method, which no working PKCE client does. A password sign-in then behaves like one without PKCE, under the same return address checks, and the redirect route only gives a code that can't be redeemed. An empty challenge with S256 is refused.",
+    "file": "music_assistant/controllers/webserver/controller.py",
+    "line": 2213
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Same unrealistic input: an empty challenge with no method. When the client names a method, the page still forwards it and the server refuses the sign-in with a 400. The token only goes to an address that is trusted or that the user confirmed.",
+    "file": "music_assistant/helpers/resources/login.html",
+    "line": 94
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The spec already lists S256 as the only method and says the code arrives at the return_url and is completed with auth/exchange. A missing return_url or method gets a 400, and the README describes the requirements and the returned state. Spelling this out in the API docs is a nice addition.",
+    "file": "music_assistant/controllers/webserver/api_docs.py",
+    "line": 735
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The test does match source text and is sensitive to formatting, but the Python suite has no browser runner and the passkey tests also read login.html as text. The server side of the flow is tested by behavior for password, passkey and redirect sign-ins.",
+    "file": "tests/controllers/webserver/test_sign_in_page.py",
+    "line": 459
+   },
+   {
+    "ids": [
+     "B5",
+     "B6",
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "These new private helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line. This is style only.",
+    "file": "music_assistant/controllers/webserver/controller.py",
+    "line": 2205
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "`/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server`, served on an https External URL only",
+    "status": "not-applicable",
+    "evidence": "The PR says it is only the first step for signing in to the MCP server; the metadata endpoints are not part of it."
+   },
+   {
+    "requirement": "Clients identify with a client ID metadata document; `POST /oauth/register` for clients without one",
+    "status": "not-applicable",
+    "evidence": "Client identification and registration are outside this first step."
+   },
+   {
+    "requirement": "`GET /oauth/authorize`: the existing sign-in, then a consent page naming the client",
+    "status": "not-applicable",
+    "evidence": "The endpoint is outside this first step. The PR prepares the existing sign-in for it with one-time codes (music_assistant/controllers/webserver/controller.py:1510)."
+   },
+   {
+    "requirement": "`POST /oauth/token`: authorization code with PKCE S256, optional refresh; reuse `PendingLoginStore` and `verify_pkce`",
+    "status": "not-applicable",
+    "evidence": "The endpoint is outside this first step. The PR adds redeem_sign_in_code for code inside the server, on top of the existing stores and PKCE check (music_assistant/controllers/webserver/auth.py:1706)."
+   },
+   {
+    "requirement": "`WWW-Authenticate` on 401 carries `resource_metadata`",
+    "status": "not-applicable",
+    "evidence": "Outside this first step."
+   },
+   {
+    "requirement": "Tests for the full flow with a registered client",
+    "status": "not-applicable",
+    "evidence": "Client registration is outside this first step. The new sign-in flow itself is tested in tests/controllers/webserver/test_sign_in_page.py."
+   },
+   {
+    "requirement": "The token an assistant gets is a regular Music Assistant token named after the client, visible and revocable in the existing token list",
+    "status": "not-applicable",
+    "evidence": "Giving tokens to assistants is outside this first step."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Document confirm_return_url and the repeated request with return_url_confirmed in the /auth/login API docs, add the 429 response, and update the OpenAPI snapshot.",
+    "raised_by": [
+     "pullreview-6553329800",
+     "review-5092712208"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. One-time codes work across all three sign-in methods, and clients that don't request one can still sign in as before.\n\nThe earlier documentation request is now fixed. The `/auth/login` docs explain when clients receive `confirm_return_url` and how to repeat the request with `return_url_confirmed` after the user confirms the address. They also list the 429 response, and the OpenAPI snapshot is up to date.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "First step: the sign-in page can hand a client a one-time code with PKCE instead of a token, and code inside the server can redeem it for the user. The OAuth endpoints, client registration and metadata are not part of it.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed; only minor documentation, test and docstring points remain. The earlier API docs request is fixed, and the remaining backlog items are outside this first step."
+ },
+ "request_id": "server-9590-issue-8204594666",
+ "seconds": 62.34638913200001,
+ "credits": 59.8705
+}
