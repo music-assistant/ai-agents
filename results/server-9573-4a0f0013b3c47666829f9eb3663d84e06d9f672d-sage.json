@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4a0f0013b3c47666829f9eb3663d84e06d9f672d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2456,
+   "explanation": "If the leader is removed on a protocol that cannot hand its session over, `_dissolve_and_reform` leaves `sync_leader` as None for the debounce, so this early return drops the pending judgement without rescheduling it. The re-form then normally clears `_left_members` and syncs everyone in `_attr_group_members`, so a member just taken out in the vendor's app is pulled back in, contrary to the updated GROUP-78 (\"also when Kitchen is taken out right after it\"); the new test only covers the `on_session_moved` path. Keep the judgement pending while a re-form is scheduled, and don't clear those members on that re-form.",
+   "principle": "Reviews check correctness and bugs, test coverage, and docs the change makes wrong; a dynamic group must behave as its documented scenario says on every leader-change path.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9573-issue-8209660246",
+ "seconds": 158.704825707,
+ "credits": 142.01924
+}
