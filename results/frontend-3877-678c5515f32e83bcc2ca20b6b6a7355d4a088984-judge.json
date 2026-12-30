@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "update() has no guard for a pending pre-release save, and the button on the Installed card stays enabled. The button in the details is disabled, so it takes automatic updates on, closing the details and clicking Update while the save still runs. The worst result is a wrong failure message.",
+    "reason": "Only the button in the details is disabled while the pre-release choice is saved. update() has no guard for it and the Installed card's button stays active. It takes closing the details and clicking Update during a short save with automatic updates on, and the worst seen in this code is a wrong failure message.",
     "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
     "line": 208
    },
@@ -20,48 +20,48 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment still says a call without a domain updates every one with an update on offer, while update_version can now be a lower version. The app already leaves those out of its own targets and progress display. Whether the server skips them can't be checked from this repository.",
+    "reason": "The comment still says an update without a domain covers every provider with an update on offer, while update_version can now also be a lower version. This is only imprecise wording: the bulk targets and progress display already leave step-backs out. The server's side can't be checked from this repository.",
     "file": "src/plugins/api/index.ts",
     "line": 3300
    },
    {
     "ids": [
      "A3",
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The dialog is now about 430 lines, a little over the project's guideline of 300 to 400 lines. It is still readable, and splitting it is optional cleanup.",
+    "reason": "The component is 430 lines, slightly over the project's guideline of 300 to 400 lines. The new switch and tag are already separate components, so splitting it further is an optional cleanup.",
     "file": "src/components/settings/catalog/CatalogEntryDialog.vue",
     "line": null
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The card of a blocked or unavailable provider indeed doesn't open, so the switch can't be reached there. This is a narrow case: a version that fails to load is put back on the previous one, a provider that runs keeps its details, and an update on offer and Remove stay available on the card.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This was already raised on the PR and a maintainer decided to leave it (review-5100234722): the switch changes nothing while the provider doesn't run, and the server moves a blocked one to the version everybody gets, after which its details open again. The Installed card also still offers any available update or step back, and removal.",
     "file": "src/components/settings/catalog/CatalogCommunityInstalled.vue",
     "line": 256
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The switch is only disabled while its own save runs, so it can be changed during an update. Nothing here shows that this causes harm: both commands return the server's own state, and how the server orders them can't be checked from this repository. Disabling the switch would be a small consistency improvement.",
+    "reason": "The switch is indeed only disabled while its own save runs, not during an update. It takes flipping it in the short time an update runs, both answers carry state from the server, and nothing here shows that the server runs the two commands at the same time. Disabling the switch during an update would be a small improvement.",
     "file": "src/components/settings/catalog/CatalogEntryDialog.vue",
     "line": 164
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The toast only confirms the preference, also when automatic updates install a version with it. The returned state is still applied, and the Installed card shows a needed restart or a version that failed to load, so the outcome isn't lost.",
+    "reason": "The message only confirms the saved preference, which is correct. The returned provider state is applied, so the details show the installed version and the Installed card shows a needed restart or a version that failed to load. Only an immediate message about the automatic install is missing.",
     "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
     "line": 297
    }
@@ -78,7 +78,7 @@
     "status": "addressed"
    },
    {
-    "point": "Keep the tag on an installed pre-release when a newer pre-release comes out, and test that case.",
+    "point": "Keep the pre-release tag on an installed pre-release when a newer pre-release comes out, and test that case.",
     "raised_by": [
      "review-5100066962",
      "pullreview-6562784668"
@@ -93,7 +93,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Both earlier requests are fixed and covered by tests.\n\n\u201cUpdate all\u201d no longer counts providers that would go back to an older version or shows them as updating. Installed pre-releases now keep their tag when a newer pre-release comes out.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Both earlier requests are fixed and covered by tests.\n\n\u201cUpdate all\u201d now leaves providers that would go back to an older version out of both the count and the progress display. Installed pre-releases keep their tag when a newer pre-release comes out.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -107,9 +107,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: both earlier points are fixed and tested, and only minor remarks remain. The PR links no backlog item and needs no test on real hardware."
+  "summary": "No requested changes: the remaining confirmed points are minor, and both earlier requested changes are fixed and tested. The concern about blocked or unavailable providers was already settled by a maintainer."
  },
- "request_id": "frontend-3877-issue-8226605881",
- "seconds": 53.099914049000006,
- "credits": 58.67354
+ "request_id": "frontend-3877-issue-8227321522",
+ "seconds": 52.49121547599998,
+ "credits": 56.00482
 }
