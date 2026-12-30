@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ea8fa2bd6580c17a9147e7949436da76690683bf",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 61,
+   "explanation": "Any line where both `line.start` and the first word's start are missing is silently dropped, even if it has text or a later word is timed. For an untimed word-only document, LyricsViewer's `|| !plainLyrics` fallback therefore gets an empty array and shows \"no lyrics available\", although `hasLyrics` enabled the lyrics button and `loadTrackLyrics` can show the same text; render those lines as static rows instead.",
+   "principle": "Guard the UI against empty or missing state, and never silently drop anomalous data.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is just an alias of `accurateTime` that no production code reads: both views destructure only `accurateTime`, and LyricsViewer passes its own `wordMode` to `useLyricsElapsedTime`. The comment above it is therefore wrong; drop the alias and return only `accurateTime`.",
+   "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "frontend-3677-push-ea8fa2bd6580",
+ "seconds": 78.86191339699997,
+ "credits": 75.66406
+}
