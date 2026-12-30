@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "618ff721c453a893500c199dd0edae8859d4e0d1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 701,
+   "explanation": "Endless mixes can still queue priority metadata lookups for tracks nobody opened. When `similar_tracks` with `allow_lookup=True` falls back to matching on another provider, `match_provider` (line 1394) calls `albums()`, whose `self.get` here schedules a refresh for a library track that is due, ahead of the item the user opened.",
+   "fix": "Pass `allow_update_metadata=False` to `self.get` in `albums()`; opening the track already schedules its refresh through `get`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/yandex_station/player.py",
+   "line": 1016,
+   "explanation": "The metadata README now says playing an item schedules no refresh, but this playback intercept calls `get_item` with the default. A library track played on the Station whose metadata is due therefore gets a priority lookup without being opened.",
+   "fix": "Pass `allow_update_metadata=False` here."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Background tasks always run at low request priority, so a metadata refresh moved to the front of the queue still lets browsing and playback requests go first.",
+   "file": "music_assistant/controllers/tasks/controller.py",
+   "line": 783
+  },
+  {
+   "fact": "With the shared 30 second throttler gone from `update_metadata`, MusicBrainz lookups are still paced by the client's own throttler, at 30 requests per 10 seconds.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 108
+  },
+  {
+   "fact": "A fanart.tv request sent with the proxy-only middlewares never goes directly to the provider: `_proxy_only` returns the proxy's answer or raises, so skipping the throttler slot does not bypass the pace of direct calls.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 303
+  },
+  {
+   "fact": "`get_item_by_uri` defaults to `allow_update_metadata=False`, so its callers that omit the argument schedule no priority refresh.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1599
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: endless mixes can still queue priority metadata lookups through the album lookup used for provider matching. One minor point about a playback path that still schedules a refresh.",
+ "request_id": "server-9616-issue-8237160176",
+ "seconds": 96.60426396399998,
+ "credits": 110.47928
+}
