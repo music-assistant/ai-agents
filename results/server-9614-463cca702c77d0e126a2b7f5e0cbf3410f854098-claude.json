@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "463cca702c77d0e126a2b7f5e0cbf3410f854098",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The option is set once, in the shared Webserver class, and only affects reading request bodies. The web server, the stream server and the SiriusXM proxy are its only users in the server code; other providers that run their own web runner are unaffected.",
+   "file": "music_assistant/helpers/webserver.py",
+   "line": 126
+  },
+  {
+   "fact": "The JSON API parses the raw body and answers 400 when it isn't valid JSON, so a client that did send a compressed body gets a clean error rather than a server fault.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1092
+  },
+  {
+   "fact": "The Sonos cloud queue reads its report with request.json() and has no handling for a compressed body. That speakers send it uncompressed rests on the PR description; the code can't confirm it.",
+   "file": "music_assistant/providers/sonos/cloud_queue.py",
+   "line": 239
+  },
+  {
+   "fact": "The DLNA event handler decodes the body as text and has no handling for a compressed one; the Sonos and Raumfeld event handlers do the same. That players send events uncompressed also rests on the PR description.",
+   "file": "music_assistant/providers/dlna/helpers.py",
+   "line": 62
+  },
+  {
+   "fact": "The SiriusXM proxy listens on a loopback address and is there to serve playlists, keys and segments to ffmpeg, so no compressed request body is expected there.",
+   "file": "music_assistant/providers/siriusxm/provider.py",
+   "line": 148
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The change is small, sits in the one shared place and has a test that covers it; that no player sends compressed bodies rests on the PR description.",
+ "request_id": "server-9614-issue-8235865744",
+ "seconds": 57.75059400900001,
+ "credits": 49.30462
+}
