@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ac99d9ef837cc528d5aafb19f12c026f39eb1850",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/views/StatisticsView.vue",
+   "line": 223,
+   "explanation": "If the count refresh fails after hiding the first track, the previous count remains zero and the management button stays disabled. The catch silently swallows the error instead of resetting the count to unknown and reporting the failure, leaving the user unable to manage the hidden track until they reload."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsView.vue",
+   "line": 227,
+   "explanation": "The initial count refresh is skipped when an administrator opens another user's statistics. Switching back to their own statistics updates the route query without remounting the view, so the count remains null and the management button is enabled even when no tracks are hidden."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 142,
+   "explanation": "The management view only loads on mount and after its own unhide action. If a user opens it immediately after hiding a track and then clicks Undo on the still-visible toast, the restored track remains in the list because this view does not listen for statisticsHiddenTracksChanged."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/statistics/StatisticsTopItemsTable.vue",
+   "line": 222,
+   "explanation": "The statistics context flag is passed for every tab, although the specification explicitly limits it to tracks. The menu composable currently filters out other media types, but the table should also check the entry's media type before passing the flag."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 4,
+   "explanation": "The newly imported ItemMapping type is unused and should be removed."
+  }
+ ],
+ "request_id": "frontend-3873-push-ac99d9ef837c",
+ "seconds": 26.295053312999997,
+ "credits": 39.83848
+}
