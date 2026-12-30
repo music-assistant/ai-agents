@@ -795,5 +795,194 @@
    "Open: Unsafe shared session state"
   ],
   "posted": []
+ },
+ {
+  "request_id": "mobile-app-1603-refresh-1d39a1d0f405-2612301442",
+  "attempt": 1,
+  "time": "2026-12-30T14:47:08Z",
+  "talk_at": "2026-12-30T14:43:47Z",
+  "action": "refresh",
+  "requested_by": "",
+  "head_sha": "1d39a1d0f405d452d478e1264acdcb929b1fbf47",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "1d39a1d0f405d452d478e1264acdcb929b1fbf47",
+   "mode": "full"
+  },
+  "still_open": [
+   "[problem] wearApp/build.gradle.kts:33: `:watchShared` depends on `:client`, which exposes ktor-client-webrtc, and the packaging block doesn't exclude the native library. This bloats the APK but breaks nothing. The maintainer already asked for the exclusion as blocking, and that request stays open.",
+   "[problem] wearApp/build.gradle.kts:112: The extended icon pack is used only for Speaker, SpeakerGroup and CompareArrows, and minify is off. The maintainer already asked for its removal.",
+   "[problem] wearApp/build.gradle.kts:55: `file()` resolves against wearApp, while the release workflow writes the keystore to androidApp and names it relative to that folder. The earlier request is still open.",
+   "[problem] wearApp/src/main/AndroidManifest.xml:27: The app is marked standalone, but its server and token only come from the phone app. The earlier request is still open.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:383: Any active source becomes the queue ID, including an external source, and a player with no active source or media source ID gets no queue. The phone separates external sources through \\`externalSourc",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:215: `request()` launches in the background and `selectPlayer` runs immediately, so a failed transfer still moves the selection. The maintainer already raised this.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:106: Nothing clears players, queues or queue items on sign-out or a rejected token, so old playback data stays visible. This is stale display state, and it keeps the severity already decided on this head",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:295: `queue_updated` only updates the queue entry and never reloads the 100-item window. The earlier request is still open.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:214: `connection` is set before `auth` completes, and `request()` only checks that a connection exists. The maintainer already asked for this to be gated.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:248: All connections share `pending`, and `restart()` doesn't wait for the cancelled loop, so its late `failPending()` can fail requests on the new connection. The earlier request is still open.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:387: Skip buttons depend on player or source support even while a Music Assistant queue plays, unlike on the phone. Only some players are affected, and this keeps the severity already decided on this hea",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:257: `loadQueueItems` overwrites the shown queue ID without checking that it is still selected. It needs a switch to a player without a queue within the 400 ms debounce, and it keeps the severity already",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt:187: Failed commands are only logged. The optimistic row removal and play/pause change are neither rolled back nor reloaded. The earlier request is still open.",
+   "[problem] watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt:202: `attempt` only increases within a connection loop and isn't reset after a successful sign-in. The earlier request is still open.",
+   "[problem] wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt:80: Only `fetchBytes` switches to IO. The thumbnail decode runs in the caller's context, which is the queue row's `produceState`. The earlier request is still open.",
+   "[problem] wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/WearPlayerViewModel.kt:67: `collect` waits for each cover load before handling the next URL, so an outdated cover can appear first. The earlier request is still open.",
+   "[problem] wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt:82: Timeouts and dropped connections return null, which is cached the same way as a missing cover. This keeps the severity already decided on this head."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "hardware": {
+   "needed": true,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "Exclude the unused WebRTC native library from the watch APK (blocking).",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Replace the three extended Material icons with drawables and drop the dependency.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Mirror the phone's queue ID and external source handling.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Follow a transfer to the target player only after the request succeeds.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Don't send commands before the connection is authenticated.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Make access to the shared mutable state in MaSession safe.",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Is the author leaving this PR, and should it be closed?",
+    "raised_by": [
+     "formatBCE"
+    ],
+    "team": true
+   },
+   {
+    "point": "Resolve the watch signing file from androidApp.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Mark the watch app as non-standalone.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Clear playback data after sign-out or a rejected sign-in.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Reload the queue window when playback moves beyond it.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Decode queue thumbnails in the background.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Cancel outdated cover downloads when the track changes.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Base skip availability on the Music Assistant queue during queue playback.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Skip a pending queue reload when that queue is no longer selected.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Restore or reload the state when a removal or play/pause command fails.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Keep pending requests separate between old and new connections.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Reset the reconnect count after a successful sign-in.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Don't remember a cover as missing after a temporary network failure.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  }
 ]
