@@ -1,0 +1,148 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "06fd2279dc8eec3d2dad7890bc9e343a555f89ef",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised and still open. _dynamic_leader_switch removes the old leader from the member list before _move_session calls the protocol's set_members. A Sendspin leader that is unavailable raises there, because it looks itself up with raise_unavailable=True. The loop that restores dropped-off members is not in a finally block, so it is skipped, and the membership cleanup only logs the error at debug level.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 957
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised and still open. The README still only describes handle_session_leader_loss under get_group_and_player_lock, while the AirPlay _hand_over_group uses get_player_lock_if_free for the group and the player and skips the handover when either is busy.",
+    "file": "music_assistant/controllers/players/README.md",
+    "line": 1206
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "While the group has a leader, group_members only returns what that leader holds, so _accept_removals filters out the removal of an away member and the group takes it back later. The new README sentence says without limits that such a member stays out, which contradicts GROUP-61 in this PR. The behaviour itself was waived by a maintainer; only the README text is wrong.",
+    "file": "music_assistant/providers/sync_group/README.md",
+    "line": 116
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The path exists but is narrow. While the group has a leader, the controller filters out the removal of an away member before this code runs, and a maintainer waived that case. What remains needs Fake power control, a speaker that was already offline at switch-on, and a group that is on without a leader. A second removal then works.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 831
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method has a multi-line docstring with a parameter list, which the team's review guidelines list as a minor point.",
+    "file": "music_assistant/providers/airplay/provider.py",
+    "line": 588
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private test helper has a multi-line docstring with a parameter list, which the team's review guidelines list as a minor point.",
+    "file": "tests/scenarios/test_member_left_by_itself.py",
+    "line": 110
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A speaker the user removes while it is offline during playback rejoins the group when it reconnects.",
+    "raised_by": [
+     "review-5088319974"
+    ],
+    "settled_by": [
+     "review-5088451200"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A paused or idle dynamic Sync Group with Fake power control switched on loses speakers that disconnect after the leader.",
+    "raised_by": [
+     "review-5089290552"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "An AirPlay speaker that signs off while its group or leader is busy with a command stays silent when it reconnects.",
+    "raised_by": [
+     "review-5092881814"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A dynamic Sync Group loses its old leader for good when the handover fails, as with a Sendspin multi-channel leader whose main speakers all go offline.",
+    "raised_by": [
+     "pullreview-6553648688",
+     "pullreview-6554071315"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The players README does not explain when AirPlay skips handing playback over to a new leader.",
+    "raised_by": [
+     "review-5093303202"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach is sound, and the tests cover the main reconnection cases well. One handover issue and two documentation corrections remain.\n\n**Requested changes**\n\n1. [PROBLEM] This is still open from the last review: if all the main speakers of a Sendspin multi-channel leader go offline during playback, the handover can fail and the dynamic Sync Group loses its old leader for good. In `music_assistant/providers/sync_group/player.py:957`, restore disconnected members even if the handover fails, and add a test where the outgoing leader's `set_members` raises an error.\n2. [PROBLEM] The players README still describes only the usual handover procedure. In `music_assistant/controllers/players/README.md:1206`, document that AirPlay takes both locks only if they're free and skips the handover rather than waiting if either the group or the player is busy, as required by the [project guidelines](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).\n3. [PROBLEM] The Sync Group README overstates when a user can remove an offline speaker for good (see the comment on `music_assistant/providers/sync_group/README.md`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sync_group/README.md",
+    "line": 116,
+    "body": "[PROBLEM] The last sentence says an offline speaker the user removes stays out, but that only holds when the group has no leader. While there's a leader, the offline speaker isn't listed, so there's nothing to remove and it rejoins when it reconnects, as GROUP-61 describes. Please clarify in the README that users can remove an offline speaker when there's no leader and otherwise need to wait until the speaker is back.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos or AirPlay speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No critical issues. Three problems remain: a narrow case where a failed handover loses the group's leader, and two README corrections; two of the three were already raised in the last review."
+ },
+ "request_id": "server-9573-issue-8207003093",
+ "seconds": 140.48606924399996,
+ "credits": 109.6201
+}
