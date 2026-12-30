@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2b1a03adda994f6808ed43e6398037d893346904",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new interval defaults to None, which keeps the old pacing of period / low_share. No throttler outside Spotify passes it, so other providers and the metadata controller keep their pace.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 288
+  },
+  {
+   "fact": "The only non-test caller of set_rate_limit is the Spotify session setup, and it passes the interval along, so a reload on a stored throttler doesn't reset it to None.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2746
+  },
+  {
+   "fact": "Background requests on the shared client stay 4 seconds apart: the old limit of 1 per 2 seconds at a half share gave the same interval that is now set explicitly.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 249
+  },
+  {
+   "fact": "The cooldown check is separate from the rate limit, and set_rate_limit leaves an active cooldown in place, so the faster pace doesn't change how a Spotify rate limit holds requests back.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 395
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. User requests on the shared Spotify client may now go out at 2 per second, while background requests stay 4 seconds apart and other providers keep their current pace.",
+ "request_id": "server-9615-issue-8236336042",
+ "seconds": 49.21413282600001,
+ "credits": 84.72038
+}
