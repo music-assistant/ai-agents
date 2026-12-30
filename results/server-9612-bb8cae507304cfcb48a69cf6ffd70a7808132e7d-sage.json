@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bb8cae507304cfcb48a69cf6ffd70a7808132e7d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 230,
+   "explanation": "follow_player_network() now also runs while the server is playing audio, and it calls the synchronous get_zeroconf_args() directly on the event loop, which enumerates the network adapters and can open a socket for a route lookup. The other adapter lookups here (get_local_network, get_interface_names) go through a thread, so use `await asyncio.to_thread(get_zeroconf_args, ...)`.",
+   "principle": "Never run blocking/synchronous IO on the event loop; wrap it in asyncio.to_thread or an executor.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1137#discussion_r1523626114"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/README.md",
+   "line": 20,
+   "explanation": "This says that picking one network gives player_aiozc its own instance that hears only that network, but _get_player_search_ip() returns None for any IPv6 address, and the setting offers IPv6 addresses as choices. Picking one leaves the mDNS search on every local network, which also contradicts the setting's \"only that network\" description; document the exception or restrict the search to that address's interface.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9612-issue-8236078322",
+ "seconds": 106.265285524,
+ "credits": 95.38432
+}
