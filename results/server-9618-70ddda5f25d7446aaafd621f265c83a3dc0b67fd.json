@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "70ddda5f25d7446aaafd621f265c83a3dc0b67fd",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 362,
+   "explanation": "A provider that calls finalize() from process_pcm_chunk() can re-enter finalize() while receiving the resampler tail, causing _finalize() to run twice for the same session. Guard against reentrant finalization and let the outer call finish draining the audio before computing the result."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/models/test_audio_analysis_provider.py",
+   "line": 1046,
+   "explanation": "Converting chunks_at_finalize to a set hides duplicate finalization calls: both [2] and [2, 2] pass. Assert that the list equals [2] to verify the provider finalizes exactly once."
+  }
+ ],
+ "request_id": "server-9618-issue-8236977007",
+ "seconds": 26.54881327400001,
+ "credits": 43.36052
+}
