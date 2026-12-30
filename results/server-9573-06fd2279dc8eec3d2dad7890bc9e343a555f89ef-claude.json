@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "06fd2279dc8eec3d2dad7890bc9e343a555f89ef",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 957,
+   "explanation": "The loop that puts a dropped-off leader back is skipped when the handover raises, after `_dynamic_leader_switch` already removed that leader. A Sendspin multi-channel leader whose main speakers all go offline during playback raises `PlayerUnavailableError` in its own `set_members`, and the cleanup only logs that at debug level, so the group loses the leader for good.",
+   "fix": "Restore the `dropped_off` members in a `finally` block so it also runs when the handover fails, and add a test where the outgoing leader's `set_members` raises."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 1206,
+   "explanation": "The README still says a provider calls `handle_session_leader_loss` under `get_group_and_player_lock`. When an AirPlay leader leaves the network, `_hand_over_group` takes both locks only if they are free and otherwise skips the handover, so the documented locking rules are incomplete.",
+   "fix": "Add to \"Group changes nobody issued as a command\" that AirPlay uses `get_player_lock_if_free` for the group and the player when a leader leaves the network, and skips the handover when either is busy."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only members whose player is unavailable are kept on removal, so taking an online member out of a dynamic group still removes it as before.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 834
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems remain from the last review: a failed handover can still lose the old leader of a dynamic group, and the players README doesn't describe when AirPlay skips the handover.",
+ "request_id": "server-9573-issue-8207003093",
+ "seconds": 97.45995428599997,
+ "credits": 131.4876
+}
