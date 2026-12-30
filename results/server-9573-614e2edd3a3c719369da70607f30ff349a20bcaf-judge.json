@@ -6,61 +6,62 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The check only leaves out a member that is PLAYING, so one paused on something of its own can be taken back at the leader's next report. The README says it is added once its own playback ended. It takes a drop-off, separate playback and a pause, and fixed groups already used the same PLAYING check, so it is optional.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2640
+   },
+   {
+    "ids": [
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The comparison uses the players' final state, not the raw protocol value. That state falls back to the player's own queue ID when no source is reported, so a playing group always has a source and two unknown sources can't match. A returning speaker with its own playback has a different source and is left alone. The changed test only sets the source because its mock players skip this fallback, and the scenario test for a lost player the user plays on covers the real path.",
+    "reason": "The comparison uses the players' final state, not the raw protocol value. A player that is not synced or grouped falls back to its last Music Assistant source or its own queue ID, so both sides are not None in normal use. A member playing by itself reports its own queue or source, which differs from the group's. The edited test sets a source because its mocks lack that fallback, so it hides no regression.",
     "file": "music_assistant/models/player_state.py",
     "line": 962
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "music_assistant/providers/airplay/provider.py",
     "line": 588
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private test helper has a multi-line docstring with a parameter list. This is style only.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point. The helper above it in the same file has the same style.",
     "file": "tests/scenarios/test_member_left_by_itself.py",
     "line": 112
    },
    {
     "ids": [
-     "A4"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private test helper has a multi-line docstring with a parameter list. This is style only.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "tests/providers/airplay/test_group_leader_loss.py",
     "line": 1390
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Only a member in the PLAYING state is left alone, so one paused on its own source can be added back at the leader's next report, while the README says it is added once its own playback ended. It needs a dropout, separate playback and a pause before the group takes it back, and fixed groups already behave this way.",
-    "file": "music_assistant/providers/sync_group/player.py",
-    "line": 2640
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A speaker the user removes while it is offline during playback rejoins the group when it reconnects.",
+    "point": "A speaker the user removes while it is offline and a dynamic Sync Group plays rejoins once it reconnects.",
     "raised_by": [
-     "review-5088319974"
+     "review-5088319974",
+     "pullreview-6547972535"
     ],
     "settled_by": [
      "review-5088451200"
@@ -68,9 +69,10 @@
     "status": "waived"
    },
    {
-    "point": "A paused or idle dynamic group with Fake power control switched on loses speakers that disconnect after the leader.",
+    "point": "A paused or idle dynamic Sync Group with Fake power control switched on loses speakers that disconnect after the leader.",
     "raised_by": [
-     "review-5089290552"
+     "review-5089290552",
+     "pullreview-6549175612"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -78,47 +80,55 @@
    {
     "point": "An AirPlay speaker that disconnects while the group or its leader is busy with a command stays silent when it reconnects.",
     "raised_by": [
-     "review-5092881814"
+     "review-5092881814",
+     "pullreview-6553569421"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A dynamic group loses its old leader for good when the handover raises an error.",
+    "point": "A dynamic Sync Group loses its old leader for good when the handover fails.",
     "raised_by": [
-     "pullreview-6553648688"
+     "pullreview-6553648688",
+     "pullreview-6554071315",
+     "pullreview-6554340213"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The players README should explain when AirPlay skips the handover to a new leader.",
+    "point": "The players README does not say that AirPlay skips the handover when the group or player is busy.",
     "raised_by": [
-     "review-5093303202"
+     "review-5093303202",
+     "pullreview-6554071315",
+     "pullreview-6554340213"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The Sync Group README should clarify when a user can remove an offline speaker.",
+    "point": "The Sync Group README overstates when a user can remove an offline speaker for good.",
     "raised_by": [
-     "review-5093521001"
+     "review-5093521001",
+     "pullreview-6554340213"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A dynamic group can bring back a speaker removed in the manufacturer's app when the leader changes shortly afterwards.",
+    "point": "A dynamic Sync Group brings back a speaker removed in the manufacturer's app when the leader changes shortly afterwards.",
     "raised_by": [
-     "review-5093613274"
+     "review-5093613274",
+     "pullreview-6554448990"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A dynamic group can turn a speaker back on after the user switches it off.",
+    "point": "A dynamic Sync Group turns a speaker back on after the user switched it off.",
     "raised_by": [
-     "review-5093734588"
+     "review-5093734588",
+     "pullreview-6554594120"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -126,23 +136,27 @@
    {
     "point": "An AirPlay speaker synced by hand to a member of a playing Universal Group loses its leader when it goes offline.",
     "raised_by": [
-     "review-5094001009"
+     "review-5094001009",
+     "pullreview-6555002405",
+     "pullreview-6555106692"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A failed join can leave a manually synced AirPlay speaker without its leader, or bring it back after the user stops it.",
+    "point": "A failed join leaves an AirPlay speaker synced by hand without its leader, or brings it back into playback after the user stops it.",
     "raised_by": [
-     "review-5094199607"
+     "review-5094199607",
+     "pullreview-6555247915"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A speaker removed in the manufacturer's app can rejoin when the leader is removed right after it and the group forms again.",
+    "point": "A speaker removed in the manufacturer's app can rejoin when the leader is removed within about two seconds and the group has to form again.",
     "raised_by": [
-     "review-5094284507"
+     "review-5094284507",
+     "pullreview-6555345017"
     ],
     "settled_by": [
      "issue-8210213149"
@@ -150,9 +164,10 @@
     "status": "waived"
    },
    {
-    "point": "The first attempt to remove a speaker has no effect if it was already offline when the group was switched on.",
+    "point": "The first attempt to remove a speaker has no effect when it was already offline before the group was switched on.",
     "raised_by": [
-     "review-5094284513"
+     "review-5094284513",
+     "pullreview-6555345017"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -166,7 +181,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover the main reconnection cases well, whether it's a single speaker, the group leader or the whole group that loses its connection.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The scenario tests cover reconnection well, whether a single speaker, the group leader or all speakers lose their connection at once.\n\nThe earlier requested changes are fixed, apart from the two cases you decided to leave as they are: removing an offline speaker through the API during playback, and removing the leader within two seconds of removing another speaker in the manufacturer's app.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -180,9 +195,9 @@
     "draft": null
    }
   },
-  "summary": "No changes to request: the only confirmed findings are minor, and the earlier points are fixed or waived. The description confirms tests on real Sonos and AirPlay speakers."
+  "summary": "No changes to request: the one reported critical does not hold, and only optional minor points remain. Earlier requested changes are fixed or waived, and the description reports tests on real speakers."
  },
- "request_id": "server-9573-refresh-614e2edd3a3c-2612300607",
- "seconds": 62.671831733999994,
- "credits": 76.22748
+ "request_id": "server-9573-refresh-614e2edd3a3c-2612301040",
+ "seconds": 84.52202990199999,
+ "credits": 77.39894
 }
