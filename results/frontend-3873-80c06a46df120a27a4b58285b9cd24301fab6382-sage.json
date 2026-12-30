@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "80c06a46df120a27a4b58285b9cd24301fab6382",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/statistics/StatisticsTopItemsTable.vue",
+   "line": 58,
+   "explanation": "The rows only bind `@contextmenu`, which iOS WebKit never fires for touch, so long-press does not open the menu there and tracks cannot be hidden from the table. Use `useHoldToOpenMenu` with `v-hold`, `@touchstart.passive` and `@click.capture`, as `TrackTableRow` does, and take the position from `getEventPosition`.",
+   "principle": "The spec requires the hide action by right-click and long-press on the Tracks tab of the top items table, and new UI must match the interaction patterns of equivalent existing views.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+   "line": 46,
+   "explanation": "A successful undo only emits the reload event and shows no confirmation, while its failure does show a toast. Add a `toast.success` saying the track is shown again.",
+   "principle": "Show feedback on every user-triggered API call, with `toast.success(...)` on success and `toast.error(...)` on failure; the spec also asks for a toast when a track is shown again.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 117,
+   "explanation": "Only the menu item composable and `formatDate` get tests. The new view (list, empty, error, unhide), the table's context menu, the own-statistics and scope gating in `StatisticsView`, and the reload in `useStatistics` on `statisticsHiddenTracksChanged` are all untested.",
+   "principle": "Ship Vitest unit tests with new composables/helpers, covering edge cases; the spec lists tests as a requirement.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 134,
+   "explanation": "`listHiddenTracks` does not set `suppressGlobalError`, so a failed background count in `StatisticsView` pops up a raw server error toast although its catch says errors are ignored, and the hidden tracks page shows that toast on top of its inline error. Pass `{ suppressGlobalError: true }`, like the other statistics reads.",
+   "principle": "Statistics callers show their own inline error states, so their commands suppress the global error toast; new code should be consistent with the equivalent existing code.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 118,
+   "explanation": "`unhide` calls `load()`, which always sets `loading`, so each unhide replaces the whole list with four skeleton rows and makes the page jump. Remove the row locally, or show the skeletons only on the first load.",
+   "principle": "Keep layout stable while content loads instead of letting the UI jump or reflow.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/415#issuecomment-1986989514"
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 3570,
+   "explanation": "The labels differ from the agreed wording: the spec asks for \"Hide from my statistics\", a \"Hidden tracks\" button and \"Show again\" per track, but the PR uses \"Hide from statistics\", \"Manage hidden tracks\" and \"Remove from hidden tracks\". The missing \"my\" also hides that the action only affects the user's own statistics.",
+   "principle": "The spec defines the user-facing wording of the hide action, the button and the action that brings a track back.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 57,
+   "explanation": "`truncate` is on the wrapper, but the name is in a nested block span and `text-overflow` is not inherited, so a long track name is cut off without an ellipsis at phone width. Put `truncate` on the name span itself.",
+   "principle": "Check new UI at phone width (~390px) for overflow, clipped controls and broken layouts.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+  }
+ ],
+ "request_id": "frontend-3873-push-80c06a46df12",
+ "seconds": 87.53174055199999,
+ "credits": 85.42208
+}
