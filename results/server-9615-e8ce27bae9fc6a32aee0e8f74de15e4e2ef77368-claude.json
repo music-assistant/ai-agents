@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e8ce27bae9fc6a32aee0e8f74de15e4e2ef77368",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new pacing only runs when a burst is set. The default is None, so throttlers without one keep the old window logic, and only Spotify's global session passes a burst.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 292
+  },
+  {
+   "fact": "Low priority requests skip the burst branch and still use the window limit and the pacer, so background work keeps its pace of one request per 4 seconds on the global session.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 298
+  },
+  {
+   "fact": "set_rate_limit now clears the burst when none is passed. Its only production caller always passes the session's own burst, so a reload keeps the right limits.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2747
+  },
+  {
+   "fact": "The cooldown gate in ThrottlerManager.acquire is separate from the burst and unchanged, so a rate limit from Spotify holds requests back as before.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 376
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The burst is limited to user actions and playback on Spotify's global session, and background work, other providers and rate limit cooldowns behave as before.",
+ "request_id": "server-9615-issue-8236770319",
+ "seconds": 74.913950387,
+ "credits": 76.0561
+}
