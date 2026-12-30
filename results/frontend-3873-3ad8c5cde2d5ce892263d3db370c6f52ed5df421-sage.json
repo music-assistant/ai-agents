@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3ad8c5cde2d5ce892263d3db370c6f52ed5df421",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 134,
+   "explanation": "`listHiddenTracks` is sent without `suppressGlobalError`, so a server error raises the global error toast. The background count on the Statistics page then toasts despite its \"ignore errors\" catch, and the hidden-tracks view shows a toast on top of its inline error; pass `{ suppressGlobalError: true }` like the other statistics reads.",
+   "principle": "Statistics commands suppress the global error toast because callers show their own inline error states",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/src/plugins/api/statistics.ts"
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 118,
+   "explanation": "`load()` always sets `loading`, and `unhide` calls it after every success, so the whole list is replaced by four skeleton rows and then re-rendered each time a track is restored. Keep the current rows on screen during the reload, or remove the restored row locally, and show skeletons only on the first load.",
+   "principle": "Keep layout stable while content loads instead of letting the UI jump or reflow",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/415#issuecomment-1986989514"
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": null,
+   "explanation": "Only the menu-item composable and `formatDate` get tests. The new view (load, empty, error, unhide), the table rows' context menu and long-press, the reload on `statisticsHiddenTracksChanged`, and hiding the button for other users are all untested, although the issue asks for tests.",
+   "principle": "Ship Vitest unit tests with new functionality, covering edge cases",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 142,
+   "explanation": "The view loads only on mount and does not listen for `statisticsHiddenTracksChanged`. If a user hides a track, opens this page and then clicks Undo in the still-visible toast, the restored track stays listed.",
+   "principle": "Stay event-driven: when state looks stale, add or fix the missing event handling",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 3570,
+   "explanation": "The labels differ from the agreed wording: the issue specifies \"Hide from my statistics\", a \"Hidden tracks\" button and \"Show again\" per track, but the PR uses \"Hide from statistics\", \"Manage hidden tracks\" and \"Remove from hidden tracks\". The missing \"my\" also loses the point that only the user's own statistics are affected.",
+   "principle": "The change should meet the requirements in the linked issue",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  }
+ ],
+ "request_id": "frontend-3873-push-3ad8c5cde2d5",
+ "seconds": 82.38821077800002,
+ "credits": 79.62038
+}
