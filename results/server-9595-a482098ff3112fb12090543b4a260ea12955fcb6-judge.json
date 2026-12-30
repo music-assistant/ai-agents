@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper sits above the only public test and has a multi-line docstring with a parameter list, against the project's file-structure and private-helper style. It has no effect on behaviour.",
+    "reason": "The private helper sits above the public test and has a multi-line docstring with a parameter list, which the project's style asks to avoid. It has no effect on behaviour.",
     "file": "tests/providers/filesystem_local/test_spatial_format.py",
     "line": 23
    },
@@ -18,84 +18,88 @@
     "ids": [
      "C2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment adds little beyond the field's name, type and default. Removing it is optional cleanup with no effect on behaviour.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The one-line comment says what None means for this field (plain channels), which the type declaration doesn't tell.",
     "file": "music_assistant/helpers/tags.py",
     "line": 428
    }
   ],
   "spec": [
    {
+    "requirement": "Nothing changes for existing setups until you choose 5.1 or 7.1 for a player.",
+    "status": "met",
+    "evidence": "The PR only adds a descriptive field to the audio format; the passthrough stream itself is unchanged (music_assistant/controllers/streams/controller.py:2924)."
+   },
+   {
     "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP.",
     "status": "not-applicable",
-    "evidence": "The PR is only part of backlog#494: it marks Dolby Atmos on the audio format and adds no channel choices."
+    "evidence": "The PR is part of the item and only covers recognising Dolby Atmos in local files."
    },
    {
     "requirement": "It works for your own files, media servers (Plex, Jellyfin, Emby, OpenSubsonic), URLs and live sources. Streaming services stay stereo.",
     "status": "not-applicable",
-    "evidence": "The PR covers only recognising Dolby Atmos in local files; surround playback per source is outside this part."
+    "evidence": "Surround playback per source is outside this PR, which only marks the audio format of local files."
    },
    {
     "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR covers; no upmix or channel mapping code is changed."
+    "evidence": "Outside the part this PR covers."
    },
    {
     "requirement": "A player without surround keeps its stereo mix, also in a group with a surround player.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR covers; no mixing or grouping code is changed."
+    "evidence": "Outside the part this PR covers; the PR doesn't change mixing."
    },
    {
     "requirement": "Sendspin speakers can be combined into one surround player, as they can into a stereo pair today.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR covers; the Sendspin provider isn't changed."
+    "evidence": "Outside the part this PR covers."
    },
    {
     "requirement": "A Sonos Beam (Gen 2) soundbar plays 5.1 music in surround.",
     "status": "not-applicable",
-    "evidence": "Outside the part this PR covers; the PR only adds the Atmos mark to the reported format of a passthrough stream."
-   },
-   {
-    "requirement": "Nothing changes for existing setups until you choose 5.1 or 7.1 for a player.",
-    "status": "met",
-    "evidence": "music_assistant/controllers/streams/controller.py:2924 only adds the mark to the reported format of a stream that is already passed through; the audio sent stays the same."
+    "evidence": "Outside the part this PR covers."
    }
   ],
   "human_points": [
    {
-    "point": "Raise API_SCHEMA_VERSION to 148 for the new spatial_format field, unless 147 is already higher than the latest release's version.",
+    "point": "Raise the API schema version to 148 for the new field clients receive.",
     "raised_by": [
      "pullreview-6555875546",
      "review-5094688107"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6556131503"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8212263578"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! Raising the API schema version to 148 addresses our earlier request. Everything looks good now, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover both file scanning and passthrough playback, and raising the API schema version to 148 addresses our earlier request.\n\nYou reported that the lab tests passed on the latest commit, including a live source check on a real Chromecast Audio. You checked the Dolby Atmos file through a test server only, not on a real speaker.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": true,
-   "device": "speaker that supports Dolby Atmos passthrough",
+   "author_says_untested": false,
+   "device": "Dolby Atmos speaker or soundbar",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Recognises Dolby Atmos in local files and reports it on the audio format, also for tracks played with Audio passthrough. The 5.1 and 7.1 playback itself is not part of this PR.",
+    "covers": "Recognises Dolby Atmos in local files and shows it on the audio format, also for tracks played with Audio passthrough. The surround playback itself is not part of this PR.",
     "draft": null
    }
   },
-  "summary": "No requested changes: only two optional style points were confirmed, and the earlier schema version point is fixed. The author says it was not tested on a real speaker."
+  "summary": "No requested changes; the earlier schema version request is fixed. The lab run passed on a real Chromecast Audio, but an Atmos file has not been played on a real speaker."
  },
- "request_id": "server-9595-issue-8211671393",
- "seconds": 50.562702847000025,
- "credits": 44.38192
+ "request_id": "server-9595-refresh-a482098ff311-2612300632",
+ "seconds": 41.851530016,
+ "credits": 40.12256
 }
