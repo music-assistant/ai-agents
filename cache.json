@@ -260,7 +260,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -615,7 +615,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -2007,9 +2007,9 @@
  },
  "frontend#3873": {
   "fingerprint": [
-   "2026-12-30T09:15:41Z",
-   "80c06a46df120a27a4b58285b9cd24301fab6382",
-   "3a3fa4f9ddd143605a5259f82b4bc331a085070a",
+   "2026-12-30T10:16:06Z",
+   "3ad8c5cde2d5ce892263d3db370c6f52ed5df421",
+   "ef762344529aa16c3a107df2eedebdd476ed69f8",
    false,
    null,
    null,
@@ -2026,10 +2026,10 @@
    "title": "Statistics: add UI for hiding tracks from statistics",
    "author": "dmoo500",
    "draft": false,
-   "head_sha": "80c06a46df120a27a4b58285b9cd24301fab6382",
+   "head_sha": "3ad8c5cde2d5ce892263d3db370c6f52ed5df421",
    "base": "main",
    "size": "L",
-   "reviewed_head_sha": "80c06a46df120a27a4b58285b9cd24301fab6382",
+   "reviewed_head_sha": "3ad8c5cde2d5ce892263d3db370c6f52ed5df421",
    "verdict": "not ready yet",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -2040,18 +2040,11 @@
    "schema": null,
    "auto_approved_at": null,
    "badges": [
-    "spec 3/7"
+    "spec 6/7"
    ],
    "open_points": [
     {
-     "point": "Open the app's menu on right-click or long-press on the rows of the top items table.",
-     "raised_by": [
-      "Bot-MArley"
-     ],
-     "team": false
-    },
-    {
-     "point": "Add tests for the menu option, hide, undo, unhide, the statistics reload and formatDate.",
+     "point": "Add the missing tests for the statistics reload, the hidden tracks page, the table menu, the button's visibility and hiding a track with artwork.",
      "raised_by": [
       "Bot-MArley",
       "Bot-MArley"
@@ -2065,44 +2058,44 @@
    },
    "spec": [
     {
-     "requirement": "Hide action in the context menu (right-click and long-press) of a track in Most played tracks, on the Tracks tab of the top items table, and on the top track of the Statistics row on Discover.",
-     "status": "partly-met",
-     "evidence": "Most played tracks and the Discover row work through EditorialMediaCard. The Tracks tab only binds contextmenu, so long-press does not work on iOS: src/components/statistics/StatisticsTopItemsTable.vue:58"
+     "requirement": "A hide action in the context menu (right-click and long-press) of a track in Most played tracks, on the Tracks tab of the top items table, and on the top track of the Statistics row on Discover.",
+     "status": "met",
+     "evidence": "src/components/statistics/StatisticsMostPlayed.vue, src/components/statistics/StatisticsTopItemsTable.vue and src/components/statistics/StatisticsTeaserRow.vue pass inOwnStatistics; src/composables/useHideFromStatisticsMenuItem.ts:26 adds the entry. The label wording differs slightly."
     },
     {
      "requirement": "The rows of the top items table open the context menu of the app.",
-     "status": "partly-met",
-     "evidence": "Right-click opens it, but there is no long-press handling: src/components/statistics/StatisticsTopItemsTable.vue:58"
+     "status": "met",
+     "evidence": "src/components/statistics/StatisticsTopItemsTable.vue: the rows handle contextmenu and v-hold and call handleMenuBtnClick through openMenu."
     },
     {
-     "requirement": "A \"Hidden tracks\" button on the Statistics page that opens the list, with \"Show again\" per track.",
+     "requirement": "A hidden tracks button on the Statistics page that opens the list, with a restore action per track.",
      "status": "met",
-     "evidence": "src/views/StatisticsView.vue:44 and src/views/StatisticsHiddenTracksView.vue:66; the labels are worded differently."
+     "evidence": "src/views/StatisticsView.vue:44 and src/views/StatisticsHiddenTracksView.vue:67. The label wording differs slightly."
     },
     {
      "requirement": "Only for your own statistics: not offered while an admin views other users, nor without library.write.",
      "status": "met",
-     "evidence": "src/views/StatisticsView.vue:215, src/composables/useHideFromStatisticsMenuItem.ts:18 and the route scope in src/plugins/router.ts:227"
+     "evidence": "src/views/StatisticsView.vue:215, src/composables/useHideFromStatisticsMenuItem.ts:18 and the requiresScope meta on the route in src/plugins/router.ts"
     },
     {
      "requirement": "The statistics reload after every change, with a toast: hidden (with an undo), shown again, or an error when either fails.",
-     "status": "partly-met",
-     "evidence": "The reload, the hide toast with Undo and the error toasts are there, but a successful Undo shows no toast: src/composables/useHideFromStatisticsMenuItem.ts:46"
+     "status": "met",
+     "evidence": "src/composables/useStatistics.ts:183, src/composables/useHideFromStatisticsMenuItem.ts:37 and src/views/StatisticsHiddenTracksView.vue:129"
     },
     {
      "requirement": "Tests.",
      "status": "partly-met",
-     "evidence": "tests/composables/useHideFromStatisticsMenuItem.test.ts covers the menu item and src/helpers/statistics_format.test.ts covers formatDate; the reload, the hidden tracks view, the table menu and the button's visibility are untested."
+     "evidence": "tests/composables/useHideFromStatisticsMenuItem.test.ts and src/helpers/statistics_format.test.ts cover the menu item, Undo and formatDate. The hidden tracks page, table menu, button visibility, statistics reload and artwork are not tested."
     },
     {
      "requirement": "Checked on a phone-sized screen.",
      "status": "met",
-     "evidence": "The PR description has phone screenshots of the statistics page and the hidden tracks page."
+     "evidence": "The PR description has 390px-wide mobile screenshots of the Statistics page and the hidden tracks page."
     }
    ],
-   "posted": "https://github.com/music-assistant/frontend/pull/3873#pullrequestreview-6557924244",
-   "request_id": "frontend-3873-push-80c06a46df12",
-   "reviewed_at": "2026-12-30T09:15:44Z",
+   "posted": "https://github.com/music-assistant/frontend/pull/3873#pullrequestreview-6558652856",
+   "request_id": "frontend-3873-push-3ad8c5cde2d5",
+   "reviewed_at": "2026-12-30T10:16:09Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -2113,12 +2106,12 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3873\">frontend#3873</a> Statistics: add UI for hiding tracks from statistics (L, not ready yet, waiting for author, spec 3/7)</summary>\n\n_Entry built in the 09:18 UTC, Dec 30 run from the review of 80c06a4._\n\nTwo critical points remain: a type error that breaks the build, and no long-press menu on the top items table on iOS. The Undo confirmation, part of the tests and the use of the test fixture also need work.\n\n**Human reviews**\n\n- Open the app's menu on right-click or long-press on the rows of the top items table. (raised by @Bot-MArley)\n- Add tests for the menu option, hide, undo, unhide, the statistics reload and formatDate. (raised by @Bot-MArley, @Bot-MArley)\n\n8 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Hide action in the context menu (right-click and long-press) of a track in Most played tracks, on the Tracks tab of the top items table, and on the top track of the Statistics row on Discover. | partly-met | Most played tracks and the Discover row work through EditorialMediaCard. The Tracks tab only binds contextmenu, so long-press does not work on iOS: src/components/statistics/StatisticsTopItemsTable.vue:58 |\n| The rows of the top items table open the context menu of the app. | partly-met | Right-click opens it, but there is no long-press handling: src/components/statistics/StatisticsTopItemsTable.vue:58 |\n| A \"Hidden tracks\" button on the Statistics page that opens the list, with \"Show again\" per track. | met | src/views/StatisticsView.vue:44 and src/views/StatisticsHiddenTracksView.vue:66; the labels are worded differently. |\n| Only for your own statistics: not offered while an admin views other users, nor without library.write. | met | src/views/StatisticsView.vue:215, src/composables/useHideFromStatisticsMenuItem.ts:18 and the route scope in src/plugins/router.ts:227 |\n| The statistics reload after every change, with a toast: hidden (with an undo), shown again, or an error when either fails. | partly-met | The reload, the hide toast with Undo and the error toasts are there, but a successful Undo shows no toast: src/composables/useHideFromStatisticsMenuItem.ts:46 |\n| Tests. | partly-met | tests/composables/useHideFromStatisticsMenuItem.test.ts covers the menu item and src/helpers/statistics_format.test.ts covers formatDate; the reload, the hidden tracks view, the table menu and the button's visibility are untested. |\n| Checked on a phone-sized screen. | met | The PR description has phone screenshots of the statistics page and the hidden tracks page. |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3873#pullrequestreview-6557924244\n\n**Review per model**\n\n_Claude_\n\n- [critical] src/composables/useHideFromStatisticsMenuItem.ts:34 `item.image` doesn't type-check: `item` is a `MediaItemTypeOrItemMapping`, and `Track`, `Album` and the other full media items have no `image` property. `pnpm build` runs `vue-tsc --noEmit` first, so the build fails here.: confirmed. After the media type check, `item` can still be a Track, Album or other full media item, and those types have no `image` property. `pnpm build` runs `vue-tsc --noEmit` first with strict checks, so it fails on this line.\n- [critical] src/components/statistics/StatisticsTopItemsTable.vue:58 The rows only bind `@contextmenu`, which iOS browsers never fire for touch, as `useHoldToOpenMenu.ts` notes. A long-press on the Tracks tab therefore opens no menu on an iPhone or iPad, although the backlog item requires long-press there.: confirmed. The rows only bind `contextmenu`, and `useHoldToOpenMenu.ts` documents that iOS WebKit never fires it for touch. The backlog item requires long-press on the Tracks tab. The earlier request for right-click and long-press is only half done.\n- [problem] src/composables/useHideFromStatisticsMenuItem.ts:46 A successful Undo shows no confirmation, only a failed one shows a toast. The backlog item asks for a toast when a track is shown again, and the project standards require success feedback on every user-triggered API call.: confirmed. The Undo handler only emits the event when it succeeds. The backlog item asks for a toast when a track is shown again, and the repository standards require success feedback on user-triggered API calls.\n- [problem] tests/composables/useHideFromStatisticsMenuItem.test.ts The tests cover the menu item and `formatDate`, but not the statistics reload after a change, the hidden tracks page (list, unhide, failures), the table's context menu, or hiding the button for other users and without `library.write`. The image argument is only checked as `undefined`, so losing the artwork would go unnoticed.: confirmed. No test references the hidden tracks view, the statistics reload on `statisticsHiddenTracksChanged`, the table's menu or the button's visibility. The only check on the image argument expects `undefined`.\n- [minor] src/views/StatisticsView.vue:228 The hidden track count is only loaded on mount and after a hide or unhide. If an admin opens the page on other users and then switches to their own statistics, the count stays unknown and the button is enabled even with no hidden tracks.: downgraded as minor. The count is indeed not loaded when an admin switches back to their own statistics, but the only effect is an enabled button that opens an empty list.\n- [minor] src/plugins/api/statistics.ts:134 `listHiddenTracks` doesn't suppress the global error toast. A server error on the background count therefore shows a toast on the statistics page, and the hidden tracks page shows both a toast and its inline error.: confirmed. `listHiddenTracks` passes no options, so a server error also shows the global toast although both callers handle the failure themselves.\n- [minor] src/translations/en.json:3570 The labels differ from the backlog item, which asks for \"Hide from my statistics\", a \"Hidden tracks\" button and \"Show again\" per track. \"Remove from hidden tracks\" is also less clear about what happens to the track.: confirmed. The labels differ from the wording in the backlog item, but the actions work and are understandable.\n- [minor] src/plugins/api/statistics.ts:4 `ItemMapping` is imported but never used in this file.: confirmed. `ItemMapping` is imported but not used in this file.\n\n_GPT_\n\n- [critical] src/components/statistics/StatisticsTopItemsTable.vue:58 The rows only handle `contextmenu`, which does not reliably fire on long-press on touch devices, notably iOS Safari. Use the existing `v-hold` pattern from EditorialMediaCard and suppress the subsequent click so long-press opens the menu instead of navigating.: confirmed. The rows only bind `contextmenu`, and `useHoldToOpenMenu.ts` documents that iOS WebKit never fires it for touch. The backlog item requires long-press on the Tracks tab. The earlier request for right-click and long-press is only half done.\n- [problem] src/composables/useHideFromStatisticsMenuItem.ts:46 A successful Undo refreshes statistics without showing the required confirmation toast. Show the same restoration feedback as the hidden-tracks view after `showTrack` succeeds.: confirmed. The Undo handler only emits the event when it succeeds. The backlog item asks for a toast when a track is shown again, and the repository standards require success feedback on user-triggered API calls.\n- [problem] src/views/StatisticsView.vue:223 The empty catch retains the previous count rather than marking it unknown. If the count was zero and refreshing after a successful hide fails, the management button remains disabled despite there now being a hidden track.: downgraded as minor. The old count is kept on failure, but this only matters when the list request fails right after a successful hide and the count was zero. Reopening the page loads it again.\n- [problem] src/views/StatisticsView.vue:227 The hidden count is only loaded on mount or a hidden-track change. An administrator opening another user's statistics and then switching to their own never loads the count, leaving the management button enabled even when their hidden list is empty.: downgraded as minor. The count is indeed not loaded when an admin switches back to their own statistics, but the only effect is an enabled button that opens an empty list.\n- [problem] src/views/StatisticsHiddenTracksView.vue:142 The hidden list only loads on mount or after its own unhide action. If the user opens this view while the hide toast is still visible and presses Undo, the restored track remains listed because this view does not subscribe to `statisticsHiddenTracksChanged`.: downgraded as minor. The view does not listen for the change event, but the user has to open it and press Undo while the short-lived toast is still visible. The result is a stale row until the list reloads.\n- [problem] tests/composables/useHideFromStatisticsMenuItem.test.ts:34 The test hand-rolls a media item and casts it to the full union instead of using the existing typed `itemMapping` fixture, contrary to the repository's testing standards.: confirmed. The test builds a partial item and casts it, while `tests/fixtures/itemMapping.ts` provides a complete typed one. The repository standards ask to reuse the fixtures instead of hand-rolling mock objects.\n- [minor] src/plugins/api/statistics.ts:4 The newly imported `ItemMapping` type is unused and should be removed.: confirmed. `ItemMapping` is imported but not used in this file.\n\n_OHF-Sage_\n\n- [critical] src/components/statistics/StatisticsTopItemsTable.vue:58 The rows only bind `@contextmenu`, which iOS WebKit never fires for touch, so long-press does not open the menu there and tracks cannot be hidden from the table. Use `useHoldToOpenMenu` with `v-hold`, `@touchstart.passive` and `@click.capture`, as `TrackTableRow` does, and take the position from `getEventPosition`.: confirmed. The rows only bind `contextmenu`, and `useHoldToOpenMenu.ts` documents that iOS WebKit never fires it for touch. The backlog item requires long-press on the Tracks tab. The earlier request for right-click and long-press is only half done.\n- [problem] src/composables/useHideFromStatisticsMenuItem.ts:46 A successful undo only emits the reload event and shows no confirmation, while its failure does show a toast. Add a `toast.success` saying the track is shown again.: confirmed. The Undo handler only emits the event when it succeeds. The backlog item asks for a toast when a track is shown again, and the repository standards require success feedback on user-triggered API calls.\n- [problem] src/views/StatisticsHiddenTracksView.vue:117 Only the menu item composable and `formatDate` get tests. The new view (list, empty, error, unhide), the table's context menu, the own-statistics and scope gating in `StatisticsView`, and the reload in `useStatistics` on `statisticsHiddenTracksChanged` are all untested.: confirmed. No test references the hidden tracks view, the statistics reload on `statisticsHiddenTracksChanged`, the table's menu or the button's visibility. The only check on the image argument expects `undefined`.\n- [minor] src/plugins/api/statistics.ts:134 `listHiddenTracks` does not set `suppressGlobalError`, so a failed background count in `StatisticsView` pops up a raw server error toast although its catch says errors are ignored, and the hidden tracks page shows that toast on top of its inline error. Pass `{ suppressGlobalError: true }`, like the other statistics reads.: confirmed. `listHiddenTracks` passes no options, so a server error also shows the global toast although both callers handle the failure themselves.\n- [minor] src/views/StatisticsHiddenTracksView.vue:118 `unhide` calls `load()`, which always sets `loading`, so each unhide replaces the whole list with four skeleton rows and makes the page jump. Remove the row locally, or show the skeletons only on the first load.: confirmed. `unhide` calls `load()`, which always sets `loading`, so the whole list is briefly replaced by four skeleton rows.\n- [minor] src/translations/en.json:3570 The labels differ from the agreed wording: the spec asks for \"Hide from my statistics\", a \"Hidden tracks\" button and \"Show again\" per track, but the PR uses \"Hide from statistics\", \"Manage hidden tracks\" and \"Remove from hidden tracks\". The missing \"my\" also hides that the action only affects the user's own statistics.: confirmed. The labels differ from the wording in the backlog item, but the actions work and are understandable.\n- [minor] src/views/StatisticsHiddenTracksView.vue:57 `truncate` is on the wrapper, but the name is in a nested block span and `text-overflow` is not inherited, so a long track name is cut off without an ellipsis at phone width. Put `truncate` on the name span itself.: confirmed. `truncate` is on the wrapper while the name is in a nested block span, so a long name is clipped without an ellipsis.\n\n**Ready to post**\n\n```\nsrc/views/StatisticsView.vue:228: The count is indeed not loaded when an admin switches back to their own statistics, but the only effect is an enabled button that opens an empty list.\n```\n\n```\nsrc/views/StatisticsView.vue:223: The old count is kept on failure, but this only matters when the list request fails right after a successful hide and the count was zero. Reopening the page loads it again.\n```\n\n```\nsrc/views/StatisticsHiddenTracksView.vue:142: The view does not listen for the change event, but the user has to open it and press Undo while the short-lived toast is still visible. The result is a stale row until the list reloads.\n```\n\n```\nsrc/plugins/api/statistics.ts:134: `listHiddenTracks` passes no options, so a server error also shows the global toast although both callers handle the failure themselves.\n```\n\n```\nsrc/translations/en.json:3570: The labels differ from the wording in the backlog item, but the actions work and are understandable.\n```\n\n```\nsrc/plugins/api/statistics.ts:4: `ItemMapping` is imported but not used in this file.\n```\n\n```\nsrc/views/StatisticsHiddenTracksView.vue:118: `unhide` calls `load()`, which always sets `loading`, so the whole list is briefly replaced by four skeleton rows.\n```\n\n```\nsrc/views/StatisticsHiddenTracksView.vue:57: `truncate` is on the wrapper while the name is in a nested block span, so a long name is clipped without an ellipsis.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3873\">frontend#3873</a> Statistics: add UI for hiding tracks from statistics (L, not ready yet, waiting for author, spec 6/7)</summary>\n\n_Entry built in the 10:17 UTC, Dec 30 run from the review of 3ad8c5c._\n\nThe feature works and meets the functional spec. Three problems remain: a duplicate error toast, a list that flashes on every restore, and missing tests.\n\n**Human reviews**\n\n- Add the missing tests for the statistics reload, the hidden tracks page, the table menu, the button's visibility and hiding a track with artwork. (raised by @Bot-MArley, @Bot-MArley)\n\n12 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A hide action in the context menu (right-click and long-press) of a track in Most played tracks, on the Tracks tab of the top items table, and on the top track of the Statistics row on Discover. | met | src/components/statistics/StatisticsMostPlayed.vue, src/components/statistics/StatisticsTopItemsTable.vue and src/components/statistics/StatisticsTeaserRow.vue pass inOwnStatistics; src/composables/useHideFromStatisticsMenuItem.ts:26 adds the entry. The label wording differs slightly. |\n| The rows of the top items table open the context menu of the app. | met | src/components/statistics/StatisticsTopItemsTable.vue: the rows handle contextmenu and v-hold and call handleMenuBtnClick through openMenu. |\n| A hidden tracks button on the Statistics page that opens the list, with a restore action per track. | met | src/views/StatisticsView.vue:44 and src/views/StatisticsHiddenTracksView.vue:67. The label wording differs slightly. |\n| Only for your own statistics: not offered while an admin views other users, nor without library.write. | met | src/views/StatisticsView.vue:215, src/composables/useHideFromStatisticsMenuItem.ts:18 and the requiresScope meta on the route in src/plugins/router.ts |\n| The statistics reload after every change, with a toast: hidden (with an undo), shown again, or an error when either fails. | met | src/composables/useStatistics.ts:183, src/composables/useHideFromStatisticsMenuItem.ts:37 and src/views/StatisticsHiddenTracksView.vue:129 |\n| Tests. | partly-met | tests/composables/useHideFromStatisticsMenuItem.test.ts and src/helpers/statistics_format.test.ts cover the menu item, Undo and formatDate. The hidden tracks page, table menu, button visibility, statistics reload and artwork are not tested. |\n| Checked on a phone-sized screen. | met | The PR description has 390px-wide mobile screenshots of the Statistics page and the hidden tracks page. |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3873#pullrequestreview-6558652856\n\n**Review per model**\n\n_Claude_\n\n- [problem] tests/composables/useHideFromStatisticsMenuItem.test.ts:80 The tests cover the menu item, Undo and `formatDate`, but not the rest of the flow the backlog item asks to have tested. Nothing checks that statistics reload after a change, that the hidden tracks page loads, unhides and handles failures, that the table opens its menu, when the Manage hidden tracks button shows, or that artwork is sent.: confirmed. Only the menu item composable and formatDate have new tests. No test covers the hidden tracks page, the table's menu, the button's visibility, the statistics reload or hiding a track with artwork. This was requested earlier and is still open.\n- [problem] src/plugins/api/statistics.ts:134 `listHiddenTracks` doesn't suppress the global error toast. If the server rejects it, the hidden tracks page shows a raw server error on top of its inline message, and the statistics page shows one for a count it means to ignore.: confirmed. The command is sent without suppressGlobalError, so handleResultMessage shows the global toast for a server error, although the page has an inline error and the count is meant to ignore failures.\n- [minor] src/views/StatisticsView.vue:228 The hidden track count is only fetched on mount and after a change. If an admin opens the page on other users' statistics and then switches to their own, the count stays unknown, so the button is enabled even with no hidden tracks.: downgraded as minor. The count isn't fetched when an admin switches from other users to their own statistics. The only effect is an enabled button that opens a page saying there are no hidden tracks.\n- [minor] src/views/StatisticsHiddenTracksView.vue:142 The list only loads on mount and after its own unhide button is used. If someone hides a track, opens this page and then taps Undo in the toast that is still showing, the restored track stays in the list.: downgraded as minor. The view loads only on mount and after its own unhide, so Undo from a toast that is still showing leaves a stale row. This needs a quick navigation while the toast is visible, does no harm, and is corrected by reopening the page.\n- [minor] src/views/StatisticsHiddenTracksView.vue:136 Each unhide calls `load()`, which sets `loading` and replaces the whole list with four skeleton rows. The list flashes and changes height, and keyboard focus is lost, when restoring several tracks in a row.: confirmed. unhide calls load() after each success, and load() always sets loading, so the whole list is replaced by four skeleton rows on every restore. This goes against the project's stable layout standard.\n- [minor] src/views/StatisticsHiddenTracksView.vue:58 `truncate` is on the wrapper, but the name is in a nested block and `text-overflow` isn't inherited. Long track names are cut off without an ellipsis, most visibly on a phone.: confirmed. truncate is on the wrapper while the name is in a nested block, and text-overflow isn't inherited, so long names are clipped without an ellipsis.\n- [minor] src/translations/en.json:3571 The labels differ from the backlog item, which asks for \"Hide from my statistics\", \"Hidden tracks\" and \"Show again\". The restore action is also an icon-only eye button, so touch users see no text saying what it does.: confirmed. The labels differ from the backlog wording, but the actions are available and understandable, and the restore button has an accessible label.\n- [minor] src/plugins/api/statistics.ts:4 `ItemMapping` is imported but never used in this file.: confirmed. ItemMapping is imported but not used anywhere else in the file. The lint rules for unused variables are off, so nothing fails.\n\n_GPT_\n\n- [critical] src/views/StatisticsHiddenTracksView.vue:142 The hidden list only loads on mount or after its own unhide action. If a user hides a track, opens the management page and then clicks the still-visible Undo toast, the restored track remains listed as hidden because this view does not listen for statisticsHiddenTracksChanged.: downgraded as minor. The view loads only on mount and after its own unhide, so Undo from a toast that is still showing leaves a stale row. This needs a quick navigation while the toast is visible, does no harm, and is corrected by reopening the page.\n- [problem] src/views/StatisticsView.vue:222 A failed count refresh preserves the previous count rather than marking it unknown. If the count was zero and the refresh fails after successfully hiding the first track, the management button remains disabled and the user cannot access the hidden track until another refresh.: downgraded as minor. A failed refresh does keep the old count, so a count of 0 leaves the button disabled. It needs the list request to fail right after a successful hide, and the next successful refresh or page visit fixes it.\n- [problem] src/views/StatisticsView.vue:225 The count is only fetched on mount or a hidden-track change. An administrator opening another user's statistics and then switching to their own never fetches the count, leaving the management button enabled even when no tracks are hidden.: downgraded as minor. The count isn't fetched when an admin switches from other users to their own statistics. The only effect is an enabled button that opens a page saying there are no hidden tracks.\n- [problem] tests/composables/useHideFromStatisticsMenuItem.test.ts:115 The success-toast mock always dereferences opts.action, but the successful undo calls toast.success with only a message. The mock throws, the production catch displays an error toast, and the test still passes because it never checks that toastError was not called.: downgraded as minor. The mock does throw on the second success toast, which has no options, and the code's catch hides it. The test still checks the restore call, the second event and the success message, so this is a small test cleanup.\n- [problem] src/views/StatisticsHiddenTracksView.vue:129 The new management view has no tests for loading hidden tracks, restoring a track, or handling restoration failures. The composable tests exercise only the context-menu and toast undo paths, leaving this separate required workflow untested.: confirmed. Only the menu item composable and formatDate have new tests. No test covers the hidden tracks page, the table's menu, the button's visibility, the statistics reload or hiding a track with artwork. This was requested earlier and is still open.\n- [minor] src/translations/en.json:3570 The new action labels differ from the specification's explicit wording: use “Hide from my statistics”, “Show again” and “Hidden tracks” rather than “Hide from statistics”, “Remove from hidden tracks” and “Manage hidden tracks”.: confirmed. The labels differ from the backlog wording, but the actions are available and understandable, and the restore button has an accessible label.\n- [minor] src/plugins/api/statistics.ts:4 The newly imported ItemMapping type is unused.: confirmed. ItemMapping is imported but not used anywhere else in the file. The lint rules for unused variables are off, so nothing fails.\n\n_OHF-Sage_\n\n- [problem] src/plugins/api/statistics.ts:134 `listHiddenTracks` is sent without `suppressGlobalError`, so a server error raises the global error toast. The background count on the Statistics page then toasts despite its \"ignore errors\" catch, and the hidden-tracks view shows a toast on top of its inline error; pass `{ suppressGlobalError: true }` like the other statistics reads.: confirmed. The command is sent without suppressGlobalError, so handleResultMessage shows the global toast for a server error, although the page has an inline error and the count is meant to ignore failures.\n- [problem] src/views/StatisticsHiddenTracksView.vue:118 `load()` always sets `loading`, and `unhide` calls it after every success, so the whole list is replaced by four skeleton rows and then re-rendered each time a track is restored. Keep the current rows on screen during the reload, or remove the restored row locally, and show skeletons only on the first load.: confirmed. unhide calls load() after each success, and load() always sets loading, so the whole list is replaced by four skeleton rows on every restore. This goes against the project's stable layout standard.\n- [problem] src/views/StatisticsHiddenTracksView.vue Only the menu-item composable and `formatDate` get tests. The new view (load, empty, error, unhide), the table rows' context menu and long-press, the reload on `statisticsHiddenTracksChanged`, and hiding the button for other users are all untested, although the issue asks for tests.: confirmed. Only the menu item composable and formatDate have new tests. No test covers the hidden tracks page, the table's menu, the button's visibility, the statistics reload or hiding a track with artwork. This was requested earlier and is still open.\n- [minor] src/views/StatisticsHiddenTracksView.vue:142 The view loads only on mount and does not listen for `statisticsHiddenTracksChanged`. If a user hides a track, opens this page and then clicks Undo in the still-visible toast, the restored track stays listed.: downgraded as minor. The view loads only on mount and after its own unhide, so Undo from a toast that is still showing leaves a stale row. This needs a quick navigation while the toast is visible, does no harm, and is corrected by reopening the page.\n- [minor] src/translations/en.json:3570 The labels differ from the agreed wording: the issue specifies \"Hide from my statistics\", a \"Hidden tracks\" button and \"Show again\" per track, but the PR uses \"Hide from statistics\", \"Manage hidden tracks\" and \"Remove from hidden tracks\". The missing \"my\" also loses the point that only the user's own statistics are affected.: confirmed. The labels differ from the backlog wording, but the actions are available and understandable, and the restore button has an accessible label.\n\n**Ready to post**\n\n```\nsrc/views/StatisticsHiddenTracksView.vue:142: The view loads only on mount and after its own unhide, so Undo from a toast that is still showing leaves a stale row. This needs a quick navigation while the toast is visible, does no harm, and is corrected by reopening the page.\n```\n\n```\nsrc/views/StatisticsView.vue:222: A failed refresh does keep the old count, so a count of 0 leaves the button disabled. It needs the list request to fail right after a successful hide, and the next successful refresh or page visit fixes it.\n```\n\n```\nsrc/views/StatisticsView.vue:228: The count isn't fetched when an admin switches from other users to their own statistics. The only effect is an enabled button that opens a page saying there are no hidden tracks.\n```\n\n```\ntests/composables/useHideFromStatisticsMenuItem.test.ts:118: The mock does throw on the second success toast, which has no options, and the code's catch hides it. The test still checks the restore call, the second event and the success message, so this is a small test cleanup.\n```\n\n```\nsrc/translations/en.json:3570: The labels differ from the backlog wording, but the actions are available and understandable, and the restore button has an accessible label.\n```\n\n```\nsrc/views/StatisticsHiddenTracksView.vue:58: truncate is on the wrapper while the name is in a nested block, and text-overflow isn't inherited, so long names are clipped without an ellipsis.\n```\n\n```\nsrc/plugins/api/statistics.ts:4: ItemMapping is imported but not used anywhere else in the file. The lint rules for unused variables are off, so nothing fails.\n```\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3874": {
   "fingerprint": [
-   "2026-12-30T09:18:28Z",
+   "2026-12-30T09:18:47Z",
    "993b5c9fcc105d87e215155d354008d352a68f16",
    "893ad543e23932dae168eb0d76ed9b24715d84ee",
    false,
@@ -2172,9 +2165,9 @@
  },
  "frontend#3876": {
   "fingerprint": [
-   "2026-12-30T06:42:10Z",
+   "2026-12-30T10:13:18Z",
    "c51b119f2f66cbc251e212e8c3ab8375e82b1b67",
-   "0ef1bd7bbbbaa52a2dcc9b2acb1699d028be24e1",
+   "3a3e4a30c39412c8f61ead139e5a6e121a089583",
    false,
    null,
    null,
@@ -2188,7 +2181,7 @@
    "number": 3876,
    "title": "Show the Dolby Atmos logo in the quality details and track sources",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "head_sha": "c51b119f2f66cbc251e212e8c3ab8375e82b1b67",
    "base": "main",
    "size": "M",
@@ -2199,9 +2192,9 @@
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": true,
-   "approval_blocked": "PR must be open and not a draft",
+   "approval_blocked": null,
    "schema": null,
-   "auto_approved_at": null,
+   "auto_approved_at": "2026-12-30T10:17:41Z",
    "badges": [
     "spec 0/0"
    ],
@@ -2214,44 +2207,44 @@
     {
      "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP.",
      "status": "not-applicable",
-     "evidence": "The PR only shows the Dolby Atmos logo where an audio format is displayed; it does not touch player output choices."
+     "evidence": "The PR only covers showing the Dolby Atmos logo; it changes no player options or playback."
     },
     {
      "requirement": "It works for your own files, media servers, URLs and live sources. Streaming services stay stereo.",
      "status": "not-applicable",
-     "evidence": "Playback behaviour is outside this display-only PR."
+     "evidence": "The PR is display only and doesn't change how any source is played."
     },
     {
      "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player.",
      "status": "not-applicable",
-     "evidence": "Upmixing is outside this display-only PR."
+     "evidence": "The PR is display only; no upmixer or speaker routing is part of it."
     },
     {
      "requirement": "A player without surround keeps its stereo mix, also in a group with a surround player.",
      "status": "not-applicable",
-     "evidence": "Mixing and grouping are outside this display-only PR."
+     "evidence": "The PR is display only and doesn't touch mixing or grouping."
     },
     {
      "requirement": "Sendspin speakers can be combined into one surround player, as they can into a stereo pair today.",
      "status": "not-applicable",
-     "evidence": "Combining speakers is outside this display-only PR."
+     "evidence": "The PR is display only and doesn't touch Sendspin players."
     },
     {
      "requirement": "A Sonos Beam (Gen 2) soundbar plays 5.1 music in surround.",
      "status": "not-applicable",
-     "evidence": "Sonos playback is outside this display-only PR."
+     "evidence": "The PR is display only and doesn't touch Sonos playback."
     },
     {
      "requirement": "Nothing changes for existing setups until you choose 5.1 or 7.1 for a player.",
      "status": "not-applicable",
-     "evidence": "The PR changes no playback or player settings; it only adds a logo to the format display."
+     "evidence": "The PR changes no playback behaviour; it only adds a logo when the audio format reports Dolby Atmos."
     }
    ],
    "posted": "https://github.com/music-assistant/frontend/pull/3876#pullrequestreview-6556440268",
-   "request_id": "frontend-3876-issue-8212375578",
-   "reviewed_at": "2026-12-30T06:42:12Z",
-   "status": "draft",
-   "attention_since": null,
+   "request_id": "frontend-3876-refresh-c51b119f2f66-2612301013",
+   "reviewed_at": "2026-12-30T10:17:41Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-30T10:17:41Z",
    "support_issues": [],
    "backlog": [
     494
@@ -2260,7 +2253,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3876\">frontend#3876</a> Show the Dolby Atmos logo in the quality details and track sources (M, ready to merge, draft, spec 0/0)</summary>\n\n_Entry built in the 08:21 UTC, Dec 30 run from the review of c51b119._\n\nNo requested changes; both findings are minor display details. The PR covers only the Dolby Atmos display, not the surround playback in the linked backlog item.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| 5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP. | not-applicable | The PR only shows the Dolby Atmos logo where an audio format is displayed; it does not touch player output choices. |\n| It works for your own files, media servers, URLs and live sources. Streaming services stay stereo. | not-applicable | Playback behaviour is outside this display-only PR. |\n| Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player. | not-applicable | Upmixing is outside this display-only PR. |\n| A player without surround keeps its stereo mix, also in a group with a surround player. | not-applicable | Mixing and grouping are outside this display-only PR. |\n| Sendspin speakers can be combined into one surround player, as they can into a stereo pair today. | not-applicable | Combining speakers is outside this display-only PR. |\n| A Sonos Beam (Gen 2) soundbar plays 5.1 music in surround. | not-applicable | Sonos playback is outside this display-only PR. |\n| Nothing changes for existing setups until you choose 5.1 or 7.1 for a player. | not-applicable | The PR changes no playback or player settings; it only adds a logo to the format display. |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3876#pullrequestreview-6556440268\n\n**Review per model**\n\n_GPT_\n\n- [problem] src/components/AudioProcessingStage.vue:33 The pipeline only switches to the compact symbol when a badge is present. On a phone, the source and any unbadged Atmos output still render the full 71px logo, contrary to the stated phone-width behavior.: downgraded as minor. The pipeline does only shorten the logo next to a badge, which differs from a literal reading of the description. But at 390px the row has roughly 275px for text, and the longest English title plus the 71px logo needs roughly 220px, so the full logo fits and nothing is clipped. Titles can also wrap.\n- [minor] src/components/DolbyAtmosLogo.vue:5 The compact crop uses a rem-based width (`w-3`) while the image dimensions are fixed in pixels. At a larger browser default font size, the crop exposes part of the wordmark; use a fixed `w-[12px]` to keep the symbol isolated.: confirmed. The crop width is in rem while the image is fixed at 71px. The symbol ends near 11px and the next letter starts near 13px, so a browser font size of 20px shows a sliver of that letter. This is cosmetic and only affects a non-default font size.\n\n**Ready to post**\n\n```\nsrc/components/AudioProcessingStage.vue:33: The pipeline does only shorten the logo next to a badge, which differs from a literal reading of the description. But at 390px the row has roughly 275px for text, and the longest English title plus the 71px logo needs roughly 220px, so the full logo fits and nothing is clipped. Titles can also wrap.\n```\n\n```\nsrc/components/DolbyAtmosLogo.vue:5: The crop width is in rem while the image is fixed at 71px. The symbol ends near 11px and the next letter starts near 13px, so a browser font size of 20px shows a sliver of that letter. This is cosmetic and only affects a non-default font size.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3876\">frontend#3876</a> Show the Dolby Atmos logo in the quality details and track sources (M, ready to merge, needs maintainer attention, spec 0/0)</summary>\n\n_Entry built in the 10:17 UTC, Dec 30 run from the review of c51b119._\n\nNo changes are needed: the Dolby Atmos logo display works as described and is tested. Only one minor cosmetic point was confirmed, and the linked surround playback work is outside this PR.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| 5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP. | not-applicable | The PR only covers showing the Dolby Atmos logo; it changes no player options or playback. |\n| It works for your own files, media servers, URLs and live sources. Streaming services stay stereo. | not-applicable | The PR is display only and doesn't change how any source is played. |\n| Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player. | not-applicable | The PR is display only; no upmixer or speaker routing is part of it. |\n| A player without surround keeps its stereo mix, also in a group with a surround player. | not-applicable | The PR is display only and doesn't touch mixing or grouping. |\n| Sendspin speakers can be combined into one surround player, as they can into a stereo pair today. | not-applicable | The PR is display only and doesn't touch Sendspin players. |\n| A Sonos Beam (Gen 2) soundbar plays 5.1 music in surround. | not-applicable | The PR is display only and doesn't touch Sonos playback. |\n| Nothing changes for existing setups until you choose 5.1 or 7.1 for a player. | not-applicable | The PR changes no playback behaviour; it only adds a logo when the audio format reports Dolby Atmos. |\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3876#pullrequestreview-6556440268\n\n**Review per model**\n\n_GPT_\n\n- [problem] src/components/AudioProcessingStage.vue:33 The pipeline only switches to the compact symbol when a badge is present. On a phone, the source and any unbadged Atmos output still render the full 71px logo, contrary to the stated phone-width behavior.: rejected. The full logo fits on a phone: at 390px wide the popover leaves about 276px for this row, so about 199px remains for the title after the 71px logo and gap. Source titles such as 'Compressed' or 'Lossless, compressed' fit, and longer translated titles can wrap. The phone-width symbol in the description is shown for the track sources, where ProviderDetails.vue implements it.\n- [minor] src/components/DolbyAtmosLogo.vue:5 The compact crop uses a rem-based width (`w-3`) while the image dimensions are fixed in pixels. At a larger browser default font size, the crop exposes part of the wordmark; use a fixed `w-[12px]` to keep the symbol isolated.: confirmed. The crop width is in rem while the image is a fixed 71px wide. The wordmark starts at about 13.3px, so a root font size of about 18px or more shows a sliver of it. This is cosmetic and doesn't occur at the default size, where the crop is 12px.\n\n**Ready to post**\n\n```\nsrc/components/DolbyAtmosLogo.vue:5: The crop width is in rem while the image is a fixed 71px wide. The wordmark starts at about 13.3px, so a root font size of about 18px or more shows a sliver of it. This is cosmetic and doesn't occur at the default size, where the crop is 12px.\n```\n\n</details>\n\n",
   "carried": false
  },
  "local-audio-addon#69": {
@@ -2805,8 +2798,8 @@
  },
  "mobile-app#1617": {
   "fingerprint": [
-   "2026-12-22T22:16:37Z",
-   "6af5df0aa34033870710006b07a82b03bae3cce5",
+   "2026-12-30T09:51:07Z",
+   "837f132c58ab5f981f42b5a3495a904d4d7d2d1e",
    null,
    false,
    null,
@@ -2822,7 +2815,7 @@
    "title": "Allow changing server without navigating to settings",
    "author": "seadowg",
    "draft": true,
-   "head_sha": "6af5df0aa34033870710006b07a82b03bae3cce5",
+   "head_sha": "837f132c58ab5f981f42b5a3495a904d4d7d2d1e",
    "base": "main",
    "size": "L",
    "reviewed_head_sha": null,
@@ -2830,7 +2823,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2852,7 +2845,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1617\">mobile-app#1617</a> Allow changing server without navigating to settings (L, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (6af5df0) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1617\">mobile-app#1617</a> Allow changing server without navigating to settings (L, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (837f132) yet._\n\n</details>\n\n",
   "carried": false
  },
  "mobile-app#1685": {
@@ -3729,9 +3722,9 @@
  },
  "server#8306": {
   "fingerprint": [
-   "2026-12-29T21:01:22Z",
+   "2026-12-30T09:54:54Z",
    "2fa47ad13eec592b346764b1b82cf2eb7555da6b",
-   "e09a8ad60d7f455f75a1149b57fd0bda3c21ad0a",
+   "495cff015caf4191b2b9da73e37cfd8969fdd786",
    false,
    null,
    null,
@@ -4806,7 +4799,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 09:18 UTC, Dec 30 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 10:17 UTC, Dec 30 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
   "carried": false
  },
  "server#9165": {
@@ -6104,7 +6097,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9516\">server#9516</a> Build(deps): Bump python-slugify from 9.1.3 to 9.2.1 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 09:18 UTC, Dec 30 run from the review of 3907b0d._\n\nA clean python-slugify bump with matching pins and no direct use of the package in the server's code. No changes are requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9516#pullrequestreview-6522877598\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n**Review per model**\n\n_GPT_\n\n- [problem] pr.md:11 The PR title uses the conventional-commit prefix `Build(deps):`, which the repository's review standards prohibit. Rename it to `Bump python-slugify from 9.1.3 to 9.2.1`.: rejected. The title is generated by Dependabot, and the project's own PR title check deliberately skips bot authors because they generate their own titles. The title rule is aimed at people's PRs, and the title has no effect on the code.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9516\">server#9516</a> Build(deps): Bump python-slugify from 9.1.3 to 9.2.1 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 10:17 UTC, Dec 30 run from the review of 3907b0d._\n\nA clean python-slugify bump with matching pins and no direct use of the package in the server's code. No changes are requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9516#pullrequestreview-6522877598\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n**Review per model**\n\n_GPT_\n\n- [problem] pr.md:11 The PR title uses the conventional-commit prefix `Build(deps):`, which the repository's review standards prohibit. Rename it to `Bump python-slugify from 9.1.3 to 9.2.1`.: rejected. The title is generated by Dependabot, and the project's own PR title check deliberately skips bot authors because they generate their own titles. The title rule is aimed at people's PRs, and the title has no effect on the code.\n\n</details>\n\n",
   "carried": false
  },
  "server#9520": {
@@ -6214,7 +6207,7 @@
    "if_undone": [],
    "backport": true
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9522\">server#9522</a> Keep SiriusXM Xtra tracks playable after a queue refill (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 09:18 UTC, Dec 30 run from the review of f2f9221._\n\nThe fix keeps queued SiriusXM Xtra tracks playable after a refill and has a regression test. The only finding, a minor one, was rejected as unproven, so there are no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9522#pullrequestreview-6524829909\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/siriusxm/streaming.py:162 `client.get_stream` runs for every playlist, key and segment request, and `get_queue_track` describes that same call as re-tuning the station. The aiosxm source isn't in this repo, so I couldn't confirm whether it returns a cached stream; if it doesn't, each audio segment adds a tune request to SiriusXM.: rejected. Not shown to happen: the finding itself says it could not confirm that get_stream re-tunes on each call, and the aiosxm source is not available here to settle it. The PR's account of the bug, where a refill moves the cursor the proxy's track routes search from, fits a stream shared between calls. Nothing in the repo shows extra tune requests per segment.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9522\">server#9522</a> Keep SiriusXM Xtra tracks playable after a queue refill (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 10:17 UTC, Dec 30 run from the review of f2f9221._\n\nThe fix keeps queued SiriusXM Xtra tracks playable after a refill and has a regression test. The only finding, a minor one, was rejected as unproven, so there are no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9522#pullrequestreview-6524829909\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/siriusxm/streaming.py:162 `client.get_stream` runs for every playlist, key and segment request, and `get_queue_track` describes that same call as re-tuning the station. The aiosxm source isn't in this repo, so I couldn't confirm whether it returns a cached stream; if it doesn't, each audio segment adds a tune request to SiriusXM.: rejected. Not shown to happen: the finding itself says it could not confirm that get_stream re-tunes on each call, and the aiosxm source is not available here to settle it. The PR's account of the bug, where a refill moves the cursor the proxy's track routes search from, fits a stream shared between calls. Nothing in the repo shows extra tune requests per segment.\n\n</details>\n\n",
   "carried": false
  },
  "server#9524": {
@@ -6600,7 +6593,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9561\">server#9561</a> ⬆️ Update music-assistant-models to 1.1.282 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 09:18 UTC, Dec 30 run from the review of 4c720f0._\n\nA models version bump with matching pins in both dependency files. No findings and no changes requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9561#pullrequestreview-6539626558\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9561\">server#9561</a> ⬆️ Update music-assistant-models to 1.1.282 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 10:17 UTC, Dec 30 run from the review of 4c720f0._\n\nA models version bump with matching pins in both dependency files. No findings and no changes requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9561#pullrequestreview-6539626558\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n</details>\n\n",
   "carried": false
  },
  "server#9562": {
@@ -6906,7 +6899,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9573\">server#9573</a> Bring a speaker back into its Sync Group after it lost its connection (XL, ready to merge, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 09:18 UTC, Dec 30 run from the review of 614e2ed._\n\nNo changes to request: the only confirmed findings are minor, and the earlier points are fixed or waived. The description confirms tests on real Sonos and AirPlay speakers.\n\n**Human reviews**\n\n10 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9573#pullrequestreview-6555534524\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/sync_group/player.py:2640 Only a member in the PLAYING state counts as playing something of its own. If a speaker drops out of a dynamic group and the user plays something else on it and pauses that, the leader's next report pulls it back into the group, although the README says it is added once its own playback ended.: confirmed. Only a member in the PLAYING state is left alone, so one paused on its own source can be added back at the leader's next report, while the README says it is added once its own playback ended. It needs a dropout, separate playback and a pause before the group takes it back, and fixed groups already behave this way.\n\n_GPT_\n\n- [critical] music_assistant/providers/sync_group/player.py:2644 When both active sources are unknown (`None`), this treats a returning speaker playing independently as playing the group's stream and can interrupt its playback. Require a non-null matching source before allowing this exception; the modified independent-playback test now supplies a source and misses this regression.: rejected. The comparison uses the players' final state, not the raw protocol value. That state falls back to the player's own queue ID when no source is reported, so a playing group always has a source and two unknown sources can't match. A returning speaker with its own playback has a different source and is left alone. The changed test only sets the source because its mock players skip this fallback, and the scenario test for a lost player the user plays on covers the real path.\n- [minor] music_assistant/providers/airplay/provider.py:588 The new private `_hand_over_group` method has a multiline docstring with a parameter list; use a single-line description instead.: confirmed. The new private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.\n- [minor] tests/scenarios/test_member_left_by_itself.py:112 The new private `_come_back` helper has a multiline docstring with a parameter list, contrary to the review guidance for private methods.: confirmed. The new private test helper has a multi-line docstring with a parameter list. This is style only.\n- [minor] tests/providers/airplay/test_group_leader_loss.py:1400 The new private `_play_with_one_synced_by_hand` helper should use a one-line docstring without a parameter list.: confirmed. The new private test helper has a multi-line docstring with a parameter list. This is style only.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/airplay/provider.py:588: The new private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.\n```\n\n```\ntests/scenarios/test_member_left_by_itself.py:112: The new private test helper has a multi-line docstring with a parameter list. This is style only.\n```\n\n```\ntests/providers/airplay/test_group_leader_loss.py:1390: The new private test helper has a multi-line docstring with a parameter list. This is style only.\n```\n\n```\nmusic_assistant/providers/sync_group/player.py:2640: Only a member in the PLAYING state is left alone, so one paused on its own source can be added back at the leader's next report, while the README says it is added once its own playback ended. It needs a dropout, separate playback and a pause before the group takes it back, and fixed groups already behave this way.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9573\">server#9573</a> Bring a speaker back into its Sync Group after it lost its connection (XL, ready to merge, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 10:17 UTC, Dec 30 run from the review of 614e2ed._\n\nNo changes to request: the only confirmed findings are minor, and the earlier points are fixed or waived. The description confirms tests on real Sonos and AirPlay speakers.\n\n**Human reviews**\n\n10 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9573#pullrequestreview-6555534524\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/sync_group/player.py:2640 Only a member in the PLAYING state counts as playing something of its own. If a speaker drops out of a dynamic group and the user plays something else on it and pauses that, the leader's next report pulls it back into the group, although the README says it is added once its own playback ended.: confirmed. Only a member in the PLAYING state is left alone, so one paused on its own source can be added back at the leader's next report, while the README says it is added once its own playback ended. It needs a dropout, separate playback and a pause before the group takes it back, and fixed groups already behave this way.\n\n_GPT_\n\n- [critical] music_assistant/providers/sync_group/player.py:2644 When both active sources are unknown (`None`), this treats a returning speaker playing independently as playing the group's stream and can interrupt its playback. Require a non-null matching source before allowing this exception; the modified independent-playback test now supplies a source and misses this regression.: rejected. The comparison uses the players' final state, not the raw protocol value. That state falls back to the player's own queue ID when no source is reported, so a playing group always has a source and two unknown sources can't match. A returning speaker with its own playback has a different source and is left alone. The changed test only sets the source because its mock players skip this fallback, and the scenario test for a lost player the user plays on covers the real path.\n- [minor] music_assistant/providers/airplay/provider.py:588 The new private `_hand_over_group` method has a multiline docstring with a parameter list; use a single-line description instead.: confirmed. The new private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.\n- [minor] tests/scenarios/test_member_left_by_itself.py:112 The new private `_come_back` helper has a multiline docstring with a parameter list, contrary to the review guidance for private methods.: confirmed. The new private test helper has a multi-line docstring with a parameter list. This is style only.\n- [minor] tests/providers/airplay/test_group_leader_loss.py:1400 The new private `_play_with_one_synced_by_hand` helper should use a one-line docstring without a parameter list.: confirmed. The new private test helper has a multi-line docstring with a parameter list. This is style only.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/airplay/provider.py:588: The new private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.\n```\n\n```\ntests/scenarios/test_member_left_by_itself.py:112: The new private test helper has a multi-line docstring with a parameter list. This is style only.\n```\n\n```\ntests/providers/airplay/test_group_leader_loss.py:1390: The new private test helper has a multi-line docstring with a parameter list. This is style only.\n```\n\n```\nmusic_assistant/providers/sync_group/player.py:2640: Only a member in the PLAYING state is left alone, so one paused on its own source can be added back at the leader's next report, while the README says it is added once its own playback ended. It needs a dropout, separate playback and a pause before the group takes it back, and fixed groups already behave this way.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9575": {
@@ -6966,9 +6959,9 @@
  },
  "server#9576": {
   "fingerprint": [
-   "2026-12-30T09:18:03Z",
+   "2026-12-30T10:10:20Z",
    "3eca4dd96abd131240d1a8722982f9cc4f1bfae4",
-   "0a653c336ae9a7f7aa2e10ec3e7be1f8643b6fcc",
+   "726ceb6ee0153e4bdf87ca97e7149cec4c9ba3c7",
    false,
    null,
    null,
@@ -6982,30 +6975,118 @@
    "number": 9576,
    "title": "Statistics: allow users to hide tracks from their statistics",
    "author": "dmoo500",
-   "draft": true,
+   "draft": false,
    "head_sha": "3eca4dd96abd131240d1a8722982f9cc4f1bfae4",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "3eca4dd96abd131240d1a8722982f9cc4f1bfae4",
+   "verdict": "not ready yet",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head"
+    "spec 9/11"
    ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
+   "open_points": [
+    {
+     "point": "Add MCP write tools, and move the commands out of the read-only statistics group or link the policy change.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Test merges, adding a hidden track to the library, and an already generated seasonal wrap after hiding and restoring.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Make the hidden filter efficient and time it on a large all-time history.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Keep service plays hidden after the track is removed from the library.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
+   ],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "Plays stay in the play history and are only left out when statistics are calculated.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/statistics/history.py:63 is unfiltered; hiding only writes to the hidden list (music_assistant/controllers/statistics/hidden_tracks.py:61)"
+    },
+    {
+     "requirement": "The list stores the media type, so artists and albums can follow later.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/music/database.py:368"
+    },
+    {
+     "requirement": "A hidden list per user in the music database (schema migration).",
+     "status": "met",
+     "evidence": "music_assistant/controllers/music/database.py:368 creates the table on new and existing databases; the schema version is raised to 78"
+    },
+    {
+     "requirement": "Commands to hide a track, bring it back and list what is hidden, for the signed-in user only, under library.write.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/statistics/hidden_tracks.py:36, 74 and 134; test_statistics_api_registration_is_unchanged"
+    },
+    {
+     "requirement": "A track can be hidden whether or not it is in the library, and stays hidden when it is added later or played from another source.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/statistics/queries.py:16 matches direct, library and linked service identities; the later library add has no test"
+    },
+    {
+     "requirement": "Every statistics command leaves out each user's hidden tracks, also when it combines several users.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/statistics/queries.py:149 and 205, rankings.py:199 and 336, time_series.py:122, 324 and 362; test_hidden_track_excluded_for_one_user_not_another"
+    },
+    {
+     "requirement": "The seasonal wrap leaves out hidden tracks, and a user's cached wraps are dropped when they hide a track or bring one back.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/statistics/wrap.py:161 uses the filtered shared queries; hide_track and show_track both call forget_cached in hidden_tracks.py"
+    },
+    {
+     "requirement": "A hidden track also stops counting for its artists, album, genre and release year, in plays over time and in the week by the hour.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/statistics/queries.py:149 and 205; time_series.py:122, 324 and 362"
+    },
+    {
+     "requirement": "The list follows a merge of library items, and goes when its user is deleted.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/music/media/base.py:5115; music_assistant/controllers/webserver/auth.py:2060"
+    },
+    {
+     "requirement": "The MCP server offers the hide and bring-back commands as writes, not under the read-only statistics family.",
+     "status": "partly-met",
+     "evidence": "The built-in write tools exist (music_assistant/providers/mcp_server/tools.py:272), but the API commands are still under statistics/ (music_assistant/controllers/statistics/hidden_tracks.py:36) and no policy change is linked"
+    },
+    {
+     "requirement": "Tests: one user and not another, several users combined, a track outside the library, a track added after it was hidden, bringing a track back, a merge, a deleted user.",
+     "status": "partly-met",
+     "evidence": "tests/controllers/statistics/test_controller.py:2059 copies the merge SQL, and the test at line 2082 does not check that plays stay hidden after a library add; the other cases are covered"
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9576#pullrequestreview-6558684688",
+   "request_id": "server-9576-push-3eca4dd96abd",
+   "reviewed_at": "2026-12-30T10:18:36Z",
+   "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
    "backlog": [
@@ -7015,7 +7096,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9576\">server#9576</a> Statistics: allow users to hide tracks from their statistics (L, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (3eca4dd) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9576\">server#9576</a> Statistics: allow users to hide tracks from their statistics (L, not ready yet, waiting for author, spec 9/11)</summary>\n\n_Entry built in the 10:17 UTC, Dec 30 run from the review of 3eca4dd._\n\nSeven earlier points are fixed and four are still open in whole or in part. The MCP tools can also hide the wrong track, and three smaller problems need attention.\n\n**Human reviews**\n\n- Add MCP write tools, and move the commands out of the read-only statistics group or link the policy change. (raised by @Bot-MArley)\n- Test merges, adding a hidden track to the library, and an already generated seasonal wrap after hiding and restoring. (raised by @Bot-MArley)\n- Make the hidden filter efficient and time it on a large all-time history. (raised by @Bot-MArley)\n- Keep service plays hidden after the track is removed from the library. (raised by @Bot-MArley)\n\n7 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Plays stay in the play history and are only left out when statistics are calculated. | met | music_assistant/controllers/statistics/history.py:63 is unfiltered; hiding only writes to the hidden list (music_assistant/controllers/statistics/hidden_tracks.py:61) |\n| The list stores the media type, so artists and albums can follow later. | met | music_assistant/controllers/music/database.py:368 |\n| A hidden list per user in the music database (schema migration). | met | music_assistant/controllers/music/database.py:368 creates the table on new and existing databases; the schema version is raised to 78 |\n| Commands to hide a track, bring it back and list what is hidden, for the signed-in user only, under library.write. | met | music_assistant/controllers/statistics/hidden_tracks.py:36, 74 and 134; test_statistics_api_registration_is_unchanged |\n| A track can be hidden whether or not it is in the library, and stays hidden when it is added later or played from another source. | met | music_assistant/controllers/statistics/queries.py:16 matches direct, library and linked service identities; the later library add has no test |\n| Every statistics command leaves out each user's hidden tracks, also when it combines several users. | met | music_assistant/controllers/statistics/queries.py:149 and 205, rankings.py:199 and 336, time_series.py:122, 324 and 362; test_hidden_track_excluded_for_one_user_not_another |\n| The seasonal wrap leaves out hidden tracks, and a user's cached wraps are dropped when they hide a track or bring one back. | met | music_assistant/controllers/statistics/wrap.py:161 uses the filtered shared queries; hide_track and show_track both call forget_cached in hidden_tracks.py |\n| A hidden track also stops counting for its artists, album, genre and release year, in plays over time and in the week by the hour. | met | music_assistant/controllers/statistics/queries.py:149 and 205; time_series.py:122, 324 and 362 |\n| The list follows a merge of library items, and goes when its user is deleted. | met | music_assistant/controllers/music/media/base.py:5115; music_assistant/controllers/webserver/auth.py:2060 |\n| The MCP server offers the hide and bring-back commands as writes, not under the read-only statistics family. | partly-met | The built-in write tools exist (music_assistant/providers/mcp_server/tools.py:272), but the API commands are still under statistics/ (music_assistant/controllers/statistics/hidden_tracks.py:36) and no policy change is linked |\n| Tests: one user and not another, several users combined, a track outside the library, a track added after it was hidden, bringing a track back, a merge, a deleted user. | partly-met | tests/controllers/statistics/test_controller.py:2059 copies the merge SQL, and the test at line 2082 does not check that plays stay hidden after a library add; the other cases are covered |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9576#pullrequestreview-6558684688\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/controllers/statistics/hidden_tracks.py:61 Hiding a library track still stores only its library ID, although the reply on the earlier comment says the service IDs are stored too. Removing the track from the library deletes its provider mappings, so its plays from music services count again and restoring it by its service ID no longer finds the hidden entry.: confirmed. hide_track writes one row with only the resolved library ID, despite the reply saying service IDs are stored too. remove_item_from_library deletes the provider mappings and does not convert the hidden entry, so service plays count again.\n- [problem] music_assistant/controllers/statistics/hidden_tracks.py:121 When a library track is restored, this delete matches hidden entries by item ID only, not by provider. If the user also hid an unrelated track outside the library that has the same ID on another service, that track is silently restored as well.: confirmed. The cleanup compares only item_id with the mapped IDs, so a hidden track on another service with the same ID is restored too. It needs the same user to have hidden both tracks, which makes it a problem rather than a critical.\n- [problem] music_assistant/providers/mcp_server/tools.py:280 The tool never checks that the URI is a track. Passing `library://album/5` stores a hidden entry for library track 5, so an unrelated track disappears from the statistics while the tool reports success; `show_in_statistics` can restore the wrong track the same way.: confirmed. get_item_by_uri accepts any media type and neither tool checks the result, while hide_track always stores a track. Asking to hide library://album/5 hides the unrelated library track 5 and reports success; restoring has the same gap.\n- [problem] music_assistant/controllers/statistics/queries.py:21 The three `OR` branches mean each play is checked against all of that user's hidden tracks, with several mapping lookups each, before plays are grouped. With a long history and many hidden tracks, all-time statistics can hold up the shared SQLite connection, and the reply only mentions a query plan on the test database, not a timing.: confirmed. The provider lookups can now use indexes, but the filter still checks the user's hidden entries for each play, with nested mapping lookups. The author reports only a query plan on the test database, not the requested timing on a large history.\n- [problem] tests/controllers/statistics/test_controller.py:2059 The new tests don't cover the cases the backlog item asks for. The merge test runs its own copy of the SQL instead of `merge_library_items`, the library-add test only checks that restoring deletes the entry and not that plays stay hidden, and the wrap test mocks `forget_cached`, so all three can pass while the real behavior is broken.: confirmed. This earlier critical is only partly fixed and the backlog item requires these tests. The merge test runs a copy of the SQL, the library-add test never checks that plays stay out of the statistics, and the wrap test mocks forget_cached.\n- [minor] music_assistant/controllers/statistics/hidden_tracks.py:36 The hide and restore commands still sit under `statistics/`, which the backlog item says the FastMCP provider's command policy declares read-only. That provider is not in this repository and no policy change is linked, so whether it treats these writes correctly can't be confirmed here.: confirmed. The second half of an earlier critical is still open. The write commands remain under statistics/, which the backlog item says is declared read-only in the FastMCP policy, and no policy change is linked. The built-in write tools were added.\n- [minor] music_assistant/controllers/statistics/hidden_tracks.py:30 `hidden_at` comes from SQLite's `CURRENT_TIMESTAMP`, which is UTC but has no timezone marker. A client that parses it as a local time shows the wrong time to users outside UTC.: confirmed. hidden_at is filled by CURRENT_TIMESTAMP and returned unchanged, so clients get a UTC time without a timezone marker.\n- [minor] music_assistant/controllers/statistics/hidden_tracks.py:52 The docstring says `InvalidDataError` is raised for an unsupported media type, but the method has no media type parameter and never raises it.: confirmed. The docstring lists InvalidDataError for an unsupported media type, but the method has no such parameter and never raises it.\n\n_GPT_\n\n- [critical] music_assistant/controllers/statistics/hidden_tracks.py:121 The cleanup matches provider item IDs without matching the provider. Restoring a library track can therefore also restore unrelated hidden tracks from other providers that happen to use the same ID; match both the provider instance or domain and the item ID.: confirmed. The cleanup compares only item_id with the mapped IDs, so a hidden track on another service with the same ID is restored too. It needs the same user to have hidden both tracks, which makes it a problem rather than a critical.\n- [critical] music_assistant/controllers/statistics/queries.py:16 The hidden filter is missing from `_get_first_play_timestamp` in `wrap.py`. A hidden track that is the user's only sufficiently old play can still enable previous-season comparisons and discoveries, so the seasonal wrap is not calculated entirely from visible plays.: rejected. This query only checks whether the recorded history reaches back far enough for a comparison. A hidden play still shows that it does, and the totals, genres and artists in the comparison all come from filtered queries.\n- [critical] music_assistant/providers/mcp_server/tools.py:280 Neither MCP tool checks that the resolved URI identifies a track. Passing a library album or artist URI can hide or restore an unrelated track with the same numeric library ID; reject non-track items before calling either statistics command.: confirmed. get_item_by_uri accepts any media type and neither tool checks the result, while hide_track always stores a track. Asking to hide library://album/5 hides the unrelated library track 5 and reports success; restoring has the same gap.\n- [problem] music_assistant/controllers/statistics/queries.py:18 The correlated filter can examine every hidden entry for the user and media type for every history row, performing additional mapping lookups inside that loop. Resolve hidden identities once per query and use indexed identity lookups so all-time statistics do not scale with the product of history size and hidden-list size.: confirmed. The provider lookups can now use indexes, but the filter still checks the user's hidden entries for each play, with nested mapping lookups. The author reports only a query plan on the test database, not the requested timing on a large history.\n- [problem] music_assistant/controllers/statistics/hidden_tracks.py:155 The unbounded hidden-list loop deserializes images and constructs mappings without yielding to the event loop. Add a cooperative suspension per row as required by the repository's event-loop standard.: downgraded as minor. The loop has no suspension, but users add hidden tracks one at a time, so the list is unlikely to grow large enough to hold the event loop noticeably.\n- [problem] music_assistant/controllers/statistics/hidden_tracks.py:185 The custom provider-mapping query duplicates library identity resolution instead of using the repository-required `mass.music.tracks.get_library_item_by_prov_id(item_id, provider)` helper. Use the shared resolver so hiding and restoring follow the same mapping rules as the library.: confirmed. The private resolver repeats the provider-to-library lookup in its own SQL, while the project's instructions name get_library_item_by_prov_id for this. The shared helper does not prefer an exact instance either, so the point rests on reuse only.\n- [problem] tests/controllers/statistics/test_controller.py:2059 The merge test executes a copy of the production SQL rather than invoking the merge implementation, so it passes even if the production merge stops updating hidden tracks. Exercise the actual merge and verify both source-only and already-hidden-target cases.: confirmed. This earlier critical is only partly fixed and the backlog item requires these tests. The merge test runs a copy of the SQL, the library-add test never checks that plays stay out of the statistics, and the wrap test mocks forget_cached.\n- [problem] tests/controllers/statistics/test_controller.py:2110 The pre-library test inserts a hidden row manually after creating the mapping and only verifies removal. Add the required scenario that hides through the API before library addition and verifies that subsequent library and alternate-provider plays remain excluded.: confirmed. This earlier critical is only partly fixed and the backlog item requires these tests. The merge test runs a copy of the SQL, the library-add test never checks that plays stay out of the statistics, and the wrap test mocks forget_cached.\n- [minor] music_assistant/controllers/statistics/hidden_tracks.py:175 The private resolver has a multiline docstring with parameter and return documentation; use a single-line description following the project's private-method convention.: confirmed. The private resolver has a multi-line docstring with a parameter list, while the team's convention is a single line.\n\n_OHF-Sage_\n\n- [critical] music_assistant/providers/mcp_server/tools.py:280 `get_item_by_uri` accepts any media type, but nothing checks that the result is a track before its id goes to `hide_track`, which always stores `media_type='track'`. Passing `library://album/5` therefore hides the unrelated library track 5 and reports success; raise a `ToolError` for non-tracks here and in `show_in_statistics`.: confirmed. get_item_by_uri accepts any media type and neither tool checks the result, while hide_track always stores a track. Asking to hide library://album/5 hides the unrelated library track 5 and reports success; restoring has the same gap.\n- [problem] music_assistant/controllers/statistics/hidden_tracks.py:59 Hiding a provider track that is in the library stores only the library id and drops the provider reference. Once that library item is removed, its `provider_mappings` rows are deleted too, so plays stored under the provider id no longer match and reappear in the statistics; keep the original reference, since the filter already resolves both identities.: confirmed. hide_track writes one row with only the resolved library ID, despite the reply saying service IDs are stored too. remove_item_from_library deletes the provider mappings and does not convert the hidden entry, so service plays count again.\n- [problem] music_assistant/controllers/statistics/hidden_tracks.py:120 This cleanup matches hidden rows on `item_id` alone and only requires `provider != 'library'`. Un-hiding a track mapped to id 12345 on one service also un-hides a different track with id 12345 on another service; the row's provider must match the mapping's `provider_instance` or `provider_domain` as well.: confirmed. The cleanup compares only item_id with the mapped IDs, so a hidden track on another service with the same ID is restored too. It needs the same user to have hidden both tracks, which makes it a problem rather than a critical.\n- [problem] music_assistant/controllers/statistics/queries.py:17 For every play row, this correlated filter walks the user's hidden tracks and runs nested `provider_mappings` lookups for each, so the cost grows as plays times hidden tracks on the shared SQLite connection. The spec asks for a timing check on a large all-time history and the PR reports none; resolve the hidden list once (for example in a CTE) and anti-join on indexed keys, or show timings with a sizeable hidden list.: confirmed. The provider lookups can now use indexes, but the filter still checks the user's hidden entries for each play, with nested mapping lookups. The author reports only a query plan on the test database, not the requested timing on a large history.\n- [problem] music_assistant/controllers/statistics/hidden_tracks.py:185 `_resolve_track_identity` reimplements provider-to-library resolution with its own SQL instead of using the tracks controller. Its `ORDER BY item_id` also does not prefer an exact instance match over a domain match, unlike `PROVIDER_MAPPING_JOIN`, so the two can resolve to different library items.: confirmed. The private resolver repeats the provider-to-library lookup in its own SQL, while the project's instructions name get_library_item_by_prov_id for this. The shared helper does not prefer an exact instance either, so the point rests on reuse only.\n- [problem] tests/controllers/statistics/test_controller.py:2059 The merge test copies the SQL from `base.py` and runs that copy, never calling `_merge_library_playlog` or a real library merge. It would still pass if the production merge step were broken or removed, so the required merge behaviour is untested.: confirmed. This earlier critical is only partly fixed and the backlog item requires these tests. The merge test runs a copy of the SQL, the library-add test never checks that plays stay out of the statistics, and the wrap test mocks forget_cached.\n- [problem] tests/controllers/statistics/test_controller.py:2082 The only test for a track hidden before it was added to the library checks that `show_track` deletes the row. No test checks that such a track stays out of the statistics, so the most complex branch of the filter (`h.provider != 'library'` with a mapping) is not covered.: confirmed. This earlier critical is only partly fixed and the backlog item requires these tests. The merge test runs a copy of the SQL, the library-add test never checks that plays stay out of the statistics, and the wrap test mocks forget_cached.\n- [problem] music_assistant/providers/mcp_server/tools.py:273 The two new MCP write tools have no tests, neither for hiding and restoring a track nor for being withheld from a token without `library.write`. The existing MCP tests only check that scope behaviour for `add_favorite`.: confirmed. No test calls hide_from_statistics or show_in_statistics. The existing MCP tests only cover the write scope through add_favorite.\n- [minor] music_assistant/providers/mcp_server/tools.py:280 The tool passes only the name to `hide_track` and drops the item's image. A non-library track hidden through MCP therefore appears without artwork in the hidden list.: confirmed. The MCP tool passes only the name, so no image is stored for a track that is not in the library.\n- [minor] music_assistant/controllers/music/database.py:375 `CURRENT_TIMESTAMP` stores `YYYY-MM-DD HH:MM:SS` in UTC without a timezone marker, and `list_hidden_tracks` sends that string to clients as is. JavaScript clients typically parse it as local time and show the wrong moment; use an integer Unix timestamp like the neighbouring `favorites` and `play_history` tables.: confirmed. hidden_at is filled by CURRENT_TIMESTAMP and returned unchanged, so clients get a UTC time without a timezone marker.\n- [minor] music_assistant/controllers/music/database.py:801 This index on `(user_id, media_type)` is redundant. The table's `UNIQUE(user_id, media_type, provider, item_id)` constraint already creates an index with the same leading columns.: confirmed. The table's UNIQUE constraint already creates an index that starts with user_id and media_type.\n- [minor] music_assistant/controllers/statistics/hidden_tracks.py:52 The docstring says `InvalidDataError` is raised for an unsupported media type, but the method takes no media type and never raises that error. Remove the line so callers do not rely on a check that does not exist.: confirmed. The docstring lists InvalidDataError for an unsupported media type, but the method has no such parameter and never raises it.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/statistics/hidden_tracks.py:155: The loop has no suspension, but users add hidden tracks one at a time, so the list is unlikely to grow large enough to hold the event loop noticeably.\n```\n\n```\nmusic_assistant/controllers/statistics/hidden_tracks.py:175: The private resolver has a multi-line docstring with a parameter list, while the team's convention is a single line.\n```\n\n```\nmusic_assistant/controllers/music/database.py:375: hidden_at is filled by CURRENT_TIMESTAMP and returned unchanged, so clients get a UTC time without a timezone marker.\n```\n\n```\nmusic_assistant/controllers/statistics/hidden_tracks.py:52: The docstring lists InvalidDataError for an unsupported media type, but the method has no such parameter and never raises it.\n```\n\n```\nmusic_assistant/providers/mcp_server/tools.py:280: The MCP tool passes only the name, so no image is stored for a track that is not in the library.\n```\n\n```\nmusic_assistant/controllers/music/database.py:801: The table's UNIQUE constraint already creates an index that starts with user_id and media_type.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9577": {
@@ -7175,7 +7256,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9582\">server#9582</a> Announce Dolby Atmos in the stream of a passthrough track (M, almost ready, draft, spec 4/4)</summary>\n\n_Entry built in the 09:18 UTC, Dec 30 run from the review of ad793f4._\n\nNo requested changes: one minor README gap is confirmed and two findings are rejected. Whether the height speakers play still has to be confirmed on a real device.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A switch per player for Dolby Atmos files and one for DSD files, off by default and only on players that support it. | not-applicable | This PR covers only the playlist that announces Atmos. It does not change the player setting or add DSD. |\n| For local files first; a streaming service's own stream is never handed on as it came. | met | Unchanged by this PR: music_assistant/controllers/streams/passthrough.py `_is_local_file`, covered by tests/controllers/streams/test_passthrough.py:571 |\n| A player that can play such a file itself gets the original audio, untouched. | met | tests/controllers/streams/test_passthrough.py:405 fetches the item through both playlists and compares its frames with those of the file |\n| Without crossfade, DSP, volume normalisation or volume control from Music Assistant. | met | Unchanged by this PR: tests/controllers/streams/test_passthrough.py:752 (crossfade) and tests/controllers/streams/test_passthrough.py:796 (DSP) |\n| When the file, the player or a group does not match, the track gets the normal stream. | met | tests/controllers/streams/test_passthrough.py:435 checks that an encoded item has no multivariant playlist; tests/controllers/streams/test_passthrough.py:625 and tests/controllers/streams/test_passthrough.py:658 cover the player and the group |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9582#pullrequestreview-6551148310\n\n**Waiting:**\n\n- board link: question: the Board link run for backlog#625 failed (https://github.com/music-assistant/ai-agents/actions/runs/52616091056)\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/controllers/streams/controller.py:2887 This also serves `media.m3u8` for non-passthrough VOD streams, where that URL previously returned 404. Restrict the new playlist endpoint to passthrough streams and test that ordinary VOD streams reject it, as live streams already do.: rejected. Only the multivariant playlist of a passed through item names media.m3u8, and resolve_stream_url always hands out index.m3u8, so no player asks an ordinary VOD stream for it. If one did, it would get that stream's valid segment playlist, which does no harm.\n- [problem] music_assistant/controllers/streams/hls_stream.py:435 HLS `BANDWIDTH` describes the peak segment bit rate, including container overhead, not the source audio's average bit rate. Using the latter can understate the bandwidth required for variable-rate files; advertise a conservative peak estimate instead.: rejected. The multivariant playlist names a single stream, so a player has no other variant to choose by BANDWIDTH. The value is the probed bit rate of the file, or the codec's highest configured rate when that is unknown. Nothing shows a player failing on the small difference from container overhead or a varying rate.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/streams/README.md:310 The route overview still lists only `/index.m3u8`, `/init.mp4` and `/&lt;n&gt;.m4s` as the parts of an HLS stream, but this PR adds `/media.m3u8` to the same route pattern. Add it here, noting that live HLS streams answer it with a 404, so the list matches the routes.: confirmed. The route overview still lists only index.m3u8, init.mp4 and the segments. The same README does explain media.m3u8 in its passthrough section, which this PR adds, so only the short list is incomplete.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/streams/README.md:310: The route overview still lists only index.m3u8, init.mp4 and the segments. The same README does explain media.m3u8 in its passthrough section, which this PR adds, so only the short list is incomplete.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9582\">server#9582</a> Announce Dolby Atmos in the stream of a passthrough track (M, almost ready, draft, spec 4/4)</summary>\n\n_Entry built in the 10:17 UTC, Dec 30 run from the review of ad793f4._\n\nNo requested changes: one minor README gap is confirmed and two findings are rejected. Whether the height speakers play still has to be confirmed on a real device.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A switch per player for Dolby Atmos files and one for DSD files, off by default and only on players that support it. | not-applicable | This PR covers only the playlist that announces Atmos. It does not change the player setting or add DSD. |\n| For local files first; a streaming service's own stream is never handed on as it came. | met | Unchanged by this PR: music_assistant/controllers/streams/passthrough.py `_is_local_file`, covered by tests/controllers/streams/test_passthrough.py:571 |\n| A player that can play such a file itself gets the original audio, untouched. | met | tests/controllers/streams/test_passthrough.py:405 fetches the item through both playlists and compares its frames with those of the file |\n| Without crossfade, DSP, volume normalisation or volume control from Music Assistant. | met | Unchanged by this PR: tests/controllers/streams/test_passthrough.py:752 (crossfade) and tests/controllers/streams/test_passthrough.py:796 (DSP) |\n| When the file, the player or a group does not match, the track gets the normal stream. | met | tests/controllers/streams/test_passthrough.py:435 checks that an encoded item has no multivariant playlist; tests/controllers/streams/test_passthrough.py:625 and tests/controllers/streams/test_passthrough.py:658 cover the player and the group |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9582#pullrequestreview-6551148310\n\n**Waiting:**\n\n- board link: question: the Board link run for backlog#625 failed (https://github.com/music-assistant/ai-agents/actions/runs/52616091056)\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/controllers/streams/controller.py:2887 This also serves `media.m3u8` for non-passthrough VOD streams, where that URL previously returned 404. Restrict the new playlist endpoint to passthrough streams and test that ordinary VOD streams reject it, as live streams already do.: rejected. Only the multivariant playlist of a passed through item names media.m3u8, and resolve_stream_url always hands out index.m3u8, so no player asks an ordinary VOD stream for it. If one did, it would get that stream's valid segment playlist, which does no harm.\n- [problem] music_assistant/controllers/streams/hls_stream.py:435 HLS `BANDWIDTH` describes the peak segment bit rate, including container overhead, not the source audio's average bit rate. Using the latter can understate the bandwidth required for variable-rate files; advertise a conservative peak estimate instead.: rejected. The multivariant playlist names a single stream, so a player has no other variant to choose by BANDWIDTH. The value is the probed bit rate of the file, or the codec's highest configured rate when that is unknown. Nothing shows a player failing on the small difference from container overhead or a varying rate.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/streams/README.md:310 The route overview still lists only `/index.m3u8`, `/init.mp4` and `/&lt;n&gt;.m4s` as the parts of an HLS stream, but this PR adds `/media.m3u8` to the same route pattern. Add it here, noting that live HLS streams answer it with a 404, so the list matches the routes.: confirmed. The route overview still lists only index.m3u8, init.mp4 and the segments. The same README does explain media.m3u8 in its passthrough section, which this PR adds, so only the short list is incomplete.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/streams/README.md:310: The route overview still lists only index.m3u8, init.mp4 and the segments. The same README does explain media.m3u8 in its passthrough section, which this PR adds, so only the short list is incomplete.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9585": {
@@ -7503,16 +7584,16 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9594\">server#9594</a> ⬆️ Update music-assistant-models to 1.1.283 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 09:18 UTC, Dec 30 run from the review of 3ceac15._\n\nModels bump to 1.1.283 with both dependency files in agreement. No findings and no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9594#pullrequestreview-6554968206\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9594\">server#9594</a> ⬆️ Update music-assistant-models to 1.1.283 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 10:17 UTC, Dec 30 run from the review of 3ceac15._\n\nModels bump to 1.1.283 with both dependency files in agreement. No findings and no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9594#pullrequestreview-6554968206\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n</details>\n\n",
   "carried": false
  },
  "server#9595": {
   "fingerprint": [
-   "2026-12-30T06:31:27Z",
+   "2026-12-30T10:17:17Z",
    "a482098ff3112fb12090543b4a260ea12955fcb6",
-   "9e8f21cd5a05f90f1d6bacb70c99d9bc1023e18b",
+   "81ff212fe8cf73edc5f31b6f40c05eca38e4c9d0",
    false,
-   null,
+   "a482098ff3112fb12090543b4a260ea12955fcb6",
    null,
    null,
    null,
@@ -7535,10 +7616,11 @@
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": "requirements_all.txt changes: a dependency change needs a maintainer's approval; music_assistant/constants.py is outside providers; music_assistant/controllers/streams/controller.py is outside providers; music_assistant/controllers/streams/passthrough.py is outside providers; music_assistant/helpers/ffmpeg.py is outside providers; music_assistant/helpers/tags.py is outside providers; pyproject.toml is outside providers; tests/controllers/streams/test_passthrough.py is outside providers; tests/helpers/test_ffmpeg.py is outside providers; tests/helpers/test_tags.py is outside providers; must touch exactly one provider, touches ['filesystem_local', 'jellyfin', 'nicovideo', 'opensubsonic', 'tidal', 'yandex_music']; the PR says it wasn't tested on real hardware",
+   "approval_blocked": "requirements_all.txt changes: a dependency change needs a maintainer's approval; the PR says it wasn't tested on real hardware",
    "schema": {},
    "auto_approved_at": null,
    "badges": [
+    "approve requested",
     "spec 1/1"
    ],
    "open_points": [],
@@ -7550,17 +7632,17 @@
     {
      "requirement": "Nothing changes for existing setups until you choose 5.1 or 7.1 for a player.",
      "status": "met",
-     "evidence": "The PR only adds a descriptive field to the audio format; the passthrough stream itself is unchanged (music_assistant/controllers/streams/controller.py:2924)."
+     "evidence": "The change only adds a descriptive field that defaults to None (music_assistant/helpers/tags.py:429). On the output it is only set for a stream that is already passed through (music_assistant/controllers/streams/controller.py:2927)."
     },
     {
      "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP.",
      "status": "not-applicable",
-     "evidence": "The PR is part of the item and only covers recognising Dolby Atmos in local files."
+     "evidence": "The PR is only a part of the item: it marks Dolby Atmos on the audio format."
     },
     {
      "requirement": "It works for your own files, media servers (Plex, Jellyfin, Emby, OpenSubsonic), URLs and live sources. Streaming services stay stereo.",
      "status": "not-applicable",
-     "evidence": "Surround playback per source is outside this PR, which only marks the audio format of local files."
+     "evidence": "The PR covers only recognising Dolby Atmos in local files and reporting it for Audio passthrough; it doesn't change surround playback."
     },
     {
      "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player.",
@@ -7570,7 +7652,7 @@
     {
      "requirement": "A player without surround keeps its stereo mix, also in a group with a surround player.",
      "status": "not-applicable",
-     "evidence": "Outside the part this PR covers; the PR doesn't change mixing."
+     "evidence": "Outside the part this PR covers; the mixing code isn't changed."
     },
     {
      "requirement": "Sendspin speakers can be combined into one surround player, as they can into a stereo pair today.",
@@ -7584,8 +7666,8 @@
     }
    ],
    "posted": "https://github.com/music-assistant/server/pull/9595#pullrequestreview-6556131503",
-   "request_id": "server-9595-refresh-a482098ff311-2612300632",
-   "reviewed_at": "2026-12-30T06:36:07Z",
+   "request_id": "server-9595-issue-8217548338",
+   "reviewed_at": "2026-12-30T10:17:17Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-30T06:25:47Z",
    "support_issues": [],
@@ -7596,7 +7678,61 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9595\">server#9595</a> Recognise Dolby Atmos in local files (L, ready to merge, needs maintainer attention, spec 1/1)</summary>\n\n_Entry built in the 07:18 UTC, Dec 30 run from the review of a482098._\n\nNo requested changes; the earlier schema version request is fixed. The lab run passed on a real Chromecast Audio, but an Atmos file has not been played on a real speaker.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Nothing changes for existing setups until you choose 5.1 or 7.1 for a player. | met | The PR only adds a descriptive field to the audio format; the passthrough stream itself is unchanged (music_assistant/controllers/streams/controller.py:2924). |\n| 5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP. | not-applicable | The PR is part of the item and only covers recognising Dolby Atmos in local files. |\n| It works for your own files, media servers (Plex, Jellyfin, Emby, OpenSubsonic), URLs and live sources. Streaming services stay stereo. | not-applicable | Surround playback per source is outside this PR, which only marks the audio format of local files. |\n| Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player. | not-applicable | Outside the part this PR covers. |\n| A player without surround keeps its stereo mix, also in a group with a surround player. | not-applicable | Outside the part this PR covers; the PR doesn't change mixing. |\n| Sendspin speakers can be combined into one surround player, as they can into a stereo pair today. | not-applicable | Outside the part this PR covers. |\n| A Sonos Beam (Gen 2) soundbar plays 5.1 music in surround. | not-applicable | Outside the part this PR covers. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9595#pullrequestreview-6556131503\n\n**Review per model**\n\n_GPT_\n\n- [minor] tests/providers/filesystem_local/test_spatial_format.py:21 Move `_make_tags` below the public test and use a single-line docstring without a parameter list, following the project's private-helper conventions.: confirmed. The private helper sits above the public test and has a multi-line docstring with a parameter list, which the project's style asks to avoid. It has no effect on behaviour.\n- [minor] music_assistant/helpers/tags.py:428 The comment restates what the `spatial_format: SpatialFormat \\| None = None` declaration already communicates. Remove it to follow the project's guidance against obvious comments.: rejected. The one-line comment says what None means for this field (plain channels), which the type declaration doesn't tell.\n\n**Ready to post**\n\n```\ntests/providers/filesystem_local/test_spatial_format.py:23: The private helper sits above the public test and has a multi-line docstring with a parameter list, which the project's style asks to avoid. It has no effect on behaviour.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9595\">server#9595</a> Recognise Dolby Atmos in local files (L, ready to merge, needs maintainer attention, approve requested, spec 1/1)</summary>\n\n_Entry built in the 10:17 UTC, Dec 30 run from the review of a482098._\n\nNo changes needed: the Dolby Atmos mark is set consistently and tested, and the earlier schema version request is fixed. Only one minor style point remains, which is not raised.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Nothing changes for existing setups until you choose 5.1 or 7.1 for a player. | met | The change only adds a descriptive field that defaults to None (music_assistant/helpers/tags.py:429). On the output it is only set for a stream that is already passed through (music_assistant/controllers/streams/controller.py:2927). |\n| 5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP. | not-applicable | The PR is only a part of the item: it marks Dolby Atmos on the audio format. |\n| It works for your own files, media servers (Plex, Jellyfin, Emby, OpenSubsonic), URLs and live sources. Streaming services stay stereo. | not-applicable | The PR covers only recognising Dolby Atmos in local files and reporting it for Audio passthrough; it doesn't change surround playback. |\n| Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player. | not-applicable | Outside the part this PR covers. |\n| A player without surround keeps its stereo mix, also in a group with a surround player. | not-applicable | Outside the part this PR covers; the mixing code isn't changed. |\n| Sendspin speakers can be combined into one surround player, as they can into a stereo pair today. | not-applicable | Outside the part this PR covers. |\n| A Sonos Beam (Gen 2) soundbar plays 5.1 music in surround. | not-applicable | Outside the part this PR covers. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9595#pullrequestreview-6556131503\n\n**Review per model**\n\n_GPT_\n\n- [minor] tests/providers/filesystem_local/test_spatial_format.py:21 Move `_make_tags` below the public test and use a single-line docstring without a parameter list, following the project's private-helper conventions.: confirmed. The private helper sits above the public test and its docstring has a parameter list, which the team's style guidance lists as minor. It has no effect on behaviour.\n- [minor] music_assistant/helpers/tags.py:428 The comment restates what the `spatial_format: SpatialFormat \\| None = None` declaration already communicates. Remove it to follow the project's guidance against obvious comments.: rejected. The comment says what None means here (plain channels), which the type declaration alone doesn't tell. It is one short line and not a restatement of the code.\n\n**Ready to post**\n\n```\ntests/providers/filesystem_local/test_spatial_format.py:23: The private helper sits above the public test and its docstring has a parameter list, which the team's style guidance lists as minor. It has no effect on behaviour.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9596": {
+  "fingerprint": [
+   "2026-12-30T10:17:35Z",
+   "7487d4acfb8c3a4cf62db5b59492450609be368d",
+   null,
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9596,
+   "title": "Keep a return address as sent when the sign-in result is added to it",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "7487d4acfb8c3a4cf62db5b59492450609be368d",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [
+    183
+   ],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9596\">server#9596</a> Keep a return address as sent when the sign-in result is added to it (S, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (7487d4a) yet._\n\n</details>\n\n",
   "carried": false
  },
  "support#6763": {
