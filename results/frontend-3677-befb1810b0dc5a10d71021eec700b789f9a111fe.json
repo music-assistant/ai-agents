@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "befb1810b0dc5a10d71021eec700b789f9a111fe",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "tests/layouts/PlayerFullscreen.test.ts",
+   "line": 588,
+   "explanation": "Both new clock tests stub `v-dialog` and `v-card`, but the fullscreen content is inside `PlayerFullscreenPanel`. Shallow mounting leaves that panel's default slot empty, so both tests fail when they read props from the missing LyricsViewer."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 60,
+   "explanation": "The timing checks accept a start time on any word, but the row builder only checks the first word. A line with an untimed opening token and a timed second word is discarded entirely when it has no separate line start, potentially leaving the viewer empty even when synced LRC is available."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 140,
+   "explanation": "An untimed token between two timed words prevents the first word without an explicit end from expiring at the next timed word. Because `findActiveWord` returns the first match, the highlight can remain stuck on that word for the rest of the line."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 70,
+   "explanation": "In a mixed document, a line whose words all lack timestamps still gets word spans. None can become active, so the entire current line stays dimmed instead of receiving the normal line-level highlight."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 540,
+   "explanation": "The internal clock resolves its initial position before this non-immediate watcher is registered. Opening word lyrics halfway through a paused track leaves the sheet positioned below the viewport until playback resumes; synchronize the active row on initial render and after rebuilding the rows as well."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/layouts/PlayerFullscreen.test.ts",
+   "line": 308,
+   "explanation": "Removing `vi.unstubAllGlobals()` also removes cleanup for the existing controls-row tests that stub `innerWidth`. Their resize callback now runs with the mocked width still installed, leaking viewport state into subsequent tests."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 26,
+   "explanation": "The `usePlayerClock` alias is unused by production callers, and its comment incorrectly says the elapsed-time composable reads it. Both views consume only `accurateTime`, while LyricsViewer passes its own `wordMode` computed value to the clock."
+  }
+ ],
+ "request_id": "frontend-3677-push-befb1810b0dc",
+ "seconds": 50.501106101999994,
+ "credits": 186.29484
+}
