@@ -1,0 +1,82 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3c5ec7ba669ae6c5d8cbade4a0c3bbd38d3585e5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 709,
+   "explanation": "The hide entry is added to every single-track context menu in the app (library, search, playlists, album pages, detail hero), not just the statistics lists. Without a statistics flag in `ContextMenuOptions` (like `shortcutContext`), it is also offered while an admin views other users' statistics, where it would act on the admin's own hidden list.",
+   "principle": "The spec limits \"Hide from my statistics\" to tracks in Most played, the Tracks tab of the top items table and the Discover statistics row, and only for your own statistics.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/statistics/StatisticsTopItemsTable.vue",
+   "line": null,
+   "explanation": "The PR leaves this table unchanged: its rows are still plain buttons with only a click handler, so right-click and long-press do not open the app's context menu. Tracks on the Tracks tab therefore cannot be hidden from there.",
+   "principle": "The spec requires the rows of the top items table to open the app's context menu, with the hide action on the Tracks tab.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+   "line": 29,
+   "explanation": "The success toast has no undo action, so reversing an accidental hide means finding the track on the hidden-tracks page. Add a toast action that calls `api.showTrack` and emits the change event.",
+   "principle": "The spec requires the toast after hiding a track to offer an undo.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+   "line": 27,
+   "explanation": "`hideTrack` accepts an `image`, but this only caller never passes it, so the server always receives `image: null` even when the item mapping has artwork. A track outside the library may then have no thumbnail in the hidden list; pass the item's image along.",
+   "principle": "The hide command takes the top list's `ItemMapping` reference as it is, also for a track that is not in the library.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useStatistics.ts",
+   "line": 187,
+   "explanation": "A hide reuses the 5-second playlog debounce, so the toast says the track is hidden while it stays in the lists for at least 5 seconds. That delay is meant for bursts of finished tracks; a user action should call `load(false)` right away.",
+   "principle": "The spec requires the statistics to reload after every hide or show change.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsView.vue",
+   "line": 213,
+   "explanation": "The button is gated on `LIBRARY_READ` only, so users without `library.write` can open a page whose unhide action they should not be offered. It also stays visible while an admin views other users; check `LIBRARY_WRITE` and `!includesOtherUsers`.",
+   "principle": "The spec offers hiding and unhiding only for your own statistics: not while an admin views other users, nor without `library.write`.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  },
+  {
+   "severity": "problem",
+   "file": "src/plugins/router.ts",
+   "line": 221,
+   "explanation": "The new route has no `meta.requiresScope`, so a user without the needed scope can open `/statistics/hidden-tracks` by URL and see the unhide buttons, bypassing the check on the statistics page button. Add `meta: { requiresScope: Scope.LIBRARY_WRITE }`.",
+   "principle": "The spec does not offer this feature without `library.write`; routes enforce scopes through `meta.requiresScope` and the router guards.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+   "line": 14,
+   "explanation": "The PR adds no tests: this composable's scope and media-type gating, the `useStatistics` reload on change, the `formatDate` helper and the hidden-tracks view are all uncovered, although the PR checklist says tests were added or updated where applicable.",
+   "principle": "MUST ship Vitest unit tests with new composables/helpers, covering edge cases; the spec also lists tests as a requirement.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 134,
+   "explanation": "Each unhide calls `load()`, which sets `loading` and replaces the whole list with four skeleton rows, so the page jumps and the user can lose their scroll position. Remove the row locally or refresh without setting `loading`.",
+   "principle": "MUST keep layout stable while content loads instead of letting the UI jump or reflow.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/415#issuecomment-1986989514"
+  }
+ ],
+ "request_id": "frontend-3873-push-3c5ec7ba669a",
+ "seconds": 59.34210459500001,
+ "credits": 65.54536
+}
