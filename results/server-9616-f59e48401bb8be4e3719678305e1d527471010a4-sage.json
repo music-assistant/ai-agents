@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f59e48401bb8be4e3719678305e1d527471010a4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 473,
+   "explanation": "`schedule_update_metadata` is also reached by bulk lookups that nobody opened or played: `sonic_similarity` resolves its search results, similar tracks and the 'Inspired by recently played' row with `tracks.get(...)` and the default `allow_update_metadata=True`, and Music Quiz's timeline does the same. With `priority=True` and the 30 second pace gone, showing such a row can put a refresh for each stale library track ahead of syncs and of the item the user really opened; pass `allow_update_metadata=False` in those callers, or only prioritise real opens and plays.",
+   "principle": "A metadata refresh on access is for an item being opened or played; callers that fetch items in bulk set `allow_update_metadata=False`.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/music/media/base.py"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/README.md",
+   "line": 105,
+   "explanation": "The new fanart.tv text says a used-up budget raises `ProxyBudgetUsedUpError` and never leads to the usual request, but the section's earlier paragraph (line 101) still says that after either error the provider sends the request the usual way. That is no longer true for fanart.tv, which only falls back on `ProxyUnavailableError`, so line 101 needs updating too.",
+   "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/fanarttv/__init__.py",
+   "line": 220,
+   "explanation": "The new private helper `_read_data` has a multi-line docstring with a parameter list that only restates its two self-explanatory arguments. A single line is enough here.",
+   "principle": "For simple functions a single-line docstring is fine; private-method docstrings stay at one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9616-issue-8236368484",
+ "seconds": 88.25381092399999,
+ "credits": 106.27504
+}
