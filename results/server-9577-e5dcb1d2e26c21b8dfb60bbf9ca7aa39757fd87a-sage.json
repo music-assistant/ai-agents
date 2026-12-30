@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e5dcb1d2e26c21b8dfb60bbf9ca7aa39757fd87a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1288,
+   "explanation": "`not has_stream_error` only guards the `is_playing` branch, so when an item with a stream error goes from playing to idle or paused before its completion threshold, `stopped_playing` alone still sends the report to the scrobblers. This contradicts the README text added here, the PR description and `test_a_stream_error_is_not_announced_as_stopped`; apply the guard to both branches, e.g. `not has_stream_error and (is_playing or stopped_playing) and not fully_played`.",
+   "principle": "Changes must be correct and match the documented behavior: bugs must be fixed before merge, and a controller README that the change makes wrong is a problem.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9577-push-e5dcb1d2e26c",
+ "seconds": 47.062821708,
+ "credits": 61.07708
+}
