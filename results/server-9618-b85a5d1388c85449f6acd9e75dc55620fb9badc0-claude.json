@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b85a5d1388c85449f6acd9e75dc55620fb9badc0",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The controller has one call site that hands audio to providers, and it now uses feed_pcm_chunk. No other code outside the base class calls process_pcm_chunk directly.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2325
+  },
+  {
+   "fact": "takes_analysis_audio is off by default and feed_pcm_chunk then passes the chunk through untouched, so Loudness and AcoustID still get the PCM of the stream.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 316
+  },
+  {
+   "fact": "The removed decoders also accepted 64-bit float, which pcm_to_float does not. Playback buffers only hold s16le, s24le, s32le or f32le with a matching bit depth, and the background scan picks its format the same way, so nothing relied on it.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 988
+  },
+  {
+   "fact": "Sonic Analysis replaces the base session with its own in _start_analysis. The base class looks the session up again before attaching the converter, so its audio is still converted.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 305
+  },
+  {
+   "fact": "Resampled audio is cut into chunks of exactly one second, so the Smart Fades key detection, which skips chunks shorter than a second, still gets every full second of a track above 48 kHz.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 159
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The shared mono conversion covers the spec, and the providers that don't use it still get the original audio.",
+ "request_id": "server-9618-issue-8237320365",
+ "seconds": 99.662465986,
+ "credits": 105.00004
+}
