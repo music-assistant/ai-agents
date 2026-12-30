@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6fe2474917257800bdb940df418942819e78dccc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mcp_server/oauth.py",
+   "line": 165,
+   "explanation": "backlog#383 also asks for `POST /oauth/register` (RFC 7591) for clients without a client ID metadata document, plus a full-flow test with a registered client. Neither is here, so an assistant that only supports dynamic registration finds no `registration_endpoint` and its `client_id` is refused at `/oauth/authorize`.",
+   "fix": "Add the registration route and advertise it in the server metadata, or record in the issue that registration is dropped or follows in a separate PR."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/oauth.py",
+   "line": 369,
+   "explanation": "Many private methods and functions here and in `oauth_clients.py` have multi-line docstrings with parameter lists, from `_get_pending` on. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten the docstrings of the private helpers to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A token with a `resource` claim is refused unless the caller names that same resource, and tokens without the claim skip the check, so existing tokens and callers behave as before.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 315
+  },
+  {
+   "fact": "The WebSocket API authenticates without naming a resource, so it refuses tokens made for the MCP server only.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 502
+  },
+  {
+   "fact": "The MCP endpoint is the only caller of `get_authenticated_user` that passes a resource; all other callers keep the default of None.",
+   "file": "music_assistant/providers/mcp_server/auth.py",
+   "line": 82
+  },
+  {
+   "fact": "The claim is only added when a resource is given, so the tokens of all existing `create_token` callers keep the same payload.",
+   "file": "music_assistant/helpers/jwt_auth.py",
+   "line": 77
+  },
+  {
+   "fact": "`_render_template` was renamed to `render_template` with the same body, and no reference to the old name is left in the repository.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 2174
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the dynamic client registration that the linked issue asks for is missing. One minor point about docstring style.",
+ "request_id": "server-9591-issue-8204956215",
+ "seconds": 194.84089471200002,
+ "credits": 141.9879
+}
