@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9752106cdfe9a684b1e097f886b5402ed6fe04de",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 640,
+   "explanation": "The docstring of the private method `_run_upnp_search` grew from one line into a multi-line block with a parameter list. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Go back to the one-line docstring. The comment in `_run_upnp_discovery_cycle` already says that None leaves the choice of the network to the OS."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_run_upnp_search` is only called from the discovery cycle, which always passes the new `source_ip` argument, so replacing the `target` parameter breaks no other caller.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 626
+  },
+  {
+   "fact": "When there is no IPv4 address to pin, the cycle falls back to a single search with no source, so the OS still picks the network as before.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 621
+  },
+  {
+   "fact": "`_is_on_local_subnet` still returns False for an invalid target or an address no interface holds, so its use in the published IP check of the player troubleshooter is unchanged.",
+   "file": "music_assistant/helpers/util.py",
+   "line": 2525
+  },
+  {
+   "fact": "Nothing in the server code reads the removed `upnp_network_scan` setting any more, and the migration deletes its stored value without raising on missing or malformed config.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 3003
+  },
+  {
+   "fact": "Answers are deduplicated on USN, location and host across all networks of one search, so a device that gives the same answer on two networks is handed to its provider once.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 655
+  }
+ ],
+ "unread": [],
+ "summary": "UPnP discovery now searches every local network, and the removed setting is cleaned up by a tested migration, which settles the earlier request. Only one minor docstring style point is left.",
+ "request_id": "server-9608-issue-8234710640",
+ "seconds": 80.05185818500001,
+ "credits": 77.88406
+}
