@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "39a4c78c9859f2e3aa4d46f25ebc6bb8a4897728",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 640,
+   "explanation": "The private method `_run_upnp_search` now has a multi-line docstring with a parameter list. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Go back to the one-line docstring. If needed, add a short inline comment that a `source_ip` of None lets the OS pick the network."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The discovery cycle falls back to one search with no source address when `get_source_ips()` returns an empty list, so a host without a usable IPv4 address still searches the network the OS picks, as before.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 621
+  },
+  {
+   "fact": "`_is_on_local_subnet` still returns False when no interface holds the local address and otherwise tests the same interface network, so its callers in the player troubleshooter see no change.",
+   "file": "music_assistant/helpers/util.py",
+   "line": 2525
+  },
+  {
+   "fact": "The discovery controller now only offers the zeroconf interface setting. No Python code in the repository still reads the removed `upnp_network_scan` key.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 155
+  }
+ ],
+ "unread": [],
+ "summary": "UPnP discovery now searches each local network once, follows the configured bind IP and keeps the OS-picked network as fallback. There is one minor docstring style point.",
+ "request_id": "server-9608-issue-8234206641",
+ "seconds": 77.29892753799999,
+ "credits": 72.72884
+}
