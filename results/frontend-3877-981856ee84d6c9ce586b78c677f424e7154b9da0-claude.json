@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "981856ee84d6c9ce586b78c677f424e7154b9da0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
+   "line": 250,
+   "explanation": "With two real updates and one step back, \"Update all\" shows, and updateAll still counts the step back as a target. If the server skips step backs, the admin gets the \"Not every update could be installed\" error although all updates worked; if it includes them, the button also downgrades a provider without saying so. Which one happens can't be settled from this repository.",
+   "fix": "Confirm what the server does without a domain. If it skips step backs, leave them out of the targets and of isUpdating while updating all; add a test with two updates and one step back."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/settings/catalog/CatalogCommunityInstalled.vue",
+   "line": 256,
+   "explanation": "The pre-release switch exists only in the details, and those can't be opened for a blocked or unavailable provider. If an installed pre-release stops running, for example after a restart, the admin can't switch pre-releases off to get the \"Go back\" button, and has to remove the provider or wait for a fix.",
+   "fix": "Show the switch on the card of a provider that does not run when canChoosePrereleases is true."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/community_catalog.ts",
+   "line": 91,
+   "explanation": "Only the one pre-release the catalog currently names counts as a pre-release. With pre-release 1.3.0 installed and pre-release 1.4.0 out, the installed 1.3.0 loses its tag and reads as an ordinary version, while the description says an installed pre-release has a tag.",
+   "fix": "Have the server say whether the installed version is a pre-release, and use that for the installed version."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/settings/catalog/CatalogEntryDialog.vue",
+   "line": null,
+   "explanation": "The dialog grows to 429 lines, over the 300 to 400 lines the project standards set for a component.",
+   "fix": "Move the version and update lines, with their computed properties, into a sub-component."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "openDetail only reads entry.manifest.domain, so widening its parameter to anything with a manifest is safe for the existing callers and for the community cards.",
+   "file": "src/composables/settings/catalog/useCatalogDetail.ts",
+   "line": 31
+  },
+  {
+   "fact": "A community card opens only for a running, offerable provider, and buildCatalogEntries lists those for an admin, so opening a card finds its entry.",
+   "file": "src/components/settings/catalog/CatalogCommunityInstalled.vue",
+   "line": 256
+  },
+  {
+   "fact": "updateCount now leaves out step backs. It feeds the count on the Installed tab and the refresh toast, which only show a number of updates; updateAll does not use it and is covered by a finding.",
+   "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
+   "line": 69
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found. Four minor points: how \"Update all\" treats a step back, reaching the switch for a provider that does not run, the tag on an older installed pre-release, and the size of the details dialog.",
+ "request_id": "frontend-3877-issue-8226156764",
+ "seconds": 77.751043573,
+ "credits": 72.42046
+}
