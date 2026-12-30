@@ -6,32 +6,32 @@
   "decisions": [
    {
     "ids": [
-     "C1",
+     "A1",
      "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "_join_failed lines up a re-join for any group player the leader plays for, without checking that the group counts the joiner in. A speaker synced by hand to a member of a fixed sync group or universal group is then taken off its leader, and the new series stops at _group_counting_in. When the failed join was an attempt of an existing series without a group id, schedule_group_rejoin cannot cancel the current task and overwrites _rejoin_task. The first series then runs on untracked, and a stop no longer cancels it.",
+    "reason": "_join_failed takes the group its leader plays for and never checks that this group counts the joiner in, as on_detach does. A player synced by hand to a member of a fixed sync group or universal group is taken off its leader when its join fails, and the new series ends at _group_counting_in. When the failed join was made by a running series without that group id, the new series replaces _rejoin_task while the first one keeps running, so a later stop can't cancel it. This was already raised on this same commit and is still open.",
     "file": "music_assistant/providers/airplay/stream_session.py",
     "line": 2132
    },
    {
     "ids": [
-     "A1"
+     "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Already decided on this PR: a maintainer waived the removal of an offline member while the group has a leader, as the group then lists only what its leader holds and there is nothing to take out. What remains needs a group kept on by Fake power control without a leader, plus a member that was offline before it was switched on, which is not realistic in normal use.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "While the group has a leader, an offline member isn't listed, so the user has nothing to take out; a maintainer waived the direct API call for that case. What remains is narrow: the group is on but has no leader, and the speaker was already offline before the group held it. The first removal is then taken for a lost connection, but a second removal works because the member is in _away_member_ids by then.",
     "file": "music_assistant/providers/sync_group/player.py",
     "line": 831
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "reason": "The new private method _hand_over_group has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. This is style only.",
     "file": "music_assistant/providers/airplay/provider.py",
     "line": 588
    }
@@ -39,9 +39,8 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A speaker the user removes while it is offline during playback rejoins the group when it reconnects.",
+    "point": "A speaker the user removes while it is offline during playback rejoins the dynamic group when it reconnects.",
     "raised_by": [
-     "pullreview-6547972535",
      "review-5088319974"
     ],
     "settled_by": [
@@ -50,9 +49,8 @@
     "status": "waived"
    },
    {
-    "point": "A paused or idle dynamic group kept on by Fake power control loses speakers that disconnect after its leader.",
+    "point": "A paused or idle dynamic group with Fake power control on loses speakers that disconnect after the leader.",
     "raised_by": [
-     "pullreview-6549175612",
      "review-5089290552"
     ],
     "settled_by": [],
@@ -61,7 +59,6 @@
    {
     "point": "An AirPlay speaker that signs off while its group or leader is busy with a command stays silent when it reconnects.",
     "raised_by": [
-     "pullreview-6553569421",
      "review-5092881814"
     ],
     "settled_by": [],
@@ -70,9 +67,7 @@
    {
     "point": "A dynamic group loses its old leader for good when the handover raises an error.",
     "raised_by": [
-     "pullreview-6553648688",
-     "pullreview-6554071315",
-     "pullreview-6554340213"
+     "pullreview-6553648688"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -80,9 +75,7 @@
    {
     "point": "The players README should explain when AirPlay skips the handover because a lock is busy.",
     "raised_by": [
-     "pullreview-6554071315",
-     "review-5093303202",
-     "pullreview-6554340213"
+     "review-5093303202"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -90,25 +83,22 @@
    {
     "point": "The Sync Group README overstates when a user can remove an offline speaker for good.",
     "raised_by": [
-     "pullreview-6554340213",
      "review-5093521001"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A dynamic group can bring back a speaker removed in the manufacturer's app when the leader changes right afterwards.",
+    "point": "A dynamic group can bring back a speaker removed in the manufacturer's app when the leader changes right after.",
     "raised_by": [
-     "pullreview-6554448990",
      "review-5093613274"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A dynamic group can turn a speaker back on after the user switches it off.",
+    "point": "A dynamic group can turn a speaker back on after the user switched it off.",
     "raised_by": [
-     "pullreview-6554594120",
      "review-5093734588"
     ],
     "settled_by": [],
@@ -117,12 +107,18 @@
    {
     "point": "An AirPlay speaker synced by hand to a member of a playing Universal Group loses its leader when it goes offline.",
     "raised_by": [
-     "pullreview-6555002405",
-     "review-5094001009",
-     "pullreview-6555106692"
+     "review-5094001009"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "A failed join takes a manually synced AirPlay speaker off its leader, or leaves earlier retries running after the user stops it.",
+    "raised_by": [
+     "review-5094199607"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -133,15 +129,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The approach looks sound, and the tests cover the main reconnection cases well. There's one AirPlay case left to fix.\n\nThe issue from the last review is fixed. An AirPlay speaker synced by hand to a member of a playing Universal Group now keeps its leader when it goes offline, and a test covers this.\n\n**Requested changes**\n\n1. [PROBLEM] A failed join can leave a manually synced AirPlay speaker without its leader or bring it back into playback after the user stops it (see the comment on `stream_session.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/airplay/stream_session.py",
-    "line": 2132,
-    "body": "[PROBLEM] If an AirPlay speaker synced by hand to a member of a playing fixed Sync Group or Universal Group fails to join, it loses its leader and immediately gives up trying to rejoin a group it doesn't belong to. If the failure happens during an automatic retry, Music Assistant loses track of the original retries, so they can bring the speaker back into playback for up to four minutes after the user stops it. Before scheduling a group rejoin, check that the group counts the speaker as a member (`counts_in`), just as `on_detach` does, and add tests for both cases.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! The approach looks sound, and the tests cover the main reconnection cases well. One AirPlay issue from the last review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] If an AirPlay speaker synced by hand to a member of a playing fixed Sync Group or Universal Group fails to join, it loses its leader and gets no further retries; if the failure happens during an automatic retry, earlier retries can bring it back into playback after the user stops it. In `music_assistant/providers/airplay/stream_session.py:2132`, check that the group counts the speaker as a member before asking it to rejoin, just as you do when it disconnects, and add tests for both cases.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -154,9 +143,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: a failed join of an AirPlay speaker synced by hand to a member of a playing fixed group drops it from its leader and can leave a re-join running that a stop no longer cancels. The earlier requested changes are fixed or waived."
+  "summary": "One problem is still open from the last review: a failed AirPlay join of a manually synced speaker is handled as if the group counted it as a member. The other two findings are minor."
  },
- "request_id": "server-9573-issue-8209191435",
- "seconds": 165.04911671,
- "credits": 132.78938
+ "request_id": "server-9573-issue-8207306788",
+ "seconds": 81.19528158899999,
+ "credits": 74.17556
 }
