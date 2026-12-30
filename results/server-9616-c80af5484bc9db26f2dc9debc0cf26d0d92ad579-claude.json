@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c80af5484bc9db26f2dc9debc0cf26d0d92ad579",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 473,
+   "explanation": "Similar-track lookups still give this priority to tracks nobody opened: `_assemble_similar_tracks` in `music_assistant/controllers/music/media/tracks.py` (line 2533) reads its reference track with metadata updates on. Smart playlists with seeds, endless mixes and Music Quiz suggestions call it for sampled library tracks, so any that are due for a refresh can run ahead of the item the user just opened.",
+   "fix": "Pass `allow_update_metadata=False` to `self.get` in `_assemble_similar_tracks` (`tracks.py`, line 2533)."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Without the controller's own throttler, LRCLIB lookups are still paced: the default address takes one request per 2 seconds through its throttler.",
+   "file": "music_assistant/providers/lrclib/__init__.py",
+   "line": 73
+  },
+  {
+   "fact": "A fanart.tv request that skips the throttler can only be answered by the proxy: the proxy-only middleware never calls the direct handler, and raises an error when the proxy can't answer.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 298
+  },
+  {
+   "fact": "Metadata updates of opened items still run at low request priority, because every managed task sets it before its handler runs. Going first in the task queue does not put them ahead of browsing or playback requests.",
+   "file": "music_assistant/controllers/tasks/controller.py",
+   "line": 783
+  },
+  {
+   "fact": "A library artist that has an image but was never refreshed is no longer picked by the daily scan, but still gets its description when opened: a missing last_refresh counts as 0, so an update is due.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 451
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: similar-track lookups can still put tracks nobody opened ahead of the item the user just opened. The three points from the earlier reviews are fixed.",
+ "request_id": "server-9616-issue-8237160176",
+ "seconds": 104.686468227,
+ "credits": 119.3138
+}
