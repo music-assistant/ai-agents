@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4eb4b56a2bfcb9b7550d891bd686f89be01d6ca0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/smart_playlist/__init__.py",
+   "line": 1434,
+   "explanation": "Building a smart playlist from seeds reads each seed with the default `allow_update_metadata=True`, so every library seed due for a refresh now queues a lookup ahead of other background work, although nobody opened it. The same happens for seed artists and albums in `playlist_metadata/__init__.py` (lines 611 and 635), and the metadata README says such bulk reads pass `allow_update_metadata=False`.",
+   "fix": "Pass `allow_update_metadata=False` in these three calls."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Managed tasks always run at low request priority, so putting metadata updates at the front of the task queue does not put their requests ahead of browsing and playback.",
+   "file": "music_assistant/controllers/tasks/controller.py",
+   "line": 783
+  },
+  {
+   "fact": "With the controller-wide throttler gone, fanart.tv still paces its direct calls: only a lookup answered by the proxy skips the slot, and the fallback request takes one.",
+   "file": "music_assistant/providers/fanarttv/__init__.py",
+   "line": 212
+  },
+  {
+   "fact": "The proxy-only request never reaches the provider directly: it returns the proxy's answer or raises, so skipping the throttler there does not bypass fanart.tv's rate limit.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 302
+  },
+  {
+   "fact": "`get_item_by_uri` does not schedule metadata updates by default, so its callers do not queue priority lookups unless they ask for them.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1599
+  },
+  {
+   "fact": "Refresh waits for the cancelled update to unwind, up to a timeout, before it reads the provider page, so in normal use the older update cannot write its data back afterwards.",
+   "file": "music_assistant/controllers/tasks/controller.py",
+   "line": 443
+  }
+ ],
+ "unread": [],
+ "summary": "The faster lookups keep the providers' own pacing, and the two points raised earlier are fixed. One minor point remains: smart playlist seeds still schedule priority lookups for items nobody opened.",
+ "request_id": "server-9616-issue-8236875100",
+ "seconds": 109.935340999,
+ "credits": 110.49218
+}
