@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A room stop can indeed run during an in-place clip, but such a clip does not stop or resume the queue, so nothing undoes the stop and the music stays stopped. At worst the clip is cut short. The players README limits the extra lock to announcements that do not play in place.",
+    "reason": "It is true that an in-place announcement holds only the amplifier's lock, so a stop of the room reaches the amplifier during the clip. But nothing is resumed after an in-place clip, so the stop is not undone and the music stays stopped. The README documents that an in-place announcement holds that player alone. At worst a mixed-in clip is cut short, and the wording in SCENARIOS.md is a little too broad.",
     "file": "music_assistant/controllers/players/announcements.py",
     "line": 192
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The queue player is not checked again after the locks are retaken, but going wrong takes three things in a row: another room takes over the amplifier in the short gap between the locks, the announcement then plays, and that other room is stopped during the clip. That is unlikely in normal use.",
+    "reason": "The queue player is not checked again after the combined locks are taken, so the gap exists. To cause harm, a second room must take over the amplifier in the short time between the two lock acquisitions, and that room must then be stopped during the clip. That is too unlikely in normal use to ask for a change.",
     "file": "music_assistant/controllers/players/announcements.py",
     "line": 1134
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multiline docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "reason": "The private helper has a multi-line docstring with a parameter list and locking details, while the team's guideline asks for one line on private methods.",
     "file": "music_assistant/controllers/players/announcements.py",
     "line": 1118
    },
@@ -40,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multiline docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, while the team's guideline asks for one line.",
     "file": "tests/scenarios/test_through_another_player.py",
     "line": 90
    },
@@ -48,27 +48,27 @@
     "ids": [
      "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The group announcement first stops the room's queue and does not hold the amplifier as playing, so the room is idle during the clip. A pause of an idle player returns in _handle_cmd_pause before it reaches the provider, so pause_media is not called and swapping its two checks would change nothing here.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "cmd_play resumes the active queue while it holds the amplifier's lock, and that resume waits for the room's lock. A play of the room takes the two locks in the opposite order. It needs a play on both players at nearly the same moment, and this PR did not change that path.",
     "file": "music_assistant/controllers/players/playback.py",
-    "line": 1173
+    "line": 151
    },
    {
     "ids": [
      "C1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "cmd_play holds the amplifier's lock while resume waits for the room's, the opposite order of a room play. It needs a play on the stopped amplifier while a play of the room is still starting, and this PR does not change that path.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A member stopped for the clip of its idle group shows as stopped, so the room that plays through it is idle too. A pause of the room then returns at the idle check in _handle_cmd_pause and never reaches pause_media, so swapping the two checks would not change this case. Pause commands during an announcement are documented as discarded, and once the group lets go of the amplifier the announcement check does raise.",
     "file": "music_assistant/controllers/players/playback.py",
-    "line": 151
+    "line": 1173
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A pause passed on during an announcement must not wait and then pause the music after it resumes.",
+    "point": "A pause passed on during an announcement waited and then paused the music after it resumed.",
     "raised_by": [
      "review-5101622338"
     ],
@@ -76,7 +76,7 @@
     "status": "addressed"
    },
    {
-    "point": "Stopping the room while the amplifier plays an announcement as media must not make the two players wait for each other.",
+    "point": "Stopping the room while the amplifier plays an announcement as media could time out and let the music start again.",
     "raised_by": [
      "review-5101873921"
     ],
@@ -84,7 +84,7 @@
     "status": "addressed"
    },
    {
-    "point": "A pause refused during a native announcement must be reported to the caller, so the room's queue is not left halted.",
+    "point": "A pause ignored during a native announcement was reported as successful and left the room's queue halted.",
     "raised_by": [
      "review-5101873931"
     ],
@@ -92,7 +92,7 @@
     "status": "addressed"
    },
    {
-    "point": "Stopping the room during an announcement to an idle group that includes the amplifier must keep the music stopped.",
+    "point": "Music could start again after a stop of the room during an announcement to an idle group that includes the amplifier.",
     "raised_by": [
      "review-5102239518"
     ],
@@ -100,7 +100,7 @@
     "status": "addressed"
    },
    {
-    "point": "Document that providers make both calls inside system_auth_context().",
+    "point": "The README should tell providers to make both calls inside system_auth_context().",
     "raised_by": [
      "review-5102239530"
     ],
@@ -108,7 +108,7 @@
     "status": "addressed"
    },
    {
-    "point": "Stopping the amplifier during an idle group's announcement must not stall both commands for two minutes.",
+    "point": "Stopping the amplifier during an announcement to its idle group could make both commands wait for each other for two minutes.",
     "raised_by": [
      "review-5102384184"
     ],
@@ -116,29 +116,32 @@
     "status": "addressed"
    },
    {
-    "point": "Stopping the amplifier during an announcement to the room that plays through it must not stall both players for two minutes.",
+    "point": "Stopping the amplifier during an announcement to the room could stall both players for two minutes.",
     "raised_by": [
      "review-5102553599"
     ],
     "settled_by": [
-     "review-5102792866"
+     "review-5102792866",
+     "review-5102817242"
     ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8234486675"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good, and all earlier requested changes are now fixed. Stopping the amplifier during an announcement to the room no longer leaves the two players waiting for each other, and the new scenario covers all four combinations of where the announcement plays and which player is stopped.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good, and all earlier requested changes are fixed. Pausing during an announcement now works as intended, stopping either the room or the amplifier no longer blocks an announcement on either player or on an idle group that includes the amplifier, and the README explains when to use `system_auth_context()`.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Audioflow speaker switch with an amplifier",
-   "bugfix": true,
+   "device": "Audioflow speaker switch",
+   "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
@@ -146,9 +149,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are requested: all earlier points are fixed and only minor points remain. No test on a real device is confirmed yet."
+  "summary": "No critical issues or problems remain, only minor points that are left out of the review. All earlier requested changes are fixed, and the maintainer reports a lab run that included a real Chromecast Audio."
  },
- "request_id": "server-9606-issue-8233913036",
- "seconds": 142.575165103,
- "credits": 104.6052
+ "request_id": "server-9606-issue-8234487168",
+ "seconds": 143.85347917800004,
+ "credits": 106.28208
 }
