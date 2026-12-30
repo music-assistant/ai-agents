@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "883dcd969f87692e4b0c07034ef74e27f1fe1b4a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 608,
+   "explanation": "The first headset press falls through to Android's default handler, which schedules a play/pause toggle. Consuming only the second press leaves that toggle pending, so a double press can both seek and pause or resume playback."
+  },
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 289,
+   "explanation": "On Android Auto connection, this republishes cached phone data before the local-player flow has emitted and before the session-block debounce expires. The car can consequently receive a remote player's metadata and controls even though callbacks already target the local player."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 109,
+   "explanation": "The skip flags are removed from the single shared session, not just the phone notification. Bluetooth and other controllers that inspect the advertised capabilities can therefore disable Next/Previous entirely, and the new key-event handler cannot recover commands those controllers never send."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt",
+   "line": 148,
+   "explanation": "Each call to awaitControls increments the session reference count without a matching release. Cancelling managerScope does not cancel the independently created writerScope, so these tests leave active sessions and background collectors behind."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "The reference to the reviewer model and PR number is unrelated to the runtime behavior. Keep the explanation of the four-slot constraint without review-process commentary."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt",
+   "line": 605,
+   "explanation": "The new comment describes recording seek commands, but the following branch only handles play_pause and records no seek commands. Remove this misleading, unrelated comment."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/services/MediaSessionActionsTest.kt",
+   "line": 260,
+   "explanation": "The assertion now repeats the expected list instead of using the existing buttons variable, leaving that variable unused."
+  }
+ ],
+ "request_id": "mobile-app-1610-push-883dcd969f87",
+ "seconds": 32.37723622300001,
+ "credits": 57.1862
+}
