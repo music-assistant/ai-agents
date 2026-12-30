@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3eca4dd96abd131240d1a8722982f9cc4f1bfae4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 121,
+   "explanation": "The cleanup matches provider item IDs without matching the provider. Restoring a library track can therefore also restore unrelated hidden tracks from other providers that happen to use the same ID; match both the provider instance or domain and the item ID."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 16,
+   "explanation": "The hidden filter is missing from `_get_first_play_timestamp` in `wrap.py`. A hidden track that is the user's only sufficiently old play can still enable previous-season comparisons and discoveries, so the seasonal wrap is not calculated entirely from visible plays."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 280,
+   "explanation": "Neither MCP tool checks that the resolved URI identifies a track. Passing a library album or artist URI can hide or restore an unrelated track with the same numeric library ID; reject non-track items before calling either statistics command."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 18,
+   "explanation": "The correlated filter can examine every hidden entry for the user and media type for every history row, performing additional mapping lookups inside that loop. Resolve hidden identities once per query and use indexed identity lookups so all-time statistics do not scale with the product of history size and hidden-list size."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 155,
+   "explanation": "The unbounded hidden-list loop deserializes images and constructs mappings without yielding to the event loop. Add a cooperative suspension per row as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 185,
+   "explanation": "The custom provider-mapping query duplicates library identity resolution instead of using the repository-required `mass.music.tracks.get_library_item_by_prov_id(item_id, provider)` helper. Use the shared resolver so hiding and restoring follow the same mapping rules as the library."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/statistics/test_controller.py",
+   "line": 2059,
+   "explanation": "The merge test executes a copy of the production SQL rather than invoking the merge implementation, so it passes even if the production merge stops updating hidden tracks. Exercise the actual merge and verify both source-only and already-hidden-target cases."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/statistics/test_controller.py",
+   "line": 2110,
+   "explanation": "The pre-library test inserts a hidden row manually after creating the mapping and only verifies removal. Add the required scenario that hides through the API before library addition and verifies that subsequent library and alternate-provider plays remain excluded."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 175,
+   "explanation": "The private resolver has a multiline docstring with parameter and return documentation; use a single-line description following the project's private-method convention."
+  }
+ ],
+ "request_id": "server-9576-push-3eca4dd96abd",
+ "seconds": 38.295955726000045,
+ "credits": 38.81472
+}
