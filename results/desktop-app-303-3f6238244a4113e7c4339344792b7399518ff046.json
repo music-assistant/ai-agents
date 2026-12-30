@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3f6238244a4113e7c4339344792b7399518ff046",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "packaging/msix/stage-msix.ps1",
+   "line": 125,
+   "explanation": "The local build uses `-Version` for the package and symbol filenames but never applies it to the Tauri configuration before compilation. Following the documented local build instructions produces an app that reports version 0.0.0 in Settings, About and Sendspin even when packaged as 0.4.4."
+  },
+  {
+   "severity": "problem",
+   "file": "packaging/msix/build-msixupload.ps1",
+   "line": 219,
+   "explanation": "Symbol validation checks only the file count for multi-architecture builds, not whether each archive matches the package version and architecture. Two x64 archives can therefore pass verification for an x64/arm64 bundle, and single-architecture builds can silently include stale symbols from earlier versions."
+  },
+  {
+   "severity": "problem",
+   "file": "packaging/msix/build-msixupload.ps1",
+   "line": 155,
+   "explanation": "An all-zero PhonePublisherId is a legitimate Partner Center value for Windows apps without a legacy Windows Phone publisher identity. Treating it as an unconditional placeholder makes `-RequireStoreIdentity` reject valid Store configurations."
+  },
+  {
+   "severity": "minor",
+   "file": "packaging/msix/build-msixupload.ps1",
+   "line": 103,
+   "explanation": "`Resolve-MsixVersion` duplicates the entire version normalization and validation implementation in `stage-msix.ps1`. Share the helper so staging and packaging cannot drift in how they interpret a release version."
+  }
+ ],
+ "request_id": "desktop-app-303-push-3f6238244a41",
+ "seconds": 30.61188361100001,
+ "credits": 106.3682
+}
