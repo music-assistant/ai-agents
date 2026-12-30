@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4a8428f44fc2c9025b43c21878d7655edb35d97e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 119,
+   "explanation": "If a track was hidden through service A before being added to the library, restoring it through service B leaves the service A entry intact, so the track remains hidden. Run the mapped-entry cleanup whenever resolved_provider is 'library', using resolved_item_id."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 311,
+   "explanation": "The seasonal wrap's first-play lookup still includes hidden tracks, so a hidden historical play can enable previous-season comparisons and discoveries despite insufficient visible history. Apply PLAY_HISTORY_HIDDEN_FILTER here too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 18,
+   "explanation": "The correlated filter walks the user's hidden entries for each history row, performing additional mapping lookups for nonmatches. Resolve hidden identities once into an indexed set of user/provider/item keys instead, and check all-time query timings on a realistically sized history."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 161,
+   "explanation": "The unbounded hidden-track listing builds every mapping and deserializes artwork without yielding to the event loop. Add a cooperative suspension per item as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring advertises an InvalidDataError for unsupported media types, but this command accepts no media type and performs no such validation. Remove the misleading raises entry."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 182,
+   "explanation": "Keep the private helper's docstring to one line without parameter or return sections, following the review guidelines."
+  }
+ ],
+ "request_id": "server-9576-push-4a8428f44fc2",
+ "seconds": 34.13837957400003,
+ "credits": 41.36112
+}
