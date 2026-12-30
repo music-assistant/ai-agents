@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "12766eb6ef986df847cfd4f20ee3575b0cf7349c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "For dropouts, a bridged squeezelite speaker on its default FLAC level is now offered the compressed level. The bridge sends FLAC only when the output codec is FLAC and turns MP3 into 16-bit PCM, so accepting the fix usually makes the stream heavier, the opposite of what the hint promises. Before this change the user got the Wi-Fi checklist instead.",
+    "file": "music_assistant/providers/squeezelite/bridge_role.py",
+    "line": 33
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "get_group_leader_values() uses the same lookup, so a quality change for one bridged member is also saved on the protocol a bridged leader rides on. Each bridge encodes its own stream from its own setting, so the leader is changed and reloaded for nothing. No test covers a bridged member with a bridged leader.",
+    "file": "music_assistant/controllers/config/troubleshoot/player.py",
+    "line": 572
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The bridge reads only output_codec, so the radio and live source settings have no effect on grouped playback, and the live source default can be changed along with the main level. The user sees each change before saving it, and these settings still apply to the same speaker when it plays alone, so the impact is small.",
+    "file": "music_assistant/controllers/config/troubleshoot/player.py",
+    "line": 572
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The troubleshooter should offer another playback quality for a speaker that plays through the Sendspin bridge, read from the squeezelite quality setting, with a test for a bridged speaker.",
+    "raised_by": [
+     "pullreview-6564537332",
+     "review-5101523648"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The bridge now respects the speaker\u2019s Playback quality setting after a failed start. The earlier request is fixed too: the troubleshooter now offers another quality level for speakers using the Sendspin bridge, with tests to cover that. Two things still need adjusting in the troubleshooter.\n\n**Requested changes**\n\n1. [CRITICAL] The suggested fix for dropouts can make a grouped Squeezelite speaker use more bandwidth on weak Wi-Fi (see the comment on `bridge_role.py`).\n2. [PROBLEM] Changing playback quality for one bridged speaker also changes it for the bridged group leader (see the comment on `player.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/squeezelite/bridge_role.py",
+    "line": 33,
+    "body": "[CRITICAL] When a speaker on the default FLAC setting has dropouts, the troubleshooter offers \u201cCompressed\u201d, but the bridge sends uncompressed 16-bit audio instead, which usually needs more bandwidth than FLAC. For dropouts, offer \u201cLossless compressed\u201d (FLAC) if the speaker is on uncompressed audio, and show the Wi-Fi checklist if it\u2019s already on FLAC. Update the test that expects \u201cCompressed\u201d for every bridge to cover these cases.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/config/troubleshoot/player.py",
+    "line": 572,
+    "body": "[PROBLEM] When both speakers use a bridge, saving a quality change for one group member also changes the leader\u2019s setting and reloads it, even though each bridge uses its own speaker\u2019s setting. Leave playback quality out of the changes saved to the leader when the member gets its quality setting from the underlying protocol rather than the bridge. Add a test where both the member and the leader use a bridge.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Squeezelite speaker",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical and one problem, both in what the troubleshooter offers for bridged speakers: the dropouts fix can make the stream heavier, and a member's quality change also lands on the group leader. The earlier requested change is fixed, and a test on real hardware is not confirmed yet."
+ },
+ "request_id": "server-9605-issue-8231015708",
+ "seconds": 65.4485343,
+ "credits": 66.92756
+}
