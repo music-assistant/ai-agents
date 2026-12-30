@@ -1,0 +1,90 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b2e326e61907ce9fa3f7d545080f9fae2e66659b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 170,
+   "explanation": "`hide_track` stores a library row plus one row per provider mapping, and this query returns all of them, so hiding one library track with two mappings shows up as three hidden tracks. The tests miss it because the listed track has no mappings; collapse rows that resolve to the same library track, or keep the helper rows out of the list.",
+   "principle": "The hidden list must hold the tracks the user hid, and a change must fully and correctly resolve the linked issue.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 138,
+   "explanation": "The cleanup of service rows relies on live `provider_mappings`, which are gone once the library item is deleted. Un-hiding the stored library entry then removes only that row, while the service rows written by `hide_track` stay and keep the provider plays hidden, despite the comment that the track is \"always un-hideable\".",
+   "principle": "Bringing a track back must restore it to the statistics; a change must fully and correctly resolve the linked issue.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 88,
+   "explanation": "The fallback rows store only `provider_instance`, but streaming providers stamp their domain on the items they serve, so plays can be stored under the domain. Once the library item and its mappings are deleted, `h.provider = play_history.provider` no longer matches those plays and the hidden track reappears, which is the case these rows are meant to cover.",
+   "principle": "Key the hidden list on the reference the play is stored under, so a track stays hidden whether or not it is in the library.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 16,
+   "explanation": "This correlated filter runs for every raw play before grouping, and its OR branches make SQLite walk the user's hidden rows with nested `provider_mappings` lookups for each play, so the cost grows as plays times hidden rows (multiplied by the extra row per mapping). The PR gives no timing or query plan for a large all-time history, although the issue asks for one; resolve the hidden identities once in a CTE and anti-join on indexed keys, or show measurements.",
+   "principle": "Playback, browsing and sync share one SQLite connection: use indexed joins and lookups, and check `EXPLAIN QUERY PLAN` and timing on a realistically sized library for non-trivial queries.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 184,
+   "explanation": "The `ItemMapping` is built without `available`, so it defaults to true, and `_refresh_item_references` only narrows that flag when a mapping exists. A hidden track outside the library whose provider was removed is therefore listed as available; set `available=provider in available_providers` as `_get_top_items` does.",
+   "principle": "Changes must be consistent with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 30,
+   "explanation": "`hidden_at` is documented as ISO 8601 but holds SQLite's `CURRENT_TIMESTAMP` text (`YYYY-MM-DD HH:MM:SS`, UTC without a zone marker), which a client such as JavaScript's `Date` typically reads as local time. Store a Unix timestamp like `play_history` and `favorites` do, or return a value with an explicit UTC offset.",
+   "principle": "Changes must be correct and consistent with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 293,
+   "explanation": "`show_in_statistics` must fetch the live item before it can un-hide it, so a hidden track that was deleted from the library or is gone from its provider cannot be restored through MCP. Parse the media type, provider and item id from the URI instead, since `show_track` needs nothing else.",
+   "principle": "The MCP server must offer the bring-back command, and hidden tracks need not be in the library.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 801,
+   "explanation": "The `(user_id, media_type)` index is a prefix of the index SQLite already creates for `UNIQUE(user_id, media_type, provider, item_id)`, so it adds write and storage cost without serving any new lookup. The `favorites` comment in this same method notes that its unique constraint already serves per-user lookups.",
+   "principle": "Prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring says `InvalidDataError` is raised for an unsupported media type, but the method has no media type parameter and never raises it. Remove the line.",
+   "principle": "Docstrings must tell the caller accurately what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/statistics/test_controller.py",
+   "line": 2041,
+   "explanation": "The only merge test hides both tracks, so it would still pass if the `INSERT OR IGNORE` that moves the source's entry to the target were missing. Add a case where only the source is hidden, and assert that the merged track stays out of the statistics.",
+   "principle": "Tests must be added for new functionality, and the issue asks for a test that the hidden list follows a merge.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-9576-push-b2e326e61907",
+ "seconds": 140.393073399,
+ "credits": 108.62092
+}
