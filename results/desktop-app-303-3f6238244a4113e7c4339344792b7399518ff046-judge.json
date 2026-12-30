@@ -8,22 +8,52 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "critical",
-    "reason": "Already requested on the earlier head, and this code is unchanged: only 0.0.0 is replaced, so 0.4.4 becomes 0.4.4.0. The author disputes the Store rule, but no maintainer has waived the point, so the earlier decision stands.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The code does turn 0.4.4 into 0.4.4.0, but a maintainer has since accepted this: they believe the author's report that the Store takes such versions, and would simply release a 1.x version if it doesn't.",
     "file": "packaging/msix/build-msixupload.ps1",
     "line": 128
    },
    {
     "ids": [
      "A2",
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The PR rewraps an unrelated font-family declaration away from the layout on the base branch, which index.html, about.html and sign-in-return.html still use. The lint job runs prettier --check on the whole repository with 3.9.10 locked, so it should fail on this file, and the package builds wait for that job.",
+    "reason": "The unrelated font-family reformat differs from the layout in index.html, about.html and sign-in-return.html. The lint job runs `prettier --check .`, and the package builds wait for that job. This was already decided on this head and is unchanged.",
     "file": "src-tauri/resources/settings.html",
     "line": 38
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "An all-zero PhonePublisherId always counts as a placeholder, so -RequireStoreIdentity stops a build whose other identity values are correct. This was already decided on this head and is unchanged.",
+    "file": "packaging/msix/build-msixupload.ps1",
+    "line": 155
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The script doesn't apply -Version to the Tauri configuration, so a local build reports 0.0.0. The release workflow sets the version in tauri.conf.json before staging, so release packages are correct.",
+    "file": "packaging/msix/stage-msix.ps1",
+    "line": 125
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Symbol files are only checked by count and for containing a .pdb. CI starts from a clean checkout with one symbol archive per architecture, so stale or mismatched symbols can only come from leftover local output.",
+    "file": "packaging/msix/build-msixupload.ps1",
+    "line": 219
    },
    {
     "ids": [
@@ -31,7 +61,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The menu item passes the normal app log path to another app, and MSIX can redirect new AppData files. Whether it fails in practice can't be shown from the code, so it stays optional.",
+    "reason": "The menu item passes the normal app log path to another app, which may not see a packaged app's redirected AppData files. This is plausible but can't be proven from the code, and only affects opening the log from the tray.",
     "file": "src-tauri/src/lib.rs",
     "line": 2448
    },
@@ -41,68 +71,39 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The documented Expand-Archive call gets a .msix file, which Windows PowerShell 5.1 refuses, and the [Content_Types].xml path is treated as a wildcard. This only affects local test instructions.",
+    "reason": "The documented steps run Expand-Archive on a .msix file, which Windows PowerShell 5.1 refuses, and Remove-Item reads the square brackets as a wildcard. This only affects local test instructions.",
     "file": "packaging/msix/README.md",
     "line": 86
    },
    {
     "ids": [
      "A5",
-     "B1",
-     "C4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Resolve-MsixVersion is identical in both scripts. The copies agree today, so sharing the function is an optional cleanup.",
-    "file": "packaging/msix/stage-msix.ps1",
-    "line": 56
-   },
-   {
-    "ids": [
+     "B4",
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The local script doesn't write -Version into tauri.conf.json, so a local build reports 0.0.0. The release workflow applies the version before it builds, so release packages are correct and only local builds are affected.",
-    "file": ".github/workflows/build-msix.yml",
-    "line": 56
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Only the symbol file count is checked, so stale symbols can end up in a local single-architecture package. CI starts from a clean checkout with one symbol file per architecture, and leftover files in a two-architecture build normally fail the count check.",
-    "file": "packaging/msix/build-msixupload.ps1",
-    "line": 219
-   },
-   {
-    "ids": [
-     "C3"
-    ],
     "decision": "confirmed",
-    "severity": "problem",
-    "reason": "An all-zero PhonePublisherId is normal for apps without an old Windows Phone publisher identity, but the check treats it as a placeholder. The documented -RequireStoreIdentity switch then rejects a valid Store setup, and without the switch the script gives a false warning.",
-    "file": "packaging/msix/build-msixupload.ps1",
-    "line": 155
+    "severity": "minor",
+    "reason": "Resolve-MsixVersion is identical in both scripts. The copies agree today, so this is an optional cleanup.",
+    "file": "packaging/msix/stage-msix.ps1",
+    "line": 56
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Package versions for 0.x releases start with zero, which Microsoft's Store documentation doesn't allow. The author disagrees, and a maintainer still has to decide.",
+    "point": "Package versions for 0.x releases start with zero, which Microsoft's Store documentation says isn't allowed.",
     "raised_by": [
-     "pullreview-6554099885",
-     "review-5093328468"
+     "review-5093328468",
+     "review-5093706721"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "review-5093930869"
+    ],
+    "status": "waived"
    },
    {
     "point": "The documented command for building a bundle for both architectures fails.",
     "raised_by": [
-     "pullreview-6554099885",
      "review-5093328474"
     ],
     "settled_by": [
@@ -114,7 +115,6 @@
    {
     "point": "Local builds fail when a Windows profile or build path contains spaces.",
     "raised_by": [
-     "pullreview-6554099885",
      "review-5093328484"
     ],
     "settled_by": [
@@ -124,9 +124,8 @@
     "status": "addressed"
    },
    {
-    "point": "A failed MSIX build can stop the Homebrew update.",
+    "point": "A failed MSIX build can keep a release from reaching Homebrew.",
     "raised_by": [
-     "pullreview-6554099885",
      "review-5093328486"
     ],
     "settled_by": [
@@ -138,7 +137,6 @@
    {
     "point": "Users who disabled startup in Windows get no guidance on how to turn it back on.",
     "raised_by": [
-     "pullreview-6554099885",
      "review-5093328490"
     ],
     "settled_by": [
@@ -146,6 +144,22 @@
      "review-5093563021"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Restore the original font-family formatting in settings.html so the formatting check passes.",
+    "raised_by": [
+     "review-5093706715"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Don't treat an all-zero PhonePublisherId as a placeholder when a Store identity is required.",
+    "raised_by": [
+     "review-5093706716"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -153,22 +167,9 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @shmuelie! The approach is sound, but the Store version question remains open and two smaller changes are needed.\n\nYou've fixed the README command for building both architectures, local builds with spaces in paths, and the Homebrew update's dependency on MSIX. Users now also get guidance when startup is disabled in Windows.\n\n**Requested changes**\n\n1. [CRITICAL] `packaging/msix/build-msixupload.ps1:128` still turns `0.4.4` into `0.4.4.0`, even though Microsoft's Store documentation says the first number must be nonzero. Given your experience submitting apps with leading zeros, a maintainer needs to decide whether to keep these versions or give 0.x releases a nonzero first number.\n2. [PROBLEM] An unrelated formatting change is likely to block the package builds (see the comment on `src-tauri/resources/settings.html`).\n3. [PROBLEM] The Store identity check can reject a valid publisher setup (see the comment on `packaging/msix/build-msixupload.ps1`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "src-tauri/resources/settings.html",
-    "line": 38,
-    "body": "[PROBLEM] The new line breaks in `font-family` don't match the project's Prettier formatting, so the formatting check is likely to fail and prevent the package builds from starting. Restore the original two lines or run `yarn format:prettier` with the project's locked version.",
-    "suggestion": null
-   },
-   {
-    "file": "packaging/msix/build-msixupload.ps1",
-    "line": 155,
-    "body": "[PROBLEM] Apps without a legacy Windows Phone publisher identity can legitimately use an all-zero `PhonePublisherId`. Requiring a Store identity would stop the build for those apps even when everything is configured correctly. Check only the publisher and product ID for placeholder values.",
-    "suggestion": "$hasPlaceholderIdentity = ($Publisher -like \"*$zeroGuid*\") -or ($PhoneProductId -eq $zeroGuid)"
-   }
-  ],
+  "verdict": "almost-ready",
+  "review": "Thanks @shmuelie! The MSIX packaging approach is sound, with two small changes still open. We've settled the Store version question: versions starting with zero can stay as they are.\n\nYou've fixed the README command for building both architectures and local builds with spaces in paths. Homebrew updates no longer depend on MSIX builds, and users now get guidance when startup is disabled in Windows.\n\n**Requested changes**\n\n1. [PROBLEM] The new line breaks in `font-family` at `src-tauri/resources/settings.html:38` are likely to fail the [project's formatting check](https://github.com/music-assistant/desktop-app/blob/HEAD/.pre-commit-config.yaml) and prevent the package builds from starting. Restore the original two lines or run `yarn format:prettier`.\n2. [PROBLEM] At `packaging/msix/build-msixupload.ps1:155`, `-RequireStoreIdentity` stops the build when `PhonePublisherId` is all zeros, even though that's valid for apps without a legacy Windows Phone publisher identity. Check only the publisher and product ID for placeholder values.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -181,9 +182,9 @@
     "draft": null
    }
   },
-  "summary": "The Store version question for 0.x releases is still open and needs a maintainer's decision. Two problems also need fixing: a formatting change that should fail lint, and an identity check that rejects a valid value."
+  "summary": "Two small problems from the last review are still open: the formatting change in settings.html and the PhonePublisherId check. A maintainer waived the Store version point."
  },
- "request_id": "desktop-app-303-push-3f6238244a41",
- "seconds": 87.32262113500002,
- "credits": 61.5911
+ "request_id": "desktop-app-303-refresh-3f6238244a41-2612300330",
+ "seconds": 70.78757253699999,
+ "credits": 57.37178
 }
