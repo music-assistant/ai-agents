@@ -1,0 +1,92 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f59e48401bb8be4e3719678305e1d527471010a4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Sonic Similarity resolves search matches, similar tracks and the 'Inspired by recently played' row with tracks.get and the default allow_update_metadata=True, and the Music Quiz timeline does the same. Each stale library track among them is now put at the front of the pending queue, ahead of an item the user opened just before, although nobody opened or played it. base.py documents allow_update_metadata=False for bulk fetches.",
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 473
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Line 101 still says the provider sends the request the usual way after either error. fanart.tv now only does that after ProxyUnavailableError and passes ProxyBudgetUsedUpError on, so line 101 contradicts the new text at line 105. The repository's instructions ask for a README that a change makes wrong to be updated in the same PR.",
+    "file": "music_assistant/controllers/provider_proxy/README.md",
+    "line": 101
+   },
+   {
+    "ids": [
+     "A3",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method _read_data has a multi-line docstring with a parameter list that only restates its arguments; the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/fanarttv/__init__.py",
+    "line": 220
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test waits a fixed 100 ms although the file has a _wait_for_task_status helper. The handlers finish almost at once and other tests in the file sleep the same way, so this is only an optional cleanup.",
+    "file": "tests/controllers/tasks/test_background_tasks.py",
+    "line": 1196
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach looks sound, with two small changes needed.\n\n**Requested changes**\n\n1. [PROBLEM] Tracks nobody opened or played can jump ahead of the item the user just opened (see the comment on `controller.py`).\n2. [PROBLEM] The provider proxy README gives conflicting advice on what to do when the proxy budget runs out (see the comment on `README.md`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 473,
+    "body": "[PROBLEM] When Sonic Similarity builds search results or recommendations, or Music Quiz builds a timeline, every track due for a metadata refresh gets this priority. That can delay artwork or lyrics for something the user just opened or played. Pass `allow_update_metadata=False` for bulk lookups in `sonic_similarity/provider.py` (lines 501, 611 and 1608) and `music_quiz/quiz_types/music_timeline.py` (line 234).",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/provider_proxy/README.md",
+    "line": 105,
+    "body": "[PROBLEM] Line 101 still says providers send the request directly after either error, which contradicts this paragraph. For artwork lookups, fanart.tv only sends the request directly when the proxy is unavailable, not when its budget runs out. Update line 101 to say that each provider decides what to do when the proxy budget runs out.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: bulk lookups also get the new front-of-queue priority, and a paragraph in the provider proxy README is now wrong. No spec is linked and no hardware test is needed."
+ },
+ "request_id": "server-9616-issue-8236368484",
+ "seconds": 57.77200089599998,
+ "credits": 51.74616
+}
