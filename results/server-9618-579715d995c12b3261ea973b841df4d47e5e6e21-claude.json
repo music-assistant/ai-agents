@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "579715d995c12b3261ea973b841df4d47e5e6e21",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The controller's only per-chunk call now goes through feed_pcm_chunk, inside the same timeout and error handling as before, so a failed conversion still evicts and records only that provider.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2325
+  },
+  {
+   "fact": "takes_analysis_audio defaults to False and feed_pcm_chunk then passes the chunk on untouched, so Loudness and AcoustID keep getting the PCM of the stream.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 316
+  },
+  {
+   "fact": "The shared decoder has no 64-bit float support, unlike the removed ones, but the playback buffer's format is chosen here as 32-bit float or from the bit depth of the source, and nothing in the server's code names a 64-bit float PCM format.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 988
+  },
+  {
+   "fact": "Held back audio is only flushed for a session with resampled analysis audio, so finalize, including Loudness finalizing itself at its cap, is unchanged for the other providers.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 572
+  },
+  {
+   "fact": "Smart Fades skips key features for chunks under one second; resampled audio is cut in chunks of exactly one second, so only the tail of a track is skipped, as before.",
+   "file": "music_assistant/providers/smart_fades/provider.py",
+   "line": 175
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The analysis audio is made in one place off the event loop, Smart Fades and Sonic Analysis both use it, and the other providers still get the original audio.",
+ "request_id": "server-9618-issue-8237320365",
+ "seconds": 87.89566627100001,
+ "credits": 95.15346
+}
