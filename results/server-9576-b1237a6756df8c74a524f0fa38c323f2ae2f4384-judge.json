@@ -1,0 +1,354 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1237a6756df8c74a524f0fa38c323f2ae2f4384",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "An entry stored under a provider ID only matches plays with that exact provider and ID. Only entries stored under 'library' go through provider_mappings, and nothing converts an entry when the track is added to the library later. Plays under the library ID or another source then count again, which the backlog item rules out.",
+    "file": "music_assistant/controllers/statistics/queries.py",
+    "line": 23
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The mapping lookup compares media type and provider_item_id but never the play's provider. A play of an unrelated track with the same ID on another provider, or with a library ID equal to a mapped provider ID, is hidden too. PROVIDER_MAPPING_JOIN in the same file does match the provider.",
+    "file": "music_assistant/controllers/statistics/queries.py",
+    "line": 31
+   },
+   {
+    "ids": [
+     "A3",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "For provider 'library' the resolver returns the ID unchanged, so show_track only deletes the ('library', id) row. An entry made under a provider ID before the track joined the library stays, while the call succeeds.",
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 89
+   },
+   {
+    "ids": [
+     "A4",
+     "B4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "_get_seasonal_wrap is cached per user with use_cache, and neither hide_track nor show_track calls forget_cached or otherwise drops it. The backlog item requires the user's cached wraps to be dropped on both.",
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 60
+   },
+   {
+    "ids": [
+     "A5",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The table is unique on user, media type, provider and item ID. When one user hid both tracks, the plain UPDATE raises an IntegrityError and aborts the merge partway, and deferred_commit still commits the earlier steps. favorites.move_item handles the same case with INSERT OR IGNORE followed by a delete.",
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5114
+   },
+   {
+    "ids": [
+     "A6",
+     "C9"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The backlog item requires the MCP server to offer hide and bring-back as writes. The built-in MCP server serves a fixed tool list with no such tools, and the PR doesn't touch it. The FastMCP provider named in the technical notes has moved to the community catalog, and the commands still use the statistics/ family it treats as read-only.",
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 35
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The backlog item puts the hide, bring-back and list commands under library.write. The list command is registered with LIBRARY_READ, and the updated registration test pins that scope.",
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 113
+   },
+   {
+    "ids": [
+     "A8",
+     "B5",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The mapping lookup leaves out the provider, which sits before provider_item_id in both suitable indexes, and the CAST on hidden_pm.item_id rules out a lookup by item ID. It can scan many track mappings per play and hidden library track. The impact is not measured, so this counts as a problem rather than a critical.",
+    "file": "music_assistant/controllers/statistics/queries.py",
+    "line": 29
+   },
+   {
+    "ids": [
+     "A9"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The list holds only tracks one user hid by hand, and the work per row is small. It is not a listing that realistically grows large enough to hold up the event loop.",
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 134
+   },
+   {
+    "ids": [
+     "A10"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The lookup duplicates get_library_item_by_prov_id, which the repository's instructions prescribe. That helper uses the same instance-or-domain match and doesn't prefer an exact instance either, so the claimed difference in behaviour isn't there.",
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 164
+   },
+   {
+    "ids": [
+     "A11",
+     "B7",
+     "C8"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The backlog item explicitly requires tests for a merge and for a track added to the library after it was hidden. Neither exists, and no test covers the cached wrap after hiding or restoring. All three paths are broken in this version.",
+    "file": "tests/controllers/statistics/test_controller.py",
+    "line": 1770
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Both suppress(Exception) blocks discard any failure without a log line, against the project's standard on broad exceptions. The step is also redundant: the tables are created before the migration runs and the indexes after it.",
+    "file": "music_assistant/controllers/music/migrations.py",
+    "line": 1485
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Hiding a library track stores only its library ID, and removing the track from the library deletes its provider mappings. Its provider plays then count again, and show_track with the provider ID no longer finds the entry. The comment at line 100 wrongly says the entry still holds the original provider ID.",
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 58
+   },
+   {
+    "ids": [
+     "A12",
+     "B8",
+     "C12"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The method has no media type parameter and never raises InvalidDataError.",
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 51
+   },
+   {
+    "ids": [
+     "A13"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private resolver has a multi-line docstring with a parameter list, while the review guidelines ask for one line.",
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 154
+   },
+   {
+    "ids": [
+     "C10"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "hidden_at comes from CURRENT_TIMESTAMP, which is UTC, and is returned without a timezone marker.",
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 29
+   },
+   {
+    "ids": [
+     "C11"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The ItemMapping is built without an available value, and _refresh_item_references leaves a provider item without any mapping unchanged. A track of a removed provider can therefore show as available.",
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 138
+   },
+   {
+    "ids": [
+     "C13"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The unique constraint already creates an index that starts with user_id and media_type.",
+    "file": "music_assistant/controllers/music/database.py",
+    "line": 801
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A hidden list per user in the music database, with a schema migration.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/database.py:368 creates the table; music_assistant/controllers/music/constants.py:31 raises the schema version to 78"
+   },
+   {
+    "requirement": "Commands to hide a track, bring it back and list what is hidden, for the signed-in user only, under library.write.",
+    "status": "partly-met",
+    "evidence": "All three commands exist and use the signed-in user, but the list command uses LIBRARY_READ: music_assistant/controllers/statistics/hidden_tracks.py:113"
+   },
+   {
+    "requirement": "A track can be hidden whether or not it is in the library, and stays hidden when it is added to the library later or played from another source.",
+    "status": "partly-met",
+    "evidence": "Hiding outside the library works (test_hidden_track_outside_library_filtered_by_provider_identity), but such an entry only matches its exact provider reference: music_assistant/controllers/statistics/queries.py:23"
+   },
+   {
+    "requirement": "Every statistics command leaves out each user's hidden tracks, also when it combines several users.",
+    "status": "met",
+    "evidence": "The filter is applied per user in queries.py, rankings.py and time_series.py; test_hidden_track_excluded_for_one_user_not_another covers combined users. The matching errors are listed separately."
+   },
+   {
+    "requirement": "The seasonal wrap leaves out hidden tracks, and a user's cached wraps are dropped when they hide a track or bring one back.",
+    "status": "partly-met",
+    "evidence": "The wrap uses the filtered queries, but nothing drops the cached result: music_assistant/controllers/statistics/hidden_tracks.py:60"
+   },
+   {
+    "requirement": "A hidden track also stops counting for its artists, album, genre and release year, in plays over time and in the week by the hour.",
+    "status": "met",
+    "evidence": "The filter is in TRACK_HISTORY_CTE and TRACK_ARTISTS_CTE (music_assistant/controllers/statistics/queries.py:117 and 173) and in the three queries of time_series.py"
+   },
+   {
+    "requirement": "The list follows a merge of library items, and goes when its user is deleted.",
+    "status": "partly-met",
+    "evidence": "User deletion works (music_assistant/controllers/webserver/auth.py:2059), but a merge fails when one user hid both tracks: music_assistant/controllers/music/media/base.py:5114"
+   },
+   {
+    "requirement": "The MCP server offers the hide and bring-back commands as writes, not under the read-only statistics family.",
+    "status": "not-met",
+    "evidence": "No hide or bring-back tool in music_assistant/providers/mcp_server/tools.py; the commands are registered under statistics/ at music_assistant/controllers/statistics/hidden_tracks.py:35"
+   },
+   {
+    "requirement": "Tests for one user and not another, several users combined, a track outside the library, a track added to the library after it was hidden, bringing a track back, a merge and a deleted user.",
+    "status": "partly-met",
+    "evidence": "tests/controllers/statistics/test_controller.py:1770 onwards lacks the merge case and the case of a track added to the library after it was hidden"
+   },
+   {
+    "requirement": "The plays stay in the play history, and the plain history list is unchanged.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/history.py:63 reads the history without the filter, and hiding deletes no plays"
+   },
+   {
+    "requirement": "The list stores the media type, so artists and albums can follow later.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/database.py:368"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! The hidden list and per-user filtering are in place, but there are still gaps in how tracks are matched, merged and restored. The seasonal wraps and MCP support also need work to meet [backlog item 619](https://github.com/music-assistant/backlog/issues/619).\n\n**Requested changes**\n\n1. [CRITICAL] A track hidden before it joins the library can start counting again once it's added (see the comment on `queries.py`).\n2. [CRITICAL] Hiding one track can also hide unrelated tracks that share its ID (see the comment on `queries.py`).\n3. [CRITICAL] Restoring a track through the library can report success while leaving it hidden (see the comment on `hidden_tracks.py`).\n4. [CRITICAL] Seasonal wraps that users have already opened stay out of date after they hide or restore a track (see the comment on `hidden_tracks.py`).\n5. [CRITICAL] Merging two library tracks fails partway through if the same user has hidden both (see the comment on `base.py`).\n6. [CRITICAL] The MCP server doesn't offer hiding and restoring tracks as write operations (see the comment on `hidden_tracks.py`).\n7. [CRITICAL] Users with read-only library access can list hidden tracks despite the write permission required by the backlog item (see the comment on `hidden_tracks.py`).\n8. [CRITICAL] Tests are missing for merges, adding a hidden track to the library and updating seasonal wraps (see the comment on `test_controller.py`).\n9. [PROBLEM] Checking for hidden tracks could slow down all-time statistics for users with a long play history (see the comment on `queries.py`).\n10. [PROBLEM] Removing a hidden track from the library makes plays from its music services count again (see the comment on `hidden_tracks.py`).\n11. [PROBLEM] The database migration repeats work already done elsewhere and silently ignores failures (see the comment on `migrations.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/statistics/queries.py",
+    "line": 23,
+    "body": "[CRITICAL] If someone hides a track before adding it to the library, only plays from the original service under the original ID are excluded. Once they add it, plays through the library or another linked service count again. Check whether the hidden entry and the play refer to the same library track, regardless of which source each came from.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/statistics/queries.py",
+    "line": 31,
+    "body": "[CRITICAL] Different music services can use the same ID for unrelated tracks, and a library ID can also match a service's track ID. Checking the ID alone can therefore hide plays of a completely different track. Match the play's provider as well as its ID, as `PROVIDER_MAPPING_JOIN` does in this file.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 89,
+    "body": "[CRITICAL] If a user hides a track before adding it to the library and later restores it using its library ID, the command reports success but leaves the original hidden entry in place. When restoring a library track, also remove that user's hidden entries for all the linked services and track IDs.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 60,
+    "body": "[CRITICAL] If a user has already opened a seasonal wrap, it can still show a track they just hid or leave out one they restored. Clear that user's saved wraps after both operations by calling `forget_cached(self._get_seasonal_wrap, current_user.user_id)` after each successful write.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/base.py",
+    "line": 5114,
+    "body": "[CRITICAL] If the same user has hidden both tracks, moving both hidden entries to the surviving track creates a duplicate and stops the merge partway through. Follow the approach in `favorites.move_item`: copy the entries with `INSERT OR IGNORE`, then delete the entries for the old track.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 35,
+    "body": "[CRITICAL] MCP users can't hide or restore tracks because the built-in server has no tools for either action, and both commands sit under the read-only `statistics/` group. Add both tools in `music_assistant/providers/mcp_server/tools.py` with `Scope.LIBRARY_WRITE`. Move the two commands out of the read-only group or link the corresponding policy change that allows them there.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 113,
+    "body": "[CRITICAL] Someone with only library read access can list hidden tracks, but [backlog item 619](https://github.com/music-assistant/backlog/issues/619) requires library write access for all three commands. Require `library.write` here and update the command registration test to expect that permission.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/controllers/statistics/test_controller.py",
+    "line": 1770,
+    "body": "[CRITICAL] The tests don't cover two cases required by the backlog item: merging tracks and adding a previously hidden track to the library. Add both cases, including a merge where the same user hid both tracks. Also check that an already generated seasonal wrap reflects both hiding and restoring a track.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/statistics/queries.py",
+    "line": 29,
+    "body": "[PROBLEM] For each play and hidden library track, this lookup may scan many linked tracks, which could make all-time statistics slow on a large history. Include the provider in the lookup and avoid converting `hidden_pm.item_id` with `CAST` so the database can use its existing indexes. Check `EXPLAIN QUERY PLAN` and time the query on a large all-time history.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+    "line": 58,
+    "body": "[PROBLEM] Only the library ID is saved here, and removing the track from the library deletes the links to its music services. Plays from those services then count again, and restoring the track by its service ID no longer finds the hidden entry. Keep the service IDs when hiding the track or convert the hidden entry to those IDs before removing it from the library.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/migrations.py",
+    "line": 1485,
+    "body": "[PROBLEM] Both blocks silently ignore any error, so a database upgrade can fail at this step without leaving a useful log message. Remove this step: the table is already created before the migration runs and the index is created afterward.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Server side of backlog#619: a per-user hidden list, commands to hide, bring back and list tracks, and filtering in all statistics. The MCP write tools are not included yet.",
+    "draft": null
+   }
+  },
+  "summary": "The hidden list and per-user filtering are in place, but eight critical points and three problems remain. The main gaps are track matching, library merges, cached wraps, the MCP tools and required tests."
+ },
+ "request_id": "server-9576-push-b1237a6756df",
+ "seconds": 155.34587912399996,
+ "credits": 110.64202
+}
