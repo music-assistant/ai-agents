@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f8a21415f92ff9bef842de8876768915b51fdc9f",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only a stream with `hls.passthrough` set gets the multivariant playlist. Every other VOD HLS stream still gets `hls.playlist()` for `index.m3u8`, so its output is unchanged.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2884
+  },
+  {
+   "fact": "The shared route pattern now also accepts `media.m3u8`, but live item, flow and source streams all answer through `_serve_live_part`, which returns a 404 for it. They only start a stream for `index.m3u8`.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3332
+  },
+  {
+   "fact": "Only `index.m3u8` names no start. `media.m3u8` is matched by its `?start=` like the segments, so it goes to the stream that listed it while that stream is kept.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4590
+  },
+  {
+   "fact": "The Sonos provider is the only one that declares a playable format with passthrough, so no other provider's players receive the new playlist.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 453
+  },
+  {
+   "fact": "`PassthroughFormat` gained three required fields, and its only construction in the repository sets all of them.",
+   "file": "music_assistant/controllers/streams/passthrough.py",
+   "line": 59
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The new playlist is limited to passed through Atmos tracks, other streams keep their playlist, and the README now covers `media.m3u8`, including the 404 for live HLS streams.",
+ "request_id": "server-9582-issue-8234293388",
+ "seconds": 47.315750541,
+ "credits": 61.51028
+}
