@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The assertion requires the leader's last grouping command to add all other members at once, so a late join of only some speakers already fails. A fixed group can re-add its configured members after playback started, which could hide a start where all of them were missing. That re-add only covers static members, which a dynamic group doesn't have, and the dynamic variants run the same forming code. Checking the order against the play command would be a small extra.",
+    "reason": "The last-command check indeed doesn't prove the order against playback, and a fixed group can re-add missing members later. That re-add never runs for a dynamic group, and the test runs every case for dynamic groups too, through the same form and dissolve code. There, a speaker left out at the start stays out and fails the member checks, so the original regression is still caught. Asserting the order would be optional tightening.",
     "file": "tests/scenarios/test_queue_move.py",
     "line": 781
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point. It has no effect on behaviour.",
+    "reason": "The new private test helper has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. This is style only; nearby helpers such as _stop use the same form.",
     "file": "tests/scenarios/test_grouping.py",
     "line": 2598
    }
@@ -35,7 +35,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The fix looks good. The new tests cover moves between fixed and dynamic groups, both when the leader stays the same and when it changes.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The fix looks good. The tests cover moves between fixed and dynamic groups, including cases where the leader changes or reports back late, and your AirPlay test confirms all three speakers now play after the move.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -49,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "The fix for missing speakers after a move between sync groups holds up against the code, with only two minor test remarks. The description confirms a test on real AirPlay speakers."
+  "summary": "The fix for silent speakers after a move between sync groups looks good. Only two minor test remarks remain, and no changes are requested."
  },
- "request_id": "server-9597-issue-8218259932",
- "seconds": 61.870672135999996,
- "credits": 54.72564
+ "request_id": "server-9597-issue-8218844725",
+ "seconds": 64.68868942799999,
+ "credits": 58.8443
 }
