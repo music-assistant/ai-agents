@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f9fb60151292256ec65d4b35ab87dceb8993bb4b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 633,
+   "explanation": "`stop_media` can deadlock with a non-native announcement on the target player: `cmd_stop` on the room holds the room's playback lock and waits here for the amplifier's, while the announcement holds the amplifier's lock and its restore (`_handle_cmd_resume` -> `player_queues.resume`) waits for the room's. The stop hangs until the 120s lock timeout and fails as busy, after which the announcement can resume the music; make stop safe during an announcement and add a scenario for it, as only pause is covered.",
+   "principle": "Lock ordering: commands must never wait for each other's player locks, and every new lock acquisition must be checked against the documented ordering rules.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/players/README.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 609,
+   "explanation": "When the amplifier plays a native announcement, this silently discards the pause and returns success, but `player_queues.pause()` has already set `halted_by_command` on the room's queue and only resets it on an exception. The room keeps playing with that flag set, so when its player next goes idle at the end of an item, `_handle_end_of_queue` returns early and the queue neither advances nor settles; signal the ignored pause to the caller so the flag is undone.",
+   "principle": "Never silently swallow errors or anomalous outcomes; let them propagate so the caller does not treat a command that did nothing as successful.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "server-9606-issue-8231075745",
+ "seconds": 119.853658422,
+ "credits": 120.48644
+}
