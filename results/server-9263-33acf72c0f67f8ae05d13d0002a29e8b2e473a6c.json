@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "33acf72c0f67f8ae05d13d0002a29e8b2e473a6c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1567,
+   "explanation": "ACCURATE_TIME is missing from ACTIVE_PROTOCOL_FEATURES, so player_state.py filters it out when Sendspin is the active linked output of another player. Add it to the active-protocol allowlist so clients receive the capability for bridged playback too."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 216,
+   "explanation": "Rounding shifted timestamps to the original precision loses fractional offsets. For example, `[offset:+500]` with `[00:12]` produces `[00:12]` instead of `[00:11.50]`, putting the fallback lyrics half a second behind the word timings."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 82,
+   "explanation": "The parser accepts documents containing only untimed text or line timestamps as word-level lyrics. This makes has_timed stop the provider search and can suppress usable synchronized lyrics; require at least one word with valid timing before returning a document."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 71,
+   "explanation": "A malformed non-iterable `words` value raises TypeError, discarding even valid syncedLyrics from the same response. Validate that words is a list before iterating and retain the line-level fallback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4290,
+   "explanation": "Previously indexed enhanced LRC files have already had their word tags stripped from stored lyrics, and unchanged sidecars retain their existing sync tokens. Arrange a one-time reread of registered sidecars so existing libraries gain word timings without users editing their files or manually rescanning everything."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says multiple timestamps retain only the first, but the implementation and tests expand every timestamp and shift the words. Document the actual behavior."
+  }
+ ],
+ "request_id": "server-9263-push-33acf72c0f67",
+ "seconds": 49.58433906099998,
+ "credits": 515.48624
+}
