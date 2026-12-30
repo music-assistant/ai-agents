@@ -1,0 +1,74 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1237a6756df8c74a524f0fa38c323f2ae2f4384",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5114,
+   "explanation": "This plain UPDATE violates UNIQUE(user_id, media_type, provider, item_id) when a user has hidden both the source and the target track, so the IntegrityError aborts the library merge partway. Copy with INSERT OR IGNORE and then delete the source rows, as `favorites.move_item` does.",
+   "principle": "The hidden list must follow a merge of library items.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 23,
+   "explanation": "A track hidden under a provider id before it was in the library only matches plays with that exact provider and item_id. Once it is added to the library, plays stored under the library id or another source count again, and `show_track` with the library id does not remove the provider-keyed entry; resolve the hidden entry through provider_mappings as well.",
+   "principle": "A track can be hidden whether or not it is in the library, and stays hidden when it is added to the library later or played from another source.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 31,
+   "explanation": "The mapping lookup compares only provider_item_id and never the play's provider, so an unrelated play with the same id is hidden too. For example, library track '5' disappears when a hidden track has a provider mapping with item id '5'; match provider_instance or provider_domain against play_history.provider, as PROVIDER_MAPPING_JOIN does.",
+   "principle": "MUST resolve library identity correctly: a provider item id only identifies an item together with its provider, and a library id is not a provider item id.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 60,
+   "explanation": "Neither `hide_track` nor `show_track` drops the user's cached `_get_seasonal_wrap` results. An already computed wrap therefore keeps showing a hidden track, or keeps omitting a restored one, until the cache expires.",
+   "principle": "A user's cached wraps are dropped when they hide a track or bring one back.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 29,
+   "explanation": "No provider_mappings index can seek on (media_type, provider_item_id) without the provider, and the CAST on item_id rules out the item_id index. For a user with hidden library tracks, this can scan the track mappings for each play and hidden entry, stalling the shared SQLite connection on a large all-time history; constrain the provider so the existing indexes apply, and check the query plan and timing.",
+   "principle": "Use indexed joins and lookups; for non-trivial queries, check EXPLAIN QUERY PLAN and time the query on a realistically sized library.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 1485,
+   "explanation": "Both `suppress(Exception)` blocks silently discard any failure to create the table or index, with no log line. The step is also redundant, because `__create_database_tables` runs before the migration and `__create_database_indexes` after it, so it can be removed instead of duplicating the schema.",
+   "principle": "MUST catch specific, expected exception types; no broad except that hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/statistics/test_controller.py",
+   "line": 1770,
+   "explanation": "The new tests do not cover a merge of library items (including both tracks being hidden) or a track added to the library after it was hidden, both of which the spec requires. Nothing covers the seasonal wrap after hiding or restoring a track either, and all three paths are currently broken.",
+   "principle": "Tests must cover a track added to the library after it was hidden and a merge, among the other listed cases.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 51,
+   "explanation": "The docstring says `InvalidDataError` is raised for an unsupported media type, but the method has no media type parameter and never raises that error. Remove the line.",
+   "principle": "MUST write caller-facing docstrings that describe what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9576-push-b1237a6756df",
+ "seconds": 112.454167718,
+ "credits": 92.16848
+}
