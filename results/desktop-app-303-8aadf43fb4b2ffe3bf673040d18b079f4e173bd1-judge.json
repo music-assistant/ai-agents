@@ -9,64 +9,64 @@
      "A1",
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The scripts do turn 0.4.4 into 0.4.4.0. Microsoft's written version rules say the first part can't be 0, but the author disputes this on the PR, and Store apps are known to have shipped with 0.x package versions. Nothing in the code shows that an upload would be rejected, and Store submission is a listed follow-up, so the first Partner Center upload can settle it.",
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Already raised on this head and the code is unchanged, so the decision stands. Only 0.0.0 is replaced, so 0.4.4 becomes 0.4.4.0, while Microsoft's Store documentation says the first part can't be zero. The author disputes this from experience with their own Store apps; no maintainer has waived it.",
     "file": "packaging/msix/build-msixupload.ps1",
     "line": 128
    },
    {
     "ids": [
      "A2",
-     "B4"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "set_msix_autostart returns the instructions for a startup task disabled by the user, but reportSettingSaveFailure only logs the error and announces the generic setting_save_failed text. This was already requested on this same head.",
-    "file": "src-tauri/src/settings.rs",
-    "line": 842
-   },
-   {
-    "ids": [
-     "A3",
-     "B2",
+     "B3",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "pwsh -File passes arguments as literal strings, so the comma-separated staging directories arrive as one path that doesn't exist and Resolve-Path throws. The symbol file list doesn't bind as an array either. This was already requested on this same head.",
+    "reason": "Already raised and unchanged. With `pwsh -File`, the comma-separated staging directories arrive as one string, which Resolve-Path can't find, and the symbol paths don't bind as an array.",
     "file": "packaging/msix/README.md",
     "line": 39
    },
    {
     "ids": [
-     "A4",
-     "B5",
-     "C3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The remap flags hold the repository, Cargo home and user profile paths and are joined with spaces into RUSTFLAGS, which Cargo splits on spaces. A Windows profile with a space in its name breaks the local build. This was already requested on this same head.",
-    "file": "packaging/msix/stage-msix.ps1",
-    "line": 111
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "update-homebrew needs the whole reusable build workflow, which now includes both MSIX builds and bundle-msix. A failure in any of them skips the Homebrew update. This was already requested on this same head.",
+    "reason": "Already raised and unchanged. `update-homebrew` needs the whole reusable workflow, which now includes the MSIX builds and the bundle job, so a failure in any of them skips the Homebrew update.",
     "file": ".github/workflows/build-packages.yml",
     "line": 416
    },
    {
     "ids": [
-     "A5"
+     "A4",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised and unchanged. The instructions for re-enabling startup are returned as an error, but the settings page only logs it and announces the generic save failure.",
+    "file": "src-tauri/src/settings.rs",
+    "line": 842
+   },
+   {
+    "ids": [
+     "A5",
+     "B4",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised and unchanged. The remap flags hold the repository, Cargo home and user profile paths and are joined with spaces in RUSTFLAGS, so a space in any of those paths splits a flag and breaks the build.",
+    "file": "packaging/msix/stage-msix.ps1",
+    "line": 111
+   },
+   {
+    "ids": [
+     "B5"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The script warns about placeholder identity values, the output is only a workflow artifact, and the PR lists configuring the variables as a follow-up. Requiring them now would fail release builds until they are set.",
+    "reason": "Release builds don't pass `-RequireStoreIdentity`, but the script logs a clear warning and the PR lists setting the identity variables as a step before Store submission. The artifact isn't attached to the GitHub release or submitted automatically.",
     "file": ".github/workflows/build-packages.yml",
     "line": 453
    },
@@ -76,7 +76,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The -Version parameter doesn't change the version the app reports, but this only affects local test packages. The repository keeps 0.0.0 as its version, and release builds write the real version to tauri.conf.json before staging.",
+    "reason": "A local build with `-Version` does keep the app version 0.0.0 from tauri.conf.json. Release builds aren't affected, because the workflow writes the release version to that file before staging.",
     "file": "packaging/msix/stage-msix.ps1",
     "line": 116
    },
@@ -86,81 +86,87 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The workflow collects exactly the symbols staged by its two builds. In the documented two-architecture flow, leftover archives from another version change the count, and the script then throws. Two x64 archives without the arm64 one would have to be passed by hand.",
+    "reason": "Staging creates the matching symbol archive for each architecture, and CI bundles only that run's artifacts. With the documented wildcard, leftover archives from another version change the count and fail the check, so the described mismatch needs hand-picked wrong files.",
     "file": "packaging/msix/build-msixupload.ps1",
     "line": 219
    },
    {
     "ids": [
-     "A6",
-     "B8",
-     "C5"
+     "A6"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Resolve-MsixVersion is identical in both packaging scripts, so a change to the version rules has to be made twice.",
-    "file": "packaging/msix/stage-msix.ps1",
-    "line": 56
-   },
-   {
-    "ids": [
-     "B6"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The tray item opens the path from app_log_dir, and Windows can redirect a packaged app's new AppData files. Whether the external editor finds the log can't be settled from the code, so it is only worth a check in an installed package.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The code opens the normal app log path, but nothing here shows that this fails in an installed package. The finding itself says it can't be settled by reading the code.",
     "file": "src-tauri/src/lib.rs",
     "line": 2448
    },
    {
     "ids": [
-     "B7"
+     "A7"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The guide says the update tray item uses Tauri's updater on Windows without exception, while MSIX builds leave out both the item and the updater.",
+    "reason": "The guide still says Windows builds have the update tray item and use the native updater, without an exception for MSIX builds.",
     "file": "CONTRIBUTING.md",
     "line": 231
+   },
+   {
+    "ids": [
+     "A8",
+     "B6",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`Resolve-MsixVersion` is duplicated in both packaging scripts, so a change to the version rules has to be made twice.",
+    "file": "packaging/msix/stage-msix.ps1",
+    "line": 56
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Package versions for 0.x releases may not meet the Microsoft Store's version rules. The author disputes this.",
+    "point": "Give 0.x releases a package version that the Microsoft Store accepts and that increases with each release.",
     "raised_by": [
-     "review-5093328468"
+     "review-5093328468",
+     "review-5093480750",
+     "pullreview-6554099885"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "The documented command for building a bundle for both architectures fails with pwsh -File.",
+    "point": "Fix the documented command for building a bundle for both architectures.",
     "raised_by": [
-     "review-5093328474"
+     "review-5093328474",
+     "pullreview-6554099885"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Local builds fail when the repository, Cargo home or Windows profile path contains a space.",
+    "point": "Make local MSIX builds work when a build or profile path contains spaces.",
     "raised_by": [
-     "review-5093328484"
+     "review-5093328484",
+     "pullreview-6554099885"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "A failed MSIX build or bundle job blocks the Homebrew update.",
+    "point": "Keep an MSIX failure from blocking the Homebrew update.",
     "raised_by": [
-     "review-5093328486"
+     "review-5093328486",
+     "pullreview-6554099885"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Users who disabled startup in Windows only see a generic save error, without how to turn it back on.",
+    "point": "Show users how to turn startup back on after they disabled it in Windows.",
     "raised_by": [
-     "review-5093328490"
+     "review-5093328490",
+     "pullreview-6554099885"
     ],
     "settled_by": [],
     "status": "open"
@@ -172,7 +178,7 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @shmuelie! The MSIX approach looks sound, and other builds keep their existing update and startup behaviour. The code hasn't changed since our last review, so four of the earlier requests remain open.\n\nWe're no longer requesting a change to the 0.x package versions. Microsoft's written rules say the first number can't be zero, but we can't tell from the code whether the Store will accept it. Please check this on the first Partner Center upload.\n\n**Requested changes**\n\n1. [PROBLEM] The command in `packaging/msix/README.md:39` fails when building a bundle for both architectures because `pwsh -File` doesn't pass the staging directories and symbol files as lists. Call the script directly from PowerShell instead.\n2. [PROBLEM] Local builds fail if the repository, Cargo home or Windows profile path contains a space. In `packaging/msix/stage-msix.ps1:111`, use `CARGO_ENCODED_RUSTFLAGS` to keep each build flag intact, preserve existing flags and restore the original setting after the build.\n3. [PROBLEM] If either MSIX build or the bundle step fails, Homebrew misses the update even when all the regular release packages built successfully. Move the MSIX jobs in `.github/workflows/build-packages.yml:416` into a separate workflow that the Homebrew update doesn't depend on.\n4. [PROBLEM] Users who disabled startup in Windows see only a generic save error when they try to turn **Launch at login** back on, while the instructions they need go to the log. At `src-tauri/src/settings.rs:842`, return an error the settings page can recognise so it can explain in the user's language how to re-enable startup in Windows Settings.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @shmuelie! The MSIX packaging approach is sound, but the PR isn't ready yet. The code hasn't changed since our last review, so all five requests remain open and we have no new ones.\n\n**Requested changes**\n\n1. You\u2019ve seen the Store accept versions starting with zero for your own apps, but Microsoft\u2019s documentation says the first part can\u2019t be zero. A maintainer still needs to decide whether to change how `packaging/msix/build-msixupload.ps1:128` handles 0.x releases.\n2. The command in `packaging/msix/README.md:39` treats the two staging directories as one path. Call the script directly from PowerShell so it receives both directories and both symbol files separately.\n3. Local builds fail when the build or Windows profile path contains spaces. In `packaging/msix/stage-msix.ps1:111`, pass the build flags in a way that keeps each path intact.\n4. A failed MSIX build or bundle can prevent Homebrew from getting an otherwise successful release. Move the MSIX jobs in `.github/workflows/build-packages.yml:416` into a separate workflow that Homebrew doesn't depend on.\n5. Users who disabled startup in Windows see only a generic save error when they turn on **Launch at login**. Make the error at `src-tauri/src/settings.rs:842` distinguishable so the settings window can explain in the user's language how to re-enable startup in Windows Settings.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -186,9 +192,9 @@
     "draft": null
    }
   },
-  "summary": "Four earlier requested changes are still open on unchanged code. The disputed point about 0.x Store versions is no longer a requested change and should be checked with the first Partner Center upload."
+  "summary": "No new requested changes, but one critical point and four problems from the previous review are still open. The author disputes the critical point about Store versions starting with 0, and a maintainer needs to decide it."
  },
- "request_id": "desktop-app-303-refresh-8aadf43fb4b2-2612300210",
- "seconds": 109.137949262,
- "credits": 65.46248
+ "request_id": "desktop-app-303-refresh-8aadf43fb4b2-2612300219",
+ "seconds": 76.73007678100001,
+ "credits": 55.20538
 }
