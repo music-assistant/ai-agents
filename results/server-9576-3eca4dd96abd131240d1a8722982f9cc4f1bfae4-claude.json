@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3eca4dd96abd131240d1a8722982f9cc4f1bfae4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 61,
+   "explanation": "Hiding a library track still stores only its library ID, although the reply on the earlier comment says the service IDs are stored too. Removing the track from the library deletes its provider mappings, so its plays from music services count again and restoring it by its service ID no longer finds the hidden entry.",
+   "fix": "Also store an entry for each linked provider instance and item ID, or convert the library entry to those IDs in `remove_item_from_library` before the mappings are deleted. Keep the hidden list to one entry per track."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 121,
+   "explanation": "When a library track is restored, this delete matches hidden entries by item ID only, not by provider. If the user also hid an unrelated track outside the library that has the same ID on another service, that track is silently restored as well.",
+   "fix": "Use an `EXISTS` on `provider_mappings` that matches `provider_item_id` and also requires the hidden entry's provider to equal `provider_instance` or `provider_domain`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 280,
+   "explanation": "The tool never checks that the URI is a track. Passing `library://album/5` stores a hidden entry for library track 5, so an unrelated track disappears from the statistics while the tool reports success; `show_in_statistics` can restore the wrong track the same way.",
+   "fix": "Raise a `ToolError` in both tools when `item.media_type` is not `MediaType.TRACK`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 21,
+   "explanation": "The three `OR` branches mean each play is checked against all of that user's hidden tracks, with several mapping lookups each, before plays are grouped. With a long history and many hidden tracks, all-time statistics can hold up the shared SQLite connection, and the reply only mentions a query plan on the test database, not a timing.",
+   "fix": "Resolve each user's hidden tracks once to a set of provider and item ID pairs and exclude plays with an indexed lookup on it. Time it with hidden tracks added to `scripts/perf/statistics_query_benchmark.py`."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/statistics/test_controller.py",
+   "line": 2059,
+   "explanation": "The new tests don't cover the cases the backlog item asks for. The merge test runs its own copy of the SQL instead of `merge_library_items`, the library-add test only checks that restoring deletes the entry and not that plays stay hidden, and the wrap test mocks `forget_cached`, so all three can pass while the real behavior is broken.",
+   "fix": "Call `merge_library_items` with both tracks hidden, check the statistics after a hidden service track gets a library mapping, and compare a cached seasonal wrap before and after hiding and restoring."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 36,
+   "explanation": "The hide and restore commands still sit under `statistics/`, which the backlog item says the FastMCP provider's command policy declares read-only. That provider is not in this repository and no policy change is linked, so whether it treats these writes correctly can't be confirmed here.",
+   "fix": "Link the matching policy change, or move the two write commands to a name outside `statistics/`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 30,
+   "explanation": "`hidden_at` comes from SQLite's `CURRENT_TIMESTAMP`, which is UTC but has no timezone marker. A client that parses it as a local time shows the wrong time to users outside UTC.",
+   "fix": "Store and return an integer Unix timestamp, as the `favorites` table does, or return an ISO string with a UTC offset."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring says `InvalidDataError` is raised for an unsupported media type, but the method has no media type parameter and never raises it.",
+   "fix": "Remove that `:raises` line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every query that uses the hidden filter reads from `play_history` under that name, including the aliased join in `get_play_count`, so the filter's column references resolve to the play being counted.",
+   "file": "music_assistant/controllers/statistics/rankings.py",
+   "line": 194
+  },
+  {
+   "fact": "The merge step runs for every media type but filters on `media_type`, and `hide_track` only writes track rows, so merges of other media types don't change the hidden list.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5119
+  },
+  {
+   "fact": "The new table is created with `CREATE TABLE IF NOT EXISTS` on every start before migrations run, so existing databases get it without a separate migration step.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 368
+  },
+  {
+   "fact": "The seasonal wrap builds its counts from the shared track and artist queries, which now contain the hidden filter, so a newly computed wrap leaves out hidden tracks.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 149
+  }
+ ],
+ "unread": [],
+ "summary": "Five problems and three minor points. The main gaps are hidden tracks counting again after removal from the library, restores and MCP calls that can affect the wrong track, unproven query speed, and tests that don't exercise the real behavior.",
+ "request_id": "server-9576-push-3eca4dd96abd",
+ "seconds": 175.332791606,
+ "credits": 123.39798
+}
