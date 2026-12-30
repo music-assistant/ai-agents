@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "67601621dd120333119e2e11ab44359028c7b656",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/api_docs.py",
+   "line": 724,
+   "explanation": "The API docs now list `return_url` for `/auth/login`, but not `return_url_confirmed` or the `confirm_return_url` answer. A client that follows them with a valid but untrusted address gets `success: true` without a token or `redirect_to`, and can't tell how to go on.",
+   "fix": "Add `return_url_confirmed` to the request properties and `confirm_return_url` to the response properties, and update the OpenAPI snapshot."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1734,
+   "explanation": "The `auth/exchange` docs still say the `state` is the one returned by `auth/authorization_url`. A client that opens `/login` with a challenge never calls that command and gets the `state` in the query of its `return_url`.",
+   "fix": "Say that the state comes from `auth/authorization_url`, or from the query of the `return_url` for a sign-in started on the sign-in page."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only a sign-in with a client code challenge counts as one that uses a one-time code, so a sign-in-page client that sends no challenge still gets its token and the link back to the sign-in page after a failure.",
+   "file": "music_assistant/controllers/webserver/helpers/login_flow.py",
+   "line": 76
+  },
+  {
+   "fact": "The password login only issues a one-time code inside the `if code_challenge` branch, after the address was validated and trusted or confirmed. Requests without a challenge go on to the unchanged token code.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1510
+  },
+  {
+   "fact": "A code from a password sign-in holds a user_id, which the existing exchange already handles for passkeys: it looks the user up again and refuses one that is gone or disabled.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3983
+  },
+  {
+   "fact": "`auth/authorization_url` keeps its challenge rules: the shared helper makes the same S256 and format checks as the inline condition it replaces.",
+   "file": "music_assistant/controllers/webserver/helpers/login_flow.py",
+   "line": 318
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: sign-ins without a code challenge keep their behavior, and the one-time code follows the existing address and exchange checks. Two minor points about the API docs.",
+ "request_id": "server-9590-issue-8204139802",
+ "seconds": 75.17067354099999,
+ "credits": 69.52778
+}
