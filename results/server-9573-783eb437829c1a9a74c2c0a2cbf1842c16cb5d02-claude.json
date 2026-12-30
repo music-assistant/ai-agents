@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "783eb437829c1a9a74c2c0a2cbf1842c16cb5d02",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 1207,
+   "explanation": "If the user takes a member out in the vendor's app and the leader is ungrouped within two seconds on a protocol that can't hand its session over, _drop_left_members finds no leader and returns. The re-form then clears _left_members and syncs that member again, although GROUP-78 says it stays out; the new test only covers on_session_moved.",
+   "fix": "In a dynamic group, judge or drop the noted members before the dissolve and re-form, or keep _left_members through a pending re-form. Add a test that ungroups the leader without a session hand-over."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A removal only keeps a member in the group when its player is unavailable, so removing an online member from a dynamic group works as before.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 834
+  },
+  {
+   "fact": "The automatic re-add now also runs for dynamic groups, but it only considers members still in _attr_group_members, so a member that was taken out is not re-added.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2635
+  },
+  {
+   "fact": "mDNS changes of one provider are handled one at a time under a lock, so the new hand-over that runs before unregister can't interleave with a new announcement of the same device.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 502
+  },
+  {
+   "fact": "A group player that can't hand its session over, such as a universal group, returns False from on_session_leader_lost, so the AirPlay goodbye then only releases and stops the player that left.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1987
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a member taken out in the vendor's app can come back when the leader is ungrouped right after it and the group has to re-form. The rest of the reconnect handling looks sound.",
+ "request_id": "server-9573-issue-8207731957",
+ "seconds": 251.835665564,
+ "credits": 209.12528
+}
