@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e5dcb1d2e26c21b8dfb60bbf9ca7aa39757fd87a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/controllers/player_queues/test_scrobble_dispatch.py",
+   "line": 372,
+   "explanation": "`test_a_stream_error_is_not_announced_as_stopped` still expects no report, but the tracker now sends the stop report after a stream error. This test goes from playing to idle at 2 of 180 seconds, so `stopped_playing` is true and `fully_played` is false, and the assertion fails.",
+   "fix": "Rename the test and update its docstring, then assert that the scrobblers get exactly one report, with `is_playing` false and `fully_played` false."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 942,
+   "explanation": "The README says a report after a stream error is not sent to the scrobblers. The code now only holds back the now-playing report and does send the one that says playback stopped.",
+   "fix": "Say that an item with a stream error is not announced as playing, but that the scrobblers are still told when its playback stops."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The added reports can't cause an extra scrobble by themselves: they are only sent when `fully_played` is false, and the shared helper, which all four bundled scrobblers use without overriding this check, only scrobbles when it is true.",
+   "file": "music_assistant/helpers/scrobbler.py",
+   "line": 73
+  },
+  {
+   "fact": "The added stop reports don't send a now-playing update to existing services, because the helper only does that when `is_playing` is true.",
+   "file": "music_assistant/helpers/scrobbler.py",
+   "line": 128
+  },
+  {
+   "fact": "External clients see no change: the `MEDIA_ITEM_PLAYED` event is still only sent when `record_play` is true.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1271
+  }
+ ],
+ "unread": [],
+ "summary": "Scrobblers now hear about track starts and stops right away, without extra scrobbles. Two problems remain: a test and a README sentence still describe the old behavior after a stream error.",
+ "request_id": "server-9577-push-e5dcb1d2e26c",
+ "seconds": 96.23855928100002,
+ "credits": 76.70674
+}
