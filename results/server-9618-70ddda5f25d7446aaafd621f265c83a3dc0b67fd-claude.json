@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "70ddda5f25d7446aaafd621f265c83a3dc0b67fd",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The controller feeds chunks to providers only through `_process_chunk`, which now calls `feed_pcm_chunk`. No other production code calls `process_pcm_chunk` from outside the base class, so no path skips the conversion.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2325
+  },
+  {
+   "fact": "`takes_analysis_audio` is False by default and only Smart Fades and Sonic Analysis set it. Loudness and AcoustID therefore still get the original format and chunks.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 208
+  },
+  {
+   "fact": "The new conversion no longer accepts 64-bit float PCM, but nothing in the server names that format. Background scans pick the encoding from the bit depth and a matching 16, 24 or 32-bit container.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1869
+  },
+  {
+   "fact": "Resampled audio is cut into whole seconds, so the Smart Fades check that skips chunks shorter than one second for key detection still passes for every full chunk.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 160
+  },
+  {
+   "fact": "`finalize` hands over the held back audio before it calls `_finalize`, so the end of a track above 48 kHz is still analysed.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 362
+  },
+  {
+   "fact": "The analysis audio is attached after `_start_analysis` returns, on the session looked up again. Sonic Analysis replacing the session with its own data therefore doesn't lose it.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 305
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The conversion to mono audio of at most 48 kHz now sits in the provider base class, Smart Fades and Sonic Analysis both use it, and the other analysis providers still get the original audio.",
+ "request_id": "server-9618-issue-8236977007",
+ "seconds": 132.606898572,
+ "credits": 114.03122
+}
