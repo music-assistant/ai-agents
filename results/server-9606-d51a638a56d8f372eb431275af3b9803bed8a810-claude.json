@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d51a638a56d8f372eb431275af3b9803bed8a810",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1151,
+   "explanation": "An announcement to an idle group now holds the room's lock and only later waits for the amplifier's (line 1203), while a stop of the amplifier holds the amplifier's lock and waits for the room's, as it stops the room's queue. If someone stops the amplifier while another member is still being freed or restored, both wait until the stop fails as busy after 120 seconds, and the announcement or the restore of the music hangs that long.",
+   "fix": "Also pass each member that plays another player's queue to `get_playback_locks`, so the amplifier and the room are taken together before the clip, and add a scenario that stops the amplifier while another member is being freed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_other_owner_ids` has one caller, the default announcement path, so the wider set of players only changes which locks an announcement played as media holds.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 434
+  },
+  {
+   "fact": "An announcement on a player that plays its own queue, its owner's queue or no queue keeps the same group and player locks as before; only a player that plays another player's queue takes the new path.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1129
+  },
+  {
+   "fact": "For an announcement on the amplifier itself, the locks of the amplifier and the room are taken together: one is waited for and the other is only taken when free, so it does not wait for one while it holds the other.",
+   "file": "music_assistant/controllers/players/locks.py",
+   "line": 258
+  },
+  {
+   "fact": "A pause that `pause_media` refuses as busy clears the halted status of the room's queue, because the queue's pause resets it on any error and raises the error again.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1365
+  },
+  {
+   "fact": "`stop_media` stops the player's queue only when it is the player's own; for another player's queue it stops only the device, so the command does not come back to the provider.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 851
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: an announcement to an idle group and a stop of the amplifier can wait for each other for two minutes. The new pause and stop functions and their provider documentation look sound.",
+ "request_id": "server-9606-issue-8232529275",
+ "seconds": 132.444653959,
+ "credits": 112.21738
+}
