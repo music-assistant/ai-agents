@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6fe2474917257800bdb940df418942819e78dccc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mcp_server/oauth.py",
+   "line": 168,
+   "explanation": "The linked issue lists `POST /oauth/register` (RFC 7591) for clients without a client ID metadata document, but no such route is registered and the server metadata has no `registration_endpoint`, so those clients cannot sign in. Add the endpoint, or record in the PR and the issue that it is deliberately dropped or deferred.",
+   "principle": "A change must resolve the issue it references; leaving part of the issue unaddressed has to be flagged in review.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/oauth.py",
+   "line": 444,
+   "explanation": "`_ExpiringStore` reimplements the expire, cap, get and pop logic of `PendingLoginStore` and `AuthorizationCodeStore` in `login_flow.py`, and `_hash_code` is an exact copy of the helper there, although the issue asks to reuse `PendingLoginStore`. Move the generic store and the hash helper to `login_flow.py` and share them, so this security-sensitive logic exists once.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing it per provider.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/oauth.py",
+   "line": 369,
+   "explanation": "The private helpers here and in `oauth_clients.py` (such as `_get_pending`, `_check_resource`, `_hash_code` and `_is_public_address`) carry multi-line docstrings with `:param:` lists that mostly restate the signature. A single-line docstring is enough for these internal functions.",
+   "principle": "For simple functions a single-line docstring is fine; docstrings should give the caller clarity rather than restate the code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9591-issue-8204956215",
+ "seconds": 131.28637841800003,
+ "credits": 126.35758
+}
