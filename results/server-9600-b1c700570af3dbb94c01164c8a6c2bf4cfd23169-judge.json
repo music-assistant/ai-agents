@@ -10,39 +10,39 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A library-added track can store its own URL as image_url, which is then marked remotely accessible. The Sonos claim doesn't hold: the queue requests the player image with size=512, which always goes through the image proxy and so reaches resolve_image. Sonos's own size-less call builds its image with remotely_accessible=False. Only a few size-less callers, such as Squeezelite preset icons, still get the raw URL, and the lines that store and flag it aren't changed by this PR.",
-    "file": "music_assistant/controllers/player_queues/controller.py",
-    "line": 2609
-   },
-   {
-    "ids": [
-     "A2",
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "True on a media-info cache miss, but narrow. Generated thumbnails stay on disk independently of that 30-day entry, and resolving or playing the track probes it again. It needs an old playlist entry with no cached thumbnail at the requested size, and then it falls back to the behaviour before this PR. Probing unknown URLs would also hit ordinary pictures, which the code avoids on purpose.",
-    "file": "music_assistant/providers/builtin/__init__.py",
-    "line": 1697
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The mismatch is real: tags of the resolved URL are cached under the .pls URL, and extraction gets the .pls URL. It only matters for a .pls that points to a non-live file with an embedded cover, which is unusual, since .pls files are mostly used for radio and streams with ICY details are excluded. The result is a missing image, and before this PR the playlist text was downloaded as a picture, so nothing that worked breaks.",
+    "reason": "For a .pls URL the tags are cached under the playlist URL, so extraction reads the playlist text and gives no cover. That only matters for a .pls that points at an on-demand track with embedded art, which is rare: these files normally hold live radio, which is excluded here. The result is a plain missing image, as before, not a regression.",
     "file": "music_assistant/providers/builtin/__init__.py",
     "line": 999
    },
    {
     "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "library_add can store the track's own URL as image_url, which is then marked remotely accessible. The Sonos claim is wrong: the queue passes players a sized URL, which always goes through the image proxy and reaches resolve_image. Only secondary callers without a size, such as the Squeezelite menu, playback reports and the music quiz, still get the raw URL. That stored-image handling predates this PR.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 2609
+   },
+   {
+    "ids": [
      "B2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The cover is only recognised while the media info is cached, but the gap is narrow. Playing the track probes it again, the library sync does so for stored tracks, and thumbnails on disk have no expiry, only a size limit. It takes an expired or cleared entry and no stored thumbnail at the same time, and then it falls back to the old behaviour until a new probe and the one-hour source cache expires.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 1697
+   },
+   {
+    "ids": [
+     "A2",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper's docstring is now multi-line with a parameter list, while the review guidelines ask for one line on private helpers. Style only.",
+    "reason": "The private test helper's docstring grew from one line to a block with a parameter list, while the review guidelines ask for one line on private helpers.",
     "file": "tests/providers/builtin/test_resolve_image.py",
     "line": 26
    }
@@ -57,7 +57,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover both readable and unreadable embedded covers and confirm that direct image links and live streams still work as before.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover embedded covers for tracks played by web address and confirm that direct image links and live streams still work as before.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -71,9 +71,9 @@
     "draft": null
    }
   },
-  "summary": "The embedded cover fix works for its main path and is covered by tests. Only minor edge cases and a docstring style point remain, so no changes are requested."
+  "summary": "The fix works for the normal case and is covered by tests. Only minor points remain, so no changes are requested."
  },
- "request_id": "server-9600-issue-8227286416",
- "seconds": 92.261173003,
- "credits": 68.08758
+ "request_id": "server-9600-refresh-b1c700570af3-2612301625",
+ "seconds": 81.79812698699999,
+ "credits": 70.1461
 }
