@@ -6,24 +6,24 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "With allow_lookup=True, _lookup_similar_tracks_provider reaches match_provider without ref_albums. That calls albums(), whose self.get uses the default allow_update_metadata=True. For a library track that is due, this schedules a priority refresh. Radio playlists use this path, and the new test patches get and never reaches the fallback.",
+    "reason": "Radio mixes call similar_tracks with allow_lookup=True. When no mapped provider has similar tracks, the lookup calls match_provider without ref_albums, which calls albums(). That reads the track again with metadata updates enabled, so a library track that is due gets a priority refresh. The new test covers only the first read. This was already raised on this head commit and is still open.",
     "file": "music_assistant/controllers/music/media/tracks.py",
     "line": 701
    },
    {
     "ids": [
-     "A1"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment still explains the one-day grace with the throttled metadata refresh, but this PR removes that throttler from update_metadata. Only the comment is out of date; the longer grace does no harm.",
-    "file": "music_assistant/providers/playlist_metadata/ai_constants.py",
-    "line": 38
+    "reason": "The intercept calls get_item with the default, so a played library track that is due schedules a priority refresh, although the metadata README says playing an item schedules none. It is one track at a time and the refresh still runs at low request priority, so the impact is small.",
+    "file": "music_assistant/providers/yandex_station/player.py",
+    "line": 1016
    },
    {
     "ids": [
@@ -31,19 +31,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method _read_data has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods.",
+    "reason": "The new private method has a multi-line docstring with a parameter list, which the team's review guidelines list as a minor style point.",
     "file": "music_assistant/providers/fanarttv/__init__.py",
     "line": 220
    },
    {
     "ids": [
-     "C2"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "get_item defaults to allow_update_metadata=True, so intercepting a library track that is due schedules a priority refresh, although the README says playing an item schedules none. It is one lookup per played track, not a bulk read, so the effect is small.",
-    "file": "music_assistant/providers/yandex_station/player.py",
-    "line": 1016
+    "reason": "The comment bases the one-day grace on the throttled metadata refresh, but this PR removes that throttler from update_metadata. The comment is outdated; the longer grace itself does no harm.",
+    "file": "music_assistant/providers/playlist_metadata/ai_constants.py",
+    "line": 38
    }
   ],
   "spec": [],
@@ -65,12 +65,20 @@
     "status": "addressed"
    },
    {
-    "point": "Building a smart playlist or its artwork should not schedule priority metadata refreshes for its seeds.",
+    "point": "Reading the seeds of a smart playlist or its artwork should not schedule priority metadata refreshes.",
     "raised_by": [
      "review-5103869860"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "The album lookup used when an endless mix falls back to another provider should not schedule a priority metadata refresh, and the regression test should cover that fallback.",
+    "raised_by": [
+     "review-5103992414"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -79,15 +87,8 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The approach looks sound, with one change left. All earlier requests are fixed: bulk lookups in Sonic Similarity and Music Quiz and lookups for smart playlists and their artwork no longer trigger priority refreshes, and the provider proxy README now gives consistent advice on what to do when the budget runs out.\n\n**Requested changes**\n\n1. [PROBLEM] Endless mixes can still give tracks nobody opened priority over an item the user just opened (see the comment on `tracks.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 2534,
-    "body": "[PROBLEM] This prevents a refresh on the first lookup, but when an endless mix falls back to matching a track on another provider, the album lookup reads the track again on line 701. If the library track is due for a metadata refresh, that second lookup still puts it in the priority queue. Pass `allow_update_metadata=False` on line 701 too, and extend the regression test to cover the fallback to another provider.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! The approach looks sound, with one earlier request still open. The other requests are fixed: bulk lookups in Sonic Similarity and Music Quiz and lookups for smart playlist seeds and artwork no longer trigger priority refreshes, and the provider proxy README now gives consistent advice on what to do when the budget runs out.\n\n**Requested changes**\n\n1. [PROBLEM] When an endless mix tries to match a track on another provider, the album lookup reads the track again and can put its metadata refresh ahead of an item the user just opened. Pass `allow_update_metadata=False` on line 701 of `music_assistant/controllers/music/media/tracks.py` and extend the regression test to cover the fallback to another provider.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -100,9 +101,9 @@
     "draft": null
    }
   },
-  "summary": "One problem is left: the endless mix fallback can still schedule priority metadata refreshes for tracks nobody opened. All earlier requested changes are fixed."
+  "summary": "One earlier requested change is still open: endless mixes that fall back to another provider can still schedule priority metadata refreshes. The other earlier requests are fixed, and the remaining findings are minor."
  },
- "request_id": "server-9616-issue-8237160176",
- "seconds": 54.772298360000036,
- "credits": 62.2317
+ "request_id": "server-9616-issue-8237306602",
+ "seconds": 63.643941944000005,
+ "credits": 60.51866
 }
