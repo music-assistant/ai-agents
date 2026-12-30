@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7ae39667a14aaf39341a8b296ff4877bef7914af",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 656,
+   "explanation": "The random delay can be close to 0 and is counted from post_setup, which runs before the providers are loaded, so a small share of starts can scan before MusicBrainz or the artwork providers are available. Those up to 8 items still get a last_refresh stamp without an image, and the scan only selects never-refreshed items, so it never picks them again.",
+   "fix": "Give the delay a lower bound that leaves time for the providers to load, e.g. random.uniform(120, 3600), and update the test that expects (0, 3600)."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The smaller batch is passed as an explicit limit by the missing metadata scan only. The default of _get_scan_batch stays 25, so the playlist refresh keeps its batch, and the MusicBrainz link run passes its own limit.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 1141
+  },
+  {
+   "fact": "An overdue hourly task uses the initial delay even when it has a last run, so the random delay also applies to existing installs. A run within the last hour keeps its hourly rhythm instead.",
+   "file": "music_assistant/controllers/tasks/helpers.py",
+   "line": 130
+  },
+  {
+   "fact": "A stored schedule takes precedence over the registered default, so the one-time settings migration is what moves existing installs to hourly. It leaves the enabled flag, weekly schedules and daily intervals above one day alone.",
+   "file": "music_assistant/controllers/tasks/helpers.py",
+   "line": 170
+  },
+  {
+   "fact": "The playlist refresh and the thumbnail cleanup still use the shared random daily schedule, so their timing is unchanged.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 667
+  }
+ ],
+ "unread": [],
+ "summary": "The hourly scan, its smaller batch and the one-time schedule migration hold up. One minor point: the first run can start before the providers are loaded.",
+ "request_id": "server-9617-issue-8236900647",
+ "seconds": 84.63720070900001,
+ "credits": 103.15726
+}
