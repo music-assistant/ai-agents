@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7d4e132dd47f27be463f3f56285a6dea725d99d9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 667,
+   "explanation": "The docstring of the private method `_run_upnp_search` grew from one line to a full parameter list. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Keep the one-line docstring; the comment at the call site already explains what a None source address means."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_run_upnp_search` is only called from the discovery cycle, which passes both `source_ip` and `target`, so making those parameters required breaks no other caller.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 650
+  },
+  {
+   "fact": "The parallel searches share one `seen_results` set, and the check and the add run without an await between them, so an identical response arriving on two networks is dispatched once.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 683
+  },
+  {
+   "fact": "Responses from parallel searches still reach a provider one at a time, because each dispatch holds that provider's lock. The DLNA, Roku and Samsung callbacks therefore never run concurrently from these searches.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 715
+  },
+  {
+   "fact": "With a concrete IPv4 bind IP only that address is searched from, and with an IPv6 bind IP the list is empty, so the search falls back to the network the OS picks, as before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 411
+  }
+ ],
+ "unread": [],
+ "summary": "The per-network UPnP search looks sound: existing callers are unaffected, and both the bind IP setting and the OS fallback are handled. One minor docstring style point.",
+ "request_id": "server-9608-issue-8231389676",
+ "seconds": 91.96617401900001,
+ "credits": 125.50612
+}
