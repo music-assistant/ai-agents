@@ -1,0 +1,122 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "391e1f855988bf45d8f09b24f5bdf8191ece6707",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR newly documents return_url and redirect_to for /auth/login. A valid but untrusted return_url is answered with success and confirm_return_url only, until the request is repeated with return_url_confirmed. Neither field is in the API docs, and neither is the new 429, so a client built from them can take that answer for a completed login.",
+    "file": "music_assistant/controllers/webserver/api_docs.py",
+    "line": 755
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An empty code_challenge without a method does pass the check, but only a broken client sends that. The sign-in page drops empty values, and a client that names S256 with an empty challenge is refused. On /auth/authorize the result is a code nobody can redeem, so it fails safely.",
+    "file": "music_assistant/controllers/webserver/controller.py",
+    "line": 2213
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No test in the repository runs the JavaScript of login.html, and the existing passkey test checks the same page by its text too. The server side of both request paths is covered by behaviour tests, and the page's code passes the challenge on correctly in both.",
+    "file": "tests/controllers/webserver/test_passkey_sign_in_page.py",
+    "line": 813
+   },
+   {
+    "ids": [
+     "B4",
+     "B5",
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, where the review guidelines ask for a single line. This is style only.",
+    "file": "music_assistant/controllers/webserver/controller.py",
+    "line": 2205
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Serve /.well-known/oauth-protected-resource/mcp and /.well-known/oauth-authorization-server on an https External URL only.",
+    "status": "not-applicable",
+    "evidence": "The PR description says this is the first step for signing in to the MCP server; it adds no OAuth endpoints."
+   },
+   {
+    "requirement": "Clients identify with a client ID metadata document, with POST /oauth/register for clients without one.",
+    "status": "not-applicable",
+    "evidence": "Outside the first step the PR description covers."
+   },
+   {
+    "requirement": "GET /oauth/authorize: the existing sign-in, then a consent page naming the client.",
+    "status": "not-applicable",
+    "evidence": "The endpoint is left for later. This PR only prepares the existing sign-in to return a one-time code (music_assistant/controllers/webserver/controller.py:1510)."
+   },
+   {
+    "requirement": "POST /oauth/token: authorization code with PKCE S256, optional refresh; reuse PendingLoginStore and verify_pkce.",
+    "status": "not-applicable",
+    "evidence": "The endpoint is left for later. This PR adds redeem_sign_in_code for code inside the server, on top of the existing stores and verify_pkce (music_assistant/controllers/webserver/auth.py)."
+   },
+   {
+    "requirement": "WWW-Authenticate on 401 carries resource_metadata.",
+    "status": "not-applicable",
+    "evidence": "Outside the first step the PR description covers."
+   },
+   {
+    "requirement": "Tests for the full flow with a registered client.",
+    "status": "not-applicable",
+    "evidence": "Client registration is not part of this PR. The one-time code flow it adds is tested in tests/controllers/webserver/test_sign_in_page.py:220."
+   },
+   {
+    "requirement": "The token an assistant gets is a regular Music Assistant token named after the client, visible and revocable in the existing token list.",
+    "status": "not-applicable",
+    "evidence": "No assistant gets a token through this PR; that belongs to the later token endpoint."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The one-time code works across all three sign-in methods, and existing clients can still sign in as before. There's one gap in the API docs to fix.\n\n**Requested changes**\n\n1. [PROBLEM] A client following the `/auth/login` docs could mistake a request to confirm the return address for a completed sign-in (see the comment on `api_docs.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/webserver/api_docs.py",
+    "line": 755,
+    "body": "[PROBLEM] When the return address is valid but not trusted, the server replies with `success: true` and `confirm_return_url: true`, but no redirect address, token or code. Document `confirm_return_url` in the response and explain that once the user confirms the address, the client needs to repeat the request with `return_url_confirmed: true`. Add the new 429 response to the docs too, then update the OpenAPI snapshot.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "First step of music-assistant/backlog#383: the sign-in page can return a one-time code (PKCE S256) instead of a token, and code inside the server can redeem it for the user. The OAuth endpoints, client registration and consent page are not included.",
+    "draft": null
+   }
+  },
+  "summary": "The one-time code sign-in works and leaves existing sign-ins unchanged. One problem: the API docs leave out the confirmation step for an untrusted return address."
+ },
+ "request_id": "server-9590-issue-8204344641",
+ "seconds": 73.37261698500001,
+ "credits": 64.9759
+}
