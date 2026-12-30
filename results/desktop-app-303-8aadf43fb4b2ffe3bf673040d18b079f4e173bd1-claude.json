@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8aadf43fb4b2ffe3bf673040d18b079f4e173bd1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "packaging/msix/build-msixupload.ps1",
+   "line": 128,
+   "explanation": "Microsoft's package version rules don't allow 0 as the first part of a Store version, but this check only rejects 0.0.0. The app's releases are 0.x (such as 0.7.2), so the script would build and verify a 0.7.2.0 package that Partner Center should reject.",
+   "fix": "Map releases to a Store version with a non-zero first part that always increases, or fail when the major version is 0. Do the same in stage-msix.ps1."
+  },
+  {
+   "severity": "problem",
+   "file": "packaging/msix/README.md",
+   "line": 40,
+   "explanation": "The documented two-architecture command fails. `pwsh -File` passes `x64,arm64` as one literal string, so `-StagingDirs` gets a single path that doesn't exist and Resolve-Path throws; the array passed to `-SymbolFiles` isn't bound as an array either.",
+   "fix": "Call the script from a PowerShell session with `& packaging/msix/build-msixupload.ps1 ...`, or use `pwsh -Command`."
+  },
+  {
+   "severity": "problem",
+   "file": ".github/workflows/build-packages.yml",
+   "line": 416,
+   "explanation": "The MSIX jobs are part of the reusable workflow that `update-homebrew` in build-release.yml needs. If an MSIX leg or this bundle job fails, for example because of the WinApp CLI, the Homebrew update is skipped even though the normal release assets were uploaded.",
+   "fix": "Move the MSIX jobs to a separate reusable workflow that `update-homebrew` doesn't depend on."
+  },
+  {
+   "severity": "minor",
+   "file": "src-tauri/src/settings.rs",
+   "line": 842,
+   "explanation": "Once a user has turned the startup task off in Windows, only Windows Settings can turn it back on. This message says so, but settings.html only shows \"Failed to save setting\" and logs the returned error, so the toggle flips back without telling the user what to do.",
+   "fix": "Show a translated message for this case in the settings window."
+  },
+  {
+   "severity": "minor",
+   "file": "packaging/msix/stage-msix.ps1",
+   "line": 105,
+   "explanation": "RUSTFLAGS is split on spaces, so a local build fails when the repository, Cargo home or user profile path contains one, such as `C:\\Users\\Jane Doe`.",
+   "fix": "Pass the flags through CARGO_ENCODED_RUSTFLAGS, separated by the 0x1f character."
+  },
+  {
+   "severity": "minor",
+   "file": "src-tauri/src/lib.rs",
+   "line": 2448,
+   "explanation": "Windows can redirect new AppData files of a packaged app to its private package folder, while \"Open log file\" passes the normal AppData path to an external editor. The editor may then not find the log; this can't be settled by reading the code and needs a test in an installed MSIX.",
+   "fix": "Test the tray item in the installed package, and open the redirected path in MSIX builds if it fails."
+  },
+  {
+   "severity": "minor",
+   "file": "CONTRIBUTING.md",
+   "line": 231,
+   "explanation": "This still says that Windows builds have the \"Check for updates\" tray item and use Tauri's updater, which isn't true for MSIX builds. The guide also doesn't mention the new MSIX workflow artifact.",
+   "fix": "Add the MSIX exception and link to packaging/msix/README.md."
+  },
+  {
+   "severity": "minor",
+   "file": "packaging/msix/stage-msix.ps1",
+   "line": 56,
+   "explanation": "`Resolve-MsixVersion` is copied in full into both packaging scripts. A change to the version rules in only one of them would give the symbols and the package different versions.",
+   "fix": "Move the function to a small shared script that both load."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every update check goes through `check_for_updates`, which returns for MSIX before it calls `updater_builder()`, so leaving the updater plugin unregistered is safe.",
+   "file": "src-tauri/src/lib.rs",
+   "line": 544
+  },
+  {
+   "fact": "Only the value \"msix\" maps to the new distribution. All other values keep their earlier mapping, so other builds still register the updater and show the tray item.",
+   "file": "src-tauri/src/lib.rs",
+   "line": 182
+  },
+  {
+   "fact": "The bundled pages already await `get_settings`, so running the command off the main thread doesn't change how they use it.",
+   "file": "src-tauri/resources/settings.html",
+   "line": 1115
+  },
+  {
+   "fact": "The new autostart branch only runs in Windows MSIX builds. Other builds still reach the Flatpak or autostart plugin code.",
+   "file": "src-tauri/src/settings.rs",
+   "line": 879
+  }
+ ],
+ "unread": [
+  {
+   "file": "packaging/msix/Assets/*.png",
+   "why": "The 35 new icons are binary files; the diff has no readable content for them and the images were not opened."
+  }
+ ],
+ "summary": "Three problems: 0.x versions don't meet the Store's version rules, the documented two-architecture command fails, and an MSIX failure blocks the Homebrew update. There are also five minor points.",
+ "request_id": "desktop-app-303-push-8aadf43fb4b2",
+ "seconds": 167.32611643999996,
+ "credits": 132.10724
+}
