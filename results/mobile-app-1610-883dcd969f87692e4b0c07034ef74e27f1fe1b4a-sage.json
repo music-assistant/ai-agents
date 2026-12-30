@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "883dcd969f87692e4b0c07034ef74e27f1fe1b4a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 611,
+   "explanation": "The first press has already gone to `super.onMediaButtonEvent`, where Android starts its delayed single-tap play/pause; returning true on the second press never cancels it, so a double press seeks forward and also toggles play/pause. Handle both presses in the app (delay the single tap and cancel it on the second press) and test the sequence through `onMediaButtonEvent`, since the current test only covers the timing helper.",
+   "principle": "Fix a problem at its root cause and correct owning location, not with a workaround.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 669,
+   "explanation": "Dropping the `autoHostActive` check makes headset and Bluetooth Next/Previous keys seek instead of changing the item for long-form content outside the car too. This goes beyond the notification layout, and the description neither mentions it nor lists it as an additional change; move it to its own PR or state it explicitly.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 98,
+   "explanation": "The KDoc says long-form keeps Next/Previous advertised on every surface, but the function removes both flags for `MediaSurface.PHONE`. Correct it to say they are advertised only on the car surface.",
+   "principle": "Docstrings must tell the caller what the method does, and comments must describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "docs/ANDROID-AUTO.md",
+   "line": 255,
+   "explanation": "The text says the skip actions stay advertised to headsets and Bluetooth remotes, but there is one shared session and its flags are removed whenever no car host is active. Those keys work only because `onMediaButtonEvent` intercepts them, so the documentation should say that.",
+   "principle": "Documentation and comments must describe current behavior accurately.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "The KDoc cites \"reviewer model, PR #1610\", which is review history and tells a caller nothing about the function. Keep the four-slot reason and drop the reference.",
+   "principle": "Comments describe current behavior, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 120,
+   "explanation": "`previous` is nullable and `order` has null branches in both layouts, but the only production caller and all the tests pass a non-null value. Make it non-null and remove the unused branches.",
+   "principle": "Prefer not introducing abstraction or speculative flexibility without a real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt",
+   "line": 605,
+   "explanation": "This new comment about seek commands sits above the unchanged `play_pause` handler, which has nothing to do with seeking, so it misleads readers. Remove it.",
+   "principle": "Only use comments to explain complex, multi-line blocks of code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1610-push-883dcd969f87",
+ "seconds": 67.60264268399999,
+ "credits": 67.89402
+}
