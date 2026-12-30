@@ -1,0 +1,109 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a3826f543bd862afb15342b914d1880cadb6ea1e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Only the multivariant playlist of a passed through item names media.m3u8, so no player asks for it on another stream. If one did, it would get the same valid playlist as index.m3u8, so nothing goes wrong in normal use.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 2887
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "1024 kbit/s is the most a Dolby Digital Plus frame of 1536 samples holds at 48 kHz, as the codec table says. Passthrough counts frames of that size and only takes 48 kHz files, so the comment fits this use.",
+    "file": "music_assistant/helpers/ffmpeg.py",
+    "line": 109
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The PR rewrites and lengthens the docstring of a private helper, which has several paragraphs and a parameter list. The team's review guidelines ask for one line there.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 4582
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The route overview still lists only index.m3u8, init.mp4 and the segments, and so does the part list at line 526. The new media.m3u8 is described only in the passthrough section, so both lists are now incomplete.",
+    "file": "music_assistant/controllers/streams/README.md",
+    "line": 310
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A player that can play a Dolby Atmos file itself gets the original audio, untouched.",
+    "status": "met",
+    "evidence": "The PR adds the playlist that announces Atmos (music_assistant/controllers/streams/hls_stream.py:406); tests/controllers/streams/test_passthrough.py:315 and :354 cover the untouched frames and the playlist."
+   },
+   {
+    "requirement": "A switch per player for Dolby Atmos files and one for DSD files, off by default and only on players that support it.",
+    "status": "not-applicable",
+    "evidence": "This PR covers only how a passed through Atmos stream is announced; it does not change the setting or add DSD."
+   },
+   {
+    "requirement": "For local files first; a streaming service's Atmos stream can follow, passed on by the server with pacing and never as the service's own address.",
+    "status": "not-applicable",
+    "evidence": "The PR does not change which files qualify; the local file check stays at music_assistant/controllers/streams/passthrough.py:266."
+   },
+   {
+    "requirement": "Without crossfade, DSP, volume normalisation or volume control from Music Assistant.",
+    "status": "not-applicable",
+    "evidence": "The PR does not change the processing of a passed through item."
+   },
+   {
+    "requirement": "When the file, the player or a group does not match, the track gets the normal stream.",
+    "status": "met",
+    "evidence": "Only a stream with a passthrough file gets the new playlist (music_assistant/controllers/streams/controller.py:2884); tests/controllers/streams/test_passthrough.py:436 covers a file without Atmos."
+   },
+   {
+    "requirement": "Passthrough is always per item, never in the flow stream.",
+    "status": "met",
+    "evidence": "Unchanged by the PR; tests/controllers/streams/test_passthrough.py:685 covers it, and a live HLS stream answers media.m3u8 with a 404 (music_assistant/controllers/streams/controller.py:3332)."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8199436942",
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The code looks good and leaves other streams unchanged. We have one documentation change to request.\n\n**Requested changes**\n\n1. [PROBLEM] The HLS route overview and the list of stream parts in `music_assistant/controllers/streams/README.md` (lines 310 and 526) both leave out `/media.m3u8`. Please add it to both lists in this PR, as required by our [documentation guidelines](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md), and note that live HLS streams return a 404 for it.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos soundbar with Dolby Atmos",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Announces Dolby Atmos in the HLS playlist of a passed through local file, so a soundbar plays its height channels. DSD and streaming services are not part of it.",
+    "draft": null
+   }
+  },
+  "summary": "The Atmos playlist works as intended and was tested on real Sonos soundbars. One problem remains: two lists in the streams README leave out the new media.m3u8."
+ },
+ "request_id": "server-9582-issue-8231878084",
+ "seconds": 58.522648833000005,
+ "credits": 47.31506
+}
