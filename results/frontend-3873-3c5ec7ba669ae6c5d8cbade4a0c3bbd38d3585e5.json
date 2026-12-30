@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3c5ec7ba669ae6c5d8cbade4a0c3bbd38d3585e5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 709,
+   "explanation": "The hide action is added to every single-track context menu, including ordinary library tracks and tracks shown while an admin views another user's statistics. Pass an explicit statistics context flag and enable it only for the current user's statistics."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/statistics/StatisticsTopItemsTable.vue",
+   "line": 64,
+   "explanation": "The table rows still handle only clicks, so right-click and long-press cannot open the app's context menu. This also makes hiding a track from the Tracks tab impossible."
+  },
+  {
+   "severity": "critical",
+   "file": "src/views/StatisticsView.vue",
+   "line": 213,
+   "explanation": "The management button checks library.read instead of library.write and ignores includesOtherUsers. Read-only users and admins viewing other users' statistics are consequently offered management of their own hidden tracks."
+  },
+  {
+   "severity": "critical",
+   "file": "src/plugins/router.ts",
+   "line": 222,
+   "explanation": "The new route has no library.write scope requirement, and the hidden-tracks view renders its unhide controls unconditionally. Users without write permission can therefore reach these controls directly through the URL even if the management button is hidden."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+   "line": 29,
+   "explanation": "The success toast lacks the required Undo action. It should allow the user to show the track again and refresh statistics without navigating to the management page."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+   "line": 27,
+   "explanation": "The hide call discards the track's image, so the API always sends null even when the statistics mapping contains artwork. This loses the thumbnail needed by the hidden-tracks view, particularly for non-library tracks."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+   "line": 14,
+   "explanation": "The PR adds no tests despite the explicit requirement. Cover menu availability by statistics context and permission, table interactions, hide/undo/unhide feedback, and refresh behavior after successful changes."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 4,
+   "explanation": "The new ItemMapping import is unused and should be removed."
+  }
+ ],
+ "request_id": "frontend-3873-push-3c5ec7ba669a",
+ "seconds": 28.798249882999997,
+ "credits": 28.78736
+}
