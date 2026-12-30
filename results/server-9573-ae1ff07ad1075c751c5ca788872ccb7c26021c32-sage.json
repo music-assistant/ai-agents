@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ae1ff07ad1075c751c5ca788872ccb7c26021c32",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 1592,
+   "explanation": "This checks only that the leader has an `active_group`, not that the detached player belongs to that group. A player synced by hand to a member of a playing universal group is therefore removed from its leader when it drops off the network, and nothing adds it back because the universal group never held it; check that the group counts this player in (`counts_in`) before removing it.",
+   "principle": "Review for correctness and for docs the change makes wrong: the AirPlay README in this PR says players synced by hand stay together.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 2130,
+   "explanation": "`group_id` is the leader's group even when the joiner is only synced by hand to a universal group member, so a failed attempt from its existing re-join series (whose group id is None) schedules a second series from inside the running task. `cancel_group_rejoin` skips the current task and `_rejoin_task` is then overwritten, so the original retry loop keeps running untracked and a user stop can no longer cancel it; only use the group id when that group counts the joiner in.",
+   "principle": "Manage background asyncio tasks: keep a reference to each created task, and track and cancel it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 831,
+   "explanation": "Whether a removal is an automatic drop-off or a user request is guessed from whether the member is already in `_away_member_ids`, but a member that was offline before the group formed, or that its leader released before it went unavailable, is never recorded there. If the leader then drops off while the group is powered on, that member is listed again and the user's first attempt to remove it is silently ignored; have the automatic cleanup path signal the drop-off explicitly instead of inferring it from call order.",
+   "principle": "Fix a problem at its root cause and correct owning location, not with a workaround.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  }
+ ],
+ "request_id": "server-9573-issue-8208676579",
+ "seconds": 241.08569339800002,
+ "credits": 173.8412
+}
