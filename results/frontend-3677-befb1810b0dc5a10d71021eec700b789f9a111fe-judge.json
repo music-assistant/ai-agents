@@ -1,0 +1,159 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "befb1810b0dc5a10d71021eec700b789f9a111fe",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "PlayerFullscreen now renders everything inside PlayerFullscreenPanel. Both new tests stub only v-dialog and v-card, so shallowMount drops the panel's slot and LyricsViewer is never found. No global setting renders stub slots, so both tests fail at their first props() call on the merged code.",
+    "file": "tests/layouts/PlayerFullscreen.test.ts",
+    "line": 588
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The shared afterEach no longer calls vi.unstubAllGlobals(), but mountControls still stubs innerWidth and relies on that cleanup, as its own comment says. No setup file or config restores it, so the narrow width leaks into the tests that follow.",
+    "file": "tests/layouts/PlayerFullscreen.test.ts",
+    "line": 308
+   },
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap is real, but a row is dropped only when the line has no start and its first word is untimed while a later one is timed. A word-level document with no timings at all is equally unusual. Nothing in the PR shows a source that produces either.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 60
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The highlight sticks only when a timed word has no end and the token right after it has no start. That mix is allowed by the types, but nothing shows it occurring in normal use.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 140
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A line whose words are all untimed would stay dimmed while active, but this needs a document that mixes timed words with untimed word lists. Lines without a word list already render at line level.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 70
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The position watcher was already non-immediate before this PR, and the parent's clock had already set the position before the viewer mounted. Opening lyrics on a paused track therefore behaved the same way before, and it corrects itself when playback resumes.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 540
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The check only covers a registered getter. The elapsed-time composable falls back to the queue position while that getter returns undefined, so the docstring's claim is too strong.",
+    "file": "src/composables/lyrics/useWordLyricsClock.ts",
+    "line": 12
+   },
+   {
+    "ids": [
+     "A3",
+     "B2",
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "usePlayerClock is an alias of accurateTime that only the tests read. Both views use accurateTime alone, and LyricsViewer passes its own wordMode to the clock.",
+    "file": "src/composables/lyrics/useWordLyricsClock.ts",
+    "line": 27
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The existing SendspinPlayer tests don't cover the clock registration, the conversion to seconds or the removal on unmount. The registry and its consumers are tested separately.",
+    "file": "src/components/SendspinPlayer.vue",
+    "line": 304
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Reply on each review thread with what was done to fix it, then resolve the conversations.",
+    "raised_by": [
+     "issue-7929701576"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Land this together with its paired server PR #9263.",
+    "raised_by": [
+     "review-4965312176"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @Schnurzel700! Word highlighting and the line-by-line fallback look good, but the fullscreen player tests need two fixes against the current `main` branch. This still needs to land together with [server PR #9263](https://github.com/music-assistant/server/pull/9263).\n\n**Requested changes**\n\n1. [CRITICAL] Both new fullscreen clock tests fail because they never render the lyrics viewer (see the comment on `PlayerFullscreen.test.ts` at line 588).\n2. [PROBLEM] The screen width set by the controls row tests carries over into later tests (see the comment on `PlayerFullscreen.test.ts` at line 308).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "tests/layouts/PlayerFullscreen.test.ts",
+    "line": 588,
+    "body": "[CRITICAL] The fullscreen player now puts its content inside `PlayerFullscreenPanel`, so replacing only `v-dialog` and `v-card` in these tests leaves the lyrics viewer out entirely. Both tests fail as soon as they try to read what the player passed to the viewer. Here and in the word clock test at line 652, use `PlayerFullscreenPanel: { template: \"<div><slot /></div>\" }` instead, as the other tests do, and remove the `$vuetify` mock.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/layouts/PlayerFullscreen.test.ts",
+    "line": 308,
+    "body": "[PROBLEM] The controls row tests simulate a narrow screen, but the shared cleanup no longer restores the original width. That leaves later tests running at the simulated width too. Restore the shared cleanup here so each test starts with the original screen width.",
+    "suggestion": "  wrapper = undefined;\n  vi.unstubAllGlobals();"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two new fullscreen player tests fail on the merged code, and a removed cleanup step leaks a fake screen width between tests. The lyrics code itself has only minor points left."
+ },
+ "request_id": "frontend-3677-push-befb1810b0dc",
+ "seconds": 116.090015394,
+ "credits": 105.7071
+}
