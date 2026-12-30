@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "befb1810b0dc5a10d71021eec700b789f9a111fe",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/layouts/PlayerFullscreen.test.ts",
+   "line": 588,
+   "explanation": "Merged onto the base branch, `PlayerFullscreen` renders inside `PlayerFullscreenPanel`, but this test and the word clock test (line 652) still stub `v-dialog` and `v-card`. `shallowMount` then stubs the panel without its slot, so `LyricsViewer` is never found and both tests fail at their first `viewer().props(...)` call.",
+   "fix": "In both tests, stub `PlayerFullscreenPanel: { template: \"<div><slot /></div>\" }` like the other tests in this file, and drop the `v-dialog` and `v-card` stubs and the `$vuetify` mock."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 26,
+   "explanation": "`usePlayerClock` is only an alias of `accurateTime` and only the tests read it. The comment says the elapsed-time composable reads it, but `LyricsViewer` passes its own `wordMode` there.",
+   "fix": "Remove the alias and its comment, return only `accurateTime`, and drop the matching test assertions."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`LyricsViewer` is the only production caller of `useLyricsElapsedTime`, and its player clock switch is `wordMode`, so line-synced lyrics stay on the queue clock.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 227
+  },
+  {
+   "fact": "The fullscreen player and both party layouts now pass `active` instead of `position`. The viewer runs its own clock when no position is given, so no view loses its timing.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 226
+  },
+  {
+   "fact": "The third `getTrackLyrics` value is added at the end of the tuple. The three callers that use the result read the first two values by position as before, and the party prefetch ignores the result.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2031
+  },
+  {
+   "fact": "`resolveQueueElapsedTime` is unchanged, so the player timeline and the transcript sync toggle keep the queue position.",
+   "file": "src/helpers/activeElapsedTime.ts",
+   "line": 142
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: two fullscreen player tests stub the old dialog and fail once merged onto the base branch. One minor point: an unused alias with a misleading comment.",
+ "request_id": "frontend-3677-push-befb1810b0dc",
+ "seconds": 95.47788319399999,
+ "credits": 119.26616
+}
