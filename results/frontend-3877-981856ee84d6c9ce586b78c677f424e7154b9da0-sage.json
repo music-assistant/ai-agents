@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "981856ee84d6c9ce586b78c677f424e7154b9da0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
+   "line": 250,
+   "explanation": "`updateAll` still picks its targets with `hasCommunityUpdate`, which is now also true for a step back, while the button and its count exclude step backs through `countCommunityUpdates`. With two real updates and one step back, a server that skips the step back triggers a false \"update_all_failed\" error toast, and one that includes it makes \"Update all\" silently downgrade that provider; exclude step backs here and in `isUpdating`, confirm the server's no-domain update skips them, and add a test for the mix.",
+   "principle": "Show accurate feedback on every user-triggered API call: toast.success on success and toast.error on failure.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/community_catalog.ts",
+   "line": 88,
+   "explanation": "`isCommunityPrerelease` only matches the one pre-release the catalog currently lists, so an installed pre-release 1.3.0 loses its tag as soon as pre-release 1.4.0 is out, although the PR says an installed pre-release is tagged. The new helper also has no colocated unit test, which would cover this case.",
+   "principle": "New composables and helpers ship with Vitest unit tests that cover edge cases.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 2194,
+   "explanation": "`prereleases` and `prerelease_version` are optional so that a server without pre-releases still works, and a test covers \"the server does not know them\". The paired server release always sends these fields, so declare them as required (`boolean` and `string | null`) and drop the older-server case.",
+   "principle": "The frontend ships in lockstep with the server, so never add an older-server fallback; wire fields of the paired server release may be assumed present.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/settings/catalog/CatalogEntryDialog.vue",
+   "line": null,
+   "explanation": "This PR grows the dialog to 429 lines, past the project's component size limit, by adding the step-back and version-tag logic inline. Move the version and update lines, with their computed properties, into a focused sub-component.",
+   "principle": "Keep components under 300 to 400 lines and split them into focused sub-components when they grow.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  }
+ ],
+ "request_id": "frontend-3877-issue-8226156764",
+ "seconds": 64.46517403899999,
+ "credits": 70.18604
+}
