@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1cac0cc19d462969ebb160c4ffea6a2d237b572d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1191,
+   "explanation": "Some players set themselves to playing right after the play command (e.g. `hass_players/player.py:327`, `alexa/__init__.py:465`). If that update is handled before the first audio chunk marks the item as served, this check drops the start report and nothing re-sends it, so now-playing can wait for the next 30-second report; how often this happens can't be settled by reading.",
+   "fix": "If a start report is skipped because the item isn't served yet, send it once `mark_item_served` runs for the current item, and add a test for that order."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1283,
+   "explanation": "The four-line comment partly describes the change (\"also needs\", \"existing record_play path\") instead of the current rule, and is longer than the condition needs.",
+   "fix": "Shorten it to one or two lines, e.g. \"Now-playing updates: announce starts and stops that don't count as a play. Fully played ones are left out, as a short track is fully played at position zero.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared helper only sends now-playing when `is_playing` is true and the track differs from the one already shown, so the added stop and pause reports send nothing to existing services.",
+   "file": "music_assistant/helpers/scrobbler.py",
+   "line": 133
+  },
+  {
+   "fact": "The helper only scrobbles fully played reports, and the tracker only adds reports that are not fully played, so an added report never submits a scrobble itself.",
+   "file": "music_assistant/helpers/scrobbler.py",
+   "line": 73
+  },
+  {
+   "fact": "The `MEDIA_ITEM_PLAYED` event is still sent only when `record_play` is true, so external clients get the same events as before.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1271
+  },
+  {
+   "fact": "The plugin hook is already documented to fire on every playback state or item change, including pause and skip, so the added reports fit its contract.",
+   "file": "music_assistant/models/plugin.py",
+   "line": 80
+  }
+ ],
+ "unread": [],
+ "summary": "The tracker now reports starts and stops to scrobblers without extra scrobbles, and the earlier stream error, test and README points are resolved. Two minor points remain: a start report that may be dropped on some players, and a long comment.",
+ "request_id": "server-9577-push-1cac0cc19d46",
+ "seconds": 186.805642706,
+ "credits": 121.83852
+}
