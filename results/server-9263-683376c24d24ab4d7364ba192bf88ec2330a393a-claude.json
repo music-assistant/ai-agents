@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "683376c24d24ab4d7364ba192bf88ec2330a393a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1567,
+   "explanation": "A sync group led by a player on Sendspin copies that leader's elapsed time but never reports `ACCURATE_TIME`, because the flag is in neither `EXTRA_FEATURES_FROM_MEMBERS` nor `FEATURES_FROM_LEADER` in `sync_group/constants.py`. Clients therefore can't tell that the group's position is as accurate as the same player's on its own.",
+   "fix": "Add `PlayerFeature.ACCURATE_TIME` to `FEATURES_FROM_LEADER` in `music_assistant/providers/sync_group/constants.py`, so only an active leader supplies it. Adjust that set's comment, list the feature in the sync group README and add a test."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several timestamps keeps only the first one, but the code creates one line per timestamp and shifts the word timings to match.",
+   "fix": "Say that a line with several timestamps is repeated for each one, with its word timings shifted."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "AI radio is the only in-server caller that unpacks the result of `metadata.get_track_lyrics`, and it now unpacks three values.",
+   "file": "music_assistant/providers/ai_radio/rendering.py",
+   "line": 811
+  },
+  {
+   "fact": "Music Quiz only calls `get_track_lyrics` to prefetch lyrics and ignores the result, so the third item doesn't affect it.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1608
+  },
+  {
+   "fact": "FeiNiu removes the offset tag while shifting its timestamps, before it normalizes the synced lyrics, so the new offset handling in `normalize_lrc_lyrics` doesn't apply it twice.",
+   "file": "music_assistant/providers/feiniu_music/lyrics.py",
+   "line": 44
+  },
+  {
+   "fact": "Normalizing drops the offset tag line after applying it, so normalizing stored lyrics again on a library update doesn't shift them a second time.",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 67
+  },
+  {
+   "fact": "`ACCURATE_TIME` is only copied from the active output protocol, so an idle linked Sendspin output doesn't make a player claim accurate timing.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 1080
+  },
+  {
+   "fact": "`API_SCHEMA_VERSION` goes from 148 to 149 in the merged code, which covers the new `word_lyrics` field and the three-item lyrics response.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: sync groups led by a Sendspin player don't pass on the new accurate-timing flag. There is also one minor docstring mismatch; the lyrics parsing, storage and provider changes look sound.",
+ "request_id": "server-9263-push-683376c24d24",
+ "seconds": 166.94346153799998,
+ "credits": 156.98446
+}
