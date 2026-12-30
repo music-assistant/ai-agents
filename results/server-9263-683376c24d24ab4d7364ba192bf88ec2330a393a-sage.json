@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "683376c24d24ab4d7364ba192bf88ec2330a393a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several line timestamps \"keeps the first one\", but the code emits one copy of the line per timestamp with shifted word timings, and test_parse_enhanced_lrc_repeats_word_lines_for_each_timestamp asserts that. Describe the actual behavior so callers are not misled.",
+   "principle": "Docstrings must tell the caller what the method does and describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 22,
+   "explanation": "Only the YAML 1.1 bool resolver is removed, so other unquoted lyric text is still converted: `4:20` becomes \"260\" (base-60 int), and `null` or a date is silently dropped by _text(). Also drop the null and timestamp resolvers and stop base-60 numbers from resolving, so that lyric text stays text.",
+   "principle": "Never silently swallow errors or anomalous data; don't collapse them into None or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 231,
+   "explanation": "The regex already guarantees an optionally signed run of digits, so this ValueError branch only triggers on an offset thousands of digits long, and its comment refers to a provider that validates the tag, which this PR does not add. Drop the try/except and the comment.",
+   "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 32,
+   "explanation": "This import is only reflowed from one line to several; no name is added or removed. Revert it to keep unrelated formatting churn out of the diff.",
+   "principle": "Keep pull requests small and single-purpose, without unrelated changes.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-9263-push-683376c24d24",
+ "seconds": 133.65248132,
+ "credits": 106.57392
+}
