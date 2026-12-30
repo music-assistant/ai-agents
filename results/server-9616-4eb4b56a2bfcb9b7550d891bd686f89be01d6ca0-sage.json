@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4eb4b56a2bfcb9b7550d891bd686f89be01d6ca0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 481,
+   "explanation": "`priority=True` applies to every caller of `schedule_update_metadata`, but some bulk readers still use the default `allow_update_metadata=True`: `_tracks_from_seeds` in smart_playlist (`ctrl.get(item_id, provider)` per seed) and `_collect_images_from_smart_playlist_rules` in playlist_metadata (`artists.get`/`albums.get` per seed). Evaluating a smart playlist or building its artwork can therefore queue lookups for seeds nobody opened ahead of the item the user did open, which contradicts the new README text; pass `allow_update_metadata=False` there too.",
+   "principle": "A controller's README must describe the design as it is now, and a change that makes it wrong or incomplete must be corrected in the same PR; here the README says code that reads many items for a list passes `allow_update_metadata=False`.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/fanarttv/__init__.py",
+   "line": 220,
+   "explanation": "The new private helper `_read_data` has a multi-line docstring with a parameter list that only restates its two obvious arguments. A one-line docstring is enough.",
+   "principle": "Keep docstrings brief and useful to the caller: a single line is fine for simple functions, and private-method docstrings should not run longer than one line or carry parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9616-issue-8236875100",
+ "seconds": 144.446867526,
+ "credits": 133.8998
+}
