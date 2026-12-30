@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "58c6a82efac94dc61e1f5381b5f5358b50b6688f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The saved level is restored unconverted and sent on the Samsung scale at stream start, so a saved 57 that played at about 20 now plays at 57. Nothing in the config migrations or the provider converts it. The description mentions this but gives no reason a conversion can't be done, and the formula exists in this PR. It is a problem rather than critical: it only affects Samsung devices whose volume AirPlay owns, and setting the volume once corrects it.",
+    "file": "music_assistant/providers/airplay/provider.py",
+    "line": 680
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The duck still counts 0.3 dB per point, while a Samsung device going from 5 to 25 now rises about 10.7 dB instead of 6 dB. The docstring accepts this as an approximation, and it only makes the music under an announcement somewhat louder.",
+    "file": "music_assistant/providers/airplay/announce.py",
+    "line": 448
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The Samsung volume conversion looks sound and is covered by tests, and other AirPlay speakers keep their existing scale. There's one change needed for existing installations.\n\n**Requested changes**\n\n1. [PROBLEM] Samsung speakers whose volume is controlled only over AirPlay can start much louder on the first playback after the update (see the comment on `stream.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/airplay/stream.py",
+    "line": 2297,
+    "body": "[PROBLEM] The volume saved by earlier versions is still on the old scale, but playback now starts at that number on the Samsung speaker's own scale. For example, a saved volume of 57 used to play at about 20 and will now start at 57. Use the conversion already in this PR to migrate saved Samsung volume levels, mark the migration as complete so it never runs twice, and add a test for it.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "Samsung soundbar or speaker with AirPlay",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The Samsung volume conversion is sound, but levels saved by earlier versions need a one-time conversion to avoid suddenly loud playback. A test on a real Samsung device is still to come."
+ },
+ "request_id": "server-9598-issue-8218421800",
+ "seconds": 66.53166774799999,
+ "credits": 56.45404
+}
