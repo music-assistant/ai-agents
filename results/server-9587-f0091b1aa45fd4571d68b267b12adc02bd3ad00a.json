@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f0091b1aa45fd4571d68b267b12adc02bd3ad00a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1088,
+   "explanation": "When `left_out` makes a native AirPlay leader choose AirPlay over its preferred Sendspin bridge to retain a native-only member, playback still selects Sendspin because `_get_grouped_output_protocol` checks only audio protocols. The new planner test checks grouping calls but not playback, which leaves that member silent; preserve the selected native output through playback selection."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/players/test_grouping_plan.py",
+   "line": 885,
+   "explanation": "This test constructs two attached Sendspin protocols on one player, but `protocol_linking.py` explicitly prevents that, even when the existing client is unavailable. The advertised bridge fallback therefore cannot work through real registration; cover it with a scenario using the actual attachment lifecycle and resolve the conflict with the one-protocol-per-domain invariant."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1044,
+   "explanation": "A fresh-start regroup passes only the current audio protocol's members to `_translate_adds`, so `_leads_others` rejects the new selection whenever the leader also has native followers. For example, a Sonos leader with a native-only follower and an AirPlay follower that gains Sendspin will ignore its preferred Sendspin bridge even though the native follower can remain grouped beside it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1029,
+   "explanation": "The new private helpers `_translate_forming`, `_leads_others`, `_playable_output` and `_note_lacks_protocol` have multiline docstrings with parameter lists. Keep private-method docstrings to one line and move any necessary algorithm explanation into a concise inline comment."
+  }
+ ],
+ "request_id": "server-9587-issue-8221384771",
+ "seconds": 36.716938217000006,
+ "credits": 229.78368
+}
