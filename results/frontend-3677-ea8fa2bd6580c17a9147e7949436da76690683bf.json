@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ea8fa2bd6580c17a9147e7949436da76690683bf",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 540,
+   "explanation": "The internal clock initializes synchronously before this non-immediate watcher is registered. Opening lyrics midway through a paused track therefore leaves the sheet positioned offscreen until playback resumes, because no animation frame updates the position."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 60,
+   "explanation": "The timing checks accept a start time on any word, but the line builder only checks the first word. A line with an untimed first token and timed subsequent words disappears entirely, potentially replacing usable LRC lyrics with an empty sheet."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 61,
+   "explanation": "Dropping every line without a timestamp leaves an untimed word-only document empty, even though the fullscreen player marks it as available and the track details can display its text. Preserve the text as static lyrics when the document has no usable timings."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 139,
+   "explanation": "When a word has no end and the following token is untimed, the fallback skips directly to the line end instead of finding the next timed word. The earlier word consequently remains highlighted over subsequent timed words because findActiveWord returns the first match."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "The usePlayerClock alias is only consumed by tests; both production callers use accurateTime, and LyricsViewer passes its own wordMode to the elapsed-time composable. Remove the redundant return value and its misleading comment."
+  }
+ ],
+ "request_id": "frontend-3677-push-ea8fa2bd6580",
+ "seconds": 27.71696598700001,
+ "credits": 47.06364
+}
