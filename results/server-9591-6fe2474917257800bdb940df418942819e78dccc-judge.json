@@ -1,0 +1,119 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6fe2474917257800bdb940df418942819e78dccc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The backlog item lists POST /oauth/register (RFC 7591) for clients without a client ID metadata document. No such route is registered, the server metadata has no registration_endpoint, and handle_authorize refuses any client_id that is not the https URL of a document, so those clients cannot sign in. The description names the clients it covers but does not say registration is dropped or deferred, and the repository's review standards rate an unaddressed part of a linked issue as critical.",
+    "file": "music_assistant/providers/mcp_server/oauth.py",
+    "line": 175
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "_ExpiringStore repeats the expire, cap, get and pop logic of the stores in login_flow.py, and _hash_code is a copy of the helper there. PendingLoginStore only builds PendingLogin entries for login providers, so it cannot hold these requests as it is, and verify_pkce is reused. The duplication is small and causes no wrong behaviour, so sharing it is an optional cleanup.",
+    "file": "music_assistant/providers/mcp_server/oauth.py",
+    "line": 444
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "B4",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private helpers in oauth.py and oauth_clients.py have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/providers/mcp_server/oauth.py",
+    "line": 369
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "`/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server`, served on an https External URL only",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/oauth.py:178 and :197, limited by get_request_issuer in music_assistant/providers/mcp_server/auth.py:55; covered by test_an_app_can_not_sign_in_at_another_address"
+   },
+   {
+    "requirement": "Clients identify with a client ID metadata document; `POST /oauth/register` (RFC 7591) for clients without one",
+    "status": "partly-met",
+    "evidence": "Metadata documents work (music_assistant/providers/mcp_server/oauth_clients.py:35), but the routes at music_assistant/providers/mcp_server/oauth.py:169 have no /oauth/register and the server metadata has no registration_endpoint"
+   },
+   {
+    "requirement": "`GET /oauth/authorize`: the existing sign-in, then a consent page naming the client",
+    "status": "met",
+    "evidence": "handle_authorize and handle_consent_page in music_assistant/providers/mcp_server/oauth.py; covered by test_the_page_says_who_gets_what"
+   },
+   {
+    "requirement": "`POST /oauth/token`: authorization code with PKCE S256, optional refresh; reuse `PendingLoginStore` and `verify_pkce`",
+    "status": "met",
+    "evidence": "handle_token and _redeem_code in music_assistant/providers/mcp_server/oauth.py use verify_pkce. Refresh is optional and left out. App requests are kept in a small store of their own, because PendingLoginStore only holds sign-ins of login providers"
+   },
+   {
+    "requirement": "`WWW-Authenticate` on 401 carries `resource_metadata`",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/oauth.py:503, used in music_assistant/providers/mcp_server/transport.py:108; covered by test_an_app_gets_from_the_refusal_to_the_tools"
+   },
+   {
+    "requirement": "Tests for the full flow with a registered client",
+    "status": "partly-met",
+    "evidence": "tests/providers/mcp_server/test_oauth.py:279 covers the full flow for a client with a metadata document; there is no test with a client registered through /oauth/register"
+   },
+   {
+    "requirement": "The token is a regular Music Assistant token named after the client, visible and revocable in the existing token list",
+    "status": "met",
+    "evidence": "create_token call in handle_token in music_assistant/providers/mcp_server/oauth.py; listing and revoking are covered at tests/providers/mcp_server/test_oauth.py:279"
+   },
+   {
+    "requirement": "Not for a plain http address on the home network, where a token stays the way in",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/auth.py:41; covered by test_an_app_can_not_sign_in_at_another_address"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The sign-in flow for apps with a client ID metadata document is complete and well tested. There's one gap in the scope of the linked backlog item.\n\n**Requested changes**\n\n1. [CRITICAL] Apps without a client ID metadata document still can't sign in (see the comment on `oauth.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/mcp_server/oauth.py",
+    "line": 175,
+    "body": "[CRITICAL] Apps without a client ID metadata document can't sign in because the server offers no way for them to register. As requested in music-assistant/backlog#383, add `POST /oauth/register` (RFC 7591), advertise it as `registration_endpoint` in the server metadata, and test the full sign-in flow with an app registered this way. If registration is no longer planned or will follow separately, please record that in both the PR and the backlog item.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "OAuth sign-in to the MCP server on the https External URL for clients with a client ID metadata document: metadata, consent page, PKCE token exchange and 401 challenge. Client registration is not included.",
+    "draft": null
+   }
+  },
+  "summary": "The sign-in works for clients with a client ID metadata document, but the `/oauth/register` fallback and its test from backlog#383 are missing."
+ },
+ "request_id": "server-9591-issue-8204956215",
+ "seconds": 63.21605839899996,
+ "credits": 54.49936
+}
