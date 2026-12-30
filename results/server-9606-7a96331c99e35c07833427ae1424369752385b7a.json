@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "7a96331c99e35c07833427ae1424369752385b7a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 217,
+   "explanation": "The new locks are only acquired for announcements that do not play in place. A native in-place announcement holds only the amplifier's lock, so a concurrent room stop can reach the lock-free `stop_media()` immediately instead of waiting for the announcement to finish; the stop scenarios cover only fallback announcements."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1134,
+   "explanation": "The amplifier's active queue can change while its lock is released and the combined locks are acquired. Recheck the queue player under the combined locks and retry if it changed, otherwise an announcement can restore a different room's queue without holding that room's lock and undo a concurrent stop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1118,
+   "explanation": "The new private helper has a multiline docstring with a parameter list and implementation details. Keep its docstring to one line and explain any necessary lock-ordering details inline."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/scenarios/test_through_another_player.py",
+   "line": 90,
+   "explanation": "The private `_playing_room` helper has a multiline docstring with a parameter list; use a single-line docstring instead."
+  }
+ ],
+ "request_id": "server-9606-issue-8233913036",
+ "seconds": 26.310246391999996,
+ "credits": 151.68256
+}
