@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "829923c9433b958da9f43fabd1da8ca287dbd655",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wikipedia/__init__.py",
+   "line": 48,
+   "explanation": "Norwegian users who already have an English biography stored keep it after this change. A normal refresh only replaces a stored description when the language setting changed after the last refresh (`_apply_fresh_values` in `controllers/metadata/enrichment.py`, line 526), so only artists without a biography or with a forced refresh get the Norwegian one.",
+   "fix": "Mention in the PR description that existing artists need a forced metadata refresh, or let a normal refresh replace an English fallback once a biography in the preferred language is found."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`subdomain_in_path` defaults to False and only the `wikipedia` route sets it, so the proxy URLs of all other routes stay the same.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 39
+  },
+  {
+   "fact": "The middleware is the only production caller of `proxied_url`, and it passes the matched route, so the language segment is only added to requests that matched the `wikipedia` route.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 346
+  },
+  {
+   "fact": "The Wikipedia provider is the only code in the server that requests `/w/api.php` on Wikipedia or Wikidata, so the two new routes reroute no other provider's requests.",
+   "file": "music_assistant/providers/wikipedia/__init__.py",
+   "line": 45
+  },
+  {
+   "fact": "The biography is still returned with Music Assistant's own language code (`nb`), not the edition code (`no`), so the comparison with the preferred language in the metadata controller keeps working.",
+   "file": "music_assistant/providers/wikipedia/__init__.py",
+   "line": 111
+  },
+  {
+   "fact": "A used-up proxy budget raises an error instead of returning a 404, so a held-back lookup is never cached as a missing article.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 332
+  }
+ ],
+ "unread": [],
+ "summary": "The new proxy routes and the Norwegian edition mapping look correct, and other routes are unaffected. One minor point: existing Norwegian users keep a stored English biography until they force a refresh.",
+ "request_id": "server-9620-issue-8237856818",
+ "seconds": 75.29500781099999,
+ "credits": 78.26084
+}
