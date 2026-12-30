@@ -7,23 +7,23 @@
    {
     "ids": [
      "A1",
-     "B3"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The catch does keep a previous count of 0, so the button stays disabled. That needs the list request to fail right after a successful hide; the next successful refresh or reopening the page fixes it, and Undo still works.",
-    "file": "src/views/StatisticsView.vue",
-    "line": 223
-   },
-   {
-    "ids": [
-     "A2",
-     "B2",
      "C3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The count is only fetched on mount and on the event, so switching from other users to your own statistics leaves it null. The only effect is an enabled button that opens a page with a proper empty state.",
+    "reason": "True in the code: the catch keeps the previous count, so a count of 0 leaves the button disabled. It needs the list request to fail right after a hide succeeded, and reopening the page fetches the count again. The hide itself and its Undo still work.",
+    "file": "src/views/StatisticsView.vue",
+    "line": 224
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The count is only fetched on mount and on the hidden-tracks event, so an admin who opens a link to other users' statistics and then switches to their own keeps a null count. The only effect is an enabled button that opens a list with a clear empty message.",
     "file": "src/views/StatisticsView.vue",
     "line": 220
    },
@@ -35,7 +35,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The view does not listen for the event, so a restored track can stay listed. It only happens when someone opens this page and clicks Undo while the short-lived toast is still showing. The restore itself works, and reopening the page corrects the list.",
+    "reason": "The view doesn't listen for statisticsHiddenTracksChanged, so the row does go stale. It takes hiding a track, opening this page and tapping Undo there before the short-lived toast disappears. The restore still works, and the list is correct the next time it loads.",
     "file": "src/views/StatisticsHiddenTracksView.vue",
     "line": 142
    },
@@ -45,78 +45,78 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The menu item is only created for tracks, so the flag has no effect on the other tabs, and a test covers albums and artists.",
+    "reason": "useHideFromStatisticsMenuItem returns nothing unless the item is a track, and a test covers albums and artists. The flag has no effect on the other tabs.",
     "file": "src/composables/useHideFromStatisticsMenuItem.ts",
     "line": 20
    },
    {
     "ids": [
      "A5",
-     "C4"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "ItemMapping is imported but used nowhere else in the file. The lint and type-check settings do not report unused imports, so nothing breaks.",
+    "reason": "ItemMapping appears only in the import and is never used in this file. The lint rules for unused variables are off, so it breaks nothing.",
     "file": "src/plugins/api/statistics.ts",
     "line": 4
    },
    {
     "ids": [
-     "B4",
-     "C2"
+     "B2",
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The truncate class is on the wrapper while the name is in a nested block span, which does not inherit text-overflow, so long names are clipped without an ellipsis.",
+    "reason": "truncate is on the wrapper while the name is in a nested block span, and text-overflow isn't inherited. Long names are clipped without an ellipsis; this is cosmetic only.",
     "file": "src/views/StatisticsHiddenTracksView.vue",
-    "line": 58
+    "line": 57
    },
    {
     "ids": [
-     "B5"
+     "C5"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The icon uses Lucide's own chart-column paths with the standard off-slash, so it fits the icon set and is more specific than a generic eye icon. The standard is about using lucide rather than mdi, and small custom icon components already exist in this folder.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The project prefers stock lucide icons for new UI, and this adds a custom component built from lucide paths. It matches the lucide style and works, so this is optional.",
     "file": "src/components/icons/ChartColumnOff.vue",
     "line": 1
    }
   ],
   "spec": [
    {
-    "requirement": "\"Hide from my statistics\" in the context menu (right-click and long-press) of a track in Most played tracks, on the Tracks tab of the top items table, and on the top track of the Statistics row on Discover.",
+    "requirement": "\"Hide from my statistics\" in the context menu of a track in Most played tracks, on the Tracks tab of the top items table, and on the top track of the Statistics row on Discover.",
     "status": "met",
-    "evidence": "src/components/statistics/StatisticsMostPlayed.vue:32, src/components/statistics/StatisticsTopItemsTable.vue:222 and src/components/statistics/StatisticsTeaserRow.vue:54, each covered by its component test"
+    "evidence": "src/components/statistics/StatisticsMostPlayed.vue:32, src/components/statistics/StatisticsTopItemsTable.vue:222 and src/components/statistics/StatisticsTeaserRow.vue:54 pass the flag; src/composables/useHideFromStatisticsMenuItem.ts builds the entry."
    },
    {
     "requirement": "The rows of the top items table open the context menu of the app.",
     "status": "met",
-    "evidence": "src/components/statistics/StatisticsTopItemsTable.vue:58-61; right-click is covered by tests/components/statistics/StatisticsTopItemsTable.test.ts"
+    "evidence": "src/components/statistics/StatisticsTopItemsTable.vue:58 handles long-press and right-click; tests/components/statistics/StatisticsTopItemsTable.test.ts covers right-click."
    },
    {
     "requirement": "A \"Hidden tracks\" button on the Statistics page that opens the list, with \"Show again\" per track.",
     "status": "met",
-    "evidence": "src/views/StatisticsView.vue:45 and src/views/StatisticsHiddenTracksView.vue:70; the wording differs slightly, but the function is there"
+    "evidence": "src/views/StatisticsView.vue:44 opens the list and src/views/StatisticsHiddenTracksView.vue:66 restores a track; both are covered in tests/views/."
    },
    {
     "requirement": "Only for your own statistics: not offered while an admin views other users, nor without library.write.",
     "status": "met",
-    "evidence": "src/views/StatisticsView.vue:215, src/composables/useHideFromStatisticsMenuItem.ts:21 and src/plugins/router.ts:227"
+    "evidence": "src/views/StatisticsView.vue:215, src/composables/useHideFromStatisticsMenuItem.ts:18 and the route scope at src/plugins/router.ts:227."
    },
    {
     "requirement": "The statistics reload after every change, with a toast: hidden (with an undo), shown again, or an error when either fails.",
     "status": "met",
-    "evidence": "src/composables/useStatistics.ts:187, src/composables/useHideFromStatisticsMenuItem.ts:38-55 and src/views/StatisticsHiddenTracksView.vue:134"
+    "evidence": "src/composables/useStatistics.ts:183 reloads immediately; the toasts are in src/composables/useHideFromStatisticsMenuItem.ts and src/views/StatisticsHiddenTracksView.vue:127."
    },
    {
     "requirement": "Tests, and checked on a phone-sized screen.",
     "status": "met",
-    "evidence": "tests/composables/useHideFromStatisticsMenuItem.test.ts, tests/composables/useStatistics.test.ts, tests/views/StatisticsHiddenTracksView.test.ts and tests/views/StatisticsView.test.ts; the description has mobile screenshots of both pages"
+    "evidence": "Tests in tests/composables/, tests/components/statistics/ and tests/views/; the PR description has mobile screenshots of both pages."
    }
   ],
   "human_points": [
    {
-    "point": "Show the hide option only in the user's own statistics.",
+    "point": "Offer the hide option only in the user's own statistics, from the three intended places.",
     "raised_by": [
      "review-5095744462"
     ],
@@ -127,7 +127,7 @@
     "status": "addressed"
    },
    {
-    "point": "Open the app's menu from the top items table on right-click and long-press.",
+    "point": "Open the app's context menu from the top items table, including by long-press on iPhone and iPad.",
     "raised_by": [
      "pullreview-6557274533",
      "review-5096267534"
@@ -139,29 +139,19 @@
     "status": "addressed"
    },
    {
-    "point": "Add an Undo action to the confirmation after hiding a track.",
+    "point": "Add an Undo action after hiding a track, and confirm when it restores the track.",
     "raised_by": [
-     "review-5095744469"
-    ],
-    "settled_by": [
-     "review-5096713574",
-     "review-5096752738"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Confirm with a message when Undo restores a track.",
-    "raised_by": [
+     "review-5095744469",
      "review-5096267543"
     ],
     "settled_by": [
-     "review-5096705102",
+     "review-5096752738",
      "review-5096752164"
     ],
     "status": "addressed"
    },
    {
-    "point": "Require library.write for the Manage hidden tracks button and hide it when other users are shown.",
+    "point": "Show the Manage hidden tracks button only with library.write and only for the user's own statistics.",
     "raised_by": [
      "review-5095744473"
     ],
@@ -184,19 +174,21 @@
     "status": "addressed"
    },
    {
-    "point": "Add tests for the hide, undo and unhide flow, statistics reloads, the hidden tracks page, the table menu, button visibility and artwork.",
+    "point": "Add the tests the backlog item requires, including for the flag that enables the hide option, using the shared typed fixture.",
     "raised_by": [
      "review-5095744493",
-     "pullreview-6557924244",
-     "pullreview-6558652856"
+     "review-5096267550",
+     "review-5097664438"
     ],
     "settled_by": [
-     "pullreview-6559765741"
+     "review-5096752320",
+     "pullreview-6560518469",
+     "review-5098737672"
     ],
     "status": "addressed"
    },
    {
-    "point": "Show a translated error when hiding or unhiding fails, without a duplicate notification.",
+    "point": "Show an error when hiding or unhiding fails, without duplicate notifications.",
     "raised_by": [
      "review-5095744500"
     ],
@@ -213,13 +205,13 @@
      "review-5096267514"
     ],
     "settled_by": [
-     "review-5096751755",
-     "review-5096770784"
+     "review-5096770784",
+     "review-5096751755"
     ],
     "status": "addressed"
    },
    {
-    "point": "Reload statistics immediately when hidden tracks change.",
+    "point": "Reload the statistics immediately after a hidden track changes.",
     "raised_by": [
      "review-5095744514"
     ],
@@ -241,18 +233,7 @@
     "status": "addressed"
    },
    {
-    "point": "Use the shared itemMapping fixture in the menu item tests.",
-    "raised_by": [
-     "review-5096267550"
-    ],
-    "settled_by": [
-     "review-5096706761",
-     "review-5096752320"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Suppress the automatic error notification when loading hidden tracks fails.",
+    "point": "Suppress the global error notification when loading hidden tracks fails.",
     "raised_by": [
      "review-5096805094"
     ],
@@ -263,24 +244,13 @@
     "status": "addressed"
    },
    {
-    "point": "Keep the existing rows visible while the hidden tracks list refreshes.",
+    "point": "Keep the hidden tracks list visible while it refreshes after a restore.",
     "raised_by": [
      "review-5096805118"
     ],
     "settled_by": [
      "review-5098225062",
      "review-5098247530"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Test that all three track menus receive the own-statistics flag.",
-    "raised_by": [
-     "review-5097664438"
-    ],
-    "settled_by": [
-     "review-5098226504",
-     "pullreview-6560518469"
     ],
     "status": "addressed"
    }
@@ -291,7 +261,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! This looks good and meets the requirements of [backlog #620](https://github.com/music-assistant/backlog/issues/620). You've addressed all the earlier requests.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @dmoo500! This looks good and meets the requirements of [backlog #620](https://github.com/music-assistant/backlog/issues/620). All earlier requested changes are addressed.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -301,13 +271,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the frontend of backlog #620: hiding a track from your own statistics, undoing it, and a hidden tracks page to bring tracks back.",
+    "covers": "Covers all of backlog #620: hiding a track from your own statistics through the context menu, with undo, and a page to review and restore hidden tracks.",
     "draft": null
    }
   },
-  "summary": "The PR meets the requirements of backlog #620 and all earlier requested changes are fixed. Only minor points remain, so no changes are requested."
+  "summary": "The PR meets backlog #620 and earlier requested changes are fixed. Only minor, optional points remain."
  },
- "request_id": "frontend-3873-refresh-ac99d9ef837c-2612301258",
- "seconds": 81.43262813300001,
- "credits": 80.47304
+ "request_id": "frontend-3873-refresh-ac99d9ef837c-2612301700",
+ "seconds": 67.42113557299999,
+ "credits": 68.93056
 }
