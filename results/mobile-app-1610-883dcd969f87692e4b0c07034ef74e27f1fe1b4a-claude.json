@@ -1,0 +1,79 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "883dcd969f87692e4b0c07034ef74e27f1fe1b4a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 611,
+   "explanation": "Double-pressing a headset's play/pause button during a podcast or audiobook on the phone still seeks forward and also pauses or resumes playback. The first press goes to Android, which schedules a play/pause, and returning `true` here hides the second press that would cancel it.",
+   "fix": "After seeking, return `super.onMediaButtonEvent(mediaButtonEvent)` so Android cancels the pending play/pause. Use `ViewConfiguration.getDoubleTapTimeout()` instead of 400 ms, and add a test that sends two presses through the media session and checks that playback only seeks."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 99,
+   "explanation": "This comment says Next and Previous stay advertised on every surface for podcasts and audiobooks, but the code below removes both on the phone. Headset keys work there because `onMediaButtonEvent` handles them directly.",
+   "fix": "Say that the phone layout leaves out both actions and that `onMediaButtonEvent` handles the hardware keys."
+  },
+  {
+   "severity": "minor",
+   "file": "docs/ANDROID-AUTO.md",
+   "line": 255,
+   "explanation": "The new text says Next and Previous stay advertised to headsets and Bluetooth remotes, but they share the phone's session, where both actions are removed for podcasts and audiobooks. It also calls the seek step configured, although it is fixed at 10 seconds back and 30 seconds forward.",
+   "fix": "Say that only the car layout advertises both actions, that the app handles headset and Bluetooth keys directly, and give the fixed seek steps."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt",
+   "line": 605,
+   "explanation": "This comment about seek commands sits above the `play_pause` handler, which only pauses the player and has nothing to do with seeking.",
+   "fix": "Remove the comment."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt",
+   "line": 148,
+   "explanation": "Every `awaitControls` call acquires the shared session, but nothing releases it. The media session and its background collectors therefore keep running after each new test and can interfere with later ones.",
+   "fix": "Acquire the session once per test and release it in `tearDown`."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 120,
+   "explanation": "`previous` is nullable, but its only production caller always passes a button, so the null handling in both layouts is never used.",
+   "fix": "Make `previous` non-null and remove the null branches."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt",
+   "line": 45,
+   "explanation": "The comment cites \"reviewer model, PR #1610\", which describes the review history instead of the code.",
+   "fix": "Remove the reference and keep the reason about the four custom slots."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Next and Previous are removed from the advertised actions only for long-form content on the phone, so music and the Android Auto layout keep both.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 106
+  },
+  {
+   "fact": "The only production caller of the changed `NotificationLayout.order` passes the previous, play/pause, next and custom buttons in the new form.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MediaNotificationManager.kt",
+   "line": 103
+  },
+  {
+   "fact": "The older notification's Next button calls the session callback through the transport controls, and `onSkipToNext` is still implemented, so it still changes the item.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+   "line": 205
+  }
+ ],
+ "unread": [],
+ "summary": "One critical issue remains: double-pressing a headset's play/pause button seeks but also pauses or resumes playback. The six minor points cover inaccurate comments and documentation, test cleanup and unused null handling.",
+ "request_id": "mobile-app-1610-push-883dcd969f87",
+ "seconds": 88.85630563000001,
+ "credits": 82.06218
+}
