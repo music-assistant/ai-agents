@@ -1,0 +1,88 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b1237a6756df8c74a524f0fa38c323f2ae2f4384",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 27,
+   "explanation": "Only hidden entries already stored under 'library' participate in mapping resolution. A track hidden before it enters the library will count again when played through its library ID or another mapped provider; resolve both the hidden reference and the play to the same library identity."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 31,
+   "explanation": "The mapping lookup compares provider item IDs without checking the play's provider. Hiding a library track therefore also hides unrelated tracks with the same ID on another provider, or even an unrelated library track whose numeric ID matches a provider item ID; reuse the provider-aware mapping logic."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 89,
+   "explanation": "Showing a track by its library ID after it was hidden outside the library leaves the original provider-keyed entry intact. Remove all hidden references resolving to the requested track so bringing it back restores every source."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 60,
+   "explanation": "Neither hide_track nor show_track invalidates the user's cached seasonal wraps. The cached _get_seasonal_wrap result continues to include hidden tracks or omit restored tracks until expiry; invalidate that user's wraps after both mutations."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5114,
+   "explanation": "If a user has hidden both library items being merged, updating the source ID to the target violates the hidden table's unique constraint and interrupts the merge. Deduplicate conflicting entries while transferring the remaining users' references."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 35,
+   "explanation": "The new commands are registered only as API commands, not as MCP tools. Add hide and show tools with Scope.LIBRARY_WRITE in the existing providers/mcp_server/tools.py registry so MCP clients can perform the required writes."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 113,
+   "explanation": "list_hidden_tracks requires LIBRARY_READ despite the specification requiring all three hidden-list commands to use LIBRARY_WRITE. Change the decorator and the registration test that currently pins the incorrect scope."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 18,
+   "explanation": "The correlated filter can scan every hidden track for the user and media type for each history row, running another mapping lookup for each hidden library entry. Resolve hidden identities once and use indexed membership lookups, then check the query plan and timing on a large all-time history."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 134,
+   "explanation": "The unlimited hidden-list query is followed by a loop that deserializes images and constructs mappings without yielding. Add a cooperative suspension per item as required by the event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 164,
+   "explanation": "The custom provider lookup duplicates the library controller's identity resolution and does not prioritize exact instance matches over domain matches. Use mass.music.tracks.get_library_item_by_prov_id as prescribed by the repository's provider-mapping standard."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/statistics/test_controller.py",
+   "line": 1768,
+   "explanation": "The added tests omit the explicitly required cases of a track entering the library after being hidden and hidden entries following a library merge. Cover both, including a merge where the same user hid both IDs, and verify cached wraps change after hiding and restoring a track."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 51,
+   "explanation": "The docstring advertises InvalidDataError for an unsupported media type, but the command accepts no media-type argument and always stores a track. Remove the inaccurate raises entry."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 154,
+   "explanation": "The private resolver has a multiline docstring with parameter and return documentation; condense it to a single line following the review guidelines."
+  }
+ ],
+ "request_id": "server-9576-push-b1237a6756df",
+ "seconds": 44.11178561800001,
+ "credits": 36.97952
+}
