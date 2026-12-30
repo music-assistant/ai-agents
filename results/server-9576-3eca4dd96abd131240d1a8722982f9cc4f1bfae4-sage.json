@@ -1,0 +1,106 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3eca4dd96abd131240d1a8722982f9cc4f1bfae4",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 280,
+   "explanation": "`get_item_by_uri` accepts any media type, but nothing checks that the result is a track before its id goes to `hide_track`, which always stores `media_type='track'`. Passing `library://album/5` therefore hides the unrelated library track 5 and reports success; raise a `ToolError` for non-tracks here and in `show_in_statistics`.",
+   "principle": "Never silently swallow errors or anomalous data: let it propagate or raise.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 59,
+   "explanation": "Hiding a provider track that is in the library stores only the library id and drops the provider reference. Once that library item is removed, its `provider_mappings` rows are deleted too, so plays stored under the provider id no longer match and reappear in the statistics; keep the original reference, since the filter already resolves both identities.",
+   "principle": "The hidden list is keyed on the reference the play is stored under, and a track can be hidden whether or not it is in the library.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 120,
+   "explanation": "This cleanup matches hidden rows on `item_id` alone and only requires `provider != 'library'`. Un-hiding a track mapped to id 12345 on one service also un-hides a different track with id 12345 on another service; the row's provider must match the mapping's `provider_instance` or `provider_domain` as well.",
+   "principle": "Match exactly the rows an operation owns; a partial identifier alone is too weak because providers choose their own id formats.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5559#issuecomment-5247912762"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 17,
+   "explanation": "For every play row, this correlated filter walks the user's hidden tracks and runs nested `provider_mappings` lookups for each, so the cost grows as plays times hidden tracks on the shared SQLite connection. The spec asks for a timing check on a large all-time history and the PR reports none; resolve the hidden list once (for example in a CTE) and anti-join on indexed keys, or show timings with a sizeable hidden list.",
+   "principle": "For non-trivial library queries, use indexed joins and lookups, check `EXPLAIN QUERY PLAN` and time the query on a realistically sized library.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 185,
+   "explanation": "`_resolve_track_identity` reimplements provider-to-library resolution with its own SQL instead of using the tracks controller. Its `ORDER BY item_id` also does not prefer an exact instance match over a domain match, unlike `PROVIDER_MAPPING_JOIN`, so the two can resolve to different library items.",
+   "principle": "Resolve a provider item to its library equivalent via `mass.music.<mediatype>.get_library_item_by_prov_id(item_id, provider)`.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/statistics/test_controller.py",
+   "line": 2059,
+   "explanation": "The merge test copies the SQL from `base.py` and runs that copy, never calling `_merge_library_playlog` or a real library merge. It would still pass if the production merge step were broken or removed, so the required merge behaviour is untested.",
+   "principle": "New functionality needs tests that exercise it; the spec requires a test for a merge.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/statistics/test_controller.py",
+   "line": 2082,
+   "explanation": "The only test for a track hidden before it was added to the library checks that `show_track` deletes the row. No test checks that such a track stays out of the statistics, so the most complex branch of the filter (`h.provider != 'library'` with a mapping) is not covered.",
+   "principle": "The spec requires a test for a track added to the library after it was hidden.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 273,
+   "explanation": "The two new MCP write tools have no tests, neither for hiding and restoring a track nor for being withheld from a token without `library.write`. The existing MCP tests only check that scope behaviour for `add_favorite`.",
+   "principle": "Add or update tests under `tests/` for new functionality.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 280,
+   "explanation": "The tool passes only the name to `hide_track` and drops the item's image. A non-library track hidden through MCP therefore appears without artwork in the hidden list.",
+   "principle": "Store name and image with the hidden entry, so the list can show a track that is not in the library.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 375,
+   "explanation": "`CURRENT_TIMESTAMP` stores `YYYY-MM-DD HH:MM:SS` in UTC without a timezone marker, and `list_hidden_tracks` sends that string to clients as is. JavaScript clients typically parse it as local time and show the wrong moment; use an integer Unix timestamp like the neighbouring `favorites` and `play_history` tables.",
+   "principle": "Follow existing conventions so new fields are consistent with the rest of the codebase.",
+   "citation_url": "https://github.com/music-assistant/models/pull/217#discussion_r3179734631"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 801,
+   "explanation": "This index on `(user_id, media_type)` is redundant. The table's `UNIQUE(user_id, media_type, provider, item_id)` constraint already creates an index with the same leading columns.",
+   "principle": "Prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring says `InvalidDataError` is raised for an unsupported media type, but the method takes no media type and never raises that error. Remove the line so callers do not rely on a check that does not exist.",
+   "principle": "A docstring should give the caller clarity about what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-9576-push-3eca4dd96abd",
+ "seconds": 105.51815776500001,
+ "credits": 98.42486
+}
