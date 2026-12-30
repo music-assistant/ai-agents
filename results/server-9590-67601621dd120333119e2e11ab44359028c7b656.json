@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "67601621dd120333119e2e11ab44359028c7b656",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 2213,
+   "explanation": "The truthiness check treats an explicitly empty challenge with no method as a request for legacy authentication. A password login then returns an access token instead of rejecting the malformed PKCE request; distinguish absent parameters from invalid values and preserve empty parameters in login.html."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1397,
+   "explanation": "On a fresh server, a request containing code_challenge_method=S256 but a missing or empty challenge still forwards the client's return_url to setup, which hands back an admin token. Suppress the hand-back whenever either PKCE parameter is present."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/api_docs.py",
+   "line": 755,
+   "explanation": "The new redirect_to documentation omits the confirmation round-trip for untrusted return URLs. Document the confirm_return_url response and return_url_confirmed request fields so API clients know how to complete a sign-in that returns success without a redirect."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/webserver/test_sign_in_page.py",
+   "line": 418,
+   "explanation": "The test checks exact JavaScript source formatting rather than whether the page actually forwards both PKCE parameters. It can pass with broken request construction and fail on harmless formatting changes; exercise the outgoing requests instead."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 2205,
+   "explanation": "The new private helper has a multiline docstring with a parameter list; a single sentence describing when it returns an error would suffice."
+  }
+ ],
+ "request_id": "server-9590-issue-8204139802",
+ "seconds": 28.879694630999992,
+ "credits": 164.12252
+}
