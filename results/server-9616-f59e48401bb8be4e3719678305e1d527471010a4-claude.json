@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f59e48401bb8be4e3719678305e1d527471010a4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/README.md",
+   "line": 101,
+   "explanation": "This paragraph still says that after either error the provider sends the request the usual way, within its throttler slot. fanart.tv now does that only after ProxyUnavailableError and passes ProxyBudgetUsedUpError on, so the text contradicts the paragraph this PR adds below it.",
+   "fix": "Say that a provider sends the request the usual way after ProxyUnavailableError, and that what follows ProxyBudgetUsedUpError is up to the provider: Spotify takes its slot, fanart.tv waits or fails."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 611,
+   "explanation": "Loading the 'Inspired by recently played' row calls tracks.get for up to 12 tracks with allow_update_metadata left on, so each library track due for a refresh is queued through schedule_update_metadata. Those refreshes now go to the front of the queue without the old interval, ahead of an item the user opened just before, although nobody opened or played these tracks.",
+   "fix": "Pass allow_update_metadata=False here, and in the similar bulk lookups at lines 501 and 1608."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/fanarttv/__init__.py",
+   "line": 217,
+   "explanation": "The new private method _read_data has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line, such as \"Return the data of a fanart.tv answer, an empty dict for an unknown id or None when unreadable.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Managed tasks run at low request priority, so refreshes without the controller's own throttler still leave room for browsing and playback in each provider's throttler.",
+   "file": "music_assistant/controllers/tasks/controller.py",
+   "line": 783
+  },
+  {
+   "fact": "A background request the proxy answers takes its price from the background share before it is sent, so fanart.tv lookups that skip the provider's throttler are still paced.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 431
+  },
+  {
+   "fact": "The daily scan calls the per-type update methods directly and never went through the removed throttler, so its pace does not change.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 726
+  },
+  {
+   "fact": "Adding an item to the library awaits update_metadata directly, so it no longer waits for the shared 30 second slot; its lookups still go through the providers' own throttlers.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2076
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a provider proxy README paragraph that no longer holds for fanart.tv. Two minor points: a recommendation row whose refreshes now jump the queue, and a docstring style point.",
+ "request_id": "server-9616-issue-8236368484",
+ "seconds": 134.872268835,
+ "credits": 143.6445
+}
