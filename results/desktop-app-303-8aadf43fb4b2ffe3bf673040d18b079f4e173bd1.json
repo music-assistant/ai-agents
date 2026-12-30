@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "8aadf43fb4b2ffe3bf673040d18b079f4e173bd1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "packaging/msix/README.md",
+   "line": 39,
+   "explanation": "The documented multi-architecture command uses `pwsh -File`, which cannot pass array-valued script parameters this way. Invoke the script directly with PowerShell's `&` operator so both staging directories and symbol paths bind as arrays."
+  },
+  {
+   "severity": "problem",
+   "file": "packaging/msix/stage-msix.ps1",
+   "line": 116,
+   "explanation": "The local `-Version` parameter changes the package and symbol filenames but never updates the Tauri configuration used by Cargo. Following the documented local build produces a 0.4.4 package whose application reports version 0.0.0 in About, logs and Sendspin."
+  },
+  {
+   "severity": "problem",
+   "file": "packaging/msix/stage-msix.ps1",
+   "line": 111,
+   "explanation": "Cargo splits `RUSTFLAGS` on whitespace, so the remapping flags break local builds when the checkout or Windows user profile path contains spaces. Use `CARGO_ENCODED_RUSTFLAGS` to preserve argument boundaries."
+  },
+  {
+   "severity": "problem",
+   "file": "packaging/msix/build-msixupload.ps1",
+   "line": 219,
+   "explanation": "Symbol validation checks only the number of supplied archives, not whether they match the staged versions and architectures. Two x64 archives from different builds can pass verification for an x64/arm64 bundle, leaving the Store upload without matching arm64 symbols."
+  },
+  {
+   "severity": "minor",
+   "file": "packaging/msix/stage-msix.ps1",
+   "line": 56,
+   "explanation": "`Resolve-MsixVersion` duplicates the entire implementation in `build-msixupload.ps1`. Share the helper so staging and packaging cannot diverge on version normalization or validation."
+  }
+ ],
+ "request_id": "desktop-app-303-push-8aadf43fb4b2",
+ "seconds": 30.357685668000002,
+ "credits": 77.59472
+}
