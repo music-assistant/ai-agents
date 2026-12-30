@@ -6,45 +6,45 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A session is only replaced after its worker is cancelled. That cancels the awaiting feed_pcm_chunk call, so the converted audio is never delivered. A second start for the same item is ignored while its session is active, radio and live sources use unique keys, and both providers ignore chunks of a session that is gone. The check in _feed_held_back_audio is needed because finalize runs as a separate task after the session was released.",
+    "reason": "Old audio can't reach a new session in normal use. Evicting a track session cancels its reader, and a timeout cancels the feed call, so the await on the conversion raises before anything is delivered. Each provider has one reader that feeds chunks in order. When a provider unloads, its sessions are removed and both users of the analysis audio ignore chunks for an unknown session. The check in _feed_held_back_audio is needed because finalize runs as a separate task that eviction doesn't cancel.",
     "file": "music_assistant/controllers/streams/audio_analysis.py",
     "line": 2191
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The numbered banners only repeat the test names and docstrings. They were there before this PR, which only updates the names in them, so removing them is optional.",
+    "reason": "The numbered banners only repeat the test names and docstrings. They were there before and the PR only renames the function in them, so this is optional cleanup.",
     "file": "tests/providers/sonic_analysis/test_resample_extract.py",
     "line": 92
    }
   ],
   "spec": [
    {
-    "requirement": "The core turns the stream into one analysis format for every provider that asks for it: mono, never above 48,000 Hz.",
+    "requirement": "The core turns the stream into one analysis format for every analysis provider that asks for it: mono, never above 48,000 Hz.",
     "status": "met",
     "evidence": "music_assistant/models/audio_analysis_provider.py:85; covered by test_analysis_audio_is_the_mean_of_the_channels and test_analysis_audio_is_halved_to_at_most_48_khz in tests/models/test_audio_analysis_provider.py"
    },
    {
     "requirement": "The provider base class hands out the analysis audio.",
     "status": "met",
-    "evidence": "music_assistant/models/audio_analysis_provider.py:309, called from music_assistant/controllers/streams/audio_analysis.py:2325"
+    "evidence": "music_assistant/models/audio_analysis_provider.py:309 (feed_pcm_chunk), called from music_assistant/controllers/streams/audio_analysis.py:2325"
    },
    {
     "requirement": "Smart Fades and Sonic Analysis use it and drop their own conversion of the stream.",
     "status": "met",
-    "evidence": "music_assistant/providers/smart_fades/provider.py:121 and music_assistant/providers/sonic_analysis/__init__.py:267; the old decode helpers are gone from both providers"
+    "evidence": "takes_analysis_audio is set in music_assistant/providers/smart_fades/provider.py:121 and in SonicAnalysisProvider in music_assistant/providers/sonic_analysis/__init__.py; the PR removes decode_pcm_chunk_to_mono and _pcm_bytes_to_audio"
    },
    {
     "requirement": "Results on real tracks compared before and after.",
     "status": "met",
-    "evidence": "The PR description reports identical results on 9 tracks up to 48 kHz, and near-equal results on three files above 48 kHz, one of them a real 96 kHz track."
+    "evidence": "The PR description reports identical results on 9 tracks up to 48 kHz, and a comparison of three files above 48 kHz, one of them a real 96 kHz track."
    }
   ],
   "human_points": [],
@@ -64,13 +64,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers all of backlog #798: the provider base class hands out mono analysis audio at up to 48 kHz, Smart Fades and Sonic Analysis use it, and results were compared before and after.",
+    "covers": "Covers all of backlog #798: the provider base class hands out mono analysis audio at up to 48 kHz, Smart Fades and Sonic Analysis use it, and results on real tracks were compared before and after.",
     "draft": null
    }
   },
-  "summary": "No changes are needed and the spec is met. The only confirmed point is a minor one about comment banners in a test file."
+  "summary": "No changes are needed and the spec is met. The reported session race can't happen in normal use, which leaves one optional comment cleanup in a test file."
  },
- "request_id": "server-9618-issue-8238226760",
- "seconds": 47.96577078600001,
- "credits": 63.82084
+ "request_id": "server-9618-refresh-579715d995c1-2612302339",
+ "seconds": 56.863758053,
+ "credits": 65.25342
 }
