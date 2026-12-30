@@ -8,11 +8,11 @@
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The comment is inaccurate: 1024 kb/s is the server's own E-AC-3 encoder rate, not the codec's maximum. The fallback only applies when neither ffprobe nor the stream details give a bit rate, and the playlist offers a single variant, so there is no other one for a player to choose. No realistic playback failure is shown.",
-    "file": "music_assistant/controllers/streams/hls_stream.py",
-    "line": 425
+    "decision": "rejected",
+    "severity": null,
+    "reason": "1024 kb/s is the real ceiling here, not just an encoder setting: it is the most that an E-AC-3 frame of 1536 samples holds, as the comment on the codec table says. Only 5.1 files at 48 kHz qualify for passthrough. The fallback is also only used when neither the probe nor the stream details give a bit rate.",
+    "file": "music_assistant/helpers/ffmpeg.py",
+    "line": 109
    },
    {
     "ids": [
@@ -20,36 +20,41 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR rewrites the docstring of a private helper that stays multi-line with a parameter list, which the review guidelines list as a minor style point.",
+    "reason": "The changed docstring of this private helper has several lines and a parameter list, while the review guidelines ask for one line. This is style only and optional.",
     "file": "music_assistant/controllers/streams/controller.py",
     "line": 4582
    }
   ],
   "spec": [
    {
-    "requirement": "A player that can play a Dolby Atmos file itself gets the original audio, untouched.",
-    "status": "met",
-    "evidence": "music_assistant/controllers/streams/hls_stream.py:406 announces the format as ec-3 with 16/JOC; test_both_playlists_are_of_one_play in tests/controllers/streams/test_passthrough.py checks that the frames served equal those of the file"
-   },
-   {
-    "requirement": "When the file, the player or a group does not match, the track gets the normal stream.",
-    "status": "met",
-    "evidence": "music_assistant/controllers/streams/controller.py:2884 limits the new playlist to passed through streams; tests/controllers/streams/test_passthrough.py:436 covers a file that does not match"
-   },
-   {
-    "requirement": "A switch per player for Dolby Atmos files and one for DSD files, off by default and only on players that support it.",
+    "requirement": "A switch per player for Dolby Atmos files, off by default and only on players that support it.",
     "status": "not-applicable",
-    "evidence": "The PR is part of the item and only changes how a passed through Atmos stream is announced."
+    "evidence": "The setting already exists and this follow-up does not change it. tests/controllers/streams/test_passthrough.py:613 covers that nothing is passed through unless the user picked it."
+   },
+   {
+    "requirement": "A switch per player for DSD files.",
+    "status": "not-applicable",
+    "evidence": "The PR is part of the item and only covers how a passed through Atmos stream is announced."
+   },
+   {
+    "requirement": "The player gets the original Atmos file untouched.",
+    "status": "met",
+    "evidence": "tests/controllers/streams/test_passthrough.py:315 checks every frame. The new playlist that announces Atmos is in music_assistant/controllers/streams/hls_stream.py:406 and is tested at tests/controllers/streams/test_passthrough.py:354."
    },
    {
     "requirement": "For local files first; a streaming service's Atmos stream can follow.",
-    "status": "not-applicable",
-    "evidence": "The PR does not change which sources are passed through."
+    "status": "met",
+    "evidence": "Unchanged: music_assistant/controllers/streams/passthrough.py:266 only accepts local files of a provider that is no streaming service, tested at tests/controllers/streams/test_passthrough.py:572."
    },
    {
     "requirement": "Without crossfade, DSP, volume normalisation or volume control from Music Assistant.",
     "status": "not-applicable",
-    "evidence": "The PR does not change audio processing for passed through items."
+    "evidence": "This PR does not change the audio processing or volume control. Existing tests at tests/controllers/streams/test_passthrough.py:753 and 797 cover crossfade and DSP."
+   },
+   {
+    "requirement": "When the file, the player or a group does not match, the track gets the normal stream.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/controller.py:2884 only gives the new playlist to a passed through stream. tests/controllers/streams/test_passthrough.py:436 covers an encoded 5.1 track, and lines 540, 626 and 659 cover the file, player and group cases."
    }
   ],
   "human_points": [
@@ -58,7 +63,9 @@
     "raised_by": [
      "pullreview-6565259080"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6566353781"
+    ],
     "status": "addressed"
    }
   ],
@@ -66,12 +73,13 @@
    "needed": true,
    "evidence": [
     "issue-8199436942",
+    "issue-8234857614",
     "body"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The playlist change is limited to Dolby Atmos passthrough and leaves other streams untouched.\n\nThe earlier documentation request is fixed: the streams README now lists `/media.m3u8` in both the route overview and the list of stream parts, and notes that live HLS streams return a 404 for it.\n\nWe have no further requested changes. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The new playlist is limited to Dolby Atmos passthrough, leaving all other streams unchanged.\n\nWe have no requested changes. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -81,13 +89,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Announces Dolby Atmos in the HLS playlist of a passed through local file, so that a Sonos soundbar also plays its height channels. DSD and streaming services are not covered.",
+    "covers": "Announces Dolby Atmos in the HLS playlist of a passed through local file, so a Sonos soundbar uses its height speakers. DSD and streaming services are not covered.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the Atmos playlist is limited to passed through streams, and the earlier README request is fixed. Two minor points remain, about an inaccurate bit rate comment and a private docstring."
+  "summary": "No requested changes: one finding was rejected and one is an optional docstring style point. The Atmos playlist is limited to passed through tracks, is covered by tests and was confirmed on real Sonos soundbars."
  },
- "request_id": "server-9582-issue-8234293388",
- "seconds": 49.32813526999996,
- "credits": 49.25746
+ "request_id": "server-9582-issue-8234858556",
+ "seconds": 45.72167245599999,
+ "credits": 47.71872
 }
