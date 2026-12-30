@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0533a33639b9fd791cb78db693eedfc4c8367cc9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/community_catalog/versions.py",
+   "line": 257,
+   "explanation": "Only switching off drops an unwanted pending version. If the step back to the latest version waits for a restart and the admin switches pre-releases on again, that older version stays pending, so the next start still replaces the running pre-release with it. Until then the admin can't cancel it, because an update by name reports that there is no update.",
+   "fix": "When switching on, also drop a pending version that is older than the installed one, and add a test for off, pending step back, on, restart."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/community_catalog/listing.py",
+   "line": 92,
+   "explanation": "With 1.0 installed, 2.0 as the latest version and pre-release 3.0 failing, the list offers 2.0 and returns no `failed_version`, because only `failed_prerelease` is set and it isn't the version shown. The admin gets no sign that the pre-release failed, while the README says the list shows a recorded failed version.",
+   "fix": "Fall back to `failed_prerelease` while pre-releases are on and the catalog still has that version."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`offered_version` changed from a property to a method. Its only two callers, in `gate.py` and `listing.py`, both call it as a method now.",
+   "file": "music_assistant/controllers/community_catalog/gate.py",
+   "line": 143
+  },
+  {
+   "fact": "A new install still takes the latest version, never a pre-release: the list and the install check call `offered_version()` without an installed provider, which leaves only the latest version.",
+   "file": "music_assistant/controllers/community_catalog/listing.py",
+   "line": 149
+  },
+  {
+   "fact": "Existing state files need no migration: both new fields of an installed provider have defaults, so a file without them reads as pre-releases off and no failed pre-release.",
+   "file": "music_assistant/controllers/community_catalog/models.py",
+   "line": 189
+  },
+  {
+   "fact": "A failed pre-release and a failed latest version are recorded in separate fields and both are left out of the offer, so automatic updates no longer alternate between them.",
+   "file": "music_assistant/controllers/community_catalog/models.py",
+   "line": 122
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a pending step back survives switching pre-releases on again and is installed at the next start. One minor point: the list can leave out that a pre-release failed.",
+ "request_id": "server-9602-issue-8226605357",
+ "seconds": 67.680432201,
+ "credits": 62.03104
+}
