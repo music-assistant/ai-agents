@@ -1,0 +1,126 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1237a6756df8c74a524f0fa38c323f2ae2f4384",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5114,
+   "explanation": "This plain UPDATE breaks the table's UNIQUE(user_id, media_type, provider, item_id) when one user has hidden both tracks being merged, which is likely for duplicates. The IntegrityError aborts the merge halfway, and `deferred_commit` still commits the steps already done; every retry fails the same way.",
+   "fix": "Do it like `favorites.move_item`: INSERT OR IGNORE the rows under the target id, then delete the source rows."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 23,
+   "explanation": "A track hidden while outside the library is stored under its provider id, and this branch only matches plays with that exact provider and id. Once the track is added to the library, plays stored under the library id or another source count again, although the spec says it must stay hidden.",
+   "fix": "Resolve both the hidden entry and the play to their library item when comparing, or re-point hidden entries when a provider mapping is added."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 31,
+   "explanation": "The mapping lookup never compares the play's provider, so any play with the same item id matches. If a hidden library track has an Emby mapping with id 345, plays of the unrelated library track 345 are hidden too; equal ids on two providers collide the same way.",
+   "fix": "Also require the play's provider to equal hidden_pm.provider_instance or hidden_pm.provider_domain, preferring the exact instance as PROVIDER_MAPPING_JOIN does."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 32,
+   "explanation": "No index covers (media_type, provider_item_id), and the CAST on hidden_pm.item_id prevents an index lookup by item id. Each visible play can therefore scan all track mappings for each library track the user hid, which on a large library and history can stall the SQLite connection shared with playback and sync.",
+   "fix": "Compare hidden_pm.item_id with CAST(h.item_id AS INTEGER) so the (media_type, item_id) index is usable, then check EXPLAIN QUERY PLAN and time it on a large all-time history."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 60,
+   "explanation": "Neither hiding nor showing a track drops the user's cached seasonal wraps. `_get_seasonal_wrap` is cached for 30 days, so a wrap that was already opened keeps showing the hidden track, or keeps missing a restored one; the spec requires these to be dropped.",
+   "fix": "Call `forget_cached(self._get_seasonal_wrap, current_user.user_id)` after the write in both `hide_track` and `show_track`."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 89,
+   "explanation": "A track hidden by its provider id and added to the library later can't be brought back through its library item. `show_track` with the library id only deletes a ('library', id) row, so the provider row stays and the call reports success without un-hiding it.",
+   "fix": "Also delete the user's entries for every provider mapping of the resolved library track."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 58,
+   "explanation": "For a library track only the library id is stored. Removing the track from the library deletes its mappings, so its provider plays count again, and `show_track` with the provider id no longer finds the entry. The comment at line 100 wrongly says the entry still holds the original provider id.",
+   "fix": "Keep the provider references with the hidden entry, or convert the entry to them when the library item is removed."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/statistics/test_controller.py",
+   "line": 1770,
+   "explanation": "Tests the spec asks for are missing: a merge of library items, and a track added to the library after it was hidden. The cached seasonal wrap has no test either, and all three cases are broken in this version.",
+   "fix": "Add tests for a merge where both tracks are hidden, for hiding before adding to the library, and for a cached wrap after hide and show."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 35,
+   "explanation": "The spec asks for a write policy or a name outside `statistics/`, because the FastMCP server provider treats that whole family as read-only. That provider isn't in this repository, so whether its policy was updated can't be checked here.",
+   "fix": "Link the matching policy change, or move the two write commands outside the `statistics/` family."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 29,
+   "explanation": "`hidden_at` comes from SQLite's CURRENT_TIMESTAMP, which is UTC without a timezone marker. A client that parses it as a local time shows the wrong time.",
+   "fix": "Store and return a Unix timestamp like the other tables, or add the UTC offset."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 138,
+   "explanation": "`available` isn't set from the available providers, as the rankings do. A hidden track of a removed provider that has no mapping left is therefore listed as available.",
+   "fix": "Pass `available=row[\"provider\"] in available_providers`, as `_get_top_items` does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 51,
+   "explanation": "The docstring says InvalidDataError is raised for an unsupported media type, but the method has no media type parameter and never raises it.",
+   "fix": "Remove that line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 801,
+   "explanation": "This index on (user_id, media_type) is redundant: the table's UNIQUE constraint already creates an index that starts with the same two columns.",
+   "fix": "Drop the index here and in the migration step."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The plain play history list reads the table without the new filter, so hidden plays stay in the history as the spec asks.",
+   "file": "music_assistant/controllers/statistics/history.py",
+   "line": 63
+  },
+  {
+   "fact": "The merge helper has one call site, shared by all media types, so the unique conflict on hidden tracks can abort any track merge.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4723
+  },
+  {
+   "fact": "The music database version goes from 77 to 78 and the new step is gated at <= 77, so it runs on existing databases.",
+   "file": "music_assistant/controllers/music/constants.py",
+   "line": 31
+  },
+  {
+   "fact": "User deletion removes the hidden entries by user_id, next to the play history rows.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2059
+  }
+ ],
+ "unread": [],
+ "summary": "Five critical issues: merges can fail, tracks hidden before being added to the library reappear, unrelated tracks can be hidden, the filter can be very slow on large libraries, and cached seasonal wraps stay stale. Three further problems cover un-hiding, library removal and missing tests.",
+ "request_id": "server-9576-push-b1237a6756df",
+ "seconds": 165.597956366,
+ "credits": 115.13664
+}
