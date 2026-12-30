@@ -1,0 +1,81 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "70ddda5f25d7446aaafd621f265c83a3dc0b67fd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "When handing over the held back audio raises, `_finalize` is skipped and only `_sessions` is popped, so Smart Fades keeps its `_data` entry until the provider goes away. It needs a stream above 48 kHz and a processing error on the very last audio, so it is rare and small.",
+    "file": "music_assistant/models/audio_analysis_provider.py",
+    "line": 362
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No provider can hit this today: the only one that finalizes itself from process_pcm_chunk is Loudness, which doesn't take the analysis audio, so nothing is held back for it. Smart Fades and Sonic Analysis never finalize themselves. The base class also expects such a provider to ignore later chunks, and once the inner call has ended the session, the session is gone for the outer one.",
+    "file": "music_assistant/providers/loudness_analysis/provider.py",
+    "line": 146
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The test provider deliberately finalizes on every chunk, so the nested call is expected. The test checks what matters: all audio arrived before each finalize, the result is stored exactly once and no failure is recorded. The normal path does assert a single finalize with a list.",
+    "file": "tests/models/test_audio_analysis_provider.py",
+    "line": 1048
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "The provider base class hands out the analysis audio: mono, never above 48,000 Hz, for every analysis provider that asks for it.",
+    "status": "met",
+    "evidence": "music_assistant/models/audio_analysis_provider.py:309 (feed_pcm_chunk) and AnalysisAudio at line 85; covered by test_analysis_audio_is_halved_to_at_most_48_khz and test_analysis_audio_is_the_mean_of_the_channels in tests/models/test_audio_analysis_provider.py"
+   },
+   {
+    "requirement": "Smart Fades and Sonic Analysis use the analysis audio and drop their own conversion of the stream.",
+    "status": "met",
+    "evidence": "music_assistant/providers/smart_fades/provider.py:121 and music_assistant/providers/sonic_analysis/__init__.py:267; decode_pcm_chunk_to_mono and the Sonic Analysis decoding step are gone"
+   },
+   {
+    "requirement": "Results on real tracks compared before and after.",
+    "status": "met",
+    "evidence": "PR description: identical results on 9 tracks up to 48 kHz; on three files above 48 kHz equal tempo, key and meter, beats within 0.02 s and fingerprint similarity of at least 0.9997"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and covers everything in [backlog #798](https://github.com/music-assistant/backlog/issues/798). No changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers all of backlog#798: the provider base class hands out mono analysis audio of at most 48 kHz, Smart Fades and Sonic Analysis use it, and results were compared before and after.",
+    "draft": null
+   }
+  },
+  "summary": "No changes requested; the backlog item is met. One rare, minor cleanup gap remains when handing over the last audio of a track above 48 kHz fails."
+ },
+ "request_id": "server-9618-issue-8236977007",
+ "seconds": 53.511263000000014,
+ "credits": 59.15404
+}
