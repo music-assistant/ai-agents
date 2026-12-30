@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8aadf43fb4b2ffe3bf673040d18b079f4e173bd1",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "packaging/msix/build-msixupload.ps1",
+   "line": 128,
+   "explanation": "Only 0.0.0 is handled, so this project's 0.x releases (the workflow's own example tag is 0.4.4) are packaged as 0.4.4.0. The Microsoft Store requires a non-zero first version component, so Partner Center would reject the upload; map 0.x releases to a valid, increasing Store version, or fail here, and do the same in stage-msix.ps1.",
+   "principle": "Broken functionality must be fixed before merge (closest standard: the project's review severity scale).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "src-tauri/src/settings.rs",
+   "line": 842,
+   "explanation": "Once a user disables the startup task in Windows, the app cannot re-enable it, and this message is the only guidance on how to fix that. The settings page never shows it: `reportSettingSaveFailure` in settings.html only logs the error and announces the generic `setting_save_failed` text, so the toggle just flips back; return a distinguishable error and show a translated message for it.",
+   "principle": "MUST never silently swallow errors or collapse distinct failures into a generic result.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "packaging/msix/README.md",
+   "line": 40,
+   "explanation": "The documented two-architecture command fails because `pwsh -File` passes arguments as literal strings: `x64,arm64` arrives as one nonexistent path, and the multiple `.FullName` values on the next line become separate arguments, of which only the first binds to `-SymbolFiles`. Document calling the script directly from PowerShell (`& packaging/msix/build-msixupload.ps1 ...`) or using `pwsh -Command`.",
+   "principle": "Broken functionality must be fixed (closest standard: the project's review severity scale).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "packaging/msix/stage-msix.ps1",
+   "line": 111,
+   "explanation": "Cargo splits `RUSTFLAGS` on spaces, so a repository path, Cargo home or Windows profile containing a space (such as `C:\\Users\\Jane Doe`) breaks the `--remap-path-prefix` flags and the local build fails. Use `CARGO_ENCODED_RUSTFLAGS` with the 0x1f separator, preserving any existing flags.",
+   "principle": "Broken functionality must be fixed (closest standard: the project's review severity scale).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": ".github/workflows/build-packages.yml",
+   "line": 453,
+   "explanation": "Release builds never pass `-RequireStoreIdentity`, so missing `MSIX_*` repository variables only log a warning and the job still publishes a green `windows-msixupload` artifact with an all-zero publisher identity that cannot be submitted. For releases, either require the real identity or skip the bundle until the variables are configured.",
+   "principle": "MUST never silently swallow anomalous data or fall back to a silent default; let it raise.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "packaging/msix/stage-msix.ps1",
+   "line": 56,
+   "explanation": "`Resolve-MsixVersion` is copied in full into build-msixupload.ps1, so any change to the version rules must be made twice or the symbol and package versions can drift apart. Move it to a small shared script that both dot-source.",
+   "principle": "Prefer extracting duplicated logic into a shared helper over reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "desktop-app-303-push-8aadf43fb4b2",
+ "seconds": 96.62303274799999,
+ "credits": 101.6684
+}
