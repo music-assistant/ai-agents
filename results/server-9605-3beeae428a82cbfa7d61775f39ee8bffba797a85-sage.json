@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3beeae428a82cbfa7d61775f39ee8bffba797a85",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1080,
+   "explanation": "MP3 is picked on the sample rate alone, but `bit_depth` comes from the role's stored format, which can still be 44.1 kHz / 24 bit after the setting changes from lossless to compressed (the bridge stays and nothing re-applies the format until Sendspin picks one again). A stream that begins in that window, such as when joining a playing group, gives `Mp3Encoder` packed 24-bit PCM that it reads as 16-bit, so any audio sent then is noise; also require `bit_depth == 16` here (falling back to PCM, as is done for 96 kHz) and add a 44.1 kHz / 24 bit case to the test.",
+   "principle": "Reviews cover correctness and bugs: the encoder must only be given the PCM format it supports (16-bit).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9605-issue-8234264130",
+ "seconds": 147.36401278300002,
+ "credits": 155.49594
+}
