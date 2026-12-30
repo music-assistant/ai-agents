@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e31dc41cc60d01da4ce829313e8f6dbea39a04ff",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1288,
+   "explanation": "In an idle sync group that is powered on, a member without the new protocol is released but stays in the sync group's own member list. `_missing_members` (sync_group/player.py:2635) then lists it, and `_rejoin_members` (line 2710) adds it back about 2 seconds later. That moves the group back to the old protocol and drops the new speaker, which is re-added in turn, so the two can keep swapping. The re-add predates this PR, but each round now also releases members on the devices and logs a warning.",
+   "fix": "Let the sync group keep out a member that the leader's current protocol can't carry, or skip a background re-add that would switch an idle leader's protocol. Add a scenario for a powered-on, idle sync group."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new move and release only happen while the leader is neither playing nor paused, so joins on a playing or paused leader still go through the refusal and hand-over path.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1277
+  },
+  {
+   "fact": "`ProtocolLeg.left` defaults to None and is only acted on in `_join`, so a join that doesn't leave an old audio protocol makes the same device calls as before.",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 224
+  },
+  {
+   "fact": "The only other production caller of `protocol_leg`, `get_next_group_protocols`, reads only `protocol_id` and `add`. The extra members in `add` are the ones the real join would now move along, so its answer still matches the join.",
+   "file": "music_assistant/controllers/players/outputs.py",
+   "line": 141
+  },
+  {
+   "fact": "The regroup at a fresh start clears the leader's output when it is still on the protocol being left, before it calls `_join`, so the new release does not run a second time for that protocol.",
+   "file": "music_assistant/controllers/players/grouping.py",
+   "line": 306
+  },
+  {
+   "fact": "A moved member keeps its new output after the release, because `leaving_outputs` only clears a player whose active output is still the protocol that was left.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 838
+  }
+ ],
+ "unread": [],
+ "summary": "The idle protocol switch moves and releases the earlier members correctly, and playing or paused groups keep their existing path. One minor point: a powered-on, idle sync group can add a released member back and switch protocols again.",
+ "request_id": "server-9604-issue-8228622445",
+ "seconds": 213.61165550099997,
+ "credits": 154.89098
+}
