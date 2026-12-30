@@ -109,15 +109,17 @@
  },
  "desktop-app#303": {
   "fingerprint": [
-   "2026-12-30T04:08:41Z",
+   "2026-12-30T04:25:22Z",
    "26d623b01a5deb0c8ab69fe75e63f26e706a081a",
-   "21045d29434dc175291249934f143a3f17fc94e5",
+   "f6c5d889188d978754d24ba3db33ca9e95aa5d8e",
    false,
    null,
    null,
    null,
    null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -129,9 +131,9 @@
    "head_sha": "26d623b01a5deb0c8ab69fe75e63f26e706a081a",
    "base": "main",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
+   "reviewed_head_sha": "26d623b01a5deb0c8ab69fe75e63f26e706a081a",
+   "verdict": "almost ready",
+   "review_incomplete": true,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
@@ -140,15 +142,33 @@
    "schema": null,
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head",
+    "open maintainer point",
     "first-time contributor"
    ],
-   "open_points": [],
-   "hardware": null,
+   "open_points": [
+    {
+     "point": "The Store identity check treats an all-zero PhonePublisherId as a placeholder.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Which apps does the PhonePublisherId concern apply to, given that this CI builds only Music Assistant?",
+     "raised_by": [
+      "teancom"
+     ],
+     "team": true
+    }
+   ],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
+   "posted": "https://github.com/music-assistant/desktop-app/pull/303#pullrequestreview-6555333181",
+   "request_id": "desktop-app-303-push-26d623b01a5d",
+   "reviewed_at": "2026-12-30T04:25:24Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
@@ -157,7 +177,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/desktop-app/pull/303\">desktop-app#303</a> Add Windows MSIX packaging for Microsoft Store submission (XL, waiting for author, not reviewed on this head, first-time contributor)</summary>\n\n_Not reviewed on this head (26d623b) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/desktop-app/pull/303\">desktop-app#303</a> Add Windows MSIX packaging for Microsoft Store submission (XL, almost ready, waiting for author, open maintainer point, first-time contributor)</summary>\n\n_Entry built in the 05:17 UTC, Dec 30 run from the review of 26d623b._\n\nNo blocking problems remain: earlier requested changes are fixed, the version point was waived by a maintainer, and the remaining findings are minor. The PhonePublisherId discussion is still open on the PR.\n\n**Human reviews**\n\n- The Store identity check treats an all-zero PhonePublisherId as a placeholder. (raised by @Bot-MArley)\n- Which apps does the PhonePublisherId concern apply to, given that this CI builds only Music Assistant? (raised by @teancom)\n\n5 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/desktop-app/pull/303#pullrequestreview-6555333181\n\n**Review per model**\n\n_Claude_\n\n- [minor] src-tauri/src/lib.rs:2453 In the MSIX build, Windows normally redirects new files under AppData to the package's private LocalCache folder, but the tray's \"Open log file\" still passes the regular AppData path to an outside app. On Windows 11, where Notepad is itself a packaged app, it may report that the file doesn't exist, which breaks the log step in the bug report template; this can't be confirmed by reading the code, so please test it in the installed package.: confirmed. The tray action passes the normal app log path to an outside app, with no handling for MSIX file redirection. A failure is plausible but can't be established from the code, so it is worth a check in the installed package rather than a required change.\n\n_GPT_\n\n- [problem] packaging/msix/build-msixupload.ps1:155 The placeholder check rejects an all-zero PhonePublisherId, which is the standard Partner Center value for Windows apps. This makes `-RequireStoreIdentity` reject otherwise valid Store identities.: downgraded as minor. The check does treat an all-zero PhonePublisherId as a placeholder, but it only throws with the opt-in RequireStoreIdentity switch. No workflow passes that switch, so CI only warns. This was already raised on the PR, where a maintainer questioned its relevance and its impact was acknowledged as overstated.\n- [problem] packaging/msix/build-msixupload.ps1:219 The symbol validation checks only the number of archives, not whether they match the staged architectures and version. Two x64 symbol archives from different builds can pass verification for an x64/arm64 bundle, leaving the ARM64 executable without matching symbols.: rejected. CI bundles freshly staged artifacts, with one symbol archive per architecture. Locally, each staging run creates an archive named by version and architecture, and leftovers from another version make the count check fail for a two-architecture bundle. Getting two x64 archives and no arm64 one takes a hand-picked wrong list or deleted files.\n- [minor] packaging/msix/stage-msix.ps1:56 Resolve-MsixVersion duplicates the entire version normalization and validation implementation in build-msixupload.ps1. Sharing this helper would prevent the staging and packaging scripts from drifting apart and producing inconsistent package and symbol versions.: confirmed. Resolve-MsixVersion is identical in both scripts, so the copies could drift. They agree today, and the workflow passes both the same version, so this is optional cleanup.\n\n_OHF-Sage_\n\n- [minor] packaging/msix/build-msixupload.ps1:103 `Resolve-MsixVersion` is copied verbatim from `stage-msix.ps1` (line 56), so the two scripts can drift and stamp the symbol archives and the package with different versions. Move it to a small shared script in `packaging/msix/` that both dot-source.: confirmed. Resolve-MsixVersion is identical in both scripts, so the copies could drift. They agree today, and the workflow passes both the same version, so this is optional cleanup.\n- [minor] packaging/msix/generate-assets.ps1:123 With `$ErrorActionPreference = 'Stop'`, the first `Write-Error` in this loop terminates the script, so `-Check` reports only one of the collected problems and never reaches the summary `throw`. Use `Write-Error $err -ErrorAction Continue` or put the joined list in the final `throw`.: confirmed. With ErrorActionPreference set to Stop, the first Write-Error ends the script, so only one asset problem is shown and the summary throw is never reached. The check still fails, so nothing invalid gets through.\n\n**Ready to post**\n\n```\npackaging/msix/build-msixupload.ps1:103: Resolve-MsixVersion is identical in both scripts, so the copies could drift. They agree today, and the workflow passes both the same version, so this is optional cleanup.\n```\n\n```\npackaging/msix/generate-assets.ps1:123: With ErrorActionPreference set to Stop, the first Write-Error ends the script, so only one asset problem is shown and the summary throw is never reached. The check still fails, so nothing invalid gets through.\n```\n\n```\npackaging/msix/build-msixupload.ps1:155: The check does treat an all-zero PhonePublisherId as a placeholder, but it only throws with the opt-in RequireStoreIdentity switch. No workflow passes that switch, so CI only warns. This was already raised on the PR, where a maintainer questioned its relevance and its impact was acknowledged as overstated.\n```\n\n```\nsrc-tauri/src/lib.rs:2453: The tray action passes the normal app log path to an outside app, with no handling for MSIX file redirection. A failure is plausible but can't be established from the code, so it is worth a check in the installed package rather than a required change.\n```\n\n</details>\n\n",
   "carried": false
  },
  "frontend#2615": {
@@ -2397,7 +2417,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2832,7 +2852,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2855,61 +2875,6 @@
    "backport": false
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1685\">mobile-app#1685</a> Add Sendspin players to the iPhone AirPlay menu (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (c0608c2) yet._\n\n</details>\n\n",
-  "carried": false
- },
- "mobile-app#1689": {
-  "fingerprint": [
-   "2026-12-30T00:35:15Z",
-   "ba6bca8ffba780a1aaa6758361a6011fad94bcf9",
-   "ece3e8afc11725ad02f11fd506dcef886f3bc3c9",
-   false,
-   null,
-   null,
-   null,
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "mobile-app",
-   "number": 1689,
-   "title": "Keep a local pause silent while the server fades it out",
-   "author": "formatBCE",
-   "draft": false,
-   "head_sha": "ba6bca8ffba780a1aaa6758361a6011fad94bcf9",
-   "base": "main",
-   "size": "M",
-   "reviewed_head_sha": "ba6bca8ffba780a1aaa6758361a6011fad94bcf9",
-   "verdict": "almost ready",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [],
-   "open_points": [],
-   "hardware": {
-    "needed": true,
-    "ok": false
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/mobile-app/pull/1689#pullrequestreview-6553351194",
-   "request_id": "mobile-app-1689-push-ba6bca8ffba7",
-   "reviewed_at": "2026-12-30T00:20:11Z",
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": [],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1689\">mobile-app#1689</a> Keep a local pause silent while the server fades it out (M, almost ready, waiting for author)</summary>\n\n_Entry built in the 01:18 UTC, Dec 30 run from the review of ba6bca8._\n\nThe fix keeps a confirmed local pause silent until its stream ends, and no changes are requested. Two minor points were confirmed, and no test on a real device is recorded yet.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1689#pullrequestreview-6553351194\n\n**Review per model**\n\n_Claude_\n\n- [minor] sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt:398 No player-level test covers `releaseHoldAtStreamEnd()` or the rule that a `stream/start` after a confirmed pause emits no `StreamStartedWhileHeld`. If that condition regresses, the adapter answers the user's next Play with another pause, and the current pipeline and adapter tests would still pass.: confirmed. SendspinPlayerTest covers only hold(true) and hold(false), so the condition that skips StreamStartedWhileHeld after a confirmed pause has no player-level test. The code itself is correct, and the pipeline and adapter tests cover the main behaviour.\n\n_GPT_\n\n- [critical] sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt:141 The deferred release is delivered asynchronously through a StateFlow, so it is not tied to the stream playing when releaseHoldAtStreamEnd() is called. If the reader processes stream/end and the next stream/start before the collector runs, the pipeline applies UntilStreamEnds to the new stream and discards its audio, potentially silencing the entire next playback when the MA session is backgrounded.: rejected. The release only needs one collector dispatch, while the stream would have to end and a new one start within that same moment. In normal use the server confirms the pause, streams a fade-out of up to about 3 s, and only then runs a play. If the hold did stick, the server's report that the player plays releases it directly (LocalPlayerAdapter.kt:681), and so does a stream on a new connection. No plausible normal sequence silences a whole playback.\n- [minor] composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt:246 The new private hold helper's docstring exceeds the one-line limit for private methods. Condense it to explain that a play intent must preserve a confirmed pause's fade-out hold.: confirmed. The docstring on the private hold helper has two lines of text, and the team's guidelines ask for one line on private methods. This is style only.\n\n**Ready to post**\n\n```\nsendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt:398: SendspinPlayerTest covers only hold(true) and hold(false), so the condition that skips StreamStartedWhileHeld after a confirmed pause has no player-level test. The code itself is correct, and the pipeline and adapter tests cover the main behaviour.\n```\n\n```\ncomposeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt:246: The docstring on the private hold helper has two lines of text, and the team's guidelines ask for one line on private methods. This is style only.\n```\n\n</details>\n\n",
   "carried": false
  },
  "models#538": {
@@ -4756,7 +4721,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 04:19 UTC, Dec 30 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9146\">server#9146</a> Fix Squeezelite position running ahead of the player after a slow stream start (M, ready to merge, draft)</summary>\n\n_Entry built in the 05:17 UTC, Dec 30 run from the review of 8ae4662._\n\nA small, well-tested Squeezelite position fix with no problems found; it still needs the real-hardware lab gate to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9146#pullrequestreview-6414269920\n\n</details>\n\n",
   "carried": false
  },
  "server#9165": {
@@ -6054,7 +6019,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9516\">server#9516</a> Build(deps): Bump python-slugify from 9.1.3 to 9.2.1 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 04:19 UTC, Dec 30 run from the review of 3907b0d._\n\nA clean python-slugify bump with matching pins and no direct use of the package in the server's code. No changes are requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9516#pullrequestreview-6522877598\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n**Review per model**\n\n_GPT_\n\n- [problem] pr.md:11 The PR title uses the conventional-commit prefix `Build(deps):`, which the repository's review standards prohibit. Rename it to `Bump python-slugify from 9.1.3 to 9.2.1`.: rejected. The title is generated by Dependabot, and the project's own PR title check deliberately skips bot authors because they generate their own titles. The title rule is aimed at people's PRs, and the title has no effect on the code.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9516\">server#9516</a> Build(deps): Bump python-slugify from 9.1.3 to 9.2.1 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 05:17 UTC, Dec 30 run from the review of 3907b0d._\n\nA clean python-slugify bump with matching pins and no direct use of the package in the server's code. No changes are requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9516#pullrequestreview-6522877598\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n**Review per model**\n\n_GPT_\n\n- [problem] pr.md:11 The PR title uses the conventional-commit prefix `Build(deps):`, which the repository's review standards prohibit. Rename it to `Bump python-slugify from 9.1.3 to 9.2.1`.: rejected. The title is generated by Dependabot, and the project's own PR title check deliberately skips bot authors because they generate their own titles. The title rule is aimed at people's PRs, and the title has no effect on the code.\n\n</details>\n\n",
   "carried": false
  },
  "server#9520": {
@@ -6164,7 +6129,7 @@
    "if_undone": [],
    "backport": true
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9522\">server#9522</a> Keep SiriusXM Xtra tracks playable after a queue refill (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 04:19 UTC, Dec 30 run from the review of f2f9221._\n\nThe fix keeps queued SiriusXM Xtra tracks playable after a refill and has a regression test. The only finding, a minor one, was rejected as unproven, so there are no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9522#pullrequestreview-6524829909\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/siriusxm/streaming.py:162 `client.get_stream` runs for every playlist, key and segment request, and `get_queue_track` describes that same call as re-tuning the station. The aiosxm source isn't in this repo, so I couldn't confirm whether it returns a cached stream; if it doesn't, each audio segment adds a tune request to SiriusXM.: rejected. Not shown to happen: the finding itself says it could not confirm that get_stream re-tunes on each call, and the aiosxm source is not available here to settle it. The PR's account of the bug, where a refill moves the cursor the proxy's track routes search from, fits a stream shared between calls. Nothing in the repo shows extra tune requests per segment.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9522\">server#9522</a> Keep SiriusXM Xtra tracks playable after a queue refill (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 05:17 UTC, Dec 30 run from the review of f2f9221._\n\nThe fix keeps queued SiriusXM Xtra tracks playable after a refill and has a regression test. The only finding, a minor one, was rejected as unproven, so there are no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9522#pullrequestreview-6524829909\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/siriusxm/streaming.py:162 `client.get_stream` runs for every playlist, key and segment request, and `get_queue_track` describes that same call as re-tuning the station. The aiosxm source isn't in this repo, so I couldn't confirm whether it returns a cached stream; if it doesn't, each audio segment adds a tune request to SiriusXM.: rejected. Not shown to happen: the finding itself says it could not confirm that get_stream re-tunes on each call, and the aiosxm source is not available here to settle it. The PR's account of the bug, where a refill moves the cursor the proxy's track routes search from, fits a stream shared between calls. Nothing in the repo shows extra tune requests per segment.\n\n</details>\n\n",
   "carried": false
  },
  "server#9524": {
@@ -6550,7 +6515,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9561\">server#9561</a> ⬆️ Update music-assistant-models to 1.1.282 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 04:19 UTC, Dec 30 run from the review of 4c720f0._\n\nA models version bump with matching pins in both dependency files. No findings and no changes requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9561#pullrequestreview-6539626558\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9561\">server#9561</a> ⬆️ Update music-assistant-models to 1.1.282 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 05:17 UTC, Dec 30 run from the review of 4c720f0._\n\nA models version bump with matching pins in both dependency files. No findings and no changes requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9561#pullrequestreview-6539626558\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n</details>\n\n",
   "carried": false
  },
  "server#9562": {
@@ -6804,9 +6769,9 @@
  },
  "server#9573": {
   "fingerprint": [
-   "2026-12-30T04:17:53Z",
-   "4a0f0013b3c47666829f9eb3663d84e06d9f672d",
-   "6557ce0370475efb5004b02ab80543f1c9479733",
+   "2026-12-30T04:53:47Z",
+   "614e2edd3a3c719369da70607f30ff349a20bcaf",
+   "2405f1622c6c8f1ff9216ce6b2017e34caeefba2",
    false,
    null,
    null,
@@ -6821,28 +6786,29 @@
    "title": "Bring a speaker back into its Sync Group after it lost its connection",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "4a0f0013b3c47666829f9eb3663d84e06d9f672d",
+   "head_sha": "614e2edd3a3c719369da70607f30ff349a20bcaf",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "614e2edd3a3c719369da70607f30ff349a20bcaf",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
-   "schema": null,
+   "approval_blocked": "PR must be open and not a draft; XL PRs are never auto-approved; music_assistant/controllers/players/README.md is outside providers; music_assistant/controllers/players/SCENARIOS.md is outside providers; tests/scenarios/test_grouping.py is outside providers; tests/scenarios/test_member_left_by_itself.py is outside providers; must touch exactly one provider, touches ['airplay', 'sync_group']; provider airplay is excluded from auto-approval",
+   "schema": {},
    "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
+   "badges": [],
    "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": true,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
+   "posted": "https://github.com/music-assistant/server/pull/9573#pullrequestreview-6555534524",
+   "request_id": "server-9573-issue-8210204048",
+   "reviewed_at": "2026-12-30T04:53:49Z",
    "status": "draft",
    "attention_since": null,
    "support_issues": [
@@ -6853,7 +6819,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9573\">server#9573</a> Bring a speaker back into its Sync Group after it lost its connection (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (4a0f001) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9573\">server#9573</a> Bring a speaker back into its Sync Group after it lost its connection (XL, ready to merge, draft)</summary>\n\n_Entry built in the 05:17 UTC, Dec 30 run from the review of 614e2ed._\n\nNo changes to request: only minor points remain. Of the last review's two points, one is fixed and a maintainer waived the other.\n\n**Human reviews**\n\n10 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9573#pullrequestreview-6555534524\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/sync_group/player.py:2640 Only a member in the PLAYING state counts as playing something of its own. If a speaker drops out of a dynamic group and the user plays something else on it and pauses that, the leader's next report pulls it back into the group, although the README says it is added once its own playback ended.: confirmed. The check for a member that plays something of its own only covers PLAYING. A member the user paused on its own queue has no active group, so the leader's next report can take it back, although the README says it is added once its own playback ended. Fixed groups already behaved this way, and the paused case is narrow.\n\n_GPT_\n\n- [critical] music_assistant/providers/sync_group/player.py:2644 When both active sources are unknown (`None`), this treats a returning speaker playing independently as playing the group's stream and can interrupt its playback. Require a non-null matching source before allowing this exception; the modified independent-playback test now supplies a source and misses this regression.: rejected. Both sources can't be None here. The check reads the resolved player state, which for a player without a parent falls back to its own queue id, so the group always has a source and an independently playing member has a different one or None. Either way the member is left alone. The unit test sets the source because its mocks don't resolve state, and scenario tests cover the real path.\n- [minor] music_assistant/providers/airplay/provider.py:588 The new private `_hand_over_group` method has a multiline docstring with a parameter list; use a single-line description instead.: confirmed. The new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. It has no effect on behaviour.\n- [minor] tests/scenarios/test_member_left_by_itself.py:112 The new private `_come_back` helper has a multiline docstring with a parameter list, contrary to the review guidance for private methods.: confirmed. The new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. It has no effect on behaviour.\n- [minor] tests/providers/airplay/test_group_leader_loss.py:1400 The new private `_play_with_one_synced_by_hand` helper should use a one-line docstring without a parameter list.: confirmed. The new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. It has no effect on behaviour.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/sync_group/player.py:2640: The check for a member that plays something of its own only covers PLAYING. A member the user paused on its own queue has no active group, so the leader's next report can take it back, although the README says it is added once its own playback ended. Fixed groups already behaved this way, and the paused case is narrow.\n```\n\n```\nmusic_assistant/providers/airplay/provider.py:588: The new private helpers have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point. It has no effect on behaviour.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9575": {
@@ -7122,7 +7088,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9582\">server#9582</a> Announce Dolby Atmos in the stream of a passthrough track (M, almost ready, draft, spec 4/4)</summary>\n\n_Entry built in the 04:19 UTC, Dec 30 run from the review of ad793f4._\n\nNo requested changes: one minor README gap is confirmed and two findings are rejected. Whether the height speakers play still has to be confirmed on a real device.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A switch per player for Dolby Atmos files and one for DSD files, off by default and only on players that support it. | not-applicable | This PR covers only the playlist that announces Atmos. It does not change the player setting or add DSD. |\n| For local files first; a streaming service's own stream is never handed on as it came. | met | Unchanged by this PR: music_assistant/controllers/streams/passthrough.py `_is_local_file`, covered by tests/controllers/streams/test_passthrough.py:571 |\n| A player that can play such a file itself gets the original audio, untouched. | met | tests/controllers/streams/test_passthrough.py:405 fetches the item through both playlists and compares its frames with those of the file |\n| Without crossfade, DSP, volume normalisation or volume control from Music Assistant. | met | Unchanged by this PR: tests/controllers/streams/test_passthrough.py:752 (crossfade) and tests/controllers/streams/test_passthrough.py:796 (DSP) |\n| When the file, the player or a group does not match, the track gets the normal stream. | met | tests/controllers/streams/test_passthrough.py:435 checks that an encoded item has no multivariant playlist; tests/controllers/streams/test_passthrough.py:625 and tests/controllers/streams/test_passthrough.py:658 cover the player and the group |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9582#pullrequestreview-6551148310\n\n**Waiting:**\n\n- board link: question: the Board link run for backlog#625 failed (https://github.com/music-assistant/ai-agents/actions/runs/52616091056)\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/controllers/streams/controller.py:2887 This also serves `media.m3u8` for non-passthrough VOD streams, where that URL previously returned 404. Restrict the new playlist endpoint to passthrough streams and test that ordinary VOD streams reject it, as live streams already do.: rejected. Only the multivariant playlist of a passed through item names media.m3u8, and resolve_stream_url always hands out index.m3u8, so no player asks an ordinary VOD stream for it. If one did, it would get that stream's valid segment playlist, which does no harm.\n- [problem] music_assistant/controllers/streams/hls_stream.py:435 HLS `BANDWIDTH` describes the peak segment bit rate, including container overhead, not the source audio's average bit rate. Using the latter can understate the bandwidth required for variable-rate files; advertise a conservative peak estimate instead.: rejected. The multivariant playlist names a single stream, so a player has no other variant to choose by BANDWIDTH. The value is the probed bit rate of the file, or the codec's highest configured rate when that is unknown. Nothing shows a player failing on the small difference from container overhead or a varying rate.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/streams/README.md:310 The route overview still lists only `/index.m3u8`, `/init.mp4` and `/&lt;n&gt;.m4s` as the parts of an HLS stream, but this PR adds `/media.m3u8` to the same route pattern. Add it here, noting that live HLS streams answer it with a 404, so the list matches the routes.: confirmed. The route overview still lists only index.m3u8, init.mp4 and the segments. The same README does explain media.m3u8 in its passthrough section, which this PR adds, so only the short list is incomplete.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/streams/README.md:310: The route overview still lists only index.m3u8, init.mp4 and the segments. The same README does explain media.m3u8 in its passthrough section, which this PR adds, so only the short list is incomplete.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9582\">server#9582</a> Announce Dolby Atmos in the stream of a passthrough track (M, almost ready, draft, spec 4/4)</summary>\n\n_Entry built in the 05:17 UTC, Dec 30 run from the review of ad793f4._\n\nNo requested changes: one minor README gap is confirmed and two findings are rejected. Whether the height speakers play still has to be confirmed on a real device.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A switch per player for Dolby Atmos files and one for DSD files, off by default and only on players that support it. | not-applicable | This PR covers only the playlist that announces Atmos. It does not change the player setting or add DSD. |\n| For local files first; a streaming service's own stream is never handed on as it came. | met | Unchanged by this PR: music_assistant/controllers/streams/passthrough.py `_is_local_file`, covered by tests/controllers/streams/test_passthrough.py:571 |\n| A player that can play such a file itself gets the original audio, untouched. | met | tests/controllers/streams/test_passthrough.py:405 fetches the item through both playlists and compares its frames with those of the file |\n| Without crossfade, DSP, volume normalisation or volume control from Music Assistant. | met | Unchanged by this PR: tests/controllers/streams/test_passthrough.py:752 (crossfade) and tests/controllers/streams/test_passthrough.py:796 (DSP) |\n| When the file, the player or a group does not match, the track gets the normal stream. | met | tests/controllers/streams/test_passthrough.py:435 checks that an encoded item has no multivariant playlist; tests/controllers/streams/test_passthrough.py:625 and tests/controllers/streams/test_passthrough.py:658 cover the player and the group |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9582#pullrequestreview-6551148310\n\n**Waiting:**\n\n- board link: question: the Board link run for backlog#625 failed (https://github.com/music-assistant/ai-agents/actions/runs/52616091056)\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/controllers/streams/controller.py:2887 This also serves `media.m3u8` for non-passthrough VOD streams, where that URL previously returned 404. Restrict the new playlist endpoint to passthrough streams and test that ordinary VOD streams reject it, as live streams already do.: rejected. Only the multivariant playlist of a passed through item names media.m3u8, and resolve_stream_url always hands out index.m3u8, so no player asks an ordinary VOD stream for it. If one did, it would get that stream's valid segment playlist, which does no harm.\n- [problem] music_assistant/controllers/streams/hls_stream.py:435 HLS `BANDWIDTH` describes the peak segment bit rate, including container overhead, not the source audio's average bit rate. Using the latter can understate the bandwidth required for variable-rate files; advertise a conservative peak estimate instead.: rejected. The multivariant playlist names a single stream, so a player has no other variant to choose by BANDWIDTH. The value is the probed bit rate of the file, or the codec's highest configured rate when that is unknown. Nothing shows a player failing on the small difference from container overhead or a varying rate.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/streams/README.md:310 The route overview still lists only `/index.m3u8`, `/init.mp4` and `/&lt;n&gt;.m4s` as the parts of an HLS stream, but this PR adds `/media.m3u8` to the same route pattern. Add it here, noting that live HLS streams answer it with a 404, so the list matches the routes.: confirmed. The route overview still lists only index.m3u8, init.mp4 and the segments. The same README does explain media.m3u8 in its passthrough section, which this PR adds, so only the short list is incomplete.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/streams/README.md:310: The route overview still lists only index.m3u8, init.mp4 and the segments. The same README does explain media.m3u8 in its passthrough section, which this PR adds, so only the short list is incomplete.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9585": {
@@ -7507,7 +7473,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9594\">server#9594</a> ⬆️ Update music-assistant-models to 1.1.283 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 04:19 UTC, Dec 30 run from the review of 3ceac15._\n\nModels bump to 1.1.283 with both dependency files in agreement. No findings and no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9594#pullrequestreview-6554968206\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9594\">server#9594</a> ⬆️ Update music-assistant-models to 1.1.283 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 05:17 UTC, Dec 30 run from the review of 3ceac15._\n\nModels bump to 1.1.283 with both dependency files in agreement. No findings and no requested changes.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9594#pullrequestreview-6554968206\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n</details>\n\n",
   "carried": false
  },
  "support#6763": {
