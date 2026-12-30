@@ -6,92 +6,92 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The code does turn 0.4.4 into 0.4.4.0, but a maintainer has since accepted this: they believe the author's report that the Store takes such versions, and would simply release a 1.x version if it doesn't.",
-    "file": "packaging/msix/build-msixupload.ps1",
-    "line": 128
-   },
-   {
-    "ids": [
-     "A2",
+     "B2",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The unrelated font-family reformat differs from the layout in index.html, about.html and sign-in-return.html. The lint job runs `prettier --check .`, and the package builds wait for that job. This was already decided on this head and is unchanged.",
+    "reason": "The PR rewraps an unrelated font-family declaration. index.html, about.html and sign-in-return.html keep the original layout with the same content and print width, and settings.html isn't in .prettierignore. `yarn lint:format` should therefore fail, and every package build in test.yml needs that lint job. Already requested on this head and still open.",
     "file": "src-tauri/resources/settings.html",
     "line": 38
    },
    {
     "ids": [
-     "B3"
+     "C1"
     ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "An all-zero PhonePublisherId always counts as a placeholder, so -RequireStoreIdentity stops a build whose other identity values are correct. This was already decided on this head and is unchanged.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A maintainer settled this on the PR: they accept the author's experience that 0.x versions work in the Store, and accept that the fallback is one more release starting with 1. The code hasn't changed since.",
     "file": "packaging/msix/build-msixupload.ps1",
-    "line": 155
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The script doesn't apply -Version to the Tauri configuration, so a local build reports 0.0.0. The release workflow sets the version in tauri.conf.json before staging, so release packages are correct.",
-    "file": "packaging/msix/stage-msix.ps1",
-    "line": 125
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Symbol files are only checked by count and for containing a .pdb. CI starts from a clean checkout with one symbol archive per architecture, so stale or mismatched symbols can only come from leftover local output.",
-    "file": "packaging/msix/build-msixupload.ps1",
-    "line": 219
+    "line": 128
    },
    {
     "ids": [
      "A3"
     ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "An all-zero PhonePublisherId only stops the build with the opt-in -RequireStoreIdentity switch. build-msix.yml doesn't pass it, so CI only prints a warning. A maintainer also questioned whether the point is relevant to this single app.",
+    "file": "packaging/msix/build-msixupload.ps1",
+    "line": 155
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "It is true that -Version only affects the package and symbol names, so a local build reports 0.0.0 inside the app. Release builds are correct, because build-msix.yml writes the version to tauri.conf.json before staging. Only local test packages are affected.",
+    "file": "packaging/msix/stage-msix.ps1",
+    "line": 125
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Symbol archives are only checked for count and for containing a PDB. CI starts from a clean checkout and downloads exactly one archive per architecture, so a mismatch needs stale local output or wrong files passed by hand. With the documented two-architecture command, extra stale archives normally fail the count check.",
+    "file": "packaging/msix/build-msixupload.ps1",
+    "line": 219
+   },
+   {
+    "ids": [
+     "A4",
+     "B1",
+     "C5"
+    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The menu item passes the normal app log path to another app, which may not see a packaged app's redirected AppData files. This is plausible but can't be proven from the code, and only affects opening the log from the tray.",
+    "reason": "Resolve-MsixVersion is identical in both scripts. They agree today, so this is an optional cleanup to stop them drifting apart.",
+    "file": "packaging/msix/stage-msix.ps1",
+    "line": 56
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The menu item passes the normal app log path to an external app, with no handling for the AppData redirection of packaged apps. The failure is plausible but can't be shown from the code, so it is only worth a check in an installed package.",
     "file": "src-tauri/src/lib.rs",
     "line": 2448
    },
    {
     "ids": [
-     "A4"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The documented steps run Expand-Archive on a .msix file, which Windows PowerShell 5.1 refuses, and Remove-Item reads the square brackets as a wildcard. This only affects local test instructions.",
+    "reason": "The local registration steps call Expand-Archive directly on a .msix file, which Windows PowerShell 5.1 rejects. The unescaped [Content_Types].xml is read as a wildcard, and the error is silenced. This only affects the local testing instructions.",
     "file": "packaging/msix/README.md",
     "line": 86
-   },
-   {
-    "ids": [
-     "A5",
-     "B4",
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Resolve-MsixVersion is identical in both scripts. The copies agree today, so this is an optional cleanup.",
-    "file": "packaging/msix/stage-msix.ps1",
-    "line": 56
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Package versions for 0.x releases start with zero, which Microsoft's Store documentation says isn't allowed.",
+    "point": "Package versions for 0.x releases start with zero, which Microsoft's Store documentation says is not allowed.",
     "raised_by": [
      "review-5093328468",
      "review-5093706721"
@@ -102,13 +102,30 @@
     "status": "waived"
    },
    {
-    "point": "The documented command for building a bundle for both architectures fails.",
+    "point": "The Store identity check treats an all-zero PhonePublisherId as a placeholder.",
+    "raised_by": [
+     "review-5093706716"
+    ],
+    "settled_by": [
+     "review-5094044151"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "The unrelated font-family line breaks in settings.html don't match the project's Prettier formatting.",
+    "raised_by": [
+     "review-5093706715"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The documented command for building both architectures doesn't pass the staging directories and symbol files as lists.",
     "raised_by": [
      "review-5093328474"
     ],
     "settled_by": [
-     "review-5093528724",
-     "review-5093562611"
+     "review-5093528724"
     ],
     "status": "addressed"
    },
@@ -118,19 +135,17 @@
      "review-5093328484"
     ],
     "settled_by": [
-     "review-5093528913",
-     "review-5093562775"
+     "review-5093528913"
     ],
     "status": "addressed"
    },
    {
-    "point": "A failed MSIX build can keep a release from reaching Homebrew.",
+    "point": "A failed MSIX build can stop the Homebrew update.",
     "raised_by": [
      "review-5093328486"
     ],
     "settled_by": [
-     "review-5093529070",
-     "review-5093562906"
+     "review-5093529070"
     ],
     "status": "addressed"
    },
@@ -140,26 +155,9 @@
      "review-5093328490"
     ],
     "settled_by": [
-     "review-5093529211",
-     "review-5093563021"
+     "review-5093529211"
     ],
     "status": "addressed"
-   },
-   {
-    "point": "Restore the original font-family formatting in settings.html so the formatting check passes.",
-    "raised_by": [
-     "review-5093706715"
-    ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Don't treat an all-zero PhonePublisherId as a placeholder when a Store identity is required.",
-    "raised_by": [
-     "review-5093706716"
-    ],
-    "settled_by": [],
-    "status": "open"
    }
   ],
   "hardware": {
@@ -168,7 +166,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @shmuelie! The MSIX packaging approach is sound, with two small changes still open. We've settled the Store version question: versions starting with zero can stay as they are.\n\nYou've fixed the README command for building both architectures and local builds with spaces in paths. Homebrew updates no longer depend on MSIX builds, and users now get guidance when startup is disabled in Windows.\n\n**Requested changes**\n\n1. [PROBLEM] The new line breaks in `font-family` at `src-tauri/resources/settings.html:38` are likely to fail the [project's formatting check](https://github.com/music-assistant/desktop-app/blob/HEAD/.pre-commit-config.yaml) and prevent the package builds from starting. Restore the original two lines or run `yarn format:prettier`.\n2. [PROBLEM] At `packaging/msix/build-msixupload.ps1:155`, `-RequireStoreIdentity` stops the build when `PhonePublisherId` is all zeros, even though that's valid for apps without a legacy Windows Phone publisher identity. Check only the publisher and product ID for placeholder values.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @shmuelie! The MSIX packaging approach looks good, with just the formatting fix from the last review still open. We're happy to keep the 0.x package versions, and there's no need to change the Store identity check since it only raises a warning in CI.\n\n**Requested changes**\n\n1. [PROBLEM] The new line breaks in `font-family` at `src-tauri/resources/settings.html:38` are likely to fail the formatting check and prevent the package builds from starting. Restore the original two lines or run `yarn format:prettier` with the project's locked version of Prettier.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -182,9 +180,9 @@
     "draft": null
    }
   },
-  "summary": "Two small problems from the last review are still open: the formatting change in settings.html and the PhonePublisherId check. A maintainer waived the Store version point."
+  "summary": "One earlier formatting problem in settings.html is still open and should fail the lint job. A maintainer settled the Store version question, and the remaining points are minor."
  },
- "request_id": "desktop-app-303-refresh-3f6238244a41-2612300330",
- "seconds": 70.78757253699999,
- "credits": 57.37178
+ "request_id": "desktop-app-303-refresh-3f6238244a41-2612300355",
+ "seconds": 79.70967821600001,
+ "credits": 61.08308
 }
