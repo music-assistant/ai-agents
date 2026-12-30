@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "310c00e98a3cc4882dbcd9e9b71b7825d6ad91f4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 2132,
+   "explanation": "`rejoin` is set whenever the leader plays for any group player, without checking that the joiner belongs to that group (`own.counts_in(...)`, as `AirPlayPlayer.on_detach` does). If a speaker synced by hand to a member of a fixed sync group or universal group fails its first join, `handle_stream_loss` takes it off its leader, and the new re-join series then stops at `_group_counting_in` because the group does not count it in, so it is dropped and never retried. If the failure happens during an existing ad-hoc re-join series, this also overwrites `_rejoin_task`, so `cancel_group_rejoin()` can no longer cancel the original series.",
+   "principle": "Manage background asyncio tasks: keep a reference to each created task, and track and cancel it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+  }
+ ],
+ "request_id": "server-9573-issue-8207306788",
+ "seconds": 320.574463683,
+ "credits": 232.99394
+}
