@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "80c06a46df120a27a4b58285b9cd24301fab6382",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+   "line": 34,
+   "explanation": "`item.image` doesn't type-check: `item` is a `MediaItemTypeOrItemMapping`, and `Track`, `Album` and the other full media items have no `image` property. `pnpm build` runs `vue-tsc --noEmit` first, so the build fails here.",
+   "fix": "Use `getMediaItemImage(item)` from `@/helpers/utils`, or narrow with `\"image\" in item` before reading it."
+  },
+  {
+   "severity": "critical",
+   "file": "src/components/statistics/StatisticsTopItemsTable.vue",
+   "line": 58,
+   "explanation": "The rows only bind `@contextmenu`, which iOS browsers never fire for touch, as `useHoldToOpenMenu.ts` notes. A long-press on the Tracks tab therefore opens no menu on an iPhone or iPad, although the backlog item requires long-press there.",
+   "fix": "Add `v-hold` with `useHoldToOpenMenu`, including its touchstart and click-capture handlers, as `MediaRowList.vue` does, and take the position from `getEventPosition`."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+   "line": 46,
+   "explanation": "A successful Undo shows no confirmation, only a failed one shows a toast. The backlog item asks for a toast when a track is shown again, and the project standards require success feedback on every user-triggered API call.",
+   "fix": "Call `toast.success(...)` after the event is emitted in the Undo handler."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/composables/useHideFromStatisticsMenuItem.test.ts",
+   "line": null,
+   "explanation": "The tests cover the menu item and `formatDate`, but not the statistics reload after a change, the hidden tracks page (list, unhide, failures), the table's context menu, or hiding the button for other users and without `library.write`. The image argument is only checked as `undefined`, so losing the artwork would go unnoticed.",
+   "fix": "Add focused cases to the existing `useStatistics`, `StatisticsView` and `StatisticsTopItemsTable` tests, a small test for the hidden tracks view, and one hide case with an image."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsView.vue",
+   "line": 228,
+   "explanation": "The hidden track count is only loaded on mount and after a hide or unhide. If an admin opens the page on other users and then switches to their own statistics, the count stays unknown and the button is enabled even with no hidden tracks.",
+   "fix": "Watch `canManageHiddenTracks` with `immediate: true` and refresh the count when it becomes true."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 134,
+   "explanation": "`listHiddenTracks` doesn't suppress the global error toast. A server error on the background count therefore shows a toast on the statistics page, and the hidden tracks page shows both a toast and its inline error.",
+   "fix": "Pass `{ suppressGlobalError: true }`, since both callers handle the failure themselves."
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 3570,
+   "explanation": "The labels differ from the backlog item, which asks for \"Hide from my statistics\", a \"Hidden tracks\" button and \"Show again\" per track. \"Remove from hidden tracks\" is also less clear about what happens to the track.",
+   "fix": "Use the wording from the backlog item."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 4,
+   "explanation": "`ItemMapping` is imported but never used in this file.",
+   "fix": "Remove the import."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`options` is a new optional last parameter of `handleMenuBtnClick`, passed where `undefined` was passed before, so callers that leave it out get the same menu.",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 183
+  },
+  {
+   "fact": "The hide action defaults to off when `inOwnStatistics` isn't set, so menus opened outside the statistics views are unchanged.",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 714
+  },
+  {
+   "fact": "The new listener reloads through `load(false)`, which does nothing while the statistics are inactive or disconnected, and it is removed when the scope is disposed.",
+   "file": "src/composables/useStatistics.ts",
+   "line": 187
+  },
+  {
+   "fact": "`contextMenuOptions` is an optional prop that defaults to `undefined`, so other users of `EditorialMediaCard` keep their current menu.",
+   "file": "src/components/discover/EditorialMediaCard.vue",
+   "line": 193
+  }
+ ],
+ "unread": [],
+ "summary": "Two critical points remain: a type error that breaks the build, and no long-press menu on the top items table on iOS. Undo also lacks a success message, and several required tests are missing.",
+ "request_id": "frontend-3873-push-80c06a46df12",
+ "seconds": 113.80263878,
+ "credits": 105.39404
+}
