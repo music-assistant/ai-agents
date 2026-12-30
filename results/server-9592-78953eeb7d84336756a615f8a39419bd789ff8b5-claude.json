@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "78953eeb7d84336756a615f8a39419bd789ff8b5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/universal_group/provider.py",
+   "line": 42,
+   "explanation": "The create dialog still offers grouping-locked players, so a user can pick one and get a group without it, with no error or log line. This also affects WiiM/LinkPlay speakers, whose lock can be temporary (an undiscovered leader, or a native group whose API is down).",
+   "fix": "Log a warning naming each member that is left out and why."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Live joins to a dynamic universal group already refuse locked players: they are never a grouping target, so they are missing from the can_group_with set that member changes are checked against. The new filter closes the creation and settings paths without needing a change in set_members.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 1225
+  },
+  {
+   "fact": "Replacing the exact id check with get_player, which also accepts legacy ids, does not store old ids for API calls: 'members' is one of the arguments rewritten to current player ids before the handler runs.",
+   "file": "music_assistant/helpers/api.py",
+   "line": 55
+  },
+  {
+   "fact": "The only production caller of the provider's create_group_player is the players/create_group_player command, which passes the members through and does not rely on groups or source players being kept.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 255
+  },
+  {
+   "fact": "grouping_locked is False by default, so only protocols that override it are newly excluded; in this repository those are the two WiiM/LinkPlay player classes.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1259
+  }
+ ],
+ "unread": [],
+ "summary": "The filter is applied consistently to universal group settings and creation, and saved members stay removable. One minor point: members left out at creation are dropped silently.",
+ "request_id": "server-9592-push-78953eeb7d84",
+ "seconds": 73.78693210600005,
+ "credits": 80.72764
+}
