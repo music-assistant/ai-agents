@@ -1,0 +1,92 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e5dcb1d2e26c21b8dfb60bbf9ca7aa39757fd87a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The stop report after a stream error is intended: the previous review asked for exactly this condition, so a display that already announced the track can clear it. The report has is_playing false and fully_played false, so it can't cause a now-playing update or a scrobble. The outdated test and README sentence are covered separately.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1288
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The test goes from playing to idle at 2 of 180 seconds, so stopped_playing is true and fully_played is false. The tracker therefore sends a report and assert_not_called fails. The previous review asked for this test to be updated, and that part is still open.",
+    "file": "tests/controllers/player_queues/test_scrobble_dispatch.py",
+    "line": 372
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The README still says a report after a stream error is not sent to the scrobblers, but the code now sends the stop report. The previous review asked for this sentence to be updated, and that part is still open.",
+    "file": "music_assistant/controllers/player_queues/README.md",
+    "line": 942
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Scrobblers are told about track changes immediately, instead of on the next periodic report.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:384 reports the new item at once and line 1287 passes it to the scrobblers; covered by test_a_new_current_item_is_announced_without_counting_a_play"
+   },
+   {
+    "requirement": "Existing scrobblers that support now playing, such as ListenBrainz, update on a track change.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/scrobbler.py:128 sends a now-playing update when a playing report has a new URI"
+   },
+   {
+    "requirement": "Existing scrobbler providers are otherwise unaffected: incomplete play reports don't cause a scrobble.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/scrobbler.py:73 only scrobbles fully played reports, and the added reports are only sent when fully_played is false (music_assistant/controllers/player_queues/playback_tracker.py:1288)"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Send the stop notification after a stream error so a now-playing display can clear, and update the stream-error test and README sentence to match. The code is fixed, but the test and README are not updated.",
+    "raised_by": [
+     "pullreview-6551541759",
+     "review-5091251089"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @jnware! The tracker now meets music-assistant/backlog#793 without adding extra scrobbles. The stop notification after a stream error is fixed, so now-playing displays can clear the track, but the test and README updates from our earlier review are still open.\n\n**Requested changes**\n\n1. [PROBLEM] The test at `tests/controllers/player_queues/test_scrobble_dispatch.py:372` still expects no report after a stream error, so it fails when the tracker sends the stop notification. Rename the test, update its docstring and check that it receives exactly one report with `is_playing` and `fully_played` both false.\n2. [PROBLEM] `music_assistant/controllers/player_queues/README.md:942` still says scrobblers receive no report after a stream error. Clarify that the tracker won't announce the track as playing after an error, but still tells scrobblers when playback stops before the track counts as fully played.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Scrobbler plugins are told right away when a track starts, changes, pauses or stops, so now-playing displays stay current without extra scrobbles.",
+    "draft": null
+   }
+  },
+  "summary": "The code now handles stops after a stream error correctly and the spec is met. The stream-error test and one README sentence still describe the old behavior."
+ },
+ "request_id": "server-9577-push-e5dcb1d2e26c",
+ "seconds": 49.54206060199999,
+ "credits": 41.1107
+}
