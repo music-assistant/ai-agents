@@ -1,0 +1,211 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3f6238244a4113e7c4339344792b7399518ff046",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "packaging/msix/build-msixupload.ps1",
+   "line": 128,
+   "explanation": "Only `0.0.0` is replaced, so release `0.4.4` becomes `0.4.4.0`. Microsoft's Store documentation says the first part can't be zero, while the author reports that their own 0.x apps are accepted, so this still needs a maintainer's decision.",
+   "fix": "Confirm with a test upload to Partner Center. If it is rejected, map 0.x releases to an increasing version with a nonzero first part, in `stage-msix.ps1` too."
+  },
+  {
+   "severity": "problem",
+   "file": "src-tauri/resources/settings.html",
+   "line": 38,
+   "explanation": "This unrelated reformat of `font-family` differs from the layout still used in `index.html`, `about.html` and `sign-in-return.html`, which matches the locked Prettier 3.9.10. `yarn lint:format` should therefore fail in the lint job, and every package build in `test.yml` waits for that job.",
+   "fix": "Restore the original `font-family` lines, or run `yarn format:prettier` with the locked version."
+  },
+  {
+   "severity": "minor",
+   "file": "src-tauri/src/lib.rs",
+   "line": 2448,
+   "explanation": "Windows can redirect a packaged app's new AppData files to a private location, but **Open log file** passes the normal AppData path to another app. On Windows 11, where Notepad is itself a packaged app, the log may not be found; this can't be confirmed by reading the code.",
+   "fix": "Test **Open log file** in an installed MSIX build. If it fails, open the file's real path in the package's private storage."
+  },
+  {
+   "severity": "minor",
+   "file": "packaging/msix/README.md",
+   "line": 86,
+   "explanation": "`Expand-Archive` in Windows PowerShell 5.1 only accepts files ending in `.zip`, so the documented local registration steps fail there on the `.msix` file. On the next line, `[Content_Types].xml` is read as a wildcard, so that file is silently left behind.",
+   "fix": "Copy the package to a `.zip` name before extracting it, and use `Remove-Item -LiteralPath`."
+  },
+  {
+   "severity": "minor",
+   "file": "packaging/msix/stage-msix.ps1",
+   "line": 56,
+   "explanation": "`Resolve-MsixVersion` is an exact copy of the function in `build-msixupload.ps1`. If only one copy is changed, the symbol file names and the package can end up with different versions.",
+   "fix": "Move the function into a small shared script that both scripts load."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The settings page awaits `get_settings` through `invoke`, so running the command off the main thread doesn't change what it receives. The launcher's call in `index.html` line 543 is awaited too.",
+   "file": "src-tauri/resources/settings.html",
+   "line": 1124
+  },
+  {
+   "fact": "All update checks go through `check_for_updates`, which returns before using the updater when `should_check` is false. MSIX builds therefore never reach the unregistered updater plugin.",
+   "file": "src-tauri/src/lib.rs",
+   "line": 544
+  },
+  {
+   "fact": "The new startup code only runs when the build is marked as MSIX, so other builds keep using the existing autostart plugin or Flatpak path.",
+   "file": "src-tauri/src/settings.rs",
+   "line": 906
+  },
+  {
+   "fact": "The Homebrew update depends only on the regular `build` job, so a failed MSIX build doesn't block it.",
+   "file": ".github/workflows/build-release.yml",
+   "line": 70
+  }
+ ],
+ "unread": [
+  {
+   "file": "packaging/msix/Assets/Square150x150Logo.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square150x150Logo.scale-125.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square150x150Logo.scale-150.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square150x150Logo.scale-200.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square150x150Logo.scale-400.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.scale-125.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.scale-150.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.scale-200.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.scale-400.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-16.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-16_altform-lightunplated.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-16_altform-unplated.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-24.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-24_altform-lightunplated.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-24_altform-unplated.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-256.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-256_altform-lightunplated.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-256_altform-unplated.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-32.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-32_altform-lightunplated.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-32_altform-unplated.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-48.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-48_altform-lightunplated.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Square44x44Logo.targetsize-48_altform-unplated.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/StoreLogo.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/StoreLogo.scale-125.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/StoreLogo.scale-150.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/StoreLogo.scale-200.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/StoreLogo.scale-400.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Wide310x150Logo.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Wide310x150Logo.scale-125.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Wide310x150Logo.scale-150.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Wide310x150Logo.scale-200.png",
+   "why": "binary image"
+  },
+  {
+   "file": "packaging/msix/Assets/Wide310x150Logo.scale-400.png",
+   "why": "binary image"
+  }
+ ],
+ "summary": "Two problems and three minor points: the Store's handling of 0.x versions still needs a decision, and a formatting change in the settings page should fail the lint job.",
+ "request_id": "desktop-app-303-push-3f6238244a41",
+ "seconds": 185.63541457600002,
+ "credits": 150.68286
+}
