@@ -1,0 +1,142 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f9549c53c39b72bf9bd6cf1820f48ccfaf92666f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_ExpiringStore repeats the expire, cap, get and pop logic of PendingLoginStore and AuthorizationCodeStore in login_flow.py, and _hash_code is an exact copy of the helper there. The module already imports other helpers from login_flow.py, so a shared store fits there. The existing stores can't hold these entry types as they are, so the shared part has to be extracted.",
+    "file": "music_assistant/providers/mcp_server/oauth.py",
+    "line": 453
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The issuer is only returned when the configured External URL uses https, and every advertised address is built from that https URL. TLS normally ends at a reverse proxy, so the server sees plain HTTP for valid requests and a check on the request's own scheme would break the usual setup. The README documents matching on the host, and the browser cookie is Secure.",
+    "file": "music_assistant/providers/mcp_server/auth.py",
+    "line": 59
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private methods and helpers in oauth.py and oauth_clients.py have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/mcp_server/oauth.py",
+    "line": 366
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper _request has a multi-line docstring with a parameter list, while the review guidelines ask for one line.",
+    "file": "tests/providers/mcp_server/test_oauth.py",
+    "line": 201
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "/.well-known/oauth-protected-resource/mcp and /.well-known/oauth-authorization-server, served on an https External URL only.",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/oauth.py:180 and :199, limited by music_assistant/providers/mcp_server/auth.py:35; covered by test_an_app_can_not_sign_in_at_another_address"
+   },
+   {
+    "requirement": "Clients identify with a client ID metadata document.",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/oauth_clients.py:35; covered by tests/providers/mcp_server/test_oauth_clients.py"
+   },
+   {
+    "requirement": "POST /oauth/register (RFC 7591) for clients without a metadata document, in a PR of its own after server#9591.",
+    "status": "not-applicable",
+    "evidence": "The backlog item and the PR description both put this in a separate follow-up PR."
+   },
+   {
+    "requirement": "GET /oauth/authorize: the existing sign-in, then a consent page naming the client.",
+    "status": "met",
+    "evidence": "handle_authorize and handle_consent_page in music_assistant/providers/mcp_server/oauth.py; covered by test_the_page_says_who_gets_what"
+   },
+   {
+    "requirement": "POST /oauth/token: authorization code with PKCE S256, optional refresh; reuse PendingLoginStore and verify_pkce.",
+    "status": "met",
+    "evidence": "handle_token and _redeem_code in music_assistant/providers/mcp_server/oauth.py use verify_pkce, and the user's sign-in runs through the existing PendingLoginStore. Refresh is optional and left out. The duplicated store for app requests and codes is a separate code quality point."
+   },
+   {
+    "requirement": "WWW-Authenticate on 401 carries resource_metadata.",
+    "status": "met",
+    "evidence": "get_challenge in music_assistant/providers/mcp_server/oauth.py:432, used in transport.py; covered by test_an_app_gets_from_the_refusal_to_the_tools"
+   },
+   {
+    "requirement": "Tests for the full flow with a registered client.",
+    "status": "not-applicable",
+    "evidence": "Registration follows in a separate PR. The full flow for a client with a metadata document is covered by test_an_app_gets_from_the_refusal_to_the_tools."
+   },
+   {
+    "requirement": "The token is a regular Music Assistant token named after the client, visible and revocable in the existing token list.",
+    "status": "met",
+    "evidence": "handle_token in music_assistant/providers/mcp_server/oauth.py calls create_token with the client's name; listing and revoking are covered by test_an_app_gets_from_the_refusal_to_the_tools"
+   },
+   {
+    "requirement": "No OAuth sign-in for a plain http:// address on the home network; a token stays the way in there.",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/auth.py:35 and :49; covered by the http and lan cases of test_an_app_can_not_sign_in_at_another_address"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Add dynamic client registration (POST /oauth/register), or record in the backlog item and the PR description that it moves to a follow-up.",
+    "raised_by": [
+     "review-5092938564"
+    ],
+    "settled_by": [
+     "review-5093009490"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! OAuth sign-in for apps with a client ID metadata document meets the requirements in music-assistant/backlog#383 for this PR and is well tested. There's one change we'd like before merging.\n\n**Requested changes**\n\n1. [PROBLEM] The new sign-in code duplicates existing helpers, so fixes to how long requests stay valid or how many are kept would need to be made in multiple places (see the comment on `oauth.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/mcp_server/oauth.py",
+    "line": 453,
+    "body": "[PROBLEM] This repeats how the two stores in `webserver/helpers/login_flow.py` limit, expire, look up and remove pending sign-ins and authorization codes. The helper at the bottom of this file that hashes codes is also a copy, so a fix to one sign-in flow could leave the other unchanged. Please extract a shared store in `login_flow.py` for all three stores to use and reuse the code-hashing helper there, in line with our [guidance on shared helpers](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "OAuth sign-in to the MCP server for apps with a client ID metadata document: discovery, consent page, PKCE token exchange and the 401 challenge. Client registration follows in a separate PR.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the expiring store and hash helper duplicate code in login_flow.py. The parts of the backlog item this PR covers are met."
+ },
+ "request_id": "server-9591-issue-8218859454",
+ "seconds": 76.79582080000003,
+ "credits": 67.44718
+}
