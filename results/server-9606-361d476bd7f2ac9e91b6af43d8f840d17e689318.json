@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "361d476bd7f2ac9e91b6af43d8f840d17e689318",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 607,
+   "explanation": "Both new commands use CANCEL_POWER_ON, which calls `_cancel_member_power_ons` on the playback owner before the method checks ownership. A forwarded pause or stop can therefore cancel a group's pending start while it waits for another member to power on, despite the requirement to leave the group alone."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 606,
+   "explanation": "Unlike `cmd_pause`, `pause_media` does not set `ignored_while_announcing=True`. A pause forwarded during an announcement on the amplifier will wait for its playback lock and pause the restored music instead of being discarded as documented."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/scenarios/test_through_another_player.py",
+   "line": 87,
+   "explanation": "The private `_playing_room` helper has a multiline docstring with a parameter list; keep it to a single-line description."
+  }
+ ],
+ "request_id": "server-9606-issue-8230483151",
+ "seconds": 20.890560495000003,
+ "credits": 125.37488
+}
