@@ -6,51 +6,73 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1",
+     "B1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "The gap is real but narrow. If a command holds the group's or leader's lock when the receiver signs off, the cleanup is skipped and never retried, and the protocol is unregistered. The AirPlay leader then keeps the stale id: its set_members only removes protocols that still exist. Once the receiver is back, _missing_members sees it as already grouped, so it stays silent. It needs a command running at that moment, and the next play command that restarts or replaces the stream includes the speaker again, so it is not critical.",
+    "reason": "Already raised as a problem on this same head, and the code is unchanged. When the group's or leader's lock is busy, the method returns without removing the member and nothing retries, while the protocol is unregistered anyway. It needs a command to be running at the moment of sign-off, so it stays a problem rather than a critical.",
     "file": "music_assistant/providers/airplay/provider.py",
     "line": 611
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The restore is indeed skipped if the handoff raises, but no normal path was found where an offline leader causes that. Sonos does not offer a handoff while disconnected, Snapcast commands go to the server rather than the speaker, a Sendspin leader that is gone is unregistered, and an AirPlay sign-off normally goes through on_session_leader_lost, which keeps the member. The dissolve fallback catches errors from stopping and ungrouping. A finally block would only be extra hardening.",
+    "severity": "problem",
+    "reason": "_dynamic_leader_switch removes the old leader before _move_session calls the protocol, and the restore loop is skipped when that call raises. A Sendspin multi-channel leader whose main speakers all drop off does raise: its set_members looks itself up with raise_unavailable=True. The membership cleanup only logs that error at debug level, so the leader is lost from the dynamic group. This is a narrow path, so a problem rather than a critical.",
     "file": "music_assistant/providers/sync_group/player.py",
     "line": 956
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Nothing retries the automatic removal after a lock timeout: the cleanup runs once, when the player becomes unavailable. The staged member list is not recorded in that case, so the speaker stays a member. A later removal during the same outage is the user's and should take it out, and the outage mark is cleared once the speaker is back.",
-    "file": "music_assistant/controllers/players/group_commands.py",
-    "line": 303
+    "reason": "It needs the leader's lock to stay busy for the full 120 seconds, and the automatic cleanup isn't retried after that. The marker is cleared once the member is back, so a second removal while it is still away is the user's own, which is meant to take it out.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 835
    },
    {
     "ids": [
-     "C4"
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The path exists, but only with Fake power control on, no sync leader, and a member that was offline before the group held it. With a leader, the controller already filters out the removal of a member the leader doesn't list. The effect is that the user has to remove it a second time.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 830
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This rests on the point the maintainer already waived: the app doesn't list an offline speaker while the group plays, so the user has nothing to take out then. The sentence follows the one about a group that is on but plays nothing, where it holds, and SCENARIOS.md describes the playing case.",
+    "file": "music_assistant/providers/sync_group/README.md",
+    "line": 116
+   },
+   {
+    "ids": [
+     "A2",
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter list, which the team's review guidelines list as a minor style point.",
+    "reason": "The new private method has a multi-paragraph docstring with a parameter list, where the review guidelines ask for one line.",
     "file": "music_assistant/providers/airplay/provider.py",
     "line": 588
    },
    {
     "ids": [
-     "C5"
+     "B5"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private test helper has a multi-line docstring with a parameter list, the same minor style point.",
+    "reason": "The new private test helper has a multi-line docstring with a parameter list, where the review guidelines ask for one line.",
     "file": "tests/scenarios/test_member_left_by_itself.py",
     "line": 110
    }
@@ -68,12 +90,20 @@
     "status": "waived"
    },
    {
-    "point": "A paused or idle dynamic Sync Group with Fake power control switched on loses speakers for good when they disconnect after the leader.",
+    "point": "A paused or idle dynamic Sync Group with Fake power control switched on loses speakers that disconnect after the leader.",
     "raised_by": [
      "review-5089290552"
     ],
     "settled_by": [],
     "status": "addressed"
+   },
+   {
+    "point": "An AirPlay speaker that signs off while its group or leader is busy with a command is never taken out of playback, and stays silent when it reconnects.",
+    "raised_by": [
+     "review-5092881814"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -84,12 +114,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The approach is sound, and the tests cover the main reconnection cases well. There's one AirPlay case left to fix.\n\n**Requested changes**\n\n1. [PROBLEM] An AirPlay speaker that disconnects while the group or its leader is handling a command can stay silent when it reconnects (see the comment on `provider.py`).\n\nReply here if you'd like the technical details on any of these.\n\nThe review isn't finished yet, and more feedback may follow.",
+  "review": "Thanks @marcelveldt! The approach looks sound, and the scenario tests cover the main reconnection cases well. There's one new case to fix, and the AirPlay issue from the previous review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] If a dynamic Sync Group can't hand playback over to another speaker, the old leader won't rejoin when it reconnects (see the comment on `player.py`).\n\nStill open from the previous review: an AirPlay speaker that disconnects while the group or its leader is handling a command can stay silent when it reconnects (see the earlier comment on `provider.py`, line 611).\n\nReply here if you'd like the technical details on any of these.",
   "inline": [
    {
-    "file": "music_assistant/providers/airplay/provider.py",
-    "line": 611,
-    "body": "[PROBLEM] If the group or its leader is busy with a command when an AirPlay speaker signs off, Music Assistant skips removing it from playback and never tries again. The leader still lists the speaker, so the group thinks it's already playing when it reconnects and it stays silent until playback restarts or a new stream starts. Rather than waiting here, arrange to remove the old entry once the command finishes, and add a test that brings the speaker back online and checks that it rejoins playback.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 956,
+    "body": "[PROBLEM] The group removes the old leader before handing playback over to another speaker, so if the handover fails, the old leader never gets put back in the group. This happens when a Sendspin multi-channel player leads the group and loses all its main speakers, because it can no longer process its own removal. Restore the disconnected speakers in a `finally` block and add a test that checks the old leader rejoins after a failed handover.",
     "suggestion": null
    }
   ],
@@ -105,9 +135,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: an AirPlay speaker that signs off while a command works on its group can stay silent after it returns. The review isn't finished yet."
+  "summary": "One new problem: a leader that drops off is lost from a dynamic group when the handover fails. The earlier AirPlay busy-lock request is still open."
  },
- "request_id": "server-9573-issue-8204888708",
- "seconds": 224.62284268399992,
- "credits": 170.2954
+ "request_id": "server-9573-issue-8203403753",
+ "seconds": 232.060471904,
+ "credits": 169.0384
 }
