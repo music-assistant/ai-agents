@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "713ddbda300238490646c15cb5bc83aac3a09193",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "tracks() keeps a plugin's playlist under a key with the user's id, but _kept_tracks() calls kept_listing() without one, so a signed-in user's listing is never found. Adding several picked songs to a Music Assistant playlist then composes the plugin playlist again. It is a problem and not critical: on a miss the code falls back to iter_tracks(), and plugin listings weren't kept at all before this PR.",
+    "file": "music_assistant/controllers/music/media/playlists.py",
+    "line": 2436
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Creating a smart playlist always adds a library row, loading the provider re-adds missing rows, and deleting the row removes the rules. Editing one without a library row is not normal use, and a stale listing would expire after 2 minutes.",
+    "file": "music_assistant/providers/smart_playlist/__init__.py",
+    "line": 685
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach looks sound. There's one more place where we should reuse the playlist we've already fetched.\n\n**Requested changes**\n\n1. [PROBLEM] Adding several songs from a plugin playlist to a Music Assistant playlist makes the plugin build the whole playlist again (see the comment on `playlists.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/playlists.py",
+    "line": 367,
+    "body": "[PROBLEM] We save the playlist here under the user's ID, but the lookup on line 2436 leaves that ID out, so adding several selected songs makes the plugin build the playlist again. If the new list differs, Music Assistant has to look up any missing selections one by one. Let `kept_listing()` accept a `user_id`, pass the current user's ID from `_kept_tracks()` for plugin providers, and add a test for adding songs with a plugin playlist as `parent_uri`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: adding songs picked from a plugin playlist misses the listing now kept per user, so the playlist is composed again. The rest of the change looks sound."
+ },
+ "request_id": "server-9601-issue-8220913018",
+ "seconds": 40.87511102800002,
+ "credits": 45.08838
+}
