@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e5d5b48fa81c3ec4096017d3890174a2f92d7882",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/api_docs.py",
+   "line": 780,
+   "explanation": "The 429 is described as \"Too many login attempts\", but throttled password attempts are answered with 401. This route only returns 429 when too many sign-ins are pending or too many one-time codes are open. The 400 above it still says only \"Invalid credentials\", while it now also covers an invalid code_challenge or a missing return_url, and wrong credentials give 401.",
+   "fix": "Describe 429 as too many sign-ins waiting to be completed, 400 as an invalid request (body, return_url or code_challenge), and add 401 for refused or throttled credentials. Then update the OpenAPI snapshot."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A login that sends neither code_challenge nor code_challenge_method passes the new check unchanged, so existing clients of /auth/login and /auth/authorize still get a token.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 2213
+  },
+  {
+   "fact": "The one-time code is only issued after the credentials are verified and the return_url is trusted or confirmed by the user, so it follows the same address rules as the token.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1510
+  },
+  {
+   "fact": "A code that holds a user_id is resolved through _get_verified_user, which refuses a deleted or disabled user, so password sign-ins need no redirect provider to complete the exchange.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3982
+  },
+  {
+   "fact": "auth/authorization_url keeps its validation: the shared helper still requires S256 and a full match of the same challenge pattern.",
+   "file": "music_assistant/controllers/webserver/helpers/login_flow.py",
+   "line": 318
+  },
+  {
+   "fact": "Only failed sign-ins that use a one-time code skip the link back to the sign-in page, so failures of existing token clients still lead back to /login.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1922
+  }
+ ],
+ "unread": [],
+ "summary": "The one-time code works for password, redirect and passkey sign-ins, and clients without a code_challenge keep the existing behavior. One minor point: the documented error responses of /auth/login don't match what the route returns.",
+ "request_id": "server-9590-issue-8204594666",
+ "seconds": 63.32898847999999,
+ "credits": 76.84106
+}
