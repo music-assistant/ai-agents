@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7bb59cd947b7d5d0d4106159d7959b4c00255940",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR changes only test timing limits. Two tests pass capacity_wait_timeout=15 and now allow 10 s, so a start that waits its budget out still fails them.",
+   "file": "tests/controllers/player_queues/test_paused_queue_slot.py",
+   "line": 409
+  },
+  {
+   "fact": "The third test passes capacity_wait_timeout=5 and starts its clock about 0.1 s later, so waiting the budget out takes about 4.9 s and still fails the 4 s limit.",
+   "file": "tests/controllers/player_queues/test_paused_queue_slot.py",
+   "line": 1693
+  },
+  {
+   "fact": "The wait for a slot is bounded by a deadline set from capacity_wait_timeout, so the 15 s and 5 s in the new comments match the code.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5177
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The wider limits stay below the full wait for the stream, so the three tests still catch a start that waits instead of being refused at once.",
+ "request_id": "server-9619-issue-8237453317",
+ "seconds": 27.40317577500001,
+ "credits": 39.07478
+}
