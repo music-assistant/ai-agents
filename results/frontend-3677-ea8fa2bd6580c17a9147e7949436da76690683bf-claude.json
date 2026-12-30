@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ea8fa2bd6580c17a9147e7949436da76690683bf",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only an alias of `accurateTime`, and no source file reads it: both views take just `accurateTime`, and `LyricsViewer` passes its own `wordMode` to `useLyricsElapsedTime`. The comment saying the elapsed-time composable reads this switch is therefore wrong.",
+   "fix": "Remove the alias and its comment, return only `accurateTime`, and drop the matching assertions in `tests/composables/useWordLyricsClock.test.ts`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 61,
+   "explanation": "Lines without a start time are dropped, so a word lyrics document with no timings and no plain or LRC text gives an empty list. The player then offers the lyrics button but shows \"no lyrics available\", while the track details page does show the text.",
+   "fix": "When the document has no timings, show its line texts as untimed rows, like plain lyrics."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 9,
+   "explanation": "The header still says the position comes from the active queue, but with `usePlayerClock` on it comes from the player's own clock, with the queue only as fallback and during announcements. The new parameter isn't described for callers.",
+   "fix": "Add one line to the header about `usePlayerClock` and its fallback to the queue position."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The third value of `getTrackLyrics` is safe for its callers: both views and `loadTrackLyrics` destructure it and accept null or a missing value, and the party view's prefetch ignores the result.",
+   "file": "src/components/track/trackData.ts",
+   "line": 56
+  },
+  {
+   "fact": "Dropping the `position` prop in both views is safe because `LyricsViewer` runs its own clock when `position` is undefined, and stops it when `active` is false. These two views are its only users.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 226
+  },
+  {
+   "fact": "Line-synced lyrics keep the queue clock, because the player clock is read only when `usePlayerClock` is true, and `LyricsViewer`, the only caller, passes `wordMode` for it.",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 40
+  },
+  {
+   "fact": "Synced LRC lyrics still win over the word document when word mode is off, so players without a registered clock keep their current line-by-line view.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 322
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found; the points raised in earlier reviews are fixed in the current code. Three minor points remain: an unused alias, untimed word lyrics showing as empty, and an outdated header comment.",
+ "request_id": "frontend-3677-push-ea8fa2bd6580",
+ "seconds": 88.87719990200003,
+ "credits": 99.62092
+}
