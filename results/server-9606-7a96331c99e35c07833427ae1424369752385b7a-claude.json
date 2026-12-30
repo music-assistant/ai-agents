@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7a96331c99e35c07833427ae1424369752385b7a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 151,
+   "explanation": "`cmd_play` on a stopped amplifier that still has the room's queue as its source holds the amplifier's lock while `resume` waits for the room's. If a play of the room is already starting, it holds the room's lock and waits for the amplifier's in `play_media`, so both block for up to 120 seconds, as the stop did before this PR.",
+   "fix": "Let go of the amplifier's lock before resuming a queue that belongs to another player, as `cmd_stop` now does, and check the same path in `cmd_resume`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`cmd_stop` lets go of the lock early only when the active queue belongs to another player, so a stop of a player's own queue or of a live source still runs under the owner's lock as before.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 102
+  },
+  {
+   "fact": "Locks are re-entrant per task and a nested acquisition does not release the outer one, so a caller of `cmd_stop` that already holds the player's lock keeps it after the early release.",
+   "file": "music_assistant/controllers/players/locks.py",
+   "line": 303
+  },
+  {
+   "fact": "The queue stop takes the locks of the queue's own player itself, so the stop stays serialized after `cmd_stop` lets go of the amplifier.",
+   "file": "music_assistant/controllers/player_queues/helpers.py",
+   "line": 212
+  },
+  {
+   "fact": "An announcement takes the extra lock only when the queue belongs to a player other than the announced player and its playback owner, so ordinary players and group members keep the locks they had.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1129
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a play of the amplifier can still block against a play of the room that is starting. The stop and announcement paths, including the last reported stall, are handled and covered by scenarios.",
+ "request_id": "server-9606-issue-8233913036",
+ "seconds": 121.004422162,
+ "credits": 100.82922
+}
