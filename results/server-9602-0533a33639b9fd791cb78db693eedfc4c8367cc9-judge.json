@@ -1,0 +1,113 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0533a33639b9fd791cb78db693eedfc4c8367cc9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "set_prereleases only drops a pending version when pre-releases are switched off. After a step back is staged for a restart, switching them on again leaves the older version pending. targets() then returns nothing because the running pre-release is the version on offer, so the admin can't cancel it by updating, and activate_pending installs the older version at the next start. No test covers this order.",
+    "file": "music_assistant/controllers/community_catalog/versions.py",
+    "line": 257
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The overwrite is real, but it needs a failed pre-release to be promoted under the same version and a later pre-release to fail too. The promoted version is then tried once more, and if it fails it is recorded in failed_version because it is no longer a pre-release. Both failures are then remembered, so there is one extra attempt with an automatic return, not a loop.",
+    "file": "music_assistant/controllers/community_catalog/versions.py",
+    "line": 458
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The cached restart decision does stay after the discard, but only for a provider that was already stopped and whose pending pre-release changes a package in use. The message then names the wrong version. When the latest version can be installed, a restart or the next index check still switches to it, so the effect is mostly a misleading text in a rare state.",
+    "file": "music_assistant/controllers/community_catalog/versions.py",
+    "line": 259
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list, which the review guidelines flag as minor.",
+    "file": "music_assistant/controllers/community_catalog/models.py",
+    "line": 147
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines flag as minor.",
+    "file": "tests/controllers/community_catalog/test_update.py",
+    "line": 1305
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "When the latest version is on offer after a newer pre-release failed, failed_version falls back to installed.failed_version only, so the failed pre-release isn't shown. This only affects what the list tells the admin; the right version is still offered.",
+    "file": "music_assistant/controllers/community_catalog/listing.py",
+    "line": 92
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Automatic updates could keep alternating between a pre-release and a latest version that had both failed to start; remember both failures and add a test.",
+    "raised_by": [
+     "pullreview-6562779936",
+     "review-5100062813"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This is well tested and nearly ready, with one change left. Automatic updates no longer alternate between two versions that failed to start, and the new test covers both failures.\n\n**Requested changes**\n\n1. [PROBLEM] Turning pre-releases back on before a restart doesn\u2019t cancel a pending downgrade (see the comment on `versions.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/community_catalog/versions.py",
+    "line": 257,
+    "body": "[PROBLEM] If an admin turns pre-releases off and the switch to an older version has to wait for a restart, turning pre-releases back on still leaves that older version queued. The next restart installs it even though a manual update says there\u2019s no update available. When turning pre-releases on, cancel any pending version older than the installed one and add a test that turns them off, queues a downgrade, turns them back on and restarts.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: switching pre-releases on again leaves a staged step back pending, so a restart installs the older version. The earlier point about alternating failed versions is fixed."
+ },
+ "request_id": "server-9602-issue-8226605357",
+ "seconds": 55.378686920999996,
+ "credits": 59.0773
+}
