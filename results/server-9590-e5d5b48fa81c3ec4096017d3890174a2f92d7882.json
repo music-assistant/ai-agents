@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "e5d5b48fa81c3ec4096017d3890174a2f92d7882",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 2213,
+   "explanation": "An explicitly empty code_challenge with no method passes validation as though PKCE were absent. Password login then issues a token, while /auth/authorize starts a sign-in whose empty challenge makes its one-time code impossible to redeem; distinguish absent parameters from supplied invalid values."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/resources/login.html",
+   "line": 94,
+   "explanation": "The truthiness check silently drops empty PKCE parameters, so a client opening /login with an empty challenge and no method receives an access token instead of a validation error. Use urlParams.has(name) to preserve explicitly supplied values for server-side validation."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/api_docs.py",
+   "line": 735,
+   "explanation": "The OpenAPI description does not say that code_challenge requires both return_url and code_challenge_method=S256, or that the redirect contains the state needed for auth/exchange. Document these requirements so clients can implement the new flow from the API specification."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/webserver/test_sign_in_page.py",
+   "line": 459,
+   "explanation": "The test checks literal JavaScript source fragments, including indentation, rather than whether the page actually forwards both PKCE parameters. It would pass if pkceParams were never populated and fail on harmless formatting changes; exercise the outgoing requests instead."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 2205,
+   "explanation": "The new private helper has a multiline docstring with a parameter list; a single-line description is sufficient under the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/webserver/test_sign_in_page.py",
+   "line": 502,
+   "explanation": "The new private _get_sign_in_code helper has a multiline docstring and parameter list; shorten it to one line."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/webserver/test_sign_in_page.py",
+   "line": 534,
+   "explanation": "The new private _query helper has a multiline docstring and parameter list for a straightforward operation; use a single-line docstring."
+  }
+ ],
+ "request_id": "server-9590-issue-8204594666",
+ "seconds": 36.092910321999994,
+ "credits": 173.63848
+}
