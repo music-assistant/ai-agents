@@ -1,0 +1,123 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "981856ee84d6c9ce586b78c677f424e7154b9da0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "updateAll and isUpdating still select with hasCommunityUpdate, which includes step backs, while the count that shows the button leaves them out. With two updates and one step back, a server that skips the step back causes a false error toast, and one that includes it lowers a version without saying so. The API comment says a call without a domain updates every one with an update on offer. It needs that mix of providers and breaks nothing else, so it is not critical.",
+    "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
+    "line": 250
+   },
+   {
+    "ids": [
+     "A3",
+     "B4",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The tag only matches the single pre-release the catalog lists now. An installed 1.3.0 pre-release loses its tag once pre-release 1.4.0 is out, which is normal use of this feature and contradicts the description. The tag is covered through component tests, but not for this case.",
+    "file": "src/helpers/community_catalog.ts",
+    "line": 91
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The toast correctly reports the saved preference, and the card under Installed shows a failed version or a needed restart. Only the open dialog doesn't mention the result of the automatic install.",
+    "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
+    "line": 295
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The switch and the update button don't disable each other, but it takes a second click while the first request is still running. The list then shows the version the server returned. Disabling both would be a small improvement.",
+    "file": "src/components/settings/catalog/CatalogEntryDialog.vue",
+    "line": 163
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Cards of providers that don't run can't be opened, and the switch exists only in the details. It takes an installed pre-release that stops running later, and removing and reinstalling the provider keeps its settings.",
+    "file": "src/components/settings/catalog/CatalogCommunityInstalled.vue",
+    "line": 256
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The fields are optional and a test covers a server that doesn't know them, while the project's standard assumes the paired server release. There is no version gate or separate fallback path, so the effect is limited to loose types and one unneeded test case.",
+    "file": "src/plugins/api/interfaces.ts",
+    "line": 2194
+   },
+   {
+    "ids": [
+     "A4",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The dialog is now slightly over the project's 300 to 400 line guideline. The switch and the tag are already separate components, so splitting it further is optional cleanup.",
+    "file": "src/components/settings/catalog/CatalogEntryDialog.vue",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The pre-release controls are well put together and well tested. Two cases still need a fix.\n\n**Requested changes**\n\n1. [PROBLEM] \u201cUpdate all\u201d can downgrade a provider without warning or report an error when all updates succeeded (see the comment on `useCommunityCatalog.ts`).\n2. [PROBLEM] An installed pre-release loses its tag when a newer pre-release comes out (see the comment on `community_catalog.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
+    "line": 69,
+    "body": "[PROBLEM] The count here excludes providers that would go back to an older version, but \u201cUpdate all\u201d on line 250 still includes them and marks them as updating. With two updates and one downgrade available, the admin sees an error if the server skips the downgrade or gets an unannounced downgrade if it doesn't. Exclude downgrades from both the bulk update and its progress display, make sure the server skips them too, and add a test for this mix.",
+    "suggestion": null
+   },
+   {
+    "file": "src/helpers/community_catalog.ts",
+    "line": 91,
+    "body": "[PROBLEM] The tag only appears when the installed version matches the pre-release currently in the catalog. If someone has pre-release 1.3.0 installed, its tag disappears as soon as pre-release 1.4.0 comes out. Have the server report whether the installed version is a pre-release, use that information for the tag, and add a test for this case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: \"Update all\" still includes step backs, and an installed pre-release loses its tag when a newer one is out. The other points are minor."
+ },
+ "request_id": "frontend-3877-issue-8226156764",
+ "seconds": 79.12834815600002,
+ "credits": 59.8868
+}
