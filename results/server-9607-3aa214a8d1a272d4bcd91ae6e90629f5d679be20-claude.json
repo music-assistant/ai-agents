@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3aa214a8d1a272d4bcd91ae6e90629f5d679be20",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/oauth_clients.py",
+   "line": 183,
+   "explanation": "Cursor also registers `cursor://anysphere.cursor-mcp/oauth/callback`, which is left out of its registration. If the app still asks for its answer there, `/oauth/authorize` refuses it with a 400 and Cursor can't sign in; reading the code can't settle which address it uses, and the description says the real app wasn't tried.",
+   "fix": "Try the sign-in once with the real Cursor app before merging, or limit the claim about Cursor in the description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/oauth.py",
+   "line": 418,
+   "explanation": "The new private functions, such as `_register_client`, `_check_client_id`, `_label`, `_address_html` and `_sign`, have multi-line docstrings with parameter lists. The review guidelines ask for one line on private methods.",
+   "fix": "Shorten these docstrings to one line each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`derive_key` is a new method that only reads the secret. Signing and checking of access tokens is unchanged, so existing tokens keep working.",
+   "file": "music_assistant/helpers/jwt_auth.py",
+   "line": 109
+  },
+  {
+   "fact": "The other page that uses `.consent-address` fills it with an escaped origin without a `span`, so the new `span` style doesn't change it.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1897
+  },
+  {
+   "fact": "`is_valid_client_id` was renamed to `is_document_url`. No reference to the old name is left in the repository, and `fetch_client` still checks the address before it sends a request.",
+   "file": "music_assistant/providers/mcp_server/oauth_clients.py",
+   "line": 57
+  },
+  {
+   "fact": "The client ID check moved out of `_check_authorize_parameters`, but `handle_authorize` still runs it before a pending sign-in is stored or the browser is redirected.",
+   "file": "music_assistant/providers/mcp_server/oauth.py",
+   "line": 280
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found in the registration, the signed client IDs or the consent page. Two minor points: Cursor's sign-in isn't confirmed with the real app, and the docstrings of the new private functions are longer than the guidelines ask.",
+ "request_id": "server-9607-issue-8230830016",
+ "seconds": 86.31174633199998,
+ "credits": 87.11144
+}
