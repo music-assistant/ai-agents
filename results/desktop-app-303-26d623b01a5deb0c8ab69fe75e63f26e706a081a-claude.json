@@ -1,0 +1,57 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "26d623b01a5deb0c8ab69fe75e63f26e706a081a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src-tauri/src/lib.rs",
+   "line": 2453,
+   "explanation": "In the MSIX build, Windows normally redirects new files under AppData to the package's private LocalCache folder, but the tray's \"Open log file\" still passes the regular AppData path to an outside app. On Windows 11, where Notepad is itself a packaged app, it may report that the file doesn't exist, which breaks the log step in the bug report template; this can't be confirmed by reading the code, so please test it in the installed package.",
+   "fix": "If it fails, open the log from the package's LocalCache\\Local folder in MSIX builds."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "check_for_updates returns before it reaches updater_builder() whenever should_check is false, and should_check is always false for MSIX, so not registering the updater plugin there is safe.",
+   "file": "src-tauri/src/lib.rs",
+   "line": 544
+  },
+  {
+   "fact": "The updater plugin is skipped only for MSIX builds, so the other distributions keep their current update behavior.",
+   "file": "src-tauri/src/lib.rs",
+   "line": 2068
+  },
+  {
+   "fact": "get_settings now runs off the main thread, but callers already await it through invoke, and the settings page discards stale results using its load and mutation generations.",
+   "file": "src-tauri/resources/settings.html",
+   "line": 1124
+  },
+  {
+   "fact": "The MSIX branch in set_autostart is limited to Windows MSIX builds, so other builds still use the autostart plugin or the Flatpak desktop entry.",
+   "file": "src-tauri/src/settings.rs",
+   "line": 906
+  },
+  {
+   "fact": "The Homebrew update needs only the regular build job, so a failed MSIX job can't block it.",
+   "file": ".github/workflows/build-release.yml",
+   "line": 70
+  },
+  {
+   "fact": "The MSIX script uses plain cargo build instead of the Tauri CLI. No devUrl is configured and frontendDist points to local resources, so the build has no development server address to load; the Flatpak build works the same way.",
+   "file": "src-tauri/tauri.conf.json",
+   "line": 8
+  }
+ ],
+ "unread": [
+  {
+   "file": "packaging/msix/Assets/*.png",
+   "why": "35 generated binary icons; the diff has no readable content for them, and only their names were checked."
+  }
+ ],
+ "summary": "No blocking problems found. One minor point: check that \"Open log file\" works in the installed MSIX package.",
+ "request_id": "desktop-app-303-push-26d623b01a5d",
+ "seconds": 117.869404995,
+ "credits": 138.14332
+}
