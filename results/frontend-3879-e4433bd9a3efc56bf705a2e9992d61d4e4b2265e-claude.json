@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e4433bd9a3efc56bf705a2e9992d61d4e4b2265e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/format_number.ts",
+   "line": 5,
+   "explanation": "`src/helpers/audioProcessing.ts` already exports a `formatNumber` with a different signature (value, digits, locale), used by the DSP, room correction and audio details code. Two exported helpers with the same name make it easy to import the wrong one.",
+   "fix": "Give the new helper a distinct name, such as `formatLocalizedCount`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The round score label, which now contains a separator, is only rendered as text and never parsed back into a number.",
+   "file": "src/components/music-quiz/MusicQuizLeaderboard.vue",
+   "line": 63
+  },
+  {
+   "fact": "The dashboard score bars still use the raw numeric scores, so formatting the displayed score doesn't affect their width.",
+   "file": "src/components/music-quiz/dashboard/MusicQuizDashboardLeaderboard.vue",
+   "line": 38
+  },
+  {
+   "fact": "The listing count is only formatted in the template; the saved listing state still stores the raw number.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2442
+  },
+  {
+   "fact": "App locales with an underscore, such as zh_CN, are converted to valid language tags before number formatting, so they don't throw.",
+   "file": "src/plugins/i18n.ts",
+   "line": 26
+  }
+ ],
+ "unread": [],
+ "summary": "The listing headers, Music Quiz scores and About page counts are formatted consistently for the app's language, and no caller depends on the old text. One minor naming point.",
+ "request_id": "frontend-3879-push-e4433bd9a3ef",
+ "seconds": 87.389264282,
+ "credits": 91.27188
+}
