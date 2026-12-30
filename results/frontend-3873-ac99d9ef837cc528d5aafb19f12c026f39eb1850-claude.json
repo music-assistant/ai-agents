@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ac99d9ef837cc528d5aafb19f12c026f39eb1850",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 142,
+   "explanation": "The list loads only on mount and after its own unhide button. If someone hides a track, opens this page and then taps Undo in the toast that is still showing, the restored track stays listed as hidden.",
+   "fix": "Reload the list on `statisticsHiddenTracksChanged`, remove the listener on unmount, and drop the direct `load()` call in `unhide` so it doesn't load twice."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 58,
+   "explanation": "`truncate` sits on the wrapper, but the track name is in a nested block element, which doesn't inherit `text-overflow`. Long names are cut off without an ellipsis, most visibly on a phone.",
+   "fix": "Put `truncate` on the inner name span and keep `min-w-0 flex-1` on the wrapper."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsView.vue",
+   "line": 228,
+   "explanation": "The hidden track count is requested on mount, but skipped while other users' statistics are shown. An admin who opens such a link and then switches to their own statistics gets an enabled Manage hidden tracks button even when nothing is hidden.",
+   "fix": "Watch `canManageHiddenTracks` with `immediate: true` and refresh the count when it becomes true, instead of only on mount."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 4,
+   "explanation": "`ItemMapping` is imported but never used in this file.",
+   "fix": "Remove the import."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`handleMenuBtnClick` gains `options` as an optional last parameter and forwards it where it used to pass `undefined`, so callers that omit it keep the same behavior.",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 196
+  },
+  {
+   "fact": "The hide action is off unless `inOwnStatistics` is set, so other callers of `getContextMenuItems`, such as the detail hero and the sidebar shortcuts, don't get the new entry.",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 714
+  },
+  {
+   "fact": "The menu adds only play state to the original reference, so hiding sends the same item id, provider and image that the statistics row holds.",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 2030
+  },
+  {
+   "fact": "The new reload listener is removed when the scope is disposed, and it reloads with `load(false)`, which keeps the data already loaded on screen.",
+   "file": "src/composables/useStatistics.ts",
+   "line": 194
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: the hide, undo and restore flow meets the backlog requirements, and the three points from the last review are fixed. Four minor points remain.",
+ "request_id": "frontend-3873-push-ac99d9ef837c",
+ "seconds": 108.910737065,
+ "credits": 114.0262
+}
