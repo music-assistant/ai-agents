@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a9808081a799df2029d14c5fee60f8e52d2a3ee3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/community_catalog/models.py",
+   "line": 122,
+   "explanation": "If both the pre-release and a newer stable fallback fail to load, each rollback overwrites the single `failed_version` with the other version. Automatic updates will alternate between the two broken releases indefinitely instead of staying on the working version until a newer release appears."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/community_catalog/versions.py",
+   "line": 259,
+   "explanation": "Discarding a pending pre-release leaves a stopped provider's cached `RESTART_TO_UPDATE` decision intact. Its settings entry will still tell the admin to restart to install a version that has just been discarded; refresh the decision when cancelling that pending update."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 368,
+   "explanation": "An installed provider can have no readable manifest and no installable catalog fallback, in which case `_installed_provider()` returns `None`. The command then raises an assertion error after persisting the preference and potentially scheduling updates; handle this case explicitly rather than assuming every API caller uses the current Marketplace list."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/community_catalog/models.py",
+   "line": 137,
+   "explanation": "Use a single-line docstring without a parameter list for the private `_may_install` helper."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/community_catalog/test_update.py",
+   "line": 1254,
+   "explanation": "The private `_add_prerelease` helper should have a single-line docstring rather than a multi-line description and parameter list."
+  }
+ ],
+ "request_id": "server-9602-issue-8226156253",
+ "seconds": 33.243436274000004,
+ "credits": 81.9738
+}
