@@ -8,53 +8,64 @@
     "ids": [
      "B1"
     ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The stand-in's engine.readers is a MagicMock, which iterates as empty, so the setsockopt call never runs in the tests and no other test covers it. This was already requested on this same head and is still open.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 885
+   },
+   {
+    "ids": [
+     "A1"
+    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Picking an IPv6 address does keep discovery on every local network, but this is a deliberate fallback with its own test case (fd00::5). It only searches more widely, so no players are lost. At most the setting's description could mention it.",
+    "reason": "Picking an IPv6 address does leave the mDNS search on every local network, but this is an explicit fallback with its own test case (fd00::5). Players are still found, and the default and IPv4 choices work as described. At most the option text could be clearer.",
     "file": "music_assistant/controllers/discovery/controller.py",
     "line": 424
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The call is synchronous, but it runs once at server start, before providers load or anything plays, and the base branch made the same call there. The path that runs during playback already uses a thread (line 230).",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This call runs once at startup, before providers are loaded or anything can play, so there is no playback to hold up. The code it replaces also made this call synchronously. The runtime path already uses a thread.",
     "file": "music_assistant/controllers/discovery/controller.py",
     "line": 167
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. Style only.",
+    "reason": "The private helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
     "file": "music_assistant/controllers/discovery/controller.py",
     "line": 872
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The tests' stand-in uses a plain MagicMock for zeroconf, so engine.readers iterates as empty and the setsockopt call never runs. No other test refers to this helper, its readers or the option, so removing the line that keeps a picked network separate on Linux would go unnoticed.",
-    "file": "music_assistant/controllers/discovery/controller.py",
-    "line": 885
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Run the network adapter checks in a separate thread when the player network changes during playback.",
+    "point": "Run the network adapter checks in a separate thread when the player network changes.",
     "raised_by": [
      "pullreview-6567105140",
      "review-5103606210"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6567196497"
+    ],
     "status": "addressed"
+   },
+   {
+    "point": "Add a test that IP_MULTICAST_ALL is turned off on the reader's socket on Linux when one network is picked.",
+    "raised_by": [
+     "pullreview-6567196497",
+     "review-5103685487"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -65,19 +76,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This is in good shape, with one test still to add. The earlier issue is fixed: the network adapter checks now run in a separate thread when someone changes the player network.\n\n**Requested changes**\n\n1. [PROBLEM] The tests wouldn't catch Linux finding players on other networks when only one is selected (see the comment on `music_assistant/controllers/discovery/controller.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/discovery/controller.py",
-    "line": 885,
-    "body": "[PROBLEM] On Linux, this line keeps Music Assistant from finding devices on other networks when someone selects just one. The test version of Zeroconf has no readers, so the tests skip this line and would still pass without it. Give it a reader and check that `setsockopt` turns off `IP_MULTICAST_ALL` on that reader's socket on Linux.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! This is in good shape, with one test still missing from the previous review. The earlier issue is fixed: network adapter checks now run in a separate thread when someone changes the player network.\n\n**Requested changes**\n\n1. [PROBLEM] The tests would still pass if Music Assistant started finding players on other networks on Linux when only one is selected. Give the test version of Zeroconf a reader and check that `music_assistant/controllers/discovery/controller.py:885` turns off `IP_MULTICAST_ALL` on that reader's socket when one network is selected on Linux.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Chromecast or AirPlay speaker",
+   "device": "AirPlay or Chromecast device",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -86,9 +90,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: the Linux multicast option that keeps a picked network separate has no test. The earlier requested change is fixed, and the author tested an earlier commit of this PR on real devices."
+  "summary": "One earlier requested test, for the Linux multicast isolation, is still missing. The earlier threading issue is fixed and nothing else needs to change."
  },
- "request_id": "server-9612-issue-8236358497",
- "seconds": 50.49641864800003,
- "credits": 55.4041
+ "request_id": "server-9612-push-76d68e9850a1",
+ "seconds": 58.357940494999994,
+ "credits": 60.24836
 }
