@@ -1,0 +1,98 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4e21621f57201951da0800edd3ee128c03c86a54",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The module holds a shared reactive ref and a cached request, so it is not a pure function. The repository's instructions put pure functions in src/helpers/ and shared stateful logic in src/composables/. No other helper declares a module-level ref, while many composables do. Behaviour is not affected; only the placement is off.",
+    "file": "src/helpers/mdi_font.ts",
+    "line": 4
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The diff removes the deprecation line for glob@11.1.0 while its version and integrity hash stay the same. This is unrelated lockfile metadata with no effect on the install.",
+    "file": "pnpm-lock.yaml",
+    "line": 3448
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Icon fonts: remove material-design-icons-iconfont once ListviewItem.vue no longer uses it.",
+    "status": "met",
+    "evidence": "package.json, pnpm-lock.yaml and src/plugins/vuetify.ts no longer reference it, and a search of src/ finds no remaining use."
+   },
+   {
+    "requirement": "Icon fonts: load @mdi/font only when a plugin icon needs it.",
+    "status": "met",
+    "evidence": "src/helpers/mdi_font.ts:13 imports it on demand, requested by src/components/MenuItemIcon.vue only for named icons; covered by tests/components/MenuItemIcon.test.ts and src/helpers/mdi_font.test.ts."
+   },
+   {
+    "requirement": "Icon fonts: @mdi/font goes completely with #788.",
+    "status": "not-applicable",
+    "evidence": "Left to #788 by the backlog item itself."
+   },
+   {
+    "requirement": "Base reset: add Tailwind preflight or a small matching reset.",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item; this PR covers only the icon fonts."
+   },
+   {
+    "requirement": "Vuetify's own classes: replace the line colour, text colours and corner classes, and switch off its utilities, colour pack and theme classes.",
+    "status": "not-applicable",
+    "evidence": "Already ticked in the backlog item; this PR covers only the icon fonts."
+   },
+   {
+    "requirement": "Remove Vuetify: delete its files, dependencies, build and test configuration, and update the tests that use it.",
+    "status": "not-applicable",
+    "evidence": "A separate, later step in the backlog item; this PR covers only the icon fonts."
+   },
+   {
+    "requirement": "Done when: a search for vuetify returns nothing, and the type check, lint, tests and build pass.",
+    "status": "not-applicable",
+    "evidence": "This applies to the whole backlog item once Vuetify is removed, not to the icon fonts step."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @pierosavi! The on-demand loading works as intended and meets the icon font requirements in backlog#374. The only change needed is where the code lives.\n\n**Requested changes**\n\n1. [PROBLEM] The font loader keeps shared state, which doesn't belong in `src/helpers/` (see the comment on `src/helpers/mdi_font.ts`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/helpers/mdi_font.ts",
+    "line": 4,
+    "body": "[PROBLEM] When several plugin icons need the font, they share the same download request and loading status. Our [code guidelines](https://github.com/music-assistant/frontend/blob/main/CLAUDE.md#code) reserve `src/helpers/` for functions that don't keep state between calls. Move the loader to `src/composables/` and its test to `tests/composables/`, and update the imports.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The icon fonts step of backlog#374: removes material-design-icons-iconfont and loads @mdi/font only when a plugin icon needs it. Removing Vuetify itself is not part of this PR.",
+    "draft": null
+   }
+  },
+  "summary": "The icon fonts step of the spec is met and no functional bugs were found. One problem remains: the stateful font loader belongs in src/composables/ instead of src/helpers/."
+ },
+ "request_id": "frontend-3874-push-4e21621f5720",
+ "seconds": 46.617880278,
+ "credits": 38.495
+}
