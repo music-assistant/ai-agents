@@ -8,31 +8,31 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "A member released by the protocol switch stays in the sync group's own member list. `_missing_members` can list it again and `_rejoin_members` adds it back, which can switch the idle leader's protocol again. This needs a powered-on, idle sync group whose speakers share no single protocol, and the re-add logic predates this PR.",
-    "file": "music_assistant/providers/sync_group/player.py",
-    "line": 2617
-   },
-   {
-    "ids": [
-     "B1"
-    ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The stray native removal is real: a removed member that is not in the new protocol's group falls through to `native_remove`, and `native_leg` lets its native id pass. The translation and `native_leg` code are unchanged by this PR, so the same call was made before. It also needs one call that both adds and removes members while switching an idle group's protocol. The PR does release that member from the old protocol correctly.",
+    "reason": "The leftover native removal is real, but it needs one call that both removes a member and adds one that switches an idle group's protocol. The translation and the extra native call are unchanged by this PR, and the member is now properly released from the old protocol. Many native providers ignore an ID that isn't in their group.",
     "file": "music_assistant/controllers/players/grouping_plan.py",
-    "line": 1185
+    "line": 1174
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The team's review guidelines ask for one-line docstrings without parameter lists on private methods. The new method has a multi-line one, though it matches the neighbouring private methods in this file.",
+    "reason": "The new private method has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line. This is style only, and it matches the methods around it.",
     "file": "music_assistant/controllers/players/grouping_plan.py",
     "line": 1268
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A powered-on idle sync group keeps its leader and its own member list, and a command on the group doesn't mark the released member as left. The background re-add can therefore pick that member again and move the group back. It needs a powered-on idle sync group with speakers that share no protocol, and the re-add itself predates this PR.",
+    "file": "music_assistant/providers/sync_group/player.py",
+    "line": 2635
    }
   ],
   "spec": [],
@@ -45,12 +45,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The fix keeps compatible speakers together without changing how playing or paused groups behave, and the new tests cover the switch between protocols.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The new tests cover the switch between protocols, and the fix leaves playing and paused groups unaffected.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker group with AirPlay and Sendspin",
+   "device": "speaker with both AirPlay and Sendspin",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -59,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems found; three minor points remain. The author reports that the change passed the lab run on the head commit."
+  "summary": "No requested changes; three minor points remain. The author reports a passing lab run on the head commit."
  },
- "request_id": "server-9604-issue-8228622445",
- "seconds": 67.38430659900001,
- "credits": 61.9168
+ "request_id": "server-9604-issue-8229977078",
+ "seconds": 69.369739244,
+ "credits": 66.4102
 }
