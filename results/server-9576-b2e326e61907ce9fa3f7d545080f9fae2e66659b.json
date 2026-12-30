@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b2e326e61907ce9fa3f7d545080f9fae2e66659b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 191,
+   "explanation": "Hiding a mapped library track stores both its library identity and every provider identity, and the list returns all of them as separate tracks. Return one entry per logical track, including after a merge, rather than exposing the redundant storage rows."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 94,
+   "explanation": "Invalidating the seasonal wrap still leaves `_get_first_play_timestamp` in `wrap.py` reading unfiltered history. If a hidden track is the only play before the previous season, it still enables comparisons and discoveries that would otherwise be omitted; apply the hidden filter to that query too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 18,
+   "explanation": "The correlated filter can examine every hidden identity for every play and perform nested provider-mapping lookups for each, making all-time statistics scale with history size times hidden-list size. Resolve hidden identities once per query and use indexed identity lookups, then check the query plan and timings on a realistically sized history."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 180,
+   "explanation": "The unbounded hidden-track listing deserializes images and constructs mappings without suspending the event loop. Yield cooperatively on each iteration as required by the repository's event-loop standards."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/statistics/test_controller.py",
+   "line": 2124,
+   "explanation": "This test inserts the hidden row directly after creating the library mapping and only checks a play with the exact same provider identity. It would pass without the cross-identity filter; hide through the API before adding the mapping, then verify that both library and alternate-provider plays are excluded."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring advertises an `InvalidDataError` for unsupported media types, but this command accepts no media-type argument and performs no such validation."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 200,
+   "explanation": "The private helper's multiline docstring and parameter list conflict with the project's private-method documentation convention; a single sentence is sufficient."
+  }
+ ],
+ "request_id": "server-9576-push-b2e326e61907",
+ "seconds": 33.305475016,
+ "credits": 38.83572
+}
