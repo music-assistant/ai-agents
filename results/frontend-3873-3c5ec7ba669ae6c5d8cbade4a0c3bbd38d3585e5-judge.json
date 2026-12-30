@@ -12,7 +12,7 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "getContextMenuItems adds the entry for every single track, with only a media type and library.write check. ContextMenuOptions has no statistics flag, so it shows in all track menus and while an admin views other users, which the spec rules out.",
+    "reason": "The entry is added for any single item, and the composable only checks for a track and library.write. No statistics flag exists, so it shows in every track menu and while an admin views other users. Already raised on this same commit.",
     "file": "src/layouts/default/ItemContextMenu.vue",
     "line": 709
    },
@@ -24,7 +24,7 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "The rows only have a click handler and the PR doesn't change this file. Right-click and long-press don't open the app's menu, so an available track can't be hidden from the Tracks tab.",
+    "reason": "The row button only has a click handler and the PR leaves the file unchanged, so right-click and long-press don't open the app's menu. Already raised on this same commit.",
     "file": "src/components/statistics/StatisticsTopItemsTable.vue",
     "line": 64
    },
@@ -36,29 +36,9 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "toast.success is called with only a message, while the spec explicitly requires an undo on the hidden toast.",
+    "reason": "The success toast is called with only a message, while the spec requires an undo. Already raised on this same commit as an unmet requirement.",
     "file": "src/composables/useHideFromStatisticsMenuItem.ts",
     "line": 29
-   },
-   {
-    "ids": [
-     "A4"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Server errors do get a global toast, but a dropped connection rejects with ConnectionLostError without one. The menu then only logs to the console and unhide has an empty catch, although the spec and the project's standards ask for an error toast.",
-    "file": "src/composables/useHideFromStatisticsMenuItem.ts",
-    "line": 27
-   },
-   {
-    "ids": [
-     "A5"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "en.json has no \"error\" key, so a failed load shows the raw key instead of a message.",
-    "file": "src/views/StatisticsHiddenTracksView.vue",
-    "line": 39
    },
    {
     "ids": [
@@ -68,103 +48,123 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "The button checks library.read only and ignores includesOtherUsers, so it is offered in both cases the spec excludes.",
+    "reason": "The button checks only LIBRARY_READ and never uses includesOtherUsers, which the spec requires. Already raised on this same commit.",
     "file": "src/views/StatisticsView.vue",
     "line": 213
    },
    {
     "ids": [
-     "B7",
+     "A7",
      "C4"
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "The route has no meta.requiresScope, so the guard doesn't check it, and the view shows its unhide buttons unconditionally. The spec doesn't offer the feature without library.write.",
+    "reason": "The route has no meta.requiresScope, so the guard doesn't check it, and the view shows its unhide buttons unconditionally. Already raised on this same commit.",
     "file": "src/plugins/router.ts",
-    "line": 221
+    "line": 222
    },
    {
     "ids": [
-     "A7",
-     "B8",
+     "A8",
+     "B7",
      "C7"
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "The diff has no test files and nothing in the existing tests refers to the new menu entry, view, API commands or change event. The spec lists tests as a requirement.",
+    "reason": "The diff has no test files, and no test refers to the new composable, event, view or commands. The spec requires tests. Already raised on this same commit.",
     "file": "src/composables/useHideFromStatisticsMenuItem.ts",
     "line": 14
    },
    {
     "ids": [
-     "B4",
-     "C6"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "ItemMapping carries an image and the menu keeps it on the item, but the only caller of hideTrack leaves it out, so the command always sends null.",
+    "reason": "The global toast is only shown for a server error reply. A lost connection rejects with ConnectionLostError, which the menu only logs and the unhide catch ignores. Already raised on this same commit.",
     "file": "src/composables/useHideFromStatisticsMenuItem.ts",
     "line": 27
    },
    {
     "ids": [
-     "A8",
-     "B5"
+     "A4",
+     "C6"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Every hide waits for the 5 second playlog debounce, so the track stays in the lists after the toast says it is hidden. That delay is meant for bursts of finished tracks, not for a single user action.",
+    "reason": "ItemMapping has an optional image, but the only caller of hideTrack doesn't pass it, so null is always sent. Already raised on this same commit.",
+    "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+    "line": 27
+   },
+   {
+    "ids": [
+     "A5",
+     "B8"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The hidden-tracks handler reuses the playlog debounce, so the track stays listed after the toast says it is hidden. Already raised on this same commit.",
     "file": "src/composables/useStatistics.ts",
     "line": 187
    },
    {
     "ids": [
-     "A9"
+     "B5"
     ],
     "decision": "confirmed",
-    "severity": "minor",
-    "reason": "listHiddenTracks doesn't suppress the global error, so a server error on this background count still shows a toast despite the catch.",
-    "file": "src/views/StatisticsView.vue",
-    "line": 219
+    "severity": "problem",
+    "reason": "en.json has no top-level error message under that key, so the raw key is shown when loading fails. statistics_section_failed exists. Already raised on this same commit.",
+    "file": "src/views/StatisticsHiddenTracksView.vue",
+    "line": 39
    },
    {
     "ids": [
-     "A10",
-     "B9"
+     "A9",
+     "B10"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "load() sets loading after each unhide, which replaces the list with four skeleton rows. It is a brief visual jump and the action still works.",
+    "reason": "Each unhide calls load(), which sets loading and replaces the list with four skeleton rows.",
     "file": "src/views/StatisticsHiddenTracksView.vue",
     "line": 134
    },
    {
     "ids": [
-     "A11"
+     "B9"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The name is in a nested block, so the outer span's truncate clips it without an ellipsis.",
+    "reason": "listHiddenTracks doesn't suppress the global error, so a server error on this background count shows a toast although the catch means to ignore it.",
+    "file": "src/views/StatisticsView.vue",
+    "line": 219
+   },
+   {
+    "ids": [
+     "B11"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "truncate is on the outer span while the name is in a nested block, so a long name is clipped without an ellipsis.",
     "file": "src/views/StatisticsHiddenTracksView.vue",
     "line": 58
    },
    {
     "ids": [
-     "A12",
+     "B12",
      "C8"
     ],
     "decision": "confirmed",
     "severity": "minor",
     "reason": "ItemMapping is imported but not used anywhere in this file.",
     "file": "src/plugins/api/statistics.ts",
-    "line": 4
+    "line": 5
    }
   ],
   "spec": [
    {
     "requirement": "\"Hide from my statistics\" in the context menu of a track in Most played tracks, on the Tracks tab of the top items table, and on the top track of the Statistics row on Discover.",
     "status": "partly-met",
-    "evidence": "The shared menu entry (src/layouts/default/ItemContextMenu.vue:709) reaches Most played and Discover through EditorialMediaCard, but the Tracks tab rows have no context menu (src/components/statistics/StatisticsTopItemsTable.vue:64)."
+    "evidence": "src/layouts/default/ItemContextMenu.vue:709 adds it to every single-track menu, which covers Most played and Discover, but src/components/statistics/StatisticsTopItemsTable.vue:64 opens no menu on the Tracks tab."
    },
    {
     "requirement": "The rows of the top items table open the context menu of the app.",
@@ -174,93 +174,124 @@
    {
     "requirement": "A \"Hidden tracks\" button on the Statistics page that opens the list, with \"Show again\" per track.",
     "status": "met",
-    "evidence": "src/views/StatisticsView.vue:44 opens the list, and src/views/StatisticsHiddenTracksView.vue has an unhide button per track, with slightly different labels."
+    "evidence": "src/views/StatisticsView.vue:44 opens the list and src/views/StatisticsHiddenTracksView.vue:67 has an unhide button per track."
    },
    {
     "requirement": "Only for your own statistics: not offered while an admin views other users, nor without library.write.",
     "status": "partly-met",
-    "evidence": "The hide entry checks library.write (src/composables/useHideFromStatisticsMenuItem.ts:19), but not whose statistics are shown. The button checks only library.read (src/views/StatisticsView.vue:213) and the route has no scope (src/plugins/router.ts:221)."
+    "evidence": "src/composables/useHideFromStatisticsMenuItem.ts:19 checks library.write for the menu entry, but src/views/StatisticsView.vue:213 checks library.read, src/plugins/router.ts:221 has no scope, and nothing checks for other users."
    },
    {
     "requirement": "The statistics reload after every change, with a toast: hidden (with an undo), shown again, or an error when either fails.",
     "status": "partly-met",
-    "evidence": "Changes trigger a delayed reload (src/composables/useStatistics.ts:183) and both success toasts exist. There is no undo (src/composables/useHideFromStatisticsMenuItem.ts:29) and no error toast when the connection drops."
+    "evidence": "Success toasts exist, but there is no undo at src/composables/useHideFromStatisticsMenuItem.ts:29, a lost connection shows no error, and the reload waits five seconds at src/composables/useStatistics.ts:185."
    },
    {
     "requirement": "Tests, and checked on a phone-sized screen.",
     "status": "partly-met",
-    "evidence": "The description has mobile screenshots of both pages, but the diff adds no tests."
-   },
-   {
-    "requirement": "No menu button on the rows of the top items table.",
-    "status": "met",
-    "evidence": "src/components/statistics/StatisticsTopItemsTable.vue:55 has no menu button."
+    "evidence": "The description has mobile screenshots of both views, but the PR adds no tests."
    }
   ],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Offer the hide option only in the user's own statistics lists, not in every track menu.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744462"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Open the app's context menu from the rows of the top items table.",
+    "raised_by": [
+     "pullreview-6557274533"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add an undo action to the toast after hiding a track.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744469"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Require library.write for the Manage hidden tracks button and hide it when the statistics include other users.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744473"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Require library.write on the hidden tracks route.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744478",
+     "review-5095744522"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add tests for the hide, undo and unhide flow, the reload and formatDate.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744493"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Show an error when hiding or unhiding fails because the connection drops.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744500"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Pass the track's image along when hiding it.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744511"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Reload the statistics immediately after a hidden tracks change.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744514"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Show a real message instead of the missing error translation key.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744517"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @dmoo500! The basic hide and unhide flow works, but several requirements from [backlog #620](https://github.com/music-assistant/backlog/issues/620) still need to be addressed.\n\n**Requested changes**\n\n1. [CRITICAL] The hide option appears in every track menu, even when an admin is viewing other users\u2019 statistics (see the comment on `ItemContextMenu.vue`).\n2. [CRITICAL] Users can\u2019t hide a track from the Tracks tab because the rows don\u2019t open the app\u2019s menu. In `src/components/statistics/StatisticsTopItemsTable.vue` at line 64, open the context menu on right-click or long-press.\n3. [CRITICAL] The confirmation after hiding a track gives users no way to undo the action (see the comment on `useHideFromStatisticsMenuItem.ts`).\n4. [CRITICAL] The Manage hidden tracks button appears for read-only users and admins viewing other users\u2019 statistics (see the comment on `StatisticsView.vue`).\n5. [CRITICAL] Users without write permission can open the hidden tracks page directly and see the unhide buttons (see the comment on `router.ts`).\n6. [CRITICAL] The PR adds none of the tests required by the backlog item and our [testing standard](https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399) (see the comment on `useHideFromStatisticsMenuItem.ts`).\n7. [PROBLEM] Users get no error message if the connection drops while hiding or unhiding a track (see the comment on `useHideFromStatisticsMenuItem.ts`).\n8. [PROBLEM] Tracks outside the library can lose their artwork in the hidden tracks list (see the comment on `useHideFromStatisticsMenuItem.ts`).\n9. [PROBLEM] A track stays visible in statistics for five seconds after the app confirms it\u2019s hidden (see the comment on `useStatistics.ts`).\n10. [PROBLEM] When the hidden tracks list fails to load, users see a translation key instead of an error message (see the comment on `StatisticsHiddenTracksView.vue`).\n\nReply here if you\u2019d like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "src/layouts/default/ItemContextMenu.vue",
-    "line": 709,
-    "body": "[CRITICAL] Users see the hide option wherever they open a single track\u2019s menu, including when an admin is looking at someone else\u2019s statistics. Add a flag to `ContextMenuOptions` for the user\u2019s own statistics and set it only for Most played tracks, the Tracks tab and the top track in the Statistics row on Discover. Show the option only when that flag is set.",
-    "suggestion": null
-   },
-   {
-    "file": "src/composables/useHideFromStatisticsMenuItem.ts",
-    "line": 29,
-    "body": "[CRITICAL] If someone hides a track by mistake, they have to find it on the hidden tracks page to bring it back. Add an Undo action to this confirmation that restores the track, notifies the statistics view of the change and shows an error if the restore fails.",
-    "suggestion": null
-   },
-   {
-    "file": "src/views/StatisticsView.vue",
-    "line": 213,
-    "body": "[CRITICAL] The Manage hidden tracks button is available to users with read-only access and to admins viewing statistics that include other users. Require `library.write` instead of `library.read` and hide the button whenever the statistics include anyone else.",
-    "suggestion": null
-   },
-   {
-    "file": "src/plugins/router.ts",
-    "line": 222,
-    "body": "[CRITICAL] Someone without library write permission can still open this page by URL and see the unhide buttons. Require library write access on the route itself.",
-    "suggestion": "        name: \"statistics-hidden-tracks\",\n        meta: { requiresScope: Scope.LIBRARY_WRITE },"
-   },
-   {
-    "file": "src/composables/useHideFromStatisticsMenuItem.ts",
-    "line": 14,
-    "body": "[CRITICAL] The backlog item calls for tests, but the PR adds none to catch regressions in this flow. Cover when the menu option appears, successful and failed attempts to hide, undo and unhide, and whether statistics reload after a change. Include tests for the new `formatDate` helper too.",
-    "suggestion": null
-   },
-   {
-    "file": "src/composables/useHideFromStatisticsMenuItem.ts",
-    "line": 26,
-    "body": "[PROBLEM] If the connection drops while someone hides a track, the failure only appears in the console, and the unhide action in `StatisticsHiddenTracksView.vue` ignores the same failure. Show a translated error notification in both places, following our [error handling standard](https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899). Suppress the automatic error notification for these two requests so users don\u2019t get two messages when the server reports an error.",
-    "suggestion": null
-   },
-   {
-    "file": "src/composables/useHideFromStatisticsMenuItem.ts",
-    "line": 27,
-    "body": "[PROBLEM] Even when the track has artwork in statistics, the hide request sends no image to the server. Pass along the track\u2019s image so tracks outside the library can keep their thumbnails in the hidden tracks list.",
-    "suggestion": null
-   },
-   {
-    "file": "src/composables/useStatistics.ts",
-    "line": 187,
-    "body": "[PROBLEM] The five-second delay used to group playback updates leaves a track visible after the app says it\u2019s hidden. Cancel any pending refresh and reload statistics immediately with `load(false)` when the hidden tracks change.",
-    "suggestion": null
-   },
-   {
-    "file": "src/views/StatisticsHiddenTracksView.vue",
-    "line": 39,
-    "body": "[PROBLEM] When the list fails to load, users see the word `error` because there\u2019s no matching translation in `en.json`. Use the existing message for a statistics section that failed to load.",
-    "suggestion": "          {{ $t(\"statistics_section_failed\") }}"
-   }
-  ],
+  "review": "Thanks @dmoo500! Hiding and unhiding tracks works, but several requirements from [backlog #620](https://github.com/music-assistant/backlog/issues/620) are still missing. All ten requested changes from our previous review of this same commit remain open, and we have no new ones.\n\n**Requested changes**\n\n1. [CRITICAL] The hide option appears in every track menu, even when an admin is viewing someone else\u2019s statistics. In `src/layouts/default/ItemContextMenu.vue:709`, limit it to the user\u2019s own Most played tracks, the Tracks tab and the top track in the Statistics row on Discover.\n2. [CRITICAL] Users can\u2019t hide a track from the Tracks tab because the table rows don\u2019t open the app\u2019s menu. In `src/components/statistics/StatisticsTopItemsTable.vue:64`, open that menu on right-click or long-press.\n3. [CRITICAL] Users who hide a track by mistake have to find it on the hidden tracks page to restore it. Add an Undo action to the confirmation in `src/composables/useHideFromStatisticsMenuItem.ts:29`.\n4. [CRITICAL] The Manage hidden tracks button appears for read-only users and admins viewing other users\u2019 statistics. In `src/views/StatisticsView.vue:213`, require `library.write` and hide the button whenever the statistics include anyone else.\n5. [CRITICAL] Users without write permission can open the hidden tracks page directly by URL and see the unhide buttons. Require `library.write` on the route in `src/plugins/router.ts:222`.\n6. [CRITICAL] The PR adds none of the tests required by the backlog item and our [testing standard](https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399). Cover when the menu option in `src/composables/useHideFromStatisticsMenuItem.ts:14` appears, successful and failed attempts to hide, undo and unhide, the statistics refresh and the new `formatDate` helper.\n7. [PROBLEM] Users get no feedback if the connection drops while hiding or unhiding a track. Show a translated error message in both `src/composables/useHideFromStatisticsMenuItem.ts:27` and `src/views/StatisticsHiddenTracksView.vue:135`, following our [error handling standard](https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899).\n8. [PROBLEM] Tracks outside the library can lose their artwork in the hidden tracks list because the hide request leaves out the image. Include the track\u2019s image when available in `src/composables/useHideFromStatisticsMenuItem.ts:27`.\n9. [PROBLEM] A track stays visible for five seconds after Music Assistant confirms it\u2019s hidden. In `src/composables/useStatistics.ts:187`, refresh statistics immediately whenever the hidden tracks change.\n10. [PROBLEM] If the hidden tracks list fails to load, users see the word `error` instead of a translated message. Use the existing `statistics_section_failed` message in `src/views/StatisticsHiddenTracksView.vue:39`.\n\nReply here if you\u2019d like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -269,13 +300,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The UI to hide a track from your statistics through the track context menu, and a hidden tracks page, opened from the Statistics page, to bring tracks back.",
+    "covers": "Hiding a track from your statistics through the context menu, and a hidden tracks page, opened from the Statistics page, to review and unhide them.",
     "draft": null
    }
   },
-  "summary": "The basic hide and unhide flow works, but the entry shows in every track menu, the top items table has no context menu, and undo, permission checks and tests are missing. Four smaller problems also need fixing."
+  "summary": "The basic hide and unhide flow works, but six critical and four other requested changes from the previous review of this same commit are still open. There are no new requested changes."
  },
- "request_id": "frontend-3873-push-3c5ec7ba669a",
- "seconds": 100.66373735599998,
- "credits": 76.55308
+ "request_id": "frontend-3873-refresh-3c5ec7ba669a-2612300811",
+ "seconds": 82.82109686800001,
+ "credits": 61.87274
 }
