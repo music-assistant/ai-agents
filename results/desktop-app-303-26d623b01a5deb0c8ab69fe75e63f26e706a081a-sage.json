@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "26d623b01a5deb0c8ab69fe75e63f26e706a081a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "packaging/msix/build-msixupload.ps1",
+   "line": 103,
+   "explanation": "`Resolve-MsixVersion` is copied verbatim from `stage-msix.ps1` (line 56), so the two scripts can drift and stamp the symbol archives and the package with different versions. Move it to a small shared script in `packaging/msix/` that both dot-source.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "minor",
+   "file": "packaging/msix/generate-assets.ps1",
+   "line": 123,
+   "explanation": "With `$ErrorActionPreference = 'Stop'`, the first `Write-Error` in this loop terminates the script, so `-Check` reports only one of the collected problems and never reaches the summary `throw`. Use `Write-Error $err -ErrorAction Continue` or put the joined list in the final `throw`.",
+   "principle": "Never silently swallow errors or anomalous data; let every failure surface.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  }
+ ],
+ "request_id": "desktop-app-303-push-26d623b01a5d",
+ "seconds": 92.724351224,
+ "credits": 100.62194
+}
