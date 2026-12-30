@@ -1,0 +1,90 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4a8428f44fc2c9025b43c21878d7655edb35d97e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 119,
+   "explanation": "The purge of service-identity entries only runs when the caller passes provider 'library', not when a service reference resolves to a library item. A track hidden as service A (or as an instance id) before it was added to the library, then shown via service B (or the domain), keeps its old row and stays hidden although the command succeeds; check `resolved_provider == \"library\"` and use `resolved_item_id`.",
+   "principle": "The linked issue requires bringing a track back to work whichever source or identity it was hidden under; a change must resolve the whole issue.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 58,
+   "explanation": "Hiding a library track by its service id stores only the library id and discards the original reference, and `remove_item_from_library` does not handle this new table. Once the track is removed from the library its provider mappings are gone, so its service plays count again while an orphaned row stays in the hidden list; keep the service identities or convert the row on removal.",
+   "principle": "Explicitly clean up related/child rows on delete, as the DB has no cascade delete; the issue also requires a track to be hideable whether or not it is in the library.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3327#discussion_r2905335902"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 16,
+   "explanation": "This filter runs per raw play_history row and, for each play, walks the user's hidden rows with OR-ed nested provider_mappings lookups, so the cost grows with plays times hidden tracks on the shared SQLite connection. The issue asks for timing on a large all-time history, but the PR reports none; resolve the hidden list to an indexed set of play identities once per query, or show a benchmark with a realistic hidden list.",
+   "principle": "For non-trivial library queries, check EXPLAIN QUERY PLAN and time them on a realistically sized library; prefer indexed joins and lookups, as a slow query can stall playback, browsing and sync.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 165,
+   "explanation": "The ItemMapping is built without `available`, so it defaults to true, and `_refresh_item_references` leaves a provider item without mappings unchanged. A hidden track outside the library whose provider was removed is therefore listed as available; set `available=row[\"provider\"] in available_providers` as the history and rankings queries do.",
+   "principle": "Changes must be correct and consistent with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/statistics/test_controller.py",
+   "line": 2043,
+   "explanation": "The only merge test hides both tracks, so it would still pass if the INSERT that moves the source's hidden entry to the target were removed. Add a case where only the source is hidden and assert that the target ends up hidden.",
+   "principle": "Add or update tests under tests/ for new functionality; the linked issue explicitly asks for a merge test.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 151,
+   "explanation": "The hidden list is read without an `order_by`, so its order is undefined and can change between calls. Sort it explicitly, for example by `hidden_at DESC` with provider and item_id as tie-breakers.",
+   "principle": "Give listing queries a deterministic sort with a stable default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4806#discussion_r3634349239"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 282,
+   "explanation": "The MCP tool calls `hide_track` without the track's image, so a track outside the library that is hidden this way has no artwork in the hidden list, and the reference refresh only fills in artwork for library items. Pass the item's image along.",
+   "principle": "The linked issue requires name and image to be stored with the entry so the list can show a track that is not in the library.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 800,
+   "explanation": "The new index on (user_id, media_type) is redundant: the table's UNIQUE(user_id, media_type, provider, item_id) constraint already creates an index with that prefix. Drop it.",
+   "principle": "Prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring says InvalidDataError is raised for an unsupported media type, but `hide_track` takes no media type and never raises that error. Remove the line.",
+   "principle": "Docstrings must give the caller clarity about what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 181,
+   "explanation": "The private helper `_resolve_track_identity` has a multi-line docstring with a parameter list. Reduce it to a single line.",
+   "principle": "Private-method docstrings are one line, without parameter lists; for simple functions a single-line docstring is fine.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9576-push-4a8428f44fc2",
+ "seconds": 102.45223984699999,
+ "credits": 91.71486
+}
