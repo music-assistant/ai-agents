@@ -1,0 +1,92 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "09610e15953ee45fec0b907910e5753fccca4659",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised on the previous commit and still open. remove_provider_mappings drops the mappings without refreshing the track's stored duration, so a remaining single-source file skips the new check and keeps the longer length.",
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 5261
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Already raised on the previous commit and still open. CUE tracks return before the new check, their stream details use the library track's duration, and get_audio_stream passes it to ffmpeg as -t.",
+    "file": "music_assistant/providers/filesystem_local/cue.py",
+    "line": 286
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The tests do always miss the cache, but the new code only passes the file's checksum to the shared cache controller, whose checksum match and mismatch behaviour is already tested. The fix itself and its fallback are covered.",
+    "file": "tests/providers/filesystem_local/test_merged_track_duration.py",
+    "line": 40
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Sonic Analysis can still fail on a local file after the provider with the longer version is removed.",
+    "raised_by": [
+     "pullreview-6562885208",
+     "review-5100149455"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "CUE tracks still use the merged track's length, so playback can run into the next track or stop too early.",
+    "raised_by": [
+     "pullreview-6562885208"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "A failed WebDAV file read can expose the user's password in the debug log.",
+    "raised_by": [
+     "pullreview-6562885208",
+     "review-5100149465"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MarvinSchenkel! The fix works for regular local files while the track has multiple sources, but two cases from the last review still need attention. The WebDAV password issue is fixed: the debug log now shows only the relative file path.\n\n**Requested changes**\n\n1. [PROBLEM] After a user removes the provider with the longer version, the library can keep that version's length, so Sonic Analysis still tries to sample past the end of the remaining local file. In `music_assistant/providers/filesystem_local/__init__.py:5261`, read the file's own length even when it's the only source, or update the stored length when removing a provider leaves just one source.\n2. [PROBLEM] CUE tracks still use the merged track's length, so playback can cut out early or continue into the next track. In `music_assistant/providers/filesystem_local/cue.py:286`, calculate the duration from the track's start in the CUE sheet to the next track's start, or to the end of the audio file for the last track.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The password logging problem is fixed. Two earlier problems are still open: the stale length after a provider is removed, and CUE tracks using the merged track's length."
+ },
+ "request_id": "server-9603-issue-8226741150",
+ "seconds": 51.855235217,
+ "credits": 48.65168
+}
