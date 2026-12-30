@@ -117,5 +117,77 @@
    "https://github.com/music-assistant/server/pull/9576#discussion_r5096755772",
    "https://github.com/music-assistant/server/pull/9576#discussion_r5096755970"
   ]
+ },
+ {
+  "request_id": "server-9576-push-3eca4dd96abd",
+  "attempt": 1,
+  "time": "2026-12-30T10:18:16Z",
+  "talk_at": "2026-12-30T10:10:10Z",
+  "action": "push",
+  "requested_by": "",
+  "head_sha": "3eca4dd96abd131240d1a8722982f9cc4f1bfae4",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "b1237a6756df8c74a524f0fa38c323f2ae2f4384",
+   "mode": "full"
+  },
+  "still_open": [
+   "[critical] music_assistant/providers/mcp_server/tools.py:280: get_item_by_uri accepts any media type and neither tool checks the result, while hide_track always stores a track. Asking to hide `album` hides the unrelated library track 5 and reports success; restoring has the same gap.",
+   "[critical] tests/controllers/statistics/test_controller.py:2059: This earlier critical is only partly fixed and the backlog item requires these tests. The merge test runs a copy of the SQL, the library-add test never checks that plays stay out of the statistics, and the wrap test mocks forget_cached",
+   "[critical] music_assistant/controllers/statistics/hidden_tracks.py:36: The second half of an earlier critical is still open. The write commands remain under statistics/, which the backlog item says is declared read-only in the FastMCP policy, and no policy change is linked. The built-in write tools",
+   "[problem] music_assistant/controllers/statistics/hidden_tracks.py:61: hide_track writes one row with only the resolved library ID, despite the reply saying service IDs are stored too. remove_item_from_library deletes the provider mappings and does not convert the hidden entry, so service plays count",
+   "[problem] music_assistant/controllers/statistics/hidden_tracks.py:121: The cleanup compares only item_id with the mapped IDs, so a hidden track on another service with the same ID is restored too. It needs the same user to have hidden both tracks, which makes it a problem rather than a critical.",
+   "[problem] music_assistant/controllers/statistics/queries.py:18: The provider lookups can now use indexes, but the filter still checks the user's hidden entries for each play, with nested mapping lookups. The author reports only a query plan on the test database, not the requested timing on a large h",
+   "[problem] music_assistant/controllers/statistics/hidden_tracks.py:185: The private resolver repeats the provider-to-library lookup in its own SQL, while the project's instructions name get_library_item_by_prov_id for this. The shared helper does not prefer an exact instance either, so the point rest",
+   "[problem] music_assistant/providers/mcp_server/tools.py:273: No test calls hide_from_statistics or show_in_statistics. The existing MCP tests only cover the write scope through add_favorite."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "schema": {},
+  "hardware": {
+   "needed": false,
+   "ok": true
+  },
+  "open_points": [
+   {
+    "point": "Add MCP write tools, and move the commands out of the read-only statistics group or link the policy change.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Test merges, adding a hidden track to the library, and an already generated seasonal wrap after hiding and restoring.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Make the hidden filter efficient and time it on a large all-time history.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Keep service plays hidden after the track is removed from the library.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "requirements_unmet": true
  }
 ]
