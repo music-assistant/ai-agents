@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0e9c72c90a7d4036b7adf8bdd8dcf6e69d8e11f8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sync_group/constants.py",
+   "line": 67,
+   "explanation": "The group now inherits `ACCURATE_TIME` from its sync leader, but the \"Features from Sync Leader (when active)\" list in `music_assistant/providers/sync_group/README.md` was not updated. That section also says these are commands forwarded to the leader, which does not describe a timing capability; add the feature and adjust the wording.",
+   "principle": "A change that makes a controller or provider README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several timestamps keeps only the first one, but the code emits a copy for every timestamp with shifted word timings, and `test_parse_enhanced_lrc_repeats_word_lines_for_each_timestamp` asserts that. Correct the docstring so callers are not misled.",
+   "principle": "Docstrings must tell the caller what the method does and describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 34,
+   "explanation": "`_LRC_OFFSET_RE` rejects whitespace and other casing, so `[offset: 500]` or `[Offset:500]` is discarded as an ordinary ID tag and the lyrics stay mistimed without any notice. The existing `_OFFSET` pattern in `providers/feiniu_music/lyrics.py` already accepts these forms; use the same tolerance in the shared helper.",
+   "principle": "Never silently swallow anomalous data or collapse it into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/opensubsonic/parsers.py",
+   "line": 622,
+   "explanation": "This reverses the offset direction for existing line-synced OpenSubsonic lyrics, and `normalize_lrc_lyrics` now also applies LRC offsets it used to ignore; existing expectations and a snapshot were changed to match. The PR description mentions neither behavior change, so state both there.",
+   "principle": "The PR description must be short and specific about what actually changed and, for a fix, the concrete problem it resolves.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-9263-push-0e9c72c90a7d",
+ "seconds": 197.83034256500002,
+ "credits": 130.61444
+}
