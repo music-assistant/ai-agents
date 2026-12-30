@@ -1,0 +1,326 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "80c06a46df120a27a4b58285b9cd24301fab6382",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "After the media type check, `item` can still be a Track, Album or other full media item, and those types have no `image` property. `pnpm build` runs `vue-tsc --noEmit` first with strict checks, so it fails on this line.",
+    "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+    "line": 34
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The rows only bind `contextmenu`, and `useHoldToOpenMenu.ts` documents that iOS WebKit never fires it for touch. The backlog item requires long-press on the Tracks tab. The earlier request for right-click and long-press is only half done.",
+    "file": "src/components/statistics/StatisticsTopItemsTable.vue",
+    "line": 58
+   },
+   {
+    "ids": [
+     "A3",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The Undo handler only emits the event when it succeeds. The backlog item asks for a toast when a track is shown again, and the repository standards require success feedback on user-triggered API calls.",
+    "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+    "line": 46
+   },
+   {
+    "ids": [
+     "A4",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "No test references the hidden tracks view, the statistics reload on `statisticsHiddenTracksChanged`, the table's menu or the button's visibility. The only check on the image argument expects `undefined`.",
+    "file": "tests/composables/useHideFromStatisticsMenuItem.test.ts",
+    "line": null
+   },
+   {
+    "ids": [
+     "A5",
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The count is indeed not loaded when an admin switches back to their own statistics, but the only effect is an enabled button that opens an empty list.",
+    "file": "src/views/StatisticsView.vue",
+    "line": 228
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The old count is kept on failure, but this only matters when the list request fails right after a successful hide and the count was zero. Reopening the page loads it again.",
+    "file": "src/views/StatisticsView.vue",
+    "line": 223
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The view does not listen for the change event, but the user has to open it and press Undo while the short-lived toast is still visible. The result is a stale row until the list reloads.",
+    "file": "src/views/StatisticsHiddenTracksView.vue",
+    "line": 142
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The test builds a partial item and casts it, while `tests/fixtures/itemMapping.ts` provides a complete typed one. The repository standards ask to reuse the fixtures instead of hand-rolling mock objects.",
+    "file": "tests/composables/useHideFromStatisticsMenuItem.test.ts",
+    "line": 34
+   },
+   {
+    "ids": [
+     "A6",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`listHiddenTracks` passes no options, so a server error also shows the global toast although both callers handle the failure themselves.",
+    "file": "src/plugins/api/statistics.ts",
+    "line": 134
+   },
+   {
+    "ids": [
+     "A7",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The labels differ from the wording in the backlog item, but the actions work and are understandable.",
+    "file": "src/translations/en.json",
+    "line": 3570
+   },
+   {
+    "ids": [
+     "A8",
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`ItemMapping` is imported but not used in this file.",
+    "file": "src/plugins/api/statistics.ts",
+    "line": 4
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`unhide` calls `load()`, which always sets `loading`, so the whole list is briefly replaced by four skeleton rows.",
+    "file": "src/views/StatisticsHiddenTracksView.vue",
+    "line": 118
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`truncate` is on the wrapper while the name is in a nested block span, so a long name is clipped without an ellipsis.",
+    "file": "src/views/StatisticsHiddenTracksView.vue",
+    "line": 57
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Hide action in the context menu (right-click and long-press) of a track in Most played tracks, on the Tracks tab of the top items table, and on the top track of the Statistics row on Discover.",
+    "status": "partly-met",
+    "evidence": "Most played tracks and the Discover row work through EditorialMediaCard. The Tracks tab only binds contextmenu, so long-press does not work on iOS: src/components/statistics/StatisticsTopItemsTable.vue:58"
+   },
+   {
+    "requirement": "The rows of the top items table open the context menu of the app.",
+    "status": "partly-met",
+    "evidence": "Right-click opens it, but there is no long-press handling: src/components/statistics/StatisticsTopItemsTable.vue:58"
+   },
+   {
+    "requirement": "A \"Hidden tracks\" button on the Statistics page that opens the list, with \"Show again\" per track.",
+    "status": "met",
+    "evidence": "src/views/StatisticsView.vue:44 and src/views/StatisticsHiddenTracksView.vue:66; the labels are worded differently."
+   },
+   {
+    "requirement": "Only for your own statistics: not offered while an admin views other users, nor without library.write.",
+    "status": "met",
+    "evidence": "src/views/StatisticsView.vue:215, src/composables/useHideFromStatisticsMenuItem.ts:18 and the route scope in src/plugins/router.ts:227"
+   },
+   {
+    "requirement": "The statistics reload after every change, with a toast: hidden (with an undo), shown again, or an error when either fails.",
+    "status": "partly-met",
+    "evidence": "The reload, the hide toast with Undo and the error toasts are there, but a successful Undo shows no toast: src/composables/useHideFromStatisticsMenuItem.ts:46"
+   },
+   {
+    "requirement": "Tests.",
+    "status": "partly-met",
+    "evidence": "tests/composables/useHideFromStatisticsMenuItem.test.ts covers the menu item and src/helpers/statistics_format.test.ts covers formatDate; the reload, the hidden tracks view, the table menu and the button's visibility are untested."
+   },
+   {
+    "requirement": "Checked on a phone-sized screen.",
+    "status": "met",
+    "evidence": "The PR description has phone screenshots of the statistics page and the hidden tracks page."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Show the hide option only in the user's own statistics.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744462"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Open the app's menu on right-click or long-press on the rows of the top items table.",
+    "raised_by": [
+     "pullreview-6557274533"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add an Undo action to the confirmation after hiding a track.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744469"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Hide the Manage hidden tracks button from read-only users and while other users' statistics are shown.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744473"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Require library.write on the hidden tracks route.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744478",
+     "review-5095744522"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Add tests for the menu option, hide, undo, unhide, the statistics reload and formatDate.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744493"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Show an error when hiding or unhiding fails, without a duplicate global error.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744500"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Send the track's image with the hide request.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744511"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Reload the statistics immediately when the hidden tracks change.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744514"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Show a translated message when the hidden tracks list fails to load.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5095744517"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! Most of the flow works now, but the build fails and a few requirements from [backlog #620](https://github.com/music-assistant/backlog/issues/620) are still missing.\n\n**Requested changes**\n\n1. [CRITICAL] Reading the track\u2019s artwork breaks the build (see the comment on `useHideFromStatisticsMenuItem.ts`).\n2. [CRITICAL] Right-click works now, but users on iPhone and iPad still can\u2019t long-press a track to hide it from the Tracks tab (see the comment on `StatisticsTopItemsTable.vue`).\n3. [PROBLEM] Users get no confirmation when Undo restores a track (see the comment on `useHideFromStatisticsMenuItem.ts`).\n4. [PROBLEM] The new tests in `tests/composables/useHideFromStatisticsMenuItem.test.ts` cover only part of what the backlog item and our [testing standard](https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399) require. Add tests for statistics refreshing after a change, loading the hidden tracks list, unhiding tracks and handling failures, opening the table\u2019s menu, when the Manage hidden tracks button appears, and hiding a track with artwork.\n5. [PROBLEM] The new test treats an incomplete track as a complete one instead of using the shared test data (see the comment on `useHideFromStatisticsMenuItem.test.ts`).\n\nReply here if you\u2019d like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+    "line": 34,
+    "body": "[CRITICAL] Checking the media type tells us this is a track, but not every track has an `image` property. Reading it directly fails the type check in `pnpm build`. Check that the property exists before passing the artwork along.",
+    "suggestion": "          \"image\" in item ? item.image : undefined,"
+   },
+   {
+    "file": "src/components/statistics/StatisticsTopItemsTable.vue",
+    "line": 58,
+    "body": "[CRITICAL] Browsers on iPhone and iPad don\u2019t send the right-click event for touch, so holding a finger on a track won\u2019t open the menu. Follow `MediaRowList.vue`: add `v-hold` with `useHoldToOpenMenu`, wire up its `touchstart` and `click.capture` handlers, and use `getEventPosition` to position the menu.",
+    "suggestion": null
+   },
+   {
+    "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+    "line": 46,
+    "body": "[PROBLEM] When someone taps Undo after hiding a track, the track returns to statistics without a message confirming it worked. Show the same success notification as the hidden tracks page when a track is restored.",
+    "suggestion": "                eventbus.emit(\"statisticsHiddenTracksChanged\");\n                toast.success($t(\"statistics_hidden_track_removed\"));"
+   },
+   {
+    "file": "tests/composables/useHideFromStatisticsMenuItem.test.ts",
+    "line": 34,
+    "body": "[PROBLEM] This helper builds an incomplete track and tells the type checker to treat it as complete, so the tests can miss fields the app relies on. Use the typed `itemMapping` fixture from `tests/fixtures/itemMapping.ts` with `media_type: MediaType.TRACK`, following our [testing standard](https://github.com/music-assistant/frontend/blob/main/CLAUDE.md).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The frontend for hiding tracks from your own statistics: the hide action with undo in the track menu, and a page to review hidden tracks and bring them back.",
+    "draft": null
+   }
+  },
+  "summary": "Two critical points remain: a type error that breaks the build, and no long-press menu on the top items table on iOS. The Undo confirmation, part of the tests and the use of the test fixture also need work."
+ },
+ "request_id": "frontend-3873-push-80c06a46df12",
+ "seconds": 153.35588354300003,
+ "credits": 97.65442
+}
