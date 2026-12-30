@@ -1,0 +1,327 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3ad8c5cde2d5ce892263d3db370c6f52ed5df421",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B4",
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The view loads only on mount and after its own unhide, so Undo from a toast that is still showing leaves a stale row. This needs a quick navigation while the toast is visible, does no harm, and is corrected by reopening the page.",
+    "file": "src/views/StatisticsHiddenTracksView.vue",
+    "line": 142
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A failed refresh does keep the old count, so a count of 0 leaves the button disabled. It needs the list request to fail right after a successful hide, and the next successful refresh or page visit fixes it.",
+    "file": "src/views/StatisticsView.vue",
+    "line": 222
+   },
+   {
+    "ids": [
+     "A3",
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The count isn't fetched when an admin switches from other users to their own statistics. The only effect is an enabled button that opens a page saying there are no hidden tracks.",
+    "file": "src/views/StatisticsView.vue",
+    "line": 228
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The mock does throw on the second success toast, which has no options, and the code's catch hides it. The test still checks the restore call, the second event and the success message, so this is a small test cleanup.",
+    "file": "tests/composables/useHideFromStatisticsMenuItem.test.ts",
+    "line": 118
+   },
+   {
+    "ids": [
+     "A5",
+     "B1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Only the menu item composable and formatDate have new tests. No test covers the hidden tracks page, the table's menu, the button's visibility, the statistics reload or hiding a track with artwork. This was requested earlier and is still open.",
+    "file": "tests/composables/useHideFromStatisticsMenuItem.test.ts",
+    "line": 80
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The command is sent without suppressGlobalError, so handleResultMessage shows the global toast for a server error, although the page has an inline error and the count is meant to ignore failures.",
+    "file": "src/plugins/api/statistics.ts",
+    "line": 134
+   },
+   {
+    "ids": [
+     "B5",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "unhide calls load() after each success, and load() always sets loading, so the whole list is replaced by four skeleton rows on every restore. This goes against the project's stable layout standard.",
+    "file": "src/views/StatisticsHiddenTracksView.vue",
+    "line": 118
+   },
+   {
+    "ids": [
+     "A6",
+     "B7",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The labels differ from the backlog wording, but the actions are available and understandable, and the restore button has an accessible label.",
+    "file": "src/translations/en.json",
+    "line": 3570
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "truncate is on the wrapper while the name is in a nested block, and text-overflow isn't inherited, so long names are clipped without an ellipsis.",
+    "file": "src/views/StatisticsHiddenTracksView.vue",
+    "line": 58
+   },
+   {
+    "ids": [
+     "A7",
+     "B8"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "ItemMapping is imported but not used anywhere else in the file. The lint rules for unused variables are off, so nothing fails.",
+    "file": "src/plugins/api/statistics.ts",
+    "line": 4
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A hide action in the context menu (right-click and long-press) of a track in Most played tracks, on the Tracks tab of the top items table, and on the top track of the Statistics row on Discover.",
+    "status": "met",
+    "evidence": "src/components/statistics/StatisticsMostPlayed.vue, src/components/statistics/StatisticsTopItemsTable.vue and src/components/statistics/StatisticsTeaserRow.vue pass inOwnStatistics; src/composables/useHideFromStatisticsMenuItem.ts:26 adds the entry. The label wording differs slightly."
+   },
+   {
+    "requirement": "The rows of the top items table open the context menu of the app.",
+    "status": "met",
+    "evidence": "src/components/statistics/StatisticsTopItemsTable.vue: the rows handle contextmenu and v-hold and call handleMenuBtnClick through openMenu."
+   },
+   {
+    "requirement": "A hidden tracks button on the Statistics page that opens the list, with a restore action per track.",
+    "status": "met",
+    "evidence": "src/views/StatisticsView.vue:44 and src/views/StatisticsHiddenTracksView.vue:67. The label wording differs slightly."
+   },
+   {
+    "requirement": "Only for your own statistics: not offered while an admin views other users, nor without library.write.",
+    "status": "met",
+    "evidence": "src/views/StatisticsView.vue:215, src/composables/useHideFromStatisticsMenuItem.ts:18 and the requiresScope meta on the route in src/plugins/router.ts"
+   },
+   {
+    "requirement": "The statistics reload after every change, with a toast: hidden (with an undo), shown again, or an error when either fails.",
+    "status": "met",
+    "evidence": "src/composables/useStatistics.ts:183, src/composables/useHideFromStatisticsMenuItem.ts:37 and src/views/StatisticsHiddenTracksView.vue:129"
+   },
+   {
+    "requirement": "Tests.",
+    "status": "partly-met",
+    "evidence": "tests/composables/useHideFromStatisticsMenuItem.test.ts and src/helpers/statistics_format.test.ts cover the menu item, Undo and formatDate. The hidden tracks page, table menu, button visibility, statistics reload and artwork are not tested."
+   },
+   {
+    "requirement": "Checked on a phone-sized screen.",
+    "status": "met",
+    "evidence": "The PR description has 390px-wide mobile screenshots of the Statistics page and the hidden tracks page."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Show the hide option only in the user's own statistics.",
+    "raised_by": [
+     "review-5095744462"
+    ],
+    "settled_by": [
+     "review-5096713334"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Open the app's menu from the top items table on right-click and long-press.",
+    "raised_by": [
+     "pullreview-6557274533",
+     "review-5096267534"
+    ],
+    "settled_by": [
+     "review-5096703369"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add an Undo action to the confirmation after hiding a track.",
+    "raised_by": [
+     "review-5095744469"
+    ],
+    "settled_by": [
+     "review-5096713574"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Hide the Manage hidden tracks button for read-only users and when other users' statistics are shown.",
+    "raised_by": [
+     "review-5095744473"
+    ],
+    "settled_by": [
+     "review-5096713802"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Require library write access on the hidden tracks route.",
+    "raised_by": [
+     "review-5095744522",
+     "review-5095744478"
+    ],
+    "settled_by": [
+     "review-5096717910",
+     "review-5096715436"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add the missing tests for the statistics reload, the hidden tracks page, the table menu, the button's visibility and hiding a track with artwork.",
+    "raised_by": [
+     "review-5095744493",
+     "pullreview-6557924244"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Show a translated error when hiding or unhiding fails, without a duplicate notification.",
+    "raised_by": [
+     "review-5095744500"
+    ],
+    "settled_by": [
+     "review-5096715808"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Send the track's artwork with the hide request.",
+    "raised_by": [
+     "review-5095744511"
+    ],
+    "settled_by": [
+     "review-5096717371"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Reload statistics immediately when the hidden tracks change.",
+    "raised_by": [
+     "review-5095744514"
+    ],
+    "settled_by": [
+     "review-5096717544"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Show a translated message when the hidden tracks list fails to load.",
+    "raised_by": [
+     "review-5095744517"
+    ],
+    "settled_by": [
+     "review-5096717733"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Check that the image property exists before reading it, so the build passes.",
+    "raised_by": [
+     "review-5096267514"
+    ],
+    "settled_by": [
+     "review-5096701511"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm with a message when Undo restores a track.",
+    "raised_by": [
+     "review-5096267543"
+    ],
+    "settled_by": [
+     "review-5096705102"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use the shared typed fixture in the new test.",
+    "raised_by": [
+     "review-5096267550"
+    ],
+    "settled_by": [
+     "review-5096706761"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @dmoo500! Hiding, undoing and restoring tracks now meet the functional requirements of [backlog #620](https://github.com/music-assistant/backlog/issues/620). Two small changes and some missing tests remain.\n\nThe earlier fixes are in place: the hide option only appears in your own statistics, and the table menu opens on right-click and long-press. Undo confirms the restore, and statistics refresh immediately. The management button and page require library write access, and the button stays hidden when viewing other users\u2019 statistics. Hide and restore failures now show errors, and the list\u2019s loading error is translated. Artwork is sent without breaking the build, and the tests use the shared track fixture.\n\n**Requested changes**\n\n1. [PROBLEM] A failed hidden tracks request shows an unnecessary error notification on both statistics pages (see the comment on `statistics.ts`).\n2. [PROBLEM] The hidden tracks list flashes and changes height every time someone restores a track (see the comment on `StatisticsHiddenTracksView.vue`).\n3. [PROBLEM] The tests in `tests/composables/useHideFromStatisticsMenuItem.test.ts` still cover only part of what backlog #620 and our [testing standard](https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399) require. Add tests that verify statistics actually reload after a change, the hidden tracks page loads and handles restores and failures, the table menu opens, the Manage hidden tracks button appears only when it should, and hiding a track preserves its artwork.\n\nReply here if you\u2019d like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "src/plugins/api/statistics.ts",
+    "line": 134,
+    "body": "[PROBLEM] If the server can\u2019t return the hidden tracks list, users see both a notification and an error message on the hidden tracks page. They also get a notification on the Statistics page when only the hidden track count failed to load. Turn off the automatic error notification for this request so each page can handle the failure itself.",
+    "suggestion": "    return this.sendCommand(\n      \"statistics/list_hidden_tracks\",\n      {},\n      { suppressGlobalError: true },\n    );"
+   },
+   {
+    "file": "src/views/StatisticsHiddenTracksView.vue",
+    "line": 118,
+    "body": "[PROBLEM] Restoring a track replaces the whole list with four placeholder rows while it reloads, making the page flash and change height. Keep the existing rows visible during a refresh and show placeholders only when there are no rows yet, following our [guidance on stable layouts](https://github.com/music-assistant/frontend/pull/415#issuecomment-1986989514).",
+    "suggestion": "  loading.value = tracks.value.length === 0;"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The frontend for hiding a track from your own statistics: the context menu entry, Undo, and a hidden tracks page to restore tracks. Some of the requested tests are still missing.",
+    "draft": null
+   }
+  },
+  "summary": "The feature works and meets the functional spec. Three problems remain: a duplicate error toast, a list that flashes on every restore, and missing tests."
+ },
+ "request_id": "frontend-3873-push-3ad8c5cde2d5",
+ "seconds": 101.237819341,
+ "credits": 78.25334
+}
