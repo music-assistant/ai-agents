@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "614e2edd3a3c719369da70607f30ff349a20bcaf",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2640,
+   "explanation": "Only a member in the PLAYING state counts as playing something of its own. If a speaker drops out of a dynamic group and the user plays something else on it and pauses that, the leader's next report pulls it back into the group, although the README says it is added once its own playback ended.",
+   "fix": "Also leave out a member that is PAUSED on a source of its own, and add a test for it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A user's removal still takes an offline member out: cmd_set_members holds the target's playback lock while it changes the members, so holds_player_lock is true and the member is not treated as dropped off.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 130
+  },
+  {
+   "fact": "The automatic cleanup of an unavailable player runs in a task of its own that does not take the group's lock, so set_members keeps that player as a member.",
+   "file": "music_assistant/controllers/players/group_commands.py",
+   "line": 303
+  },
+  {
+   "fact": "The check for a dropped-off member asks whether the running task holds the group's lock, not whether any task does, so a command running at the same time does not turn a cleanup into a user's removal.",
+   "file": "music_assistant/controllers/players/locks.py",
+   "line": 85
+  },
+  {
+   "fact": "The new group_id parameter of handle_stream_loss defaults to None and then falls back to the player's active group, so callers that do not pass it behave as before.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 1206
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a returning speaker that is paused on its own content can be pulled back into a dynamic group. The changes to member removal, leader handover and AirPlay rejoin otherwise hold up against their callers.",
+ "request_id": "server-9573-issue-8210204048",
+ "seconds": 156.613682493,
+ "credits": 203.4672
+}
