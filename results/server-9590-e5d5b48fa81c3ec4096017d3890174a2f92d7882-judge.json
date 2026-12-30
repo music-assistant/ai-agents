@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Throttled password attempts come back as a failed AuthResult and are answered with 401. The new 429 only follows from RateLimited, raised when too many sign-ins are pending or too many one-time codes are open. The 400 text also leaves out an invalid code_challenge or return_url. The wording is imprecise, but the status codes are listed and no client breaks on it.",
+    "reason": "The 429 only comes from the limits on pending sign-ins and open one-time codes; throttled or wrong credentials give 401. The 429 and 400 descriptions are imprecise, but the status codes are listed and the error text in the answer gives the real reason.",
     "file": "music_assistant/controllers/webserver/api_docs.py",
     "line": 780
    },
@@ -22,7 +22,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This needs a client that sends an empty code_challenge and also leaves out or empties code_challenge_method. A client that really uses PKCE sends S256, and an empty challenge with S256 is refused with 400. With both empty, the request is treated as one without PKCE, as auth/authorization_url already does, and the return_url rules still apply. On /auth/authorize the resulting code cannot be redeemed, so it gives no access. There is no plausible failure in normal use.",
+    "reason": "This needs a client that sends an empty challenge and also no method, which no working PKCE client does. An empty challenge with S256 is refused, both in the handlers and through the page, which still passes the method on. The token would only go to an address that is trusted or that the user agreed to, and on /auth/authorize the empty challenge gives a code that can't be redeemed, not a token. auth/authorization_url treats empty values the same way.",
     "file": "music_assistant/controllers/webserver/controller.py",
     "line": 2213
    },
@@ -32,9 +32,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The docs already list S256 as the only method and say that the code arrives at the return_url and is completed with auth/exchange. The webserver README covers the required return_url and the state, and a request that misses a parameter gets a 400 naming the problem. Spelling this out in the OpenAPI text is optional.",
+    "reason": "The API docs already say the code arrives at the return_url, is completed with auth/exchange, and that S256 is the only method. A request that misses the method or return_url gets a 400 that names the challenge or the missing return_url, and the webserver README describes both requirements and the state in redirect_to. Spelling it out here too is optional.",
     "file": "music_assistant/controllers/webserver/api_docs.py",
-    "line": 735
+    "line": 733
    },
    {
     "ids": [
@@ -42,7 +42,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The test does match source text, but the existing passkey test checks login.html the same way and no browser test setup was found in the tests. The server side of the flow has behavior tests for the password, passkey and identity provider sign-ins. The page code itself forwards both parameters correctly.",
+    "reason": "The test does match source text and is brittle, but it only guards a few lines of inline page script. The server side of the password, redirect and passkey sign-ins with a challenge is covered by tests that call the handlers.",
     "file": "tests/controllers/webserver/test_sign_in_page.py",
     "line": 459
    },
@@ -52,7 +52,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a parameter list, which the review guidelines flag as minor.",
+    "reason": "The new private helper has a multi-line docstring with a parameter list, where the review guidelines ask for one line.",
     "file": "music_assistant/controllers/webserver/controller.py",
     "line": 2205
    },
@@ -63,51 +63,46 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both private test helpers have multi-line docstrings with a parameter list, which the review guidelines flag as minor. They do match the neighbouring helpers in the file.",
+    "reason": "Both new private test helpers have a multi-line docstring with a parameter list, where the review guidelines ask for one line. They do match the other helpers in this file.",
     "file": "tests/controllers/webserver/test_sign_in_page.py",
     "line": 502
    }
   ],
   "spec": [
    {
-    "requirement": "AI assistants connect by signing in on an https External URL, with Music Assistant as the OAuth authorization server for /mcp and a regular, revocable token named after the client.",
+    "requirement": "`/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server`, served on an https External URL only.",
     "status": "not-applicable",
-    "evidence": "The PR description says it is only the first step for signing in to the MCP server; it adds the one-time code on the sign-in page and no OAuth endpoints."
+    "evidence": "The PR description says this is only the first step for signing in to the MCP server; it adds no OAuth metadata endpoints."
    },
    {
-    "requirement": "/.well-known/oauth-protected-resource/mcp and /.well-known/oauth-authorization-server, served on an https External URL only.",
+    "requirement": "Clients identify with a client ID metadata document; `POST /oauth/register` for clients without one.",
     "status": "not-applicable",
-    "evidence": "Outside this first step; the diff adds no such routes."
+    "evidence": "Left for a later step; the PR description only covers the one-time code on the sign-in page."
    },
    {
-    "requirement": "Clients identify with a client ID metadata document, with POST /oauth/register for clients without one.",
+    "requirement": "`GET /oauth/authorize`: the existing sign-in, then a consent page naming the client.",
     "status": "not-applicable",
-    "evidence": "Outside this first step; the diff adds no client registration."
+    "evidence": "The endpoint is left for a later step. This PR prepares the existing sign-in for it: music_assistant/controllers/webserver/controller.py:1510."
    },
    {
-    "requirement": "GET /oauth/authorize: the existing sign-in, then a consent page naming the client.",
+    "requirement": "`POST /oauth/token`: authorization code with PKCE S256, optional refresh; reuse `PendingLoginStore` and `verify_pkce`.",
     "status": "not-applicable",
-    "evidence": "Outside this first step; the PR only prepares the existing sign-in page to return a one-time code."
+    "evidence": "The endpoint is left for a later step. This PR adds redeem_sign_in_code in music_assistant/controllers/webserver/auth.py, which code inside the server can use to complete such a sign-in."
    },
    {
-    "requirement": "POST /oauth/token: authorization code with PKCE S256, optional refresh; reuse PendingLoginStore and verify_pkce.",
+    "requirement": "`WWW-Authenticate` on 401 carries `resource_metadata`.",
     "status": "not-applicable",
-    "evidence": "Outside this first step; the PR only adds redeem_sign_in_code in music_assistant/controllers/webserver/auth.py for later use inside the server."
-   },
-   {
-    "requirement": "WWW-Authenticate on 401 carries resource_metadata.",
-    "status": "not-applicable",
-    "evidence": "Outside this first step; the diff does not change this header."
+    "evidence": "Left for a later step; not part of what the PR description covers."
    },
    {
     "requirement": "Tests for the full flow with a registered client.",
     "status": "not-applicable",
-    "evidence": "Outside this first step; there are no registered clients yet. The PR tests its own part of the flow."
+    "evidence": "There are no registered clients yet. The part this PR adds is tested in tests/controllers/webserver/test_sign_in_page.py, test_auth_provider.py and test_passkey_sign_in_page.py."
    }
   ],
   "human_points": [
    {
-    "point": "Document confirm_return_url, the repeated request with return_url_confirmed and the 429 response for /auth/login, and update the OpenAPI snapshot.",
+    "point": "Document `confirm_return_url`, repeating the request with `return_url_confirmed`, and the 429 response in the `/auth/login` API docs, and update the OpenAPI snapshot.",
     "raised_by": [
      "review-5092712208",
      "pullreview-6553329800"
@@ -120,11 +115,13 @@
   ],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8205062966"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. One-time codes work across all three sign-in methods, and clients that don't request one can still sign in as before. This is a solid first step toward music-assistant/backlog#383, with the OAuth endpoints left for later.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. One-time codes work with all three sign-in methods, and clients that don't request one can still sign in as before. This is a good first step toward music-assistant/backlog#383, with the OAuth endpoints left for later.\n\nThe earlier documentation request is fixed. The `/auth/login` docs now explain when clients receive `confirm_return_url` and how to repeat the request with `return_url_confirmed` after the user confirms the address. They also cover the 429 response.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -134,13 +131,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "First step of music-assistant/backlog#383: the sign-in page can return a one-time code (PKCE S256) instead of a token, and server code can redeem it for the user. The OAuth endpoints are not included.",
+    "covers": "First step: the sign-in page can hand a client a one-time code (PKCE S256) instead of a token, and code inside the server can redeem it for the user. The OAuth endpoints, client registration and consent page are not included.",
     "draft": null
    }
   },
-  "summary": "The one-time code flow works for every sign-in method and leaves existing clients unchanged. Only minor documentation, test and docstring points remain, so no changes are requested."
+  "summary": "No critical issues or problems remain; only minor documentation, test and docstring points. The PR is a first step toward the linked backlog item, and the earlier API docs request is fixed."
  },
- "request_id": "server-9590-issue-8205063835",
- "seconds": 66.560959505,
- "credits": 63.11294
+ "request_id": "server-9590-refresh-e5d5b48fa81c-2612300041",
+ "seconds": 52.46588669500001,
+ "credits": 53.89874
 }
