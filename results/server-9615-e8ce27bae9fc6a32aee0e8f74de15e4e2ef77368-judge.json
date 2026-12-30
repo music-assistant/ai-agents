@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The count is right: non-stop use can reach about 1,900 requests in the first hour, against 1,800 before. That extra is the one-time reserve of 100 the PR describes. It only refills at the old rate, so the long-run rate stays at one request per 2 seconds, as the test states. Only the description's claim that the hourly number stays within what it was is slightly off.",
-    "file": "music_assistant/helpers/throttle_retry.py",
-    "line": 295
-   },
-   {
-    "ids": [
-     "A2"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Playback passing a cooldown of up to 60 seconds is existing, documented and tested behaviour that this PR doesn't change; longer cooldowns still stop it. Playlist pages and other user actions run at normal priority, which waits out the cooldown and checks it again after getting a slot. High priority covers loading and streaming single items, which makes few requests, so a steady run of requests every 0.5 seconds during a cooldown isn't plausible in normal use.",
+    "reason": "The extra 100 requests are the intended, bounded reserve, not a leak. Every grant moves _paid_until forward by a full period, so the reserve only refills at the old rate and sustained traffic settles at one request per 2 seconds. The docstring says the rate limit holds in the long run, and a test pins 1,800 plus one burst for the first hour. A strict cap of 1,800 in that hour would take away the reserve this PR adds.",
+    "file": "music_assistant/helpers/throttle_retry.py",
+    "line": 270
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Playback passing a cooldown of up to 60 seconds, without a second check after waiting for a slot, is existing behaviour that this PR doesn't change. It is documented on ThrottlerManager and covered by test_high_priority_passes_a_short_cooldown. High priority is set for loading and streaming an item, which takes a few requests, not for paging a playlist, so a sustained run at 0.5 seconds during a cooldown isn't plausible in normal use. Normal requests still wait out the cooldown and check it again with the slot in hand, and longer cooldowns still stop playback requests at the gate.",
     "file": "music_assistant/helpers/throttle_retry.py",
     "line": 367
    }
@@ -35,7 +35,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The 100-request reserve lets users open and play Spotify playlists faster without speeding up background work or increasing the long-term request rate.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The 100-request reserve speeds up user actions and playback without changing the pace of background work, how Spotify\u2019s cooldowns are handled or the long-term rate of one request every two seconds. The tests cover the new timing, how the reserve refills and what happens when the provider reloads.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -49,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed. The burst is limited to a reserve of 100 requests, and the existing cooldown handling is unchanged."
+  "summary": "No changes are needed. The faster pace is a bounded reserve for user actions and playback, and background work and cooldown handling stay as they were."
  },
- "request_id": "server-9615-push-e8ce27bae9fc",
- "seconds": 57.17540949999999,
- "credits": 47.40922
+ "request_id": "server-9615-issue-8237572292",
+ "seconds": 52.04943998900001,
+ "credits": 49.76864
 }
