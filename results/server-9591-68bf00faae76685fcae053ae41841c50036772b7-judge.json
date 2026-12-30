@@ -1,0 +1,135 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "68bf00faae76685fcae053ae41841c50036772b7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private helpers such as _get_pending, _complete_sign_in and _redeem_code have multi-line docstrings with parameter lists, where the team's guidelines ask for one line. This is style only and changes no behaviour.",
+    "file": "music_assistant/providers/mcp_server/oauth.py",
+    "line": 369
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The host comparison does refuse Punycode names, because yarl decodes the host and urlsplit does not. It only affects an app that publishes its document or gets its answer on an internationalized domain, none of the known apps in the tests do, and the result is a clear refusal without a security risk.",
+    "file": "music_assistant/providers/mcp_server/oauth_clients.py",
+    "line": 237
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The short comment gives the reason for removing the request at this point, that it can be decided about only once. It does not just repeat the call below it.",
+    "file": "music_assistant/providers/mcp_server/oauth.py",
+    "line": 314
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "/.well-known/oauth-protected-resource/mcp and /.well-known/oauth-authorization-server, served on an https External URL only",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/oauth.py:182 and :200; tests/providers/mcp_server/test_oauth.py:280 and :362"
+   },
+   {
+    "requirement": "Clients identify with a client ID metadata document",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/oauth_clients.py:35; tests/providers/mcp_server/test_oauth_clients.py:125"
+   },
+   {
+    "requirement": "POST /oauth/register (RFC 7591) for clients without a metadata document",
+    "status": "not-applicable",
+    "evidence": "The backlog item and the PR description both place this in a separate PR after server#9591."
+   },
+   {
+    "requirement": "GET /oauth/authorize: the existing sign-in, then a consent page naming the client",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/oauth.py:223; tests/providers/mcp_server/test_oauth.py:495"
+   },
+   {
+    "requirement": "POST /oauth/token: authorization code with PKCE S256, optional refresh; reuse PendingLoginStore and verify_pkce",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/oauth.py:338 uses verify_pkce, and its stores share ExpiringStore with PendingLoginStore. Refresh is optional and left out. Covered by tests/providers/mcp_server/test_oauth.py:713"
+   },
+   {
+    "requirement": "WWW-Authenticate on 401 carries resource_metadata",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/transport.py:108; tests/providers/mcp_server/test_oauth.py:280"
+   },
+   {
+    "requirement": "Tests for the full flow with a registered client",
+    "status": "met",
+    "evidence": "tests/providers/mcp_server/test_oauth.py:280 covers the full flow for an app with a metadata document. The flow for self-registered apps belongs to the separate registration PR."
+   },
+   {
+    "requirement": "The token is a regular Music Assistant token named after the client, visible and revocable in the existing token list",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/oauth.py:353; tests/providers/mcp_server/test_oauth.py:280 checks the listed name and that revoking ends the access"
+   },
+   {
+    "requirement": "Not available on a plain http:// address on the home network, where a token is used as before",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/auth.py:35; tests/providers/mcp_server/test_oauth.py:362 and :848"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Add dynamic client registration (POST /oauth/register), or record that it moves to a follow-up.",
+    "raised_by": [
+     "pullreview-6553638207",
+     "review-5092938564"
+    ],
+    "settled_by": [
+     "review-5093009490"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Share one expiring store and the code-hashing helper between the sign-in flows instead of repeating them.",
+    "raised_by": [
+     "pullreview-6559288221",
+     "review-5097330706"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": [
+    "issue-8218908435"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. OAuth sign-in for apps with a client ID metadata document is well tested and meets the requirements in music-assistant/backlog#383 for this PR.\n\nYou've addressed our earlier request about duplicated code. All sign-in flows now share the same helpers for storing pending requests, expiring them and hashing codes. As noted in the backlog item and PR description, dynamic client registration will follow in a separate PR.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "OAuth sign-in to the MCP server for apps with a client ID metadata document: metadata routes, consent page, PKCE token exchange and tests. Registration through POST /oauth/register follows in a separate PR.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed: the parts of the backlog item this PR covers are met, and the earlier request about duplicated sign-in code is fixed. Only minor style and edge-case points remain."
+ },
+ "request_id": "server-9591-issue-8228813388",
+ "seconds": 115.52722612800002,
+ "credits": 114.94543999999999
+}
