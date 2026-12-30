@@ -1,0 +1,145 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1cac0cc19d462969ebb160c4ffea6a2d237b572d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap is real: a stop is dropped when the item already counts as fully played but the play isn't recorded. It needs a stream failure in the last 10 seconds, or a track of about 10-15 seconds stopped within its first 5. The next track replaces the display, and the shared scrobbler helper ignores stop reports. The earlier review proposed this exact condition, including the fully played check. The README leaves out only this narrow exception.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1288
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Tracks of 10 seconds or less, and resumes in the last 10 seconds, are not announced at the start. This is a deliberate, tested choice that prevents a scrobble at position zero, and such tracks had no immediate update before either. Normal-length tracks are announced at once, so this is an optional improvement.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1288
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The served check returns before the scrobbler report, and marking an item as served doesn't send one afterwards. A player that sets itself to playing before the first audio chunk goes out can therefore miss the immediate update. How often that happens can't be shown from the code, and a later periodic report recovers it.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1191
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The four-line comment partly describes the change (\"also needs\", \"existing record_play path\") and could be shorter.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1283
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring that explains its mocking, where one line would do.",
+    "file": "tests/controllers/player_queues/test_scrobble_dispatch.py",
+    "line": 187
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers sit between the public tests, while the project's file order puts private functions at the bottom. This only affects readability.",
+    "file": "tests/controllers/player_queues/test_scrobble_dispatch.py",
+    "line": 155
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Scrobbler providers are told about track changes immediately, instead of on the 30-second tick.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:384 reports the new current item at once and line 1287 passes it to the scrobblers; covered by test_a_new_current_item_is_announced_without_counting_a_play in tests/controllers/player_queues/test_scrobble_dispatch.py:287. Tracks of 10 seconds or less are deliberately left out."
+   },
+   {
+    "requirement": "Existing scrobblers with now-playing support, such as ListenBrainz, update on a track change.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/scrobbler.py:133 sends now-playing when a playing report names a different track."
+   },
+   {
+    "requirement": "The change is inconsequential for existing scrobbler providers: incomplete reports do not count as scrobbles.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/scrobbler.py:73 only scrobbles fully played reports, and music_assistant/controllers/player_queues/playback_tracker.py:1288 only adds reports that are not fully played."
+   },
+   {
+    "requirement": "A Tuneshine scrobbler plugin.",
+    "status": "not-applicable",
+    "evidence": "The backlog item gives this as the motivation; the PR covers only the reporting the plugin would need."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The end of playback after a stream error must still be reported, so a now-playing display does not stay on the failed track.",
+    "raised_by": [
+     "pullreview-6551541759",
+     "review-5091251089"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the stream error test to expect exactly one stop report with is_playing and fully_played both false.",
+    "raised_by": [
+     "pullreview-6563121078",
+     "review-5091251089"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Correct the README: a failed track is not announced as playing, but the end of its playback is still reported.",
+    "raised_by": [
+     "pullreview-6563121078",
+     "review-5091251089"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @jnware! This looks good and meets music-assistant/backlog#793: scrobblers get immediate updates when playback starts or stops without counting extra scrobbles.\n\nAll our earlier requests are addressed. A stream error now triggers a stop notification, the test checks for exactly one stop report, and the README explains that behavior.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers music-assistant/backlog#793: scrobbler providers get immediate reports when a track starts, stops, pauses or resumes, without extra scrobbles. The Tuneshine plugin itself is not included.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the backlog item is met and the earlier requested changes are fixed. Only minor, optional points remain."
+ },
+ "request_id": "server-9577-push-1cac0cc19d46",
+ "seconds": 76.85806571400002,
+ "credits": 59.62802
+}
