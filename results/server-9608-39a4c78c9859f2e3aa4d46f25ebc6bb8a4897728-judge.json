@@ -1,0 +1,83 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "39a4c78c9859f2e3aa4d46f25ebc6bb8a4897728",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The fallback is deliberate, documented and tested. With an IPv6 bind it runs the same single search on the network the OS picks as before this PR, so nothing gets worse. Skipping IPv4 discovery would stop those installs from finding any device this way.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 621
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This runs off the event loop for a handful of addresses, once per discovery cycle (every 5 minutes, or when a provider search is started). There is no plausible harm in normal use, and a shared snapshot would add complexity for no real gain.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 416
+   },
+   {
+    "ids": [
+     "A3",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method _run_upnp_search now has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 640
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The upnp_network_scan setting is removed, but nothing in controllers/config clears its stored value, so installs that enabled it keep an unused key. The recorded standard asks for a core migration step, and removed settings such as the click actions already have one. The leftover value has no effect on behaviour.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 155
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The UPnP discovery changes look good. There's one configuration cleanup needed before this is ready.\n\n**Requested changes**\n\n1. [PROBLEM] Users who enabled UPnP network scanning keep the obsolete setting in their saved configuration after upgrading (see the comment on `music_assistant/controllers/discovery/controller.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 155,
+    "body": "[PROBLEM] When users who enabled \u201cAllow network scan for UPnP discovery\u201d upgrade, the option disappears but its saved value stays behind. Add a [migration step](https://github.com/music-assistant/server/pull/5589#discussion_r4175662425) in `music_assistant/controllers/config/migrations.py` to remove `upnp_network_scan` from the saved discovery settings, following the example for removing click actions. Include a TODO for when to remove the migration and a test in the core migration tests.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "DLNA, Roku or Samsung speaker on a second local network",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the removed UPnP network scan setting needs a migration step that clears its stored value. The search across all local networks holds up, but no test on a real device is confirmed yet."
+ },
+ "request_id": "server-9608-issue-8234206641",
+ "seconds": 46.74837864799997,
+ "credits": 45.19642
+}
