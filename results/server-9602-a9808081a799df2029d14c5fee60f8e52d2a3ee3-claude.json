@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a9808081a799df2029d14c5fee60f8e52d2a3ee3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/community_catalog/versions.py",
+   "line": 453,
+   "explanation": "Only one failed version is kept, but two can now be on offer. If the pre-release and the latest version both fail here (e.g. a shared bug), each failure overwrites the other's record, so with automatic updates on, every index check or restart installs the other broken one, stopping and reloading the provider each time instead of staying on the working version.",
+   "fix": "Remember every failed version that is still on offer (e.g. a separate failed pre-release field or a list), skip them all in `offered_version`, and add a test where both versions fail."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/community_catalog/versions.py",
+   "line": 259,
+   "explanation": "If the provider was not running when the pre-release was staged (e.g. its installed version was blocked), `update()` set its decision to RESTART_TO_UPDATE. Switching pre-releases off drops the staged version but keeps that decision, so without automatic updates its settings still say the pre-release is ready and a restart finishes the update.",
+   "fix": "When dropping the pending version, also replace a RESTART_TO_UPDATE decision with one from a fresh `evaluate()`, without marking a stopped provider as loaded."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`offered_version` changed from a property to a method; its only two callers, here and in listing.py line 148, both call it.",
+   "file": "music_assistant/controllers/community_catalog/gate.py",
+   "line": 145
+  },
+  {
+   "fact": "A fresh install still takes `entry.latest`, and `available_provider` calls `offered_version()` without an installed record, so a pre-release is never installed on a first install.",
+   "file": "music_assistant/controllers/community_catalog/controller.py",
+   "line": 587
+  },
+  {
+   "fact": "`prereleases` defaults to false, so an existing state file without the key still loads and keeps offering only the latest version.",
+   "file": "music_assistant/controllers/community_catalog/models.py",
+   "line": 179
+  },
+  {
+   "fact": "The new rule against stepping back only applies while pre-releases are on, so providers that leave them off are still offered an older latest version as before.",
+   "file": "music_assistant/controllers/community_catalog/gate.py",
+   "line": 172
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: with pre-releases and automatic updates on, two failing versions can be retried in turn without end. One minor point about a stale restart message after pre-releases are switched off.",
+ "request_id": "server-9602-issue-8226156253",
+ "seconds": 91.63288438900003,
+ "credits": 69.63252
+}
