@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The API layer replaces legacy ids in the `members` argument with current player ids before the handler runs, and the only production caller of this method is that API command, so a legacy id doesn't reach the stored list in normal use.",
+    "reason": "Legacy IDs never reach this code from a client: 'members' is one of the arguments every API transport rewrites to current player IDs before the handler runs, and the players/create_group_player command is the only production caller.",
     "file": "music_assistant/helpers/api.py",
     "line": 328
    },
@@ -20,20 +20,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new creation test only covers a grouping-locked member. Leaving out group players at creation is also new and has no creation test, but it uses the same small helper, whose type check is covered by the member options tests.",
+    "reason": "Ineligible members are dropped without a log line, and the description says the create dialog can still offer locked players. The old code also dropped unregistered members silently, so a warning is a nice-to-have.",
     "file": "music_assistant/providers/universal_group/provider.py",
-    "line": 46
-   },
-   {
-    "ids": [
-     "A2",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment restates the filter below it and repeats the exclusion list that `is_eligible_member()` owns.",
-    "file": "music_assistant/providers/universal_group/provider.py",
-    "line": 41
+    "line": 42
    },
    {
     "ids": [
@@ -41,9 +30,20 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Ineligible members are dropped without a log line, and the description says the create dialog can't filter locked players yet. The sync group provider also drops incompatible members silently, so a log line is optional.",
+    "reason": "The new creation test only passes a grouping-locked member; no test creates a group with a group, unknown or source player. The shared type check is covered through the config entries tests, so the remaining gap is small.",
     "file": "music_assistant/providers/universal_group/provider.py",
-    "line": 42
+    "line": 46
+   },
+   {
+    "ids": [
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment repeats the exclusion list that is_eligible_member() owns and describes a simple filter.",
+    "file": "music_assistant/providers/universal_group/provider.py",
+    "line": 41
    }
   ],
   "spec": [],
@@ -54,7 +54,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @klim-hh! This looks good. Keeping saved members visible so users can remove them is the right approach.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @klim-hh! This looks good. Applying the same membership rules in settings and during group creation makes sense, and users can still remove previously saved members that no longer qualify.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -68,9 +68,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested: only minor points remain, and the legacy id concern doesn't hold because the API resolves those ids first. No test on real hardware is confirmed yet."
+  "summary": "No requested changes; only minor points were confirmed. A real-hardware test is still unconfirmed, and the author says they have no WiiM or LinkPlay speaker."
  },
- "request_id": "server-9592-refresh-78953eeb7d84-2612300138",
- "seconds": 38.26657315299997,
- "credits": 42.19036
+ "request_id": "server-9592-refresh-78953eeb7d84-2612301209",
+ "seconds": 37.878492602999984,
+ "credits": 41.46746
 }
