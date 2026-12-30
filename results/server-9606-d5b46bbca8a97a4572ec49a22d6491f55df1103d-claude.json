@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d5b46bbca8a97a4572ec49a22d6491f55df1103d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1129,
+   "explanation": "An announcement to the room holds only the room's lock, so stopping the amplifier during the clip takes the amplifier's lock and then waits for the room (`cmd_stop` goes to the room's queue). When the clip ends, resuming the room's music calls `play_media` on the amplifier and waits for that lock, so both hang until the stop fails as busy after 120 seconds and the music starts again.",
+   "fix": "Also hold the players that currently play this player's queue, by taking them together with it through `get_playback_locks`, and add a scenario that stops the amplifier during an announcement to a playing room."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed `_other_owner_ids` had one caller, which now uses `_ids_to_hold_for_members`; that still returns the other group or sync leader a member plays with.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 434
+  },
+  {
+   "fact": "A group announcement can now hold a member's own lock during the clip. A universal group plays such a held member in the holder's own task, so it does not wait for that lock.",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 386
+  },
+  {
+   "fact": "The amplifier and the room are locked together before the clip: `get_playback_locks` waits for one player and takes the others only when free, so a stop of the amplifier during a group announcement no longer blocks it.",
+   "file": "music_assistant/controllers/players/locks.py",
+   "line": 258
+  },
+  {
+   "fact": "A pause refused by `pause_media` raises, and the queue's pause then clears `halted_by_command`, so the room's queue goes on after the announcement.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1365
+  },
+  {
+   "fact": "When the amplifier plays the room's queue, `stop_media` stops only the device, because the queue is ended only when it is the player's own. The command does not come back to the room.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 850
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: stopping the amplifier during an announcement to a playing room can block both for two minutes, after which the music starts again. The earlier lock problem with announcements to an idle group is fixed.",
+ "request_id": "server-9606-issue-8232988072",
+ "seconds": 155.411430472,
+ "credits": 125.7733
+}
