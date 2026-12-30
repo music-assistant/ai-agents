@@ -1,0 +1,108 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "618ff721c453a893500c199dd0edae8859d4e0d1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "With allow_lookup=True, _lookup_similar_tracks_provider reaches match_provider without ref_albums. That calls albums(), whose self.get uses the default allow_update_metadata=True. For a library track that is due, this schedules a priority refresh. Radio playlists use this path, and the new test patches get and never reaches the fallback.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 701
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still explains the one-day grace with the throttled metadata refresh, but this PR removes that throttler from update_metadata. Only the comment is out of date; the longer grace does no harm.",
+    "file": "music_assistant/providers/playlist_metadata/ai_constants.py",
+    "line": 38
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private method _read_data has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/fanarttv/__init__.py",
+    "line": 220
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "get_item defaults to allow_update_metadata=True, so intercepting a library track that is due schedules a priority refresh, although the README says playing an item schedules none. It is one lookup per played track, not a bulk read, so the effect is small.",
+    "file": "music_assistant/providers/yandex_station/player.py",
+    "line": 1016
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Bulk lookups in Sonic Similarity and Music Quiz should not schedule priority metadata refreshes.",
+    "raised_by": [
+     "review-5103683209"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The provider proxy README should give consistent advice on what a provider does when the proxy budget runs out.",
+    "raised_by": [
+     "review-5103683216"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Building a smart playlist or its artwork should not schedule priority metadata refreshes for its seeds.",
+    "raised_by": [
+     "review-5103869860"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach looks sound, with one change left. All earlier requests are fixed: bulk lookups in Sonic Similarity and Music Quiz and lookups for smart playlists and their artwork no longer trigger priority refreshes, and the provider proxy README now gives consistent advice on what to do when the budget runs out.\n\n**Requested changes**\n\n1. [PROBLEM] Endless mixes can still give tracks nobody opened priority over an item the user just opened (see the comment on `tracks.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2534,
+    "body": "[PROBLEM] This prevents a refresh on the first lookup, but when an endless mix falls back to matching a track on another provider, the album lookup reads the track again on line 701. If the library track is due for a metadata refresh, that second lookup still puts it in the priority queue. Pass `allow_update_metadata=False` on line 701 too, and extend the regression test to cover the fallback to another provider.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem is left: the endless mix fallback can still schedule priority metadata refreshes for tracks nobody opened. All earlier requested changes are fixed."
+ },
+ "request_id": "server-9616-issue-8237160176",
+ "seconds": 54.772298360000036,
+ "credits": 62.2317
+}
