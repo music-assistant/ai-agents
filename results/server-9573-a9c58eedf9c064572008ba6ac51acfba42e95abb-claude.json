@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a9c58eedf9c064572008ba6ac51acfba42e95abb",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 1592,
+   "explanation": "Any active group of the leader makes a detached follower leave that leader, even if the group never had the follower as a member. When speaker B is synced by hand to A, and A plays in a Universal Group, B going offline removes it from A; the group won't add it back, so B is also missing from the next play, although the AirPlay README says players synced by hand stay together.",
+   "fix": "Only take the follower out when the group's own protocol counts its player in (`counts_in`). `self.player` is already `None` in `on_detach`, so determine this before the protocol is unbound or look the player up another way. Add a test that takes the hand-synced speaker off the network and checks that it is still grouped with its leader once it is back; the current Universal Group test only ends its stream."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `group_id` parameter of `handle_stream_loss` defaults to None, which keeps the old lookup of the player's active group for callers that don't pass it.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 1206
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: an AirPlay speaker synced by hand to a member of a playing Universal Group still loses its place with its leader when it drops off the network. The other reconnection paths look sound.",
+ "request_id": "server-9573-issue-8207306788",
+ "seconds": 76.932953466,
+ "credits": 105.70618
+}
