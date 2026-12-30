@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ec654e4084e6820c2097abba25139697eafd6c29",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the registration route reads its body through this handler. A lost connection is still caught as ConnectionError, while a body that can't be unpacked now goes on to the web server.",
+   "file": "music_assistant/providers/mcp_server/oauth.py",
+   "line": 430
+  },
+  {
+   "fact": "_read_form is used only by the decision and token routes in this file. It still returns an empty form for a lost connection, a bad charset or a malformed value.",
+   "file": "music_assistant/providers/mcp_server/oauth.py",
+   "line": 631
+  },
+  {
+   "fact": "The shared web server calls dynamic route handlers without catching their errors, so an unreadable body on these routes gets the web server's default error handling, as on any route that doesn't catch it itself.",
+   "file": "music_assistant/helpers/webserver.py",
+   "line": 257
+  },
+  {
+   "fact": "The test for a lost connection on the register, token and consent routes is kept, so that behavior is still covered. The two removed tests covered only bodies that can't be unpacked.",
+   "file": "tests/providers/mcp_server/test_oauth.py",
+   "line": 498
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Until the follow-up PR lands, a body that can't be unpacked gets the web server's default error instead of a 400 on the three sign-in routes, which is the change the description announces.",
+ "request_id": "server-9611-issue-8234640235",
+ "seconds": 46.84409171,
+ "credits": 50.9565
+}
