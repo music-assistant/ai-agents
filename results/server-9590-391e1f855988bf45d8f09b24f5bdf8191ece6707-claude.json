@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "391e1f855988bf45d8f09b24f5bdf8191ece6707",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/api_docs.py",
+   "line": 724,
+   "explanation": "The API docs now offer `return_url` on `/auth/login`, but not `return_url_confirmed`, the `confirm_return_url` answer or the new 429. A client that follows them with a valid but untrusted address gets `success: true` without a token, code or `redirect_to`, and can't tell from the docs what to do next.",
+   "fix": "Add `return_url_confirmed` to the request, `confirm_return_url` to the 200 response and a 429 response, then update the OpenAPI snapshot."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A sign-in without `code_challenge` and `code_challenge_method` passes the new check untouched, so existing clients of `/auth/login` and `/auth/authorize` still get a token.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 2213
+  },
+  {
+   "fact": "A failed sign-in from the sign-in page only skips the way back to `/login` when it uses a one-time code. Sign-ins without a challenge keep the old error page.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1922
+  },
+  {
+   "fact": "`auth/authorization_url` accepts the same challenges as before: the shared helper still requires S256 and a full match of the same pattern, and nothing else in the repository imports that pattern from `auth.py`.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1384
+  },
+  {
+   "fact": "`auth/exchange` already completes codes that hold a user ID, as passkey sign-ins use them, and it checks that the user still exists and is enabled. Codes from a password sign-in take the same path.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3982
+  }
+ ],
+ "unread": [],
+ "summary": "The one-time code works for password, passkey and redirect sign-ins, and clients without a challenge keep their current behavior. One minor point about the API docs.",
+ "request_id": "server-9590-issue-8204344641",
+ "seconds": 66.08057469,
+ "credits": 71.35668
+}
