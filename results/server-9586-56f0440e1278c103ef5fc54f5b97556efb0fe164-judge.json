@@ -6,73 +6,75 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A URL on another host is only replaced if it has exactly the path of the user's current Home Assistant picture, or Home Assistant's own /api/image/serve/ upload path. A picture typed from an unrelated site practically never has either. The old stored address may use a host that has since changed, so a strict host check would leave the broken addresses this PR is meant to repair. Ordinary typed addresses are kept, and a test covers that.",
+    "reason": "Not plausible in normal use. The address must have the exact path of the user's current Home Assistant picture, or Home Assistant's own /api/image/serve/ prefix, so in practice it is an address the old code stored. Other typed addresses are kept, and a test covers that. A host check would miss old addresses after the Home Assistant address changes.",
     "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
     "line": 877
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The catch is broad and logs only at debug level, so an unexpected bug would be hard to notice. It wraps one optional background step, gives its reason in the noqa comment as many other places in the controllers do, and records the retry delay that stops a failing read from repeating on every Ingress request. Sign-in is unaffected and the picture is tried again later. Narrower types or a louder log for unexpected errors would be optional polish.",
+    "reason": "The broad catch is deliberate and has a stated reason, as in many other places in the controllers. It wraps an optional background step, sets the retry delay for any failure and logs the error. A failure only means the picture is missing until a later sign-in. Narrower types or a higher log level would be a small improvement.",
     "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
     "line": 840
    },
    {
     "ids": [
-     "B2",
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The thumbnail helper resizes and re-encodes without applying the EXIF orientation, and nothing else in the server does. A phone photo under /local/ can be stored sideways. This is existing behaviour of the shared helper, affects few pictures and is only cosmetic.",
+    "file": "music_assistant/helpers/images.py",
+    "line": 812
+   },
+   {
+    "ids": [
+     "A2",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The field is documented as https only in login_flow.py, but holds a Home Assistant path here. Nothing breaks: this provider's resolve_user passes it only to get_or_create_ha_user, and a comment at the assignment explains it. Only the field's documentation is out of step.",
+    "reason": "The field is documented as https only but now holds a Home Assistant path. Nothing breaks, because resolve_user in this provider passes it only to get_or_create_ha_user, and an inline comment explains it. Only the field's comment is out of date.",
     "file": "music_assistant/providers/hass_auth/__init__.py",
     "line": 200
    },
    {
     "ids": [
-     "A2",
-     "B3",
+     "A3",
+     "B2",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The four new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private helpers. This is style only.",
+    "reason": "The four new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
     "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
     "line": 805
    },
    {
     "ids": [
-     "A3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The three new private test helpers have multi-line docstrings with parameter lists. This is style only and matches the existing helpers in that file.",
+    "reason": "The three new private test helpers have multi-line docstrings with parameter lists. This is style only and matches the existing helpers in the same file.",
     "file": "tests/controllers/webserver/test_ingress_auth.py",
     "line": 914
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The thumbnail helper re-encodes without applying the EXIF orientation, so a phone photo that relies on that tag can be stored sideways. This is existing behaviour of the shared helper, is cosmetic, and only affects source files that still carry the tag.",
-    "file": "music_assistant/helpers/images.py",
-    "line": 812
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8204752951"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
@@ -90,9 +92,9 @@
     "draft": null
    }
   },
-  "summary": "The fix stores a small local copy of the Home Assistant profile picture and is well tested. Only minor, optional points remain, so no changes are requested."
+  "summary": "No critical bugs or problems, only a few minor points. The fix stores the Home Assistant picture in Music Assistant and is well tested."
  },
- "request_id": "server-9586-issue-8204757058",
- "seconds": 60.819617566999995,
- "credits": 54.21914
+ "request_id": "server-9586-refresh-56f0440e1278-2612300029",
+ "seconds": 51.269664684999995,
+ "credits": 48.88708
 }
