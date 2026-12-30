@@ -1,0 +1,108 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c80af5484bc9db26f2dc9debc0cf26d0d92ad579",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The reference track is read with metadata updates on, and tracks.get schedules a priority refresh for any library track that is due. Radio mixes and seeded smart playlists call this for sampled base tracks, and Music Quiz calls it for suggestions, so tracks nobody opened can still run ahead of the opened item. The PR description says these no longer schedule lookups.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2533
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The call does leave metadata updates on, so the README sentence is not strictly true for this path. It only concerns the intercept feature of one player provider, and schedules at most one refresh for a track that is actually being played, so the practical effect is small.",
+    "file": "music_assistant/providers/yandex_station/player.py",
+    "line": 1016
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helper has a multi-line docstring with a parameter list that only restates its two arguments; one line is enough.",
+    "file": "music_assistant/providers/fanarttv/__init__.py",
+    "line": 220
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The renamed private helper keeps a multi-line docstring with a parameter list for one self-explanatory argument. This is style only.",
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 1179
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Bulk lookups in Sonic Similarity and the Music Quiz timeline should not schedule priority metadata updates.",
+    "raised_by": [
+     "review-5103683209"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The provider proxy README should give consistent advice on what a provider does when the proxy budget runs out.",
+    "raised_by": [
+     "review-5103683216"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Reading the seeds of a smart playlist or collecting its artwork should not schedule priority metadata updates.",
+    "raised_by": [
+     "review-5103869860"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach looks sound, with one change left. The earlier requests are fixed: direct lookups in Sonic Similarity, the Music Quiz timeline, smart playlist seeds and playlist artwork no longer trigger metadata updates, and the provider proxy README now gives consistent advice on what happens when the budget runs out.\n\n**Requested changes**\n\n1. [PROBLEM] Looking for similar tracks can still delay artwork or lyrics for an item the user just opened (see the comment on `controller.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 473,
+    "body": "[PROBLEM] When Music Assistant looks for similar tracks for a smart playlist with seeds, an endless mix or Music Quiz suggestions, it gives the reference track priority if its metadata is due for a refresh. That track can jump ahead of an item the user just opened, even though nobody opened the reference track. Pass `allow_update_metadata=False` to `self.get` in `_assemble_similar_tracks` in `music_assistant/controllers/music/media/tracks.py`, line 2533.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: similar-track lookups still schedule priority metadata updates for tracks nobody opened. The earlier requested changes are fixed."
+ },
+ "request_id": "server-9616-issue-8237160176",
+ "seconds": 47.78466167199997,
+ "credits": 55.196
+}
