@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "12766eb6ef986df847cfd4f20ee3575b0cf7349c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 659,
+   "explanation": "For dropouts on a squeezelite speaker that plays through its Sendspin bridge, this now offers \"compressed\", but the bridge only sends FLAC or PCM and turns that level into 16-bit PCM (`_role_format` in `sendspin_bridge.py`). A speaker on the default FLAC is then usually sent a heavier stream on weak Wi-Fi, while the hint promises far less network use.",
+   "fix": "For dropouts, only offer levels the bridge really sends: lossless compressed when it is on uncompressed, and the Wi-Fi checklist when it is on FLAC already. Keep \"compressed\" for AirPlay, and adjust the test that expects it for every bridge."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 336,
+   "explanation": "The leader's settings now also resolve to the protocol its bridge rides on, so fixing one bridged member saves the same quality on a bridged group leader. Each bridge encodes its own stream from its own setting, so a healthy leader is changed and reloaded for nothing, for example from FLAC to PCM after a no-sound fix on another speaker.",
+   "fix": "Leave the quality keys out of the leader values when the member's `playback_quality_protocol_id` differs from its `protocol_id`, and add a test with a bridged member and a bridged leader."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`playback_quality_protocol_id` returns the protocol's own id by default, so the troubleshooter reads the same quality settings as before for every protocol that does not override it.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 594
+  },
+  {
+   "fact": "`follows_underlying_quality` is off by default and only the AirPlay and squeezelite roles set it, so the other bridge roles, such as the one Cast uses, keep their own quality settings.",
+   "file": "music_assistant/providers/sendspin/bridge_role.py",
+   "line": 66
+  },
+  {
+   "fact": "With the PCM fallback gone, a stream that keeps failing in FLAC is still bounded: the bridge leaves the session after three quick failures in a row.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1585
+  }
+ ],
+ "unread": [],
+ "summary": "The bridge now keeps to the Playback quality setting, and the troubleshooter reads that setting for bridged speakers. Two problems remain in the troubleshooter: its dropouts fix can make a squeezelite stream heavier, and a fix for one bridged speaker also changes its group leader.",
+ "request_id": "server-9605-issue-8231015708",
+ "seconds": 98.217053263,
+ "credits": 97.29562
+}
