@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0e9c72c90a7d4036b7adf8bdd8dcf6e69d8e11f8",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 71,
+   "explanation": "A malformed `words` value such as an integer raises `TypeError` during iteration, discarding even valid synchronized lyrics from the same response. Validate that `words` is a list before iterating so malformed word data degrades to line-level lyrics."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 214,
+   "explanation": "Rounding shifted timestamps to the original precision loses fractional offsets. For example, `[offset:+500]` with `[00:12]` produces `[00:12]` rather than `[00:11.500]`, leaving the line fallback out of sync with the word document."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 86,
+   "explanation": "The parser returns a word-level document even when no line contains timed words. This makes `TrackLyrics.has_timed` stop further lookups for an entirely untimed document; require at least one usable word timing, as the enhanced LRC and OpenSubsonic parsers do."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4290,
+   "explanation": "Parsing enhanced LRC synchronously in the async track parser performs regex scans, sorting and dataclass allocation for every word on the event loop during library sync. Offload this work to a thread, as the LRCLIB implementation does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says multiple line timestamps keep only the first, but the implementation and its regression test expand every timestamp and shift the word timings. Update the description to match the actual behavior."
+  }
+ ],
+ "request_id": "server-9263-push-0e9c72c90a7d",
+ "seconds": 30.586565923999984,
+ "credits": 54.82372
+}
