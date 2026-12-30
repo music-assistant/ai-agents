@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private method `_run_upnp_search` has one internal caller, and its one-line docstring became a block with a parameter list. The review guidelines ask for one line on private methods. This is style only.",
-    "file": "music_assistant/controllers/discovery/controller.py",
-    "line": 640
-   },
-   {
-    "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This is intended and not a regression. An IPv6 bind address cannot be the source of an IPv4 search, so the search falls back to the network the OS picks, as the regular search did before this PR. The `get_source_ips()` docstring documents the empty list for an IPv6 bind, and tests cover both the empty list and the fallback. Skipping the search would stop DLNA, Roku and Samsung discovery for those users.",
+    "reason": "The method's docstring states that an IPv6 bind IP leaves the choice to the routing table, and a test covers the empty result. Discovery ignored the bind IP before this PR, so an IPv6 bind still gets the same OS-chosen search as before. Skipping the search would stop IPv4 discovery for those setups. An IPv6-only bind with IPv4 UPnP devices on several networks is also not a normal setup.",
     "file": "music_assistant/controllers/streams/controller.py",
     "line": 411
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method's one-line docstring grew into a block with a parameter list, while the review guidelines ask for one line on private methods. It has one internal caller, and the comment there already explains the None case.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 640
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Remove the stored `upnp_network_scan` value on upgrade with a migration step, a TODO for its removal and a test.",
+    "point": "Remove the stored upnp_network_scan value on upgrade with a migration, a TODO for its removal and a test.",
     "raised_by": [
      "pullreview-6566302254",
      "review-5102946880"
@@ -49,7 +49,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Discovery respects the selected network, and the upgrade now removes the obsolete UPnP scan setting as requested.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The earlier request is fixed: upgrading now removes the obsolete UPnP network scan setting, with tests and a TODO for when to retire the migration.\n\nNo further changes are needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -63,9 +63,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are requested; the only confirmed finding is a minor docstring style point. The earlier migration request is fixed, and the author confirmed a test on real hardware, except for a real device that is only on a second network."
+  "summary": "No changes are needed; the only confirmed finding is a minor docstring point. The earlier migration request is fixed, and the author confirmed a test on real hardware at this commit."
  },
- "request_id": "server-9608-issue-8235352598",
- "seconds": 42.76138700900003,
- "credits": 45.05194
+ "request_id": "server-9608-refresh-9752106cdfe9-2612302134",
+ "seconds": 40.155455287000024,
+ "credits": 40.51374
 }
