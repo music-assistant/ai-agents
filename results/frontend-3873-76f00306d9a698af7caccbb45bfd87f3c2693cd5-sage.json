@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "76f00306d9a698af7caccbb45bfd87f3c2693cd5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/components/statistics/StatisticsTopItemsTable.test.ts",
+   "line": 126,
+   "explanation": "The only new row-menu test mounts the table without `inOwnStatistics` and asserts that the options are `undefined`. No test checks that `{ inOwnStatistics: true }` is passed on by the table, `StatisticsMostPlayed`, `StatisticsTeaserRow` or `EditorialMediaCard`, so the hide entry could disappear from every required place with the suite still green.",
+   "principle": "New features ship with Vitest tests that cover the behavior they introduce; the spec also asks for tests of this feature.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 118,
+   "explanation": "`unhide` calls `load()`, which always sets `loading` to true, so each click replaces the whole list with four skeleton rows before rendering it again. The list flashes and changes height when several tracks are restored in a row; keep the current rows during the reload, or remove the restored row locally.",
+   "principle": "Keep layout stable while content loads instead of letting the UI jump or reflow.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/415#issuecomment-1986989514"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 142,
+   "explanation": "The list loads only on mount and never listens for `statisticsHiddenTracksChanged`. If a user hides a track, opens this page and clicks Undo in the toast that is still showing, the restored track stays listed as hidden.",
+   "principle": "The spec requires a reload after every change; `GenreExclusionManager` already subscribes to its equivalent `genreExcluded` event.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsView.vue",
+   "line": 228,
+   "explanation": "The hidden count is fetched only on mount and on the change event, and `refreshHiddenCount` returns early while other users are shown. An admin who opens the page on another user and then switches to their own statistics keeps a `null` count, so the button is enabled even with no hidden tracks; also refresh when `canManageHiddenTracks` becomes true.",
+   "principle": "Guard UI actions against empty or missing state.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 134,
+   "explanation": "`listHiddenTracks` does not pass `suppressGlobalError`, unlike the other statistics reads. A failure therefore shows a raw global error toast on top of the hidden list's inline error, and also on the statistics page, where the catch comment says errors are ignored.",
+   "principle": "Keep new UI consistent with equivalent existing views; statistics reads suppress the global toast because callers show their own inline error states.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 58,
+   "explanation": "`truncate` is on the wrapper, but the name is in a nested `block` span and `text-overflow` does not apply to child blocks. Long track names are cut off without an ellipsis, most visibly on a phone; put `truncate` on the name span.",
+   "principle": "Check new UI at phone width for overflow, clipped controls and broken layouts.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 3570,
+   "explanation": "The labels differ from the spec: it asks for \"Hide from my statistics\", a \"Hidden tracks\" button and \"Show again\" per track, but the PR uses \"Hide from statistics\", \"Manage hidden tracks\" and \"Remove from hidden tracks\". Dropping \"my\" also loses the hint that only the user's own statistics are affected.",
+   "principle": "The implementation should match the labels in the feature's spec.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  }
+ ],
+ "request_id": "frontend-3873-push-76f00306d9a6",
+ "seconds": 97.497989864,
+ "credits": 81.5276
+}
