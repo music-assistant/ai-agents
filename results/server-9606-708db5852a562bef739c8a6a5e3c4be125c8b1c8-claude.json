@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "708db5852a562bef739c8a6a5e3c4be125c8b1c8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1200,
+   "explanation": "When an idle group that contains the amplifier plays an announcement as media, only the amplifier's lock is taken here, and it is released before the clip, so the room's lock isn't held. A stop of the room during the clip finishes at once, and the restore then resumes the room's queue, which undoes the stop.",
+   "fix": "Also hold the player whose queue a member plays from before the clip until the restore is done, for example by including it in `_other_owner_ids`, and add a scenario with the amplifier in an idle group."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 1330,
+   "explanation": "`pause_media` and `stop_media` check the current user's access to the amplifier, so a user with access to the room only gets a permission error if a provider follows this text. Only the test helper shows that the call needs `system_auth_context()`.",
+   "fix": "Say here that the provider passes the command on inside `system_auth_context()`, as the user of the room may have no access to the other player."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new announcement lock helper has one caller, the path that does not play in place. It keeps the previous group and player locks unless the active queue belongs to a player other than the announced player and its playback owner.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1134
+  },
+  {
+   "fact": "The amplifier's lock is released before both players' locks are taken, and get_playback_locks only takes the second player's locks when they are free, so a direct announcement does not hold the amplifier while it waits for the room.",
+   "file": "music_assistant/controllers/players/locks.py",
+   "line": 266
+  },
+  {
+   "fact": "A refused pause is safe for the room's queue: the queue's pause clears halted_by_command when the player's pause raises, so the queue still advances after the announcement.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1365
+  },
+  {
+   "fact": "stop_media does not come back to the room: the queue is only stopped when it is the player's own, otherwise the stop goes straight to the device.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 849
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a stop of the room is still undone when the announcement goes to an idle group that contains its amplifier. One minor documentation point about user access.",
+ "request_id": "server-9606-issue-8232091387",
+ "seconds": 179.425132399,
+ "credits": 123.67616
+}
