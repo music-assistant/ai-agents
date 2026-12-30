@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already decided on an earlier head: the maintainer ruled playback start next to a native AirPlay group out of scope and parked it. He says dev forms the same group, and this PR doesn't touch the output selection in outputs.py.",
+    "reason": "Already decided on an earlier head. Playback start does check only audio protocols for an existing group, but this PR doesn't change that selection, and the maintainer says dev forms the same group in this case. The maintainer kept it out of this PR, and the last review accepted that.",
     "file": "music_assistant/controllers/players/outputs.py",
-    "line": 391
+    "line": 385
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Counting only the members that need an audio protocol is the documented rule in the README and the docstring. In the example every speaker still joins and plays, and one-at-a-time placement would also pick AirPlay, because the receiver without a preference is placed first.",
-    "file": "music_assistant/controllers/players/README.md",
-    "line": 1010
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only members that need an audio protocol are counted, so native peers' preferences don't affect the choice. The players README describes the choice that way. In the example every speaker still joins and plays over AirPlay, so this is only a tie-break that differs slightly from the PR description's 'most speakers prefer'.",
+    "file": "music_assistant/controllers/players/grouping_plan.py",
+    "line": 1075
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers have multi-line docstrings with parameter lists, and the one on _translate_forming explains the selection steps. The team's review guidelines count this as a minor style point.",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, and the one on _translate_forming explains the selection steps. The review guidelines treat this as a minor style point.",
     "file": "music_assistant/controllers/players/grouping_plan.py",
     "line": 1037
    }
@@ -38,9 +38,10 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The order in which speakers join can drop a speaker that supports both outputs when the leader prefers Sendspin.",
+    "point": "The order in which speakers join can silently drop a speaker when the leader prefers Sendspin and one speaker only has AirPlay.",
     "raised_by": [
-     "review-5092206184"
+     "review-5092206184",
+     "pullreview-6552736809"
     ],
     "settled_by": [
      "issue-8203703599"
@@ -48,9 +49,20 @@
     "status": "addressed"
    },
    {
-    "point": "Adding speakers separately to an idle leader can leave the first speaker behind on the old output.",
+    "point": "The test and the players README describe a Sendspin client and bridge fallback that can't happen in practice.",
     "raised_by": [
-     "review-5098296639"
+     "review-5098296655"
+    ],
+    "settled_by": [
+     "issue-8225521651"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Adding speakers separately to an idle leader can leave the first speaker behind on the old protocol.",
+    "raised_by": [
+     "review-5098296639",
+     "pullreview-6562786071"
     ],
     "settled_by": [
      "issue-8230986689"
@@ -58,7 +70,7 @@
     "status": "addressed"
    },
    {
-    "point": "Playback can start on the leader's preferred Sendspin bridge although the group formed on its own AirPlay.",
+    "point": "Playback can start on the leader's preferred Sendspin bridge although the group formed on its own AirPlay output.",
     "raised_by": [
      "review-5098296644"
     ],
@@ -69,17 +81,7 @@
     "status": "waived"
    },
    {
-    "point": "The test and the README describe a Sendspin client and bridge fallback that can't happen in practice.",
-    "raised_by": [
-     "review-5098296655"
-    ],
-    "settled_by": [
-     "issue-8225521651"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "An idle leader's leftover output can skip choosing one output for the whole group and drop a speaker.",
+    "point": "An idle leader's leftover output can skip the choice for the whole group and drop a speaker.",
     "raised_by": [
      "review-5101819584"
     ],
@@ -99,7 +101,7 @@
     "status": "waived"
    },
    {
-    "point": "The README should distinguish an idle leader from a playing or paused one when a member can't switch outputs.",
+    "point": "The README should distinguish an idle leader from a playing or paused one when a member can't switch protocol.",
     "raised_by": [
      "review-5101819600"
     ],
@@ -109,11 +111,13 @@
     "status": "addressed"
    },
    {
-    "point": "The README should say that members that can all group natively with the leader are placed one at a time.",
+    "point": "The README should explain that members are placed one at a time when all of them can group natively with the leader.",
     "raised_by": [
      "review-5101978873"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6565159310"
+    ],
     "status": "addressed"
    }
   ],
@@ -121,17 +125,18 @@
    "needed": true,
    "evidence": [
     "issue-8221480912",
-    "issue-8226126947"
+    "issue-8226126947",
+    "issue-8232183363"
    ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The group now takes the leader's preference into account when choosing a shared output, and the tests cover both joining orders.\n\nThe last requested change is fixed: the README now explains that when all speakers can group natively with the leader, Music Assistant adds them one at a time.\n\nAs agreed, playback starting on the preferred Sendspin bridge instead of the leader's own AirPlay group stays outside this PR.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Music Assistant now takes the leader's preference into account when choosing a shared output for the whole group, and the tests cover both joining orders.\n\nThe earlier requested changes are all fixed or waived. As agreed, playback starting on the preferred Sendspin bridge instead of the leader's own AirPlay group stays outside this PR.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "group of AirPlay speakers with Sendspin bridges",
+   "device": "AirPlay speaker with a Sendspin bridge",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -140,9 +145,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes remain. The last open README point is fixed, and the native AirPlay playback case stays out of scope by maintainer decision."
+  "summary": "No changes are needed: the group output choice works as documented and earlier points are fixed or waived. Two minor points remain, on how preferences are counted and on docstring length."
  },
- "request_id": "server-9587-issue-8231619355",
- "seconds": 61.28690156000002,
- "credits": 52.61258
+ "request_id": "server-9587-push-cc563807cde2",
+ "seconds": 62.791978693999994,
+ "credits": 55.19454
 }
