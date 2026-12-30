@@ -1,0 +1,77 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1c700570af3dbb94c01164c8a6c2bf4cfd23169",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "True but narrow. The cover is only recognised while the media info is cached (30 days by default), and a playlist entry is rebuilt from stored metadata without a probe. However, playing the track probes it again and renews the entry, and generated thumbnails stay on disk without an expiry time. It takes an expired or cleared entry plus a missing thumbnail, and the result is then the same as before this PR, until the track is probed again and the source image cache (up to an hour) expires.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 1697
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The mismatch is real: the tags of the resolved audio URL are cached under the .pls URL, and extraction then reads the .pls itself. It only matters for a .pls that points at a finite track with an embedded cover, which is unusual, since these files mostly hold live stations and those are excluded. The cover was already missing in that case before this PR, so nothing regresses and playback is unaffected.",
+    "file": "music_assistant/providers/builtin/__init__.py",
+    "line": 999
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The stored image is indeed marked remotely accessible, but the stated Sonos failure doesn't hold: its only get_image_url call builds its own image that is not remotely accessible, so it is proxied. Artwork of the playing queue item is requested with size=512, which also goes through the image proxy and reaches resolve_image. Only secondary uses without a size, such as playback reports and Squeezelite presets, still get the raw URL, and this PR didn't introduce that.",
+    "file": "music_assistant/models/player.py",
+    "line": 2611
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private helpers.",
+    "file": "tests/providers/builtin/test_resolve_image.py",
+    "line": 26
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover embedded artwork for tracks played by web address and confirm that direct image links and live streams still work as before.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The fix works for the main playback path and has tests. Only minor points remain, so there are no requested changes."
+ },
+ "request_id": "server-9600-issue-8220474251",
+ "seconds": 104.06434365199999,
+ "credits": 81.56208
+}
