@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The gap is real: on a Samsung the duck is still compensated at 0.3 dB per level. The effect is small in normal use. Raising 20 to 37 is about 4.8 dB against 5.1 dB compensated. Even the 3 to 21 example leaves the music about 11.6 dB down instead of 18 dB, so it stays clearly ducked under the clip. The docstring already describes this as an approximation for Samsung receivers. Using the converted dB values would be a nice refinement.",
+    "reason": "The calculation does use 0.3 dB per level for a Samsung, but the docstring states this as a deliberate approximation. At the default announcement setting the error is small: going from 20 to 37 raises the output about 4.8 dB and 5.1 dB is compensated. It only grows for large jumps from very low levels, where the music is still ducked, just less deeply, and the announcement plays at the right level.",
     "file": "music_assistant/providers/airplay/announce.py",
     "line": 448
    }
@@ -18,7 +18,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A volume saved by an earlier version could make a Samsung speaker start much louder after the update.",
+    "point": "A volume saved by an earlier version was read on the Samsung scale, so the first playback after the update could start much louder.",
     "raised_by": [
      "pullreview-6559093638",
      "review-5097168260"
@@ -39,12 +39,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover setting and reading Samsung volume levels, and other AirPlay speakers keep their existing scale.\n\nThe earlier issue with saved volumes is fixed. Music Assistant keeps the saved value on the AirPlay scale and converts it when reading it, so a saved 57 comes back as Samsung level 20 at the same loudness.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover setting, reading, saving and restoring Samsung volume levels, and other AirPlay speakers keep their existing scale.\n\nThe earlier issue with saved volumes is fixed. Music Assistant stores the volume on the AirPlay scale and converts it when reading it back, so a saved level of 57 becomes Samsung level 20 without changing the loudness.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Samsung soundbar or speaker with AirPlay",
+   "device": "Samsung speaker with AirPlay",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -53,9 +53,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: the Samsung volume conversion is sound and the earlier point about saved volumes is fixed. The author tested it on a real Samsung Music Frame."
+  "summary": "The Samsung volume fix is sound, tested in code and confirmed on a Samsung Music Frame. The only finding is a minor, documented approximation in how far music is ducked during announcements."
  },
- "request_id": "server-9598-push-368ec636998d",
- "seconds": 52.636304395999986,
- "credits": 50.02468
+ "request_id": "server-9598-issue-8220811591",
+ "seconds": 47.41971600999999,
+ "credits": 45.95258
 }
