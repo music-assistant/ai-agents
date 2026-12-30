@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3ad8c5cde2d5ce892263d3db370c6f52ed5df421",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 142,
+   "explanation": "The hidden list only loads on mount or after its own unhide action. If a user hides a track, opens the management page and then clicks the still-visible Undo toast, the restored track remains listed as hidden because this view does not listen for statisticsHiddenTracksChanged."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsView.vue",
+   "line": 222,
+   "explanation": "A failed count refresh preserves the previous count rather than marking it unknown. If the count was zero and the refresh fails after successfully hiding the first track, the management button remains disabled and the user cannot access the hidden track until another refresh."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsView.vue",
+   "line": 225,
+   "explanation": "The count is only fetched on mount or a hidden-track change. An administrator opening another user's statistics and then switching to their own never fetches the count, leaving the management button enabled even when no tracks are hidden."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/composables/useHideFromStatisticsMenuItem.test.ts",
+   "line": 115,
+   "explanation": "The success-toast mock always dereferences opts.action, but the successful undo calls toast.success with only a message. The mock throws, the production catch displays an error toast, and the test still passes because it never checks that toastError was not called."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 129,
+   "explanation": "The new management view has no tests for loading hidden tracks, restoring a track, or handling restoration failures. The composable tests exercise only the context-menu and toast undo paths, leaving this separate required workflow untested."
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 3570,
+   "explanation": "The new action labels differ from the specification's explicit wording: use \u201cHide from my statistics\u201d, \u201cShow again\u201d and \u201cHidden tracks\u201d rather than \u201cHide from statistics\u201d, \u201cRemove from hidden tracks\u201d and \u201cManage hidden tracks\u201d."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 4,
+   "explanation": "The newly imported ItemMapping type is unused."
+  }
+ ],
+ "request_id": "frontend-3873-push-3ad8c5cde2d5",
+ "seconds": 43.25497161400001,
+ "credits": 191.2612
+}
