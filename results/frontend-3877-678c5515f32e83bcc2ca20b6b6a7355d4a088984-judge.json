@@ -6,42 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Only the button in the details is disabled while the pre-release choice is saved. update() has no guard for it and the Installed card's button stays active. It takes closing the details and clicking Update during a short save with automatic updates on, and the worst seen in this code is a wrong failure message.",
-    "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
-    "line": 208
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment still says an update without a domain covers every provider with an update on offer, while update_version can now also be a lower version. This is only imprecise wording: the bulk targets and progress display already leave step-backs out. The server's side can't be checked from this repository.",
-    "file": "src/plugins/api/index.ts",
-    "line": 3300
-   },
-   {
-    "ids": [
-     "A3",
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The component is 430 lines, slightly over the project's guideline of 300 to 400 lines. The new switch and tag are already separate components, so splitting it further is an optional cleanup.",
-    "file": "src/components/settings/catalog/CatalogEntryDialog.vue",
-    "line": null
-   },
-   {
-    "ids": [
      "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This was already raised on the PR and a maintainer decided to leave it (review-5100234722): the switch changes nothing while the provider doesn't run, and the server moves a blocked one to the version everybody gets, after which its details open again. The Installed card also still offers any available update or step back, and removal.",
+    "reason": "Already raised on the PR and settled by the maintainer: the switch changes nothing while the provider doesn't run, and the server moves a blocked one back to the version everybody gets, after which its details open again.",
     "file": "src/components/settings/catalog/CatalogCommunityInstalled.vue",
     "line": 256
    },
@@ -51,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The switch is indeed only disabled while its own save runs, not during an update. It takes flipping it in the short time an update runs, both answers carry state from the server, and nothing here shows that the server runs the two commands at the same time. Disabling the switch during an update would be a small improvement.",
+    "reason": "The switch does stay enabled during an update, but it takes a deliberate toggle in that short window, and nothing in this repository shows that the server runs both commands at once or that the final state would be wrong. Disabling the switch while updating is a nice-to-have.",
     "file": "src/components/settings/catalog/CatalogEntryDialog.vue",
     "line": 164
    },
@@ -61,9 +30,40 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The message only confirms the saved preference, which is correct. The returned provider state is applied, so the details show the installed version and the Installed card shows a needed restart or a version that failed to load. Only an immediate message about the automatic install is missing.",
+    "reason": "The toast only confirms the preference, but the outcome isn't lost: the returned provider is stored, and its Installed card shows the restart hint, or the failed version with a retry button when that version is still on offer. This only applies with automatic updates on.",
     "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
     "line": 297
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "update() only checks isUpdating, and the Installed card's button ignores savingPrereleases. The admin has to close the details and click Update on the card while the save is still pending, so the effect is limited to a rare misleading toast.",
+    "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
+    "line": 208
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still says an update without a domain covers every provider with an update on offer, while update_version can now be a lower version that an update of all is meant to leave out. This is only a comment that needs to be more precise.",
+    "file": "src/plugins/api/index.ts",
+    "line": 3300
+   },
+   {
+    "ids": [
+     "A1",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The dialog is now about 430 lines, slightly over the project's guideline of 300 to 400 lines per component. Splitting out the version and update block is an optional cleanup.",
+    "file": "src/components/settings/catalog/CatalogEntryDialog.vue",
+    "line": null
    }
   ],
   "spec": [],
@@ -71,19 +71,23 @@
    {
     "point": "Leave providers that would go back to an older version out of \"Update all\" and its progress display, and test that mix.",
     "raised_by": [
-     "review-5100066950",
-     "pullreview-6562784668"
+     "pullreview-6562784668",
+     "review-5100066950"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6562979426"
+    ],
     "status": "addressed"
    },
    {
     "point": "Keep the pre-release tag on an installed pre-release when a newer pre-release comes out, and test that case.",
     "raised_by": [
-     "review-5100066962",
-     "pullreview-6562784668"
+     "pullreview-6562784668",
+     "review-5100066962"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6562979426"
+    ],
     "status": "addressed"
    }
   ],
@@ -93,7 +97,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Both earlier requests are fixed and covered by tests.\n\n\u201cUpdate all\u201d now leaves providers that would go back to an older version out of both the count and the progress display. Installed pre-releases keep their tag when a newer pre-release comes out.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover the main cases, including both fixes we asked for earlier.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -107,9 +111,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the remaining confirmed points are minor, and both earlier requested changes are fixed and tested. The concern about blocked or unavailable providers was already settled by a maintainer."
+  "summary": "No critical issues or problems remain; only optional minor points were found. Both earlier requested changes are fixed and tested."
  },
- "request_id": "frontend-3877-issue-8227321522",
- "seconds": 52.49121547599998,
- "credits": 56.00482
+ "request_id": "frontend-3877-refresh-678c5515f32e-2612301626",
+ "seconds": 44.091855848999984,
+ "credits": 51.92202
 }
