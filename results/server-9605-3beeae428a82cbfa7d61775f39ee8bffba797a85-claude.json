@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3beeae428a82cbfa7d61775f39ee8bffba797a85",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1080,
+   "explanation": "MP3 is picked on the sample rate alone, while the bit depth comes from the format stored in the role. If a player last grouped at 24 bit is switched to compressed and then joins a playing group, a stream that starts before Sendspin sets the format again would feed 24-bit samples to an encoder that reads 16-bit ones, which gives noise. Reading alone doesn't settle whether that stream is always replaced before it is heard.",
+   "fix": "Also require `bit_depth == 16` for MP3, so such a stream stays PCM as it already does for a rate over 48 kHz, and add a test for it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1080,
+   "explanation": "Logitech players default to the compressed level (`player.py` line 151), so without any change by the user they go from PCM to MP3 in a group. The new README says a player that ignores the info frame plays 47 to 71 ms late without its clock showing it, and the description says this hardware is not tested, so these players may end up out of sync.",
+   "fix": "Test one Logitech player in a group before release, or keep PCM for `LOGITECH_FIRMWARE_DEVICE_TYPES` until that is done."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `playback_quality_protocol_id` returns the protocol's own id by default, so the troubleshooter reads the same quality settings as before for every protocol that doesn't override it.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 587
+  },
+  {
+   "fact": "Only a Sendspin player whose bridge role sets `follows_underlying_quality` names the protocol it rides on. The base role leaves it off, so Cast bridges and native clients keep their own quality settings.",
+   "file": "music_assistant/providers/sendspin/bridge_role.py",
+   "line": 66
+  },
+  {
+   "fact": "`follow_formats` moved to the shared base role with the same behavior, and the AirPlay bridge still calls it with its own format list, so its formats don't change.",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 478
+  },
+  {
+   "fact": "The save step uses the same `get_group_leader_values` as the form, so a quality left out of the leader's note is also not saved on the leader.",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 796
+  },
+  {
+   "fact": "A new playback sets the format of every client in the group before it creates its push stream, so a changed quality setting applies from the restart that follows it.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1569
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: grouped squeezelite speakers now follow their Playback quality setting, and the troubleshooter leaves the group leader's quality alone. Two minor points remain, about the bit depth check for MP3 and untested Logitech hardware.",
+ "request_id": "server-9605-issue-8234264130",
+ "seconds": 154.174407057,
+ "credits": 158.6287
+}
