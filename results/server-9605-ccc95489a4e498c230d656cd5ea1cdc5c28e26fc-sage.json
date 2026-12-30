@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ccc95489a4e498c230d656cd5ea1cdc5c28e26fc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1081,
+   "explanation": "`_role_format` checks the role's possibly stale sample rate before choosing MP3 but not its bit depth, while `Mp3Encoder` only accepts 16-bit PCM. If a player last used a 24-bit format, is switched to `High quality, compressed` and then joins a playing group, `add_client` can start the stream before `_prepare_joining_member` refreshes the format, so 24-bit samples are encoded as 16-bit noise; require `bit_depth == 16` here (else fall back to PCM) and add a test for a stale 24-bit format at 44.1/48 kHz.",
+   "principle": "Reviews cover correctness and bugs, and test coverage: a stream must be encoded in the format its PCM is actually delivered in.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1252,
+   "explanation": "The docstring of the private `_encode` helper explains its internals (which codecs run in a thread, who calls it and how calls are ordered) instead of only what it returns. Shorten it to the summary and move the ordering constraint to a brief inline comment.",
+   "principle": "Docstrings tell the caller what a method does, not how it works internally; inline comments are for explaining complex code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9605-issue-8234264130",
+ "seconds": 120.34757957400001,
+ "credits": 137.79672
+}
