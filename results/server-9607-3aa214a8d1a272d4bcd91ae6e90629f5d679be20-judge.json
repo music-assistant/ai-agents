@@ -6,26 +6,26 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The cursor:// address is left out because only https and http on loopback are accepted, and a sign-in that asks for it is refused. The registration answer does tell the app which addresses it has, and the description says the real apps weren't tried. Which address Cursor uses can't be settled from the code, so this stays an optional check.",
+    "file": "music_assistant/providers/mcp_server/oauth_clients.py",
+    "line": 183
+   },
+   {
+    "ids": [
      "A2",
+     "B1",
      "B2",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers in both files have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only and matches the helpers already in these files.",
+    "reason": "The new private helpers in oauth.py and oauth_clients.py have multi-line docstrings with parameter lists, where the review guidelines ask for one line. This is style only, and the existing private helpers in these files are written the same way.",
     "file": "music_assistant/providers/mcp_server/oauth.py",
-    "line": 418
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Only https and loopback http addresses are accepted, so Cursor's cursor:// address is left out of its registration and refused at /oauth/authorize. The code can't show which address the app uses. The registration answer lists the accepted addresses, its https and localhost ones are kept, and the description says the real app wasn't tried.",
-    "file": "music_assistant/providers/mcp_server/oauth_clients.py",
-    "line": 183
+    "line": 419
    },
    {
     "ids": [
@@ -33,7 +33,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment above MAX_REDIRECT_URIS mostly repeats the name. The neighbouring comments do add units or a reason, so this is only a small clean-up.",
+    "reason": "The comment on MAX_REDIRECT_URIS adds little to the name. The comments on the adjacent size and length limits do give the unit, so only this one is really redundant.",
     "file": "music_assistant/providers/mcp_server/oauth.py",
     "line": 79
    }
@@ -42,7 +42,7 @@
    {
     "requirement": "`POST /oauth/register` (RFC 7591) for clients without a metadata document, in a PR of its own after server#9591.",
     "status": "met",
-    "evidence": "music_assistant/providers/mcp_server/oauth.py:243, with the route at line 194 and the metadata entry at line 232"
+    "evidence": "music_assistant/providers/mcp_server/oauth.py:418, covered by test_an_app_hears_what_it_is_registered_with in tests/providers/mcp_server/test_oauth.py:433"
    },
    {
     "requirement": "Tests for the full flow with a registered client.",
@@ -50,39 +50,39 @@
     "evidence": "tests/providers/mcp_server/test_oauth.py:381 (test_a_registered_app_gets_from_the_refusal_to_the_tools)"
    },
    {
-    "requirement": "The sign-in is served on an https External URL only, not on a plain http address on the home network.",
-    "status": "met",
-    "evidence": "The new route returns 404 without a valid issuer (music_assistant/providers/mcp_server/oauth.py:243); covered by tests/providers/mcp_server/test_oauth.py:644"
-   },
-   {
     "requirement": "The token an assistant gets is a regular Music Assistant token named after the client, visible in the existing token list.",
     "status": "met",
-    "evidence": "music_assistant/providers/mcp_server/oauth.py:371; tests/providers/mcp_server/test_oauth.py:412 checks the listed name for a registered app"
+    "evidence": "tests/providers/mcp_server/test_oauth.py:381 checks the name of the registered app in the user's token list"
+   },
+   {
+    "requirement": "Sign-in is served on an https External URL only, not on a plain http address on the home network.",
+    "status": "met",
+    "evidence": "handle_register in music_assistant/providers/mcp_server/oauth.py returns 404 without an issuer; test_an_app_can_not_sign_in_at_another_address in tests/providers/mcp_server/test_oauth.py:644 includes /oauth/register"
    },
    {
     "requirement": "`/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server`.",
     "status": "not-applicable",
-    "evidence": "Delivered in server#9591; this PR only adds the registration endpoint to the server metadata."
+    "evidence": "Already ticked in the backlog item and not part of this PR, which only adds registration_endpoint to the server metadata."
    },
    {
     "requirement": "Clients identify with a client ID metadata document.",
     "status": "not-applicable",
-    "evidence": "Delivered in server#9591; this PR covers the registration."
+    "evidence": "Already ticked in the backlog item; delivered before this PR."
    },
    {
     "requirement": "`GET /oauth/authorize`: the existing sign-in, then a consent page naming the client.",
     "status": "not-applicable",
-    "evidence": "Delivered in server#9591; this PR extends it to registered apps."
+    "evidence": "Already ticked in the backlog item; this PR extends it to registered apps."
    },
    {
     "requirement": "`POST /oauth/token`: authorization code with PKCE S256, optional refresh.",
     "status": "not-applicable",
-    "evidence": "Delivered in server#9591; this PR covers the registration."
+    "evidence": "Already ticked in the backlog item; delivered before this PR."
    },
    {
     "requirement": "`WWW-Authenticate` on 401 carries `resource_metadata`.",
     "status": "not-applicable",
-    "evidence": "Delivered in server#9591; this PR covers the registration."
+    "evidence": "Already ticked in the backlog item; delivered before this PR."
    }
   ],
   "human_points": [],
@@ -92,7 +92,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The registration requirement in backlog#383 is met, with tests covering the full sign-in flow. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the remaining requirements of backlog#383, including tests for the full sign-in flow with a registered app. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -102,13 +102,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the last part of backlog#383: `POST /oauth/register` for AI assistants without a client ID metadata document, with tests for the full sign-in of a registered client.",
+    "covers": "Covers the remaining parts of backlog#383: `POST /oauth/register` for apps without a metadata document, and tests for the full sign-in flow with a registered app.",
     "draft": null
    }
   },
-  "summary": "No requested changes, only minor points on docstrings, one comment and Cursor's own redirect address. The registration part of backlog#383 is met and tested."
+  "summary": "No requested changes: only optional minor points remain. The open requirements of backlog#383 are met and tested."
  },
- "request_id": "server-9607-issue-8230830016",
- "seconds": 44.238728459000015,
- "credits": 48.98656
+ "request_id": "server-9607-issue-8231355317",
+ "seconds": 40.46020393399999,
+ "credits": 42.6963
 }
