@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "51727ccfc0fa0cfc629493ddbb63fcaf323c3000",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 419,
+   "explanation": "The attached-only lookup now unpacks every stored identifier, including malformed entries such as those explicitly preserved by the new migration test. A half-written record can therefore raise ValueError or TypeError when another protocol reconnects, preventing player registration; validate entries before unpacking them."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 552,
+   "explanation": "Cancelling the release task does not stop an already-running asyncio.to_thread worker. A new playback run can consequently prepare the same data directory while the release worker is still deleting endpoint files or writing normalization preferences; wait for the worker to finish before handing the directory back."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 1199,
+   "explanation": "The legacy-avatar check ignores the URL's host, so a user-selected picture on another server with the same path, or any path beginning with /api/image/serve/, is overwritten. Verify that the stored URL belongs to the connected Home Assistant before replacing it."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/party/__init__.py",
+   "line": 1001,
+   "explanation": "Passing the entire queue to the synchronous duplicate and priority-section scans removes their previous page-size bound. Long queues can now block the audio event loop; use cooperative iteration or an indexed lookup for these scans."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/helpers/auth_providers.py",
+   "line": 1126,
+   "explanation": "The new private picture helpers use multiline docstrings with parameter lists despite the review guidelines requiring single-line private-method docstrings. Shorten them to describe their purpose."
+  }
+ ],
+ "request_id": "server-9524-push-51727ccfc0fa",
+ "seconds": 34.490381121,
+ "credits": 57.79464
+}
