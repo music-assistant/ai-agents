@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d5b46bbca8a97a4572ec49a22d6491f55df1103d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 642,
+   "explanation": "`CANCEL_POWER_ON` makes the decorator call `_cancel_member_power_ons(player, self.get_playback_owner(player))` before the ownership guard in the body runs, so a stop passed on to an amplifier that plays along with a group calls off a pending start of, or member addition to, that group. This contradicts the documented \"Nothing happens while the player ... plays along with a group\" and also applies to `pause_media` (line 610); only call off power-ons of the owner when the player owns its own playback.",
+   "principle": "Reviews cover correctness and bugs: a command must do what its documented contract says, here leaving a group that owns the playback untouched.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9606-issue-8232988072",
+ "seconds": 77.57820732600001,
+ "credits": 94.17246
+}
