@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "60649eb7c8bb115e41c8fce1f0b2095fa07e071b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 606,
+   "explanation": "This calls `handle_session_leader_loss` under two `get_player_lock_if_free` locks and skips the hand-over when either is busy. The players controller README (\"Group changes nobody issued as a command\") still says a provider makes this call under `get_group_and_player_lock`, so the new non-waiting path should be documented there.",
+   "principle": "A change that makes a controller or provider README wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/README.md",
+   "line": 116,
+   "explanation": "\"A member the user takes out while it is away stays out\" is not true for a group that is playing: the member is no longer listed, so the controller filters out the removal and the group adds the member again once it is back, as SCENARIOS.md in this same PR says. Limit the sentence to a group that is switched on but plays nothing, or state the exception.",
+   "principle": "A provider README describes the design as it is now, and a change that makes it wrong or incomplete updates it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9573-issue-8206332218",
+ "seconds": 142.76714423599998,
+ "credits": 162.2052
+}
