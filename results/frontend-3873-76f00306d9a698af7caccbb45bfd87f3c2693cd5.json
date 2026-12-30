@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "76f00306d9a698af7caccbb45bfd87f3c2693cd5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsView.vue",
+   "line": 225,
+   "explanation": "The hidden-track count is fetched only on mount and after mutations. An admin who opens another user's statistics and switches back to their own never fetches the count, leaving the management button enabled even when no tracks are hidden."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsView.vue",
+   "line": 222,
+   "explanation": "Swallowing the count refresh failure preserves a stale count. If the previous count was zero and the refresh after hiding a track fails, the management button remains disabled despite there now being a hidden track; reset the count to unknown and surface the failure."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 142,
+   "explanation": "The management view only loads on mount or after its own unhide action. If a user hides a track, opens the management view and then clicks Undo in the still-visible toast, the restored track remains listed because this view does not listen for statisticsHiddenTracksChanged."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/components/statistics/StatisticsTopItemsTable.test.ts",
+   "line": 106,
+   "explanation": "The new test hand-builds an incomplete ItemMapping and casts it to the expected type instead of using the repository's typed itemMapping fixture. It also only exercises the undefined statistics context, so it would pass if the table never forwarded the flag that enables hiding tracks."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 4,
+   "explanation": "The newly imported ItemMapping type is unused."
+  }
+ ],
+ "request_id": "frontend-3873-push-76f00306d9a6",
+ "seconds": 29.95936080700001,
+ "credits": 39.27212
+}
