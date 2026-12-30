@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "True that a picked IPv6 address keeps the search on every local network, but this is a deliberate, tested fallback that matches how get_source_ips treats an IPv6 bind address. Picking IPv6 for players is rare, and the effect is only that extra players are found; nothing breaks.",
+    "reason": "True that an IPv6 pick keeps discovery on the shared instance, but this is a deliberate fallback covered by a test (the fd00::5 case). The effect is limited to also finding players on other local networks. Picking an IPv6 address for the players is unusual, and it already binds the stream server to that address only, so nothing that worked before breaks.",
     "file": "music_assistant/controllers/discovery/controller.py",
     "line": 424
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The adapter check does run on the event loop here, but only once at startup, before the other controllers are set up and anything is served, so there is no playback or request to hold up. The same synchronous call was made at startup before this PR. The runtime path already uses a thread.",
-    "file": "music_assistant/controllers/discovery/controller.py",
-    "line": 167
+    "decision": "rejected",
+    "severity": null,
+    "reason": "start_zeroconf runs once at boot, before providers load or anything plays, so there is no playback to hold up. The old code made the same synchronous call at this point. The path that runs during playback, follow_player_network, already uses a thread.",
+    "file": "music_assistant/mass.py",
+    "line": 373
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a parameter list, where the team's review guidelines ask for one line. Style only.",
+    "reason": "The new private helper has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private functions.",
     "file": "music_assistant/controllers/discovery/controller.py",
     "line": 872
    }
@@ -38,21 +38,25 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Run the network adapter checks in a separate thread when the player network changes.",
+    "point": "Run the network adapter checks in a separate thread when the player network changes during playback.",
     "raised_by": [
      "pullreview-6567105140",
      "review-5103606210"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6567196497"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Add a test that IP_MULTICAST_ALL is turned off on the sockets of the picked network on Linux.",
+    "point": "Add a test that Linux discovery turns off IP_MULTICAST_ALL on the reader sockets of the picked network.",
     "raised_by": [
      "pullreview-6567196497",
      "review-5103685487"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6567460448"
+    ],
     "status": "addressed"
    }
   ],
@@ -64,7 +68,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good, and both earlier requests are addressed. The network adapter checks now run in a separate thread when someone changes the player network, and a new test checks that Linux discovery stays on the selected network.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good, and both earlier requests are addressed. Changing the player network now runs the network adapter checks in a separate thread, and a new test checks that Music Assistant only looks for players on the selected network on Linux.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -78,9 +82,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: both earlier requested changes are fixed and only minor remarks remain. The author tested the player search on real devices, but not with a device that is only on a second network."
+  "summary": "No changes are requested; two minor points remain. Both earlier requested changes are fixed, and the author reports a test on real devices."
  },
- "request_id": "server-9612-issue-8236856893",
- "seconds": 52.80340614399995,
- "credits": 60.94858
+ "request_id": "server-9612-push-118b9ba3f6e9",
+ "seconds": 46.37335952300009,
+ "credits": 58.74814
 }
