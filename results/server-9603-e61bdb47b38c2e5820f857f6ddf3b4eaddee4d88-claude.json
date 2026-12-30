@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e61bdb47b38c2e5820f857f6ddf3b4eaddee4d88",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5261,
+   "explanation": "The file's own length is only read while the track has more than one mapping. Removing a whole provider goes through `remove_provider_mappings`, which drops its mappings without rebuilding the track, so a shorter local file left as the only source keeps the removed copy's length and Sonic Analysis can still plan a window past its end.",
+   "fix": "Read the cached file length for every library track, whatever the number of mappings, or refresh the stored length when provider removal leaves one mapping."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/cue.py",
+   "line": 286,
+   "explanation": "CUE tracks return before the new code and still use the merged library track's length, which `get_audio_stream` passes to ffmpeg as `-t`. A CUE track merged with a longer version plays into the next track on the disc, and one merged with a shorter version is cut off.",
+   "fix": "Work out the length from the CUE sheet: the next track's start minus this one's, or the audio file's length minus the start for the last track."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The cloud and WebDAV providers inherit this method and override `_parse_tags`, but all versions use `async_parse_tags`, which turns probe failures and timeouts into `InvalidDataError`. That is caught here, so an unreadable length falls back to the library length instead of blocking playback.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 5293
+  },
+  {
+   "fact": "Sonic Analysis plans its windows from `streamdetails.duration`, so giving it the file's own length fixes the reported failure for merged regular files.",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 555
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "why": "All changed parts were read, but the file is over 5,700 lines and only the related sections outside them were read."
+  }
+ ],
+ "summary": "The fix works for regular files while their track is merged. Two problems remain: a file left as the only source after a provider is removed, and merged CUE tracks, can still get the wrong length.",
+ "request_id": "server-9603-issue-8226371471",
+ "seconds": 76.604338443,
+ "credits": 68.99326
+}
