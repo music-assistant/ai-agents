@@ -1,0 +1,99 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d73ce74face4c1b2ebf0f5b840abd80897709da4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR first fills the new shared-model field spatial_format and sends it to clients in provider mappings, stream details and output details. The project's standard and the comment above the constant ask for a bump for that, and the number stays at 147. The rule one-api-schema-bump-per-release makes a bump unnecessary only if 147 is higher than the number in the last release, nightlies included. The files here don't show that, so the request has to carry that condition.",
+    "file": "music_assistant/constants.py",
+    "line": 75
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper _make_tags sits above the public test and has a multi-line docstring with a parameter list, which the team's style guidelines list as a minor point. It has no effect on behaviour.",
+    "file": "tests/providers/filesystem_local/test_spatial_format.py",
+    "line": 23
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Nothing changes for existing setups until you choose 5.1 or 7.1 for a player.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/controller.py:2924: only the reported format of a passed-through file gets the mark. The encoder arguments (music_assistant/controllers/streams/hls_stream.py:207) don't use it, so the audio is unchanged."
+   },
+   {
+    "requirement": "5.1 and 7.1 become choices for a player that can take them, with seek, gapless playback, crossfade, volume normalisation and DSP.",
+    "status": "not-applicable",
+    "evidence": "The PR is part of the item and only covers recognising and reporting Dolby Atmos in local files."
+   },
+   {
+    "requirement": "Surround works for your own files, media servers, URLs and live sources; streaming services stay stereo.",
+    "status": "not-applicable",
+    "evidence": "The PR only adds the Dolby Atmos mark for local files; it doesn't change which sources play in surround."
+   },
+   {
+    "requirement": "Stereo music plays on the front speakers, or on all speakers with an upmixer you choose per player.",
+    "status": "not-applicable",
+    "evidence": "Outside the part this PR covers."
+   },
+   {
+    "requirement": "A player without surround keeps its stereo mix, also in a group with a surround player.",
+    "status": "not-applicable",
+    "evidence": "Outside the part this PR covers; the PR doesn't change mixing or grouping."
+   },
+   {
+    "requirement": "Sendspin speakers can be combined into one surround player.",
+    "status": "not-applicable",
+    "evidence": "Outside the part this PR covers."
+   },
+   {
+    "requirement": "A Sonos Beam (Gen 2) soundbar plays 5.1 music in surround.",
+    "status": "not-applicable",
+    "evidence": "Outside the part this PR covers; it only adds the Dolby Atmos mark to what is reported for a passed-through file."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The code looks sound and the tests cover the change well. There's just one question about the API schema version to settle.\n\n**Requested changes**\n\n1. [PROBLEM] Clients now receive a new field, but the API schema version may not reflect that change (see the comment on `filesystem_local/__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/filesystem_local/__init__.py",
+    "line": 4163,
+    "body": "[PROBLEM] Clients now receive the new `spatial_format` field when they request track details, but the API schema version is still 147. We couldn't verify which version the latest release used, including nightlies. Please [raise the schema version](https://github.com/music-assistant/server/pull/5937#discussion_r3839542421) to 148 in `music_assistant/constants.py` at line 75 (outside this diff), unless 147 is already higher than the latest release's version, since we only [raise it once per release](https://github.com/music-assistant/server/pull/7930#issuecomment-6993863191).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "Sonos soundbar with Dolby Atmos",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Recognises Dolby Atmos in local files, and reports it on the audio format of a track and on what goes to a player with Audio passthrough.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the new client-visible field may need an API_SCHEMA_VERSION bump, depending on whether 147 has already been released. The code is otherwise sound, and a test on a real speaker is still missing."
+ },
+ "request_id": "server-9595-issue-8211049536",
+ "seconds": 77.11342260499998,
+ "credits": 55.26024
+}
