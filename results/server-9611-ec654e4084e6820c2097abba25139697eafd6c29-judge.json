@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The 500 is real, but only for a body whose Content-Encoding doesn't match its content, which working MCP clients don't send. The PR states this as its purpose, with the shared handling to follow in the web server. The MCP endpoint itself and other routes, such as the JSON-RPC API, don't catch this error either. No sign-in is wrongly granted, and lost connections are still caught and tested on all three routes.",
+    "reason": "The behavior is real but intended: the description says such a body is a matter for the web server, handled as on every other route, with a follow-up PR to change it there. No other route in the code catches this error. It only happens when a client labels a body as compressed and it can't be unpacked, which MCP apps don't do in normal use. The request still fails and nothing is registered or issued. Lost connections are still caught and tested on all three routes.",
     "file": "music_assistant/providers/mcp_server/oauth.py",
     "line": 430
    }
@@ -25,7 +25,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. MCP sign-in now leaves unreadable request bodies to the web server like other routes do, and the test still checks that dropped connections are handled quietly.\n\nNo changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Letting the web server handle unreadable request bodies keeps MCP sign-in consistent with other routes, and the test still checks that dropped connections are handled quietly across all three sign-in routes.\n\nNo changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -39,9 +39,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed. Leaving unreadable request bodies to the web server is the PR's stated purpose, and lost connections are still handled and tested."
+  "summary": "No changes needed. Leaving bodies that can't be unpacked to the web server is intended, and lost connections are still handled and tested."
  },
- "request_id": "server-9611-push-ec654e4084e6",
- "seconds": 25.558490251999984,
- "credits": 28.29728
+ "request_id": "server-9611-issue-8235007087",
+ "seconds": 26.29733570900001,
+ "credits": 27.1652
 }
