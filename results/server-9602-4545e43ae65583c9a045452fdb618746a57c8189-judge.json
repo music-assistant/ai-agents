@@ -6,42 +6,42 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C2"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The stored RESTART_TO_UPDATE decision does stay after the discard. This needs a stopped provider whose replacement waits for a restart, and a changed pre-release choice before that restart. The usual effect is a message naming the wrong version: a restart still switches to the version on offer, because targets() includes switches from blocked or unlisted versions. The next check of the index also carries out the switch.",
-    "file": "music_assistant/controllers/community_catalog/versions.py",
-    "line": 258
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Overwriting failed_prerelease does forget a failed pre-release that was since promoted to the latest version. The effect is one extra automatic try: the promoted version is no longer a pre-release, so a new failure is recorded in failed_version and the server goes back. Both failures are then remembered, so there is no loop and the provider keeps its working version. It also takes two failed pre-releases with a promotion in between.",
+    "reason": "The overwrite is real, but it needs a failed pre-release to be promoted under the same version and the next pre-release to fail too. The cost is one extra try of the promoted version: it is no longer a pre-release then, so its failure is recorded in failed_version, the server goes back again and it is not retried after that.",
     "file": "music_assistant/controllers/community_catalog/versions.py",
     "line": 457
    },
    {
     "ids": [
-     "C3"
+     "B2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The decision does stay on RESTART_TO_UPDATE after the discard, but only when the installed version does not run, its replacement waits for a restart and the admin changes the pre-release choice before restarting. No wrong version is installed: a restart evaluates again and switches to the version then on offer, if there is one. Only the text shown until the restart or the next update is outdated.",
+    "file": "music_assistant/controllers/community_catalog/versions.py",
+    "line": 258
+   },
+   {
+    "ids": [
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-line docstring with a parameter list, where the review guidelines ask for one line. This is style only.",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/community_catalog/models.py",
     "line": 147
    },
    {
     "ids": [
-     "C4"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, where the review guidelines ask for one line. This is style only.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
     "file": "tests/controllers/community_catalog/test_update.py",
     "line": 1331
    }
@@ -49,19 +49,17 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Automatic updates can keep alternating between a pre-release and a latest version that both failed to start; remember every failed version and add a test.",
+    "point": "Remember every failed version still on offer, so automatic updates don't alternate between a pre-release and a regular release that both failed, and add a test for it.",
     "raised_by": [
-     "review-5100062813",
-     "pullreview-6562779936"
+     "review-5100062813"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Turning pre-releases back on before a restart doesn't cancel a pending step back to an older version; drop it and add a test.",
+    "point": "Cancel a pending downgrade when pre-releases are turned back on before a restart, and add a test for it.",
     "raised_by": [
-     "review-5100235557",
-     "pullreview-6562989795"
+     "review-5100235557"
     ],
     "settled_by": [],
     "status": "addressed"
@@ -73,7 +71,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Both earlier issues are fixed and covered by tests.\n\nAutomatic updates no longer keep switching between a pre-release and a regular release that both failed to start. Turning pre-releases back on before a restart now cancels any pending downgrade.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Both earlier issues are fixed and covered by tests.\n\nAutomatic updates no longer alternate between a pre-release and a regular release that both failed to start. Turning pre-releases back on before a restart now cancels a pending downgrade.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -87,9 +85,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the remaining points are minor, and both earlier requested changes are fixed and tested."
+  "summary": "No requested changes: only minor points remain. Both earlier requested changes are fixed and covered by tests."
  },
- "request_id": "server-9602-issue-8226909690",
- "seconds": 67.58476075800002,
- "credits": 60.99864
+ "request_id": "server-9602-issue-8227321004",
+ "seconds": 56.841007684999994,
+ "credits": 55.61132
 }
