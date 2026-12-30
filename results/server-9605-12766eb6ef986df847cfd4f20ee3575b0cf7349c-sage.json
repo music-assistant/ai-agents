@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "12766eb6ef986df847cfd4f20ee3575b0cf7349c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/bridge_role.py",
+   "line": 33,
+   "explanation": "With this flag, the troubleshooter's \"dropouts\" problem offers a bridged squeezelite speaker on its default FLAC level the `compressed` level, but the bridge has no lossy output: `_role_format()` sends FLAC only when `output_codec` is FLAC, so MP3 becomes uncompressed PCM (the PR's own `(\"mp3\", FLAC_PLAYER)` test case asserts this). Accepting the fix makes the stream heavier on weak Wi-Fi, which is the problem this PR sets out to solve and the opposite of what the hint promises; offer only levels the bridge really delivers (for dropouts, FLAC when the speaker is on uncompressed), or have the bridge send FLAC for the compressed level.",
+   "principle": "A change must actually resolve the reported problem and be correct; bugs and broken functionality must be fixed before merge.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 572,
+   "explanation": "`get_group_leader_values()` also uses this lookup, so a quality change offered to a synced bridge member is now saved on the quality setting of the leader's underlying protocol too. Each squeezelite or AirPlay bridge encodes for its own speaker from its own setting, so fixing one member needlessly changes the leader's quality, and the note that the leader \"fetches the audio for the group\" does not justify it; skip the leader copy for quality settings when the protocol follows its underlying one.",
+   "principle": "Review for correctness: a fix should be applied where the problem is, without changing the behavior of players it does not concern.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9605-issue-8231015708",
+ "seconds": 56.63301634199999,
+ "credits": 86.13182
+}
