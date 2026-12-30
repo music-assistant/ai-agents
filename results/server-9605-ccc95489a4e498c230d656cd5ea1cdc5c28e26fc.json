@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "ccc95489a4e498c230d656cd5ea1cdc5c28e26fc",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1080,
+   "explanation": "MP3 is selected without checking that the negotiated PCM is 16-bit. When the player's configured sample rates offer only 24-bit audio, SlimprotoBridgeRole falls back to that depth, but Mp3Encoder interprets every two bytes as a sample, corrupting playback and its timing. Advertise 16-bit PCM for MP3 regardless of the player's configured PCM depths."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/squeezelite/test_sendspin_bridge.py",
+   "line": 1938,
+   "explanation": "This MP3 assertion uses BLOCK_FRAMES imported from bridge_flac. Both encoders currently use 1152 frames, but changing FLAC's block size would incorrectly affect this MP3 test; import the MP3 constant under a distinct name."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/bridge_mp3.py",
+   "line": 121,
+   "explanation": "The private _encode_block method has a multiline docstring with a parameter list; reduce it to a single line describing the result."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1249,
+   "explanation": "The private _encode method's docstring explains threading internals and lists parameters. Keep it to one line and move any necessary explanation of writer serialization into an inline comment."
+  }
+ ],
+ "request_id": "server-9605-issue-8234264130",
+ "seconds": 28.05428570099997,
+ "credits": 42.59112
+}
