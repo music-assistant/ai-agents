@@ -7,41 +7,41 @@
    {
     "ids": [
      "A1",
-     "B1"
+     "C1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "The native output is stored as \"native\", also as the default, while this line compares it with a protocol id. A native AirPlay leader set to its own output therefore gets no preference, and one member's vote can move the group to Sendspin, against the README's order. All members still play and a member's preference already won before this change, so it is not critical.",
+    "reason": "A native output is stored as \"native\" (also the default when one is available), while the ranking compares the preference with the protocol id. A native AirPlay leader's preference therefore never counts, and one member's vote for Sendspin wins, against the README's order. The group still plays, so this is a problem and not a critical. It was already raised at this severity on this commit.",
     "file": "music_assistant/controllers/players/grouping_plan.py",
     "line": 1099
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "translate() starts from the leader's active output, so a leftover one on an idle, ungrouped leader skips the new selection. Only a stop or a group change clears it, so it can stay after a queue ends by itself. A member placed on it is then dropped without a log line when a later one needs another protocol. It needs a leftover output plus a mixed group, and the one-at-a-time path already did this before the PR, so it is a problem rather than a critical.",
+    "reason": "translate() passes the leader's leftover active output as the protocol, so the forming step is skipped. Only stop paths schedule a clear, so a queue that ends by itself can leave it set. With leftover Sendspin, a speaker with both outputs followed by an AirPlay-only one switches the group to AirPlay, and _of_domain drops the first without a warning. It needs a leftover output and one specific order, and was already raised as a problem on this commit.",
     "file": "music_assistant/controllers/players/grouping_plan.py",
     "line": 1000
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The new paragraph covers groups that already play, but _stranding_refusal refuses the whole addition when the leader plays or is paused and a member on its current audio protocol can not follow. The README only says that member is left out.",
+    "reason": "The README says a member without the new protocol is left out, for groups that have members or play already. _stranding_refusal refuses the whole addition while the leader plays or is paused, as GROUP-11 describes. Already raised on this commit.",
     "file": "music_assistant/controllers/players/README.md",
     "line": 1018
    },
    {
     "ids": [
-     "A4"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helpers have multi-line docstrings with parameter lists, which the review guidelines count as minor. The rest of the file uses the same style.",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, which the team's review guidelines flag as minor.",
     "file": "music_assistant/controllers/players/grouping_plan.py",
     "line": 1036
    }
@@ -49,7 +49,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Speakers added together could drop out depending on their order when the leader prefers Sendspin and one speaker only has AirPlay.",
+    "point": "The order in which speakers are added together can drop a speaker when the leader prefers Sendspin.",
     "raised_by": [
      "review-5092206184"
     ],
@@ -59,10 +59,9 @@
     "status": "addressed"
    },
    {
-    "point": "Adding an AirPlay-only speaker separately to an idle group on Sendspin left the first speaker silent.",
+    "point": "Adding speakers separately to an idle leader can leave the first speaker silent on the old protocol.",
     "raised_by": [
-     "review-5098296639",
-     "pullreview-6562786071"
+     "review-5098296639"
     ],
     "settled_by": [
      "issue-8230986689"
@@ -70,7 +69,7 @@
     "status": "addressed"
    },
    {
-    "point": "Playback can start on the leader's preferred Sendspin bridge although the group formed on its own AirPlay.",
+    "point": "Playback can start on the leader's preferred Sendspin bridge although the group formed on its own AirPlay output. The maintainer placed this existing behavior on dev outside this PR.",
     "raised_by": [
      "review-5098296644"
     ],
@@ -81,7 +80,7 @@
     "status": "waived"
    },
    {
-    "point": "The test and the players README described a Sendspin client and bridge fallback that can't happen in practice.",
+    "point": "The test and README describe a Sendspin client and bridge fallback that can't happen in practice.",
     "raised_by": [
      "review-5098296655"
     ],
@@ -89,6 +88,30 @@
      "issue-8225521651"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "An idle leader's leftover output skips the choice for the whole group and can silently drop a speaker.",
+    "raised_by": [
+     "review-5101819584"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The leader's preference for its native output is ignored when the group's protocol is chosen.",
+    "raised_by": [
+     "review-5101819592"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The README doesn't say that an addition is refused while the leader plays or is paused and an existing member can't follow.",
+    "raised_by": [
+     "review-5101819600"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -100,31 +123,12 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! The new output selection works in most cases, but a previous playback session can still affect which speakers join, and the leader's own output doesn't get the promised priority.\n\nThe earlier issue with speakers added separately is fixed: existing speakers now switch outputs with the idle leader, and the new scenario test covers that joining order. The unrealistic Sendspin client and bridge fallback is also gone from the tests and README.\n\n**Requested changes**\n\n1. [PROBLEM] An idle leader's last output can cause a speaker to drop out of a new group without warning (see the comment on `grouping_plan.py:1000`).\n2. [PROBLEM] A member's preference can override the leader's preference for its own output (see the comment on `grouping_plan.py:1099`).\n3. [PROBLEM] The README incorrectly says only the incompatible speaker is left out when the leader is playing or paused (see the comment on `README.md:1018`).\n\nReply here if you'd like the technical details on any of these.\n\nAs agreed, the separate case where playback starts on the preferred Sendspin bridge instead of the leader's own AirPlay group remains outside this PR.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/players/grouping_plan.py",
-    "line": 1000,
-    "body": "[PROBLEM] When a queue ends on its own, an idle leader with no members can retain its last output and skip choosing one for the whole group. If that output is Sendspin, adding a speaker that supports both outputs followed by an AirPlay-only speaker silently drops the first speaker, even though both could use AirPlay. Ignore the leftover output using the existing `holds_idle_output` check and test both joining orders with a previous output set.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/players/grouping_plan.py",
-    "line": 1099,
-    "body": "[PROBLEM] The leader's own output is saved as `native`, which never matches a protocol name, so a single speaker that prefers Sendspin can override an AirPlay leader's preference for AirPlay. Treat `native` as the leader's own protocol and add a test for this case, or document the exception if it's intentional, since `native` is also the default.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/players/README.md",
-    "line": 1018,
-    "body": "[PROBLEM] Leaving out just the speaker that can't switch only applies when the leader is idle. As GROUP-11 shows, when the leader is playing or paused, Music Assistant refuses the whole addition if an existing speaker on the current audio protocol can't switch. Please distinguish those cases here.",
-    "suggestion": "one it shares with the leader. On an idle leader a member without that one is left out; while the\nleader plays or is paused, the addition is refused when a member on the audio protocol it plays\nthrough can not follow."
-   }
-  ],
+  "review": "Thanks @marcelveldt! The group now chooses a shared output for all its speakers, but three earlier requests are still open on this commit.\n\nThe earlier joining-order issue is fixed for speakers added together, and speakers added separately now follow an idle leader when it switches outputs. The tests and README no longer describe the unrealistic Sendspin client and bridge fallback.\n\n**Requested changes**\n\n1. [PROBLEM] When a queue ends on its own, an idle leader with no members can keep using Sendspin, so adding a speaker that supports both outputs followed by an AirPlay-only speaker silently leaves the first one out. In `music_assistant/controllers/players/grouping_plan.py:1000`, ignore the previous output when choosing one for the new group and test both joining orders with a previous output set.\n2. [PROBLEM] The leader's own output is saved as `native`, which never matches a protocol name, so one speaker that prefers Sendspin can override an AirPlay leader's preference for AirPlay. In `music_assistant/controllers/players/grouping_plan.py:1099`, count `native` as the leader's own protocol and add a test, or document the exception if it's intentional.\n3. [PROBLEM] `music_assistant/controllers/players/README.md:1018` says a speaker that can't switch outputs is left out, but that only happens when the leader is idle. Please [keep the controller README accurate](https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md) by explaining that while the leader is playing or paused, Music Assistant refuses the whole addition if an existing speaker using the current audio protocol can't switch.\n\nReply here if you'd like the technical details on any of these.\n\nAs agreed, playback starting on the preferred Sendspin bridge instead of the leader's own AirPlay group remains outside this PR, since it also happens on `dev`.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay speaker with a Sendspin bridge",
+   "device": "speaker with AirPlay and a Sendspin bridge",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -133,9 +137,9 @@
     "draft": null
    }
   },
-  "summary": "Three problems remain: a leftover output skips the new selection and can drop a speaker, a native leader preference is ignored, and the README is wrong about groups that already play. The earlier point about speakers added separately is fixed."
+  "summary": "Three problems already raised on this commit are still open: a leftover output that can drop a speaker, an ignored native preference, and an inaccurate README passage. The earlier critical points are fixed or were placed outside this PR by the maintainer."
  },
- "request_id": "server-9587-push-40a2117c3ad8",
- "seconds": 142.016151504,
- "credits": 109.2179
+ "request_id": "server-9587-issue-8230986689",
+ "seconds": 73.786002402,
+ "credits": 68.45032
 }
