@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e6e8cdece56a20fbcfa844be0a09b07edbde57da",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Plugin playlists are kept under the calling user's id, so one user is never served the list composed for another. Music providers keep the shared key they had.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1936
+  },
+  {
+   "fact": "Adding songs from an opened playlist looks the list up with the same user id it was kept under, so a plugin's playlist is reused instead of composed again.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2449
+  },
+  {
+   "fact": "A playlist outside the library is only kept when its details say it isn't dynamic, so the always dynamic Endless Mix playlists still give a fresh sample on every request.",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 2023
+  },
+  {
+   "fact": "The user id is only added to the cache key when one is passed, so the keys of all other cached_listing, kept_listing and extend_listing callers are unchanged.",
+   "file": "music_assistant/controllers/music/listing_cache.py",
+   "line": 334
+  },
+  {
+   "fact": "Kept lists are dropped by playlist uri without a key, so saving new smart playlist rules clears every user's copy, and a list still being composed is not kept.",
+   "file": "music_assistant/controllers/music/listing_cache.py",
+   "line": 223
+  },
+  {
+   "fact": "Playback in playlist order reads through iter_tracks, which doesn't use the kept list, so it behaves as before.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 397
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Plugin playlists are kept briefly per user, the add-songs path reuses that copy, and dynamic and builtin playlists are still fetched anew.",
+ "request_id": "server-9601-issue-8225297077",
+ "seconds": 60.56604310600001,
+ "credits": 70.28382
+}
