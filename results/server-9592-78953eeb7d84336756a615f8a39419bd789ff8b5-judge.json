@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The only production caller is the players/create_group_player API command, and run_api_command rewrites legacy IDs in its 'members' argument to current player IDs before the handler runs. No legacy ID reaches this code to be stored.",
+    "reason": "Every API path runs commands through run_api_command, which replaces legacy ids in the 'members' argument with current player ids before the handler runs. No production code calls create_group_player directly with a legacy id, so none gets stored.",
     "file": "music_assistant/helpers/api.py",
-    "line": 296
+    "line": 328
    },
    {
     "ids": [
@@ -21,7 +21,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment restates the filter below it and repeats the exclusion list that is_eligible_member() owns, so it can go stale. It is optional cleanup.",
+    "reason": "The comment lists the same exclusions that is_eligible_member() already owns, so it can go stale when the helper changes. This is a style point only.",
     "file": "music_assistant/providers/universal_group/provider.py",
     "line": 41
    },
@@ -31,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Ineligible members are dropped without a log line or error. The previous filter was also silent, and the description states that the create dialog can't filter these players yet, so a log line is a nice-to-have.",
+    "reason": "Ineligible members are dropped without a log line, and the description says the create dialog can't filter locked players yet. Leaving members out silently matches how sync_group creates groups, so a warning is optional.",
     "file": "music_assistant/providers/universal_group/provider.py",
     "line": 42
    },
@@ -41,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The creation test only covers a locked member. The type exclusions sit in the shared helper, which the member options tests exercise for group, unknown and source players, so only a creation case for these types is missing.",
+    "reason": "The new creation test only covers a grouping-locked member. The player type exclusions live in the same shared helper and are covered by the member options tests, so an extra creation case is a nice-to-have.",
     "file": "music_assistant/providers/universal_group/provider.py",
     "line": 46
    }
@@ -54,7 +54,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @klim-hh! This looks good. Keeping saved members visible so users can still remove them is the right approach.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @klim-hh! This looks good. Keeping existing members visible so users can still remove them is the right call.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -68,9 +68,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the shared eligibility check works for both member options and group creation, and only minor points remain. A test on real hardware is not confirmed yet."
+  "summary": "The change does what it describes, with only minor optional points and no requested changes. A test on real hardware is still unconfirmed."
  },
- "request_id": "server-9592-push-78953eeb7d84",
- "seconds": 41.33896678299999,
- "credits": 40.84482
+ "request_id": "server-9592-refresh-78953eeb7d84-2612300119",
+ "seconds": 34.46142135699999,
+ "credits": 36.86414
 }
