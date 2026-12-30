@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "118b9ba3f6e927437eeb2f8b00fb33a98370e431",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new \"all\" value never reaches code that binds a socket: setup turns it into the wildcard address before the address is stored or passed to the stream server, so every reader of streams.bind_ip still gets an IP address.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 733
+  },
+  {
+   "fact": "The only code outside the streams controller that reads the stored bind_ip of the streams controller directly is start_zeroconf, and it only compares the value with \"all\".",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 166
+  },
+  {
+   "fact": "The shared aiozc instance is kept when the network changes and is only updated in place, so the HTTP resolver and the providers that announce services on it keep a working instance.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 232
+  },
+  {
+   "fact": "Chromecast hands player_aiozc to its long-lived browser and now sets reload_on_streams_network_change, so it is reloaded onto the new instance. AirPlay and AmpliPi look the instance up on each use.",
+   "file": "music_assistant/providers/chromecast/provider.py",
+   "line": 45
+  },
+  {
+   "fact": "No code reads the removed zeroconf_interfaces setting any more except its migration, which moves \"all\" to bind_ip unless a specific address was already picked. Sendspin now uses streams.use_all_networks.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 3034
+  },
+  {
+   "fact": "The discovery search moves to the new network before the dependent providers reload, and an interrupted run leaves a fingerprint that matches no network, so the next reload applies the change again.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4180
+  }
+ ],
+ "unread": [],
+ "summary": "No open issues found. The earlier points are resolved: the adapter checks run in a separate thread, and a test now covers turning off IP_MULTICAST_ALL on the receiving sockets on Linux.",
+ "request_id": "server-9612-issue-8236856893",
+ "seconds": 116.95081965800001,
+ "credits": 105.22276
+}
