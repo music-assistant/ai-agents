@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "80c06a46df120a27a4b58285b9cd24301fab6382",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/statistics/StatisticsTopItemsTable.vue",
+   "line": 58,
+   "explanation": "The rows only handle `contextmenu`, which does not reliably fire on long-press on touch devices, notably iOS Safari. Use the existing `v-hold` pattern from EditorialMediaCard and suppress the subsequent click so long-press opens the menu instead of navigating."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+   "line": 46,
+   "explanation": "A successful Undo refreshes statistics without showing the required confirmation toast. Show the same restoration feedback as the hidden-tracks view after `showTrack` succeeds."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsView.vue",
+   "line": 223,
+   "explanation": "The empty catch retains the previous count rather than marking it unknown. If the count was zero and refreshing after a successful hide fails, the management button remains disabled despite there now being a hidden track."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsView.vue",
+   "line": 227,
+   "explanation": "The hidden count is only loaded on mount or a hidden-track change. An administrator opening another user's statistics and then switching to their own never loads the count, leaving the management button enabled even when their hidden list is empty."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 142,
+   "explanation": "The hidden list only loads on mount or after its own unhide action. If the user opens this view while the hide toast is still visible and presses Undo, the restored track remains listed because this view does not subscribe to `statisticsHiddenTracksChanged`."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/composables/useHideFromStatisticsMenuItem.test.ts",
+   "line": 34,
+   "explanation": "The test hand-rolls a media item and casts it to the full union instead of using the existing typed `itemMapping` fixture, contrary to the repository's testing standards."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 4,
+   "explanation": "The newly imported `ItemMapping` type is unused and should be removed."
+  }
+ ],
+ "request_id": "frontend-3873-push-80c06a46df12",
+ "seconds": 30.942936062,
+ "credits": 37.59388
+}
