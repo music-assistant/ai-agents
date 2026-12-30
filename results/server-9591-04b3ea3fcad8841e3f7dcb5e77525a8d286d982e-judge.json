@@ -1,0 +1,121 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "04b3ea3fcad8841e3f7dcb5e77525a8d286d982e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The linked item asks for POST /oauth/register for clients without a metadata document. No such route or registration_endpoint exists, and /oauth/authorize refuses any client_id that is not a document URL. Neither the PR description nor the item says this part is dropped or deferred, and the project's review standards count an unaddressed part of a linked issue as critical.",
+    "file": "music_assistant/providers/mcp_server/oauth.py",
+    "line": 176
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private methods and helpers have multi-line docstrings with parameter lists, where the team's guidelines ask for one line. This is style only.",
+    "file": "music_assistant/providers/mcp_server/oauth.py",
+    "line": 363
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_ExpiringStore and _hash_code repeat the expiry, cap and hashing logic in login_flow.py. The existing stores are typed for their own entries and can't be used as they are, and the new code behaves correctly, so sharing the logic is an optional refactor.",
+    "file": "music_assistant/providers/mcp_server/oauth.py",
+    "line": 453
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "/.well-known/oauth-protected-resource/mcp and /.well-known/oauth-authorization-server, served on an https External URL only",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/oauth.py:171 and music_assistant/providers/mcp_server/auth.py:35; covered by test_an_app_can_not_sign_in_at_another_address in tests/providers/mcp_server/test_oauth.py:361"
+   },
+   {
+    "requirement": "Clients identify with a client ID metadata document",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/oauth_clients.py:36; covered by tests/providers/mcp_server/test_oauth_clients.py:125"
+   },
+   {
+    "requirement": "POST /oauth/register (RFC 7591) for clients without a client ID metadata document",
+    "status": "not-met",
+    "evidence": "No registration route in music_assistant/providers/mcp_server/oauth.py:170-177 and no registration_endpoint in the server metadata"
+   },
+   {
+    "requirement": "GET /oauth/authorize: the existing sign-in, then a consent page naming the client",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/oauth.py:219; covered by test_the_page_says_who_gets_what in tests/providers/mcp_server/test_oauth.py:494"
+   },
+   {
+    "requirement": "POST /oauth/token: authorization code with PKCE S256, optional refresh; reuse PendingLoginStore and verify_pkce",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/oauth.py:336 uses verify_pkce, and the user's sign-in runs through the existing login flow. Refresh is optional and left out. Covered by tests/providers/mcp_server/test_oauth.py:712 and 735"
+   },
+   {
+    "requirement": "WWW-Authenticate on 401 carries resource_metadata",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/transport.py:108 and oauth.py:444; covered by tests/providers/mcp_server/test_oauth.py:287"
+   },
+   {
+    "requirement": "Tests for the full flow with a registered client",
+    "status": "partly-met",
+    "evidence": "tests/providers/mcp_server/test_oauth.py:279 covers the full flow for a client with a metadata document, but there is no test with a client registered through /oauth/register"
+   },
+   {
+    "requirement": "The token is a regular Music Assistant token named after the client, visible and revocable in the existing token list",
+    "status": "met",
+    "evidence": "tests/providers/mcp_server/test_oauth.py:279 checks the token's name, listing and revocation"
+   },
+   {
+    "requirement": "Not offered on a plain http address on the home network, where a token is still used",
+    "status": "met",
+    "evidence": "music_assistant/providers/mcp_server/auth.py:47; covered by tests/providers/mcp_server/test_oauth.py:361 and 847"
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! OAuth sign-in is complete and well tested for apps with a client ID metadata document. The linked backlog item also calls for dynamic client registration, which is still missing.\n\n**Requested changes**\n\n1. [CRITICAL] Apps that rely on dynamic registration can't sign in to Music Assistant (see the comment on `oauth.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/mcp_server/oauth.py",
+    "line": 176,
+    "body": "[CRITICAL] Apps without a client ID metadata document have no way to register before signing in. As requested in music-assistant/backlog#383, add `POST /oauth/register` (RFC 7591), advertise it as `registration_endpoint` in the server metadata, and test the full sign-in flow with an app registered this way. If you're dropping this part or moving it to a follow-up, please record that in both the backlog item and the PR description.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "OAuth sign-in to the MCP server over the https External URL: metadata routes, client ID metadata documents, consent page, PKCE token exchange and the 401 challenge. Client registration (`POST /oauth/register`) is not included.",
+    "draft": null
+   }
+  },
+  "summary": "The OAuth sign-in works for clients with a metadata document and is well tested. The client registration endpoint and its test, both asked for in the linked backlog item, are missing."
+ },
+ "request_id": "server-9591-issue-8204956215",
+ "seconds": 50.800026807999984,
+ "credits": 50.21746
+}
