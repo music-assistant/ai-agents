@@ -6,293 +6,293 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C7"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Snapshots are only replaced after a completed handshake and are never cleared on NotConfigured, RemoteOnly or Unauthorized. This was already requested as a problem at this line, the code still has it, and that severity stands.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 106
+    "reason": "`:watchShared` depends on `:client`, which exposes ktor-client-webrtc, and the packaging block doesn't exclude the native library. This bloats the APK but breaks nothing. The maintainer already asked for the exclusion as blocking, and that request stays open.",
+    "file": "wearApp/build.gradle.kts",
+    "line": 33
    },
    {
     "ids": [
      "A2"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "Skipping needs the player feature or a listed active source with the flag. The phone ignores both while a queue plays. A listed queue entry that carries the flag still works, so this affects players with no active source or a synced player that names its leader's queue, not every player.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 388
+    "reason": "The extended icon pack is used only for Speaker, SpeakerGroup and CompareArrows, and minify is off. The maintainer already asked for its removal.",
+    "file": "wearApp/build.gradle.kts",
+    "line": 112
    },
    {
     "ids": [
-     "A3"
+     "A3",
+     "C1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "problem",
-    "reason": "loadQueueItems sets queueId without checking the selection, and a switch to a player with no queue emits nothing that replaces the pending reload. The old rows and their play and remove actions can come back, but only when the switch happens while a reload is waiting.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 257
+    "reason": "`file()` resolves against wearApp, while the release workflow writes the keystore to androidApp and names it relative to that folder. The earlier request is still open.",
+    "file": "wearApp/build.gradle.kts",
+    "line": 55
    },
    {
     "ids": [
      "A4",
-     "C8"
+     "B9"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "queue_updated only updates the queue state and never reloads the 100-item window. This was already requested and is still open.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 295
+    "reason": "The app is marked standalone, but its server and token only come from the phone app. The earlier request is still open.",
+    "file": "wearApp/src/main/AndroidManifest.xml",
+    "line": 27
    },
    {
     "ids": [
-     "A5",
-     "B2"
+     "A5"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "request() only logs a failure. The removed row and the play/pause flip are never restored or reloaded, and a refused command need not produce a server event that corrects them.",
+    "reason": "Any active source becomes the queue ID, including an external source, and a player with no active source or media source ID gets no queue. The phone separates external sources through `externalSource`. The maintainer already raised this.",
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 187
+    "line": 383
    },
    {
     "ids": [
      "A6",
-     "C6"
+     "B6"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "selectPlayer(targetPlayerId) runs right after the request is launched, without its result. A maintainer already asked to follow the transfer only once it succeeds.",
+    "reason": "`request()` launches in the background and `selectPlayer` runs immediately, so a failed transfer still moves the selection. The maintainer already raised this.",
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
     "line": 215
    },
    {
     "ids": [
      "A7",
-     "C10"
+     "B1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "problem",
-    "reason": "The finally block protects the new socket with an identity check, but then fails every entry in the shared pending map. endLoop() doesn't wait for the old loop, so its late cleanup can fail the new connection's auth or snapshot requests.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
-    "line": 248
+    "reason": "Nothing clears players, queues or queue items on sign-out or a rejected token, so old playback data stays visible. This is stale display state, and it keeps the severity already decided on this head.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+    "line": 106
    },
    {
     "ids": [
      "A8",
-     "B6"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "attempt is set to 0 only when the loop starts and grows after every ended connection, including ones that authenticated and ran for a long time.",
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
-    "line": 202
-   },
-   {
-    "ids": [
-     "A9",
-     "C4"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The manifest still says standalone, while the server and token come only from the Android phone app. This was already requested and is still open.",
-    "file": "wearApp/src/main/AndroidManifest.xml",
-    "line": 27
-   },
-   {
-    "ids": [
-     "A10"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The size check does come after the full read, but covers are normally far below 8 MiB and are loaded for display one at a time. Running out of memory this way is unlikely in normal use.",
-    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
-    "line": 102
-   },
-   {
-    "ids": [
-     "A11",
-     "B14"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "onCreate asks whenever the permission is missing, while the comment says it is asked for once.",
-    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/MainActivity.kt",
-    "line": 95
-   },
-   {
-    "ids": [
-     "A12",
-     "B10",
-     "C17"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The KDoc calls the handle the first list item, but QueueHandle is drawn over the list. The comment is also very long.",
-    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/QueueSheet.kt",
-    "line": 174
-   },
-   {
-    "ids": [
-     "A13",
-     "B11",
-     "C18"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment says the token is compiled in, but it arrives from the phone through the Data Layer.",
-    "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
-    "line": 3
-   },
-   {
-    "ids": [
-     "B1",
-     "C3"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The release workflow writes the keystore to androidApp/ and names it relative to that folder, while file() here resolves against wearApp/. This was already requested and is still open.",
-    "file": "wearApp/build.gradle.kts",
-    "line": 55
-   },
-   {
-    "ids": [
-     "B3",
-     "C13"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "fetchBytes returns null for timeouts and dropped links as well as missing covers, and loadThumbnail caches every null. A brief network drop, which is normal on a watch, leaves the row without a cover until eviction or a restart.",
-    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
-    "line": 82
-   },
-   {
-    "ids": [
-     "B4",
-     "C11"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Only fetchBytes switches to the IO dispatcher, so the thumbnail decode runs in the caller's context. This was already requested and is still open.",
-    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
-    "line": 80
-   },
-   {
-    "ids": [
-     "B5",
-     "C12"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "collect still finishes each cover load before it handles the next track. This was already requested and is still open.",
-    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/WearPlayerViewModel.kt",
-    "line": 67
-   },
-   {
-    "ids": [
-     "B7",
-     "C16"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new helper repeats the rebase logic that KtorServiceClient.rebaseServerImageUrl still has.",
-    "file": "client/src/commonMain/kotlin/io/music_assistant/client/imageloader/ServerImageUrls.kt",
-    "line": 62
-   },
-   {
-    "ids": [
-     "B8",
-     "B9",
-     "C15"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "No Wear source uses Coil, and the listed drawables and the volume_percent string have no references in the module.",
-    "file": "wearApp/build.gradle.kts",
-    "line": 123
-   },
-   {
-    "ids": [
-     "B12"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The release build type now signs with the phone's release keystore. Only selfSignedRelease uses the debug key, so the documentation is misleading.",
-    "file": ".claude/wear-app.md",
-    "line": 33
-   },
-   {
-    "ids": [
-     "B13"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "selectablePlayers only filters the list, so the current player isn't moved to the front as the KDoc says.",
-    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/OutputScreen.kt",
-    "line": 41
-   },
-   {
-    "ids": [
-     "B15",
-     "C19"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The diff removes explanatory comments in three files that the watch app doesn't need changed.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
-    "line": 9
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "downgraded",
-    "severity": "problem",
-    "reason": "The client module exposes ktor-client-webrtc and the packaging block doesn't exclude its native library. That makes the APK much larger but breaks no function. A maintainer already raised it as blocking and it stays open.",
-    "file": "wearApp/build.gradle.kts",
-    "line": 33
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The extended icon pack is still a dependency for three icons, with minify off. A maintainer already asked to drop it.",
-    "file": "wearApp/build.gradle.kts",
-    "line": 112
-   },
-   {
-    "ids": [
-     "C5"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "Any active source becomes the queue id, and a player without one can end up with no queue. The phone separates external sources with Player.externalSource. A maintainer already raised this.",
+    "reason": "`queue_updated` only updates the queue entry and never reloads the 100-item window. The earlier request is still open.",
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 383
+    "line": 295
    },
    {
     "ids": [
-     "C9"
+     "A9"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "connection is set before auth finishes and request() only checks that it isn't null. A maintainer already raised this.",
+    "reason": "`connection` is set before `auth` completes, and `request()` only checks that a connection exists. The maintainer already asked for this to be gated.",
     "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
     "line": 214
    },
    {
     "ids": [
+     "A10",
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "All connections share `pending`, and `restart()` doesn't wait for the cancelled loop, so its late `failPending()` can fail requests on the new connection. The earlier request is still open.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+    "line": 248
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Skip buttons depend on player or source support even while a Music Assistant queue plays, unlike on the phone. Only some players are affected, and this keeps the severity already decided on this head.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+    "line": 387
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "`loadQueueItems` overwrites the shown queue ID without checking that it is still selected. It needs a switch to a player without a queue within the 400 ms debounce, and it keeps the severity already decided on this head.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+    "line": 257
+   },
+   {
+    "ids": [
+     "B5",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Failed commands are only logged. The optimistic row removal and play/pause change are neither rolled back nor reloaded. The earlier request is still open.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
+    "line": 187
+   },
+   {
+    "ids": [
+     "B8",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`attempt` only increases within a connection loop and isn't reset after a successful sign-in. The earlier request is still open.",
+    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+    "line": 202
+   },
+   {
+    "ids": [
+     "A11",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Only `fetchBytes` switches to IO. The thumbnail decode runs in the caller's context, which is the queue row's `produceState`. The earlier request is still open.",
+    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
+    "line": 80
+   },
+   {
+    "ids": [
+     "A12",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`collect` waits for each cover load before handling the next URL, so an outdated cover can appear first. The earlier request is still open.",
+    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/WearPlayerViewModel.kt",
+    "line": 67
+   },
+   {
+    "ids": [
+     "A13",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Timeouts and dropped connections return null, which is cached the same way as a missing cover. This keeps the severity already decided on this head.",
+    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
+    "line": 82
+   },
+   {
+    "ids": [
+     "B10"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The size check does run after the full body is buffered, but exhausting memory needs an unusually large cover. Bounding the read is optional hardening.",
+    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
+    "line": 102
+   },
+   {
+    "ids": [
+     "A14"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The watch version code is fixed at 1019 while the phone is at 22, and the release bump only edits the phone's build file.",
+    "file": "wearApp/build.gradle.kts",
+    "line": 29
+   },
+   {
+    "ids": [
+     "A15",
+     "C8",
+     "C9"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "No watch source uses Coil, the four listed drawables or the `volume_percent` string.",
+    "file": "wearApp/build.gradle.kts",
+    "line": 123
+   },
+   {
+    "ids": [
+     "A16",
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new helper repeats the rebase logic that `KtorServiceClient.rebaseServerImageUrl` still has.",
+    "file": "client/src/commonMain/kotlin/io/music_assistant/client/imageloader/ServerImageUrls.kt",
+    "line": 62
+   },
+   {
+    "ids": [
+     "A17",
+     "B12",
+     "C10"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring calls the handle the first list item, but the code draws it over the list. The docstring is also long and explains internals.",
+    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/QueueSheet.kt",
+    "line": 174
+   },
+   {
+    "ids": [
+     "A18",
+     "B13",
+     "C11"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment says the token is compiled in, but the phone sends it through the Data Layer.",
+    "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
+    "line": 3
+   },
+   {
+    "ids": [
+     "A19",
+     "C15"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The diff removes explanatory comments in three existing files without a related code change.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/SortConfig.kt",
+    "line": 9
+   },
+   {
+    "ids": [
+     "B11",
      "C14"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The watch version code is fixed at 1019 and the release bump only edits androidApp/build.gradle.kts, so a second watch release needs a manual bump.",
-    "file": "wearApp/build.gradle.kts",
-    "line": 29
+    "reason": "The comment promises a single request, but `onCreate` asks whenever the permission isn't granted.",
+    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/MainActivity.kt",
+    "line": 94
+   },
+   {
+    "ids": [
+     "C12"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docs describe only the debug-key config, while the `release` build type now uses the phone's release keystore settings.",
+    "file": ".claude/wear-app.md",
+    "line": 33
+   },
+   {
+    "ids": [
+     "C13"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring says the current player is listed first, but `selectablePlayers` only filters the list and keeps its order.",
+    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/OutputScreen.kt",
+    "line": 41
    }
   ],
   "spec": [],
@@ -314,7 +314,7 @@
     "status": "open"
    },
    {
-    "point": "Handle the queue id like the phone does, and treat a non-queue active source as external.",
+    "point": "Mirror the phone's queue ID and external source handling.",
     "raised_by": [
      "issue-7878280252"
     ],
@@ -322,7 +322,7 @@
     "status": "open"
    },
    {
-    "point": "Follow a playback transfer only once the request succeeds.",
+    "point": "Follow a transfer to the target player only after the request succeeds.",
     "raised_by": [
      "issue-7878280252"
     ],
@@ -330,7 +330,7 @@
     "status": "open"
    },
    {
-    "point": "Block commands until the connection is authenticated, except auth itself.",
+    "point": "Don't send commands before the connection is authenticated.",
     "raised_by": [
      "issue-7878280252"
     ],
@@ -338,7 +338,7 @@
     "status": "open"
    },
    {
-    "point": "Fix the shared mutable state in MaSession.",
+    "point": "Make access to the shared mutable state in MaSession safe.",
     "raised_by": [
      "issue-7878280252"
     ],
@@ -346,7 +346,7 @@
     "status": "open"
    },
    {
-    "point": "What should the watch app offer over the media notification, and is it worth supporting a second app?",
+    "point": "Explain what the watch app offers over the media notification and whether it justifies supporting a second app.",
     "raised_by": [
      "issue-7879291669"
     ],
@@ -356,7 +356,7 @@
     "status": "addressed"
    },
    {
-    "point": "Is the author leaving this PR as it is, and should it be closed?",
+    "point": "Is the author leaving this PR, and should it be closed?",
     "raised_by": [
      "issue-8176146511"
     ],
@@ -364,9 +364,8 @@
     "status": "open"
    },
    {
-    "point": "Resolve the release signing file from androidApp/.",
+    "point": "Resolve the watch signing file from androidApp.",
     "raised_by": [
-     "pullreview-6429015072",
      "review-4991956586"
     ],
     "settled_by": [],
@@ -375,44 +374,87 @@
    {
     "point": "Mark the watch app as non-standalone.",
     "raised_by": [
-     "pullreview-6429015072",
      "review-4991956592"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Clear players, queues and queue items after sign-out or a rejected sign-in.",
+    "point": "Clear playback data after sign-out or a rejected sign-in.",
     "raised_by": [
-     "pullreview-6429015072",
      "review-4991956595"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Reload the queue window when the current track falls outside it.",
+    "point": "Reload the queue window when playback moves beyond it.",
     "raised_by": [
-     "pullreview-6429015072",
      "review-4991956597"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Decode queue thumbnails off the UI thread.",
+    "point": "Decode queue thumbnails in the background.",
     "raised_by": [
-     "pullreview-6429015072",
      "review-4991956600"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Cancel the previous cover load when the track changes.",
+    "point": "Cancel outdated cover downloads when the track changes.",
     "raised_by": [
-     "pullreview-6429015072",
      "review-4991956602"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Base skip availability on the Music Assistant queue during queue playback.",
+    "raised_by": [
+     "review-5084392333"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Skip a pending queue reload when that queue is no longer selected.",
+    "raised_by": [
+     "review-5084392343"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Restore or reload the state when a removal or play/pause command fails.",
+    "raised_by": [
+     "review-5084392364"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep pending requests separate between old and new connections.",
+    "raised_by": [
+     "review-5084392375"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Reset the reconnect count after a successful sign-in.",
+    "raised_by": [
+     "review-5084392379"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Don't remember a cover as missing after a temporary network failure.",
+    "raised_by": [
+     "review-5084392387"
     ],
     "settled_by": [],
     "status": "open"
@@ -427,45 +469,8 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @MrSnowflake! The structure looks good, but playback controls, queue updates and reconnects still need some work before merge.\n\n**Requested changes**\n\n1. [PROBLEM] The watch can disable both skip buttons even when the Music Assistant queue has tracks to skip to (see the comment on `MaRepository.kt` at line 388).\n2. [PROBLEM] After switching players, the watch can bring back the previous player's queue and let you play or remove tracks from it (see the comment on `MaRepository.kt` at line 257).\n3. [PROBLEM] The watch can show a track removal or a play/pause change as successful even when the server refused it (see the comment on `MaRepository.kt` at line 187).\n4. [PROBLEM] Closing an old connection can interrupt sign-in or the first commands on a new one (see the comment on `MaSession.kt` at line 248).\n5. [PROBLEM] After a few connection drops, the watch can take 15 seconds to try reconnecting each time (see the comment on `MaSession.kt` at line 202).\n6. [PROBLEM] A brief network outage can leave a track without artwork in the queue long after the connection recovers (see the comment on `ArtworkLoader.kt` at line 82).\n\nReply here if you'd like the technical details on any of these.\n\nAll six requests from the previous review are still open: the signing file path, the standalone app setting, clearing playback data after sign-out, refreshing the queue as playback advances, decoding thumbnails in the background and cancelling outdated cover downloads.\n\nThe earlier requests about APK size, the icon dependency, queue IDs, switching players only after a successful transfer, waiting for sign-in before sending commands and sharing session data safely also remain open.",
-  "inline": [
-   {
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 388,
-    "body": "[PROBLEM] A synced player using its group leader's queue, or a player with no active source listed, can lose both skip buttons even though the queue has more tracks. Follow the phone's behavior: use the Music Assistant queue to decide whether skipping is available during queue playback, and check the source's skip support only for external sources.",
-    "suggestion": null
-   },
-   {
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 257,
-    "body": "[PROBLEM] If someone switches to a player with no queue while a reload is waiting, the old player's tracks can reappear. Tapping play or remove then affects the previous player's queue. Skip the reload if the queue it was meant for is no longer selected.",
-    "suggestion": "        if (_queueItems.value.queueId != queueId) return\n        _queueItems.update { it.copy(isLoading = true) }"
-   },
-   {
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaRepository.kt",
-    "line": 187,
-    "body": "[PROBLEM] If the server refuses to remove a track, the track disappears from the watch but stays in the queue. A refused play or pause command also leaves the watch showing the wrong playback status. Restore the previous state or reload it from the server when either command fails.",
-    "suggestion": null
-   },
-   {
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
-    "line": 248,
-    "body": "[PROBLEM] The watch can start a new connection before the old one finishes closing. Because both share a list of pending requests, closing the old connection can cancel sign-in or the first commands on the new one. Keep those requests separate for each connection, or wait for the old connection to finish closing before starting the next one.",
-    "suggestion": null
-   },
-   {
-    "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
-    "line": 202,
-    "body": "[PROBLEM] The watch keeps counting earlier connection failures even after it signs back in successfully. After a few unrelated drops in a long session, it waits 15 seconds before every reconnect attempt. Reset the retry count as soon as sign-in succeeds.",
-    "suggestion": null
-   },
-   {
-    "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/ArtworkLoader.kt",
-    "line": 82,
-    "body": "[PROBLEM] If a cover download times out or the connection drops, the watch remembers that the track has no artwork. The queue row can stay blank until the app restarts or the watch clears that entry from its cache. Only remember a cover as missing when the server confirms there's no image.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @MrSnowflake! The watch app is well structured, and we appreciate you confirming that you plan to address the feedback. The code hasn't changed since the last review, so there are no new requests, but all the earlier ones remain open and the PR isn't ready to merge yet.\n\n**Requested changes**\n\n1. **Build and setup:** Exclude the unused WebRTC native library from the watch app and replace the extended icon pack with three individual drawables. Resolve the signing file path from `androidApp/` and mark the watch app as non-standalone because setup requires the phone app.\n2. **Playback and queue:** Match the phone's handling of queue IDs and external sources, switch players only after a successful transfer, and use the Music Assistant queue to decide when skipping is available. Clear playback data after sign-out or a rejected sign-in, refresh the queue as playback moves beyond the loaded tracks, skip reloads for queues that are no longer selected, and restore the correct display when a command fails.\n3. **Connection:** Wait for sign-in before sending playback commands, protect shared session data from simultaneous updates, keep pending requests separate for each connection, and reset the reconnect count after a successful sign-in.\n4. **Artwork:** Decode queue thumbnails in the background, cancel outdated cover downloads when the track changes, and allow another attempt after a temporary network failure instead of remembering the cover as missing.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -478,9 +483,9 @@
     "draft": null
    }
   },
-  "summary": "Six new problems need fixing, and the six earlier requested changes and the maintainer's visible technical points are still open. The maintainer's first comment is cut off in the provided files, so any later points in it could not be checked."
+  "summary": "No new requested changes, but the earlier ones on the build, playback, connection and artwork are all still open on this head. The PR isn't ready yet."
  },
- "request_id": "mobile-app-1603-push-1d39a1d0f405",
- "seconds": 271.63527473100004,
- "credits": 151.82454
+ "request_id": "mobile-app-1603-refresh-1d39a1d0f405-2612301442",
+ "seconds": 104.79358239800001,
+ "credits": 82.63824
 }
