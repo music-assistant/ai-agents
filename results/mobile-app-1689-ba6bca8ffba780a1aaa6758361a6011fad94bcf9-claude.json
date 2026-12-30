@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ba6bca8ffba780a1aaa6758361a6011fad94bcf9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 398,
+   "explanation": "No player-level test covers `releaseHoldAtStreamEnd()` or the rule that a `stream/start` after a confirmed pause emits no `StreamStartedWhileHeld`. If that condition regresses, the adapter answers the user's next Play with another pause, and the current pipeline and adapter tests would still pass.",
+   "fix": "Add a case to `SendspinPlayerTest`: hold, call `releaseHoldAtStreamEnd()`, end the stream, start a new one, then assert that it plays and that no `StreamStartedWhileHeld` is emitted."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The app calls the player's `hold` and `releaseHoldAtStreamEnd` only from `LocalPlayerAdapter`. Skipping a release without a local hold is safe because a server report that the player plays still releases the player's hold directly.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 681
+  },
+  {
+   "fact": "A confirmed pause can't leave the next stream silent after a normal stream end: End and Abort both release `UntilStreamEnds`, and so does a sink failure or a fresh start.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/audio/AudioPipeline.kt",
+   "line": 132
+  },
+  {
+   "fact": "If the stream already ended before the server confirms the pause, the hold is released at once, so servers that end the stream first keep the old behavior.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/audio/AudioPipeline.kt",
+   "line": 74
+  },
+  {
+   "fact": "The new abstract function breaks no implementer in the repository: the only two are `SendspinPlayerImpl` and the test's `FakePlayer`, and both implement it.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 140
+  }
+ ],
+ "unread": [],
+ "summary": "The hold now lasts until the paused stream ends, and its release paths are consistent across the adapter, player and pipeline. One minor point about a missing player-level test.",
+ "request_id": "mobile-app-1689-push-ba6bca8ffba7",
+ "seconds": 99.622348856,
+ "credits": 83.93676
+}
