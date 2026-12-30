@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1c700570af3dbb94c01164c8a6c2bf4cfd23169",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 1597,
+   "explanation": "Adding such a track to the library makes library_add (line 444) store its own URL as image_url, and this line then marks it remotely accessible. get_image_url without a size, as the Sonos provider calls it, then returns the raw audio URL, so resolve_image is never reached and the cover is still missing.",
+   "fix": "Don't store image_url when the thumb path equals the item's own URL (library_add and on_item_updated), and set remotely_accessible to False here when image_url equals item_id, which also covers entries already stored."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 1698,
+   "explanation": "The cover is only recognised while the media info is cached (30 days, or until the cache is cleared). A playlist entry keeps its stored image path without a new probe, so with no cache entry and no cached thumbnail the whole audio file is downloaded as a picture again until the track is next probed.",
+   "fix": "On a cache miss, probe the URL if it is known to be a track, for example a stored track, or keep the cover flag in a persistent cache entry."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new None result is safe in the image loader: it turns None into a plain missing image before it uses the result.",
+   "file": "music_assistant/helpers/images.py",
+   "line": 538
+  },
+  {
+   "fact": "The only other direct caller of the builtin resolve_image skips remotely accessible images and ignores the return value, so None does not change its outcome.",
+   "file": "music_assistant/providers/playlist_metadata/__init__.py",
+   "line": 442
+  },
+  {
+   "fact": "A picture URL that was never probed as a stream has no media info in the cache, so it is still returned unchanged.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 1697
+  }
+ ],
+ "unread": [],
+ "summary": "The cover is now extracted when the image goes through the image loader, but a track added to the library can still hand out its raw audio URL as its cover. There is also one minor point about relying on the media info cache.",
+ "request_id": "server-9600-issue-8220474251",
+ "seconds": 124.83248064099999,
+ "credits": 96.24016
+}
