@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4a8428f44fc2c9025b43c21878d7655edb35d97e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 119,
+   "explanation": "Linked service entries are only cleared when the caller passes a library ID. If a track is hidden through service A before it joins the library and later restored through its linked service B ID, only the library and B entries are deleted, so the call succeeds but the A entry keeps the track hidden.",
+   "fix": "Run the linked-entry cleanup whenever `resolved_provider == \"library\"`, using `resolved_item_id` as the library ID, and add a test for this case."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 61,
+   "explanation": "Hiding a library track stores only its library ID, and removing the track from the library deletes its provider mappings. Its service plays then count again, and restoring it by service ID no longer finds the entry; this earlier point is still open.",
+   "fix": "Convert the hidden entry to its service identities before the mappings are deleted in `remove_item_from_library`, or keep those identities with the entry without listing them separately."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 17,
+   "explanation": "The filter goes through the user's hidden entries for each play and may run nested mapping lookups for each one, so the cost grows with plays times hidden tracks on the shared SQLite connection. The timings on a large all-time history that the backlog item and project standards ask for are still missing.",
+   "fix": "Resolve the hidden identities once per query, for example in a CTE matched on user, provider and item ID, or share the query plan and timings for a large history with a sizeable hidden list."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/statistics/test_controller.py",
+   "line": 2080,
+   "explanation": "The only merge test hides both tracks, so the target already has its own entry and the test would pass even if the `INSERT OR IGNORE` that moves the source entry were removed. The main required case, where only the merged-away track was hidden, is untested.",
+   "fix": "Add a merge test that hides only the source track, then check that the target is listed as hidden and its plays stay excluded."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/mcp_server/test_mcp_server.py",
+   "line": 406,
+   "explanation": "The non-track test only calls `hide_from_statistics`, so removing the media type check from `show_in_statistics` would go unnoticed.",
+   "fix": "Run the same test against both tools."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 165,
+   "explanation": "The list leaves `available` at its default of true, and `_refresh_item_references` only narrows that for service items with a mapping. A hidden track outside the library therefore still shows as available after its music service is removed.",
+   "fix": "Set `available` from the `available_providers` cache value, as `_get_top_items` does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 30,
+   "explanation": "`hidden_at` comes from SQLite's `CURRENT_TIMESTAMP`, which is UTC but has no timezone marker. A client that parses it as local time shows the wrong time.",
+   "fix": "Return a Unix timestamp, or an ISO 8601 string with an explicit UTC offset."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring says `InvalidDataError` is raised for an unsupported media type, but the method takes no media type and never raises it.",
+   "fix": "Remove that `:raises` line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared filter only matches hidden rows of the play's own user and media type, so combined statistics keep other users' plays, and radio, audiobook and podcast plays are unaffected.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 19
+  },
+  {
+   "fact": "`get_play_count` joins the history table under the alias `play_history`, so the filter's correlated column names resolve there too.",
+   "file": "music_assistant/controllers/statistics/rankings.py",
+   "line": 194
+  },
+  {
+   "fact": "The merge step runs for every media type but filters on it, and only tracks are ever stored in the hidden list, so merges of other media types change nothing there.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5119
+  },
+  {
+   "fact": "The new table is created on every start before migrations run, so existing databases get it without a separate migration step.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 368
+  }
+ ],
+ "unread": [],
+ "summary": "Four problems and four minor points. Restoring through another linked service can leave a track hidden, library removal makes service plays count again, the filter's cost on large histories is unmeasured, and the main merge case is untested.",
+ "request_id": "server-9576-push-4a8428f44fc2",
+ "seconds": 131.680571033,
+ "credits": 119.8599
+}
