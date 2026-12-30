@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ffb7ccd1a5ea6d242df056cd5cd54c877bba92b6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/ListviewItem.vue",
+   "line": null,
+   "explanation": "The PR changes list rows and cards, but its description has no before and after screenshots. The project requires them for every UI change (https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327).",
+   "fix": "Add screenshots of a list row and a card, at phone and desktop width, with and without the hi-res badge."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/details/MediaRowList.vue",
+   "line": 72,
+   "explanation": "The \"Other versions\" rows on the album and track pages use this component, not ListviewItem, so they still show no Atmos mark. That is where a user compares editions, and backlog#791 wants the Atmos edition to be told from the stereo one; the playlist track table (TrackTableRow.vue) has the same gap.",
+   "fix": "Show the compact mark here and in TrackTableRow.vue with hasDolbyAtmos(item), or note in the PR that these lists follow later."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ListviewItem.vue",
+   "line": 267,
+   "explanation": "The bp3 check hides the mark below 575px, so on a phone of about 390px a list still doesn't tell an Atmos edition from the stereo one. The description says a narrow screen gets the symbol.",
+   "fix": "Show the 12px symbol on phones too if it fits, or correct the description if hiding it is intended."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "hasDolbyAtmos checks that the item has provider_mappings first, so folders and slim item mappings passed to the shared rows and cards return false instead of failing.",
+   "file": "src/helpers/dolby_atmos.ts",
+   "line": 8
+  },
+  {
+   "fact": "The mark on cards sits inside the showActions block, so grids that hide their action buttons are unchanged.",
+   "file": "src/components/PanelviewItem.vue",
+   "line": 16
+  },
+  {
+   "fact": "The compact logo is a fixed 12px wide and the negative margin cancels the hi-res icon's extra margin, so the mark adds only about 12px to a card's action row when both show.",
+   "file": "src/components/PanelviewItem.vue",
+   "line": 51
+  }
+ ],
+ "unread": [],
+ "summary": "The code is sound and tested, with no bugs found. The PR lacks the required screenshots, and two minor points cover lists and phone widths where the mark is still missing.",
+ "request_id": "frontend-3880-issue-8238403250",
+ "seconds": 81.03949080199999,
+ "credits": 81.49804
+}
