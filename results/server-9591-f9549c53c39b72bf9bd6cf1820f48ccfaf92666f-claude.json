@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f9549c53c39b72bf9bd6cf1820f48ccfaf92666f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/oauth.py",
+   "line": 363,
+   "explanation": "The new private methods and helpers here and in `oauth_clients.py` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten the docstrings of the private methods and helpers to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A token is refused for its resource only when it carries the signed `resource` claim, so existing tokens and callers that name no resource behave as before.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 318
+  },
+  {
+   "fact": "The WebSocket API names no resource when it checks a token, so it refuses a token made for the MCP server only.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 502
+  },
+  {
+   "fact": "The HTTP logout looks a token up by its plain hash, which does not find a resource token, but it authenticates without a resource first, so such a token never gets that far.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1584
+  },
+  {
+   "fact": "`render_template` is the former `_render_template` with the same body, and no use of the old name is left in the Python code.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 2174
+  },
+  {
+   "fact": "`MCP_PATH` moved from `transport.py` to `auth.py`, and the provider imports it from there; no Python code still imports it from `transport.py`.",
+   "file": "music_assistant/providers/mcp_server/__init__.py",
+   "line": 14
+  },
+  {
+   "fact": "`overflow-wrap` is an inherited property, so the address box still wraps now that the rule is on the consent card around it.",
+   "file": "music_assistant/helpers/resources/common.css",
+   "line": 365
+  }
+ ],
+ "unread": [],
+ "summary": "The OAuth sign-in for apps with a client ID metadata document meets the requirements, and its tokens stay limited to the MCP server. There is one minor point about docstring style.",
+ "request_id": "server-9591-issue-8218859454",
+ "seconds": 98.55466631000002,
+ "credits": 111.43652
+}
