@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fdee3b65fef624164fbcab3f88655c56283902ba",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/deezer/streaming.py",
+   "line": 470,
+   "explanation": "Resume requests keep `connect=30`, longer than the 20-second `STREAM_STALL_TIMEOUT`, so if a reconnect hangs while connecting, core aborts the track before this timeout fires and the remaining resume tries never run. Use a short connect timeout for resumes so that connect + `sock_read` + the first delay stays below the stall limit (Pandora uses `connect=5, sock_read=8` and tests that sum), and include connect in the new timeout test, which only checks `sock_read` plus the delay.",
+   "principle": "Fix a problem at its root cause: a resume has to be able to deliver audio before core treats the stream as stalled.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  }
+ ],
+ "request_id": "server-9629-push-fdee3b65fef6",
+ "seconds": 35.58442765999999,
+ "credits": 53.92868
+}
