@@ -6,66 +6,67 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised and answered on this PR by a maintainer. While a player plays, the poll loop updates its queue about once a second, so the split at the hour is normally off by about a second. The 30 seconds are only the write interval, and a longer gap is capped at 35 seconds.",
+    "reason": "While a player plays, the poll loop updates its queue about once a second, so a session is closed within about a second of the hour boundary. The 30 seconds are only the write interval. The author gave this same answer when the point was raised earlier on the PR, and the code bears it out.",
     "file": "music_assistant/controllers/players/state_updates.py",
     "line": 531
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The query sums time that was really listened to and needs the audiobook's row to find its linked authors and narrators. Genre time also matches on the stored row without checking library membership. Filtering on membership would drop real listening time, for example after a book leaves the library. Which authors and narrators count was settled earlier on this PR.",
+    "reason": "The query needs the library row only to find the linked authors and narrators. The time counted was really listened to, so leaving out books without an in-library mapping would drop valid time. The genre and album statistics also resolve plays to library rows without checking that flag. Which books count was settled earlier on this PR with the docstring change.",
     "file": "music_assistant/controllers/statistics/time_series.py",
     "line": 271
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The loop reads a database cursor that fetches rows in small batches from a worker thread, so it gives control back regularly. Rows are already grouped into 15-minute buckets and the work per row is tiny. The same iteration was there before this PR for play counts, so a stall in normal use isn't plausible.",
+    "reason": "This loop was already there; the PR only moves it into a shared helper. SQL first groups the rows into 15-minute buckets, the work per row is tiny, and rows are streamed through the async database cursor instead of being loaded at once. A noticeable stall in normal use isn't plausible.",
     "file": "music_assistant/controllers/statistics/time_series.py",
     "line": 483
    }
   ],
   "spec": [
    {
-    "requirement": "Measure how long someone actually listened to audiobooks and podcasts, not only finished plays.",
+    "requirement": "Measure how long someone actually listened, not only finished plays.",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:1055; tests/controllers/player_queues/test_listening_session.py"
+    "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:1055, covered by tests/controllers/player_queues/test_listening_session.py"
    },
    {
-    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (server side).",
+    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (server part).",
     "status": "met",
-    "evidence": "music_assistant/controllers/statistics/time_series.py:105 and :240; covered by the listening time tests in tests/controllers/statistics/test_controller.py. The frontend side is music-assistant/frontend#3753."
+    "evidence": "music_assistant/controllers/statistics/time_series.py:105 and :240, covered by the listening time tests in tests/controllers/statistics/test_controller.py"
    },
    {
     "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3754."
+    "evidence": "The backlog item assigns this to music-assistant/server#9338."
    },
    {
     "requirement": "Top radio stations by listening time.",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3763."
+    "evidence": "The backlog item assigns this to music-assistant/server#9338."
    },
    {
     "requirement": "Finished books, e.g. \"books finished this year\".",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns this to music-assistant/server#9491 and music-assistant/frontend#3811."
+    "evidence": "The backlog item assigns this to music-assistant/server#9491."
    }
   ],
   "human_points": [
    {
-    "point": "Author and narrator totals leave out audiobooks with plain-name authors or narrators, while the docstring said library audiobooks count.",
+    "point": "Author and narrator totals leave out audiobooks whose authors or narrators are plain names; include those names or clarify the docstring.",
     "raised_by": [
+     "pullreview-6495349297",
      "review-5045528001"
     ],
     "settled_by": [
@@ -81,7 +82,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! This looks good and covers the server side of the first checklist item in music-assistant/backlog#696.\n\nThe updated docstring resolves our earlier concern: it now makes clear that only authors and narrators linked to artists in the library count toward their totals.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @fmunkes! This looks good and meets the server requirements for the first checklist item in music-assistant/backlog#696.\n\nThe updated docstring addresses our earlier request: it now explains that only authors and narrators linked to artists in the library count toward their totals.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -91,13 +92,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server side of the first checklist item in backlog#696: listening time per audiobook, podcast, author and narrator, and over time.",
+    "covers": "The server side of listening time statistics per audiobook, podcast, author and narrator, and over time (first checklist item of music-assistant/backlog#696).",
     "draft": null
    }
   },
-  "summary": "No changes needed: the server side of the first backlog item is met, and the earlier docstring concern is fixed."
+  "summary": "No changes needed: none of the reported points held up against the code. The server side of the first backlog checklist item is met."
  },
- "request_id": "server-9337-push-76c35e741ad5",
- "seconds": 76.13831972100002,
- "credits": 71.42022
+ "request_id": "server-9337-refresh-76c35e741ad5-2612311510",
+ "seconds": 65.63855175299999,
+ "credits": 68.19154
 }
