@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The only production reader of this generator runs `await asyncio.sleep(0)` for every row, so the event loop gets a turn on each item. The generator only passes database rows through, and a second sleep would change nothing in practice.",
+    "reason": "The only caller awaits asyncio.sleep(0) for every ID this generator yields, so each round already suspends. The generator only passes database rows through, like the existing row iterator, and does no heavy work per row.",
     "file": "music_assistant/providers/sonic_similarity/provider.py",
     "line": 1663
    },
@@ -20,9 +20,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The only production reader suspends for each row: `asyncio.sleep(0)` when there is no fingerprint, otherwise the index update in a worker thread. The exception is a label hash collision, which is too rare to hold up the loop.",
+    "reason": "The only caller outside the tests suspends for each row: it awaits asyncio.sleep(0) when there is no fingerprint, and otherwise awaits an add that runs in a thread. The unfiltered branch has no caller outside the tests and yields rows as it did before.",
     "file": "music_assistant/providers/sonic_similarity/provider.py",
-    "line": 1677
+    "line": 1670
    },
    {
     "ids": [
@@ -30,7 +30,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Analyses without a usable fingerprint are indeed read again on each rebuild. New analyses only lack one when the track is too short for a window, because incomplete fingerprint runs fail and are retried. The old code also read these rows on every rebuild, so this is a small missed optimisation, not a regression.",
+    "reason": "Analyses without a fingerprint are indeed read again on each rebuild, but they should be uncommon: an analysis whose planned fingerprint windows don't all complete fails and is retried instead of being stored. The result stays correct, and the old code also read these rows on every rebuild.",
     "file": "music_assistant/providers/sonic_similarity/provider.py",
     "line": 1675
    },
@@ -40,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method's docstring spans several lines and explains the incremental reads and the lock, which the repository's docstring guidance leaves to inline comments.",
+    "reason": "The rewritten docstring of this private method spans several lines and explains the locking and incremental reads, which the project's docstring style advises against.",
     "file": "music_assistant/providers/sonic_similarity/provider.py",
     "line": 1643
    }
@@ -50,16 +50,14 @@
    {
     "point": "Rebuilding only the Traits index could leave the Character index with an old fingerprint after the hourly refresh.",
     "raised_by": [
-     "pullreview-6574477277",
      "review-5109459717"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The loop over all stored analyses did not give other tasks a turn on each item.",
+    "point": "The loop over all stored analyses did not give other tasks a turn between items.",
     "raised_by": [
-     "pullreview-6574477277",
      "review-5109459729"
     ],
     "settled_by": [],
@@ -72,7 +70,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good, and the tests cover the main cases well. Both earlier requests are fixed: rebuilding the Traits index now updates the Character index too, so the hourly refresh won\u2019t miss an old fingerprint, and checking stored analyses now gives other tasks a turn between items.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good, and the tests cover the main cases well. Both earlier requests are fixed: rebuilding the Traits index now updates the Character index too, so the hourly refresh no longer misses changed fingerprints, and Music Assistant can run other tasks between checks of stored analyses.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -86,9 +84,9 @@
     "draft": null
    }
   },
-  "summary": "Both earlier requested changes are fixed and no new critical bugs or problems were confirmed. Only two minor points remain, which are left out of the review."
+  "summary": "No requested changes: both earlier problems are fixed, and only two minor points remain."
  },
- "request_id": "server-9641-issue-8255525014",
- "seconds": 76.53537241800001,
- "credits": 67.18434
+ "request_id": "server-9641-issue-8256184565",
+ "seconds": 55.303628325000034,
+ "credits": 54.04008
 }
