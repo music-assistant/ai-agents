@@ -6,66 +6,66 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A1",
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "letter_index does not accept the new year bounds although its docstring promises offsets for the same arguments. Only the smart playlist passes these bounds in this repository, and it never uses the letter index, so no current listing gets wrong offsets.",
+    "reason": "The parameters are new on a public command, but the merged code has API_SCHEMA_VERSION at 149, not 145. By the rule one-api-schema-bump-per-release, no new bump is needed if dev is already ahead of the latest release. The files here don't show that release's number, so a missing bump isn't shown.",
     "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 622
+    "line": 459
    },
    {
     "ids": [
-     "A2"
+     "A2",
+     "B4",
+     "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This is a cheap in-memory attribute check over a list that is already built, not a read of an async listing. The existing explicit filter runs the same kind of comprehension over the same folder tracks, and nothing shows it would hold the event loop for a noticeable time.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "LIBRARY_PAGE_SIZE is defined but used nowhere, because the year filter now runs in a single library query.",
     "file": "music_assistant/providers/smart_playlist/__init__.py",
-    "line": 154
+    "line": 100
    },
    {
     "ids": [
      "A3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The summary does join a mandatory constraint with OR, but it already does so for the album year, duration, popularity and explicit rules. The new rule follows that existing wording, and only the summary text is affected, not which tracks are selected.",
-    "file": "music_assistant/providers/smart_playlist/helpers.py",
-    "line": 315
-   },
-   {
-    "ids": [
-     "A4",
-     "B2",
-     "C2"
-    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "LIBRARY_PAGE_SIZE is defined but not used anywhere, now that the year filter runs in a single query.",
-    "file": "music_assistant/providers/smart_playlist/__init__.py",
-    "line": 99
+    "reason": "The era in the AI prompts is built only from year_from and year_to, so a playlist with only the track year rule gives the prompts no era. This only makes the generated artwork or description less specific.",
+    "file": "music_assistant/providers/playlist_metadata/ai.py",
+    "line": 1666
    },
    {
     "ids": [
-     "B1",
-     "C1"
+     "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The parameters are new on a public command and the version stays at 145. The rule one-api-schema-bump-per-release says to compare with the latest release before asking for a bump, and that number is not available here, so a missing bump cannot be established.",
-    "file": "music_assistant/constants.py",
-    "line": 75
+    "decision": "rejected",
+    "severity": null,
+    "reason": "letter_index doesn't accept year bounds, and the only code in the server that passes them to library_items is the smart playlist, which sorts randomly and never uses a letter index. No current listing in the server gets wrong offsets.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 589
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is a cheap attribute check on tracks already in memory, the same kind of pass _filter_by_explicit already makes over the same folder list. Nothing shows it would hold the event loop long enough to matter in normal use.",
+    "file": "music_assistant/providers/smart_playlist/__init__.py",
+    "line": 155
    },
    {
     "ids": [
      "B3"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "An open-ended track year range renders as '1950-' or '-1959', while the album year rule writes 'from 1950' or 'to 1959'. This is a wording inconsistency only.",
+    "reason": "The summary does join the mandatory track year with OR, but it already does that for the album year, duration, popularity and exclusions. It is an existing wording weakness that the new rule follows, and it doesn't change which tracks are picked.",
     "file": "music_assistant/providers/smart_playlist/helpers.py",
-    "line": 354
+    "line": 317
    },
    {
     "ids": [
@@ -73,13 +73,21 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The era in the AI prompts is built only from the album year keys, so a playlist with only a track year rule gets no era there. This is an optional improvement to the prompts and does not affect the playlist's tracks.",
-    "file": "music_assistant/providers/playlist_metadata/ai.py",
-    "line": 1666
+    "reason": "An open-ended range reads as '1950-' or '-1959', while the album year summary says 'from 1950' or 'to 1959'. This only affects wording.",
+    "file": "music_assistant/providers/smart_playlist/helpers.py",
+    "line": 354
    }
   ],
   "spec": [],
   "human_points": [
+   {
+    "point": "Don't add a second rule: make the existing Year rule use the track's own release date when known and fall back to the album year.",
+    "raised_by": [
+     "issue-8250591740"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
    {
     "point": "Should this feature be added at all, given that few providers supply a track release date and the filter will often return no tracks?",
     "raised_by": [
@@ -90,7 +98,7 @@
     "status": "open"
    },
    {
-    "point": "Hold this PR while the team looks into filling in original release dates from MusicBrainz, together with the related request to show and sort albums by original release year.",
+    "point": "Hold this while looking into filling original release dates from MusicBrainz, together with the related request to show and sort albums by original release year.",
     "raised_by": [
      "issue-7505064738"
     ],
@@ -98,7 +106,7 @@
     "status": "open"
    },
    {
-    "point": "Most streaming providers do not set a track release date, so the rule can leave their playlists empty; fall back to the album year or make the limitation clear to users.",
+    "point": "Most streaming providers don't set a track release date, so the rule drops their tracks. Fall back to the album's year or make the limitation clear to users.",
     "raised_by": [
      "pullreview-6053114212",
      "review-4691409856"
@@ -107,7 +115,7 @@
     "status": "open"
    },
    {
-    "point": "Filter the release year in the library query instead of loading the library in batches.",
+    "point": "Filter the release year in the library query instead of loading the library in batches of 500.",
     "raised_by": [
      "pullreview-6523140459",
      "review-5067928559"
@@ -124,8 +132,8 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @dmoo500! The code looks good, and the earlier performance issue is fixed. The library now filters by release year before picking random tracks, all in one query.\n\nA maintainer will take it from here. The PR remains on hold while we look into getting original release dates from MusicBrainz. We still need to decide whether to include the feature and whether the warning is enough for users whose streaming providers don't supply track release dates.",
+  "verdict": "not-ready-yet",
+  "review": "Thanks @dmoo500! The earlier performance issue is fixed: the library now filters by release year in a single query instead of loading tracks in batches. We have no new changes to request, but the design change from the discussion is still open, so this isn't ready yet.\n\nPlease extend the existing Year rule rather than adding a second one. Use the track's own release year when available and fall back to the album year otherwise. That way, streaming tracks won't be excluded just because their provider doesn't supply a track release date.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -133,15 +141,15 @@
    "device": "",
    "bugfix": false,
    "breaking": false,
-   "held": true,
+   "held": false,
    "board": {
     "covers": "",
     "draft": null
    }
   },
-  "summary": "No critical issues or problems were confirmed, only minor points. The PR is still on hold at a maintainer's suggestion, and whether to add the feature is undecided."
+  "summary": "No new critical bugs or problems were confirmed, only minor points. The PR isn't ready because a maintainer asked for the existing Year rule to be extended instead of adding a second rule."
  },
- "request_id": "server-8133-push-8e6ac1961c4c",
- "seconds": 63.591585287000015,
- "credits": 55.61014
+ "request_id": "server-8133-refresh-8e6ac1961c4c-2612310956",
+ "seconds": 80.153104442,
+ "credits": 57.06916
 }
