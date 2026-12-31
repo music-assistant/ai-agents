@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "70007dd45a359a33c52022ac5be769386139ea41",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/tidal/provider.py",
+   "line": 167,
+   "explanation": "Clearing category 0 also drops the library sync marker, so the next sync is a full one, but `_library_item_needs_update` ignores version and audio format, and a non-overwrite update keeps an existing version. Atmos albums and tracks already in the library therefore keep their old version text (and their FLAC format until played) after switching on, and keep the \"Dolby Atmos\" name after switching off; refresh the affected library items when the setting changes.",
+   "principle": "A change must fully resolve the linked issue: with the switch on, an Atmos edition is a version of its own, named and marked Dolby Atmos, and with it off Tidal works as it does now.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/tidal/streaming.py",
+   "line": 111,
+   "explanation": "The linked issue also asks that a player with Atmos passthrough gets the stream untouched, paced at playback speed, but this stream is always decoded to 5.1: `PassthroughFiles._is_local_file` in `controllers/streams/passthrough.py` rejects streaming providers and non-local streams. Implement that part, or state in the PR description that it is left out and track it separately.",
+   "principle": "A change that leaves part of the linked issue unaddressed must be flagged in review.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/tidal/provider.py",
+   "line": 168,
+   "explanation": "Only the provider's own cache and the search results are cleared, not the assembled listings in `CACHE_CATEGORY_LISTINGS`, which are stored under the container's uri for 15 minutes. An artist or album page opened shortly before the switch is changed keeps showing the old editions until that entry expires, although the new test says the setting applies at once.",
+   "principle": "Review for correctness and consistency with the surrounding code: a setting change that invalidates cached items should also cover the listings assembled from them.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9624-issue-8240449812",
+ "seconds": 158.84595397700002,
+ "credits": 173.4339
+}
