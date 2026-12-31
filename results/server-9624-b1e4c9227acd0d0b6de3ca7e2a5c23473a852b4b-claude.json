@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1e4c9227acd0d0b6de3ca7e2a5c23473a852b4b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/tidal/streaming.py",
+   "line": 137,
+   "explanation": "With two Tidal accounts and Dolby Atmos on for only one, the account with it off stores the stereo gain under the Atmos track's id, and supplied loudness is shared by all Tidal accounts. When the other account plays that track in Atmos, the stream has no loudness of its own, so `controllers/streams/audio.py` line 2503 uses the stored stereo gain and the volume is levelled wrongly.",
+   "fix": "Don't store Tidal's gain for a track whose media tags mark it as an Atmos edition, also when the switch is off."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new \"atmos\" token only decides a comparison when the version tokens differ: equal token sets return MATCH before the conflict check, so two copies with the same Atmos version still match.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1241
+  },
+  {
+   "fact": "Track matching also returns early when the versions are equal, so the new token only separates tracks whose versions differ.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1484
+  },
+  {
+   "fact": "The listing generation is now the sum of the container's own count and the global count. Both only go up, so dropping a single container still overtakes a running fill or extension as before.",
+   "file": "music_assistant/controllers/music/listing_cache.py",
+   "line": 343
+  },
+  {
+   "fact": "Analysis of a streaming provider is stored under its domain, so deleting the supplied loudness by the Tidal domain reaches the rows of every Tidal account and of no other provider.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2918
+  },
+  {
+   "fact": "The cached recommendation payload is stored under the provider instance without a category of its own, so the clean-up of category 0 drops it too when the setting changes.",
+   "file": "music_assistant/models/recommendation_payload.py",
+   "line": 217
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found; the earlier passthrough and library label points are settled. One minor point: with two Tidal accounts that have different Dolby Atmos settings, an Atmos track can be levelled with the stereo gain.",
+ "request_id": "server-9624-issue-8250766898",
+ "seconds": 117.747119056,
+ "credits": 126.52048
+}
