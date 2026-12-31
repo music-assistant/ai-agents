@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b1e4c9227acd0d0b6de3ca7e2a5c23473a852b4b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 64,
+   "explanation": "Adding `atmos` to the conflict tokens does not prevent album merging when both editions share a MusicBrainz album, Discogs or TheAudioDB ID: `compare_album_evidence` returns a match before checking versions. Reject an Atmos/stereo conflict before accepting those external IDs and add a regression test."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/tidal/provider.py",
+   "line": 569,
+   "explanation": "Tidal supports multiple instances with independent Atmos settings, but loudness is shared under the `tidal` domain. After this one-time cleanup, an instance with Atmos disabled can store stereo gain under an Atmos edition's ID again, and the Atmos-enabled instance will use that gain in preference to its measured loudness; isolate the mixes or exclude supplied loudness when playing Atmos."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/tidal/media.py",
+   "line": 283,
+   "explanation": "Applying `ARTIST_ALBUMS_LIMIT` before splitting editions lets the provider return more than the project's 100-release cap, as the new test explicitly demonstrates with 140 releases. Count the separately listed Atmos editions toward the limit."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/tidal/media.py",
+   "line": 467,
+   "explanation": "The new synchronous parsing loop processes every group from an artist's potentially large track listing without yielding to the event loop. Make the helper asynchronous and suspend per group so parsing a large discography does not stall playback."
+  }
+ ],
+ "request_id": "server-9624-issue-8250766898",
+ "seconds": 37.04171697799998,
+ "credits": 51.95576
+}
