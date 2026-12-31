@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a9da4f19243da6286105f559b43271b0769b8567",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1953,
+   "explanation": "Capping the requested rest at 250 ms means the CPU budget cannot be enforced when analysis itself exceeds the budget at the slow pace. This is especially problematic when playback starts during a Fast scan, since all extra workers continue processing their current tracks and can exceed the advertised quarter-processor limit for minutes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1793,
+   "explanation": "The worker pool and analysis semaphore are sized from the speed at scan startup, whereas pacing reads the current setting. Switching from Balanced to Fast during a scan therefore removes rests without increasing parallelism, and switching back leaves the raised inference cap in place until the scan ends."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1792,
+   "explanation": "Awaiting `_run_one()` does not guarantee suspension when a filesystem provider becomes unavailable, because it returns immediately in that case. A large remaining library can consequently be drained in one event-loop turn, now with additional configuration lookups per candidate; add `await asyncio.sleep(0)` per iteration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/process.py",
+   "line": 887,
+   "explanation": "`shutil.which(\"nice\")` performs synchronous filesystem checks from `AsyncProcess.start()` on the event loop. Resolve and cache the executable in a worker thread instead, as required by the repository's blocking-I/O standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1932,
+   "explanation": "The new private `_pace_background_scan`, `_get_scan_track_count`, `_get_analysis_step_cap` and `_apply_analysis_step_cap` methods have multiline docstrings with parameter lists. Use single-line summaries for these private methods."
+  }
+ ],
+ "request_id": "server-9621-issue-8239717485",
+ "seconds": 41.080026596999986,
+ "credits": 792.60128
+}
