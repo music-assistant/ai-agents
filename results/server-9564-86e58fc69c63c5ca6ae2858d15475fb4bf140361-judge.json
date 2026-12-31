@@ -6,12 +6,12 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. It has no effect on behaviour.",
+    "reason": "The private method has a multi-line docstring with a parameter list, while the team's guidelines ask for one line on private methods. It is style only.",
     "file": "music_assistant/providers/nugs/__init__.py",
     "line": 875
    },
@@ -21,7 +21,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Several unloads can be scheduled, but the extra ones do no harm: each stores the same error again, and unload_provider skips the teardown once the provider is gone. Nugs.net has no unload code of its own that could run twice, and other providers call the same shared helper.",
+    "reason": "Several unloads can be scheduled, but repeats do no harm: each stores the same error, unload_provider skips an instance that is already gone, and the removal uses pop with a default. Other providers call the same helper without a guard.",
     "file": "music_assistant/mass.py",
     "line": 1475
    },
@@ -31,7 +31,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A later MediaNotFoundError does replace an earlier AudioError, but only when a different kind of failure comes last among the few items tried. A queue of tracks that all fail on the lapsed subscription normally reports the right error, items already marked unavailable don't hide it, and the provider also stores the subscription error when it unloads. The result is a less specific message, as before this PR.",
+    "reason": "A later MediaNotFoundError does replace the AudioError, but only when a queue mixes both failures and nothing in it can start. The user then gets the generic message, as before this PR, and the lapsed subscription is still recorded as the provider's error.",
     "file": "music_assistant/controllers/player_queues/controller.py",
     "line": 4035
    }
@@ -39,9 +39,8 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Skip a Nugs.net track with a lapsed subscription without marking it unavailable, and give the player the next playable track.",
+    "point": "Skip a track that needs a lapsed subscription without marking it unavailable, and give the player the next playable track.",
     "raised_by": [
-     "pullreview-6540098044",
      "review-5081930716"
     ],
     "settled_by": [
@@ -50,42 +49,38 @@
     "status": "waived"
    },
    {
-    "point": "Update the player queues README for how a missing subscription is handled.",
+    "point": "Update the player queues README to describe how a missing subscription is handled.",
     "raised_by": [
-     "pullreview-6540098044",
      "review-5081930722"
     ],
     "settled_by": [
      "issue-8250830618"
     ],
-    "status": "addressed"
+    "status": "waived"
    },
    {
-    "point": "Remember skipped tracks separately for each track they follow, so preparing ahead doesn't hand the player a blocked track.",
+    "point": "Remember skipped tracks separately for each track they follow.",
     "raised_by": [
-     "pullreview-6540566593",
      "review-5082327293"
     ],
     "settled_by": [
      "issue-8250830618"
     ],
-    "status": "addressed"
+    "status": "waived"
    },
    {
-    "point": "Pressing Next should skip past tracks that need a lapsed subscription instead of stopping playback.",
+    "point": "Have Next skip past tracks that need a lapsed subscription, and add a test for it.",
     "raised_by": [
-     "pullreview-6540566593",
      "review-5082327300"
     ],
     "settled_by": [
      "issue-8250830618"
     ],
-    "status": "addressed"
+    "status": "waived"
    },
    {
-    "point": "With repeat all on, the search for the next track keeps returning to an unplayable first track.",
+    "point": "With repeat all on, continue the search from the track just tried instead of returning to the first track.",
     "raised_by": [
-     "pullreview-6540566593",
      "review-5082327305"
     ],
     "settled_by": [
@@ -101,7 +96,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @teancom! The subscription error is clear both when Nugs.net loads and when playback starts, and the simpler queue change lets users see why playback failed without needing a queue redesign. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @teancom! This looks good. Users get a clear explanation when their Nugs.net subscription has lapsed, both when the provider loads and when they try to play a track. Missing subscription dates no longer prevent playback.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -115,9 +110,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the lapsed-subscription error is reported at load and at playback start. Only two minor points remain, and the earlier queue points are fixed or waived by the maintainers' simpler approach."
+  "summary": "The lapsed-subscription error is clear at load and at playback start, and no changes are requested. Only two minor points remain."
  },
- "request_id": "server-9564-push-86e58fc69c63",
- "seconds": 116.77503719100002,
- "credits": 83.60302
+ "request_id": "server-9564-refresh-86e58fc69c63-2612311010",
+ "seconds": 143.258036476,
+ "credits": 82.99134
 }
