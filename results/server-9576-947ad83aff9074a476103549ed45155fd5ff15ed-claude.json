@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "947ad83aff9074a476103549ed45155fd5ff15ed",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 58,
+   "explanation": "Still open: hiding a library track stores only its library ID, and `remove_item_from_library` deletes the provider mappings without converting that entry. Plays stored under a service ID then count again, and restoring by service ID no longer finds the entry.",
+   "fix": "Convert the hidden entry to its service IDs before the mappings are deleted, or get a maintainer's agreement to accept this limitation."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 16,
+   "explanation": "Still open: for every play, the filter goes through the user's hidden entries and does mapping lookups for each one, so the cost grows with plays times hidden tracks. All-time statistics on a large history could hold up the shared SQLite connection, and no timings have been shared.",
+   "fix": "Resolve the hidden list to a set of (user, provider, item) keys once per query and exclude plays with an indexed lookup, or share timings for a large history with a sizeable hidden list."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 30,
+   "explanation": "`hidden_at` is documented as ISO 8601, but SQLite's `CURRENT_TIMESTAMP` gives `YYYY-MM-DD HH:MM:SS` in UTC without a timezone. A client that parses it as local time shows the wrong moment.",
+   "fix": "Return a Unix timestamp like the other tables, or an ISO string with an explicit UTC offset."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/mcp_server/test_mcp_server.py",
+   "line": 406,
+   "explanation": "Still open: the non-track test only calls `hide_from_statistics`, so losing the same check in `show_in_statistics` would go unnoticed.",
+   "fix": "Run the test for both tools."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring says `InvalidDataError` is raised for an unsupported media type, but `hide_track` takes no media type and never raises it. The private `_resolve_track_identity` also has a parameter list where one line is enough.",
+   "fix": "Remove the `:raises InvalidDataError:` line and shorten the private docstring to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The filter names the `play_history` columns by table name, and the one query that aliases the table keeps that same name, so the correlated lookup resolves at every place it is used.",
+   "file": "music_assistant/controllers/statistics/rankings.py",
+   "line": 195
+  },
+  {
+   "fact": "The seasonal wrap reads plays through the shared filtered fragments. Its only direct `play_history` read finds when the history starts, which decides whether a comparison is possible and counts no plays.",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 311
+  },
+  {
+   "fact": "The merge copies hidden entries with `INSERT OR IGNORE` before deleting the source's entries, so a user who hid both tracks does not break the merge.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5115
+  },
+  {
+   "fact": "The new table needs no migration step: tables are created on every start before the migration runs, and the merged music `DB_SCHEMA_VERSION` is 78, above the 77 shown in the diff.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 368
+  }
+ ],
+ "unread": [],
+ "summary": "Two earlier problems remain open: hidden library tracks count again after library removal, and the per-play filter has no timings for a large history. There are also three minor points.",
+ "request_id": "server-9576-push-947ad83aff90",
+ "seconds": 101.76601508299998,
+ "credits": 114.3318
+}
