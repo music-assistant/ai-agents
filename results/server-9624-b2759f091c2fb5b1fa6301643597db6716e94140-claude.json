@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b2759f091c2fb5b1fa6301643597db6716e94140",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/tidal/api_client.py",
+   "line": 183,
+   "explanation": "The docstrings of the private methods `_request` and `_handle_response` grew from one line to several, with the same parameter text in both. The review guidelines keep private-method docstrings to one line without parameter lists.",
+   "fix": "Keep both docstrings to one line and, if needed, explain `retry_api_error` in a short comment where the error is raised."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Tidal stream details can now carry the id of the stereo track Tidal answered with. Play reports still match, because on_played gets the id from the media item's provider mapping, the id register_stream normally uses too.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4595
+  },
+  {
+   "fact": "Loudness lookups before playback use the item id of the stream details, so values of a stereo answer stay under the stereo track and are not used for the Atmos mix.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2584
+  },
+  {
+   "fact": "The stream's format is only written to a library mapping with the same item id, so a stereo answer under another track id leaves the Atmos edition's mapping unchanged.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 527
+  },
+  {
+   "fact": "The new atmos token only blocks a match when the version tokens of two albums differ. Two editions with equal tokens return a match before that check.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1241
+  },
+  {
+   "fact": "Listing fills and extensions all compare the combined generation, so a drop of all listings also stops work in flight from being kept.",
+   "file": "music_assistant/controllers/music/listing_cache.py",
+   "line": 341
+  },
+  {
+   "fact": "retry_api_error defaults to True, so every Tidal request other than the Atmos stream request keeps its retries.",
+   "file": "music_assistant/providers/tidal/api_client.py",
+   "line": 181
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point about docstring style. Loudness of a stereo answer is now kept apart from the Atmos edition, and parsing an artist's listing gives other tasks a chance to run.",
+ "request_id": "server-9624-issue-8253005975",
+ "seconds": 145.007994554,
+ "credits": 170.94318
+}
