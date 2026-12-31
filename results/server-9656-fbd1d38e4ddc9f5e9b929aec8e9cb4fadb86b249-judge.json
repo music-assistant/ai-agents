@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fbd1d38e4ddc9f5e9b929aec8e9cb4fadb86b249",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "take() now also drops the read ahead when is_valid() is false. That includes a changed channel count: a 5.1 or 7.1 source whose player gained or lost a group member. Before, only a failed read or a stream error dropped it. The streams README (lines 931-932) still says such an item keeps the layout it is read in, which is no longer true. The second README passage named (lines 1121-1125) still holds in normal use, as the read ahead now waits before the buffer loses its start. No test covers a change of members during the read ahead.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1003
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both options are now always offered and only the default depends on the server, so the comment is out of date. It has no effect on behaviour.",
+    "file": "music_assistant/constants.py",
+    "line": 675
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8267281960"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The defaults stay the same, and the tests cover the new smart crossfade behaviour. There's one mismatch with the streams README to sort out.\n\n**Requested changes**\n\n1. [PROBLEM] When the player's channel count changes, Music Assistant discards the audio it already read for the next track, contrary to the README (see the comment on `audio.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1003,
+    "body": "[PROBLEM] If a player joins or leaves a group while Music Assistant is preparing a crossfade and that changes the channel count for a 5.1 or 7.1 track, Music Assistant now reads the next track again using the new channel layout. The streams README (line 931) says the track keeps the layout it was first read in. Either keep the audio already read when only the channel count changes, or update the README in this PR to describe the new behaviour.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "network speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the read ahead is now dropped when the player's channel count changes, which the streams README contradicts. The author tested this commit on a WiiM Pro."
+ },
+ "request_id": "server-9656-issue-8267282626",
+ "seconds": 79.37725148200002,
+ "credits": 97.1556
+}
