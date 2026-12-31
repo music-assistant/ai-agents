@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b7aec7a2876f4ac68f56e22ddcfbaf5d9659d1ee",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1080,
+   "explanation": "Switching from lossless 24-bit playback to MP3 before Sendspin renegotiates the preferred format can feed 24-bit PCM into Mp3Encoder, which always interprets its input as 16-bit samples. Require a 16-bit negotiated format before selecting MP3, or convert the PCM explicitly, to avoid corrupted audio and incorrect timing."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/config/troubleshoot/player.py",
+   "line": 580,
+   "explanation": "The troubleshooter now offers changes to the underlying protocol's radio and live-source quality settings, but the Squeezelite bridge selects its codec using output_codec, which reads only the general playback quality. These changes can alter standalone playback without fixing grouped playback; expose only settings the bridge actually follows or resolve the codec using output_codec_for."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/squeezelite/test_sendspin_bridge.py",
+   "line": 1939,
+   "explanation": "The MP3 frame-count assertion uses BLOCK_FRAMES imported from bridge_flac. Both encoders currently use 1152 frames, but the MP3 test should use the MP3 encoder's constant so an independent FLAC change cannot invalidate it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/bridge_mp3.py",
+   "line": 121,
+   "explanation": "The new private _encode_block method has a multiline docstring with a parameter list. Use a single-line description as required by the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1249,
+   "explanation": "The new private _encode method has a lengthy docstring describing internal threading and serialization details. Reduce it to one line and keep any necessary implementation rationale beside the relevant code."
+  }
+ ],
+ "request_id": "server-9605-issue-8238922412",
+ "seconds": 35.818709612000006,
+ "credits": 55.20488
+}
