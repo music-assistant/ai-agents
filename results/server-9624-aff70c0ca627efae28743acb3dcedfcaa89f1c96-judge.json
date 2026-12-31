@@ -1,0 +1,151 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "aff70c0ca627efae28743acb3dcedfcaa89f1c96",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A stereo answer for an Atmos edition carries the stereo track's id, so the exact id match on the requested mapping fails: its stored format isn't updated, and analysis from that play isn't found through it. Playback and volume levelling still work, and the id change was accepted earlier as the way to keep loudness apart.",
+    "file": "music_assistant/providers/tidal/streaming.py",
+    "line": 143
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstrings of the private methods _request and _handle_response grew to several lines with the same parameter text. The review guidelines count that as a minor style point.",
+    "file": "music_assistant/providers/tidal/api_client.py",
+    "line": 183
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No stereo request is sent into a rate limit. When the Atmos request gives up on one, the shared cooldown is over 60 seconds (80 or more after five attempts), or the caller skips rate limit waits and fails on any cooldown. The stereo call then fails at the throttler before it is sent, and that error still carries the rate limit message.",
+    "file": "music_assistant/helpers/throttle_retry.py",
+    "line": 424
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A Dolby Atmos switch in the Tidal settings, off by default. Off: Tidal works as it does now.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/provider.py:155; tests/providers/tidal/test_provider.py:122 (off by default) and tests/providers/tidal/test_streaming.py:815 (stereo stream with the switch off)"
+   },
+   {
+    "requirement": "On: the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, listed next to the stereo edition.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/parsers_v2.py:146 and :209, music_assistant/providers/tidal/media.py:470; tests/providers/tidal/test_media.py:881 and :911"
+   },
+   {
+    "requirement": "The Atmos edition stays a separate version and is not merged with the stereo edition.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/compare.py:64; test_editions_do_not_match in tests/providers/tidal/test_atmos.py"
+   },
+   {
+    "requirement": "It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo.",
+    "status": "met",
+    "evidence": "The stream is declared as six channels (music_assistant/providers/tidal/atmos.py:47, tests/providers/tidal/test_streaming.py:776) and the existing audio pipeline handles surround and the stereo mix (music_assistant/helpers/ffmpeg.py:1462). The PR description reports testing both outputs on virtual players."
+   },
+   {
+    "requirement": "Only the 5.1 mix inside the Atmos stream is decoded (lossy, 768 kbps); the height channels are not played.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/atmos.py:47; tests/providers/tidal/test_streaming.py:776"
+   },
+   {
+    "requirement": "Frontend: the Dolby Atmos mark in lists and on cards.",
+    "status": "not-applicable",
+    "evidence": "Separate frontend task, ticked in the backlog item (music-assistant/frontend#3880)."
+   },
+   {
+    "requirement": "Later: a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed.",
+    "status": "not-applicable",
+    "evidence": "A separate later task in music-assistant/backlog#791; the PR description says it is not part of this PR."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Send the original Atmos stream to players that support passthrough, or move that to a follow-up.",
+    "raised_by": [
+     "review-5104948256"
+    ],
+    "settled_by": [
+     "review-5104960823"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Update the label and audio format of Atmos editions already in the library when the setting changes.",
+    "raised_by": [
+     "review-5104948258"
+    ],
+    "settled_by": [
+     "review-5107792661"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Don't save the loudness Tidal supplies for the stereo mix under the Atmos edition.",
+    "raised_by": [
+     "review-5108148095"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the server's loudness measurement of a stereo stream from being used for the Atmos mix, and add a test for it.",
+    "raised_by": [
+     "review-5108520612"
+    ],
+    "settled_by": [
+     "review-5108802893"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Let other tasks run while an artist's full track list is processed.",
+    "raised_by": [
+     "review-5108520616"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and covers the server work planned for music-assistant/backlog#791.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server part of music-assistant/backlog#791: the Dolby Atmos switch, Atmos editions as their own version and decoded 5.1 playback. Passthrough is a later task.",
+    "draft": null
+   }
+  },
+  "summary": "No changes needed: the server part of the backlog item is met and the earlier points are fixed or waived. Two minor points remain, and the rate limit concern doesn't hold because the shared cooldown stops the second request."
+ },
+ "request_id": "server-9624-issue-8253467329",
+ "seconds": 95.018193,
+ "credits": 85.91646
+}
