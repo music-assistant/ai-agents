@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "44c9e628417103a4c673099a4fc23cfff29de587",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A provider only moves to a worker when the pool returns a link. With no paired worker the pool has no links, so analysis takes the existing local path.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 282
+  },
+  {
+   "fact": "Providers that don't set takes_analysis_audio, such as loudness and AcoustID, return before any worker code when audio is fed, so they still get the stream's PCM on the server.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 335
+  },
+  {
+   "fact": "Finalizing now removes a session only if it is still the one that was finalized. A normal local session is still removed, and a newer session with the same id is kept.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 438
+  },
+  {
+   "fact": "A cancelled start only cancels providers that had already accepted the session, then raises the cancellation again, so callers still see it.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2268
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: the encrypted link, the storage of paired workers and the handover of tracks hold up, and analysis stays on the server when no worker is paired. The four points raised in earlier reviews are fixed in this code.",
+ "request_id": "server-9642-issue-8262401176",
+ "seconds": 166.70454151799998,
+ "credits": 128.39642
+}
