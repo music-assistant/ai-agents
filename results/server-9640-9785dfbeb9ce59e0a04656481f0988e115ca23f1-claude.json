@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9785dfbeb9ce59e0a04656481f0988e115ca23f1",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4969,
+   "explanation": "This comment still says the whole album plays at this gain, but the tracks now share only the estimate and each one applies its own limit. In an album that mixes stereo and 5.1 tracks the gains can differ by up to 7.66 dB.",
+   "fix": "Say that the whole album plays from this estimate and nothing corrects it, so each track limits it to its mastered level."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The limit is the size of the stereo fold offset, which is 0 dB for mono and stereo, so those album tracks keep the old limit of 0 dB.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 973
+  },
+  {
+   "fact": "A 5.1 or 7.1 stream lowers the gain by the part of the fold it did not pass, so the higher limit ends at 0 dB there and never plays the track louder than mastered.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6779
+  },
+  {
+   "fact": "The run hands on the estimate from before the limit and each track applies its own limit, so a stereo track no longer lowers the 5.1 tracks after it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4844
+  },
+  {
+   "fact": "The other caller of _get_album_run_gain only checks whether the result is None, so returning a tuple instead of a float is safe there.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2673
+  },
+  {
+   "fact": "The new album_estimate parameter of get_or_create defaults to None, so callers that pass only a start gain behave as before.",
+   "file": "music_assistant/controllers/streams/item_gain.py",
+   "line": 234
+  }
+ ],
+ "unread": [],
+ "summary": "The new first-listen limit works for stereo, 5.1 and 7.1 album tracks in any order, and the README and module description now match it. One minor point: a code comment still describes a single gain for the whole album.",
+ "request_id": "server-9640-issue-8254308657",
+ "seconds": 55.61655429699999,
+ "credits": 64.204
+}
