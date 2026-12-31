@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fa692de65856c6ac9eb372a1c9461ec1ab07179d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 87,
+   "explanation": "If the user first picks an account server that fails and then chooses to enter the address, network discovery has never run. The address form then opens with an empty IP on a new setup, while choosing that option straight away prefills the discovered server.",
+   "fix": "Run `_discover_servers` when the user switches to entering an address and discovery hasn't run yet."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 598,
+   "explanation": "The new private helpers here (`_get_machine_id`, `_account_server_resources`, `_find_account_server`, `_connection_urls`, `_connect_verified`) and `_choose_account_server` in `setup_flow.py` have multi-line docstrings with parameter lists. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten each to one line and leave the reasoning in the existing inline comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Setups stored before this change have no `server_id`, so the lookup returns None and they keep connecting by address.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 376
+  },
+  {
+   "fact": "`resolve_server_auth_token` keeps its signature, errors and token choice after the refactor, so its callers in the provider and in `get_section_info` behave as before.",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 241
+  },
+  {
+   "fact": "The notification websocket now uses `_verify_ssl`, which equals the stored certificate setting for HTTPS address setups. It is True for plain HTTP, where there is no certificate to verify.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 1462
+  },
+  {
+   "fact": "Plex Connect takes the host, port and protocol from the provider's `_baseurl`, which is also set for account servers, so its timeline uses the address that was actually connected.",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 108
+  },
+  {
+   "fact": "Remote and Relay addresses are filtered to HTTPS before any connection attempt, so the token only goes over plain HTTP to addresses plex.tv lists as local.",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 679
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: existing address setups keep working, and remote and Relay connections only use HTTPS. Two minor points remain, about address prefill after a failed server choice and docstring style.",
+ "request_id": "server-9058-push-fa692de65856",
+ "seconds": 140.59255734200002,
+ "credits": 123.44624
+}
