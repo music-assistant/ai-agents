@@ -10,9 +10,9 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The code path is real: `_request` raises ProviderUnavailableError for a 501 and a plain InvalidDataError for a non-JSON success page, and neither triggers the chat fallback. The finding names no service that answers an unsupported `/responses` path this way, though. The usual replies (4xx, a refused key, a success status with a JSON error object) are handled and tested. Treating 501 as unsupported would be optional hardening.",
+    "reason": "The code does behave this way: a 501 raises ProviderUnavailableError and a non-JSON 200 raises a plain InvalidDataError, so neither falls back to chat completions. But the usual ways a service lacks this path or tool (4xx, a refused key, a JSON error object with status 200) are all handled, and nothing shows a real service that answers with a 501 or a non-JSON 200 here. Treating 5xx as an outage is deliberate and tested. Handling 501 would be optional hardening.",
     "file": "music_assistant/providers/openai_compatible/helpers.py",
-    "line": 178
+    "line": 500
    },
    {
     "ids": [
@@ -20,9 +20,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A model is only remembered when the same prompt then succeeds through chat completions, so a refusal that affects both requests is not cached. The remaining case needs a prompt that fits without the search tool but not with it, which is unlikely for short radio section prompts. The fallback is logged with its HTTP status and resets on reload.",
+    "reason": "A model is only remembered after the same prompt succeeds through chat completions, so a prompt that is refused there too is raised and not remembered. That leaves a prompt that fails only because of the small search tool definition, which is unlikely with short AI Radio prompts. The switch is logged and lasts until the provider reloads, which is the documented design.",
     "file": "music_assistant/providers/openai_compatible/helpers.py",
-    "line": 187
+    "line": 184
    },
    {
     "ids": [
@@ -30,7 +30,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Force means the model must search, and one completed search meets that. A model can run several searches and answer from those that worked, so rejecting the whole reply over one failed search would drop usable clips. A reply with no completed search already raises, and that is tested.",
+    "reason": "Force means the model must search, and one completed search meets that. The whole response must also have status completed. A model can retry or search again after one failed search, so rejecting every mixed result would throw away usable, researched answers. A reply with no completed search already raises, and a test covers that.",
     "file": "music_assistant/providers/openai_compatible/helpers.py",
     "line": 192
    }
@@ -38,7 +38,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Try the reworked version on the Azure endpoint with an `allow` and a `force` segment, as it was not run against a live service.",
+    "point": "Try the reworked version on the Azure endpoint with an allow and a force segment. The author reports that both worked on the current head; the maintainer hasn't responded yet.",
     "raised_by": [
      "issue-8257843543"
     ],
@@ -46,7 +46,7 @@
     "status": "open"
    },
    {
-    "point": "Take the part about the `/responses` address out of the documentation PR.",
+    "point": "Take the `/responses` address part out of the docs PR. The author says they will do this.",
     "raised_by": [
      "issue-8257843543"
     ],
@@ -54,30 +54,33 @@
     "status": "open"
    },
    {
-    "point": "Fall back to chat completions when `/responses` refuses an API key with a 401 or 403, and update the test.",
+    "point": "Fall back to chat completions when `/responses` refuses an API key with a 401 or 403.",
     "raised_by": [
-     "pullreview-6576132164",
      "review-5110712542"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6576243518"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Log a warning with the model and the reason when the provider stops asking a model to search the web.",
+    "point": "Log a warning with the reason when a model is no longer asked to search the web.",
     "raised_by": [
-     "pullreview-6576132164",
      "review-5110712547"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6576243518"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Keep the service's error text, which can include part of the prompt, out of the new warning.",
+    "point": "Keep the service's error text, which can quote the user's prompt, out of the new warning.",
     "raised_by": [
-     "pullreview-6576243518",
      "review-5110808486"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6576852356"
+    ],
     "status": "addressed"
    }
   ],
@@ -87,7 +90,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @davidfi01! This looks good, and all three earlier requests are fixed. The provider still falls back to chat completions when the search service rejects an API key and logs a warning when it stops asking a model to search. That warning now uses a fixed explanation and the HTTP status when available, so it no longer risks logging part of the user's prompt.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @davidfi01! This looks good, and all three earlier requests are fixed. The provider now falls back to chat completions when the search service rejects an API key, and the warning explains why it stopped asking a model to search without logging any of the user's prompt.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -101,9 +104,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed in the code, and all earlier requested changes are fixed. A maintainer's requests for a live run on Azure and a documentation update are still open."
+  "summary": "No changes are needed: the search fallback works as designed and the three earlier requests are fixed. The author reports a successful live run on the current head."
  },
- "request_id": "server-9481-push-d78a7e22855d",
- "seconds": 53.58634081099996,
- "credits": 46.30796
+ "request_id": "server-9481-refresh-d78a7e22855d-2612312159",
+ "seconds": 46.369701629999895,
+ "credits": 41.63442
 }
