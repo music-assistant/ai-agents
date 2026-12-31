@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3029de9010eacaac0f40b718305b6b878a473832",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 21,
+   "explanation": "The exclusion set expands library tracks to provider instances but not provider domains. Plays recorded under a domain such as `spotify` still count when the mapping's instance is `spotify-abc`, even though rankings resolve those plays to the hidden library track. Include domain identities using the same resolution precedence as `PROVIDER_MAPPING_JOIN`."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 55,
+   "explanation": "The exclusion lookup ignores media type, so hiding library track 1 also excludes library radio station or audiobook 1 from rankings, play counts and activity statistics. Carry `media_type` through every exclusion branch and match it against the history row."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 161,
+   "explanation": "The hidden list is unbounded (`limit=0`), but the loop deserializes images and constructs mappings without yielding to the event loop. Add a cooperative yield per item as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring advertises an `InvalidDataError` for unsupported media types, but this command accepts no media-type argument and always stores a track. Remove the misleading exception documentation."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 181,
+   "explanation": "The private `_resolve_track_identity` method has a multiline docstring with parameter and return documentation. Reduce it to a single sentence describing the identity resolution."
+  }
+ ],
+ "request_id": "server-9576-push-3029de9010ea",
+ "seconds": 30.277133347000017,
+ "credits": 46.87324
+}
