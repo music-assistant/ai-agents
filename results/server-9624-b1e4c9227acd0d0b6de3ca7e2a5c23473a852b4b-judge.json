@@ -1,0 +1,149 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1e4c9227acd0d0b6de3ca7e2a5c23473a852b4b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Tidal allows several accounts, each with its own Atmos switch, but supplied loudness is stored under the shared tidal domain. An account with the switch off stores the stereo gain under the Atmos edition's id. The other account's Atmos stream has no loudness of its own, so it takes that value and is never measured. The clean-up only runs when the setting changes. It needs two accounts with different settings and only affects volume, so it is not critical.",
+    "file": "music_assistant/providers/tidal/streaming.py",
+    "line": 137
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Tidal albums carry only a barcode, not a MusicBrainz, Discogs or TheAudioDB id, so this early match does not apply when a Tidal edition is added. A shared release id is deliberately treated as authoritative for every version token, and MusicBrainz treats an Atmos mix as a recording of its own. Shared barcodes are covered by the new tests.",
+    "file": "music_assistant/helpers/compare.py",
+    "line": 285
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The cap exists to bound requests to the service, and paging still stops at 100 album groups. The Atmos editions come from pages already fetched, so no extra request is made, and the new test checks that the page count stays the same.",
+    "file": "music_assistant/providers/tidal/media.py",
+    "line": 283
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loop does not suspend, but the same synchronous parsing loop was already in get_artist_tracks. This PR moves it into a helper and, with the switch on, adds only the Atmos editions.",
+    "file": "music_assistant/providers/tidal/media.py",
+    "line": 467
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A Dolby Atmos switch in the Tidal settings, off by default.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/provider.py:155; test_dolby_atmos_is_off_by_default in tests/providers/tidal/test_provider.py"
+   },
+   {
+    "requirement": "With the switch off, Tidal works as it does now.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/streaming.py:174 still asks for the stereo version; test_stereo_stream and test_parse_stereo_edition cover the switch being off"
+   },
+   {
+    "requirement": "With the switch on, the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/atmos.py:33 and music_assistant/helpers/compare.py:64; test_parse_atmos_edition and test_editions_do_not_match"
+   },
+   {
+    "requirement": "The Atmos edition is listed next to the stereo edition.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/media.py:461; test_get_artist_albums_lists_atmos_editions and test_get_artist_tracks_atmos_edition"
+   },
+   {
+    "requirement": "It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/streaming.py:111 returns a six-channel format, which the existing multi-channel stream code handles; test_stream_of_an_atmos_edition covers the stream details"
+   },
+   {
+    "requirement": "Only the 5.1 mix inside the Atmos stream is decoded (lossy, 768 kbps); the height channels are not played.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/atmos.py:47"
+   },
+   {
+    "requirement": "Frontend: the Dolby Atmos mark in lists and on cards.",
+    "status": "not-applicable",
+    "evidence": "Covered by music-assistant/frontend#3880, ticked in the backlog item"
+   },
+   {
+    "requirement": "Later: a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed.",
+    "status": "not-applicable",
+    "evidence": "A separate later task in music-assistant/backlog#791; the PR description says it is not part of this PR"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Send the original Atmos stream to players that support passthrough, or move that to a follow-up.",
+    "raised_by": [
+     "review-5104948256",
+     "pullreview-6568817414"
+    ],
+    "settled_by": [
+     "review-5104960823"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Update the version label and audio format of Atmos editions already in the library when the setting changes, or document the limitation.",
+    "raised_by": [
+     "review-5104948258",
+     "pullreview-6568817414",
+     "pullreview-6569160706"
+    ],
+    "settled_by": [
+     "review-5107792661"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This covers the planned work for music-assistant/backlog#791, with one change needed for volume levelling across Tidal accounts.\n\n**Requested changes**\n\n1. [PROBLEM] When two Tidal accounts have different Atmos settings, one can cause the other to play the Atmos mix at the wrong volume (see the comment on `streaming.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/tidal/streaming.py",
+    "line": 137,
+    "body": "[PROBLEM] Playing an Atmos edition with Atmos turned off saves the stereo mix's loudness for that edition. All Tidal accounts share that value, so an account with Atmos turned on then plays the mix at the wrong volume and the server never measures it. Don't save the loudness Tidal supplies when it returns the stereo mix for an Atmos edition.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server part of music-assistant/backlog#791: the Dolby Atmos switch, Atmos editions as their own version, and decoded 5.1 playback. Passthrough stays a later task.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: with two Tidal accounts on different Atmos settings, the stereo gain can be applied to the Atmos mix. The parts of the spec this PR covers are met."
+ },
+ "request_id": "server-9624-issue-8250766898",
+ "seconds": 116.27667873399997,
+ "credits": 99.59812
+}
