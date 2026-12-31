@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "70007dd45a359a33c52022ac5be769386139ea41",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/passthrough.py",
+   "line": 276,
+   "explanation": "The spec says a player with Atmos passthrough gets the Tidal stream untouched, at playback speed. Passthrough still only accepts local files of non-streaming providers, so such a player gets the decoded 5.1 mix without the Atmos layer, and the description doesn't say this part is left out.",
+   "fix": "Add the paced passthrough for Tidal Atmos streams, or move that point to a follow-up in the issue and say so in the description."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/tidal/provider.py",
+   "line": 167,
+   "explanation": "Atmos editions already in the library keep their old name and version after the switch changes: the next sync finds the row by its Tidal id, and `_library_item_needs_update` compares neither version nor audio format. Turned on, they stay unmarked; turned off, they keep saying Dolby Atmos while playing stereo.",
+   "fix": "Let the library sync update a row when the version or audio format of this provider's item changed, or refresh the affected Tidal rows when the switch changes."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/tidal/provider.py",
+   "line": 168,
+   "explanation": "The assembled listings (`CACHE_CATEGORY_LISTINGS`, grouped by item uri) aren't cleared, so an artist or album page opened just before the change can show the old editions for up to 15 minutes.",
+   "fix": "Also drop the cached listings that hold Tidal items when the switch changes."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/tidal/streaming.py",
+   "line": 136,
+   "explanation": "Loudness is stored per domain, so two Tidal accounts with different switch settings share it. If the account with Atmos off plays an Atmos edition, its stereo loudness is stored and then used for the 5.1 mix on the other account, which plays at the wrong level.",
+   "fix": "Don't store or reuse the supplied loudness of an Atmos edition across accounts whose settings differ."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`delete_provider_loudness` is a new method and its only caller is the Tidal provider, so existing loudness callers are unchanged.",
+   "file": "music_assistant/providers/tidal/provider.py",
+   "line": 174
+  },
+  {
+   "fact": "The delete is limited to the provider's own key and the two loudness domains, so other providers and other analysis, such as smart fades, are kept.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1008
+  },
+  {
+   "fact": "`atmos_apart` defaults to False and the Tidal listings pass the switch, so the grouping is unchanged while the switch is off.",
+   "file": "music_assistant/providers/tidal/quality_variants.py",
+   "line": 62
+  },
+  {
+   "fact": "ffmpeg only gets a forced input format for PCM, so declaring the MP4 stream as E-AC-3 still lets it detect the container itself.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1115
+  }
+ ],
+ "unread": [],
+ "summary": "One critical point: the Atmos passthrough from the spec is missing. One problem with Atmos editions already in the library, and two minor points.",
+ "request_id": "server-9624-issue-8240449812",
+ "seconds": 195.17770073199998,
+ "credits": 192.17752
+}
