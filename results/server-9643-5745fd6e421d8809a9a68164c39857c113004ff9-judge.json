@@ -12,38 +12,41 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Only viewOffset sets the position. With some chapters played and no offset, the helper returns (False, 0), and select_resume_point uses that 0 over Music Assistant's saved position when Plex's timestamp is newer. No test covers this. It counts as a problem, not a critical: it only happens when no chapter holds an offset, and the old code did not resume correctly there either. The cited principle was not found in the repository's standards, so this rests on the code alone.",
+    "reason": "Played chapters only affect fully_played, so a multi-file book with some chapters played and no viewOffset returns (False, 0). select_resume_point picks that zero when Plex's timestamp is newer, and the book restarts. This was already raised as a problem on this same head commit and the code is unchanged, so it keeps that severity.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 2359
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The completion check does include tracks without playable media, which the chapter and stream builders skip. A track without media in an audiobook is unusual, though, and finishing the book in Music Assistant marks the whole album as played in Plex.",
+    "reason": "The completion check does count tracks without playable media, which the chapter and stream builders skip. Such a track inside an otherwise finished book is rare, and finishing the book in Music Assistant calls markPlayed on the whole album, so the effect in normal use is small.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 2359
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "A multi-file audiobook can restart from the beginning when some chapters have played but none has a saved position. Fall back to the end of the last played chapter and add a test.",
+    "raised_by": [
+     "pullreview-6575188037",
+     "review-5110029739"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @luismanuel001! The chapter completion check and the conversion to UTC look good. There's one more case to fix before listeners can reliably pick up where they left off.\n\n**Requested changes**\n\n1. [PROBLEM] A multi-file audiobook can still restart from the beginning if the listener stops right at the end of a chapter (see the comment on `music_assistant/providers/plex/__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/plex/__init__.py",
-    "line": 2359,
-    "body": "[PROBLEM] When a listener finishes a chapter and stops, Plex can mark some chapters as played without saving a position within any of them. This returns a position of zero, so if Plex has the newer timestamp, Music Assistant uses that instead of its saved position and starts the book over. Fall back to the end of the last played chapter and add a test where some chapters have played but none has a saved position.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @luismanuel001! The chapter completion check and the conversion to UTC look good. The resume issue we raised on this commit is still open.\n\n**Requested changes**\n\n1. [PROBLEM] When Plex marks some chapters of a multi-file audiobook as played but saves no position in any chapter, Music Assistant gets a position of zero and restarts the book if Plex's progress is newer than its own. In `music_assistant/providers/plex/__init__.py:2359`, use the end of the last played chapter as the fallback and add a test for this case.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -56,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: a multi-file audiobook with played chapters but no saved offset can still restart from the beginning. The completion check and the UTC conversion are otherwise sound."
+  "summary": "The completion check and UTC conversion are correct. One problem already raised on this commit is still open: a multi-file book can restart when chapters have played but none has a saved position."
  },
- "request_id": "server-9643-push-5745fd6e421d",
- "seconds": 52.50752164299996,
- "credits": 38.1625
+ "request_id": "server-9643-refresh-5745fd6e421d-2612311437",
+ "seconds": 36.38158667200001,
+ "credits": 39.75924
 }
