@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f02170cdfdb7bae96d5537133ca0563321d33708",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 58,
+   "explanation": "Hiding a library track stores only its library id and discards the provider reference the caller passed. `remove_item_from_library` deletes the provider mappings without touching the hidden list, so when the track is later removed from the library its provider-recorded plays count again, a re-added track gets a new id and is no longer hidden, and the old row is orphaned. Keep the provider identities with the entry, or convert the row to them on removal, and add a test.",
+   "principle": "Related/child rows must be explicitly handled on delete, as the DB has no cascade delete; the spec also requires a track to be hideable whether or not it is in the library.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3327#discussion_r2905335902"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 165,
+   "explanation": "The `ItemMapping` is built without `available`, so it defaults to available, and `_refresh_item_references` only narrows that flag when a provider mapping exists. A hidden non-library track whose provider was removed or is offline is therefore listed as available; set `available=provider in available_providers` as `_get_top_items` does.",
+   "principle": "Review for correctness and consistency with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 30,
+   "explanation": "`hidden_at` is filled by SQLite `CURRENT_TIMESTAMP`, which yields `YYYY-MM-DD HH:MM:SS` in UTC without a timezone marker, so the comment calling it ISO 8601 is misleading and clients may parse it as local time. Store a Unix timestamp like the neighbouring `favorites` and `play_history` tables, or return an explicit UTC offset.",
+   "principle": "Review for correctness and consistency with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 282,
+   "explanation": "The MCP tool passes only the name to `hide_track` and drops the image of the item it just fetched. A track outside the library that is hidden this way has no artwork in the hidden list, because `_refresh_item_references` only fills in artwork for library items.",
+   "principle": "A change should fully cover its linked issue, which asks for name and image to be stored so the list can show a track that is not in the library.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring says `InvalidDataError` is raised for an unsupported media type, but the method has no media type parameter and never raises that error. Remove the line.",
+   "principle": "Docstrings must tell the caller accurately what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 106,
+   "explanation": "This second delete is redundant: the resolved identity only differs from the caller's when it resolved to a library item through a provider mapping, and the mapping-based purge right below already deletes that same row. Dropping this block and its four-line comment leaves the behavior unchanged.",
+   "principle": "Prefer the simplest solution that works.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "scripts/perf/statistics_query_benchmark.py",
+   "line": 391,
+   "explanation": "The new `--hidden-counts` option runs three scenarios per data size by default and changes the report layout to `scenarios`, but the statistics benchmark section of `scripts/perf/README.md` documents neither the option nor its limits.",
+   "principle": "Review for docs the change makes wrong or incomplete.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9576-push-f02170cdfdb7",
+ "seconds": 153.271540158,
+ "credits": 135.87916
+}
