@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "18b5291bd23ff8578f7b32eb316b1223e56b4025",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 326,
+   "explanation": "`preferred_connections()` is called with plexapi's defaults, which include plain `http://` URLs for remote addresses as well as local ones, and every URL is tried in parallel. If the remote HTTP port answers, `_connect_verified` sends the Plex token over the internet in cleartext, even when HTTPS also works; the unauthenticated `/identity` check does not protect against interception, so restrict remote and relay connections to https.",
+   "principle": "MUST handle secrets carefully: credentials must not be exposed when making outbound calls.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4882#discussion_r3634243924"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 341,
+   "explanation": "Every exception from a connection attempt, including a plexapi `Unauthorized`/`BadRequest` from a server that did answer, is only logged at debug level and then replaced by a generic `ConnectionError`. A rejected token is therefore reported as an unreachable server and becomes `SetupFailedError` instead of reaching the `LoginFailed` handling in `handle_async_init`; keep authentication errors and re-raise them when no connection succeeds.",
+   "principle": "MUST never silently swallow errors: let them propagate or raise, and don't collapse distinct failures into one.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 87,
+   "explanation": "When a picked account server fails and the user then switches to \"Enter the server address myself\", `_discover_servers` has never run, so `discovered` is still `(None, None)` and a new setup shows an empty address field. Run discovery on this path too, as is done when manual entry is chosen first.",
+   "principle": "No recorded standard covers this directly; the closest is that a problem should be fixed at its root cause and correct owning location, here by running discovery whenever the flow enters the address form.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 597,
+   "explanation": "The new private helpers (`_get_machine_id`, `_account_server_resources`, `_find_account_server`, `_connect_verified`, and `_choose_account_server` in setup_flow.py) have multi-line docstrings with full parameter lists. A one-line docstring is enough for these internal functions.",
+   "principle": "Keep docstrings concise: a single-line docstring is fine for simple functions, and private-method docstrings should not be longer than one line or carry parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9058-push-18b5291bd23f",
+ "seconds": 109.75603202699997,
+ "credits": 90.35606
+}
