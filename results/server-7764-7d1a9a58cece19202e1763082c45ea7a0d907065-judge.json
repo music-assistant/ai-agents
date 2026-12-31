@@ -1,49 +1,30 @@
 {
  "status": "ok",
- "model": "claude-opus-5.5",
+ "model": "claude-opus-5.6",
  "head_sha": "7d1a9a58cece19202e1763082c45ea7a0d907065",
  "answer": {
   "decisions": [
    {
     "ids": [
-     "B2"
+     "B2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Both points come from the inherited update_config, which reloads the plugin on any setting change; unload() then closes the separator and, in remote mode, the session with its virtual player. The current track loses vocal removal and restarts after the model reloads, and in remote mode playback can't be restored. The remote teardown on a settings change already existed before this PR, so this stays a problem, as already raised on this head.",
+    "file": "music_assistant/providers/party/__init__.py",
+    "line": 518
+   },
+   {
+    "ids": [
+     "A5",
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Changing any Party setting runs the default update_config, which reloads the plugin. unload() closes the separator, so the transform on the playing buffer fails and the rest of the track plays with vocals. Once the new instance has loaded the model, _sync_playing_track sees a different separator and seeks, which restarts the track. A setting with nothing to do with vocals, such as the QR text, causes this too.",
+    "reason": "The system check sets only require_ml_inference, with no core or memory minimum, while smart_fades and sonic_analysis set both. The PR reports 0.82x playback speed on 4 cores, and the only signal is a warning logged after the track is processed. This was already raised and is still open.",
     "file": "music_assistant/providers/party/__init__.py",
-    "line": 517
-   },
-   {
-    "ids": [
-     "A1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Every Party setting already reloads the plugin and closes the shared session, so this is existing plugin behaviour and not something the new settings add. The extra cost the vocal settings add is covered by the reload point.",
-    "file": "music_assistant/models/provider.py",
-    "line": 158
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This is real: the early return only restarts the first queue that doesn't match. It needs two queues playing at once while the configured party player is switched, which is rare, and the next track on the new player gets vocal removal anyway.",
-    "file": "music_assistant/providers/party/__init__.py",
-    "line": 1256
-   },
-   {
-    "ids": [
-     "A3",
-     "C8"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private methods have multi-line docstrings with :param lists, which the review guidelines flag.",
-    "file": "music_assistant/providers/party/__init__.py",
-    "line": 1205
+    "line": 1213
    },
    {
     "ids": [
@@ -51,116 +32,126 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The maintainer's request to rework this as an audio analysis provider and measure it on average hardware has an answer from the author but no decision from the maintainer. A person already raised it, so it is tracked as their point.",
+    "reason": "The code still keeps separation inside the Party plugin, and the maintainer who asked for a rework as an audio analysis provider hasn't accepted the author's reply. Already raised by a person, so it isn't repeated in the review.",
     "file": "music_assistant/providers/party/__init__.py",
-    "line": 498
-   },
-   {
-    "ids": [
-     "B3",
-     "C5"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "No core minimum is passed to verify_system_meets_requirements, and there is no fallback when separation runs slower than real time. Only a warning is logged after the track ends. This was already raised in earlier feedback and is part of the open request to measure on average hardware.",
-    "file": "music_assistant/providers/party/__init__.py",
-    "line": 1213
-   },
-   {
-    "ids": [
-     "B4"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The Docker image installs demucs from requirements_all.txt on Linux. The numpy<2 pin only applies on Intel Macs, which in practice means non-Docker development setups.",
-    "file": "music_assistant/providers/party/manifest.json",
-    "line": 8
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The Party plugin already drives queues through the public player_queues controller API (load, play_index, next, update_items). Reading the current item and calling seek uses that same public API.",
-    "file": "music_assistant/providers/party/__init__.py",
-    "line": 1252
+    "line": 502
    },
    {
     "ids": [
      "C2"
     ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The return does stop the loop after the first restarted queue. It only matters when the party player is switched while both queues play and the old one comes first, and then only the new player's current track keeps its vocals; later tracks resolve correctly.",
+    "file": "music_assistant/providers/party/__init__.py",
+    "line": 1257
+   },
+   {
+    "ids": [
+     "A1"
+    ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The feature is optional and the load can fail in many ways (probe, download, import). Logging the error and playing with vocals is a deliberate, visible fallback.",
+    "reason": "The plugin only reads queue state, as its existing party player selection already does, and restarts the track through the queue controller's public seek command. It doesn't change queue or player state directly.",
+    "file": "music_assistant/providers/party/__init__.py",
+    "line": 1252
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The broad catch logs only a warning without a traceback, which makes a real bug harder to diagnose. The failure is still reported, and falling back to normal playback is the documented behaviour.",
     "file": "music_assistant/providers/party/__init__.py",
     "line": 1219
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The error is not swallowed: logger.exception logs the full traceback, and skipping the resolver keeps playback going.",
+    "reason": "The error isn't swallowed: it is logged with its traceback. Skipping a failing resolver is documented and keeps an optional plugin from stopping core playback.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 738
    },
    {
     "ids": [
-     "C4"
+     "A4"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Both handlers log with logger.exception, and passing the original audio through is the documented fallback that keeps playback going.",
+    "reason": "Both handlers log the full traceback and pass on the original audio. This is the documented fallback, has a test, and keeps a model failure from stopping playback.",
     "file": "music_assistant/providers/party/audio_stems.py",
     "line": 185
    },
    {
     "ids": [
-     "C6"
+     "A6"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A load that finishes after unload only touches the closed separator. _sync_playing_track on the old instance then sees no separator, so at worst it does one extra seek. This is a narrow race.",
+    "reason": "mass.create_task tracks tasks, cancels them on server stop and logs their failures. The load task isn't cancelled on plugin unload, but the old instance has no separator by then, so the likely effect is a misleading warning or, at worst, an extra restart.",
     "file": "music_assistant/providers/party/__init__.py",
     "line": 500
    },
    {
     "ids": [
-     "C7"
+     "A7"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The tests use the Protocol through _FakeSeparator, and the buffer-reuse check needs the dataclass equality. The design is small.",
-    "file": "tests/providers/party/test_audio_stems.py",
-    "line": 49
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The protocol has one production implementation and only the vocals stem is used. The equality check itself is needed to replace old buffers, so this is only a small simplification.",
+    "file": "music_assistant/providers/party/audio_stems.py",
+    "line": 52
    },
    {
     "ids": [
-     "C9"
+     "A8",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private methods have multi-line docstrings with parameter lists, which the team's review guidelines ask to keep to one line.",
+    "file": "music_assistant/providers/party/__init__.py",
+    "line": 1205
+   },
+   {
+    "ids": [
+     "A9"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A quiet guide vocal is a real karaoke use case. The option defaults to 0 and only shows when Remove Vocals is on.",
+    "reason": "A maintainer said on this PR that the Party plugin needs a setting for removing the vocals and by how much, which is what this option does.",
     "file": "music_assistant/providers/party/__init__.py",
     "line": 279
    },
    {
     "ids": [
-     "C10"
+     "A10"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description adds an open questions list and benchmark details beyond the template. This doesn't affect the code.",
+    "file": "pr.md",
+    "line": null
+   },
+   {
+    "ids": [
+     "B4"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The PR checks accepted the description, and the open questions help reviewers.",
-    "file": "pr.md",
-    "line": null
+    "reason": "The official image installs requirements_all.txt, which already includes demucs, so loading Party there installs nothing extra. The numpy conflict is limited to Intel Macs, which aren't a supported deployment. The wider concern about the dependency was already raised by a maintainer.",
+    "file": "music_assistant/providers/party/manifest.json",
+    "line": 8
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Rework stem separation as an audio analysis provider and measure whether it runs on average hardware before adding it.",
+    "point": "Rework stem separation as an audio analysis provider that stores its data in AudioAnalysisData, leaving the Party plugin with only the settings.",
     "raised_by": [
      "issue-6911925744"
     ],
@@ -168,47 +159,95 @@
     "status": "open"
    },
    {
-    "point": "Short seeks started the buffer at 0, so a transformed track timed out when seeking or restarting.",
+    "point": "Measure whether stem separation runs properly on average hardware before deciding if it is viable.",
     "raised_by": [
+     "issue-6911925744"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Work out how stem information reaches the streaming engine, also for other stems such as bass and instruments.",
+    "raised_by": [
+     "issue-6911925744"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Is there a feature request, or are users asking for vocal removal?",
+    "raised_by": [
+     "issue-8262257452"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "With Demucs as a dependency for every Party user and 0.82x real time on 4 cores, this doesn't belong in the core; a community provider looks like the better home.",
+    "raised_by": [
+     "issue-8262257452"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "If there is demand, discuss the register_pcm_transform hook in the core separately.",
+    "raised_by": [
+     "issue-8262257452"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Short seeks with a transform set must start at the source instead of processing everything before the seek point.",
+    "raised_by": [
+     "pullreview-5922054978",
      "review-4587311759"
     ],
     "settled_by": [
+     "review-4593704691",
      "review-4593807067"
     ],
     "status": "addressed"
    },
    {
-    "point": "A plugin reload closed the separator while a buffer still used it, so the buffer was not rebuilt.",
+    "point": "A buffer made with a closed separator must be rebuilt after a reload, and a cancelled job must not stop the buffer from filling.",
     "raised_by": [
+     "pullreview-5922054978",
      "review-4587311772"
     ],
     "settled_by": [
+     "review-4593704984",
      "review-4593840347"
     ],
     "status": "addressed"
    },
    {
-    "point": "Disabling the plugin did not restore the vocals of the playing track.",
+    "point": "Disabling the plugin must give the playing track its vocals back.",
     "raised_by": [
+     "pullreview-5922054978",
      "review-4587311780"
     ],
     "settled_by": [
+     "review-4593705235",
      "review-4593808116"
     ],
     "status": "addressed"
    },
    {
-    "point": "Run the ML-inference CPU probe before loading torch.",
+    "point": "Run the ML inference CPU check before loading torch.",
     "raised_by": [
+     "pullreview-5930708548",
      "review-4593801709"
     ],
     "settled_by": [
+     "review-4593826212",
      "review-4593968690"
     ],
     "status": "addressed"
    },
    {
-    "point": "Slow-hardware fallback or gate for live separation.",
+    "point": "The arm64 install of demucs is still open from an earlier review.",
     "raised_by": [
      "pullreview-5930708548"
     ],
@@ -216,9 +255,19 @@
     "status": "open"
    },
    {
-    "point": "Installing demucs on arm64.",
+    "point": "Vocal removal needs a gate or fallback for hardware that can't keep up with playback.",
     "raised_by": [
-     "pullreview-5930708548"
+     "pullreview-5930708548",
+     "pullreview-6314588734"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Saving any Party setting closes the separator, so the playing track gets its vocals back and later restarts with a gap.",
+    "raised_by": [
+     "pullreview-6314588734",
+     "review-4899892394"
     ],
     "settled_by": [],
     "status": "open"
@@ -226,39 +275,27 @@
   ],
   "hardware": {
    "needed": true,
-   "evidence": [
-    "body",
-    "issue-6923385308"
-   ]
+   "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @apophisnow! This adds a Remove Vocals option to the Party plugin's karaoke mode. Demucs separates each track in memory, and a new PCM transform hook in the stream buffer plays the instrumental. The hook does nothing when no transform is registered, and the earlier seek, reload, switch-off and CPU-probe points are fixed. @MarvinSchenkel's request to rework this as an audio analysis provider and measure it on average hardware still needs his decision. The open slow-hardware point from the earlier review stays open too. One new point below.\n\n**Requested changes**\n\n1. [PROBLEM] Any Party setting change reloads the plugin, and `unload()` closes the separator (`music_assistant/providers/party/__init__.py:517`). The rest of the playing track then plays with its vocals. Once the model has loaded again, `_sync_playing_track` restarts the track with a gap. This happens even for an unrelated setting such as the QR text. Either keep the loaded separator across reloads, or override `update_config` so only changes to the vocal settings rebuild the stream.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/party/__init__.py",
-    "line": 517,
-    "body": "[PROBLEM] Saving any Party setting (even the QR text) reloads the plugin and closes the separator here. The playing track's transform then fails, so the rest of the track plays with its vocals. When the new instance has reloaded the model, `_sync_playing_track` restarts the track with a gap. Either keep the loaded separator across reloads (for example in a module-level holder), or override `update_config` so only changes to the vocal settings rebuild the stream.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @apophisnow! We have no new changes to request, but this isn't ready yet. Earlier playback and installation issues are still open, and we still need to settle whether and where this feature belongs.\n\n**Still open from earlier reviews**\n\n1. Saving any Party setting reloads the plugin, so the vocals come back and the track restarts with a gap. In remote mode, the reload also removes the virtual player and its queue, so the track can't resume even when all you changed was the vocal volume. Apply settings without shutting down vocal removal or the remote session (`music_assistant/providers/party/__init__.py:518`).\n2. Your four-core test ran at 0.82\u00d7 playback speed, so vocal removal can't keep up on that hardware. Set minimum CPU core and memory requirements or fall back to normal playback when processing falls behind (`music_assistant/providers/party/__init__.py:1213`).\n3. Installing `demucs` on arm64 is still unresolved.\n\n**Still under discussion**\n\nWe still need a decision on moving stem separation into an audio analysis provider and measuring how well it runs on average hardware. Is there a feature request or other evidence that users want vocal removal? A community provider may be a better home for it. If there's demand, we'd like to discuss the `register_pcm_transform` hook in the server separately.\n\n**Fixed since the earlier reviews**\n\nShort seeks now skip straight to the requested position with vocal removal on, and the audio buffer is rebuilt after a plugin reload. Disabling the plugin restores the playing track's vocals, and the CPU check now runs before Torch loads.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker played from an average 4-core server host",
+   "device": "network speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
    "board": {
-    "fit": "new",
-    "items": [],
     "covers": "",
     "draft": null
    }
   },
-  "summary": "One confirmed problem: any Party setting change brings the vocals back mid-track and then restarts the track. The maintainer's architecture and average-hardware request is still open."
+  "summary": "No new requested changes, but the settings reload and slow-hardware problems are still open. Two maintainers also have unresolved questions about the design, user demand and whether this belongs in the core."
  },
- "request_id": "server-7764-push-7d1a9a58cece",
- "seconds": 220.60445447799998,
- "credits": 91.84354
+ "request_id": "server-7764-refresh-7d1a9a58cece-2612311829",
+ "seconds": 144.970224081,
+ "credits": 86.8103
 }
