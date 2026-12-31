@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d58cb05f393e755139c964f3c487f3970a5eaf3a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/README.md",
+   "line": 9,
+   "explanation": "The README only describes UPnP search cycles for search targets declared in a manifest. It doesn't mention that a provider can now run its own search on the players' network(s) with `search_upnp_devices()`, as Raumfeld does.",
+   "fix": "Add a sentence saying that a provider can search on demand with `search_upnp_devices()`, which follows the network picked for the players."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "With a picked network, get_source_ips() still returns only that address. Otherwise it returns the same per-network list as before, now through get_announce_ips(), so existing callers see no change.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 428
+  },
+  {
+   "fact": "The periodic UPnP cycle still searches every address from get_source_ips() and still drops duplicate answers across networks, because one seen_results set is shared by all searches for a target.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 713
+  },
+  {
+   "fact": "discover_hosts() no longer raises OSError because the shared search catches and logs it per network. Both callers, the Raumfeld provider and its setup flow, handle an empty result.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 753
+  },
+  {
+   "fact": "The only production code that creates PlexGDMAdvertiser passes the new source_ips argument, so nothing still uses the removed publish_ip parameter.",
+   "file": "music_assistant/providers/plex_connect/server.py",
+   "line": 92
+  },
+  {
+   "fact": "Plex Connect keeps the announce addresses while it is loaded, and it already reloads when the stream server's network changes.",
+   "file": "music_assistant/providers/plex_connect/__init__.py",
+   "line": 82
+  },
+  {
+   "fact": "The VBAN migration only removes bind_ip from vban_receiver configs, in both values and setup_data. It skips malformed data and does nothing on a second run.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 3093
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: Sonos S1 now limits its search, fallback scan and household lookup to the picked network when there is only one. One minor documentation point remains.",
+ "request_id": "server-9613-issue-8240179379",
+ "seconds": 90.31039718999997,
+ "credits": 95.11788
+}
