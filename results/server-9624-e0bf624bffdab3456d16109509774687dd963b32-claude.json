@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e0bf624bffdab3456d16109509774687dd963b32",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The stream id can now be that of the stereo track Tidal answered with. The library mapping's format is only written when the ids are equal, so a stereo answer never overwrites the format stored for the Atmos edition.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 527
+  },
+  {
+   "fact": "Plays are reported with the id of the provider mapping, not the stream id. Tidal's play reporting still registers the stream under the requested track id, so the two keep matching.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4593
+  },
+  {
+   "fact": "The new 'atmos' token only rules out a match when the version tokens of the two items differ. Two copies with the same Atmos version still match, for every provider.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1241
+  },
+  {
+   "fact": "Loudness of a streaming provider is stored under its domain, which is the key the new clean-up passes, so it reaches the rows of all Tidal accounts and leaves other providers alone.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 3058
+  },
+  {
+   "fact": "When the Atmos request runs out of retries on a rate limit, the cooldown it leaves is longer than a playback request may skip, so the stereo fallback fails at the throttler instead of sending a request while Tidal asked to wait.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": null
+  },
+  {
+   "fact": "The album limit is applied to groups of variants before the Atmos editions are split off, so turning the switch on adds no requests to an artist's album listing.",
+   "file": "music_assistant/providers/tidal/media.py",
+   "line": 284
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. The Atmos editions, 5.1 playback, stereo fallback and clean-up after a change of the setting match the backlog item, and the callers of the changed shared code that were checked keep working.",
+ "request_id": "server-9624-issue-8257056235",
+ "seconds": 130.06738446600002,
+ "credits": 147.42048
+}
