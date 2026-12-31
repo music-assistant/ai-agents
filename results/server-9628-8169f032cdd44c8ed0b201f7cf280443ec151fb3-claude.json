@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8169f032cdd44c8ed0b201f7cf280443ec151fb3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_music/api_client.py",
+   "line": 704,
+   "explanation": "`get_stream_details` looks up the track before it reaches the fallback, and `get_track` still doesn't map `UnauthorizedError`. If Yandex rejects that lookup for an uncached track, the raw SDK error escapes Ynison's prefetch after `consumer_player_id` is set (yandex_ynison/provider.py:1251), so later tracks can still skip playback.",
+   "fix": "Also raise `LoginFailed` from `UnauthorizedError` in `get_track`, and add a test for an uncached track."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production caller of `get_track_download_info` is the stream details fallback. It doesn't catch `UnauthorizedError`, so no caller relied on the raw SDK exception.",
+   "file": "music_assistant/providers/yandex_music/streaming.py",
+   "line": 197
+  },
+  {
+   "fact": "Ynison's format prefetch catches `MusicAssistantError`, so the new `LoginFailed` is logged and playback continues to source selection.",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1673
+  },
+  {
+   "fact": "Regular queue playback catches `MusicAssistantError` for each candidate, so a `LoginFailed` now moves on to the next source.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 498
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/providers/yandex_music/test_api_client.py",
+   "why": "The added test and lines 1-520 were read, but not the unchanged rest of the file."
+  },
+  {
+   "file": "tests/providers/yandex_ynison/test_provider.py",
+   "why": "The added test and the code around it were read, but not the unchanged rest of this large file."
+  }
+ ],
+ "summary": "The fallback download-info fix is sound and its only caller handles the new error well. One problem remains: the track lookup that runs first can still leak the same authorization error and leave Ynison stuck.",
+ "request_id": "server-9628-push-8169f032cdd4",
+ "seconds": 71.00076565699999,
+ "credits": 81.80592
+}
