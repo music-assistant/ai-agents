@@ -1,0 +1,144 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e9d8c7a691d9c9d6f6237281e782a7989d81717b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The user is only used at sign-in and then dropped. The relay's sockets are only in its own `_sessions`, while the disconnect helpers and `update_active_user` go over `webserver.clients` and the forwarded Sendspin connections. An open local viewer therefore keeps getting frames after its token is revoked, its user is disabled or its player filter is narrowed. The webserver README promises an immediate disconnect on revocation and user disable.",
+    "file": "music_assistant/controllers/streams/visualizer/relay.py",
+    "line": 229
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on the previous head and waived by a maintainer: it is the same 8 bit mono waveform MilkDrop already gets, never faster than it plays. The replaced MilkDrop code indeed sent the same gapless 8 bit samples, so that decision stands.",
+    "file": "music_assistant/controllers/streams/visualizer/tap.py",
+    "line": 546
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The ring is indeed only trimmed in `release()`, so joining during a stall or near the end of a track can replay some older frames. At most about the 5 second lead plus the 1 second past window is involved, every frame carries its timestamp, and the next release or reset clears them. The effect is a brief stale picture at most.",
+    "file": "music_assistant/controllers/streams/visualizer/tap.py",
+    "line": 255
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Colors are sent on change and are not part of the timeline, so viewers already connected keep the last palette after a stop too. A new viewer gets the same state, the replaced code did the same, and `_sync_color` corrects it as soon as something plays.",
+    "file": "music_assistant/controllers/streams/visualizer/tap.py",
+    "line": 257
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A normal track has a few hundred beats and a long mix a few thousand. Each one is only a small struct pack and a queue append, and the network sends happen in a separate pump task. The viewer queue is sized for this, and nothing shows a noticeable stall of the event loop.",
+    "file": "music_assistant/controllers/streams/visualizer/tap.py",
+    "line": 356
+   },
+   {
+    "ids": [
+     "B2",
+     "C5",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several private methods in the relay and the tap have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/streams/visualizer/relay.py",
+    "line": 165
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The waveform frames can be joined into a listenable copy of a streaming provider's track.",
+    "raised_by": [
+     "review-5110520411",
+     "pullreview-6575898630"
+    ],
+    "settled_by": [
+     "review-5110735329"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Only compute spectrum, loudness and onsets while a subscriber asks for one of them.",
+    "raised_by": [
+     "review-5110520421",
+     "pullreview-6575898630"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Log unexpected audio read errors instead of retrying silently.",
+    "raised_by": [
+     "review-5110520429",
+     "pullreview-6575898630"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Let apps tell which servers support the visualizer channel, and document the minimum API schema version in both READMEs.",
+    "raised_by": [
+     "review-5110520434",
+     "pullreview-6575898630"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The shared visualizer is well structured and well tested. One access issue still needs attention.\n\nThree earlier requests are now fixed: spectrum, loudness and onsets are only calculated on demand, unexpected audio read errors are logged, and both READMEs document the minimum API schema version for the visualizer channel.\n\n**Requested changes**\n\n1. [PROBLEM] An open visualizer keeps receiving updates after the user loses access to the player (see the comment on `relay.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/visualizer/relay.py",
+    "line": 229,
+    "body": "[PROBLEM] Access is only checked at sign-in, so an open visualizer keeps receiving frames even after an admin revokes the user's token, disables their account or removes the player from their allowed list. Keep the user and token ID with each connection so the webserver can disconnect it immediately on token revocation or account disablement, as required by the [webserver README](https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/webserver/README.md). When the allowed player list changes, check access again and stop sending frames for players the user can no longer use.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: open visualizer connections outlive a revoked token, a disabled user or a narrowed player filter. Three earlier requested changes are fixed and the fourth was waived by a maintainer."
+ },
+ "request_id": "server-9648-issue-8259196661",
+ "seconds": 98.47390751199998,
+ "credits": 79.5318
+}
