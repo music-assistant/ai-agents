@@ -1,0 +1,62 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a8b2c1d9c7eb6cc192c7b16e47fa02f07ad4ec6c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The code asks for one open-ended range and accepts only a 206, so a plain 200 with the whole file already fails the track. A CDN that answers 206 with a different start than requested breaks the HTTP standard, and nothing suggests Deezer's CDN does that. Yandex Music resumes without this check too; Pandora has it as extra hardening.",
+    "file": "music_assistant/providers/deezer/streaming.py",
+    "line": 480
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The test drops the download twice, while three resumes are allowed. If the counter never reset after new audio, this test and the give-up test would both still pass, so the reset that lets a long track survive more than three drops is not covered.",
+    "file": "tests/providers/deezer/test_resume_download.py",
+    "line": 89
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MarvinSchenkel! The resume logic looks right for both individual tracks and audiobook chapters. There's just one gap in the tests.\n\n**Requested changes**\n\n1. [PROBLEM] The test doesn't catch a failure to reset the retry limit after new audio arrives (see the comment on `test_resume_download.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "tests/providers/deezer/test_resume_download.py",
+    "line": 89,
+    "body": "[PROBLEM] With only two drops, this test would still pass if Music Assistant allowed just three resumes per track. A long track could then stop on the fourth drop even though more audio arrived after each resume. Simulate four drops at increasing byte positions, for example `[5000, 12288, 14000, 16000]`, and extend the expected ranges on line 95 to match.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The resume logic is correct. One problem is left: no test covers the retry limit resetting after new audio."
+ },
+ "request_id": "server-9629-issue-8249188600",
+ "seconds": 40.733237222000014,
+ "credits": 35.53806
+}
