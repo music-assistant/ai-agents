@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This was settled in the earlier review: the constant is 150 and both READMEs name 150 as the minimum for the visualizer channel. The rule one-api-schema-bump-per-release needs only one bump per release, and nothing here shows that 150 already shipped without the channel.",
+    "reason": "The constant is already 150 on the base branch and both READMEs name 150 as the minimum. The version point was settled as fixed in an earlier review, and nothing here shows that 150 shipped before this channel. The rule one-api-schema-bump-per-release says one bump covers every change since the last release.",
     "file": "music_assistant/constants.py",
     "line": 75
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "It is true that the ring is only trimmed when frames are released, and the old test for trimming without new frames is gone. The effect is small: near the end of a track or in a stall, a viewer that joins gets a few extra seconds of timestamped past frames. The ring always holds some past frames, and the next release or reset clears the old ones.",
+    "reason": "The ring is indeed only trimmed when frames are released, so a viewer that joins during a stall or near the end can get some older frames. That is limited to the few seconds of the release lead plus one second, every frame carries its timestamp, and a new timeline or a stop clears the ring. The effect is a few stale frames, not broken playback or drawing.",
     "file": "music_assistant/controllers/streams/visualizer/tap.py",
     "line": 255
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The colors belong to the artwork, not to the audio timeline. Viewers already connected keep them after a stop too, so one that joins sees the same. The old MilkDrop relay also replayed the last colors, and they are synced again as soon as something plays.",
+    "reason": "Colors are the palette of the artwork, not part of the audio timeline. The documented stream/end only drops frames, so viewers that are already connected keep the colors too. A viewer that joins a paused or stopped player gets the same last palette, which is replaced as soon as other artwork plays.",
     "file": "music_assistant/controllers/streams/visualizer/tap.py",
     "line": 294
    },
@@ -38,9 +38,9 @@
     "ids": [
      "B3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The loop does not yield, but it only builds a small frame and appends it to a queue in memory for each beat and viewer. A normal track has hundreds of beats and a half-hour mix some thousands, so a stall that is heard in playback is unlikely with a normal number of viewers. The old MilkDrop code used the same kind of loop.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The loop only does a small in-memory queue push per beat and viewer, once per timeline. Even a long mix has only thousands of beats, and the removed MilkDrop code scheduled them in the same synchronous way. Nothing shows a delay that would be heard in playback.",
     "file": "music_assistant/controllers/streams/visualizer/tap.py",
     "line": 636
    },
@@ -51,7 +51,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Several private methods in relay.py and tap.py have multi-line docstrings with parameter lists, where the team prefers one line. This is style only.",
+    "reason": "Several private methods in relay.py and tap.py have multiline docstrings with parameter lists, while the team's review guidelines ask for one line. This is style only.",
     "file": "music_assistant/controllers/streams/visualizer/relay.py",
     "line": 177
    }
@@ -59,7 +59,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The waveform frames can be joined into a listenable copy of a streaming provider's track.",
+    "point": "The waveform frames can be joined into a listenable copy of a track.",
     "raised_by": [
      "review-5110520411"
     ],
@@ -69,37 +69,31 @@
     "status": "waived"
    },
    {
-    "point": "Only calculate spectrum, loudness and onsets while a subscriber asks for them.",
+    "point": "Only compute spectrum, loudness and onsets while a subscriber asks for them.",
     "raised_by": [
      "review-5110520421"
     ],
-    "settled_by": [
-     "pullreview-6576253714"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Log unexpected audio read errors instead of retrying silently.",
+    "point": "Log unexpected audio read errors before retrying.",
     "raised_by": [
      "review-5110520429"
     ],
-    "settled_by": [
-     "pullreview-6576253714"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Let apps tell which servers support the visualizer channel, and document the minimum API schema version.",
+    "point": "Document the minimum API schema version for the visualizer channel in both READMEs.",
     "raised_by": [
      "review-5110520434"
     ],
-    "settled_by": [
-     "pullreview-6576253714"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Close an open visualizer when the user's token, account or player access changes.",
+    "point": "Close an open visualizer when the user's token, account or allowed players change.",
     "raised_by": [
      "review-5110816835"
     ],
@@ -108,17 +102,17 @@
    }
   ],
   "hardware": {
-   "needed": false,
+   "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The shared visualizer looks good. The last access issue is fixed: an open visualizer now closes when the user's token is revoked, their account is disabled or their allowed players change.\n\nThe earlier fixes are also in place: spectrum, loudness and onsets are calculated only on demand, unexpected audio read errors are logged, and both READMEs document the minimum API schema version. A maintainer agreed to keep the existing waveform as is.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The shared visualizer and its WebSocket look good. We have no further changes to request, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "",
+   "device": "Sonos speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -127,9 +121,9 @@
     "draft": null
    }
   },
-  "summary": "No critical issues or problems remain, only minor points. The earlier access issue is fixed, and the other earlier points are fixed or waived."
+  "summary": "No critical findings or problems remain, only minor points. The earlier requested changes are fixed or waived, and no test on a real device is recorded."
  },
- "request_id": "server-9648-push-9330300e05e6",
- "seconds": 86.679060273,
- "credits": 91.22234
+ "request_id": "server-9648-issue-8261473243",
+ "seconds": 68.21331984800003,
+ "credits": 66.54698
 }
