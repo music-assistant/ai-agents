@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cf20b18028df1bd4bdf3e859280f284a03de9067",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/config/playback_method_migration.py",
+   "line": 120,
+   "explanation": "With the continuous stream as the Bluesound default again, this step only stores the value a player without a stored method already gets. It no longer changes how anything plays, but still adds a startup step, a config marker and a set of tests to maintain.",
+   "fix": "Remove migrate_bluesound_playback_method with its marker, its call in mass.py and its tests, or say in the module docstring why it is still needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Without the override, a Bluesound player that has no stored method gets the base default: it does not declare ENQUEUE, so the player queue is not offered and the continuous stream is picked.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 761
+  },
+  {
+   "fact": "Without declared deliveries, FLAC on a Bluesound player resolves to a file or a stream, and never to HLS.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 651
+  },
+  {
+   "fact": "Only WAV and MP3 can go out as a file, so a FLAC track falls through to a plain stream while WAV and MP3 tracks are still served as files.",
+   "file": "music_assistant/controllers/streams/file_stream.py",
+   "line": 44
+  },
+  {
+   "fact": "A plain FLAC track declares a length it never reaches and is held open until the player has played it out, because the player keeps REQUIRES_CONTENT_LENGTH. This covers BluOS dropping its buffered audio when a stream closes.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1996
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found: Bluesound players go back to the continuous stream by default, and FLAC reaches them as a plain stream with every playback method. One minor point: the Bluesound migration step is now redundant.",
+ "request_id": "server-9644-issue-8256792825",
+ "seconds": 60.099168204999984,
+ "credits": 76.83758
+}
