@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4307f8fa7e8cf0bf5f66b76f243130ade4539bac",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 167,
+   "explanation": "`outcome = await answer` has no time limit, and the chunk hang guard does not cover finalize. A worker whose analysis hangs while it still reads its link keeps answering pings, so the finalize task never ends: the track gets no result, the link stays taken, and the controller's non-empty `_finalize_tasks` stops idle models from ever being unloaded. Bound the wait after the end message and close the link when it expires.",
+   "principle": "Background asyncio tasks must be managed: tracked, cleaned up, and their failures surfaced rather than silently lost.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 215,
+   "explanation": "`analysis_settings` is a new part of the provider contract, but the demo audio analysis provider, which already explains `takes_analysis_audio`, does not mention it. A provider that omits a result-changing setting sends the worker a session without it, so the stored result can silently differ from a local run; add a short note to the template.",
+   "principle": "The matching demo provider is the ground truth for provider structure and patterns, so it should cover what a provider has to declare.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9642-issue-8257865222",
+ "seconds": 224.552351289,
+ "credits": 144.88942
+}
