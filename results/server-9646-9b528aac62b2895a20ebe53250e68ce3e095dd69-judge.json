@@ -1,0 +1,57 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9b528aac62b2895a20ebe53250e68ce3e095dd69",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The field is indeed missing from state_fingerprint and protocol_inputs, but no lock-only change was found in normal use. The WiiM and LinkPlay locks change together with SET_MEMBERS, synced_to, group members or availability, which are tracked, so an update with the full state is still sent. Native role changes also force a recalculation. The suggested case of a LinkPlay device with its API down does not hold: its own group state is not read then, and a role learned from a known leader also changes synced_to. Adding the field is optional hardening for future providers.",
+    "file": "music_assistant/models/player_inputs.py",
+    "line": 115
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Add a read-only grouping_locked property to the player, in the order of the state's fields, so code reading the player directly gets the value and the final-values tests pass.",
+    "raised_by": [
+     "pullreview-6575532106",
+     "review-5110244614"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The player now exposes `grouping_locked` as a read-only property, which addresses the earlier request. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes: the missing change-tracking entry is only a minor hardening point, because the existing locks always change together with values that are already tracked. The earlier request for a grouping_locked property on the player is fixed."
+ },
+ "request_id": "server-9646-issue-8258157526",
+ "seconds": 69.49661222000009,
+ "credits": 63.58866
+}
