@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "3c30e5aa121889ed029647146450cda4a4b5d0cc",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+   "line": 99,
+   "explanation": "A warm connection skips the settling delay, but the away check only waits for HomeDetector.presence, not for the asynchronously filtered displayedPlayers and nowPlayingPlayer to reflect it. After leaving home, a press can therefore control the previous remote player despite \u201cOnly this device when away\u201d being enabled."
+  },
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+   "line": 158,
+   "explanation": "firstPress is completed only once, including when MainActivity or Android Auto starts the service with ACTION_PLAY and no widget press. If a later widget press is reconnecting when the playable-item list becomes empty, the idle collector stops the service and onDestroy cancels the pending command."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 67,
+   "explanation": "The observer is never cancelled when the last widget is removed. Until the process dies, subsequent track changes still load artwork and write the widget cache even though there is nothing to render."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AppPresence.kt",
+   "line": 51,
+   "explanation": "Every activity resume starts the exit-watcher service, even for users who have never installed a widget. Gate this widget-specific background service on having a placed widget to avoid unnecessary service starts and process retention."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 170,
+   "explanation": "The connected draw displays the cached cover without checking whether its URL matches the new track. Switching players or tracks therefore shows the previous item's artwork alongside the new metadata until the new image finishes loading, which can be particularly noticeable on slow connections."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 121,
+   "explanation": "Under Android Auto, sessionPlayer is the local player even when its queue is empty. Converting every non-null player into a WidgetTrack renders blank metadata and active controls instead of NothingPlaying, and overwrites the saved last track with that empty state."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetRenderer.kt",
+   "line": 49,
+   "explanation": "The private rendering helpers precede the public views method. Move them below the public methods to follow the project's method-ordering convention."
+  }
+ ],
+ "request_id": "mobile-app-1695-push-3c30e5aa1218",
+ "seconds": 38.984428341,
+ "credits": 62.23552
+}
