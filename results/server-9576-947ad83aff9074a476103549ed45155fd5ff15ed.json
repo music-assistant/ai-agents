@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "947ad83aff9074a476103549ed45155fd5ff15ed",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 32,
+   "explanation": "The filter matches any provider instance or domain mapping, whereas PROVIDER_MAPPING_JOIN prefers an exact instance and selects one deterministic domain mapping. When accounts map the same provider ID to different library tracks, hiding one can incorrectly suppress plays attributed to another; reuse the existing identity-resolution rules."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 16,
+   "explanation": "The seasonal wrap's _get_first_play_timestamp query still reads unfiltered history. A hidden track that is the user's only early play can therefore enable previous-season comparisons and discoveries that would otherwise be absent; apply the filter there too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 18,
+   "explanation": "The correlated filter iterates the user's hidden tracks for every history row, potentially performing nested provider-mapping lookups for each pair. This scales poorly for all-time statistics on the shared SQLite connection; resolve hidden identities once per query and use indexed lookups, then benchmark against a large history with a populated hidden list."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 161,
+   "explanation": "The unlimited hidden-track listing deserializes every image and constructs every mapping without yielding to the event loop. Add a cooperative suspension per iteration as required by the project's event-loop standards."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring advertises an InvalidDataError for an unsupported media type, but this command accepts no media-type argument and always stores a track."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 181,
+   "explanation": "The private helper's multiline docstring and parameter list should be replaced with a single-line description."
+  }
+ ],
+ "request_id": "server-9576-push-947ad83aff90",
+ "seconds": 33.345231154000004,
+ "credits": 42.95276
+}
