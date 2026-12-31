@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1a6873a5a8749b237e61364de1032dcb0b22cf9c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 278,
+   "explanation": "If the provider unloads while start_analysis awaits the stored version lookup, the worker branch still takes a link and joins it after unload() has cancelled its sessions. Nothing then feeds or leaves that session, so if it is the only provider on the link, the link stays taken with no deadline until the worker disconnects; the local path avoids this because ensure_models_loaded() checks unloading again.",
+   "fix": "Check self.unloading again after the version lookup and return False before calling worker_pool.take()."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only providers that set takes_analysis_audio can reach the worker path, and it is off by default. Smart Fades and Sonic Analysis are the only ones that set it, so Loudness and AcoustID keep running on the server's PCM.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 211
+  },
+  {
+   "fact": "finalize() now removes a session only if it is still the one it started with. Sonic Analysis replaces the session object during its start, before finalize() looks it up, so its sessions are still cleaned up.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 438
+  },
+  {
+   "fact": "Saving the streams settings keeps keys stored next to the config values, so it does not drop the paired workers.",
+   "file": "music_assistant/controllers/config/core.py",
+   "line": null
+  },
+  {
+   "fact": "Reading the stored workers through the config API masks encrypted strings inside lists and dicts, so the worker keys are not exposed.",
+   "file": "music_assistant/controllers/config/helpers.py",
+   "line": 128
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a provider that unloads while a session starts can leave a worker link occupied. The three points from the previous review are fixed, and no schema bump is needed.",
+ "request_id": "server-9642-issue-8259369950",
+ "seconds": 197.57162469199997,
+ "credits": 147.2765
+}
