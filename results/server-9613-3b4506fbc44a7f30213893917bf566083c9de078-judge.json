@@ -1,0 +1,115 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3b4506fbc44a7f30213893917bf566083c9de078",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The search network now comes from get_source_ips(), but the provider doesn't set reload_on_streams_network_change. A network change re-runs only the shared mDNS and UPnP searches and reloads providers with that flag. Sonos S1 uses neither search, so it looks on the new network only at its next 1800-second run. This goes against the rule providers-follow-the-stream-server-network.",
+    "file": "music_assistant/providers/sonos_s1/provider.py",
+    "line": 121
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "With several networks and none picked, None makes SoCo search all interfaces itself, as it did before this PR. That still covers every player network. The only extra is a multicast search on virtual interfaces, where no Sonos speakers are expected, so nothing goes wrong in normal use.",
+    "file": "music_assistant/providers/sonos_s1/provider.py",
+    "line": 132
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Only interface_addr is passed, and no networks_to_scan, so the scan fallback isn't limited to the picked network. The option is off by default and the scan is only a fallback, so the effect is small.",
+    "file": "music_assistant/providers/sonos_s1/provider.py",
+    "line": 134
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, where the team's review guidelines ask for one line. Style only.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 738
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, where the team's review guidelines ask for one line. Style only.",
+    "file": "music_assistant/providers/plex_connect/gdm.py",
+    "line": 161
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "/resources could give a Plex app on another network an address it can't reach.",
+    "raised_by": [
+     "pullreview-6568176959"
+    ],
+    "settled_by": [
+     "issue-8239146169"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Document in the streams README when to use get_announce_ips().",
+    "raised_by": [
+     "pullreview-6568176959"
+    ],
+    "settled_by": [
+     "issue-8239146169"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8238902748"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The approach looks sound, with one change needed in Sonos S1. Both earlier requests are fixed: Plex apps get a reachable address from `/resources`, and the streams README explains when to use `get_announce_ips()`.\n\n**Requested changes**\n\n1. [PROBLEM] Sonos S1 doesn't search again right away when someone changes the player network (see the comment on `sonos_s1/provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sonos_s1/provider.py",
+    "line": 121,
+    "body": "[PROBLEM] Changing the player network doesn't reload the Sonos S1 provider, so speakers on the new network can go undiscovered for up to 30 minutes. Set `reload_on_streams_network_change = True` on `SonosPlayerProvider` so it searches the new network right away, as required by the [project standard](https://music-assistant.github.io/ai-agents/providers-follow-the-stream-server-network.md).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos S1 or Raumfeld speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: Sonos S1 doesn't search again promptly when the player network changes. Both earlier requested changes are fixed, and the remaining confirmed points are minor."
+ },
+ "request_id": "server-9613-issue-8239625168",
+ "seconds": 52.54329025199999,
+ "credits": 53.18154
+}
