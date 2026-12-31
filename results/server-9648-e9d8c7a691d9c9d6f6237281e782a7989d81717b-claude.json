@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e9d8c7a691d9c9d6f6237281e782a7989d81717b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/visualizer/relay.py",
+   "line": 229,
+   "explanation": "Access is only checked at sign-in. If an admin disables the user, revokes the token or removes the player from the user's filter, an open viewer keeps getting that player's frames until it disconnects, while the user's API and Sendspin connections are closed on a revoked token or disabled user.",
+   "fix": "Keep the user and token id with each viewer session. Close it from `disconnect_websockets_for_user` and `disconnect_websockets_for_token`, and check access again when the player filter changes."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/visualizer/relay.py",
+   "line": 165,
+   "explanation": "Several private methods here and in `tap.py` (such as `_sign_in`, `_serve_session`, `_align` and `_render_second`) have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten them to one line and keep any needed reasoning as a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Radio analysis starts at `first_buffered_chunk` and returns to it after a discard, so serving a few older chunks of a live stream only lets it miss less audio.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2641
+  },
+  {
+   "fact": "Only live streams fill `_last_handed_out`, so `first_readable_chunk` equals `first_buffered_chunk` for every other buffer and their analysis reads are unchanged.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1147
+  },
+  {
+   "fact": "`authenticate` still returns only the user, or None after a rejection, so live announcements and room correction keep the same sign-in behavior.",
+   "file": "music_assistant/controllers/webserver/helpers/ws_handshake.py",
+   "line": 72
+  },
+  {
+   "fact": "The renamed `is_own_private_player` has the same body, and its only earlier caller, the event filter, uses the new name.",
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "line": 637
+  },
+  {
+   "fact": "The old `/milkdrop_visualizer` address and channel lead to the shared relay, whose default types are the waveform, beat and color that MilkDrop got before.",
+   "file": "music_assistant/providers/milkdrop_visualizer/provider.py",
+   "line": 64
+  },
+  {
+   "fact": "The guest role and all other builtin roles hold `players.read`, so the new scope check doesn't lock their users out of MilkDrop.",
+   "file": "music_assistant/controllers/webserver/helpers/auth_middleware.py",
+   "line": 51
+  },
+  {
+   "fact": "The merged `API_SCHEMA_VERSION` is 150, the minimum both READMEs give for the `visualizer` channel. The diff doesn't change it, so it comes from the base branch; whether 150 already shipped in a nightly can't be seen from these files.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "No critical issues or problems found, only two minor points: open viewers keep their access after it is revoked, and some private docstrings are longer than the guidelines ask.",
+ "request_id": "server-9648-issue-8259196661",
+ "seconds": 235.58819162299997,
+ "credits": 169.60386
+}
