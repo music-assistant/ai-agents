@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1d9196aa97a17a597a6cae7dedd9363063064df1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4778,
+   "explanation": "The takeover returns the nearest track's already-limited gain, so on a quiet album ordered 5.1, stereo, 5.1 the first track starts at 7.66 dB, the stereo track is capped to 0 dB, and the second 5.1 track inherits 0 dB and plays 7.66 dB quieter than the first; a stereo opener likewise keeps every later 5.1 track at the too-quiet level this PR sets out to fix. Share the unclamped estimate across the run and apply each track's own limit to it (or prefer a run item with the same limit), and add a test for the 5.1/stereo/5.1 and stereo-first orders, since only 5.1 followed by stereo is covered.",
+   "principle": "Until an album has a loudness value, all of its tracks play alike at one estimated gain so the album keeps its balance, whatever order they play in; only a track with fewer channels keeps to its own lower limit.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/streams/README.md"
+  }
+ ],
+ "request_id": "server-9640-issue-8253413213",
+ "seconds": 49.911466139,
+ "credits": 55.98892
+}
