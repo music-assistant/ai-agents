@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4307f8fa7e8cf0bf5f66b76f243130ade4539bac",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 167,
+   "explanation": "After the end message, `result()` waits for the answer without a limit, and the chunk hang guard no longer applies. A worker whose analysis hangs while it still answers pings leaves `finalize()` pending until the link closes, and the pending finalize task stops the idle monitor from unloading the server's models.",
+   "fix": "Put a generous timeout on the wait for the answer, and close the link without a result when it runs out."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 317,
+   "explanation": "Pairing an id again replaces its key but leaves the links opened with the old key in the pool. `take()` can still hand a track to such a link, so the old key is not fully revoked, unlike with `remove_worker()`.",
+   "fix": "Close `connections_of(worker_id)` in `add_worker()` when the id was already paired."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only links that a paired worker opened are candidates in `take()`, so without a worker it returns None and every provider starts locally as before.",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 352
+  },
+  {
+   "fact": "Only providers that set `takes_analysis_audio` ask for a worker. Those are Smart Fades and Sonic Analysis; Loudness and AcoustID keep the old path.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 278
+  },
+  {
+   "fact": "`finalize()` now removes a session only if it is still the one it finalized. Providers that put their own session data in place do so in `_start_analysis`, before `finalize()` looks it up, so their sessions are still cleaned up.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 438
+  },
+  {
+   "fact": "Saving the streams settings keeps keys stored next to the config values, so the paired workers survive a settings save.",
+   "file": "music_assistant/controllers/config/core.py",
+   "line": 208
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: the wait for a worker's answer has no limit, and pairing an id again keeps its old links. Without a paired worker, analysis runs on the server as before.",
+ "request_id": "server-9642-issue-8257865222",
+ "seconds": 293.246351214,
+ "credits": 163.21988
+}
