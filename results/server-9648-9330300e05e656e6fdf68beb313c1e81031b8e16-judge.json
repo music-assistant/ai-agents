@@ -6,54 +6,63 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The constant is already 150 on the base branch and both READMEs name 150 as the minimum. The version point was settled as fixed in an earlier review, and nothing here shows that 150 shipped before this channel. The rule one-api-schema-bump-per-release says one bump covers every change since the last release.",
+    "reason": "Already raised and settled on this PR: the base branch is at 150 and both READMEs give 150 as the minimum. The rule one-api-schema-bump-per-release lets one bump cover every change since the last release, and nothing here shows that 150 has shipped without this channel.",
     "file": "music_assistant/constants.py",
     "line": 75
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The ring is indeed only trimmed when frames are released, so a viewer that joins during a stall or near the end can get some older frames. That is limited to the few seconds of the release lead plus one second, every frame carries its timestamp, and a new timeline or a stop clears the ring. The effect is a few stale frames, not broken playback or drawing.",
+    "reason": "The ring is indeed only trimmed in release(), and the old test for trimming with nothing new to release is gone. The effect is small: during normal play a release comes about every second, and near the end of a track or in a stall a joining viewer only gets a few extra seconds of frames whose timestamps have passed. A reset clears the ring.",
     "file": "music_assistant/controllers/streams/visualizer/tap.py",
     "line": 255
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Colors are the palette of the artwork, not part of the audio timeline. The documented stream/end only drops frames, so viewers that are already connected keep the colors too. A viewer that joins a paused or stopped player gets the same last palette, which is replaced as soon as other artwork plays.",
+    "reason": "Existing behavior: the old MilkDrop relay also replayed the last colors to a joining viewer. Colors are documented as sent on every change and stream/end only drops frames, so a joining viewer sees the same palette as those already connected. The next track's palette replaces it.",
     "file": "music_assistant/controllers/streams/visualizer/tap.py",
     "line": 294
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The loop only does a small in-memory queue push per beat and viewer, once per timeline. Even a long mix has only thousands of beats, and the removed MilkDrop code scheduled them in the same synchronous way. Nothing shows a delay that would be heard in playback.",
+    "reason": "The old tap scheduled beats in the same synchronous loop. For each beat, a relay viewer only costs a small pack and a queue append, with no I/O, and sending happens in a separate task. Even a long mix has only thousands of beats, so there is no plausible case of this blocking playback.",
     "file": "music_assistant/controllers/streams/visualizer/tap.py",
     "line": 636
    },
    {
     "ids": [
-     "B4",
-     "B5"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Several private methods in relay.py and tap.py have multiline docstrings with parameter lists, while the team's review guidelines ask for one line. This is style only.",
+    "reason": "The private methods _sign_in, _serve_session and _resolve_target have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
     "file": "music_assistant/controllers/streams/visualizer/relay.py",
     "line": 177
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private methods such as _render_due and _render_second have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/streams/visualizer/tap.py",
+    "line": 499
    }
   ],
   "spec": [],
@@ -85,7 +94,7 @@
     "status": "addressed"
    },
    {
-    "point": "Document the minimum API schema version for the visualizer channel in both READMEs.",
+    "point": "Let apps tell which servers support the visualizer channel, and document the minimum schema version.",
     "raised_by": [
      "review-5110520434"
     ],
@@ -93,7 +102,7 @@
     "status": "addressed"
    },
    {
-    "point": "Close an open visualizer when the user's token, account or allowed players change.",
+    "point": "Close an open visualizer when the user's token, account or player access changes.",
     "raised_by": [
      "review-5110816835"
     ],
@@ -107,7 +116,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The shared visualizer and its WebSocket look good. We have no further changes to request, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The shared visualizer looks good, and we have no further changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -121,9 +130,9 @@
     "draft": null
    }
   },
-  "summary": "No critical findings or problems remain, only minor points. The earlier requested changes are fixed or waived, and no test on a real device is recorded."
+  "summary": "No requested changes; only minor points remain. A test on real hardware hasn't been confirmed yet."
  },
- "request_id": "server-9648-issue-8261473243",
- "seconds": 68.21331984800003,
- "credits": 66.54698
+ "request_id": "server-9648-refresh-9330300e05e6-2612311800",
+ "seconds": 72.54813456499983,
+ "credits": 68.74048
 }
