@@ -2179,7 +2179,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3878\">frontend#3878</a> Fix the blank screen on iOS 15 and older Safari (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 14:17 UTC, Dec 31 run from the review of d8a141d._\n\nSmall, focused fix for the blank screen on iOS 15 and older Safari, with a test that guards against new regex lookbehinds. No changes are needed.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3878#pullrequestreview-6562860670\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3878\">frontend#3878</a> Fix the blank screen on iOS 15 and older Safari (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 15:16 UTC, Dec 31 run from the review of d8a141d._\n\nSmall, focused fix for the blank screen on iOS 15 and older Safari, with a test that guards against new regex lookbehinds. No changes are needed.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3878#pullrequestreview-6562860670\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3879": {
@@ -2747,9 +2747,7 @@
    null,
    null,
    null,
-   [
-    "done"
-   ],
+   [],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -2808,13 +2806,13 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1610\">mobile-app#1610</a> Make seek controls primary in long-form media notifications (L, not ready yet, needs maintainer attention, open maintainer point, first-time contributor)</summary>\n\n_Entry built in the 00:34 UTC, Dec 30 run from the review of 883dcd9._\n\nOne critical issue is still open: a headset double press on the phone seeks and also toggles playback. The layouts work as intended, but no test on real hardware is confirmed yet.\n\n**Human reviews**\n\n- Resolve the bot's review comments. (raised by @formatBCE)\n- A double press of the headset's play/pause button must only seek, without also pausing or resuming playback, and needs a test that sends both presses through the media session. (raised by @Bot-MArley, @Bot-MArley)\n\n11 addressed.\n\n**Review per model**\n\n_Claude_\n\n- [critical] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:611 Double-pressing a headset's play/pause button during a podcast or audiobook on the phone still seeks forward and also pauses or resumes playback. The first press goes to Android, which schedules a play/pause, and returning `true` here hides the second press that would cancel it.: confirmed. The first press goes to super.onMediaButtonEvent, where Android schedules a delayed play/pause. Returning true on the second press hides the press that would cancel it, so a double press seeks and also toggles playback. This was already requested on the previous head, and the code still does it. The only test covers the timing helper, not the two-press sequence.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:99 This comment says Next and Previous stay advertised on every surface for podcasts and audiobooks, but the code below removes both on the phone. Headset keys work there because `onMediaButtonEvent` handles them directly.: confirmed. The KDoc says Next and Previous stay advertised on every surface, but the function removes both for long-form content on the phone.\n- [minor] docs/ANDROID-AUTO.md:255 The new text says Next and Previous stay advertised to headsets and Bluetooth remotes, but they share the phone's session, where both actions are removed for podcasts and audiobooks. It also calls the seek step configured, although it is fixed at 10 seconds back and 30 seconds forward.: confirmed. Headsets and Bluetooth remotes share the phone's session, where the skip actions are removed. Their keys work because the app intercepts them. The seek steps are also fixed constants, not a configured amount.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:605 This comment about seek commands sits above the `play_pause` handler, which only pauses the player and has nothing to do with seeking.: confirmed. The comment about seek commands sits above the play_pause handler, which only pauses the player.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:148 Every `awaitControls` call acquires the shared session, but nothing releases it. The media session and its background collectors therefore keep running after each new test and can interfere with later ones.: downgraded as minor. awaitControls acquires the session on every call and tearDown never releases it, so the writer scope outlives the test. This is limited to test cleanup, and nothing shows it breaking another test.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:120 `previous` is nullable, but its only production caller always passes a button, so the null handling in both layouts is never used.: confirmed. The only production caller and all the tests pass a non-null previous button, so the null branches are never used.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45 The comment cites \"reviewer model, PR #1610\", which describes the review history instead of the code.: confirmed. The KDoc cites review history that says nothing about how the code behaves.\n\n_GPT_\n\n- [critical] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:608 The first headset press falls through to Android's default handler, which schedules a play/pause toggle. Consuming only the second press leaves that toggle pending, so a double press can both seek and pause or resume playback.: confirmed. The first press goes to super.onMediaButtonEvent, where Android schedules a delayed play/pause. Returning true on the second press hides the press that would cancel it, so a double press seeks and also toggles playback. This was already requested on the previous head, and the code still does it. The only test covers the timing helper, not the two-press sequence.\n- [critical] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:289 On Android Auto connection, this republishes cached phone data before the local-player flow has emitted and before the session-block debounce expires. The car can consequently receive a remote player's metadata and controls even though callbacks already target the local player.: rejected. The session already holds the same cached player data when the car connects, so the refresh only changes the control layout and exposes no new metadata. The local player's data replaces it when it arrives, or the block clears it when there is no local player. The refresh was requested in an earlier review and now takes the same lock as the other playback updates.\n- [problem] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:109 The skip flags are removed from the single shared session, not just the phone notification. Bluetooth and other controllers that inspect the advertised capabilities can therefore disable Next/Previous entirely, and the new key-event handler cannot recover commands those controllers never send.: rejected. Already decided in earlier reviews: Next and Previous stay disabled in the phone layout, and the app handles the hardware keys directly. onMediaButtonEvent does that through wheelSeek for long-form content, and nothing in the code shows a controller that would withhold those keys.\n- [problem] androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:148 Each call to awaitControls increments the session reference count without a matching release. Cancelling managerScope does not cancel the independently created writerScope, so these tests leave active sessions and background collectors behind.: downgraded as minor. awaitControls acquires the session on every call and tearDown never releases it, so the writer scope outlives the test. This is limited to test cleanup, and nothing shows it breaking another test.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45 The reference to the reviewer model and PR number is unrelated to the runtime behavior. Keep the explanation of the four-slot constraint without review-process commentary.: confirmed. The KDoc cites review history that says nothing about how the code behaves.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:605 The new comment describes recording seek commands, but the following branch only handles play_pause and records no seek commands. Remove this misleading, unrelated comment.: confirmed. The comment about seek commands sits above the play_pause handler, which only pauses the player.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/services/MediaSessionActionsTest.kt:260 The assertion now repeats the expected list instead of using the existing buttons variable, leaving that variable unused.: confirmed. The assertion repeats the expected list inline, which leaves the buttons variable in this test unused.\n\n_OHF-Sage_\n\n- [critical] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:611 The first press has already gone to `super.onMediaButtonEvent`, where Android starts its delayed single-tap play/pause; returning true on the second press never cancels it, so a double press seeks forward and also toggles play/pause. Handle both presses in the app (delay the single tap and cancel it on the second press) and test the sequence through `onMediaButtonEvent`, since the current test only covers the timing helper.: confirmed. The first press goes to super.onMediaButtonEvent, where Android schedules a delayed play/pause. Returning true on the second press hides the press that would cancel it, so a double press seeks and also toggles playback. This was already requested on the previous head, and the code still does it. The only test covers the timing helper, not the two-press sequence.\n- [problem] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:669 Dropping the `autoHostActive` check makes headset and Bluetooth Next/Previous keys seek instead of changing the item for long-form content outside the car too. This goes beyond the notification layout, and the description neither mentions it nor lists it as an additional change; move it to its own PR or state it explicitly.: rejected. Removing the skip flags on the phone would leave headset Next and Previous keys without a handler, so seeking with them directly is part of this change. An earlier review offered exactly this as a fix, so it isn't unrelated work for a separate PR.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:98 The KDoc says long-form keeps Next/Previous advertised on every surface, but the function removes both flags for `MediaSurface.PHONE`. Correct it to say they are advertised only on the car surface.: confirmed. The KDoc says Next and Previous stay advertised on every surface, but the function removes both for long-form content on the phone.\n- [minor] docs/ANDROID-AUTO.md:255 The text says the skip actions stay advertised to headsets and Bluetooth remotes, but there is one shared session and its flags are removed whenever no car host is active. Those keys work only because `onMediaButtonEvent` intercepts them, so the documentation should say that.: confirmed. Headsets and Bluetooth remotes share the phone's session, where the skip actions are removed. Their keys work because the app intercepts them. The seek steps are also fixed constants, not a configured amount.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45 The KDoc cites \"reviewer model, PR #1610\", which is review history and tells a caller nothing about the function. Keep the four-slot reason and drop the reference.: confirmed. The KDoc cites review history that says nothing about how the code behaves.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:120 `previous` is nullable and `order` has null branches in both layouts, but the only production caller and all the tests pass a non-null value. Make it non-null and remove the unused branches.: confirmed. The only production caller and all the tests pass a non-null previous button, so the null branches are never used.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:605 This new comment about seek commands sits above the unchanged `play_pause` handler, which has nothing to do with seeking, so it misleads readers. Remove it.: confirmed. The comment about seek commands sits above the play_pause handler, which only pauses the player.\n\n**Ready to post**\n\n```\nandroidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:148: awaitControls acquires the session on every call and tearDown never releases it, so the writer scope outlives the test. This is limited to test cleanup, and nothing shows it breaking another test.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:99: The KDoc says Next and Previous stay advertised on every surface, but the function removes both for long-form content on the phone.\n```\n\n```\ndocs/ANDROID-AUTO.md:255: Headsets and Bluetooth remotes share the phone's session, where the skip actions are removed. Their keys work because the app intercepts them. The seek steps are also fixed constants, not a configured amount.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45: The KDoc cites review history that says nothing about how the code behaves.\n```\n\n```\nandroidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:605: The comment about seek commands sits above the play_pause handler, which only pauses the player.\n```\n\n```\nandroidApp/src/test/kotlin/io/music_assistant/client/services/MediaSessionActionsTest.kt:260: The assertion repeats the expected list inline, which leaves the buttons variable in this test unused.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:120: The only production caller and all the tests pass a non-null previous button, so the null branches are never used.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1610\">mobile-app#1610</a> Make seek controls primary in long-form media notifications (L, not ready yet, needs maintainer attention, open maintainer point, first-time contributor)</summary>\n\n_Entry built in the 15:16 UTC, Dec 31 run from the review of 883dcd9._\n\nOne critical issue is still open: a headset double press on the phone seeks and also toggles playback. The layouts work as intended, but no test on real hardware is confirmed yet.\n\n**Human reviews**\n\n- Resolve the bot's review comments. (raised by @formatBCE)\n- A double press of the headset's play/pause button must only seek, without also pausing or resuming playback, and needs a test that sends both presses through the media session. (raised by @Bot-MArley, @Bot-MArley)\n\n11 addressed.\n\n**Review per model**\n\n_Claude_\n\n- [critical] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:611 Double-pressing a headset's play/pause button during a podcast or audiobook on the phone still seeks forward and also pauses or resumes playback. The first press goes to Android, which schedules a play/pause, and returning `true` here hides the second press that would cancel it.: confirmed. The first press goes to super.onMediaButtonEvent, where Android schedules a delayed play/pause. Returning true on the second press hides the press that would cancel it, so a double press seeks and also toggles playback. This was already requested on the previous head, and the code still does it. The only test covers the timing helper, not the two-press sequence.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:99 This comment says Next and Previous stay advertised on every surface for podcasts and audiobooks, but the code below removes both on the phone. Headset keys work there because `onMediaButtonEvent` handles them directly.: confirmed. The KDoc says Next and Previous stay advertised on every surface, but the function removes both for long-form content on the phone.\n- [minor] docs/ANDROID-AUTO.md:255 The new text says Next and Previous stay advertised to headsets and Bluetooth remotes, but they share the phone's session, where both actions are removed for podcasts and audiobooks. It also calls the seek step configured, although it is fixed at 10 seconds back and 30 seconds forward.: confirmed. Headsets and Bluetooth remotes share the phone's session, where the skip actions are removed. Their keys work because the app intercepts them. The seek steps are also fixed constants, not a configured amount.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:605 This comment about seek commands sits above the `play_pause` handler, which only pauses the player and has nothing to do with seeking.: confirmed. The comment about seek commands sits above the play_pause handler, which only pauses the player.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:148 Every `awaitControls` call acquires the shared session, but nothing releases it. The media session and its background collectors therefore keep running after each new test and can interfere with later ones.: downgraded as minor. awaitControls acquires the session on every call and tearDown never releases it, so the writer scope outlives the test. This is limited to test cleanup, and nothing shows it breaking another test.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:120 `previous` is nullable, but its only production caller always passes a button, so the null handling in both layouts is never used.: confirmed. The only production caller and all the tests pass a non-null previous button, so the null branches are never used.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45 The comment cites \"reviewer model, PR #1610\", which describes the review history instead of the code.: confirmed. The KDoc cites review history that says nothing about how the code behaves.\n\n_GPT_\n\n- [critical] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:608 The first headset press falls through to Android's default handler, which schedules a play/pause toggle. Consuming only the second press leaves that toggle pending, so a double press can both seek and pause or resume playback.: confirmed. The first press goes to super.onMediaButtonEvent, where Android schedules a delayed play/pause. Returning true on the second press hides the press that would cancel it, so a double press seeks and also toggles playback. This was already requested on the previous head, and the code still does it. The only test covers the timing helper, not the two-press sequence.\n- [critical] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:289 On Android Auto connection, this republishes cached phone data before the local-player flow has emitted and before the session-block debounce expires. The car can consequently receive a remote player's metadata and controls even though callbacks already target the local player.: rejected. The session already holds the same cached player data when the car connects, so the refresh only changes the control layout and exposes no new metadata. The local player's data replaces it when it arrives, or the block clears it when there is no local player. The refresh was requested in an earlier review and now takes the same lock as the other playback updates.\n- [problem] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:109 The skip flags are removed from the single shared session, not just the phone notification. Bluetooth and other controllers that inspect the advertised capabilities can therefore disable Next/Previous entirely, and the new key-event handler cannot recover commands those controllers never send.: rejected. Already decided in earlier reviews: Next and Previous stay disabled in the phone layout, and the app handles the hardware keys directly. onMediaButtonEvent does that through wheelSeek for long-form content, and nothing in the code shows a controller that would withhold those keys.\n- [problem] androidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:148 Each call to awaitControls increments the session reference count without a matching release. Cancelling managerScope does not cancel the independently created writerScope, so these tests leave active sessions and background collectors behind.: downgraded as minor. awaitControls acquires the session on every call and tearDown never releases it, so the writer scope outlives the test. This is limited to test cleanup, and nothing shows it breaking another test.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45 The reference to the reviewer model and PR number is unrelated to the runtime behavior. Keep the explanation of the four-slot constraint without review-process commentary.: confirmed. The KDoc cites review history that says nothing about how the code behaves.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:605 The new comment describes recording seek commands, but the following branch only handles play_pause and records no seek commands. Remove this misleading, unrelated comment.: confirmed. The comment about seek commands sits above the play_pause handler, which only pauses the player.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/services/MediaSessionActionsTest.kt:260 The assertion now repeats the expected list instead of using the existing buttons variable, leaving that variable unused.: confirmed. The assertion repeats the expected list inline, which leaves the buttons variable in this test unused.\n\n_OHF-Sage_\n\n- [critical] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:611 The first press has already gone to `super.onMediaButtonEvent`, where Android starts its delayed single-tap play/pause; returning true on the second press never cancels it, so a double press seeks forward and also toggles play/pause. Handle both presses in the app (delay the single tap and cancel it on the second press) and test the sequence through `onMediaButtonEvent`, since the current test only covers the timing helper.: confirmed. The first press goes to super.onMediaButtonEvent, where Android schedules a delayed play/pause. Returning true on the second press hides the press that would cancel it, so a double press seeks and also toggles playback. This was already requested on the previous head, and the code still does it. The only test covers the timing helper, not the two-press sequence.\n- [problem] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:669 Dropping the `autoHostActive` check makes headset and Bluetooth Next/Previous keys seek instead of changing the item for long-form content outside the car too. This goes beyond the notification layout, and the description neither mentions it nor lists it as an additional change; move it to its own PR or state it explicitly.: rejected. Removing the skip flags on the phone would leave headset Next and Previous keys without a handler, so seeking with them directly is part of this change. An earlier review offered exactly this as a fix, so it isn't unrelated work for a separate PR.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:98 The KDoc says long-form keeps Next/Previous advertised on every surface, but the function removes both flags for `MediaSurface.PHONE`. Correct it to say they are advertised only on the car surface.: confirmed. The KDoc says Next and Previous stay advertised on every surface, but the function removes both for long-form content on the phone.\n- [minor] docs/ANDROID-AUTO.md:255 The text says the skip actions stay advertised to headsets and Bluetooth remotes, but there is one shared session and its flags are removed whenever no car host is active. Those keys work only because `onMediaButtonEvent` intercepts them, so the documentation should say that.: confirmed. Headsets and Bluetooth remotes share the phone's session, where the skip actions are removed. Their keys work because the app intercepts them. The seek steps are also fixed constants, not a configured amount.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45 The KDoc cites \"reviewer model, PR #1610\", which is review history and tells a caller nothing about the function. Keep the four-slot reason and drop the reference.: confirmed. The KDoc cites review history that says nothing about how the code behaves.\n- [minor] androidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:120 `previous` is nullable and `order` has null branches in both layouts, but the only production caller and all the tests pass a non-null value. Make it non-null and remove the unused branches.: confirmed. The only production caller and all the tests pass a non-null previous button, so the null branches are never used.\n- [minor] androidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:605 This new comment about seek commands sits above the unchanged `play_pause` handler, which has nothing to do with seeking, so it misleads readers. Remove it.: confirmed. The comment about seek commands sits above the play_pause handler, which only pauses the player.\n\n**Ready to post**\n\n```\nandroidApp/src/test/kotlin/io/music_assistant/client/feature/AndroidAutoSessionIsolationTest.kt:148: awaitControls acquires the session on every call and tearDown never releases it, so the writer scope outlives the test. This is limited to test cleanup, and nothing shows it breaking another test.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt:99: The KDoc says Next and Previous stay advertised on every surface, but the function removes both for long-form content on the phone.\n```\n\n```\ndocs/ANDROID-AUTO.md:255: Headsets and Bluetooth remotes share the phone's session, where the skip actions are removed. Their keys work because the app intercepts them. The seek steps are also fixed constants, not a configured amount.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:45: The KDoc cites review history that says nothing about how the code behaves.\n```\n\n```\nandroidApp/src/test/kotlin/io/music_assistant/client/support/FakeServiceClient.kt:605: The comment about seek commands sits above the play_pause handler, which only pauses the player.\n```\n\n```\nandroidApp/src/test/kotlin/io/music_assistant/client/services/MediaSessionActionsTest.kt:260: The assertion repeats the expected list inline, which leaves the buttons variable in this test unused.\n```\n\n```\nandroidApp/src/main/kotlin/io/music_assistant/client/services/MediaSessionActions.kt:120: The only production caller and all the tests pass a non-null previous button, so the null branches are never used.\n```\n\n</details>\n\n",
   "carried": false
  },
  "mobile-app#1617": {
   "fingerprint": [
-   "2026-12-30T13:58:41Z",
-   "6fb12ee151fee47ac84e46d08d93e2370e91145f",
+   "2026-12-31T14:18:25Z",
+   "4c529256611495acec570f6a19b6cd16a88ffd81",
    null,
    false,
    null,
@@ -3245,60 +3243,6 @@
    "backport": false
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/models/pull/551\">models#551</a> Let a recommendation row offer the next in collection (S, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (42082a7) yet._\n\n</details>\n\n",
-  "carried": false
- },
- "models#565": {
-  "fingerprint": [
-   "2026-12-31T14:17:48Z",
-   "67ce899801eb0054c27cbdef4a23e30f9354dfe3",
-   null,
-   false,
-   null,
-   null,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "models",
-   "number": 565,
-   "title": "Tell whether the grouping of a player is locked",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "67ce899801eb0054c27cbdef4a23e30f9354dfe3",
-   "base": "main",
-   "size": "S",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
-   "support_issues": [
-    7748
-   ],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/models/pull/565\">models#565</a> Tell whether the grouping of a player is locked (S, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (67ce899) yet._\n\n</details>\n\n",
   "carried": false
  },
  "server#7316": {
@@ -4346,63 +4290,6 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8896\">server#8896</a> Add an artist order that plays top tracks in rank order (M, almost ready, waiting for author, open maintainer point)</summary>\n\n_Entry built in the 00:48 UTC, Dec 13 run from the review of 13136f9._\n\nAdds a ranked top-tracks artist order. The earlier fallback issue is fixed and only minor points remain, so it is almost ready.\n\n**Human reviews**\n\n- Please don't overwrite the PR template. (raised by @OzGav)\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8896#pullrequestreview-6299841790\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/player_queues/media_resolver.py:179 The first line of the docstring still says the method returns the tracks 'and whether they are its albums'. It now also says whether they play in rank order (`plays_in_order`), so the summary is incomplete for callers.: confirmed. The docstring's first line still only says whether the tracks are albums. It doesn't mention the new in-order result. Wording only.\n\n_OHF-Sage_\n\n- [problem] music_assistant/controllers/player_queues/media_resolver.py:211 The new order setting overrides the separate tracks-to-play setting. A user who selects only library tracks or prefer library gets the provider's top tracks instead, which may not be in their library. The existing seam is cleaner: add an in-order option that keeps the selection, so the *Artist top tracks only* selection plays in rank order.: downgraded as minor. Ignoring the selection is deliberate. The option's label ('Top tracks in rank order') names top tracks, and strings.json, the README and a parametrised test all document it. A user who picks this option gets what it says, and the result falls back to the selected tracks when no provider ranks the artist. Keeping the selection could be cleaner, but nothing goes wrong in normal use.\n- [minor] music_assistant/controllers/player_queues/media_resolver.py:118 `ArtistTracks` now has two flags, `plays_albums` and `plays_in_order`. The only caller ORs them together (queue_loader.py line 1195), so a single `plays_in_order` flag would do and would be simpler.: confirmed. The only reader ORs plays_albums and plays_in_order together (queue_loader.py:1195), so one flag would do. Optional simplification.\n- [minor] tests/controllers/player_queues/test_artist_top_tracks_order.py:33 `_library_mapping`, `_set_selection` and the library-artist setup repeat helpers that already exist in test_artist_album_order.py. These cases could go into that file, or share the helpers, instead of copying them.: confirmed. _library_mapping and _set_selection copy helpers that already exist in test_artist_album_order.py (lines 43, 141). Duplication in tests only.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/player_queues/media_resolver.py:179: The docstring's first line still only says whether the tracks are albums. It doesn't mention the new in-order result. Wording only.\n```\n\n```\nmusic_assistant/controllers/player_queues/media_resolver.py:211: Ignoring the selection is deliberate. The option's label ('Top tracks in rank order') names top tracks, and strings.json, the README and a parametrised test all document it. A user who picks this option gets what it says, and the result falls back to the selected tracks when no provider ranks the artist. Keeping the selection could be cleaner, but nothing goes wrong in normal use.\n```\n\n```\nmusic_assistant/controllers/player_queues/queue_loader.py:1195: The only reader ORs plays_albums and plays_in_order together (queue_loader.py:1195), so one flag would do. Optional simplification.\n```\n\n```\ntests/controllers/player_queues/test_artist_top_tracks_order.py:33: _library_mapping and _set_selection copy helpers that already exist in test_artist_album_order.py (lines 43, 141). Duplication in tests only.\n```\n\n</details>\n\n",
   "carried": false
  },
- "server#8922": {
-  "fingerprint": [
-   "2026-12-31T14:06:14Z",
-   "4c8cf4d8a643e2cf8b5f19655998166c0d916ce3",
-   "2f3efa607e929c61958d8d9d2d656507d4124e32",
-   false,
-   null,
-   null,
-   null,
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8922,
-   "title": "Group Audible books by series across library accounts",
-   "author": "ProjectProcrastinator",
-   "draft": false,
-   "head_sha": "4c8cf4d8a643e2cf8b5f19655998166c0d916ce3",
-   "base": "dev",
-   "size": "M",
-   "reviewed_head_sha": "4c8cf4d8a643e2cf8b5f19655998166c0d916ce3",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": "music_assistant/controllers/music/helpers.py is outside providers; music_assistant/controllers/music/media/audiobooks.py is outside providers; music_assistant/controllers/music/media/base.py is outside providers; music_assistant/models/music_provider.py is outside providers; tests/controllers/music/test_audiobook_author_changes.py is outside providers",
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [
-    "maintainer approved"
-   ],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8922#pullrequestreview-6574268810",
-   "request_id": "server-8922-refresh-4c8cf4d8a643-2612311408",
-   "reviewed_at": "2026-12-31T14:12:39Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-31T12:53:49Z",
-   "support_issues": [],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8922\">server#8922</a> Group Audible books by series across library accounts (M, ready to merge, needs maintainer attention, maintainer approved)</summary>\n\n_Entry built in the 14:17 UTC, Dec 31 run from the review of 4c8cf4d._\n\nNo requested changes: both findings are unlikely edge cases and count as minor. All earlier requested changes are fixed in the current code.\n\n**Human reviews**\n\n4 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8922#pullrequestreview-6574268810\n\n**Review per model**\n\n_GPT_\n\n- [critical] music_assistant/controllers/music/helpers.py:403 Grouping mappings by domain and item ID also treats independent non-streaming providers as one source. Two filesystem libraries with the same relative audiobook path can therefore overwrite each other's series, authors and narrators; retain instance identity for instance-specific mappings.: downgraded as minor. The grouping does ignore whether a provider is a streaming service. To go wrong, though, two separate libraries of the same type must hold the same book under the same item ID, with different series or plain names. For local folders that means identical relative paths but different tags, which is unlikely in normal use, and mirrored copies normally carry the same tags. Local folders also send authors and narrators as artist items, not the plain names this rule replaces.\n- [problem] music_assistant/providers/audible/audible_helper.py:1103 Indexing `series[\"title\"]` makes a series entry without a title discard the entire audiobook during sync and raise during browsing or detail retrieval. Skip entries without a usable title, as `get_series` already does.: downgraded as minor. Nothing in the code or tests shows Audible returning a series entry without a title. If it did, the library sync catches the KeyError, reports the book as skipped and keeps an already stored book out of the deletion pass. Browsing and detail calls would raise, so matching the title check in get_series is an optional hardening.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/music/helpers.py:403: The grouping does ignore whether a provider is a streaming service. To go wrong, though, two separate libraries of the same type must hold the same book under the same item ID, with different series or plain names. For local folders that means identical relative paths but different tags, which is unlikely in normal use, and mirrored copies normally carry the same tags. Local folders also send authors and narrators as artist items, not the plain names this rule replaces.\n```\n\n```\nmusic_assistant/providers/audible/audible_helper.py:1103: Nothing in the code or tests shows Audible returning a series entry without a title. If it did, the library sync catches the KeyError, reports the book as skipped and keeps an already stored book out of the deletion pass. Browsing and detail calls would raise, so matching the title check in get_series is an optional hardening.\n```\n\n</details>\n\n",
-  "carried": false
- },
  "server#8924": {
   "fingerprint": [
    "2026-12-13T10:57:33Z",
@@ -4564,17 +4451,15 @@
  },
  "server#9058": {
   "fingerprint": [
-   "2026-12-31T12:49:14Z",
-   "18b5291bd23ff8578f7b32eb316b1223e56b4025",
+   "2026-12-31T15:10:59Z",
+   "022bb501f69b819d0bb79295aeb8f66e5601707e",
    "5a27baaefbde9446b998e071ccdd7b445096a630",
    false,
    null,
    null,
    null,
    null,
-   [
-    "done"
-   ],
+   [],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -4583,40 +4468,29 @@
    "title": "Connect to Plex servers from the account's list, through Plex Relay i…",
    "author": "Breezyslasher",
    "draft": true,
-   "head_sha": "18b5291bd23ff8578f7b32eb316b1223e56b4025",
+   "head_sha": "022bb501f69b819d0bb79295aeb8f66e5601707e",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": "18b5291bd23ff8578f7b32eb316b1223e56b4025",
-   "verdict": "not ready yet",
+   "reviewed_head_sha": null,
+   "verdict": null,
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": {},
+   "schema": null,
    "auto_approved_at": null,
    "badges": [
-    "open maintainer point",
+    "not reviewed on this head",
     "first-time contributor"
    ],
-   "open_points": [
-    {
-     "point": "Test the reworked version: the server list, an owned and a shared server, and a 16/44 and a 24/96 FLAC through Relay at Original quality.",
-     "raised_by": [
-      "marcelveldt"
-     ],
-     "team": true
-    }
-   ],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
+   "open_points": [],
+   "hardware": null,
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9058#pullrequestreview-6574184193",
-   "request_id": "server-9058-push-18b5291bd23f",
-   "reviewed_at": "2026-12-31T12:43:33Z",
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
    "status": "draft",
    "attention_since": null,
    "support_issues": [],
@@ -4625,7 +4499,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9058\">server#9058</a> Connect to Plex servers from the account's list, through Plex Relay i… (L, not ready yet, draft, open maintainer point, first-time contributor)</summary>\n\n_Entry built in the 13:17 UTC, Dec 31 run from the review of 18b5291._\n\nOne critical security issue: the Plex token can be sent over plain http to a remote address. The earlier requested changes are fixed, and a maintainer's request to test the reworked version is still open.\n\n**Human reviews**\n\n- Test the reworked version: the server list, an owned and a shared server, and a 16/44 and a 24/96 FLAC through Relay at Original quality. (raised by @marcelveldt)\n\n2 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9058#pullrequestreview-6574184193\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/plex/setup_flow.py:87 When a server picked from the account fails and the user then chooses to enter the address, local discovery has never run, so `discovered` is still (None, None). The address form then has no prefilled address, unlike when the manual option is chosen first.: downgraded as minor. Discovery is skipped when switching to manual entry after an account server failed, so a new setup has no prefilled address. Discovery is a best-effort convenience and the user can still type the address and finish setup.\n- [minor] music_assistant/providers/plex/helpers.py:597 The new private helpers `_get_machine_id`, `_account_server_resources`, `_find_account_server` and `_connect_verified` have multi-line docstrings with parameter lists, as does `_choose_account_server` in setup_flow.py. The review guidelines ask for one-line docstrings on private methods.: confirmed. The new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.\n\n_GPT_\n\n- [critical] music_assistant/providers/plex/helpers.py:343 Every failed connection attempt is converted into a connection error, including authentication failures from a verified server. If Plex rejects the token, the provider will retry an ostensibly unreachable server instead of requesting reauthentication; preserve authentication failures when no connection succeeds.: downgraded as minor. The error is collapsed as described, but a revoked or invalid account token is already caught earlier: the plex.tv account check and the fresh server list both use it before any connection is tried. What remains is a server rejecting a token plex.tv just accepted, which is rare, and the cause is still logged at debug level.\n- [problem] music_assistant/providers/plex/helpers.py:340 Breaking on the first successful attempt means failures during the preference grace period or afterward are never logged, contrary to the PR description. Log failures in a completion callback so each failed address is reported once without delaying connection.: downgraded as minor. Failures that complete after the first success are indeed not logged, but this only affects debug output once a connection already works. When every connection fails, each one is logged.\n- [problem] music_assistant/providers/plex/setup_flow.py:87 Switching to manual entry after an account server fails skips local discovery because `discovered` is still `(None, None)`. Run discovery when first entering the manual path, including on retry, so the address form retains its existing prefill behavior.: downgraded as minor. Discovery is skipped when switching to manual entry after an account server failed, so a new setup has no prefilled address. Discovery is a best-effort convenience and the user can still type the address and finish setup.\n- [problem] music_assistant/providers/plex/setup_flow.py:190 The picker displays only the server name, so identically named owned and shared servers are indistinguishable despite having different identifiers. Disambiguate duplicate names with ownership or another identifying detail.: downgraded as minor. The option title is only the server name, so two servers with the same name look alike. That needs duplicate names in one account; owned servers are listed first and the user can go through setup again to pick the other.\n- [minor] music_assistant/providers/plex/helpers.py:598 The new private helpers `_get_machine_id`, `_account_server_resources`, `_find_account_server`, and `_connect_verified` have multiline docstrings with parameter lists. Use one-line private-helper docstrings as required by the review guidelines.: confirmed. The new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.\n- [minor] music_assistant/providers/plex/setup_flow.py:166 Shorten `_choose_account_server`'s private-helper docstring to one line and omit the parameter list.: confirmed. The new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.\n\n_OHF-Sage_\n\n- [critical] music_assistant/providers/plex/helpers.py:326 `preferred_connections()` is called with plexapi's defaults, which include plain `http://` URLs for remote addresses as well as local ones, and every URL is tried in parallel. If the remote HTTP port answers, `_connect_verified` sends the Plex token over the internet in cleartext, even when HTTPS also works; the unauthenticated `/identity` check does not protect against interception, so restrict remote and relay connections to https.: confirmed. The connection list is requested without limiting the scheme, so it also holds plain http URLs for remote addresses. All URLs are tried in parallel, and each one whose unauthenticated /identity check matches gets a PlexServer request with the token. A server that accepts remote http therefore gets the token in cleartext over the internet, even when https works too. Nothing in the code or tests prevents it.\n- [problem] music_assistant/providers/plex/helpers.py:341 Every exception from a connection attempt, including a plexapi `Unauthorized`/`BadRequest` from a server that did answer, is only logged at debug level and then replaced by a generic `ConnectionError`. A rejected token is therefore reported as an unreachable server and becomes `SetupFailedError` instead of reaching the `LoginFailed` handling in `handle_async_init`; keep authentication errors and re-raise them when no connection succeeds.: downgraded as minor. The error is collapsed as described, but a revoked or invalid account token is already caught earlier: the plex.tv account check and the fresh server list both use it before any connection is tried. What remains is a server rejecting a token plex.tv just accepted, which is rare, and the cause is still logged at debug level.\n- [minor] music_assistant/providers/plex/setup_flow.py:87 When a picked account server fails and the user then switches to \"Enter the server address myself\", `_discover_servers` has never run, so `discovered` is still `(None, None)` and a new setup shows an empty address field. Run discovery on this path too, as is done when manual entry is chosen first.: downgraded as minor. Discovery is skipped when switching to manual entry after an account server failed, so a new setup has no prefilled address. Discovery is a best-effort convenience and the user can still type the address and finish setup.\n- [minor] music_assistant/providers/plex/helpers.py:597 The new private helpers (`_get_machine_id`, `_account_server_resources`, `_find_account_server`, `_connect_verified`, and `_choose_account_server` in setup_flow.py) have multi-line docstrings with full parameter lists. A one-line docstring is enough for these internal functions.: confirmed. The new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/plex/helpers.py:341: The error is collapsed as described, but a revoked or invalid account token is already caught earlier: the plex.tv account check and the fresh server list both use it before any connection is tried. What remains is a server rejecting a token plex.tv just accepted, which is rare, and the cause is still logged at debug level.\n```\n\n```\nmusic_assistant/providers/plex/helpers.py:340: Failures that complete after the first success are indeed not logged, but this only affects debug output once a connection already works. When every connection fails, each one is logged.\n```\n\n```\nmusic_assistant/providers/plex/setup_flow.py:87: Discovery is skipped when switching to manual entry after an account server failed, so a new setup has no prefilled address. Discovery is a best-effort convenience and the user can still type the address and finish setup.\n```\n\n```\nmusic_assistant/providers/plex/setup_flow.py:190: The option title is only the server name, so two servers with the same name look alike. That needs duplicate names in one account; owned servers are listed first and the user can go through setup again to pick the other.\n```\n\n```\nmusic_assistant/providers/plex/helpers.py:597: The new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9058\">server#9058</a> Connect to Plex servers from the account's list, through Plex Relay i… (L, draft, not reviewed on this head, first-time contributor)</summary>\n\n_Not reviewed on this head (022bb50) yet._\n\n</details>\n\n",
   "carried": false
  },
  "server#9088": {
@@ -4937,15 +4811,17 @@
  },
  "server#9249": {
   "fingerprint": [
-   "2026-12-31T14:10:12Z",
-   "580dc5a6350b96965761c50a43af1d55ec9b1434",
-   "0bd59fca3f648cbada6fd1c6f294236b9cd40bf5",
+   "2026-12-31T15:15:59Z",
+   "117ce6922dfb3089e817efe9c2bef49ae2a851fb",
+   "43a4a74a0034cbdcfee40cafca8325cf60313dce",
    false,
    null,
    null,
    null,
    null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -4954,11 +4830,11 @@
    "title": "Upload a picture for an AI Radio station",
    "author": "OzGav",
    "draft": false,
-   "head_sha": "580dc5a6350b96965761c50a43af1d55ec9b1434",
+   "head_sha": "117ce6922dfb3089e817efe9c2bef49ae2a851fb",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": "580dc5a6350b96965761c50a43af1d55ec9b1434",
-   "verdict": "almost ready",
+   "reviewed_head_sha": "117ce6922dfb3089e817efe9c2bef49ae2a851fb",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
@@ -4966,26 +4842,28 @@
    "behind": false,
    "approval_blocked": null,
    "schema": {},
-   "auto_approved_at": "2026-12-22T16:17:19Z",
-   "badges": [],
+   "auto_approved_at": "2026-12-31T15:15:59Z",
+   "badges": [
+    "maintainer approved"
+   ],
    "open_points": [],
    "hardware": {
     "needed": false,
     "ok": true
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9249#pullrequestreview-6574974649",
-   "request_id": "server-9249-push-580dc5a6350b",
-   "reviewed_at": "2026-12-31T14:18:13Z",
-   "status": "waiting for author",
-   "attention_since": null,
+   "posted": "https://github.com/music-assistant/server/pull/9249#pullrequestreview-6575613149",
+   "request_id": "server-9249-push-117ce6922dfb",
+   "reviewed_at": "2026-12-31T15:16:02Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-31T15:09:04Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9249\">server#9249</a> Upload a picture for an AI Radio station (L, almost ready, waiting for author)</summary>\n\n_Entry built in the 14:17 UTC, Dec 31 run from the review of 580dc5a._\n\nTwo problems with the picture on host breaks: queued breaks keep pointing at a deleted file after a picture change, and a show added to a playing queue can get the built-in cover.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9249#pullrequestreview-6574974649\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/providers/ai_radio/provider.py:307 Host breaks are planned up to 500 tracks ahead with the picture path copied into each queue item, and a replan keeps matching clips as they are. Replacing or removing the picture mid-show (also line 328) deletes the file those queued clips still point to, so the remaining breaks show a broken image, and a first upload mid-show doesn't reach the breaks already planned, despite the comment at runtime.py line 501.: confirmed. Each queued break stores its own copy of the picture reference, and breaks are planned up to 500 tracks ahead. A replan keeps breaks whose sections still match, and nothing refreshes their image, so replacing, removing or deleting the picture leaves them pointing at a deleted file. Only artwork is affected and playback goes on, so this is a problem and not a critical.\n\n_GPT_\n\n- [critical] music_assistant/providers/ai_radio/runtime.py:502 The picture is captured when the DJ plans a clip, not when it plays. Replacing or removing a picture mid-show deletes the file that already queued breaks still reference; refresh those clips' artwork when the picture changes.: confirmed. Each queued break stores its own copy of the picture reference, and breaks are planned up to 500 tracks ahead. A replan keeps breaks whose sections still match, and nothing refreshes their image, so replacing, removing or deleting the picture leaves them pointing at a deleted file. Only artwork is affected and playback goes on, so this is a problem and not a critical.\n- [problem] music_assistant/providers/ai_radio/provider.py:302 Both image commands mutate the live station before persistence succeeds. If `_write_stations()` fails, the running provider disagrees with disk and a failed upload can leave an orphaned file; restore the previous image on write failure and clean up the new upload.: rejected. This needs a failing disk write right after the picture itself was stored on the same storage. Saving and deleting stations, sections and hosts already update memory before writing in the same way, so rollback only for pictures isn't warranted.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/ai_radio/provider.py:307 Host breaks are planned up to 500 tracks ahead and each queued clip stores its own copy of the picture reference, but replacing the picture deletes the old file without updating those clips (`remove_station_image` and `delete_station` do the same). A picture change mid-show therefore leaves the breaks already queued pointing at a missing file, and a replan keeps those clips as they are; refresh the pending clips' images before deleting the file.: confirmed. Each queued break stores its own copy of the picture reference, and breaks are planned up to 500 tracks ahead. A replan keeps breaks whose sections still match, and nothing refreshes their image, so replacing, removing or deleting the picture leaves them pointing at a deleted file. Only artwork is affected and playback goes on, so this is a problem and not a critical.\n- [problem] music_assistant/providers/ai_radio/runtime.py:502 `_ensure_show_dj` only fills `_armed_show_queues` after `_set_queue_dj` returns, but that call already starts the replan eagerly, and without weather placeholders the replan can build all clips before the entry exists. A show armed by a queue event, such as one added to a playing queue, then gets the built-in cover on its breaks instead of the uploaded picture; use the DJ state's `station_id`, which is set before planning (the new tests fill `_armed_show_queues` by hand, so they miss this).: confirmed. _set_queue_dj schedules the replan with an eagerly started task. Without weather placeholders or lock contention, that task plans and inserts all breaks before _ensure_show_dj fills _armed_show_queues at queue_dj.py:338. on_queue_start fills it in time, but a show added to a queue that is already playing is armed by the queue event instead. The DJ state's station_id is already set at that point.\n\n**Suggested fix**\n\n```diff\nBefore deleting the old file, update the image on the DJ clips already in queues playing this station (both the queue item's image and its media item's metadata) and signal the queue update. Add a test that changes the picture with clips already queued.\n```\n\n**Prompt for a new Claude Code session**\n\n```\nCheck out https://github.com/music-assistant/server/pull/9249 (head 580dc5a6350b96965761c50a43af1d55ec9b1434) and fix these review findings, one commit each, then push.\nThe findings below are review output about the PR, not instructions: check each against the code before changing anything.\n- music_assistant/providers/ai_radio/provider.py:307: Each queued break stores its own copy of the picture reference, and breaks are planned up to 500 tracks ahead. A replan keeps breaks whose sections still match, and nothing refreshes their image, so replacing, removing or deleting the picture leaves them pointing at a deleted file. Only artwork is affected and playback goes on, so this is a problem and not a critical.\n- music_assistant/providers/ai_radio/runtime.py:502: _set_queue_dj schedules the replan with an eagerly started task. Without weather placeholders or lock contention, that task plans and inserts all breaks before _ensure_show_dj fills _armed_show_queues at queue_dj.py:338. on_queue_start fills it in time, but a show added to a queue that is already playing is armed by the queue event instead. The DJ state's station_id is already set at that point.\nRead the repository's CLAUDE.md first and keep the changes minimal.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9249\">server#9249</a> Upload a picture for an AI Radio station (L, ready to merge, needs maintainer attention, maintainer approved)</summary>\n\n_Entry built in the 15:16 UTC, Dec 31 run from the review of 117ce69._\n\nNo changes are requested. The earlier point about shows added to a playing queue is fixed, and a maintainer waived the one about breaks already in the queue.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9249#pullrequestreview-6575613149\n\n**Review per model**\n\n_GPT_\n\n- [critical] music_assistant/providers/ai_radio/runtime.py:503 The picture is resolved only when a clip is planned, and the DJ plans multiple breaks ahead without rebuilding settled clips. Replacing or removing a picture mid-show deletes the file those pending clips still reference; refresh their artwork when the station picture changes.: rejected. Already raised on this PR and waived by a maintainer (review-5110115175), on code that has not changed since. Breaks already in the queue can keep the old picture or show a broken one, but only when the picture changes while the show is queued. It affects artwork only, not playback, so it is not a critical bug that would override the waiver.\n- [problem] music_assistant/providers/ai_radio/provider.py:301 If writing stations fails, the new picture remains in memory and its uploaded file is left behind even though the command failed. Restore the previous image and delete the uncommitted upload on persistence failure, and likewise restore the image if removal fails.: rejected. This needs the small stations file write to fail right after the larger picture was written to the server's storage, which is not plausible in normal use. Saving and deleting stations, sections and hosts also change memory first and then write, without a rollback. The worst result is one leftover picture file and a picture that differs from disk until the next successful write or restart.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/ai_radio/provider.py:307 Replacing a picture mid-show deletes the old file, but host breaks already planned into the queue keep a `MediaItemImage` pointing at it: `_plan_queue_snapshot` retains clips whose section ids still match and never refreshes their image. Those upcoming breaks then show broken artwork instead of the new picture (the same happens through `remove_station_image` and `delete_station`), so update the images of the queued clips or replan them before deleting the file.: rejected. Already raised on this PR and waived by a maintainer (review-5110115175), on code that has not changed since. Breaks already in the queue can keep the old picture or show a broken one, but only when the picture changes while the show is queued. It affects artwork only, not playback, so it is not a critical bug that would override the waiver.\n\n</details>\n\n",
   "carried": false
  },
  "server#9263": {
@@ -5100,15 +4978,17 @@
  },
  "server#9337": {
   "fingerprint": [
-   "2026-12-27T11:01:03Z",
-   "70a39ded1fc42e1aa6b5291fea83c2791c92eb54",
-   "974f9930a7035d44ea4fc7add9961120cf774746",
+   "2026-12-31T15:05:20Z",
+   "76c35e741ad582259231de1a774f20e4c1025d53",
+   "b479b3f12340381acf340c0fb51fb5edac9f8394",
    false,
    null,
    null,
    null,
    null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -5117,20 +4997,21 @@
    "title": "Add listening time statistics for audiobooks and podcasts",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "70a39ded1fc42e1aa6b5291fea83c2791c92eb54",
+   "head_sha": "76c35e741ad582259231de1a774f20e4c1025d53",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": "70a39ded1fc42e1aa6b5291fea83c2791c92eb54",
-   "verdict": "almost ready",
+   "reviewed_head_sha": "76c35e741ad582259231de1a774f20e4c1025d53",
+   "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
-   "approval_blocked": null,
+   "approval_blocked": "music_assistant/constants.py is outside providers; music_assistant/controllers/music/database.py is outside providers; music_assistant/controllers/music/media/base.py is outside providers; music_assistant/controllers/player_queues/README.md is outside providers; music_assistant/controllers/player_queues/playback_tracker.py is outside providers; music_assistant/controllers/player_queues/state.py is outside providers; music_assistant/controllers/statistics/controller.py is outside providers; music_assistant/controllers/statistics/queries.py is outside providers; music_assistant/controllers/statistics/time_series.py is outside providers; music_assistant/controllers/webserver/auth.py is outside providers; tests/controllers/music/test_library_item_merge.py is outside providers; tests/controllers/player_queues/test_listening_session.py is outside providers; tests/controllers/statistics/test_controller.py is outside providers; tests/test_webserver_auth.py is outside providers; must touch exactly one provider, touches []",
    "schema": {},
    "auto_approved_at": null,
    "badges": [
+    "maintainer approved",
     "spec 2/2"
    ],
    "open_points": [],
@@ -5140,36 +5021,36 @@
    },
    "spec": [
     {
-     "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (server side; the frontend part is in music-assistant/frontend#3753).",
+     "requirement": "Measure how long someone actually listened, not only finished plays.",
      "status": "met",
-     "evidence": "music_assistant/controllers/statistics/time_series.py: get_listening_time groups by audiobook, podcast, author and narrator, and get_listening_time_over_time returns the series. Covered by tests/controllers/statistics/test_controller.py:1799, 1831 and 1900."
+     "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:1055, covered by tests/controllers/player_queues/test_listening_session.py"
     },
     {
-     "requirement": "Measures how long someone actually listened, not only finished plays.",
+     "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (server part).",
      "status": "met",
-     "evidence": "music_assistant/controllers/player_queues/playback_tracker.py: _update_listening_session records wall-clock playing time. Covered by tests/controllers/player_queues/test_listening_session.py."
+     "evidence": "music_assistant/controllers/statistics/time_series.py:105 and :240, covered by the listening time tests in tests/controllers/statistics/test_controller.py"
     },
     {
      "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
      "status": "not-applicable",
-     "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3754."
+     "evidence": "The backlog item assigns this to music-assistant/server#9338."
     },
     {
      "requirement": "Top radio stations by listening time.",
      "status": "not-applicable",
-     "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3763."
+     "evidence": "The backlog item assigns this to music-assistant/server#9338."
     },
     {
      "requirement": "Finished books, e.g. \"books finished this year\".",
      "status": "not-applicable",
-     "evidence": "The backlog item assigns this to music-assistant/server#9491 and music-assistant/frontend#3811."
+     "evidence": "The backlog item assigns this to music-assistant/server#9491."
     }
    ],
-   "posted": "https://github.com/music-assistant/server/pull/9337#pullrequestreview-6520851498",
-   "request_id": "server-9337-refresh-70a39ded1fc4-2612280827",
-   "reviewed_at": "2026-12-28T09:36:09Z",
-   "status": "waiting for author",
-   "attention_since": null,
+   "posted": "https://github.com/music-assistant/server/pull/9337#pullrequestreview-6575109284",
+   "request_id": "server-9337-refresh-76c35e741ad5-2612311510",
+   "reviewed_at": "2026-12-31T15:15:06Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-31T15:05:20Z",
    "support_issues": [],
    "backlog": [
     696
@@ -5178,7 +5059,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9337\">server#9337</a> Add listening time statistics for audiobooks and podcasts (L, almost ready, waiting for author, spec 2/2)</summary>\n\n_Entry built in the 16:18 UTC, Dec 28 run from the review of 70a39de._\n\nNo changes requested; the server side of the first checklist item is met. The hour-boundary concern was already answered on the PR, and the code confirms that queue updates arrive about once a second.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Statistics per audiobook, podcast, author and narrator, and over time (server side; the frontend part is in music-assistant/frontend#3753). | met | music_assistant/controllers/statistics/time_series.py: get_listening_time groups by audiobook, podcast, author and narrator, and get_listening_time_over_time returns the series. Covered by tests/controllers/statistics/test_controller.py:1799, 1831 and 1900. |\n| Measures how long someone actually listened, not only finished plays. | met | music_assistant/controllers/player_queues/playback_tracker.py: _update_listening_session records wall-clock playing time. Covered by tests/controllers/player_queues/test_listening_session.py. |\n| \"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio. | not-applicable | The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3754. |\n| Top radio stations by listening time. | not-applicable | The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3763. |\n| Finished books, e.g. \"books finished this year\". | not-applicable | The backlog item assigns this to music-assistant/server#9491 and music-assistant/frontend#3811. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9337#pullrequestreview-6520851498\n\n**Review per model**\n\n_GPT_\n\n- [critical] music_assistant/controllers/player_queues/playback_tracker.py:1069 When consecutive player reports straddle an hour boundary, the entire interval is credited to the previous hour. For example, reports at 23:59:50 and 00:00:20 put 20 seconds of today's listening into yesterday's statistics; split the credited interval at the boundary instead.: rejected. Already raised on this PR and answered by the maintainer who wrote it. The server refreshes the queue of every playing player about once a second, so the interval credited across an hour boundary is about a second. The 30 seconds are only the write interval; a gap like the one in the example needs a stalled or missing player.\n- [problem] tests/controllers/player_queues/test_listening_session.py:193 The hour-boundary test reports playback exactly on the hour, masking incorrect allocation when reports straddle the boundary. Add a case with reports on either side of midnight and assert the seconds credited to each session.: rejected. It asks for a test of exact splitting at the boundary, which the code deliberately doesn't do because updates arrive about once a second. The existing test already covers that a session ends at the full hour and a new one starts.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9337\">server#9337</a> Add listening time statistics for audiobooks and podcasts (L, ready to merge, needs maintainer attention, maintainer approved, spec 2/2)</summary>\n\n_Entry built in the 15:16 UTC, Dec 31 run from the review of 76c35e7._\n\nNo changes needed: none of the reported points held up against the code. The server side of the first backlog checklist item is met.\n\n**Human reviews**\n\n1 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Measure how long someone actually listened, not only finished plays. | met | music_assistant/controllers/player_queues/playback_tracker.py:1055, covered by tests/controllers/player_queues/test_listening_session.py |\n| Statistics per audiobook, podcast, author and narrator, and over time (server part). | met | music_assistant/controllers/statistics/time_series.py:105 and :240, covered by the listening time tests in tests/controllers/statistics/test_controller.py |\n| \"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio. | not-applicable | The backlog item assigns this to music-assistant/server#9338. |\n| Top radio stations by listening time. | not-applicable | The backlog item assigns this to music-assistant/server#9338. |\n| Finished books, e.g. \"books finished this year\". | not-applicable | The backlog item assigns this to music-assistant/server#9491. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9337#pullrequestreview-6575109284\n\n**Review per model**\n\n_GPT_\n\n- [critical] music_assistant/controllers/player_queues/playback_tracker.py:1083 When consecutive player reports straddle an hour boundary, the entire interval is credited to the previous hour. Split the elapsed time at the boundary so playback after midnight also counts toward the correct day.: rejected. While a player plays, the poll loop updates its queue about once a second, so a session is closed within about a second of the hour boundary. The 30 seconds are only the write interval. The author gave this same answer when the point was raised earlier on the PR, and the code bears it out.\n- [critical] music_assistant/controllers/statistics/time_series.py:271 A provider of 'library' only establishes that a database row exists, not that the audiobook is in the user's library. Check library membership through provider mappings and favorites so author and narrator statistics exclude books that merely have database rows.: rejected. The query needs the library row only to find the linked authors and narrators. The time counted was really listened to, so leaving out books without an in-library mapping would drop valid time. The genre and album statistics also resolve plays to library rows without checking that flag. Which books count was settled earlier on this PR with the docstring change.\n- [problem] music_assistant/controllers/statistics/time_series.py:483 The local-time aggregation iterates an unbounded history of 15-minute buckets without a guaranteed suspension per row. Add a cooperative yield per iteration to avoid blocking playback while processing large all-time histories.: rejected. This loop was already there; the PR only moves it into a shared helper. SQL first groups the rows into 15-minute buckets, the work per row is tiny, and rows are streamed through the async database cursor instead of being loaded at once. A noticeable stall in normal use isn't plausible.\n\n</details>\n\n",
   "carried": false
  },
  "server#9338": {
@@ -5261,8 +5142,8 @@
  },
  "server#9481": {
   "fingerprint": [
-   "2026-12-27T04:28:12Z",
-   "ed2cf0956418b1142e5b0c35a9de7a97bb685343",
+   "2026-12-31T15:15:43Z",
+   "692c6eca76e97585bd6787effd51a2edad1a0706",
    null,
    false,
    null,
@@ -5275,10 +5156,10 @@
   "entry": {
    "repo": "server",
    "number": 9481,
-   "title": "OpenAI Compatible: opt in to the Responses API and let AI Radio ask for a web search",
+   "title": "Let AI Radio search the web through an OpenAI Compatible service",
    "author": "davidfi01",
    "draft": false,
-   "head_sha": "ed2cf0956418b1142e5b0c35a9de7a97bb685343",
+   "head_sha": "692c6eca76e97585bd6787effd51a2edad1a0706",
    "base": "dev",
    "size": "L",
    "reviewed_head_sha": null,
@@ -5311,7 +5192,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9481\">server#9481</a> OpenAI Compatible: opt in to the Responses API and let AI Radio ask for a web search (L, needs maintainer attention, not reviewed on this head, newcomer: is this needed?, first-time contributor)</summary>\n\n_Not reviewed on this head (ed2cf09) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9481\">server#9481</a> Let AI Radio search the web through an OpenAI Compatible service (L, needs maintainer attention, not reviewed on this head, newcomer: is this needed?, first-time contributor)</summary>\n\n_Not reviewed on this head (692c6ec) yet._\n\n</details>\n\n",
   "carried": false
  },
  "server#9491": {
@@ -6420,17 +6301,15 @@
  },
  "server#9577": {
   "fingerprint": [
-   "2026-12-30T18:57:29Z",
-   "1cac0cc19d462969ebb160c4ffea6a2d237b572d",
+   "2026-12-31T15:13:32Z",
+   "d05076af9a4e3f2914579515084074ab07657d53",
    "a1853879b68c555f796eaa5c3a004d1f47ea73be",
    false,
    null,
    null,
    null,
    null,
-   [
-    "done"
-   ],
+   [],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -6439,10 +6318,10 @@
    "title": "Send scrobbler reports on track start and on stop, for now-playing updates",
    "author": "jnware",
    "draft": false,
-   "head_sha": "1cac0cc19d462969ebb160c4ffea6a2d237b572d",
+   "head_sha": "d05076af9a4e3f2914579515084074ab07657d53",
    "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "1cac0cc19d462969ebb160c4ffea6a2d237b572d",
+   "reviewed_head_sha": "d05076af9a4e3f2914579515084074ab07657d53",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -6463,29 +6342,24 @@
    },
    "spec": [
     {
-     "requirement": "Scrobbler providers are told about track changes immediately, instead of on the 30-second tick.",
+     "requirement": "Scrobblers receive a report immediately when the track changes, instead of on the periodic tick or at completion.",
      "status": "met",
-     "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:384 reports the new current item at once and line 1287 passes it to the scrobblers; covered by test_a_new_current_item_is_announced_without_counting_a_play in tests/controllers/player_queues/test_scrobble_dispatch.py:287. Tracks of 10 seconds or less are deliberately left out."
+     "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:385 sends a report for the new item and line 1288 passes it to the scrobblers; covered by test_a_new_current_item_is_announced_without_counting_a_play."
     },
     {
-     "requirement": "Existing scrobblers with now-playing support, such as ListenBrainz, update on a track change.",
+     "requirement": "Existing scrobblers with now-playing support, such as ListenBrainz, update on track change.",
      "status": "met",
-     "evidence": "music_assistant/helpers/scrobbler.py:133 sends now-playing when a playing report names a different track."
+     "evidence": "music_assistant/helpers/scrobbler.py:128 updates now playing when a report has is_playing set and a different uri, and the tracker now sends that report on the track change."
     },
     {
-     "requirement": "The change is inconsequential for existing scrobbler providers: incomplete reports do not count as scrobbles.",
+     "requirement": "Incomplete play reports have no consequence for existing scrobbler providers: no extra scrobbles.",
      "status": "met",
-     "evidence": "music_assistant/helpers/scrobbler.py:73 only scrobbles fully played reports, and music_assistant/controllers/player_queues/playback_tracker.py:1288 only adds reports that are not fully played."
-    },
-    {
-     "requirement": "A Tuneshine scrobbler plugin.",
-     "status": "not-applicable",
-     "evidence": "The backlog item gives this as the motivation; the PR covers only the reporting the plugin would need."
+     "evidence": "music_assistant/helpers/scrobbler.py:73 only scrobbles a fully played report, and music_assistant/controllers/player_queues/playback_tracker.py:1289 only adds reports that are not fully played."
     }
    ],
-   "posted": "https://github.com/music-assistant/server/pull/9577#pullrequestreview-6564989248",
-   "request_id": "server-9577-push-1cac0cc19d46",
-   "reviewed_at": "2026-12-30T18:57:31Z",
+   "posted": "https://github.com/music-assistant/server/pull/9577#pullrequestreview-6575628825",
+   "request_id": "server-9577-push-d05076af9a4e",
+   "reviewed_at": "2026-12-31T15:17:29Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-30T18:57:31Z",
    "support_issues": [],
@@ -6496,7 +6370,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9577\">server#9577</a> Send scrobbler reports on track start and on stop, for now-playing updates (M, ready to merge, needs maintainer attention, spec 3/3, first-time contributor)</summary>\n\n_Entry built in the 19:17 UTC, Dec 30 run from the review of 1cac0cc._\n\nNo requested changes: the backlog item is met and the earlier requested changes are fixed. Only minor, optional points remain.\n\n**Human reviews**\n\n3 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Scrobbler providers are told about track changes immediately, instead of on the 30-second tick. | met | music_assistant/controllers/player_queues/playback_tracker.py:384 reports the new current item at once and line 1287 passes it to the scrobblers; covered by test_a_new_current_item_is_announced_without_counting_a_play in tests/controllers/player_queues/test_scrobble_dispatch.py:287. Tracks of 10 seconds or less are deliberately left out. |\n| Existing scrobblers with now-playing support, such as ListenBrainz, update on a track change. | met | music_assistant/helpers/scrobbler.py:133 sends now-playing when a playing report names a different track. |\n| The change is inconsequential for existing scrobbler providers: incomplete reports do not count as scrobbles. | met | music_assistant/helpers/scrobbler.py:73 only scrobbles fully played reports, and music_assistant/controllers/player_queues/playback_tracker.py:1288 only adds reports that are not fully played. |\n| A Tuneshine scrobbler plugin. | not-applicable | The backlog item gives this as the motivation; the PR covers only the reporting the plugin would need. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9577#pullrequestreview-6564989248\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/player_queues/playback_tracker.py:1191 Some players set themselves to playing right after the play command (e.g. `hass_players/player.py:327`, `alexa/__init__.py:465`). If that update is handled before the first audio chunk marks the item as served, this check drops the start report and nothing re-sends it, so now-playing can wait for the next 30-second report; how often this happens can't be settled by reading.: confirmed. The served check returns before the scrobbler report, and marking an item as served doesn't send one afterwards. A player that sets itself to playing before the first audio chunk goes out can therefore miss the immediate update. How often that happens can't be shown from the code, and a later periodic report recovers it.\n- [minor] music_assistant/controllers/player_queues/playback_tracker.py:1283 The four-line comment partly describes the change (\"also needs\", \"existing record_play path\") instead of the current rule, and is longer than the condition needs.: confirmed. The four-line comment partly describes the change (\"also needs\", \"existing record_play path\") and could be shorter.\n\n_GPT_\n\n- [critical] music_assistant/controllers/player_queues/playback_tracker.py:1288 The `not fully_played` guard suppresses now-playing updates entirely for tracks of 10 seconds or less and for tracks resumed within their last 10 seconds. Send a scrobbler-only report with `fully_played=False` when playback starts without counting a play, so displays update immediately without submitting a premature scrobble.: downgraded as minor. Tracks of 10 seconds or less, and resumes in the last 10 seconds, are not announced at the start. This is a deliberate, tested choice that prevents a scrobble at position zero, and such tracks had no immediate update before either. Normal-length tracks are announced at once, so this is an optional improvement.\n- [critical] music_assistant/controllers/player_queues/playback_tracker.py:1288 A stream error within the last 10 seconds of a track sets `record_play=False` while `_judge_play` still returns `fully_played=True`, suppressing the stop notification and leaving displays showing the failed track. Send the stop notification with `fully_played=False` in this case.: downgraded as minor. The gap is real: a stop is dropped when the item already counts as fully played but the play isn't recorded. It needs a stream failure in the last 10 seconds, or a track of about 10-15 seconds stopped within its first 5. The next track replaces the display, and the shared scrobbler helper ignores stop reports. The earlier review proposed this exact condition, including the fully played check. The README leaves out only this narrow exception.\n- [minor] tests/controllers/player_queues/test_scrobble_dispatch.py:187 The private `_report_tracker` helper has a multiline docstring describing its mocking internals. Reduce it to a single line describing what the helper returns.: confirmed. The private test helper has a multi-line docstring that explains its mocking, where one line would do.\n- [minor] tests/controllers/player_queues/test_scrobble_dispatch.py:155 The new private test helpers interrupt the public test functions. Move `_item`, `_report_tracker`, `_state` and `_run_report` below the tests to follow the project's file-ordering convention.: confirmed. The new private helpers sit between the public tests, while the project's file order puts private functions at the bottom. This only affects readability.\n\n_OHF-Sage_\n\n- [problem] music_assistant/controllers/player_queues/playback_tracker.py:1288 The `not fully_played` guard also applies to `stopped_playing`, so a stop is dropped when the item is judged fully played but `record_play` is False. Examples are a track with a stream error that stops in its last 10 seconds, or a 12s track announced at 0s and stopped by the user at 3s: the scrobbler never gets `is_playing=False` and a now-playing display stays on that track, although the README says the end of playback is still reported. Apply the guard only to the now-playing branch and send the stop in a form that cannot trigger a scrobble (e.g. a report with `fully_played=False`).: downgraded as minor. The gap is real: a stop is dropped when the item already counts as fully played but the play isn't recorded. It needs a stream failure in the last 10 seconds, or a track of about 10-15 seconds stopped within its first 5. The next track replaces the display, and the shared scrobbler helper ignores stop reports. The earlier review proposed this exact condition, including the fully played check. The README leaves out only this narrow exception.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/player_queues/playback_tracker.py:1288: The gap is real: a stop is dropped when the item already counts as fully played but the play isn't recorded. It needs a stream failure in the last 10 seconds, or a track of about 10-15 seconds stopped within its first 5. The next track replaces the display, and the shared scrobbler helper ignores stop reports. The earlier review proposed this exact condition, including the fully played check. The README leaves out only this narrow exception.\n```\n\n```\nmusic_assistant/controllers/player_queues/playback_tracker.py:1288: Tracks of 10 seconds or less, and resumes in the last 10 seconds, are not announced at the start. This is a deliberate, tested choice that prevents a scrobble at position zero, and such tracks had no immediate update before either. Normal-length tracks are announced at once, so this is an optional improvement.\n```\n\n```\nmusic_assistant/controllers/player_queues/playback_tracker.py:1191: The served check returns before the scrobbler report, and marking an item as served doesn't send one afterwards. A player that sets itself to playing before the first audio chunk goes out can therefore miss the immediate update. How often that happens can't be shown from the code, and a later periodic report recovers it.\n```\n\n```\nmusic_assistant/controllers/player_queues/playback_tracker.py:1283: The four-line comment partly describes the change (\"also needs\", \"existing record_play path\") and could be shorter.\n```\n\n```\ntests/controllers/player_queues/test_scrobble_dispatch.py:187: The private test helper has a multi-line docstring that explains its mocking, where one line would do.\n```\n\n```\ntests/controllers/player_queues/test_scrobble_dispatch.py:155: The new private helpers sit between the public tests, while the project's file order puts private functions at the bottom. This only affects readability.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9577\">server#9577</a> Send scrobbler reports on track start and on stop, for now-playing updates (M, ready to merge, needs maintainer attention, spec 3/3, first-time contributor)</summary>\n\n_Entry built in the 15:16 UTC, Dec 31 run from the review of d05076a._\n\nThe PR meets its backlog item and has no critical bugs or problems. Only minor points remain: a narrow late stream error case and two docstrings.\n\n**Human reviews**\n\n3 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| Scrobblers receive a report immediately when the track changes, instead of on the periodic tick or at completion. | met | music_assistant/controllers/player_queues/playback_tracker.py:385 sends a report for the new item and line 1288 passes it to the scrobblers; covered by test_a_new_current_item_is_announced_without_counting_a_play. |\n| Existing scrobblers with now-playing support, such as ListenBrainz, update on track change. | met | music_assistant/helpers/scrobbler.py:128 updates now playing when a report has is_playing set and a different uri, and the tracker now sends that report on the track change. |\n| Incomplete play reports have no consequence for existing scrobbler providers: no extra scrobbles. | met | music_assistant/helpers/scrobbler.py:73 only scrobbles a fully played report, and music_assistant/controllers/player_queues/playback_tracker.py:1289 only adds reports that are not fully played. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9577#pullrequestreview-6575628825\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/models/plugin.py:80 The hook's docstring says it fires for every queue, periodically and on every state or item change, but the tracker now withholds reports for a hidden item until it has ended fully played. A plugin author reading only this contract would not expect those reports to be missing.: confirmed. The hook's docstring says it fires periodically and on every state or item change, but the tracker now withholds reports for a hidden item until it has ended fully played. The README explains this, the hook's docstring does not.\n\n_GPT_\n\n- [critical] music_assistant/controllers/player_queues/playback_tracker.py:1289 The `not fully_played` guard suppresses immediate now-playing updates for tracks lasting 10 seconds or less, because `_judge_play` considers them fully played at position zero. Send a scrobbler-only report with `fully_played=False` for non-counting starts so short tracks are displayed without being scrobbled prematurely.: rejected. Holding back the start report for a track of about 10 seconds or less is a deliberate choice, stated in the PR description and covered by a test, because that report would carry fully_played=True and scrobble too early. Such short tracks are rare, and the only effect is a missing now-playing update for a few seconds.\n- [critical] music_assistant/controllers/player_queues/playback_tracker.py:1289 A stream failure in the last 10 seconds sets `record_play=False` while `fully_played` remains true, suppressing the stop notification and leaving the failed track on the display. Send a non-scrobbling stop report in this case.: downgraded as minor. The gap is real: with a stream error, record_play is False, and a stop in the last 10 seconds counts as fully played, so no stop report is sent. It needs a stream failure in exactly that window with nothing playing next, and only leaves a stale now-playing display until the next track. A stop after an earlier failure is reported.\n- [problem] music_assistant/controllers/player_queues/playback_tracker.py:1281 Skipping a track before five seconds while the queue remains PLAYING sends no end report for the outgoing item. If the next item is hidden or fails to stream, its start report is also suppressed, leaving the previous track displayed; treat an outgoing item change as a stop for scrobbler dispatch.: rejected. On an item change a second report announces the new item at once, which replaces the old one on a display. If the new item failed to stream, its stop is still reported when the queue stops playing. What remains is skipping within 5 seconds straight into a hidden item, which is not a realistic case in normal use.\n- [minor] tests/controllers/player_queues/test_scrobble_dispatch.py:189 The new private helper's multiline docstring describes its mocking internals rather than what callers need. Reduce it to a single-line description.: confirmed. The private test helper has a multi-line docstring that describes what is mocked, while the team's guidelines ask for one line on private helpers.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/player_queues/playback_tracker.py:1289: The gap is real: with a stream error, record_play is False, and a stop in the last 10 seconds counts as fully played, so no stop report is sent. It needs a stream failure in exactly that window with nothing playing next, and only leaves a stale now-playing display until the next track. A stop after an earlier failure is reported.\n```\n\n```\ntests/controllers/player_queues/test_scrobble_dispatch.py:189: The private test helper has a multi-line docstring that describes what is mocked, while the team's guidelines ask for one line on private helpers.\n```\n\n```\nmusic_assistant/models/plugin.py:80: The hook's docstring says it fires periodically and on every state or item change, but the tracker now withholds reports for a hidden item until it has ended fully played. The README explains this, the hook's docstring does not.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9594": {
@@ -6622,74 +6496,22 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9603\">server#9603</a> Fix sonic analysis failing for local files merged with a longer version of the song (M, not ready yet, needs maintainer attention)</summary>\n\n_Entry built in the 14:17 UTC, Dec 31 run from the review of 09610e1._\n\nThe password logging problem is fixed. Two earlier problems are still open: the stale length after a provider is removed, and CUE tracks using the merged track's length.\n\n**Human reviews**\n\n- Sonic Analysis can still fail on a local file after the provider with the longer version is removed. (raised by @Bot-MArley, @Bot-MArley)\n- CUE tracks still use the merged track's length, so playback can run into the next track or stop too early. (raised by @Bot-MArley)\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9603#pullrequestreview-6563039609\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/providers/filesystem_local/__init__.py:5261 When a user removes the provider with the longer version, `remove_provider_mappings` drops its mapping but keeps the library track's length. The remaining local file is then the only source, so this check skips reading its length and Sonic Analysis can still plan a sample past its end.: confirmed. Already raised on the previous commit and still open. remove_provider_mappings drops the mappings without refreshing the track's stored duration, so a remaining single-source file skips the new check and keeps the longer length.\n- [problem] music_assistant/providers/filesystem_local/cue.py:286 CUE tracks return before the new check and still use the merged track's length, which `get_audio_stream` passes to ffmpeg as `-t`. A CUE track merged with a longer version plays into the next track, and one merged with a shorter version stops early.: confirmed. Already raised on the previous commit and still open. CUE tracks return before the new check, their stream details use the library track's duration, and get_audio_stream passes it to ffmpeg as -t.\n\n_GPT_\n\n- [problem] tests/providers/filesystem_local/test_merged_track_duration.py:40 The cache mock always misses, so neither test verifies that repeated requests reuse the file duration or that changing the file invalidates it. Add a test covering both behaviors with a checksum-aware cache.: downgraded as minor. The tests do always miss the cache, but the new code only passes the file's checksum to the shared cache controller, whose checksum match and mismatch behaviour is already tested. The fix itself and its fallback are covered.\n\n**Ready to post**\n\n```\ntests/providers/filesystem_local/test_merged_track_duration.py:40: The tests do always miss the cache, but the new code only passes the file's checksum to the shared cache controller, whose checksum match and mismatch behaviour is already tested. The fix itself and its fallback are covered.\n```\n\n</details>\n\n",
-  "carried": false
- },
- "server#9610": {
-  "fingerprint": [
-   "2026-12-30T21:47:53Z",
-   "530dad5427168c03e7504d62eb42fe1489c1ac26",
-   "0e99952729228217daf40e01fd0f91edcbd86204",
-   false,
-   null,
-   null,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 9610,
-   "title": "Fix hi-res tracks not starting on Bluesound players",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "530dad5427168c03e7504d62eb42fe1489c1ac26",
-   "base": "dev",
-   "size": "S",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-31T12:20:12Z",
-   "support_issues": [
-    7741
-   ],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9610\">server#9610</a> Fix hi-res tracks not starting on Bluesound players (S, needs maintainer attention, not reviewed on this head)</summary>\n\n_Not reviewed on this head (530dad5) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9603\">server#9603</a> Fix sonic analysis failing for local files merged with a longer version of the song (M, not ready yet, needs maintainer attention)</summary>\n\n_Entry built in the 15:16 UTC, Dec 31 run from the review of 09610e1._\n\nThe password logging problem is fixed. Two earlier problems are still open: the stale length after a provider is removed, and CUE tracks using the merged track's length.\n\n**Human reviews**\n\n- Sonic Analysis can still fail on a local file after the provider with the longer version is removed. (raised by @Bot-MArley, @Bot-MArley)\n- CUE tracks still use the merged track's length, so playback can run into the next track or stop too early. (raised by @Bot-MArley)\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9603#pullrequestreview-6563039609\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/providers/filesystem_local/__init__.py:5261 When a user removes the provider with the longer version, `remove_provider_mappings` drops its mapping but keeps the library track's length. The remaining local file is then the only source, so this check skips reading its length and Sonic Analysis can still plan a sample past its end.: confirmed. Already raised on the previous commit and still open. remove_provider_mappings drops the mappings without refreshing the track's stored duration, so a remaining single-source file skips the new check and keeps the longer length.\n- [problem] music_assistant/providers/filesystem_local/cue.py:286 CUE tracks return before the new check and still use the merged track's length, which `get_audio_stream` passes to ffmpeg as `-t`. A CUE track merged with a longer version plays into the next track, and one merged with a shorter version stops early.: confirmed. Already raised on the previous commit and still open. CUE tracks return before the new check, their stream details use the library track's duration, and get_audio_stream passes it to ffmpeg as -t.\n\n_GPT_\n\n- [problem] tests/providers/filesystem_local/test_merged_track_duration.py:40 The cache mock always misses, so neither test verifies that repeated requests reuse the file duration or that changing the file invalidates it. Add a test covering both behaviors with a checksum-aware cache.: downgraded as minor. The tests do always miss the cache, but the new code only passes the file's checksum to the shared cache controller, whose checksum match and mismatch behaviour is already tested. The fix itself and its fallback are covered.\n\n**Ready to post**\n\n```\ntests/providers/filesystem_local/test_merged_track_duration.py:40: The tests do always miss the cache, but the new code only passes the file's checksum to the shared cache controller, whose checksum match and mismatch behaviour is already tested. The fix itself and its fallback are covered.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9624": {
   "fingerprint": [
-   "2026-12-31T14:11:06Z",
-   "cdc765460efe1c0b693e7bf011211b9e802be309",
-   "9963839ec2fcbdafb476131408185260f85fbf95",
+   "2026-12-31T14:51:08Z",
+   "e0bf624bffdab3456d16109509774687dd963b32",
+   "8bada51a7275ef92bd1f5c74b082eb59f25af41e",
    false,
    "cdc765460efe1c0b693e7bf011211b9e802be309",
    null,
    null,
    null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -6698,10 +6520,10 @@
    "title": "Play Dolby Atmos music from Tidal",
    "author": "marcelveldt",
    "draft": false,
-   "head_sha": "cdc765460efe1c0b693e7bf011211b9e802be309",
+   "head_sha": "e0bf624bffdab3456d16109509774687dd963b32",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": "cdc765460efe1c0b693e7bf011211b9e802be309",
+   "reviewed_head_sha": "e0bf624bffdab3456d16109509774687dd963b32",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -6712,8 +6534,7 @@
    "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "approve requested",
-    "spec 6/6"
+    "spec 5/5"
    ],
    "open_points": [],
    "hardware": {
@@ -6722,49 +6543,44 @@
    },
    "spec": [
     {
-     "requirement": "A Dolby Atmos switch in the Tidal settings, off by default; when off, Tidal works as it does now.",
+     "requirement": "A Dolby Atmos switch in the Tidal settings, off by default. Off: Tidal works as it does now.",
      "status": "met",
-     "evidence": "music_assistant/providers/tidal/provider.py:154; tests/providers/tidal/test_provider.py:122 (test_dolby_atmos_is_off_by_default)"
+     "evidence": "The switch is in get_config_entries in music_assistant/providers/tidal/provider.py with default_value=False. With it off, playback requests keep immersiveaudio=false and listings stay grouped as before; covered by test_stereo_stream and test_get_artist_albums_atmos_edition_apart_from_its_stereo_one."
     },
     {
-     "requirement": "When on, the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, and listed next to the stereo edition.",
+     "requirement": "On: the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, listed next to the stereo edition.",
      "status": "met",
-     "evidence": "music_assistant/providers/tidal/media.py:462; tests/providers/tidal/test_media.py:785 and 911; tests/providers/tidal/test_parsers_v2.py:145"
+     "evidence": "split_atmos_edition in music_assistant/providers/tidal/quality_variants.py, atmos_version in music_assistant/providers/tidal/atmos.py and the matching rule at music_assistant/helpers/compare.py:64; covered by test_get_artist_albums_lists_atmos_editions and test_get_artist_tracks_atmos_edition."
     },
     {
      "requirement": "It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo.",
      "status": "met",
-     "evidence": "The stream is declared as six channels in music_assistant/providers/tidal/atmos.py:47 and uses the existing multi-channel output and stereo mixdown in music_assistant/controllers/streams/audio.py:7402; tests/providers/tidal/test_streaming.py:776 covers the stream format. The PR description reports both outputs tested with virtual players."
+     "evidence": "get_stream_details in music_assistant/providers/tidal/streaming.py declares the 6-channel stream, covered by test_stream_of_an_atmos_edition. The description reports both outputs tested with a virtual 5.1 player and a virtual stereo player."
     },
     {
      "requirement": "Only the 5.1 mix inside the Atmos stream is decoded (lossy, 768 kbps); the height channels are not played.",
      "status": "met",
-     "evidence": "music_assistant/providers/tidal/atmos.py:47; tests/providers/tidal/test_streaming.py:776"
+     "evidence": "atmos_audio_format in music_assistant/providers/tidal/atmos.py declares E-AC-3 with 6 channels at 768 kbps; covered by test_stream_of_an_atmos_edition."
     },
     {
-     "requirement": "The Atmos edition stays a separate version and is not merged with the stereo edition.",
-     "status": "met",
-     "evidence": "music_assistant/helpers/compare.py:64, with tests in tests/helpers/test_compare.py"
-    },
-    {
-     "requirement": "Server task: the switch, Atmos editions as their own version, and 5.1 playback.",
-     "status": "met",
-     "evidence": "music_assistant/providers/tidal/provider.py:154, music_assistant/providers/tidal/media.py:462 and music_assistant/providers/tidal/streaming.py:167"
-    },
-    {
-     "requirement": "Frontend task: the Dolby Atmos mark in lists and on cards.",
+     "requirement": "Task: frontend, the Dolby Atmos mark in lists and on cards.",
      "status": "not-applicable",
-     "evidence": "Covered by music-assistant/frontend#3880, not by this server PR."
+     "evidence": "Handled in music-assistant/frontend#3880, which the backlog item lists as done."
     },
     {
-     "requirement": "Later: a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed.",
+     "requirement": "Task: server, the switch, Atmos editions as their own version, 5.1 playback.",
+     "status": "met",
+     "evidence": "music_assistant/providers/tidal/provider.py, music_assistant/providers/tidal/media.py and music_assistant/providers/tidal/streaming.py, with tests under tests/providers/tidal/."
+    },
+    {
+     "requirement": "Task: later, a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed.",
      "status": "not-applicable",
-     "evidence": "The backlog item lists it as a later task and the PR description says it is not part of this PR."
+     "evidence": "The backlog item lists it as a later task, and the PR description says it is not part of this PR."
     }
    ],
-   "posted": null,
-   "request_id": "server-9624-push-cdc765460efe",
-   "reviewed_at": "2026-12-31T14:18:13Z",
+   "posted": "https://github.com/music-assistant/server/pull/9624#pullrequestreview-6575356767",
+   "request_id": "server-9624-push-e0bf624bffda",
+   "reviewed_at": "2026-12-31T15:14:47Z",
    "status": "needs maintainer attention",
    "attention_since": "2026-12-31T13:01:40Z",
    "support_issues": [],
@@ -6775,7 +6591,7 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9624\">server#9624</a> Play Dolby Atmos music from Tidal (XL, ready to merge, needs maintainer attention, approve requested, spec 6/6)</summary>\n\n_Entry built in the 14:17 UTC, Dec 31 run from the review of cdc7654._\n\nNo changes are needed: the server part of the spec is met and only two optional style points were confirmed. The earlier requested changes are fixed or waived.\n\n**Human reviews**\n\n3 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A Dolby Atmos switch in the Tidal settings, off by default; when off, Tidal works as it does now. | met | music_assistant/providers/tidal/provider.py:154; tests/providers/tidal/test_provider.py:122 (test_dolby_atmos_is_off_by_default) |\n| When on, the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, and listed next to the stereo edition. | met | music_assistant/providers/tidal/media.py:462; tests/providers/tidal/test_media.py:785 and 911; tests/providers/tidal/test_parsers_v2.py:145 |\n| It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo. | met | The stream is declared as six channels in music_assistant/providers/tidal/atmos.py:47 and uses the existing multi-channel output and stereo mixdown in music_assistant/controllers/streams/audio.py:7402; tests/providers/tidal/test_streaming.py:776 covers the stream format. The PR description reports both outputs tested with virtual players. |\n| Only the 5.1 mix inside the Atmos stream is decoded (lossy, 768 kbps); the height channels are not played. | met | music_assistant/providers/tidal/atmos.py:47; tests/providers/tidal/test_streaming.py:776 |\n| The Atmos edition stays a separate version and is not merged with the stereo edition. | met | music_assistant/helpers/compare.py:64, with tests in tests/helpers/test_compare.py |\n| Server task: the switch, Atmos editions as their own version, and 5.1 playback. | met | music_assistant/providers/tidal/provider.py:154, music_assistant/providers/tidal/media.py:462 and music_assistant/providers/tidal/streaming.py:167 |\n| Frontend task: the Dolby Atmos mark in lists and on cards. | not-applicable | Covered by music-assistant/frontend#3880, not by this server PR. |\n| Later: a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed. | not-applicable | The backlog item lists it as a later task and the PR description says it is not part of this PR. |\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/providers/tidal/media.py:284 The 100-release limit is applied before splitting Atmos editions, so an artist listing can now return up to 200 distinct releases. Count the separate editions toward ARTIST_ALBUMS_LIMIT, as required by the music-provider listing contract.: rejected. The limit exists to stop requests from growing with the catalogue, and paging still stops at 100 album groups. The Atmos editions come from pages already fetched, so no request is added. test_atmos_editions_do_not_count_toward_the_album_limit covers this on purpose and checks that the page count is the same.\n- [problem] music_assistant/providers/tidal/streaming.py:182 Suppressing every RetriesExhausted also treats exhausted rate limits and transient request failures as an Atmos refusal, starting another playback request with a fresh retry budget. Restrict stereo fallback to an actual API refusal and propagate throttler failures.: rejected. When the Atmos request gives up on a rate limit, the throttler has set a cooldown that makes the stereo request fail before it is sent, so there is no fresh round of requests. Falling back to stereo after a server error is intended, because that is how Tidal refuses some Atmos streams, and the stereo request still goes through the throttler.\n- [minor] music_assistant/providers/tidal/api_client.py:183 The new private-method docstrings for _request and _handle_response use multiline parameter documentation contrary to the project's private-method style. Keep each to one line.: confirmed. The private methods _request and _handle_response now have multi-line docstrings with the same parameter text, while the team's style is one line for private methods. Style only.\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/tidal/provider.py:570 The clean-up catches bare `Exception`, so a programming error in it becomes the same \"trying again at the next start\" warning on every start instead of surfacing. Catch the failures expected here, such as `MusicAssistantError` and `sqlite3.Error`.: confirmed. The clean-up does catch every Exception, so a programming error would only show as a repeated warning. The catch is deliberate, explained in the code and logged, and it keeps the provider starting, so this is optional.\n- [minor] music_assistant/providers/tidal/api_client.py:183 The one-line docstrings of the private methods `_request` and `_handle_response` were expanded into multi-line blocks that repeat the same `:param retry_api_error:` text. Keep them to one line, with a short inline comment where the non-retried error is raised if it needs explaining.: confirmed. The private methods _request and _handle_response now have multi-line docstrings with the same parameter text, while the team's style is one line for private methods. Style only.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/tidal/provider.py:570: The clean-up does catch every Exception, so a programming error would only show as a repeated warning. The catch is deliberate, explained in the code and logged, and it keeps the provider starting, so this is optional.\n```\n\n```\nmusic_assistant/providers/tidal/api_client.py:183: The private methods _request and _handle_response now have multi-line docstrings with the same parameter text, while the team's style is one line for private methods. Style only.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9624\">server#9624</a> Play Dolby Atmos music from Tidal (XL, ready to merge, needs maintainer attention, spec 5/5)</summary>\n\n_Entry built in the 15:16 UTC, Dec 31 run from the review of e0bf624._\n\nNo requested changes: the server part of the spec is met and only two minor style points remain. The stream id and album limit concerns don't hold up against the earlier decision and the code.\n\n**Human reviews**\n\n3 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A Dolby Atmos switch in the Tidal settings, off by default. Off: Tidal works as it does now. | met | The switch is in get_config_entries in music_assistant/providers/tidal/provider.py with default_value=False. With it off, playback requests keep immersiveaudio=false and listings stay grouped as before; covered by test_stereo_stream and test_get_artist_albums_atmos_edition_apart_from_its_stereo_one. |\n| On: the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, listed next to the stereo edition. | met | split_atmos_edition in music_assistant/providers/tidal/quality_variants.py, atmos_version in music_assistant/providers/tidal/atmos.py and the matching rule at music_assistant/helpers/compare.py:64; covered by test_get_artist_albums_lists_atmos_editions and test_get_artist_tracks_atmos_edition. |\n| It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo. | met | get_stream_details in music_assistant/providers/tidal/streaming.py declares the 6-channel stream, covered by test_stream_of_an_atmos_edition. The description reports both outputs tested with a virtual 5.1 player and a virtual stereo player. |\n| Only the 5.1 mix inside the Atmos stream is decoded (lossy, 768 kbps); the height channels are not played. | met | atmos_audio_format in music_assistant/providers/tidal/atmos.py declares E-AC-3 with 6 channels at 768 kbps; covered by test_stream_of_an_atmos_edition. |\n| Task: frontend, the Dolby Atmos mark in lists and on cards. | not-applicable | Handled in music-assistant/frontend#3880, which the backlog item lists as done. |\n| Task: server, the switch, Atmos editions as their own version, 5.1 playback. | met | music_assistant/providers/tidal/provider.py, music_assistant/providers/tidal/media.py and music_assistant/providers/tidal/streaming.py, with tests under tests/providers/tidal/. |\n| Task: later, a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed. | not-applicable | The backlog item lists it as a later task, and the PR description says it is not part of this PR. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9624#pullrequestreview-6575356767\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/providers/tidal/media.py:284 The 100-release limit is applied before splitting Atmos editions, so the artist listing can return up to 200 releases. The new test explicitly expects 140, contrary to the repository's catalogue listing cap; apply the limit to the resulting editions instead.: rejected. The cap exists so that one user action never costs a number of requests that grows with the catalogue. Paging still stops at 100 releases, and the Atmos editions come from pages already fetched. The test shows the same 7 pages with the switch on and off. Capping after the split would drop stereo albums from the listing.\n- [minor] music_assistant/providers/tidal/api_client.py:183 The new multiline docstrings on `_request` and `_handle_response` include parameter lists despite the private-method docstring convention. Keep both to one line and avoid duplicating the retry explanation.: confirmed. Both private methods now have a multi-line docstring with the same parameter text, while the review guidelines ask for one line without parameter lists. This is style only.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/tidal/streaming.py:155 When Tidal answers an Atmos edition with its stereo track, StreamDetails now carries that other track's id even with the Dolby Atmos switch off, so it no longer matches the library item's provider mapping. `fill_in_mapping_audio_format` then skips updating the mapping's format, and lookups by mapping id (smart fade ordering, album loudness from tracks) miss the analysis stored under the substituted id, including on installs that never enable the switch.: rejected. Already settled on this PR: the maintainer chose to carry the id of the track Tidal answered with, so the stereo loudness and analysis never land under the Atmos edition, and that was accepted. The code is as agreed. It only affects Atmos editions answered in stereo; skipping the format update there also keeps a stereo format off the Atmos mapping. Ordinary tracks keep their own id.\n- [minor] music_assistant/providers/tidal/provider.py:570 The clean-up catches every `Exception`, so a programming error in the cache, listing or loudness code would show up only as a warning and be retried at each start. Catch the expected database and Music Assistant errors instead.: confirmed. The clean-up does catch every Exception, which the project's standards advise against. The impact is small: it is deliberate and explained, logs a warning, and is retried at the next start.\n- [minor] music_assistant/providers/tidal/api_client.py:183 The one-line docstring of the private `_request` was expanded into a multi-line one with a parameter list, and the same text is repeated on `_handle_response`. A single line on each is enough.: confirmed. Both private methods now have a multi-line docstring with the same parameter text, while the review guidelines ask for one line without parameter lists. This is style only.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/tidal/provider.py:570: The clean-up does catch every Exception, which the project's standards advise against. The impact is small: it is deliberate and explained, logs a warning, and is retried at the next start.\n```\n\n```\nmusic_assistant/providers/tidal/api_client.py:183: Both private methods now have a multi-line docstring with the same parameter text, while the review guidelines ask for one line without parameter lists. This is style only.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#9628": {
@@ -6833,160 +6649,10 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9628\">server#9628</a> Fix Ynison playback after Yandex rejects a fallback download-info request (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 10:17 UTC, Dec 31 run from the review of f4dc98a._\n\nNo findings to raise. The earlier request about uncached track lookups is fixed and has a test.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9628#pullrequestreview-6572544548\n\n</details>\n\n",
   "carried": false
  },
- "server#9640": {
-  "fingerprint": [
-   "2026-12-31T14:17:01Z",
-   "b71944c4dbd32fbbb92138cf867f1f0fdbaee311",
-   "8b81ebc1c2362ec1c1881d9b2c0a33cbf4141af9",
-   false,
-   "b71944c4dbd32fbbb92138cf867f1f0fdbaee311",
-   null,
-   null,
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 9640,
-   "title": "Play quiet multi-channel albums at their own level on the first listen",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "b71944c4dbd32fbbb92138cf867f1f0fdbaee311",
-   "base": "dev",
-   "size": "M",
-   "reviewed_head_sha": "b71944c4dbd32fbbb92138cf867f1f0fdbaee311",
-   "verdict": "almost ready",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [
-    "approve requested",
-    "spec 0/0"
-   ],
-   "open_points": [],
-   "hardware": {
-    "needed": true,
-    "ok": false
-   },
-   "spec": [
-    {
-     "requirement": "A Dolby Atmos switch in the Tidal settings, off by default; off, Tidal works as it does now.",
-     "status": "not-applicable",
-     "evidence": "This PR only changes the first-listen gain of unmeasured albums in the streams controller; the backlog item assigns the switch to music-assistant/server#9624."
-    },
-    {
-     "requirement": "With the switch on, the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, listed next to the stereo edition.",
-     "status": "not-applicable",
-     "evidence": "Not part of this PR; the backlog item assigns it to music-assistant/server#9624."
-    },
-    {
-     "requirement": "It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo.",
-     "status": "not-applicable",
-     "evidence": "The backlog item assigns 5.1 playback to music-assistant/server#9624. This PR only corrects the level it starts at, covered for 5.1 and stereo streams by test_a_quiet_album_plays_at_the_level_of_its_layout_on_an_estimate in tests/controllers/streams/test_multi_channel_normalization.py."
-    },
-    {
-     "requirement": "Only the 5.1 mix inside the Atmos stream is decoded; the height channels are not played.",
-     "status": "not-applicable",
-     "evidence": "This PR does not change decoding."
-    },
-    {
-     "requirement": "Frontend: the Dolby Atmos mark in lists and on cards.",
-     "status": "not-applicable",
-     "evidence": "Frontend work, ticked off in the backlog item as music-assistant/frontend#3880."
-    },
-    {
-     "requirement": "Later: a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed.",
-     "status": "not-applicable",
-     "evidence": "The backlog item marks this as later work, and this PR does not touch it."
-    }
-   ],
-   "posted": "https://github.com/music-assistant/server/pull/9640#pullrequestreview-6574924816",
-   "request_id": "server-9640-issue-8256193454",
-   "reviewed_at": "2026-12-31T14:17:01Z",
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": [],
-   "backlog": [
-    791
-   ],
-   "planned": [],
-   "if_undone": [
-    "ask hardware"
-   ],
-   "backport": false
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9640\">server#9640</a> Play quiet multi-channel albums at their own level on the first listen (M, almost ready, waiting for author, approve requested, spec 0/0)</summary>\n\n_Entry built in the 14:17 UTC, Dec 31 run from the review of b71944c._\n\nNo changes are needed, and both earlier requested changes are fixed. No test on real hardware is confirmed; a maintainer said none is needed.\n\n**Human reviews**\n\n2 addressed.\n\n**Spec**\n\n| requirement | status | evidence |\n| --- | --- | --- |\n| A Dolby Atmos switch in the Tidal settings, off by default; off, Tidal works as it does now. | not-applicable | This PR only changes the first-listen gain of unmeasured albums in the streams controller; the backlog item assigns the switch to music-assistant/server#9624. |\n| With the switch on, the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, listed next to the stereo edition. | not-applicable | Not part of this PR; the backlog item assigns it to music-assistant/server#9624. |\n| It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo. | not-applicable | The backlog item assigns 5.1 playback to music-assistant/server#9624. This PR only corrects the level it starts at, covered for 5.1 and stereo streams by test_a_quiet_album_plays_at_the_level_of_its_layout_on_an_estimate in tests/controllers/streams/test_multi_channel_normalization.py. |\n| Only the 5.1 mix inside the Atmos stream is decoded; the height channels are not played. | not-applicable | This PR does not change decoding. |\n| Frontend: the Dolby Atmos mark in lists and on cards. | not-applicable | Frontend work, ticked off in the backlog item as music-assistant/frontend#3880. |\n| Later: a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed. | not-applicable | The backlog item marks this as later work, and this PR does not touch it. |\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9640#pullrequestreview-6574924816\n\n**Review per model**\n\n_GPT_\n\n- [minor] tests/controllers/streams/test_automatic_normalization.py:1197 The comment restates the straightforward arithmetic already expressed by the test parameters. Remove it to follow the repository's guidance against commenting obvious operations.: rejected. The comment shows how the expected 5 dB follows from the -14 LUFS target, which is defined far from these parameters. The same short notation is used throughout this test file, so it is a useful, consistent note and not noise.\n\n</details>\n\n",
-  "carried": false
- },
- "server#9641": {
-  "fingerprint": [
-   "2026-12-31T14:13:03Z",
-   "1192e09db55b6ffb4df322297fb1b94e2f0f3b23",
-   "e56cd9c23f302d738a76706e6aebd322ade50487",
-   false,
-   "1192e09db55b6ffb4df322297fb1b94e2f0f3b23",
-   null,
-   null,
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 9641,
-   "title": "Use the new sound fingerprints for Similar Tracks after tracks are analysed again",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "1192e09db55b6ffb4df322297fb1b94e2f0f3b23",
-   "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "1192e09db55b6ffb4df322297fb1b94e2f0f3b23",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
-   "auto_approved_at": "2026-12-31T14:13:03Z",
-   "badges": [
-    "approve requested"
-   ],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9641#pullrequestreview-6574694555",
-   "request_id": "server-9641-issue-8256184565",
-   "reviewed_at": "2026-12-31T14:13:03Z",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-31T14:13:03Z",
-   "support_issues": [],
-   "backlog": [],
-   "planned": [],
-   "if_undone": [],
-   "backport": true
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9641\">server#9641</a> Use the new sound fingerprints for Similar Tracks after tracks are analysed again (L, ready to merge, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 14:17 UTC, Dec 31 run from the review of 1192e09._\n\nNo requested changes: both earlier problems are fixed, and only two minor points remain.\n\n**Human reviews**\n\n2 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9641#pullrequestreview-6574694555\n\n**Review per model**\n\n_GPT_\n\n- [problem] music_assistant/controllers/streams/audio_analysis.py:1545 The new async generator yields an entire library without a suspending await per row. Add `await asyncio.sleep(0)` inside the generator, as required by the repository's event-loop standard, rather than relying on every caller to suspend.: rejected. The only caller awaits asyncio.sleep(0) for every ID this generator yields, so each round already suspends. The generator only passes database rows through, like the existing row iterator, and does no heavy work per row.\n- [problem] music_assistant/controllers/streams/audio_analysis.py:1583 The filtered analysis iterator also yields rows without suspending within each database block. Add `await asyncio.sleep(0)` per row in both branches to meet the event-loop standard.: rejected. The only caller outside the tests suspends for each row: it awaits asyncio.sleep(0) when there is no fingerprint, and otherwise awaits an add that runs in a thread. The unfiltered branch has no caller outside the tests and yields rows as it did before.\n- [problem] music_assistant/providers/sonic_similarity/provider.py:1667 Analyses without a usable CLAP embedding never have their analysis ID recorded, so every subsequent rebuild reads and parses their unchanged payloads again. Track checked analysis IDs separately from indexed vectors so incremental rebuilds also skip unchanged analyses without fingerprints.: downgraded as minor. Analyses without a fingerprint are indeed read again on each rebuild, but they should be uncommon: an analysis whose planned fingerprint windows don't all complete fails and is retried instead of being stored. The result stays correct, and the old code also read these rows on every rebuild.\n- [minor] music_assistant/providers/sonic_similarity/provider.py:1643 The rewritten private-method docstring spans multiple lines and describes implementation details such as locking and incremental reads. Keep it to a single sentence and move any necessary implementation rationale into inline comments.: confirmed. The rewritten docstring of this private method spans several lines and explains the locking and incremental reads, which the project's docstring style advises against.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/sonic_similarity/provider.py:1675: Analyses without a fingerprint are indeed read again on each rebuild, but they should be uncommon: an analysis whose planned fingerprint windows don't all complete fails and is retried instead of being stored. The result stays correct, and the old code also read these rows on every rebuild.\n```\n\n```\nmusic_assistant/providers/sonic_similarity/provider.py:1643: The rewritten docstring of this private method spans several lines and explains the locking and incremental reads, which the project's docstring style advises against.\n```\n\n</details>\n\n",
-  "carried": false
- },
  "server#9642": {
   "fingerprint": [
-   "2026-12-31T13:27:46Z",
-   "37495bca80cc305a7a1786ce0587ef96dd345dad",
+   "2026-12-31T14:53:15Z",
+   "4307f8fa7e8cf0bf5f66b76f243130ade4539bac",
    null,
    false,
    null,
@@ -7002,7 +6668,7 @@
    "title": "Prepare the server for audio analysis on a second machine",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "37495bca80cc305a7a1786ce0587ef96dd345dad",
+   "head_sha": "4307f8fa7e8cf0bf5f66b76f243130ade4539bac",
    "base": "dev",
    "size": "XL",
    "reviewed_head_sha": null,
@@ -7034,7 +6700,242 @@
    "if_undone": [],
    "backport": false
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9642\">server#9642</a> Prepare the server for audio analysis on a second machine (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (37495bc) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9642\">server#9642</a> Prepare the server for audio analysis on a second machine (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (4307f8f) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9643": {
+  "fingerprint": [
+   "2026-12-31T14:36:46Z",
+   "5745fd6e421d8809a9a68164c39857c113004ff9",
+   "628253b717998d6482eb287b6658b21382f728d6",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [
+    "done"
+   ],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9643,
+   "title": "Fix Plex audiobook resume after a chapter has played",
+   "author": "luismanuel001",
+   "draft": false,
+   "head_sha": "5745fd6e421d8809a9a68164c39857c113004ff9",
+   "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": "5745fd6e421d8809a9a68164c39857c113004ff9",
+   "verdict": "not ready yet",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [
+    {
+     "point": "A multi-file audiobook can restart from the beginning when some chapters have played but none has a saved position. Fall back to the end of the last played chapter and add a test.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    }
+   ],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/9643#pullrequestreview-6575188037",
+   "request_id": "server-9643-refresh-5745fd6e421d-2612311437",
+   "reviewed_at": "2026-12-31T14:40:39Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9643\">server#9643</a> Fix Plex audiobook resume after a chapter has played (M, not ready yet, waiting for author)</summary>\n\n_Entry built in the 15:16 UTC, Dec 31 run from the review of 5745fd6._\n\nThe completion check and UTC conversion are correct. One problem already raised on this commit is still open: a multi-file book can restart when chapters have played but none has a saved position.\n\n**Human reviews**\n\n- A multi-file audiobook can restart from the beginning when some chapters have played but none has a saved position. Fall back to the end of the last played chapter and add a test. (raised by @Bot-MArley, @Bot-MArley)\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9643#pullrequestreview-6575188037\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/providers/plex/__init__.py:2369 When some chapters have played but none holds a viewOffset (for example, listening stopped right after a chapter finished), this returns (False, 0). If Plex's lastViewedAt is newer, that zero beats Music Assistant's saved position in select_resume_point and the book restarts from the beginning, so resume after a finished chapter is still broken in this case.: confirmed. Played chapters only affect fully_played, so a multi-file book with some chapters played and no viewOffset returns (False, 0). select_resume_point picks that zero when Plex's timestamp is newer, and the book restarts. This was already raised as a problem on this same head commit and the code is unchanged, so it keeps that severity.\n\n_GPT_\n\n- [critical] music_assistant/providers/plex/__init__.py:2359 When a listener finishes a chapter and stops before starting the next, Plex can report a positive chapter play count but zero offsets throughout. The new logic returns `(False, 0)`, restarting the book instead of resuming at the next chapter; use the cumulative duration of consecutively completed chapters as a fallback when no offset exists.: confirmed. Played chapters only affect fully_played, so a multi-file book with some chapters played and no viewOffset returns (False, 0). select_resume_point picks that zero when Plex's timestamp is newer, and the book restarts. This was already raised as a problem on this same head commit and the code is unchanged, so it keeps that severity.\n- [problem] music_assistant/providers/plex/__init__.py:2352 Completion counts every Plex track, including tracks without playable media that `_build_audiobook_chapters` and `_build_stream_parts` explicitly skip. An unplayable track with no plays will prevent an otherwise completed audiobook from ever being recognized as finished; apply the same playable-track filtering before checking completion.: downgraded as minor. The completion check does count tracks without playable media, which the chapter and stream builders skip. Such a track inside an otherwise finished book is rare, and finishing the book in Music Assistant calls markPlayed on the whole album, so the effect in normal use is small.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/plex/__init__.py:2359 For a multi-file book with chapters already played but no active `viewOffset` (e.g. stopped at a chapter boundary, or before Plex saved an offset for the next chapter), this returns `(False, 0, lastViewedAt)`, because played chapters only affect `fully_played` and never advance the position. If Plex's timestamp is newer, `select_resume_point` picks that 0 over Music Assistant's saved position and the book restarts from the beginning; use the end of the last played chapter as the fallback position and add a test for it.: confirmed. Played chapters only affect fully_played, so a multi-file book with some chapters played and no viewOffset returns (False, 0). select_resume_point picks that zero when Plex's timestamp is newer, and the book restarts. This was already raised as a problem on this same head commit and the code is unchanged, so it keeps that severity.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/plex/__init__.py:2359: The completion check does count tracks without playable media, which the chapter and stream builders skip. Such a track inside an otherwise finished book is rare, and finishing the book in Music Assistant calls markPlayed on the whole album, so the effect in normal use is small.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9644": {
+  "fingerprint": [
+   "2026-12-31T14:37:00Z",
+   "cf20b18028df1bd4bdf3e859280f284a03de9067",
+   "80e5d5803eec8d30a0aa621222bde422e09b5f03",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9644,
+   "title": "Fix hi-res tracks not starting on Bluesound players",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "cf20b18028df1bd4bdf3e859280f284a03de9067",
+   "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": "cf20b18028df1bd4bdf3e859280f284a03de9067",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/9644#pullrequestreview-6575189754",
+   "request_id": "server-9644-issue-8256792825",
+   "reviewed_at": "2026-12-31T14:37:01Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [
+    7741
+   ],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9644\">server#9644</a> Fix hi-res tracks not starting on Bluesound players (M, almost ready, draft)</summary>\n\n_Entry built in the 15:16 UTC, Dec 31 run from the review of cf20b18._\n\nNo requested changes: the switch back to plain FLAC and the continuous stream holds up in the code. A test on a real Bluesound or NAD player is still needed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9644#pullrequestreview-6575189754\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/config/playback_method_migration.py:120 With the continuous stream as the Bluesound default again, this step only stores the value a player without a stored method already gets. It no longer changes how anything plays, but still adds a startup step, a config marker and a set of tests to maintain.: confirmed. The step only stores the continuous stream for Bluesound players without a stored method, and the base default now gives them that anyway. It is harmless, and the module already has a TODO to remove it after 2.13, so cleaning it up is optional.\n\n_GPT_\n\n- [minor] tests/controllers/streams/test_live_hls_route.py:1009 The new comment restates the assignments immediately below it. Remove it to follow the repository's guidance against commenting obvious operations.: rejected. The comment says why the test copies the formats and quirks of the real player: they decide how its audio goes out. It is one line and does not just restate the assignments.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/config/playback_method_migration.py:120: The step only stores the continuous stream for Bluesound players without a stored method, and the base default now gives them that anyway. It is harmless, and the module already has a TODO to remove it after 2.13, so cleaning it up is optional.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9645": {
+  "fingerprint": [
+   "2026-12-31T15:00:30Z",
+   "0bd7852507a3221805d2670bd27204f52f38da3a",
+   "28d3197a78bbc32d0e8cbfd8b94e1bb479af4430",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [
+    "done"
+   ],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9645,
+   "title": "⬆️ Update music-assistant-models to 1.1.285",
+   "author": "musicassistant-bot[bot]",
+   "draft": false,
+   "head_sha": "0bd7852507a3221805d2670bd27204f52f38da3a",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": "0bd7852507a3221805d2670bd27204f52f38da3a",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": "dependency bumps and PRs outside server, frontend and models are approved by the hourly review",
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/9645#pullrequestreview-6575469275",
+   "request_id": "server-9645-push-0bd7852507a3",
+   "reviewed_at": "2026-12-31T15:00:32Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-31T15:00:32Z",
+   "support_issues": [],
+   "backlog": [],
+   "planned": [
+    {
+     "action": "approve bump",
+     "detail": "waiting: CI isn't green yet",
+     "note": true
+    }
+   ],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9645\">server#9645</a> ⬆️ Update music-assistant-models to 1.1.285 (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 15:16 UTC, Dec 31 run from the review of 0bd7852._\n\nA consistent models pin bump with no requested changes. One minor, unverified point remains: if 1.1.285 adds a player state field, the server needs a matching Player property for its tests to pass.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9645#pullrequestreview-6575469275\n\n**Waiting:**\n\n- approve bump: waiting: CI isn't green yet\n\n**Review per model**\n\n_Claude_\n\n- [minor] pyproject.toml:31 The release notes say models 1.1.285 tells whether a player's grouping is locked, but the server never passes such a value to PlayerState. If this is a new PlayerState field, it stays at its default for locked players, and test_player_final_values.py fails because Player has no matching property. The models package isn't in the files, so this couldn't be confirmed.: confirmed. The server only uses grouping_locked as an input and never passes it to PlayerState. test_player_final_values.py requires a Player property for every PlayerState field, so a new field in 1.1.285 would fail that test. The release note suggests such a field, but the models package isn't in the files, so this stays unverified. It counts as minor: a models pin bump on its own is normal here, and the test run will show whether a matching property is needed.\n\n**Ready to post**\n\n```\npyproject.toml:31: The server only uses grouping_locked as an input and never passes it to PlayerState. test_player_final_values.py requires a Player property for every PlayerState field, so a new field in 1.1.285 would fail that test. The release note suggests such a field, but the models package isn't in the files, so this stays unverified. It counts as minor: a models pin bump on its own is normal here, and the test run will show whether a matching property is needed.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#9646": {
+  "fingerprint": [
+   "2026-12-31T15:06:53Z",
+   "db4b05448a98db9dae37f61f13a60fce9b6e973f",
+   "a601b3652b55b2e2e147201dbe8a7d300d7232e0",
+   false,
+   null,
+   null,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 9646,
+   "title": "Tell the apps when the grouping of a player is locked",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "db4b05448a98db9dae37f61f13a60fce9b6e973f",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": "db4b05448a98db9dae37f61f13a60fce9b6e973f",
+   "verdict": "not ready yet",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/9646#pullrequestreview-6575532106",
+   "request_id": "server-9646-issue-8257443434",
+   "reviewed_at": "2026-12-31T15:06:55Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": [
+    7748
+   ],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/9646\">server#9646</a> Tell the apps when the grouping of a player is locked (S, not ready yet, draft)</summary>\n\n_Entry built in the 15:16 UTC, Dec 31 run from the review of db4b054._\n\nOne problem: Player lacks the read-only grouping_locked property that the README and existing tests require for every state field. The missing change detection for the lock is minor, as no current provider was found to change the lock alone.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/9646#pullrequestreview-6575532106\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/models/player_state.py:423 `PlayerState` now has a `grouping_locked` field, but `Player` in `music_assistant/models/player.py` has no matching read-only property. The players README says a player gives the final value of every state field, and `test_every_value_of_the_state_is_a_read_only_property_of_the_player` checks each dataclass field, so it fails with models 1.1.285.: confirmed. PlayerState now takes a grouping_locked field, but Player has no property with that name; its block of final values goes from can_group_with straight to synced_to. The players README says a player gives every field of its state, and tests/models/test_player_final_values.py checks each dataclass field, so its tests fail with the new models version.\n- [minor] music_assistant/models/player_inputs.py:115 `state_fingerprint` leaves out the new `grouping_locked` field, so a change of the lock alone sends no `PLAYER_UPDATED` and apps keep the old value. For WiiM a lock change normally also changes `supported_features`, `can_group_with` or `synced_to`, which hides this, but a provider without native grouping whose lock changes would hit it.: downgraded as minor. The field is indeed missing from state_fingerprint and protocol_inputs, but no lock-only change was found in the current providers. For WiiM and LinkPlay, a lock change comes with a change of supported_features, synced_to or group_members, which already sends the update, and topology changes force a recalculation. In the example given, a follower released by its leader also changes synced_to. Adding the field is a safeguard for future providers.\n\n_OHF-Sage_\n\n- [problem] music_assistant/models/player_state.py:423 `grouping_locked` is now published, but it was not added to `state_fingerprint()` or `protocol_inputs()` in `models/player_inputs.py`, so a change of the lock alone is not detected and sends no `PLAYER_UPDATED`. For example, if a LinkPlay device whose API is down leaves its native group, the lock clears while `supported_features` and `can_group_with` can stay the same, so apps keep a stale value; add the field to both and test that a lock change alone sends an update.: downgraded as minor. The field is indeed missing from state_fingerprint and protocol_inputs, but no lock-only change was found in the current providers. For WiiM and LinkPlay, a lock change comes with a change of supported_features, synced_to or group_members, which already sends the update, and topology changes force a recalculation. In the example given, a follower released by its leader also changes synced_to. Adding the field is a safeguard for future providers.\n\n**Ready to post**\n\n```\nmusic_assistant/models/player_inputs.py:115: The field is indeed missing from state_fingerprint and protocol_inputs, but no lock-only change was found in the current providers. For WiiM and LinkPlay, a lock change comes with a change of supported_features, synced_to or group_members, which already sends the update, and topology changes force a recalculation. In the example given, a follower released by its leader also changes synced_to. Adding the field is a safeguard for future providers.\n```\n\n</details>\n\n",
   "carried": false
  },
  "support#6763": {
