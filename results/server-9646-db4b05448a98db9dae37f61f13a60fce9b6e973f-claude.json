@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "db4b05448a98db9dae37f61f13a60fce9b6e973f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/player_state.py",
+   "line": 423,
+   "explanation": "`PlayerState` now has a `grouping_locked` field, but `Player` in `music_assistant/models/player.py` has no matching read-only property. The players README says a player gives the final value of every state field, and `test_every_value_of_the_state_is_a_read_only_property_of_the_player` checks each dataclass field, so it fails with models 1.1.285.",
+   "fix": "Add a `grouping_locked` property to `Player` that returns `self._state.grouping_locked`, at the position the field has in the models' `Player` dataclass, because a second test checks the order."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/player_inputs.py",
+   "line": 115,
+   "explanation": "`state_fingerprint` leaves out the new `grouping_locked` field, so a change of the lock alone sends no `PLAYER_UPDATED` and apps keep the old value. For WiiM a lock change normally also changes `supported_features`, `can_group_with` or `synced_to`, which hides this, but a provider without native grouping whose lock changes would hit it.",
+   "fix": "Add `\"grouping_locked\": state.grouping_locked` to the fingerprint and `protocol.grouping_locked` to `protocol_inputs`, with a test that a change of only the lock signals an update."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The published value is the lock already read from the player's own protocol, False without one, so existing grouping decisions do not change.",
+   "file": "music_assistant/models/player.py",
+   "line": 2198
+  },
+  {
+   "fact": "The universal group filters members on the own protocol's `grouping_locked`, the same source as the new field, so apps and server agree on which players are locked.",
+   "file": "music_assistant/providers/universal_group/player.py",
+   "line": 86
+  },
+  {
+   "fact": "The API schema version goes from 149 to 150 for a new model field sent to clients, which is what the comment above the constant asks for.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: `Player` lacks the property for the new state field, which breaks an existing test. One minor point: change detection does not include the new field.",
+ "request_id": "server-9646-issue-8257443434",
+ "seconds": 96.39451869099999,
+ "credits": 138.13392
+}
