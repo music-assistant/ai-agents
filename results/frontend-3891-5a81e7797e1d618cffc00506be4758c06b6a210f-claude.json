@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5a81e7797e1d618cffc00506be4758c06b6a210f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/settings/catalog/CommunityMovedNotice.vue",
+   "line": 29,
+   "explanation": "This adds a visible line to the notice, but the PR description has no screenshots. The project standards ask for before and after screenshots in any PR that changes UI, and a check at phone width applies to significant changes.",
+   "fix": "Add before and after screenshots of the notice to the description, ideally including one at phone width."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "CommunityMovedNotice has a new required prop, autoUpdate. Its only two users in src are Catalog.vue and CommunityMovedTypeNotice.vue, and both pass it.",
+   "file": "src/components/settings/catalog/CommunityMovedTypeNotice.vue",
+   "line": 4
+  },
+  {
+   "fact": "The Marketplace page passes the same condition, enabled and autoUpdate together, so the line shows only while both are on.",
+   "file": "src/views/settings/Catalog.vue",
+   "line": 19
+  },
+  {
+   "fact": "autoUpdate is true only when the server's setting is exactly true, so a missing or not yet loaded setting hides the line.",
+   "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
+   "line": 65
+  },
+  {
+   "fact": "The Marketplace menu offers the automatic updates switch whenever the catalog is enabled, so the place the new text points to exists whenever the line shows.",
+   "file": "src/helpers/community_catalog_menu.ts",
+   "line": 61
+  }
+ ],
+ "unread": [],
+ "summary": "The new line shows only while the catalog and automatic updates are both on, and both places that show the notice are covered by tests. One problem: the description lacks the screenshots required for a UI change.",
+ "request_id": "frontend-3891-issue-8258526071",
+ "seconds": 37.88980774400001,
+ "credits": 40.81866
+}
