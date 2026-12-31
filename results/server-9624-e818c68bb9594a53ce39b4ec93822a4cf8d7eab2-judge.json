@@ -1,0 +1,160 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e818c68bb9594a53ce39b4ec93822a4cf8d7eab2",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "When Tidal answers an Atmos edition with its stereo version, the supplied gain is no longer stored, so the loudness analysis finds no provider value and measures the stereo audio under the Atmos edition's id. That row is shared by all Tidal accounts, is kept when the setting changes (only supplied loudness is deleted), and stops any later measurement of the Atmos mix, which then plays at the stereo version's level.",
+    "file": "music_assistant/providers/tidal/streaming.py",
+    "line": 144
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "get_artist_tracks passes the artist's whole track listing to this loop, which parses every item without suspending. The old loop did the same, but this PR rewrites it and adds the Atmos editions, and the event loop section in AGENTS.md requires a suspending await in every round of such a loop.",
+    "file": "music_assistant/providers/tidal/media.py",
+    "line": 468
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The limit exists to bound the number of requests to the service, and that number doesn't change: the same pages are fetched with the switch on or off. Listing the Atmos editions on top of the 100 albums is deliberate and covered by test_atmos_editions_do_not_count_toward_the_album_limit.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 104
+   },
+   {
+    "ids": [
+     "A3",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both private methods now have a multi-line docstring with a parameter list, and the same text is repeated. The team's review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/providers/tidal/api_client.py",
+    "line": 183
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A Dolby Atmos switch in the Tidal settings, off by default.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/provider.py:155; test_dolby_atmos_is_off_by_default in tests/providers/tidal/test_provider.py"
+   },
+   {
+    "requirement": "With the switch off, Tidal works as it does now.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/media.py:469 and music_assistant/providers/tidal/streaming.py:180; test_stereo_stream in tests/providers/tidal/test_streaming.py"
+   },
+   {
+    "requirement": "With the switch on, the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/parsers_v2.py:148 and :211; music_assistant/helpers/compare.py:64"
+   },
+   {
+    "requirement": "The Atmos edition is listed next to the stereo edition.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/media.py:469; test_get_artist_albums_lists_atmos_editions and test_get_artist_tracks_atmos_edition in tests/providers/tidal/test_media.py"
+   },
+   {
+    "requirement": "It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/streaming.py:107 reports a 6-channel source; test_stream_of_an_atmos_edition covers the format, and the PR description reports both outputs tested on virtual players"
+   },
+   {
+    "requirement": "Only the 5.1 mix inside the Atmos stream is decoded (lossy, 768 kbps); the height channels are not played.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/atmos.py:47"
+   },
+   {
+    "requirement": "Frontend: the Dolby Atmos mark in lists and on cards.",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/frontend#3880, not part of this PR"
+   },
+   {
+    "requirement": "Later: a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed.",
+    "status": "not-applicable",
+    "evidence": "A separate later task in music-assistant/backlog#791; the PR description says it is not part of this PR"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Send the original Atmos stream untouched to players that support passthrough, or move that to a follow-up.",
+    "raised_by": [
+     "review-5104948256"
+    ],
+    "settled_by": [
+     "review-5104960823"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Refresh the version label and audio format of Atmos editions already in the library when the setting changes.",
+    "raised_by": [
+     "review-5104948258",
+     "pullreview-6569160706"
+    ],
+    "settled_by": [
+     "review-5107792661"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Don't save the loudness Tidal supplies when it returns the stereo mix for an Atmos edition.",
+    "raised_by": [
+     "review-5108148095"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This covers the planned 5.1 playback, with two changes still needed. The issue from the last review is fixed: Music Assistant no longer saves the loudness Tidal supplies for the stereo mix against the Atmos edition.\n\n**Requested changes**\n\n1. [PROBLEM] Playing an Atmos edition in stereo first can still leave the Atmos mix playing at the wrong volume (see the comment on `streaming.py`).\n2. [PROBLEM] Loading an artist with many tracks can make playback stutter (see the comment on `media.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/tidal/streaming.py",
+    "line": 144,
+    "body": "[PROBLEM] When Tidal returns the stereo mix for an Atmos edition, Music Assistant now measures the stereo audio itself and saves that measurement for the Atmos edition. All Tidal accounts share it, and it survives changes to the Atmos setting, so the server never measures the actual Atmos mix and uses the stereo level instead. Skip loudness measurement for these stereo streams and add a test that plays the same edition first in stereo and then in Atmos.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/tidal/media.py",
+    "line": 468,
+    "body": "[PROBLEM] This loop processes an artist's entire track list, including the Atmos editions, without giving other tasks a chance to run. For artists with many tracks, that can make playback stutter. Make the helper asynchronous and add `await asyncio.sleep(0)` on each iteration, as required by the [project standard](https://github.com/music-assistant/server/blob/HEAD/AGENTS.md).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server task of music-assistant/backlog#791: the Dolby Atmos switch, Atmos editions as their own version and decoded 5.1 playback. Passthrough is a later task.",
+    "draft": null
+   }
+  },
+  "summary": "The planned 5.1 playback is covered. Two problems remain: the stereo version's measured loudness is stored for the Atmos edition, and the artist track loop never yields to the event loop."
+ },
+ "request_id": "server-9624-issue-8251877990",
+ "seconds": 101.05577842299999,
+ "credits": 95.94488
+}
