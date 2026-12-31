@@ -1,0 +1,135 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "18b5291bd23ff8578f7b32eb316b1223e56b4025",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The connection list is requested without limiting the scheme, so it also holds plain http URLs for remote addresses. All URLs are tried in parallel, and each one whose unauthenticated /identity check matches gets a PlexServer request with the token. A server that accepts remote http therefore gets the token in cleartext over the internet, even when https works too. Nothing in the code or tests prevents it.",
+    "file": "music_assistant/providers/plex/helpers.py",
+    "line": 326
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The error is collapsed as described, but a revoked or invalid account token is already caught earlier: the plex.tv account check and the fresh server list both use it before any connection is tried. What remains is a server rejecting a token plex.tv just accepted, which is rare, and the cause is still logged at debug level.",
+    "file": "music_assistant/providers/plex/helpers.py",
+    "line": 341
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Failures that complete after the first success are indeed not logged, but this only affects debug output once a connection already works. When every connection fails, each one is logged.",
+    "file": "music_assistant/providers/plex/helpers.py",
+    "line": 340
+   },
+   {
+    "ids": [
+     "A3",
+     "B1",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Discovery is skipped when switching to manual entry after an account server failed, so a new setup has no prefilled address. Discovery is a best-effort convenience and the user can still type the address and finish setup.",
+    "file": "music_assistant/providers/plex/setup_flow.py",
+    "line": 87
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The option title is only the server name, so two servers with the same name look alike. That needs duplicate names in one account; owned servers are listed first and the user can go through setup again to pick the other.",
+    "file": "music_assistant/providers/plex/setup_flow.py",
+    "line": 190
+   },
+   {
+    "ids": [
+     "A4",
+     "B2",
+     "C5",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/plex/helpers.py",
+    "line": 597
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Keep the parsers free of network IO instead of reloading each playlist and collection during a library sync.",
+    "raised_by": [
+     "pullreview-6382133575",
+     "review-4954705168"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Catch only the expected errors when loading the account's servers, instead of every exception.",
+    "raised_by": [
+     "pullreview-6383539201",
+     "review-4955950091"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Test the reworked version: the server list, an owned and a shared server, and a 16/44 and a 24/96 FLAC through Relay at Original quality.",
+    "raised_by": [
+     "issue-8254089563"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @Breezyslasher! The approach is sound and well tested, but there's one security issue to fix before we can merge.\n\n**Requested changes**\n\n1. [CRITICAL] Music Assistant can send the Plex login token unencrypted over the internet even when a secure connection works (see the comment on `helpers.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/plex/helpers.py",
+    "line": 326,
+    "body": "[CRITICAL] Music Assistant tries all listed addresses at once, so a remote server that answers over HTTP gets the Plex token unencrypted even if HTTPS also works. Checking the server's identity doesn't prevent someone from intercepting the token. Require HTTPS for remote and Relay connections, and allow HTTP only for local connections.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical security issue: the Plex token can be sent over plain http to a remote address. The earlier requested changes are fixed, and a maintainer's request to test the reworked version is still open."
+ },
+ "request_id": "server-9058-push-18b5291bd23f",
+ "seconds": 87.86650009599998,
+ "credits": 68.45306
+}
