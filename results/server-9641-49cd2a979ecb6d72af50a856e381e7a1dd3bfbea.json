@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "49cd2a979ecb6d72af50a856e381e7a1dd3bfbea",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 1289,
+   "explanation": "A manual Traits-only rebuild advances the shared analysis ID even though Character has not been refreshed. If a track was reanalysed before that rebuild, subsequent hourly refreshes skip its stale Character fingerprint until another database change or restart; track refresh state separately for each index."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 1655,
+   "explanation": "The new library-wide analysis ID scan has no suspending await per item, and the database cursor can yield buffered rows without suspending. Add `await asyncio.sleep(0)` on every iteration, including duplicate rows, to comply with the event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 1669,
+   "explanation": "An analysis without a usable embedding is discarded without remembering its analysis ID, so every subsequent Character rebuild fetches and decodes that unchanged record again. Cache these negative results separately from searchable embeddings to meet the incremental-read requirement."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 1642,
+   "explanation": "The rewritten private-method docstring describes incremental processing and locking internals. Keep the one-line purpose and move any necessary implementation details into inline comments."
+  }
+ ],
+ "request_id": "server-9641-issue-8254915210",
+ "seconds": 31.715736212000024,
+ "credits": 266.31436
+}
