@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "83c29c626f55f9ed6baadcfa32a338255125e813",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 16,
+   "explanation": "The seasonal wrap's `_get_first_play_timestamp` still queries unfiltered play history. A hidden track can therefore establish eligibility for season comparisons and discoveries even when the user's visible history starts too late; apply the filter to that query too."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 19,
+   "explanation": "The correlated query searches every hidden track for the user and media type for each history row, potentially performing additional mapping lookups for every pair. Resolve hidden identities once per query and use indexed identity lookups to avoid multiplying all-time history scans by the hidden-list size."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 61,
+   "explanation": "Hiding a provider track before adding it to the library and hiding it again afterward creates two entries for the same track because the stored identity changes. Consolidate matching provider entries when storing the library identity so the hidden list remains unique and showing one entry doesn't unexpectedly remove multiple displayed entries."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 161,
+   "explanation": "The unbounded hidden-track listing constructs and deserializes every entry without yielding to the event loop. Add a cooperative suspension per iteration as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring advertises an InvalidDataError for an unsupported media type, but this command accepts no media-type parameter and always stores a track."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 181,
+   "explanation": "The private helper's multiline docstring and parameter list should be replaced with a single-line description."
+  }
+ ],
+ "request_id": "server-9576-push-83c29c626f55",
+ "seconds": 28.348554191000005,
+ "credits": 39.16452
+}
