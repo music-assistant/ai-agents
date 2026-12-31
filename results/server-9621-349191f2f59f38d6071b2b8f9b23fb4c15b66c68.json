@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "349191f2f59f38d6071b2b8f9b23fb4c15b66c68",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1798,
+   "explanation": "If one worker raises, asyncio.gather propagates the exception without cancelling its siblings, so the scan reports failure and restores the normal step cap while other workers continue processing the library. Use a TaskGroup or explicitly cancel and await the remaining workers before restoring the cap."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/process.py",
+   "line": 887,
+   "explanation": "The first background process calls shutil.which synchronously from AsyncProcess.start(), performing filesystem lookups on the audio-serving event loop. Resolve and cache the executable path in a worker thread before starting the process."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1934,
+   "explanation": "The new private methods _pace_background_scan, _get_scan_track_count, _get_analysis_step_cap and _apply_analysis_step_cap use multiline docstrings with parameter lists. Reduce these to single-line descriptions to follow the project's private-method convention."
+  }
+ ],
+ "request_id": "server-9621-issue-8250551023",
+ "seconds": 26.203019705000088,
+ "credits": 46.77124
+}
