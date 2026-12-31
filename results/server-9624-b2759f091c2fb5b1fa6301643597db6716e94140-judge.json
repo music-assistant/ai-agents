@@ -1,0 +1,142 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b2759f091c2fb5b1fa6301643597db6716e94140",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The suppress does catch a rate limit, but no stereo request is then sent. After five rate-limited attempts the backoff has doubled from 5 to 80 seconds and the throttler sets a cooldown of at least that long; a Retry-After above 60 seconds sets a cooldown of its own length. Playback fails at the gate on any cooldown above 60 seconds, so the second call raises the rate limit error without contacting Tidal.",
+    "file": "music_assistant/helpers/throttle_retry.py",
+    "line": 520
+   },
+   {
+    "ids": [
+     "A2",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both private methods now have multi-line docstrings with the same parameter text, while the review guidelines ask for one line without parameter lists.",
+    "file": "music_assistant/providers/tidal/api_client.py",
+    "line": 183
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A Dolby Atmos switch in the Tidal settings, off by default. Off: Tidal works as it does now.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/provider.py:155; tests/providers/tidal/test_provider.py:122 (test_dolby_atmos_is_off_by_default)"
+   },
+   {
+    "requirement": "On: the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, listed next to the stereo edition.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/media.py:470, music_assistant/providers/tidal/parsers_v2.py:146; tests/providers/tidal/test_media.py:785 and 911"
+   },
+   {
+    "requirement": "It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/streaming.py:111 gives the stream six channels, and the existing pipeline folds surround down for stereo at music_assistant/controllers/streams/audio.py:2318; tests/providers/tidal/test_streaming.py:776"
+   },
+   {
+    "requirement": "Only the 5.1 mix inside the Atmos stream is decoded (lossy, 768 kbps); the height channels are not played.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/atmos.py:47; tests/providers/tidal/test_streaming.py:776"
+   },
+   {
+    "requirement": "The Atmos edition stays a separate version and is not merged with the stereo edition.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/compare.py:64; tests/helpers/test_compare.py:954"
+   },
+   {
+    "requirement": "Frontend: the Dolby Atmos mark in lists and on cards.",
+    "status": "not-applicable",
+    "evidence": "Separate task, covered by music-assistant/frontend#3880."
+   },
+   {
+    "requirement": "Later: a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed.",
+    "status": "not-applicable",
+    "evidence": "A later task in music-assistant/backlog#791; the PR description says it is not part of this PR."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Send the original Atmos stream untouched to players that support passthrough, or move that to a follow-up.",
+    "raised_by": [
+     "review-5104948256"
+    ],
+    "settled_by": [
+     "review-5104960823"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Update the label and audio format of Atmos editions already in the library when the setting changes, or document the limitation.",
+    "raised_by": [
+     "review-5104948258",
+     "pullreview-6569160706"
+    ],
+    "settled_by": [
+     "review-5107792661"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Do not save the loudness Tidal supplies for the stereo mix under the Atmos edition.",
+    "raised_by": [
+     "review-5108148095"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Do not keep the server's own measurement of a stereo answer under the Atmos edition, and add a test that plays the edition in stereo and then in Atmos.",
+    "raised_by": [
+     "review-5108520612"
+    ],
+    "settled_by": [
+     "review-5108802893"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Yield to the event loop while parsing an artist's full track list.",
+    "raised_by": [
+     "review-5108520616"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This looks good and covers the server work planned for music-assistant/backlog#791. Both issues from the last review are fixed.\n\nWhen Tidal returns stereo, Music Assistant now saves the loudness against the stereo track, so it no longer affects the Atmos mix. A test covers that case. Loading an artist's tracks now gives playback a chance to continue between groups of tracks.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server task of music-assistant/backlog#791: the Dolby Atmos switch, Atmos editions as their own version and 5.1 playback. Passthrough is a later task.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed: the server part of the spec is met and both changes requested in the last review are fixed. Only a minor docstring style point remains."
+ },
+ "request_id": "server-9624-issue-8253005975",
+ "seconds": 116.45823715900002,
+ "credits": 94.95818
+}
