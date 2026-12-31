@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "eb858ed50c5cad52e7ed22a4c06386802968b8d3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 335,
+   "explanation": "Pairing an id that is already paired replaces its key, but the links opened with the old key stay in the pool. `take()` can still hand a track to such a link, so a machine holding the replaced key can still get audio.",
+   "fix": "Close the links in `connections_of(worker_id)` when `add_worker()` replaces an existing worker, as `remove_worker()` does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "With no matching open worker link, `take()` returns None and `start_analysis()` goes on along the local path, so installs without a paired worker keep their behavior.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 279
+  },
+  {
+   "fact": "Only providers that set `takes_analysis_audio` ask for a worker. Loudness and AcoustID leave it off, so they always run on the server.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 278
+  },
+  {
+   "fact": "`finalize()` now drops a session only if it is still the one it started with. Sonic Analysis replaces the session during `_start_analysis`, before `finalize()` reads it, so its cleanup still works.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 438
+  },
+  {
+   "fact": "Sonic Analysis' `cancel()` checks the session type before it touches its own fields, so a plain worker session is cancelled safely.",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 348
+  },
+  {
+   "fact": "Saving the streams settings keeps keys stored next to the values, so the paired workers are not lost.",
+   "file": "music_assistant/controllers/config/core.py",
+   "line": 208
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: pairing a worker again leaves links opened with its old key usable. The wait for a worker's answers now has a time limit, and analysis without a paired worker still runs on the server as before.",
+ "request_id": "server-9642-issue-8258604179",
+ "seconds": 224.65069463400002,
+ "credits": 137.82634
+}
