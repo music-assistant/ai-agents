@@ -1,28 +1,18 @@
 {
  "status": "ok",
- "model": "claude-opus-5.5",
+ "model": "claude-opus-5.6",
  "head_sha": "6fbba25b61aeef625a7db9feff5a30fd222e0843",
  "answer": {
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The missing await is in a prose comment in the demo template, not in running code. Python warns about a coroutine that is never awaited, so a copied mistake shows up quickly. It's a wording fix.",
+    "reason": "The commented example does leave out `await` on an async method. It is guidance in a template that returns False, not running code, and a missing await is easy to notice when writing the override. A small wording fix, not a broken path.",
     "file": "music_assistant/providers/_demo_music_provider/__init__.py",
-    "line": 912
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment still says sync-details rows leave out mapping.details, but they now carry them and the cache is only a fallback.",
-    "file": "music_assistant/providers/bookorbit/constants.py",
-    "line": 41
+    "line": 922
    },
    {
     "ids": [
@@ -30,9 +20,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "An overwrite replaces the track's metadata wholesale (tracks.py:1977). The template should mention this, but it's documentation advice for an opt-in hook.",
-    "file": "music_assistant/controllers/music/media/tracks.py",
-    "line": 1977
+    "reason": "The private test helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods. Style only.",
+    "file": "tests/controllers/music/test_sync_changed_tracks.py",
+    "line": 77
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still says sync-details rows omit mapping.details, but they now carry them and the cache is only the fallback. The comment is outdated; behavior is correct.",
+    "file": "music_assistant/providers/bookorbit/constants.py",
+    "line": 41
    },
    {
     "ids": [
@@ -40,39 +40,53 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, which the guidelines flag as minor.",
-    "file": "tests/controllers/music/test_sync_changed_tracks.py",
-    "line": 77
+    "reason": "With overwrite=True the track update takes the provider's metadata instead of merging it, so metadata from other sources is dropped. This only affects providers that opt in, and replacing the track is the stated purpose, so it is a documentation note.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 2055
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Mark incoming mappings as in the library before the hook runs, so an overwritten track doesn't drop out of the library.",
+    "point": "The maintainer agrees that a sync never picks up a retag, but would rather fix it once in the default sync for every provider than with a hook each provider has to implement. They are working on a plan and will link it on the PR.",
     "raised_by": [
+     "issue-8254354699"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Mark the incoming provider mappings as in the library before calling the hook, so an overwritten track doesn't disappear from the library.",
+    "raised_by": [
+     "pullreview-6431953445",
      "review-4994531779"
     ],
     "settled_by": [
+     "review-4994596447",
      "review-4994608873"
     ],
     "status": "addressed"
    },
    {
-    "point": "Move the hook above the DO NOT OVERRIDE BELOW marker.",
+    "point": "Move the hook above the `# DO NOT OVERRIDE BELOW` marker.",
     "raised_by": [
+     "pullreview-6432223588",
      "review-4994770190"
     ],
     "settled_by": [
+     "review-4995086666",
      "review-4995097665"
     ],
     "status": "addressed"
    },
    {
-    "point": "BookOrbit must compare the stored details now that sync details carry them, so changed audiobooks still refresh.",
+    "point": "Compare BookOrbit's stored details with the incoming ones, so changed audiobooks still refresh now that sync details carry them.",
     "raised_by": [
+     "pullreview-6432630054",
      "review-4995113681"
     ],
     "settled_by": [
+     "review-4995150205",
      "review-4995164297"
     ],
     "status": "addressed"
@@ -84,7 +98,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @m-u-xyz! This looks good. The new tests cover the hook, and providers that don't use it keep their existing sync behavior.\n\nAll three earlier requests are fixed. Sync now marks incoming tracks as part of the library before the hook runs, and the hook sits alongside the other methods providers can override. BookOrbit compares the stored and incoming update times and only uses its cache when the stored details are missing.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @m-u-xyz! The code looks good. Providers can pick up changed track tags without affecting how other providers sync their tracks.\n\nAll three earlier requests are fixed. Sync now marks incoming tracks as part of the library before the hook runs, and the hook sits alongside the other methods providers can override. BookOrbit compares the stored and incoming update times, so changed audiobooks refresh again.\n\nNo further code changes requested. A maintainer will take it from here to decide whether the default sync should handle tag changes for every provider instead of asking each provider to use the hook.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -98,9 +112,9 @@
     "draft": null
    }
   },
-  "summary": "The opt-in track replacement hook is sound and all earlier requested changes are fixed; only minor wording points remain."
+  "summary": "No critical issues or problems in the code, only minor documentation and style points, and all three earlier requests are fixed. A maintainer's preference for fixing this in the default sync instead of a hook is still open."
  },
- "request_id": "server-9197-push-6fbba25b61ae",
- "seconds": 43.21439034000002,
- "credits": 36.41604
+ "request_id": "server-9197-refresh-6fbba25b61ae-2612311246",
+ "seconds": 70.47980343799999,
+ "credits": 50.19008
 }
