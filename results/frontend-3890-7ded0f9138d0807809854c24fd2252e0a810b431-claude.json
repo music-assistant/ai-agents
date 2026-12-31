@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7ded0f9138d0807809854c24fd2252e0a810b431",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/provider-page/visualizer.ts",
+   "line": 114,
+   "explanation": "The connection stays open while the tab is hidden: the page gets no frames, but the server keeps sending them and the client keeps parsing and buffering them. A page left in a background tab therefore keeps using bandwidth, also over remote access, which goes against the frontend standard to avoid needless background work.",
+   "fix": "Close the client when the document has been hidden for a short while, and connect again when it becomes visible."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/visualizer-relay.ts",
+   "line": 33,
+   "explanation": "The comment says frames arrive a few seconds ahead, but FrameScheduler's comment says tens of seconds for buffered players. If the latter holds, a page asking for waveform, spectrum and loudness on a long track could fill the 8192 slots shared with the beats, and push() then evicts the frames due next. The real lead is set by the server, so I could not confirm this from the frontend code.",
+   "fix": "Check the server's maximum lead, then size the capacity for all requested types or correct the comment in frameScheduler.ts."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The MilkDrop canvas is the only other user of VisualizerRelayClient. It always passes onDownbeat, so beats never enter its frame buffer and currentFrame() still only picks waveforms.",
+   "file": "src/composables/visualizer/useVisualizerCanvasEngine.ts",
+   "line": 86
+  },
+  {
+   "fact": "MilkDrop passes no types, so it asks for the default waveform, beat and color, which are the kinds of data it uses.",
+   "file": "src/plugins/visualizer-relay.ts",
+   "line": 58
+  },
+  {
+   "fact": "FrameScheduler is only constructed by VisualizerRelayClient outside its tests, so making it generic and raising the capacity there affects no other code.",
+   "file": "src/plugins/visualizer-relay.ts",
+   "line": 184
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found; MilkDrop's use of the shared relay client is preserved, provided the related server PR is merged first. Two minor points: the stream keeps running in a hidden tab, and the frame buffer's size rests on a lead time that two comments disagree on.",
+ "request_id": "frontend-3890-issue-8258328891",
+ "seconds": 103.02292450799999,
+ "credits": 79.79956
+}
