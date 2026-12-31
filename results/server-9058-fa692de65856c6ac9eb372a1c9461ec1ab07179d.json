@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "fa692de65856c6ac9eb372a1c9461ec1ab07179d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 344,
+   "explanation": "Every failed connection attempt is converted into a connection error, including authentication failures from PlexServer after the server has identified itself. Preserve authentication failures when no connection succeeds so the provider requests reauthentication instead of repeatedly retrying an allegedly unreachable server."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 341,
+   "explanation": "Breaking out of as_completed on the first success leaves failures during the grace period and subsequent timeouts unlogged. Log failures through a completion callback on each attempt so every failed address gets the promised debug message without delaying connection."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 86,
+   "explanation": "Switching to manual entry after an account-server connection fails skips local discovery because discovered is still (None, None). Run discovery when first entering manual mode, including from the retry form, so the address form receives the same prefill as an initial manual choice."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 101,
+   "explanation": "A ReadTimeout while refreshing the account resources or fetching library sections is not a ConnectionError, so it escapes the retry loop and aborts setup. Handle request timeouts alongside connection errors and redisplay the server selection with the appropriate error."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 599,
+   "explanation": "The new private helpers _get_machine_id, _account_server_resources, _find_account_server, _connection_urls and _connect_verified use multiline docstrings with parameter lists. Reduce these to single-line descriptions following the private-helper review convention."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 166,
+   "explanation": "The private _choose_account_server helper has a multiline docstring with a parameter list; a single line describing the returned server ID or manual-entry sentinel is sufficient."
+  }
+ ],
+ "request_id": "server-9058-push-fa692de65856",
+ "seconds": 35.536512024000004,
+ "credits": 194.27948
+}
