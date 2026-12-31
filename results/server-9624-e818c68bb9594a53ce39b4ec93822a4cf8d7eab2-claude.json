@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e818c68bb9594a53ce39b4ec93822a4cf8d7eab2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/tidal/streaming.py",
+   "line": 144,
+   "explanation": "When Tidal answers an Atmos edition with its stereo version, skipping the supplied gain means the loudness analysis no longer finds a provider value, so it measures the stereo audio and stores that under the Atmos edition's id. All Tidal accounts share that measurement and it is kept when the setting changes, so the Atmos mix later plays at the stereo version's level and is never measured itself.",
+   "fix": "Also keep measured loudness of a substituted stereo stream from being stored under the Atmos edition's id, for example by skipping loudness analysis for that stream, and add a test that plays an edition in stereo first and in Atmos afterwards."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new \"atmos\" token only matters when the two versions differ: equal version tokens return a match before the conflict tokens are checked, so two copies of the same Atmos mix still match.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1235
+  },
+  {
+   "fact": "retry_api_error defaults to True, so every existing Tidal API call keeps its retries; only the immersive playback request passes False.",
+   "file": "music_assistant/providers/tidal/api_client.py",
+   "line": 181
+  },
+  {
+   "fact": "The listing generation is the container's own count plus the count for all containers, so dropping a single container's listings works as before.",
+   "file": "music_assistant/controllers/music/listing_cache.py",
+   "line": 343
+  },
+  {
+   "fact": "delete_supplied_loudness only deletes provider_loudness rows of the given provider key, so measured loudness and other providers' rows stay.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1006
+  },
+  {
+   "fact": "With Dolby Atmos off, variant groups are not split, so artist albums and tracks list the same items as before.",
+   "file": "music_assistant/providers/tidal/media.py",
+   "line": 469
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the supplied stereo loudness is no longer saved for an Atmos edition, but the server now measures the stereo version and stores that under the edition's id instead. The rest of the change holds up against the spec and the callers checked.",
+ "request_id": "server-9624-issue-8251877990",
+ "seconds": 139.241490462,
+ "credits": 153.76402
+}
