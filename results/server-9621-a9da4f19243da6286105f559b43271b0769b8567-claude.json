@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a9da4f19243da6286105f559b43271b0769b8567",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "AsyncProcess.start only puts the nice command before a process when the context variable is set. Its default is 0 and only the background scan sets it, so every other process starts as before.",
+   "file": "music_assistant/helpers/process.py",
+   "line": 877
+  },
+  {
+   "fact": "An analysis offload keeps the semaphore it started on in a local variable and releases that same one, so replacing the controller's semaphore during a scan can't leak or double-release a permit.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 467
+  },
+  {
+   "fact": "A rest is never longer than the old fixed pace of 0.25 seconds per second of audio, so the budget adds no longer waits that could push a track over its existing timeout.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1953
+  },
+  {
+   "fact": "Outside tests and translations, the removed background_scan_concurrency key is only referenced by its migration, so no code still reads the old setting.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 187
+  },
+  {
+   "fact": "psutil is now a core dependency at the version the profiler provider already pins, so the new import in the processor budget works on every install without a version conflict.",
+   "file": "pyproject.toml",
+   "line": 42
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. The speed setting, its migration, the processor budget and the lower ffmpeg priority hold up against their callers, and no schema bump is needed.",
+ "request_id": "server-9621-issue-8239717485",
+ "seconds": 144.05457106699998,
+ "credits": 127.5377
+}
