@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "15c7e0e49f6220beeaba425ea7197693d7ab8f79",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/smart_shuffle.py",
+   "line": 12,
+   "explanation": "The module docstring still says the transition selector orders batches whenever Smart Fades is active. Smart crossfade can now be active without the analysis, and then the regular artist spacing runs instead.",
+   "fix": "Say that this applies while Smart Fades is active and uses the analysis of the tracks."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Smart crossfade can now be active without analysis, but both the first shuffle batch and the later batches also check smart_fades_use_analysis, so regular smart shuffle still runs there.",
+   "file": "music_assistant/controllers/player_queues/smart_shuffle.py",
+   "line": 220
+  },
+  {
+   "fact": "Dynamic queue refills are only reordered for their transitions when the analysis is used, so the picked order stays as it is on other servers.",
+   "file": "music_assistant/controllers/player_queues/managed_pool.py",
+   "line": 191
+  },
+  {
+   "fact": "The mixer skips the planner when the analysis is not used and builds the ending fade, with the standard crossfade still behind it as a fallback.",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 105
+  },
+  {
+   "fact": "The declared length of a file or HLS stream takes its fade window from the same function and analysis check as the held-back tail, and only adds the stretch margin for planned fades.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2924
+  },
+  {
+   "fact": "The Raumfeld player already skips its timed announcement for any enabled crossfade, so smart_fades_active being true on more servers does not change its behavior.",
+   "file": "music_assistant/providers/raumfeld/player.py",
+   "line": 2115
+  },
+  {
+   "fact": "The ending fade needs numpy, which is a core dependency, so it also works on servers without the Smart Fades provider.",
+   "file": "pyproject.toml",
+   "line": 52
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found: the callers of the changed crossfade behavior handle smart crossfade without analysis. One minor point about an outdated module docstring.",
+ "request_id": "server-9656-issue-8264510062",
+ "seconds": 90.20659768299998,
+ "credits": 114.14626
+}
