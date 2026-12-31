@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "6ef75af2e0186d6876cae42c70e82ce1b2a5f252",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 111,
+   "explanation": "When all musical candidates are rejected, the planner can still return a fixed eight-second fade from `FallbackCrossfadeFactory`, so `smart_fade` is not `None` and the ending fade is bypassed. Route that fallback through `EndingFade` as well; the new test mocks a planner exception rather than exercising this path."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 303,
+   "explanation": "`_get_vocal_retention_bytes` already clamps the padded vocal window to the RMS-audible end and the available tail. Subtracting the full 0.75-second padding afterward can start the next track over the last word, and a soft word beyond the RMS cutoff is lost entirely; use the unpadded vocal endpoint before clamping instead."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 311,
+   "explanation": "The measured lead-in is in raw media seconds, but the mixer trims audio after `atempo` has applied the incoming track's playback speed. At 2x speed, for example, two seconds of source silence become one second, so trimming two seconds also removes the first second of music; convert the lead-in to stream time before applying the cap."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/ending.py",
+   "line": 146,
+   "explanation": "The private `_measure_levels` helper has a multiline docstring with a parameter list; shorten it to a single line describing the returned levels and hop duration."
+  }
+ ],
+ "request_id": "server-9650-issue-8258861531",
+ "seconds": 28.175927217999998,
+ "credits": 177.51496
+}
