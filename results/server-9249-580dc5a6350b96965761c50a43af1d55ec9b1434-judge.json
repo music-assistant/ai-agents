@@ -1,0 +1,80 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "580dc5a6350b96965761c50a43af1d55ec9b1434",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Each queued break stores its own copy of the picture reference, and breaks are planned up to 500 tracks ahead. A replan keeps breaks whose sections still match, and nothing refreshes their image, so replacing, removing or deleting the picture leaves them pointing at a deleted file. Only artwork is affected and playback goes on, so this is a problem and not a critical.",
+    "file": "music_assistant/providers/ai_radio/provider.py",
+    "line": 307
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_set_queue_dj schedules the replan with an eagerly started task. Without weather placeholders or lock contention, that task plans and inserts all breaks before _ensure_show_dj fills _armed_show_queues at queue_dj.py:338. on_queue_start fills it in time, but a show added to a queue that is already playing is armed by the queue event instead. The DJ state's station_id is already set at that point.",
+    "file": "music_assistant/providers/ai_radio/runtime.py",
+    "line": 502
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a failing disk write right after the picture itself was stored on the same storage. Saving and deleting stations, sections and hosts already update memory before writing in the same way, so rollback only for pictures isn't warranted.",
+    "file": "music_assistant/providers/ai_radio/provider.py",
+    "line": 302
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @OzGav! Reusing the existing picture store makes sense, and the tests cover the main ways people manage station pictures. There are two cases where host breaks can show the wrong picture or a broken image.\n\n**Requested changes**\n\n1. [PROBLEM] Host breaks already in the queue don\u2019t pick up picture changes and can keep pointing to a deleted file (see the comment on `provider.py`).\n2. [PROBLEM] Adding a show to a queue that\u2019s already playing can give its host breaks the built-in cover instead of the station picture (see the comment on `runtime.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/ai_radio/provider.py",
+    "line": 307,
+    "body": "[PROBLEM] Host breaks can be queued up to 500 tracks ahead, and even replanning can leave them with the picture they started with. They miss a first upload during the show and show a broken image if someone replaces or removes the picture or deletes the station. Update the picture on queued breaks whenever it changes, before deleting any old file, and add a test that changes the picture with breaks already queued.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/ai_radio/runtime.py",
+    "line": 502,
+    "body": "[PROBLEM] When someone adds a show to a queue that\u2019s already playing, all its breaks can be planned before the queue is marked as running that show, so they get the built-in cover. Use the station ID from the queue\u2019s DJ state to find the picture, as it\u2019s already available when planning starts. Add a test that adds a show to a playing queue rather than marking the show as active by hand.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems with the picture on host breaks: queued breaks keep pointing at a deleted file after a picture change, and a show added to a playing queue can get the built-in cover."
+ },
+ "request_id": "server-9249-push-580dc5a6350b",
+ "seconds": 75.98179976400002,
+ "credits": 70.02512
+}
