@@ -1,0 +1,21 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "580dc5a6350b96965761c50a43af1d55ec9b1434",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/provider.py",
+   "line": 307,
+   "explanation": "Host breaks are planned up to 500 tracks ahead with the picture path copied into each queue item, and a replan keeps matching clips as they are. Replacing or removing the picture mid-show (also line 328) deletes the file those queued clips still point to, so the remaining breaks show a broken image, and a first upload mid-show doesn't reach the breaks already planned, despite the comment at runtime.py line 501.",
+   "fix": "Before deleting the old file, update the image on the DJ clips already in queues playing this station (both the queue item's image and its media item's metadata) and signal the queue update. Add a test that changes the picture with clips already queued."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [],
+ "unread": [],
+ "summary": "One problem: changing or removing a station picture during a show leaves the already queued host breaks pointing at a deleted file. Storing, saving, loading and access control of the pictures look correct.",
+ "request_id": "server-9249-push-580dc5a6350b",
+ "seconds": 137.90746679699998,
+ "credits": 138.083
+}
