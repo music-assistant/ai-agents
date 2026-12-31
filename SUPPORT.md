@@ -35,6 +35,40 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
   </details>
 
+- [support#7429 Samsung HW-Q990D: AirPlay 2 connect refused breaks Sendspin sync group; Chromecast connection resets every 10-25 min](https://github.com/music-assistant/support/issues/7429) · held, NEEDS_HARDWARE_TEST · 20 days · Reporter couldn't move Sendspin to Chromecast on 2.10.16 because the option is greyed out. Explained that the hand-over arrived in 2.11.0b10 and asked them to test on 2.11.0rc7 whether the soundbar stays in the group.
+
+  <details><summary>The held draft</summary>
+
+  Thanks for trying that and for the screenshots, qwerc. Sorry, my earlier steps depended on a change that isn't in 2.10.16. That is likely why Sendspin still says it runs via AirPlay and is greyed out once AirPlay is off.
+
+  The change that gives a speaker a Sendspin output when its AirPlay output is switched off arrived in 2.11.0b10 (music-assistant/server#7753). It is in the current release candidate, 2.11.0rc7, but not yet in a stable release.
+
+  If you're comfortable trying 2.11.0rc7:
+
+  1. Install the beta version of the Music Assistant app (currently 2.11.0rc7).
+  2. In the soundbar's player settings, keep AirPlay off and check whether the Sendspin section now says it runs over Chromecast.
+  3. If it does, switch that Sendspin output on yourself. Sendspin over Cast is experimental, so it starts out off.
+  4. Start playback on the sync group and tell us whether the soundbar stays in the group.
+
+  This would only change which protocol carries the soundbar's Sendspin output. We don't know yet whether the soundbar can run Sendspin over Cast or whether that stops it dropping out. Some Cast firmwares can't run it, and you only find out the first time you play. You may also need to set the soundbar's playback delay by hand to keep it in sync.
+
+  **Before the revision:**
+
+  Thanks for trying that, and for the clear description of what you saw. qwerc, sorry: my earlier steps only work on a newer version than yours. On 2.10.16 the soundbar's Sendspin output stays tied to AirPlay, so the setting is greyed out once AirPlay is off, as you found. This isn't a bug in how 2.10.16 picks the carrier. Moving the output to another protocol when AirPlay is switched off was added in 2.11.0b10 ("Give a speaker a Sendspin output when its AirPlay output is switched off", music-assistant/server#7753). It is in the current release candidate, 2.11.0rc7, but not yet in a stable release.
+
+  If you'd like to try it on the beta:
+
+  1. Switch to the beta version of the Music Assistant app (currently 2.11.0rc7).
+  2. In the soundbar's player settings, keep AirPlay off. The Sendspin section should now say it runs over Chromecast.
+  3. Switch that Sendspin output on yourself. Sendspin over Cast is experimental, so it starts out off.
+  4. Start playback on the sync group and tell us whether the soundbar stays in.
+
+  One caveat: Sendspin over Cast is still experimental. Some Cast firmwares can't run it, and you only find out the first time you play. You may also need to set the soundbar's playback delay by hand to keep it in sync.
+
+  **Why it was held:** The reporter mentions screenshots, but facts.md records no screenshot attachment and the thread contains none. Thank them for describing the settings and attribute the observation in status.cause to their report rather than claiming to have seen screenshots.
+
+  </details>
+
 - [support#7453 Apple Music: removing a favorite sets the song to "Suggest Less" (rating -1) and does not clear the favorite on the library copy](https://github.com/music-assistant/support/issues/7453) · NOTHING_TO_SAY · 18 days · Maintainer took over and said 2.11 fixes this. Reporter suspects from the rc9 code that library-copy favorites stay and will test on 2.11. No reply posted; flagged for the team.
 - [support#7491 SiriusXM Xtra channels stop after the first track: next tracks return HTTP 404](https://github.com/music-assistant/support/issues/7491) · held, NEEDS_REPORTER_INFO · 14 days · The Bob Seger content played fine, but it's unclear what kind it was. Asked whether it was an artist station, an Xtra channel or a live channel before narrowing the Xtra 404 cause.
 
@@ -84,7 +118,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 - [support#7606 Artists mixup ongoing...](https://github.com/music-assistant/support/issues/7606) · CONFIRMED_FROM_CODE · 10 days · The log and artist matcher confirm an ambiguous MusicBrainz mapping. OzGav submitted the correction and answered the reporter, who acknowledged it.
 - [support#7629 Sendspin:](https://github.com/music-assistant/support/issues/7629) · NOTHING_TO_SAY · 9 days · The reporter supplied a new log for the unavailable Housewave speakers. Maintainers are handling the investigation; no additional reply needed.
 - [support#7635 HEOS: Continuous uncompressed playback stops reproducibly near 2 GiB (~2h 15m); lossless compressed workaround](https://github.com/music-assistant/support/issues/7635) · NEEDS_DECISION · 8 days · HEOS repeatedly disconnects near 2 GiB of continuous WAV playback. Acknowledged the verified compressed workaround and requested provider review of the default and recovery behavior.
-- [support#7650 (Chromecast) LG webOS Cast fails to create the WebRTC data channel for Party and Now Playing](https://github.com/music-assistant/support/issues/7650) · FTBC_CONFIRMED · 7 days · Reporter confirmed the 2.12.0b2 connection fix on LG and isolated a remaining artwork problem to service worker interception. Maintainer has taken over; no reply posted.
+- [support#7650 (Chromecast) LG webOS Cast fails to create the WebRTC data channel for Party and Now Playing](https://github.com/music-assistant/support/issues/7650) · FTBC_CONFIRMED · 8 days · Reporter confirmed the 2.12.0b2 connection fix on LG and isolated a remaining artwork problem to service worker interception. Maintainer has taken over; no reply posted.
 - [support#7657 HA restart cuts off the playing track on a Home Assistant media player; the next track starts in the same stream](https://github.com/music-assistant/support/issues/7657) · NEEDS_DECISION · 7 days · HA restart skips the current ESPHome flow track despite an uninterrupted HTTP connection. The local patch and code point to premature buffer cleanup; referred the detach behavior for a maintainer decision.
 - [support#7671 AirPlay soundbar (JBL Bar 800) drops out of sync group every hour on DHCP renewal](https://github.com/music-assistant/support/issues/7671) · CONFIRMED_FROM_CODE · 7 days · The renewal debug excerpt confirms AirPlay teardown immediately before rediscovery. Explained the silent mDNS timeout and its remaining uncertainty; ready for maintainer review.
 - [support#7681 Sonos speakers losing connection](https://github.com/music-assistant/support/issues/7681) · NOTHING_TO_SAY · 6 days · The reporter answered the maintainer's network topology question, confirming two routers. The maintainer is handling the investigation.
@@ -98,27 +132,13 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 - [support#7728 User avatar always uses the Home Assistant external URL, even when opened on the local network](https://github.com/music-assistant/support/issues/7728) · NEEDS_DECISION · 3 days · Local sidebar avatar requests trigger certificate prompts. Explained the likely external URL preference and flagged avatar handling for a maintainer decision.
 - [support#7745 Samsung HW-Q990D: volume drops at AirPlay start with "follow protocol" (21 -> 3), fine with volume control set to Chromecast](https://github.com/music-assistant/support/issues/7745) · FIXED_BY_OPEN_PR · 2 days · Reporter confirmed the volume mismatch during playback. The maintainer reproduced it and took over. music-assistant/server#9598 proposes a fix; Chromecast volume control remains the workaround.
 - [support#7746 Samsung HW-Q990D: first AirPlay 2 start fails while an iPhone is streaming to it, second attempt works](https://github.com/music-assistant/support/issues/7746) · NEEDS_DECISION · 2 days · Reported AirPlay 2 startup failure during iPhone handover on a Samsung HW-Q990D. Explained the observed failure and flagged a delayed automatic retry for a maintainer decision.
-- [support#7748 Web Broadcast stations are offered as Universal Group members but cannot play in them](https://github.com/music-assistant/support/issues/7748) · failed · 1 day · The writer gave no usable answer.
+- [support#7748 Web Broadcast stations are offered as Universal Group members but cannot play in them](https://github.com/music-assistant/support/issues/7748) · failed · 2 days · The writer gave no usable answer.
 - [support#7750 Yoto provider: setup always fails with "Login failed" because yoto-api crashes when Yoto's token refresh omits refresh_token](https://github.com/music-assistant/support/issues/7750) · NEEDS_DECISION · 1 day · Yoto setup fails on a non-rotating refresh response. Reporter verified an upstream dependency patch locally. Asked pantsman0 to review dependency handling and misleading login errors.
 - [support#7755 Sonic Analysis fails for merged tracks with differing lengths](https://github.com/music-assistant/support/issues/7755) · NEEDS_DECISION · 1 day · Reporter clarified the genuine 18-second duration gap. Explained why revised CLAP placement may mask the failure and left the source-specific duration handling for maintainer review.
 - [support#7757 Embedded cover of a track played by URL never loads (imageproxy answers 404)](https://github.com/music-assistant/support/issues/7757) · NEEDS_DECISION · 1 day · Embedded covers fail for MP3s played by URL. The code supports the reporter's hypothesis that HTTP fetching bypasses artwork extraction. Decoder verification is with the team.
 - [support#7759 Incorrect sort order for imported Spotify albums](https://github.com/music-assistant/support/issues/7759) · NEEDS_DECISION · 1 day · Reporter confirmed both sort directions were tested. Explained how newest-first imports without Spotify save dates can reverse the original chronology and referred date handling to the maintainers.
 - [support#7772 (Deezer) Long tracks (> ~5m50) cut off early with ContentLengthError / ConnectionResetError(104) when Audio Buffer is Balanced (HA Green 4 GB RAM)](https://github.com/music-assistant/support/issues/7772) · CONFIRMED_FROM_CODE · today · Confirmed missing recovery from interrupted Deezer downloads and flagged it for jdaberkow. The proposed buffer-related CDN timeout remains unproven.
 - [support#7776 Soundcloud feed skips 10 newest items](https://github.com/music-assistant/support/issues/7776) · NEEDS_DECISION · today · SoundCloud Feed skips ten newest tracks. Reporter verified a local offset correction; asked robsonke to review whether the fix belongs upstream or in the provider.
-- [support#7780 Crossfade not working on 'next track'](https://github.com/music-assistant/support/issues/7780) · held, LIKELY_CAUSE · today · Reporter confirmed natural crossfades work on Snapcast. Explained that manual skips may restart the flow stream rather than crossfade, without assuming this is an intentional limitation.
-
-  <details><summary>The held draft</summary>
-
-  Thanks for confirming! That narrows it down to manual skips. The [Track Queueing docs](https://www.music-assistant.io/faq/tech-info/#track-queueing) explain that Snapcast plays the queue as “one long stream”. Your log suggests that pressing **Next Track** restarts that stream rather than crossfading into the next track. Since natural transitions work, this looks more like a limitation of manual skips than a problem with your crossfade settings.
-
-  **Before the revision:**
-
-  Thanks for confirming! That narrows it down to manual skips. Smart Crossfade works when tracks advance naturally within Snapcast’s [continuous queue stream](https://www.music-assistant.io/faq/tech-info/#track-queueing), but crossfading when you press **Next Track** isn’t supported on Snapcast. Adding that would be a feature request rather than a fix to your crossfade settings.
-
-  **Why it was held:** The release evidence doesn't match the installed build or named upgrade. Remove the unsupported step or qualify it with a verified release.
-
-  </details>
-
 - [support#7782 YouTube Music Premium check rejects valid Premium accounts — itag 141 is never returned](https://github.com/music-assistant/support/issues/7782) · DUPLICATE · today · Matched the Premium login rejection to #6911, distinguished the format check from the unproven DASH explanation, and requested codeowner review of the new reproduction.
 - [support#7783 Keep snapserver group attached to MA stream while paused/stopped](https://github.com/music-assistant/support/issues/7783) · NEEDS_DECISION · today · Reporter wants Snapcast Play to work after Stop or Pause. Explained the likely effect of stream reassignment, asked whether MA can resume playback, and flagged the shared-stream design decision.
 
@@ -155,8 +175,6 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 - [support#7783 Keep snapserver group attached to MA stream while paused/stopped](https://github.com/music-assistant/support/issues/7783) · NEEDS_DECISION · today · Reporter wants Snapcast Play to work after Stop or Pause. Explained the likely effect of stream reassignment, asked whether MA can resume playback, and flagged the shared-stream design decision.
 - [support#7782 YouTube Music Premium check rejects valid Premium accounts — itag 141 is never returned](https://github.com/music-assistant/support/issues/7782) · DUPLICATE · today · Matched the Premium login rejection to #6911, distinguished the format check from the unproven DASH explanation, and requested codeowner review of the new reproduction.
 - [support#7781 Sonos joined to a Sendspin player goes silent: Sendspin→AirPlay bridge stops sending audio while MA keeps reporting "playing"](https://github.com/music-assistant/support/issues/7781) · NEEDS_REPORTER_INFO · today · Sonos goes silent in a Sendspin group despite an active control connection. Requested verbose logs of the no-skip reproduction to isolate where audio stops flowing.
-- [support#7780 Crossfade not working on 'next track'](https://github.com/music-assistant/support/issues/7780) · LIKELY_CAUSE · today · Snapcast confirmed. Explained the possible flow stream restart and the Sendspin-specific beta change; asked whether natural transitions crossfade correctly.
-- [support#7780 Crossfade not working on 'next track'](https://github.com/music-assistant/support/issues/7780) · NEEDS_REPORTER_INFO · today · Manual Next interrupts playback despite Smart Crossfade on 2.11.3. Asked for the player provider and highlighted the relevant 2.12.0b3 beta changes.
 - [support#7776 Soundcloud feed skips 10 newest items](https://github.com/music-assistant/support/issues/7776) · NEEDS_DECISION · today · SoundCloud Feed skips ten newest tracks. Reporter verified a local offset correction; asked robsonke to review whether the fix belongs upstream or in the provider.
 - [support#7772 (Deezer) Long tracks (> ~5m50) cut off early with ContentLengthError / ConnectionResetError(104) when Audio Buffer is Balanced (HA Green 4 GB RAM)](https://github.com/music-assistant/support/issues/7772) · CONFIRMED_FROM_CODE · today · Confirmed missing recovery from interrupted Deezer downloads and flagged it for jdaberkow. The proposed buffer-related CDN timeout remains unproven.
 - [support#7770 Squeezelite: Jivelite's Now Playing is blank or won't open during Spotify Connect (null artist/album)](https://github.com/music-assistant/support/issues/7770) · LIKELY_CAUSE · today · Jivelite loses Spotify Connect metadata despite correct Home Assistant details. Identified a radio-only refresh path and asked for a track-change comparison.
