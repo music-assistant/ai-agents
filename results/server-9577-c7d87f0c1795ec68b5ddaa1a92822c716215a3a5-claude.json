@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c7d87f0c1795ec68b5ddaa1a92822c716215a3a5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1278,
+   "explanation": "Some players (e.g. Bluesound, universal group) set PLAYING themselves, so the queue can update before the first audio chunk marks the item as served; this check then drops the start report and nothing re-sends it, leaving now-playing to wait for the 30s report. Whether that update really beats the first chunk depends on player timing, which can't be settled by reading.",
+   "fix": "When the current item is first marked as served while the queue already plays, send its report with record_play=False, and add a test for that order."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "ScrobblerHelper only scrobbles a report that is fully played, and the added reports are all not fully played, so the four scrobbler providers built on it submit no extra scrobbles.",
+   "file": "music_assistant/helpers/scrobbler.py",
+   "line": 73
+  },
+  {
+   "fact": "ScrobblerHelper only sends now-playing when the report says the item is playing, so the added stop and pause reports send nothing to the existing services.",
+   "file": "music_assistant/helpers/scrobbler.py",
+   "line": 128
+  },
+  {
+   "fact": "The MEDIA_ITEM_PLAYED event is still sent only when record_play is true, so external clients see no change.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1358
+  }
+ ],
+ "unread": [],
+ "summary": "Scrobblers now get start and stop reports without extra scrobbles, and the earlier stream error, test and README points are addressed. One minor point: the start report can be lost when a player reports playing before its first audio is served.",
+ "request_id": "server-9577-issue-8258956963",
+ "seconds": 137.44700575699994,
+ "credits": 110.43182
+}
