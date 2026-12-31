@@ -6,36 +6,36 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "No second request reaches Tidal during a rate limit. When the Atmos request gives up on a 429, it leaves a shared cooldown: over 60 seconds after exhausted retries or a long Retry-After, or any length when the start of playback skips rate limit waits. The gate then fails the stereo request before it is sent, and that error still carries the rate limit.",
+    "file": "music_assistant/helpers/throttle_retry.py",
+    "line": 424
+   },
+   {
+    "ids": [
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A stereo answer for an Atmos edition carries the stereo track's id, so the exact id match on the requested mapping fails: its stored format isn't updated, and analysis from that play isn't found through it. Playback and volume levelling still work, and the id change was accepted earlier as the way to keep loudness apart.",
+    "reason": "When Tidal answers with the stereo track, the stream id matches no mapping of the requested edition, so its stored format isn't updated and the analysis isn't found through it. Playback and volume levelling are unaffected, and storing the audio data under the answered track is the approach already agreed on this PR.",
     "file": "music_assistant/providers/tidal/streaming.py",
     "line": 143
    },
    {
     "ids": [
+     "A1",
      "A2",
-     "B1",
      "B2",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstrings of the private methods _request and _handle_response grew to several lines with the same parameter text. The review guidelines count that as a minor style point.",
+    "reason": "The docstrings of the private methods `_request` and `_handle_response` both grew to several lines with the same parameter text. The team's review guidelines ask for one line on private methods; this is style only.",
     "file": "music_assistant/providers/tidal/api_client.py",
     "line": 183
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "No stereo request is sent into a rate limit. When the Atmos request gives up on one, the shared cooldown is over 60 seconds (80 or more after five attempts), or the caller skips rate limit waits and fails on any cooldown. The stereo call then fails at the throttler before it is sent, and that error still carries the rate limit message.",
-    "file": "music_assistant/helpers/throttle_retry.py",
-    "line": 424
    }
   ],
   "spec": [
@@ -47,17 +47,17 @@
    {
     "requirement": "On: the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, listed next to the stereo edition.",
     "status": "met",
-    "evidence": "music_assistant/providers/tidal/parsers_v2.py:146 and :209, music_assistant/providers/tidal/media.py:470; tests/providers/tidal/test_media.py:881 and :911"
+    "evidence": "music_assistant/providers/tidal/parsers_v2.py:146, music_assistant/providers/tidal/parsers.py:91 and music_assistant/providers/tidal/media.py:462; tests/providers/tidal/test_media.py:785"
    },
    {
     "requirement": "The Atmos edition stays a separate version and is not merged with the stereo edition.",
     "status": "met",
-    "evidence": "music_assistant/helpers/compare.py:64; test_editions_do_not_match in tests/providers/tidal/test_atmos.py"
+    "evidence": "music_assistant/helpers/compare.py:64; test_compare_album_evidence_atmos_mix_is_another_recording in tests/helpers/test_compare.py"
    },
    {
     "requirement": "It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo.",
     "status": "met",
-    "evidence": "The stream is declared as six channels (music_assistant/providers/tidal/atmos.py:47, tests/providers/tidal/test_streaming.py:776) and the existing audio pipeline handles surround and the stereo mix (music_assistant/helpers/ffmpeg.py:1462). The PR description reports testing both outputs on virtual players."
+    "evidence": "music_assistant/providers/tidal/streaming.py:110 declares the six-channel stream; the existing channel selection at music_assistant/controllers/streams/audio.py:2157 picks 5.1, 7.1 or stereo per player; tests/providers/tidal/test_streaming.py:776"
    },
    {
     "requirement": "Only the 5.1 mix inside the Atmos stream is decoded (lossy, 768 kbps); the height channels are not played.",
@@ -67,12 +67,12 @@
    {
     "requirement": "Frontend: the Dolby Atmos mark in lists and on cards.",
     "status": "not-applicable",
-    "evidence": "Separate frontend task, ticked in the backlog item (music-assistant/frontend#3880)."
+    "evidence": "Covered by music-assistant/frontend#3880, ticked off in backlog#791."
    },
    {
     "requirement": "Later: a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed.",
     "status": "not-applicable",
-    "evidence": "A separate later task in music-assistant/backlog#791; the PR description says it is not part of this PR."
+    "evidence": "A separate later task in backlog#791; the PR description says it is not part of this PR."
    }
   ],
   "human_points": [
@@ -89,7 +89,8 @@
    {
     "point": "Update the label and audio format of Atmos editions already in the library when the setting changes.",
     "raised_by": [
-     "review-5104948258"
+     "review-5104948258",
+     "pullreview-6569160706"
     ],
     "settled_by": [
      "review-5107792661"
@@ -105,7 +106,7 @@
     "status": "addressed"
    },
    {
-    "point": "Keep the server's loudness measurement of a stereo stream from being used for the Atmos mix, and add a test for it.",
+    "point": "Keep the server's own measurement of the stereo mix from being stored for the Atmos edition, and test stereo first and then Atmos.",
     "raised_by": [
      "review-5108520612"
     ],
@@ -129,7 +130,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and covers the server work planned for music-assistant/backlog#791.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and covers the server work planned for music-assistant/backlog#791. The earlier issues with volume levelling and loading artists with many tracks are fixed.\n\nAtmos passthrough is a separate follow-up in the backlog item, and the PR description now explains the limitation for items already in the library.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -139,13 +140,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server part of music-assistant/backlog#791: the Dolby Atmos switch, Atmos editions as their own version and decoded 5.1 playback. Passthrough is a later task.",
+    "covers": "The server part of backlog#791: the Dolby Atmos switch for Tidal, Atmos editions as their own version, and 5.1 playback with a stereo mixdown. Atmos passthrough is left for later.",
     "draft": null
    }
   },
-  "summary": "No changes needed: the server part of the backlog item is met and the earlier points are fixed or waived. Two minor points remain, and the rate limit concern doesn't hold because the shared cooldown stops the second request."
+  "summary": "No changes are needed: the server part of the spec is met and the earlier requested changes are fixed or waived. Only two minor points remain, on stored metadata for stereo fallbacks and on docstring style."
  },
- "request_id": "server-9624-issue-8253467329",
- "seconds": 95.018193,
- "credits": 85.91646
+ "request_id": "server-9624-issue-8254494001",
+ "seconds": 94.00184501100003,
+ "credits": 82.16382
 }
