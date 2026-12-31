@@ -36,7 +36,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
   </details>
 
 - [support#7453 Apple Music: removing a favorite sets the song to "Suggest Less" (rating -1) and does not clear the favorite on the library copy](https://github.com/music-assistant/support/issues/7453) · NOTHING_TO_SAY · 17 days · Maintainer took over and said 2.11 fixes this. Reporter suspects from the rc9 code that library-copy favorites stay and will test on 2.11. No reply posted; flagged for the team.
-- [support#7491 SiriusXM Xtra channels stop after the first track: next tracks return HTTP 404](https://github.com/music-assistant/support/issues/7491) · held, NEEDS_REPORTER_INFO · 13 days · The Bob Seger content played fine, but it's unclear what kind it was. Asked whether it was an artist station, an Xtra channel or a live channel before narrowing the Xtra 404 cause.
+- [support#7491 SiriusXM Xtra channels stop after the first track: next tracks return HTTP 404](https://github.com/music-assistant/support/issues/7491) · held, NEEDS_REPORTER_INFO · 14 days · The Bob Seger content played fine, but it's unclear what kind it was. Asked whether it was an artist station, an Xtra channel or a live channel before narrowing the Xtra 404 cause.
 
   <details><summary>The held draft</summary>
 
@@ -109,13 +109,13 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
 ## Hardware hand-offs
 
-- [support#7579 HomePod AirPlay playback still drops every few minutes on 2.11.1 (follow-up to #6323, possibly #6974)](https://github.com/music-assistant/support/issues/7579) · NEEDS_HARDWARE_TEST · 10 days · HomePod playback drops on both AirPlay modes on 2.11.1. Asked for a same-VLAN playback test before attributing the failures to an AirPlay bug.
 - [support#7741 Tidal provider: tracks fail silently with no audio on quality "Max", play fine on "High" (no errors logged)](https://github.com/music-assistant/support/issues/7741) · NEEDS_HARDWARE_TEST · 1 day · Reporter confirmed the Max-only failure on an ungrouped Bluesound player. Asked for a non-Bluesound playback comparison to distinguish Tidal stream handling from BluOS delivery.
 - [support#7747 AirPlay: radio stream makes LinkPlay amp report position > duration](https://github.com/music-assistant/support/issues/7747) · NEEDS_HARDWARE_TEST · 1 day · SiriusXM over AirPlay produces impossible LinkPlay positions. Asked for readings across the first song change to isolate the timing mismatch.
 
 ## Waiting on reporters
 
 - [support#7576 Problem creating lists of favorite playlists](https://github.com/music-assistant/support/issues/7576) · LIKELY_CAUSE · 11 days · Corrected local playlist test establishes that the action sees no favorite state before filtering. Explained null and disabled Plex entries; asked whether the favorite persists after reloading Music Assistant.
+- [support#7579 HomePod AirPlay playback still drops every few minutes on 2.11.1 (follow-up to #6323, possibly #6974)](https://github.com/music-assistant/support/issues/7579) · NOTHING_TO_SAY · 10 days · Reporter reports no further HomePod dropouts on the same VLAN with 2.11.3 and will monitor for a few more days. Maintainer already handled the troubleshooting.
 - [support#7653 Spotify Connect:](https://github.com/music-assistant/support/issues/7653) · LIKELY_CAUSE · 7 days · Explained the difference between Spotify Connect and the Spotify music provider and asked whether the latter is configured.
 - [support#7658 HA restart: the queue of a Home Assistant media player jumps to the stream's first track at 0:00 while the device plays on](https://github.com/music-assistant/support/issues/7658) · LIKELY_CAUSE · 6 days · Repeated HA reattachments reset the flow queue while audio continues. The missing-time fallback fits the symptoms; requested timing values across a reload to confirm.
 - [support#7659 play_media with option "add" cancels a pending Next/Previous (1 s debounce): the skip is lost](https://github.com/music-assistant/support/issues/7659) · LIKELY_CAUSE · 6 days · A queue add appears to cancel the one-second Next/Previous timer. Asked for a delayed-add control test to isolate the timing dependency.
