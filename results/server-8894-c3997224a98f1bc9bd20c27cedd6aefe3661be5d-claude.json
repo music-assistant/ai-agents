@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c3997224a98f1bc9bd20c27cedd6aefe3661be5d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/helpers.py",
+   "line": 86,
+   "explanation": "When an episode's host rejects the login or asks for it without https, the user never sees that reason. `request_streamdetails` in `controllers/streams/source_selection.py` only logs a `LoginFailed` and returns None, so playback fails with the generic \"Unable to retrieve streamdetails\" and the new `login_needs_https` message is lost.",
+   "fix": "Raise an `AudioError` with the same message and translation key for episodes, as `request_streamdetails` passes that error on."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+   "line": 62,
+   "explanation": "The docstrings of the private helpers `_apply_submitted_values` and `_validate_setup_data`, and of `_get_stream_source` in `__init__.py`, span several lines and list parameters. Private helpers should have a one-line docstring.",
+   "fix": "Shorten each to one line and move any reasoning that is still needed to a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Without a login, the feed is still requested with the same call as before, because the new code only runs when `authorization` is set.",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 137
+  },
+  {
+   "fact": "The iTunes podcasts provider passes no `authorization` to the shared feed helpers, so it keeps the old path and can't get the new `LoginFailed`, which its sync doesn't catch.",
+   "file": "music_assistant/providers/itunes_podcasts/__init__.py",
+   "line": 289
+  },
+  {
+   "fact": "The Overcast provider passes no `authorization` either, so its handling of skipped feeds still covers every error the helper can raise for it.",
+   "file": "music_assistant/providers/overcast/provider.py",
+   "line": 157
+  },
+  {
+   "fact": "The gPodder provider passes no `authorization` to its feed refresh, so its behavior is unchanged.",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 458
+  }
+ ],
+ "unread": [],
+ "summary": "The feed login works for loading, refreshing and playing, and follows the agreed rule on which hosts may receive it. Two minor points remain: login errors during playback don't reach the user, and some private docstrings are too long.",
+ "request_id": "server-8894-push-c3997224a98f",
+ "seconds": 136.74180938899997,
+ "credits": 119.7672
+}
