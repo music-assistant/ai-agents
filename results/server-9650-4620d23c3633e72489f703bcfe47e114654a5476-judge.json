@@ -6,61 +6,61 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B3",
-     "C2"
+     "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a parameter list, while the team asks for one line on private methods. This is style only.",
-    "file": "music_assistant/controllers/streams/smart_fades/ending.py",
-    "line": 145
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The planner still ships its own fallback crossfade or emergency handoff when it built candidates but the policies rejected them all. That is existing, documented planner behavior this PR leaves alone. The ending fade takes over when the planner raises SmartFadeNotApplicable, which it does when no candidate is feasible, and the mixer handles that.",
+    "file": "music_assistant/controllers/streams/smart_fades/planner/planner.py",
+    "line": 137
    },
    {
     "ids": [
      "A2"
     ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The earlier review of this point asked for the unpadded vocal end, limited to the available audible audio, and the code does that. The cutoff is about 5% of the track's sustained level (roughly 26 dB down), so only a nearly inaudible last word is affected. A test covers a quiet last word at the very end through the mixer.",
+    "file": "music_assistant/controllers/streams/smart_fades/helpers.py",
+    "line": 73
+   },
+   {
+    "ids": [
+     "A3",
+     "B2",
+     "C1"
+    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment gives the missing analysis as the reason for a standard crossfade, but the mixer now tries the ending fade first in that case. Only a test comment is affected.",
-    "file": "tests/controllers/streams/test_file_stream_crossfade.py",
-    "line": 125
+    "reason": "The private helper _measure_levels has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private helpers.",
+    "file": "music_assistant/controllers/streams/smart_fades/ending.py",
+    "line": 145
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The planner's own 8 second fade or short handoff after a failed rescue pass is existing, documented behaviour that this PR doesn't change. The ending fade replaces the standard crossfade where the planner raises SmartFadeNotApplicable, such as when no candidate can be built, and the mixer handles that correctly.",
-    "file": "music_assistant/controllers/streams/smart_fades/planner/planner.py",
-    "line": 164
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_get_lead_in always reads from chunk 0, and read_chunk_for_analysis raises AudioBufferDiscarded once that chunk is evicted. This needs a small, full buffer that was read far ahead, and the boundary then still gets the standard crossfade.",
+    "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+    "line": 362
    },
    {
     "ids": [
-     "B2"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The cutoff is 5% of the track's median energy, about 26 dB below it, with a minimum of 2% of the peak, so only a practically inaudible word is lost. Limiting the wait to audible audio is also what the earlier review asked for, and a test through the mixer covers a quiet last word at the very end.",
-    "file": "music_assistant/controllers/streams/smart_fades/helpers.py",
-    "line": 70
-   },
-   {
-    "ids": [
-     "C1"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A full, size-capped buffer can evict its first chunk while the next track is read ahead, and reading chunk 0 then raises AudioBufferDiscarded. This needs DSD or surround audio with a small buffer, and the mixer catches the error and plays the standard crossfade, so playback continues.",
-    "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
-    "line": 362
+    "reason": "A smart crossfade without analysis now tries the ending fade first, so the comment that calls the blend a standard crossfade is out of date. The test itself is not affected.",
+    "file": "tests/controllers/streams/test_file_stream_crossfade.py",
+    "line": 125
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The next track can start over a quiet last word near the end of a song: use the end of the last vocal without padding, limit it to the audible audio, and add a test.",
+    "point": "The next track could start over a quiet last word near the end of a song; use the vocal end without padding and add a test.",
     "raised_by": [
      "pullreview-6576090851",
      "review-5110678253"
@@ -93,9 +93,9 @@
     "draft": null
    }
   },
-  "summary": "No critical bugs or problems, only three minor points. The earlier timing issue is fixed, and the author tested this commit on a WiiM Pro."
+  "summary": "No critical issues or problems; only three minor points remain. The earlier timing issue is fixed, and the author tested this commit on a WiiM Pro."
  },
- "request_id": "server-9650-issue-8262176053",
- "seconds": 73.79078697299997,
- "credits": 70.28372
+ "request_id": "server-9650-refresh-4620d23c3633-2612311824",
+ "seconds": 73.81882964599998,
+ "credits": 66.131
 }
