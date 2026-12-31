@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "659d0346f1230f8b6f110fce09fa6b0ab06c4638",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/ai-radio/useShows.ts",
+   "line": 179,
+   "explanation": "When the server rejects a picture removal, the user sees two error toasts: the API client shows the server's message because this command doesn't suppress the global error, and `ShowPictureField.vue` then shows `custom_image_remove_failed`.",
+   "fix": "Pass `{ suppressGlobalError: true }` here, as `setShowImage` does, and update the expected call in `useShows.test.ts`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ai-radio/ShowCard.vue",
+   "line": 206,
+   "explanation": "Duplicating a show copies the whole station, now including `image`, and sends it through `ai_radio/stations/save`, although the new comment in `interfaces.ts` says the picture is only set through its own commands. Depending on how the server handles that field, the copy either loses the picture without notice or points at the original show's file; this can't be settled from the frontend code alone.",
+   "fix": "Confirm how the server treats `image` on save. If it ignores it, drop `image` from the copy or have the server copy the picture."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`image` is an optional field on `AIRadioStation`, so existing code that builds or reads a station without it still type-checks.",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 2952
+  },
+  {
+   "fact": "The artwork fallback removed from `ShowCard` is kept in `ShowArtwork`: a playlist with a usable cover shows that cover, otherwise the AI Radio icon is shown.",
+   "file": "src/components/ai-radio/ShowArtwork.vue",
+   "line": 49
+  },
+  {
+   "fact": "The show editor's save builds its payload from named fields without `image`, so saving other changes never sends a stale picture.",
+   "file": "src/helpers/ai_radio.ts",
+   "line": 339
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: a failed picture removal shows two error toasts, and duplicating a show sends its picture through the normal save command. The upload flow, artwork fallback and tests otherwise look sound.",
+ "request_id": "frontend-3726-push-659d0346f123",
+ "seconds": 65.331649244,
+ "credits": 66.4525
+}
