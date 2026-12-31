@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "d05076af9a4e3f2914579515084074ab07657d53",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1289,
+   "explanation": "The `not fully_played` guard suppresses immediate now-playing updates for tracks lasting 10 seconds or less, because `_judge_play` considers them fully played at position zero. Send a scrobbler-only report with `fully_played=False` for non-counting starts so short tracks are displayed without being scrobbled prematurely."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1289,
+   "explanation": "A stream failure in the last 10 seconds sets `record_play=False` while `fully_played` remains true, suppressing the stop notification and leaving the failed track on the display. Send a non-scrobbling stop report in this case."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1281,
+   "explanation": "Skipping a track before five seconds while the queue remains PLAYING sends no end report for the outgoing item. If the next item is hidden or fails to stream, its start report is also suppressed, leaving the previous track displayed; treat an outgoing item change as a stop for scrobbler dispatch."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/player_queues/test_scrobble_dispatch.py",
+   "line": 189,
+   "explanation": "The new private helper's multiline docstring describes its mocking internals rather than what callers need. Reduce it to a single-line description."
+  }
+ ],
+ "request_id": "server-9577-push-d05076af9a4e",
+ "seconds": 26.345583642999998,
+ "credits": 67.28124
+}
