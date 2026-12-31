@@ -1,0 +1,107 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b425a4839a0e09feb81034829f392ca7a9eb2231",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The shared loader does reload the Discover row and the active top items tab on unfinished audiobook or podcast progress, though neither shows that listening time. The cost is small: at most four requests for the row and one for the table about every two minutes, only while active. Finished music tracks already trigger the same reload. An opt-in would be a nice refinement.",
+    "file": "src/composables/useStatistics.ts",
+    "line": 204
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on the PR and declined by a maintainer: it needs the connection to drop during this one request, reopening the page fixes it, and LibraryAudiobooks.vue makes the same unguarded call.",
+    "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+    "line": 139
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Showing the section when a request fails is deliberate, so the error is visible. A zero total would read as one minute, because formatTotalDuration has a one-minute floor, but only if a ranking request fails while the time series succeeds with zero-valued buckets. That is rare and cosmetic.",
+    "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+    "line": 162
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on the PR and declined by a maintainer: the chart shows whole minutes on purpose, so a day with under 30 seconds of listening rounds to 0.",
+    "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
+    "line": 179
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The cooldown is set at scheduling time and a finished item does not reset it, so the next progress refresh can come almost four minutes after the last reload. It needs an item to finish while a progress refresh is pending, that finish reloads the data itself, and the only effect is a short delay.",
+    "file": "src/composables/useStatistics.ts",
+    "line": 215
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time.",
+    "status": "met",
+    "evidence": "Frontend part: the requests are in src/composables/useStatistics.ts:97 and the section is in src/components/statistics/StatisticsAudiobooksSection.vue:1; covered by tests/components/statistics/StatisticsAudiobooksSection.test.ts and tests/composables/useStatistics.test.ts. The server part is music-assistant/server#9337."
+   },
+   {
+    "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3754."
+   },
+   {
+    "requirement": "Top radio stations by listening time.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3763."
+   },
+   {
+    "requirement": "Finished books, e.g. \"books finished this year\".",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to music-assistant/server#9491 and music-assistant/frontend#3811."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This looks good and covers the frontend requirements for the first checklist item in music-assistant/backlog#696. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The frontend part of the first checklist item in music-assistant/backlog#696: listening time per audiobook, podcast, author and narrator, and over time.",
+    "draft": null
+   }
+  },
+  "summary": "No changes are needed; the frontend part of the first checklist item in music-assistant/backlog#696 is met. Only minor points remain."
+ },
+ "request_id": "frontend-3753-push-b425a4839a0e",
+ "seconds": 53.491124593999984,
+ "credits": 46.27062
+}
