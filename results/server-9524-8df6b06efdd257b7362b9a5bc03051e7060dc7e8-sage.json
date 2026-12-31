@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8df6b06efdd257b7362b9a5bc03051e7060dc7e8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 583,
+   "explanation": "`_listen()` wraps `listen_events` in `suppress(Exception)` and retries forever, so real failures (an unexpected client error or a bug in `_handle_event`) look the same as the expected 'endpoint not published yet' case, and the release ends 30 s later with only a bare TimeoutError in the log. Catch the expected connection errors, or at least log the exception at debug level as `_run_events` in this file already does.",
+   "principle": "Never silently swallow errors or anomalous data; catch specific, expected exception types so real bugs are not hidden.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "server-9524-push-8df6b06efdd2",
+ "seconds": 192.820789403,
+ "credits": 175.71698
+}
