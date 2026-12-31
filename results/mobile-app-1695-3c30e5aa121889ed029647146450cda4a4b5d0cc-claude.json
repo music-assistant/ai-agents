@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3c30e5aa121889ed029647146450cda4a4b5d0cc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AwayAnswer.kt",
+   "line": 19,
+   "explanation": "With \"Only this device when away\" on and Android Auto connected while the phone is still on home Wi-Fi, `lookFor` returns HOME but the detector deliberately stays on AWAY in a car. This wait then never ends, so every widget tap times out after 12 seconds and sends nothing.",
+   "fix": "Skip the network lookup while the car is connected and accept the detector's AWAY answer. Add a test with `inCar` set to true and the home server advertised."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AwayAnswer.kt",
+   "line": 18,
+   "explanation": "At home, if the server's mDNS answer takes longer than 3 seconds, `lookFor` first returns AWAY. The detector doesn't search again on a network it already knows as home, so it stays on HOME, the wait for AWAY never ends and the tap is dropped after 12 seconds.",
+   "fix": "Wait for the detector's own completed result for the current network instead of requiring two searches with different timeouts to agree. Add a test with a late mDNS answer on the known home network."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+   "line": 81,
+   "explanation": "The 12-second limit covers connecting, the away check and the 1.5-second player settle. On another Wi-Fi network the detector needs 8 seconds to report AWAY, so a first tap that takes more than about 2.5 seconds to connect is dropped when the away setting is on.",
+   "fix": "Give the away check its own time limit, or start the overall limit after the connection is ready."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetRenderer.kt",
+   "line": 49,
+   "explanation": "Private helpers sit above the public `views` method, which goes against the team's rule to put public methods first. `NowPlayingWidgetUpdater` does the same with `isPlayerSwitch`.",
+   "fix": "Move the private helpers below the public methods in both classes."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`currentPlayer()` still returns the local player under a car host and the now-playing player otherwise. `sessionPlayer` computes its value on read, so the session callbacks keep their synchronous behavior.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 315
+  },
+  {
+   "fact": "The idle stop now waits for the first start command. `onStartCommand` completes that wait for every intent, including starts without a widget command, so existing starters don't block it.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+   "line": 115
+  },
+  {
+   "fact": "A widget press turns the home search off again only if the app is still off screen, so it doesn't stop the search that the app starts when it comes to the foreground.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+   "line": 88
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems in the away check can make widget taps time out without sending anything: one with Android Auto on home Wi-Fi, one when the server answers slowly at home. There are also two minor points.",
+ "request_id": "mobile-app-1695-push-3c30e5aa1218",
+ "seconds": 134.03686963299998,
+ "credits": 113.96966
+}
