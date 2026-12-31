@@ -8,11 +8,11 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The buffer holds audio in the PCM format the caller asks for, not at the DSD source rate as a queue does. It only grows very large if a caller asks for stereo PCM at a DSD-like rate, which is unlikely for this use, and no code in the server does so. At usual formats a DSD source takes no more memory than any other.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 1643
+    "reason": "The code comment says the fallbacks exist only for providers a test builds on its own, and they let the call through when mass or manifest is missing. Real providers always have both, so nothing goes wrong in normal use.",
+    "file": "music_assistant/models/media_capabilities.py",
+    "line": 272
    },
    {
     "ids": [
@@ -20,19 +20,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line. This is style only.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5641
-   },
-   {
-    "ids": [
-     "A3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The comment gives the reason for the assignment: get_media_stream() takes the stream slot for the queue named in the stream details. The assignment alone does not show that.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5679
+    "reason": "The three private helpers sit above public classes. They can move down: creating AudioSourceMixin skips the wrapping, because its methods belong to AudioStreamMixin. This is only a matter of order.",
+    "file": "music_assistant/models/media_capabilities.py",
+    "line": 256
    },
    {
     "ids": [
@@ -40,55 +30,69 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The fallbacks are there for providers that a test builds without a server or manifest, as the comment says. Loaded providers have both, so the guard still works in normal use and this is only a simplification.",
-    "file": "music_assistant/models/media_capabilities.py",
-    "line": 272
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private module helpers sit above public classes. They can move down, because creating AudioSourceMixin skips the wrapping of the methods it inherits. This is ordering only.",
-    "file": "music_assistant/models/media_capabilities.py",
-    "line": 256
+    "reason": "The Spotify Soloist run copies queue_id from the stream details and stops that queue when the account is taken over or paused from outside. This needs a caller that passes a queue_id, the Soloist backend and outside use of the account during the stream, so the impact is small.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5680
    },
    {
     "ids": [
      "C1"
     ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The buffer holds audio in the PCM format the caller asks for, not at the rate of the DSD source, so a DSD source takes no more memory than any other source in that format. The queue needs its DSD limit because its buffer format follows the source. Only a caller that asks for DSD-rate PCM itself would get a very large buffer, which is not plausible normal use.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1643
+   },
+   {
+    "ids": [
+     "C2"
+    ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The Spotify Soloist run takes the queue ID from the stream details and stops that queue when the account is taken over or paused elsewhere. It needs a caller that passes a queue ID, that backend and an outside action during the stream, so the effect is limited.",
+    "reason": "The private method has a multi-line docstring with a parameter list, where the review guidelines ask for one line.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5680
+    "line": 5641
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comment says why the queue id is set, namely to take the stream slot for that queue. The assignment alone does not show that.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5679
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Apply the memory limit of a queue buffer when surround audio is read ahead, ideally by sharing the code that sets the limit.",
+    "point": "Apply the queue's memory limit to surround audio that is read ahead, ideally by sharing the code that sets it.",
     "raised_by": [
-     "pullreview-6568238113",
-     "review-5104519827"
+     "review-5104519827",
+     "pullreview-6568238113"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6568336715"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
-   "needed": false,
-   "evidence": []
+   "needed": true,
+   "evidence": [
+    "issue-8240818315"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The earlier memory issue is fixed: reading ahead for surround audio now uses the same shared memory limit as queue playback, and a test covers it.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The earlier memory issue is fixed: reading ahead for surround audio now uses the same memory limit as queue playback, and a test covers it.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "",
+   "device": "Chromecast speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -97,9 +101,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes remain; the earlier point about memory use for surround audio is fixed. Only minor points were confirmed."
+  "summary": "No changes are needed: only minor points remain, and the earlier memory issue is fixed. The author ran this commit on a real Chromecast Audio and in the lab."
  },
- "request_id": "server-9622-issue-8239322759",
- "seconds": 67.16312295199998,
- "credits": 58.78394
+ "request_id": "server-9622-issue-8249945241",
+ "seconds": 63.92926542800001,
+ "credits": 62.55988
 }
