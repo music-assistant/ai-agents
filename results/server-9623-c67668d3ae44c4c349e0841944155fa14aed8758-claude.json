@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c67668d3ae44c4c349e0841944155fa14aed8758",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The /auth/authorize route never passes redirect_target, so it keeps the default \"server\" and can't reach the new app branch, which no longer checks the transport itself.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1652
+  },
+  {
+   "fact": "The only path that passes redirect_target \"app\" from a client first requires a Remote Access connection and a code_challenge, and for a passkey also purpose login and the exact app callback URL.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 1428
+  },
+  {
+   "fact": "The server's own passkey page treats a missing sign-in as expired, so get_passkey_page_sign_in returning None for app sign-ins gives the normal error page and leaves the sign-in open.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1752
+  },
+  {
+   "fact": "passkey_challenge_id is only set for a passkey sign-in of the app, so exchanges for every other provider skip the new branch and work as before.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 3428
+  },
+  {
+   "fact": "API_SCHEMA_VERSION goes from 148 to 149 in the diff and is 149 in the merged code, so the bump the mobile app gates on is not lost.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The passkey sign-in for the mobile app is tied to its PKCE verifier, its own challenge and the Remote ID, and the schema bump, README and tests match the change.",
+ "request_id": "server-9623-issue-8239230933",
+ "seconds": 58.491592499999996,
+ "credits": 65.20858
+}
