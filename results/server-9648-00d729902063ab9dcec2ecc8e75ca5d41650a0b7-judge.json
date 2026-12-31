@@ -1,0 +1,132 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "00d729902063ab9dcec2ecc8e75ca5d41650a0b7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The ring is now trimmed only in release(), and the test for trimming with nothing new to release is gone, so a viewer that joins in a stall or in the last seconds of a track can get a few seconds of past frames. Every frame carries its timestamp, viewers already have to schedule by it, and up to a second of past frames is sent by design, so the effect is small and brief.",
+    "file": "music_assistant/controllers/streams/visualizer/tap.py",
+    "line": 251
+   },
+   {
+    "ids": [
+     "A2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_render_second creates and runs the FeatureExtractor whenever aiosendspin is installed and never looks at what the subscribers asked for. The default types, which MilkDrop uses, contain none of its output. An error in the extractor also reaches _run, which drops the cursor, so it stops the waveform too.",
+    "file": "music_assistant/controllers/streams/visualizer/tap.py",
+    "line": 539
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The relay callback only packs a few bytes and appends them to a queue. Even the thousands of beats in a long mix are a short one-time burst when a viewer joins, and nothing shows that it holds the event loop long enough to affect playback.",
+    "file": "music_assistant/controllers/streams/visualizer/relay.py",
+    "line": 249
+   },
+   {
+    "ids": [
+     "A4",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The broad except returns the cursor without logging, so a source error or a bug in the read path is retried forever with no trace from the visualizer. The debug log in _run never sees it. The audio analysis reader handles the expected buffer errors separately and logs the rest at debug level.",
+    "file": "music_assistant/controllers/streams/visualizer/tap.py",
+    "line": 411
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private methods have multi-line docstrings with parameter lists, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/streams/visualizer/tap.py",
+    "line": 491
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR adds the channel label `visualizer` for apps. The comment above API_SCHEMA_VERSION and the webserver README both ask for a bump with a new label, and neither README names a version to gate on. The files don't show whether 149 has already shipped, so under the rule one-api-schema-bump-per-release the bump is only needed if it has.",
+    "file": "music_assistant/constants.py",
+    "line": 75
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The windows hold every sample as 8 bit mono at up to 48 kHz, without a gap or overlap, and stream/clear gives the sample rate, so joining the payloads gives a listenable copy. MilkDrop already sent such frames, but the PR makes them a documented interface for apps and plugins, while the usage policy rules out exporting provider audio however it is framed.",
+    "file": "music_assistant/controllers/streams/visualizer/tap.py",
+    "line": 536
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The shared visualizer is well structured and well tested. Four things need attention before merging.\n\n**Requested changes**\n\n1. [PROBLEM] Apps and plugins can turn the waveform back into a listenable copy of a streaming provider's track (see the comment on `tap.py`).\n2. [PROBLEM] Audio analysis that nobody asked for can stop the waveform from reaching MilkDrop (see the comment on `tap.py`).\n3. [PROBLEM] The visualizer keeps retrying failed audio reads without leaving a trace in the logs (see the comment on `tap.py`).\n4. [PROBLEM] Apps can't tell which servers support the new visualizer channel over remote access (see the comment on `relay.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/visualizer/tap.py",
+    "line": 536,
+    "body": "[PROBLEM] The waveform frames contain every audio sample in sequence, in 8-bit mono at up to 48 kHz. An app can join them together to get a listenable copy of a streaming provider's track, which our [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md) rules out. Send a waveform that can't be turned back into listenable audio, for example by using a much lower sample rate.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/visualizer/tap.py",
+    "line": 539,
+    "body": "[PROBLEM] With `aiosendspin` installed, the server calculates spectrum, loudness and onsets for every player being watched, even when MilkDrop is the only viewer and hasn't requested any of them. If that analysis fails, MilkDrop loses the waveform too. Only start and run this analysis while at least one subscriber wants one of those three features.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/visualizer/tap.py",
+    "line": 411,
+    "body": "[PROBLEM] If the audio source fails or there's a bug reading from it, the visualizer keeps retrying without logging what went wrong. Handle timeouts, the end of the audio buffer and discarded audio separately. For any other error, log it at debug level before retrying from the same position.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/visualizer/relay.py",
+    "line": 46,
+    "body": "[PROBLEM] Apps need a way to tell whether a server supports the new `visualizer` channel over remote access. In `music_assistant/constants.py:75`, bump `API_SCHEMA_VERSION` to 150 if 149 has already shipped in a release or nightly; otherwise keep 149. Either way, document the minimum version in both the visualizer and [webserver README](https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/webserver/README.md).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sonos speaker",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Four problems need attention: a waveform that can be joined back into audio, feature extraction nobody asked for, read errors that are not logged, and a new channel label without a version to gate on. No test on a real device is confirmed yet."
+ },
+ "request_id": "server-9648-issue-8258283335",
+ "seconds": 156.965953243,
+ "credits": 102.11554
+}
