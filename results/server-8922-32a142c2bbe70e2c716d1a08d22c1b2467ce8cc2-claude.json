@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "32a142c2bbe70e2c716d1a08d22c1b2467ce8cc2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 587,
+   "explanation": "With two Audible accounts, `match_provider_instances` copies each book's mapping to the other account, so the mappings hold two instances and `sole_provider` is false even for a book only one account owns. A series is still filled in the first time, but a later correction or removal on Audible is never picked up by a sync, only by a manual refresh of the book.",
+   "fix": "Treat mappings with the same provider domain and item id as one source, both here and in `AudiobookSyncDetails.collections_changed`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Skipping `_set_playlog` for an update without a resume point loses no progress write: without one, that method only deletes the provider's own progress rows and returns before it writes anything.",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 680
+  },
+  {
+   "fact": "New library items still go through `_set_playlog` unconditionally, so the cleanup of provider progress rows when a book is added is unchanged.",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 478
+  },
+  {
+   "fact": "The metadata refresh passes the library item itself as the update, so its provider is \"library\" and never counts as the sole provider: stored series are kept and only missing ones are filled in.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 960
+  },
+  {
+   "fact": "The manual refresh updates with `overwrite=True`, which bypasses the sole-provider rule, so it still replaces the stored series with the provider's.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2186
+  },
+  {
+   "fact": "The new sync check uses the same sole-provider or nothing-stored condition as the update, so a book shared by providers with different series is not rewritten on every sync.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 308
+  },
+  {
+   "fact": "The local filesystem provider sends an empty list for a book without a series tag, which no longer clears the series of a book it shares with another provider.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4659
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: with several Audible accounts, later series corrections are not picked up by a sync. No blocking issues found, and no schema bump or migration is needed.",
+ "request_id": "server-8922-push-32a142c2bbe7",
+ "seconds": 126.98721448000003,
+ "credits": 112.40408
+}
