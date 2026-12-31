@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1192e09db55b6ffb4df322297fb1b94e2f0f3b23",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1545,
+   "explanation": "The new async generator yields an entire library without a suspending await per row. Add `await asyncio.sleep(0)` inside the generator, as required by the repository's event-loop standard, rather than relying on every caller to suspend."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1583,
+   "explanation": "The filtered analysis iterator also yields rows without suspending within each database block. Add `await asyncio.sleep(0)` per row in both branches to meet the event-loop standard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 1667,
+   "explanation": "Analyses without a usable CLAP embedding never have their analysis ID recorded, so every subsequent rebuild reads and parses their unchanged payloads again. Track checked analysis IDs separately from indexed vectors so incremental rebuilds also skip unchanged analyses without fingerprints."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 1643,
+   "explanation": "The rewritten private-method docstring spans multiple lines and describes implementation details such as locking and incremental reads. Keep it to a single sentence and move any necessary implementation rationale into inline comments."
+  }
+ ],
+ "request_id": "server-9641-issue-8255525014",
+ "seconds": 30.334778475000007,
+ "credits": 41.95496
+}
