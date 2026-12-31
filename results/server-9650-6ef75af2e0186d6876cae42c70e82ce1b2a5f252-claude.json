@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6ef75af2e0186d6876cae42c70e82ce1b2a5f252",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 303,
+   "explanation": "The vocal windows are clamped to the audible end of the track before the full 0.75 s padding is subtracted here. When a soft last word ends within 0.75 s of that end, `vocal_end` lands up to 0.75 s before the word is over, so the next track can start over it instead of waiting.",
+   "fix": "Take the unpadded end of the last vocal window and clamp that to the audible end, instead of subtracting the padding from the clamped value."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/ending.py",
+   "line": 145,
+   "explanation": "The private helper `_measure_levels` has a multi-line docstring with a parameter list, while the review guidelines keep private-method docstrings to one line.",
+   "fix": "Shorten it to one line, such as \"Return the level of PCM audio over time in dB, and the seconds between levels.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only a StandardCrossFade is reported as the standard mode, so an ending fade is reported as the smart crossfade that was requested.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 699
+  },
+  {
+   "fact": "The flow stream shortens the incoming window only for a StandardCrossFade, so an ending fade gets the full window its filter chain was built for.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3780
+  },
+  {
+   "fact": "The position of the incoming track is derived from the trimmed start plus the overlap, so silence skipped by the ending fade is counted in both flow and per-item playback.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 726
+  },
+  {
+   "fact": "A fade is only selected when the incoming buffer is still valid from its start, so the new lead-in read from chunk 0 does not hit audio that was already discarded.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6469
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: the wait for the last sung word can end too early near the end of a track, and one private docstring is longer than the guidelines allow. No problems were found in the callers of the changed fallback.",
+ "request_id": "server-9650-issue-8258861531",
+ "seconds": 142.508325576,
+ "credits": 126.94316
+}
