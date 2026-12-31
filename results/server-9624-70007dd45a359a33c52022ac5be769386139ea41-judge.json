@@ -1,0 +1,120 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "70007dd45a359a33c52022ac5be769386139ea41",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The linked item asks that a player with Atmos passthrough gets the Tidal stream untouched, paced at playback speed. The Tidal stream is StreamType.HTTP from a streaming provider, and PassthroughFiles._is_local_file (controllers/streams/passthrough.py:264) accepts only local files of non-streaming providers, so it is always decoded. The description does not say this part is left out.",
+    "file": "music_assistant/providers/tidal/streaming.py",
+    "line": 111
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Changing the switch only clears caches and loudness. The next sync finds the row by its Tidal id, _library_item_needs_update compares neither version nor audio format, and a normal update keeps an existing version. Editions already in the library therefore keep their old version text, and their old format until played.",
+    "file": "music_assistant/providers/tidal/provider.py",
+    "line": 167
+   },
+   {
+    "ids": [
+     "A3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Assembled listings are cached under the container's uri in CACHE_CATEGORY_LISTINGS, which the switch does not clear. A page opened just before the change can show the old editions, but only for up to 15 minutes.",
+    "file": "music_assistant/providers/tidal/provider.py",
+    "line": 168
+   },
+   {
+    "ids": [
+     "A4",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Loudness is stored per domain, so the mix-up is possible. It needs two Tidal accounts with different switch settings that both play the same Atmos edition, and the effect is a wrong playback level, so it is a rare case and not a blocker.",
+    "file": "music_assistant/providers/tidal/provider.py",
+    "line": 174
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "A Dolby Atmos switch in the Tidal settings, off by default. Off: Tidal works as it does now.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/provider.py:154; tests test_dolby_atmos_is_off_by_default and test_stereo_stream. Library items imported while the switch was on keep their Atmos version text, which is a separate requested change."
+   },
+   {
+    "requirement": "On: the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, listed next to the stereo edition.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/parsers_v2.py:146 and music_assistant/providers/tidal/quality_variants.py:79; tests test_get_artist_albums_lists_atmos_editions and test_editions_do_not_match. Items already in the library are not refreshed, which is a separate requested change."
+   },
+   {
+    "requirement": "It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/streaming.py:111 declares six channels, and music_assistant/controllers/streams/audio.py:2233 folds surround down to stereo; test_stream_of_an_atmos_edition covers the stream details."
+   },
+   {
+    "requirement": "Only the 5.1 mix inside the Atmos stream is decoded (lossy, 768 kbps); the height channels are not played.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/atmos.py:47"
+   },
+   {
+    "requirement": "A player with Atmos passthrough (#625) gets the stream untouched, with the pacing at playback speed.",
+    "status": "not-met",
+    "evidence": "music_assistant/controllers/streams/passthrough.py:264 accepts only local files of providers without a streaming service."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The separate Atmos editions and 5.1 playback look good. Passthrough is still missing from the linked backlog item, and the library needs to reflect changes to the Atmos setting.\n\n**Requested changes**\n\n1. [CRITICAL] Even players that support Atmos passthrough get decoded audio instead of the original Tidal stream (see the comment on `streaming.py`).\n2. [PROBLEM] Atmos editions already in the library keep their old labels when the setting changes (see the comment on `provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/tidal/streaming.py",
+    "line": 111,
+    "body": "[CRITICAL] A player that supports Atmos passthrough gets the decoded 5.1 mix instead of the original Atmos stream. Passthrough currently accepts only local files from providers that aren't streaming services (`music_assistant/controllers/streams/passthrough.py`, line 264, outside this diff). As requested in music-assistant/backlog#791, send the original stream untouched at playback speed within the [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md), or move passthrough to a follow-up in the backlog item and note that in the PR description.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/tidal/provider.py",
+    "line": 167,
+    "body": "[PROBLEM] Atmos editions already in the library stay unmarked when someone turns Atmos on, or keep the Dolby Atmos label while playing in stereo when they turn it off. Clearing the cache isn't enough: the next sync doesn't check for changes to the edition name or audio format, and a normal update keeps the old name. Refresh both the version label and audio format for affected library items when the setting changes.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the Dolby Atmos switch in the Tidal settings, separate Atmos editions, and 5.1 playback with a stereo mixdown. Passthrough of the untouched stream is not covered.",
+    "draft": null
+   }
+  },
+  "summary": "One critical and one problem: Atmos passthrough from the linked backlog item is missing, and Atmos editions already in the library are not updated when the switch changes. The rest of the spec is met."
+ },
+ "request_id": "server-9624-issue-8240449812",
+ "seconds": 86.953238597,
+ "credits": 80.66482
+}
