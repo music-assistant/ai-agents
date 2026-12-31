@@ -1,0 +1,233 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c3997224a98f1bc9bd20c27cedd6aefe3661be5d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The line repeats the rule of `encoded_request_url`, and `URL(encoded_request_url(feed_url))` would do the same. It is one expression with identical behaviour, and a test covers signed feed URLs, so nothing goes wrong in use. Reusing the helper is an optional cleanup.",
+    "file": "music_assistant/helpers/podcast_parsers.py",
+    "line": 845
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The password is never prefilled and a blank value keeps the stored one, but the description doesn't say so. Other providers, such as feiniu_music, use a `password_saved` text for this. It is a small wording improvement.",
+    "file": "music_assistant/providers/podcastfeed/strings.json",
+    "line": 12
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`request_streamdetails` re-raises audio, rate limit and retry errors, but only logs other errors such as `LoginFailed` and returns None. The user therefore doesn't see the specific login message for an episode. Playback fails either way and the reason is in the log.",
+    "file": "music_assistant/controllers/streams/source_selection.py",
+    "line": 498
+   },
+   {
+    "ids": [
+     "B2",
+     "C4",
+     "C5",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstrings of `_apply_submitted_values`, `_validate_setup_data` and `_get_stream_source` span several lines and list parameters, while the team's review guidelines ask for one line on private methods. This is style only.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 63
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The 429 part was already raised and waived by a maintainer: the stream reader retries on 429 like it does for other web streams, and this is not a critical bug. A rejected login without a repeated Basic challenge is unusual for a host that just sent one, and playback fails in both cases.",
+    "file": "music_assistant/helpers/ffmpeg.py",
+    "line": 1102
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The stored password is already cleared, so a second blank submit never sends it to the new site. On a reconfigure the feed is then read with the username and an empty password, and a feed that needs a password shows `login_rejected`. A blank password is also a valid Basic login, so accepting it is reasonable.",
+    "file": "music_assistant/providers/podcastfeed/setup_flow.py",
+    "line": 131
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Send the login with the `refresh_cached_podcast` call that #8962 added. The code now does this in `_refresh_feed` and a test covers it, but the maintainer who raised it hasn't explicitly accepted it.",
+    "raised_by": [
+     "issue-7679160156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the optional `authorization` parameter on the shared feed helpers, and move the episode URL resolver and its constants to the provider's `helpers.py`. The code now does this, but the maintainer who asked hasn't explicitly accepted it.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Separate the login and redirect handling from the user-agent fallback in `get_podcastparser_dict`. It now sits in `_read_feed_with_login`, but the maintainer who asked hasn't explicitly accepted it.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Changing or removing the login must force a fresh feed download. The setup form now does this, but the maintainer who asked hasn't explicitly accepted it.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Be explicit about which hosts may receive the login, as a host asking for Basic authentication isn't automatically trusted. A maintainer decided on the feed's own site or a host that asks over https, without a list of allowed hosts.",
+    "raised_by": [
+     "issue-7800074156"
+    ],
+    "settled_by": [
+     "issue-8252335406"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Agree on which hosts may receive the login and enforce that rule in the code, including over plain HTTP.",
+    "raised_by": [
+     "pullreview-6423516021",
+     "pullreview-6463913939",
+     "pullreview-6513712737",
+     "pullreview-6513991255"
+    ],
+    "settled_by": [
+     "issue-8091463724",
+     "issue-8252335406"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the percent-encoding of episode links unchanged.",
+    "raised_by": [
+     "pullreview-6291614414",
+     "review-4882048149"
+    ],
+    "settled_by": [
+     "review-4882086967"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Handle a protected feed that redirects to another origin without reporting a wrong password.",
+    "raised_by": [
+     "pullreview-6292658967",
+     "review-4882895359"
+    ],
+    "settled_by": [
+     "review-4884078518"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the login on episode redirects that stay on the same protected host.",
+    "raised_by": [
+     "pullreview-6292658967",
+     "review-4882895368"
+    ],
+    "settled_by": [
+     "review-4884079178"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Refuse a username or password in the feed URL for new and edited feeds.",
+    "raised_by": [
+     "pullreview-6513712737",
+     "review-5059918318"
+    ],
+    "settled_by": [
+     "review-5060142624"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Ask for the password again when the feed address changes to another host, port or protocol.",
+    "raised_by": [
+     "pullreview-6513712737",
+     "review-5059918321"
+    ],
+    "settled_by": [
+     "review-5060143391"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Show a separate translated message when the login is withheld because the other site doesn't use https.",
+    "raised_by": [
+     "pullreview-6514246000",
+     "review-5060374073"
+    ],
+    "settled_by": [
+     "review-5060443258"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Stop and report a temporary error when an episode host answers with 429.",
+    "raised_by": [
+     "pullreview-6514602804",
+     "review-5060644282"
+    ],
+    "settled_by": [
+     "review-5060790072"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @OzGav! Login works well for loading and refreshing feeds and playing episodes, with good test coverage. Music Assistant only sends the login to the feed's own site or to another site that asks for it over HTTPS.\n\nThis looks good. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No changes are requested; only optional minor points remain. The rule for which hosts may receive the login is decided and in the code, while a few maintainer requests are done in the code but not yet explicitly accepted."
+ },
+ "request_id": "server-8894-push-c3997224a98f",
+ "seconds": 115.16985956100004,
+ "credits": 77.38512
+}
