@@ -1,0 +1,116 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4307f8fa7e8cf0bf5f66b76f243130ade4539bac",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The wait for the answer has no limit, and the controller runs finalize as a task outside the chunk hang guard. A worker that hangs in its analysis but still reads its link keeps answering pings, so finalize never ends, the link stays taken and the idle monitor never unloads models. It needs a hung worker and does not affect playback, so it is a problem, not a critical.",
+    "file": "music_assistant/controllers/streams/analysis_workers.py",
+    "line": 167
+   },
+   {
+    "ids": [
+     "B2",
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "add_worker() does replace the key without closing links opened with the old one, unlike remove_worker(). Nothing in production calls it yet, a link only carries one track, and a worker that pairs again has normally dropped its old links. Worth handling when the pairing flow lands.",
+    "file": "music_assistant/controllers/streams/analysis_workers.py",
+    "line": 317
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The demo provider explains takes_analysis_audio but does not mention analysis_settings, which a provider needs to declare for settings that change its result.",
+    "file": "music_assistant/providers/_demo_audio_analysis_provider/__init__.py",
+    "line": 84
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR says it only prepares the server and that a worker can only be paired once the next steps land. The pair request and its approval are outside this part of the backlog item.",
+    "file": "music_assistant/controllers/streams/analysis_workers.py",
+    "line": 309
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The setup checks do still require capable local hardware, but the PR only prepares the server and does not list loading a provider on a host that cannot run it. That is a later step of the backlog item, and no worker can be paired yet.",
+    "file": "music_assistant/providers/sonic_analysis/__init__.py",
+    "line": 317
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Encrypted link on the web port of the server",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/analysis_link.py:98 and music_assistant/controllers/streams/analysis_workers.py:288; covered by test_wrong_key_or_unknown_id_ends_at_the_handshake and test_nothing_but_a_handshake_is_accepted"
+   },
+   {
+    "requirement": "Pair request with a code, approved in the settings",
+    "status": "not-applicable",
+    "evidence": "The PR description says a worker can only be paired once the next steps land; this PR only adds the storage of paired workers."
+   },
+   {
+    "requirement": "A track goes to a free worker, otherwise the server analyses it itself",
+    "status": "met",
+    "evidence": "music_assistant/models/audio_analysis_provider.py:278; covered by test_session_on_a_worker_stores_the_result_of_a_local_run and test_link_carries_one_track"
+   },
+   {
+    "requirement": "A host that cannot run a provider loads it for use with a worker",
+    "status": "not-applicable",
+    "evidence": "The PR description covers only preparing the server and does not list this; it remains for a later step."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The encrypted connection, storage of paired workers and handover of tracks to a free worker are well tested. There's one change needed before this is ready.\n\n**Requested changes**\n\n1. [PROBLEM] The server can wait forever for a worker's analysis result after sending the last of the audio (see the comment on `analysis_workers.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/analysis_workers.py",
+    "line": 167,
+    "body": "[PROBLEM] The timeout for sending audio doesn't cover the wait for the final result. If a worker gets stuck analysing a track but still answers connection checks, the server keeps the connection occupied and never unloads idle analysis models. Give the worker a generous time limit to return the result, then close the connection without a result if that limit expires.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server side of backlog#799: the encrypted worker link on the web port and handing a track to a free worker, with the server as fallback. Pairing with a code and hosts that cannot run a provider follow later.",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the wait for a worker's answer has no time limit. The parts of the backlog item this PR covers are met."
+ },
+ "request_id": "server-9642-issue-8257865222",
+ "seconds": 63.94513206600004,
+ "credits": 68.36266
+}
