@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d4eee1352d0f9093206f00f56bc7a19d51a2072b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1643,
+   "explanation": "The read-ahead is sized only in seconds (up to 1200 with the maximum preset), but the queue buffer it mirrors also caps formats with more than two channels and DSD sources by bytes (`DSD_BUFFER_MAX_BYTES` in `_new_buffer`). `get_item_stream()` explicitly supports surround formats, so a long 6-channel 96 kHz/32-bit item can hold about 2.7 GB of PCM instead of at most 256 MB; apply the same byte bound here, ideally through a helper shared with `_new_buffer`.",
+   "principle": "Review for performance and consistency with the surrounding code: a new read-ahead buffer should keep the memory bound that the existing audio buffer applies.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9622-issue-8239104141",
+ "seconds": 76.49347795599999,
+ "credits": 92.81294
+}
