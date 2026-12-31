@@ -10,20 +10,29 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Stream details look up the track before get-file-info and the download-info fallback. For an uncached track that calls the client's get_track, which doesn't catch UnauthorizedError, and neither the retry layer, the cache wrapper nor Ynison's retry helper converts it. The format prefetch only catches MusicAssistantError and TimeoutError, so the raw error escapes after consumer_player_id is set and before play_media runs. That is the failure this PR sets out to fix, and a rejected token would hit this lookup first. The new tests cover only the download-info call and a mocked LoginFailed.",
+    "reason": "get_track only catches BadRequestError, NetworkError and ProviderUnavailableError, and the retry layer re-raises UnauthorizedError unchanged. For an uncached track this lookup runs before the download-info fallback. Neither the track cache wrapper, Ynison's retry nor its prefetch catches the raw SDK error, so it escapes after consumer_player_id is set. This was already requested on this same commit and is still open.",
     "file": "music_assistant/providers/yandex_music/api_client.py",
     "line": 704
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Have get_track raise LoginFailed from UnauthorizedError, as the download-info fallback does, and add a test for an uncached track.",
+    "raised_by": [
+     "pullreview-6572050266"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @luismanuel001! The download-info fallback now handles a rejected login correctly, but the same playback problem can still happen earlier.\n\n**Requested changes**\n\n1. [PROBLEM] If Yandex rejects the lookup for a track that isn't cached, Ynison can still leave the player marked as selected and skip later tracks. In `music_assistant/providers/yandex_music/api_client.py:704`, have `get_track` raise `LoginFailed` with the original `UnauthorizedError` as its cause, just as the fallback does, and add a test for an uncached track.\n\nReply here if you'd like the technical details on any of these.",
+  "review": "Thanks @luismanuel001! The download-info fallback now handles a rejected login correctly. The earlier track lookup still needs the same fix requested in our previous review.\n\n**Requested changes**\n\n1. [PROBLEM] If Yandex rejects a lookup for a track that isn't cached, Ynison can leave the player marked as selected and skip later tracks. In `music_assistant/providers/yandex_music/api_client.py:704`, make `get_track` raise `LoginFailed` with the original `UnauthorizedError` as its cause, as the fallback does, and add a test for this failure with an uncached track.\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -37,9 +46,9 @@
     "draft": null
    }
   },
-  "summary": "The fallback fix is correct, but an authorization error on the earlier track lookup still escapes Ynison's prefetch for uncached tracks. One problem to fix."
+  "summary": "The fallback fix is correct, but a rejected lookup of an uncached track can still leave the Ynison player marked as selected. That earlier requested change is still open."
  },
- "request_id": "server-9628-push-8169f032cdd4",
- "seconds": 48.617598007000026,
- "credits": 54.46262
+ "request_id": "server-9628-refresh-8169f032cdd4-2612310827",
+ "seconds": 45.811077193,
+ "credits": 38.9239
 }
