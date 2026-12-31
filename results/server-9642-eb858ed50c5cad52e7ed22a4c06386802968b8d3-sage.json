@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "eb858ed50c5cad52e7ed22a4c06386802968b8d3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 433,
+   "explanation": "`_store_workers()` writes new and revoked worker keys with `config.set()` and no `immediate=True`, so they only reach disk after the 5 second save delay. A crash or power loss in that window loses the key a worker was just given, or brings an unpaired worker and its valid key back after the restart; pass `immediate=True`.",
+   "principle": "Handle secrets carefully: persist rotated tokens immediately, not via a debounced save.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4882#discussion_r3634243924"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/analysis_link.py",
+   "line": 133,
+   "explanation": "`except Exception` around the handshake turns every failure into \"Not paired with this server\", including a connection that drops during `send_bytes` or a defect in the Noise setup, and the caller only logs it at debug level. Catch the specific authentication and invalid-message errors here and in the same block in `connect()` (line 187), and handle connection errors separately.",
+   "principle": "Catch specific, expected exception types; no broad or bare `except`, which hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 215,
+   "explanation": "`analysis_settings` is a new part of the provider contract, but the demo audio analysis provider, which documents `takes_analysis_audio`, does not mention it or that such a session can run on a worker without the server calling `_start_analysis`. A provider written from the template could omit a setting that changes its result, so a worker would analyse without that value and the result would be stored as valid.",
+   "principle": "The matching demo provider is the ground truth for new providers: the annotated template that encodes the required structure, lifecycle and config schema.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9642-issue-8258604179",
+ "seconds": 306.254099689,
+ "credits": 191.5468
+}
