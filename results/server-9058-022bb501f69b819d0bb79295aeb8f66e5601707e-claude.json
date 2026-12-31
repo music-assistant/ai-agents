@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "022bb501f69b819d0bb79295aeb8f66e5601707e",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 675,
+   "explanation": "`preferred_connections(ssl=True)` only drops the `http://address:port` URLs plexapi builds itself; it returns each connection's `uri` as listed, without checking its scheme. If plex.tv lists a remote `uri` as `http://` (a custom access URL, or secure connections turned off), the Plex token is still sent unencrypted over the internet.",
+   "fix": "Keep only remote and relay URLs that start with `https://`, and add a test with a remote connection whose `uri` itself is `http://`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 87,
+   "explanation": "Local discovery only runs when the user chooses manual entry the first time. If a listed server fails and the user then switches to entering the address, `discovered` is still `(None, None)`, so a new setup shows an empty address field.",
+   "fix": "Run `_discover_servers` before this form when the user switches from the server list to manual entry."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 665,
+   "explanation": "The new private helpers here, and `_choose_account_server` in `setup_flow.py`, have multi-line docstrings with parameter lists. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten them to one line each."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Existing setups have no `server_id`, so they skip the account connection and keep connecting to their stored address.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 387
+  },
+  {
+   "fact": "For address setups with SSL on, `_verify_ssl` equals the stored verify-certificate setting the websocket used before; with SSL off, there is no certificate to verify.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 379
+  },
+  {
+   "fact": "`resolve_server_auth_token` keeps its signature and still returns the account token for an owned server and the server's own token for a shared one, so its two callers are unaffected.",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 241
+  },
+  {
+   "fact": "Plex Connect takes the host, port and scheme from the provider's `_baseurl`, which the new account connection also sets.",
+   "file": "music_assistant/providers/plex_connect/timeline.py",
+   "line": 108
+  }
+ ],
+ "unread": [],
+ "summary": "One critical point: the HTTPS-only rule for remote and relay connections still lets through addresses that plex.tv itself lists as http. There are also two minor points.",
+ "request_id": "server-9058-push-022bb501f69b",
+ "seconds": 110.22615039099998,
+ "credits": 109.4886
+}
