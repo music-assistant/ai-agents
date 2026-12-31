@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7ecd833b8f67fbb920a46a11b3d28f99bdaf05c0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/README.md",
+   "line": 37,
+   "explanation": "The README only describes UPnP searches for providers that declare `upnp_discovery`. It doesn't mention that a provider or setup flow can now run its own search on the players' networks, as Raumfeld does.",
+   "fix": "Add a sentence under Provider Integration saying that `search_upnp_devices()` is for a one-off search, such as in a setup flow, and follows the network picked for the players."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 731,
+   "explanation": "The new private method `_search_upnp_network` has a multi-line docstring with a parameter list, while the team's style keeps private-method docstrings to one line. `_create_broadcast_socket` in `music_assistant/providers/plex_connect/gdm.py` has the same issue.",
+   "fix": "Shorten both docstrings to their first line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "With a picked IPv4 network, `get_source_ips()` still returns only that address. Without one it returns the same per-network list as before, now through `get_announce_ips()`, so its existing callers see no change.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 426
+  },
+  {
+   "fact": "The periodic UPnP search still drops duplicate answers across networks, because one `seen_results` set is shared by all the per-network searches for a target.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 713
+  },
+  {
+   "fact": "Raumfeld no longer needs its own `OSError` handling, because the shared search catches the error per network and logs it. A failed search therefore gives an empty result.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 753
+  },
+  {
+   "fact": "The Plex announcer keeps the addresses it was started with, but Plex Connect is reloaded when the streams network settings change, so it then picks up new ones.",
+   "file": "music_assistant/providers/plex_connect/__init__.py",
+   "line": 82
+  },
+  {
+   "fact": "The removed VBAN bind address is dropped from both `values` and `setup_data`, so it is cleaned up whether or not the setup data was already moved.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 3060
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found; there are two minor points about documentation and docstring style. Both changes requested in the previous review are in place: `/resources` returns the address the app used, and the streams README explains `get_announce_ips()`.",
+ "request_id": "server-9613-issue-8239146169",
+ "seconds": 122.53336358100002,
+ "credits": 99.98166
+}
