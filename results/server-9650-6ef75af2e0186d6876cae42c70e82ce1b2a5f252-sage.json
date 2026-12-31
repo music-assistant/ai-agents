@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6ef75af2e0186d6876cae42c70e82ce1b2a5f252",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 303,
+   "explanation": "`_get_vocal_retention_bytes()` clamps the padded vocal window to the audible end or the tail end, but this line always subtracts the full `VOCAL_RIGHT_PADDING`. When the last word ends within 0.75 s of that bound, `vocal_end` is up to 0.75 s too early, so the next track starts over the word (and `find_ending` can trim a very soft one), or a fade-out sung to the end can wrongly pass the 2-second wait check; derive the unpadded vocal end before clamping instead.",
+   "principle": "Changes must be correct and match the documented behavior: the README added here says the next track waits for the last sung word, 'which plays out however soft it is'.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/ending.py",
+   "line": 146,
+   "explanation": "The private helper `_measure_levels` has a multi-line docstring with a parameter list that mostly restates its typed signature. A one-line summary is enough, with the unit of the second return value in a short inline comment if needed.",
+   "principle": "Keep docstrings brief and caller-focused; private-method docstrings should be one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9650-issue-8258861531",
+ "seconds": 110.65302290000001,
+ "credits": 114.73274
+}
