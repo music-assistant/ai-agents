@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f4dc98a9956fe3cfaee235db3641678eacc0ea14",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Ynison's format prefetch catches MusicAssistantError, so LoginFailed from either lookup is logged and playback continues to source selection. The raw UnauthorizedError escaped this handler.",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1673
+  },
+  {
+   "fact": "If source selection then fails, the selected player is released while no stream owns it, so the next track can select it again.",
+   "file": "music_assistant/providers/yandex_ynison/provider.py",
+   "line": 1356
+  },
+  {
+   "fact": "The only caller of the client's get_track is _get_track_cached. It handles only an empty result and does not catch UnauthorizedError, so it did not rely on the old exception type.",
+   "file": "music_assistant/providers/yandex_music/provider.py",
+   "line": 3120
+  },
+  {
+   "fact": "The only caller of get_track_download_info is the stream details fallback, which does not catch UnauthorizedError either.",
+   "file": "music_assistant/providers/yandex_music/streaming.py",
+   "line": 197
+  },
+  {
+   "fact": "Normal queue playback catches MusicAssistantError for each candidate, so LoginFailed is logged and the next candidate is tried.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 501
+  },
+  {
+   "fact": "Audiobook chapter lookups catch every exception, so the new type does not change how a failed chapter is skipped.",
+   "file": "music_assistant/providers/yandex_music/provider.py",
+   "line": 3893
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Both the track lookup and the download-info fallback now raise LoginFailed with the original error as its cause, which resolves the earlier review request and includes a test for an uncached track.",
+ "request_id": "server-9628-push-f4dc98a9956f",
+ "seconds": 55.43302950799999,
+ "credits": 68.89926
+}
