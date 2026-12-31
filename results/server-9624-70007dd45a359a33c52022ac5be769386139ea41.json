@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "70007dd45a359a33c52022ac5be769386139ea41",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/tidal/streaming.py",
+   "line": 111,
+   "explanation": "Marking the HTTP stream as E-AC-3 does not enable Atmos passthrough: `PassthroughFiles` accepts only `StreamType.LOCAL_FILE`. Implement playback-paced passthrough for eligible Tidal streams so capable players receive the untouched Atmos audio instead of losing the height channels."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/tidal/provider.py",
+   "line": 173,
+   "explanation": "Tidal supports multiple instances with independent Atmos settings, but loudness is shared by provider domain. Clearing it on a setting change does not prevent subsequent stereo playback on one account from supplying the wrong loudness for Atmos playback on another; distinguish the mixes in the analysis key."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/tidal/provider.py",
+   "line": 166,
+   "explanation": "Invalidating caches does not update existing library rows or provider mappings, so editions already imported can retain their stereo version and format after enabling Atmos, or remain marked Atmos after disabling it. Refresh the affected library metadata when the setting changes."
+  }
+ ],
+ "request_id": "server-9624-issue-8240449812",
+ "seconds": 23.895891583000008,
+ "credits": 35.24536
+}
