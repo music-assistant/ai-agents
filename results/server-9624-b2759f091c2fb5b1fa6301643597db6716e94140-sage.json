@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b2759f091c2fb5b1fa6301643597db6716e94140",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/tidal/streaming.py",
+   "line": 182,
+   "explanation": "`retry_api_error=False` only covers status >= 400 answers other than 401, 404 and 429, so a 429 still goes through `throttle_with_retries`, which also ends in `RetriesExhausted`. This `suppress` then treats the rate limit as a refused Atmos stream and starts a second round of stereo requests, which at playback priority do not wait out a cooldown of up to 60 seconds; re-raise when `is_rate_limit_error(err)` is true, or use a dedicated error for the refusal.",
+   "principle": "Never keep sending requests while a music service has asked us to wait.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/tidal/api_client.py",
+   "line": 186,
+   "explanation": "The one-line docstrings of the private methods `_request` and `_handle_response` were expanded into multi-line docstrings that repeat the same `:param retry_api_error:` text. Keep both to one line and, if needed, explain the flag once in a short inline comment.",
+   "principle": "Docstrings give callers what they need and stay simple; private-method docstrings are one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9624-issue-8253005975",
+ "seconds": 111.71275305399999,
+ "credits": 139.68478
+}
