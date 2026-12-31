@@ -1,0 +1,82 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d4eee1352d0f9093206f00f56bc7a19d51a2072b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The read-ahead is capped only by a number of one-second chunks (300 for balanced, 1200 for maximum). The queue buffer also applies DSD_BUFFER_MAX_BYTES above two channels, and this method explicitly supports surround formats. Five minutes of 6-channel 96 kHz/32-bit audio is about 690 MB, against a cap of 128 MB (balanced) or 256 MB (maximum) for a queue. The DSD part matters less here, as the caller picks the PCM format.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1643
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The mismatch is real: ffmpeg encodes by content_type and the pacer counts by bit_depth. But it only happens when a caller passes a format that contradicts itself, and running too fast needs a bit depth explicitly set higher than the encoding. No caller in the server does this, so a check is optional hardening.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1615
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5641
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "music_assistant/models/media_capabilities.py",
+    "line": 265
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This is in good shape, with one change needed to keep memory use in line with queue playback.\n\n**Requested changes**\n\n1. [PROBLEM] Reading ahead for surround audio can use far more memory than playing the same track from a queue (see the comment on `audio.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1643,
+    "body": "[PROBLEM] The buffer here limits how many seconds of audio it holds, but not how much memory it uses. With the balanced preset, five minutes of 6-channel audio at 96 kHz and 32 bits takes about 690 MB here, while a queue uses at most 128 MB. Apply the same memory limit as the queue for audio with more than two channels, ideally by sharing the code that sets the limit.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the new read-ahead lacks the byte limit that the queue buffer applies to surround audio. The other points are minor."
+ },
+ "request_id": "server-9622-issue-8239104141",
+ "seconds": 69.76445317800005,
+ "credits": 60.79556
+}
