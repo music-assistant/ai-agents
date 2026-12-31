@@ -6,98 +6,89 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The hook's docstring promises a report on every state or item change, while the tracker withholds reports for a hidden item until it ended fully played. The README does describe this, so only the docstring lacks it.",
+    "file": "music_assistant/models/plugin.py",
+    "line": 80
+   },
+   {
+    "ids": [
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Holding back the start report for a track of about 10 seconds or less is a deliberate choice, stated in the PR description and covered by a test, because that report would carry fully_played=True and scrobble too early. Such short tracks are rare, and the only effect is a missing now-playing update for a few seconds.",
+    "reason": "It only affects tracks of 10 seconds or less. Keeping these on the record_play path is a deliberate choice, stated in the description and code comment and covered by test_a_short_track_is_not_announced_before_its_threshold, to avoid scrobbling them at position zero.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
     "line": 1289
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The gap is real: with a stream error, record_play is False, and a stop in the last 10 seconds counts as fully played, so no stop report is sent. It needs a stream failure in exactly that window with nothing playing next, and only leaves a stale now-playing display until the next track. A stop after an earlier failure is reported.",
+    "reason": "The path exists, but it needs a stream error and a stop in the last 10 seconds of a track with nothing playing after it. The usual stop after a stream error is reported and tested. The effect is only a stale now-playing display until another track plays.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
     "line": 1289
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "On an item change a second report announces the new item at once, which replaces the old one on a display. If the new item failed to stream, its stop is still reported when the queue stops playing. What remains is skipping within 5 seconds straight into a hidden item, which is not a realistic case in normal use.",
+    "reason": "On a normal skip the next item is announced at once by the second report, which replaces the skipped one. A gap needs a skip within 5 seconds straight to a hidden or failing item, and for a failing item the next track's start or the queue's stop normally updates the display. That is not a realistic problem in normal use.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
     "line": 385
    },
    {
     "ids": [
-     "A4"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring that describes what is mocked, while the team's guidelines ask for one line on private helpers.",
+    "reason": "The private test helper has a multi-line docstring that describes its mocking, where one line would do.",
     "file": "tests/controllers/player_queues/test_scrobble_dispatch.py",
     "line": 189
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The hook's docstring says it fires periodically and on every state or item change, but the tracker now withholds reports for a hidden item until it has ended fully played. The README explains this, the hook's docstring does not.",
-    "file": "music_assistant/models/plugin.py",
-    "line": 80
    }
   ],
   "spec": [
    {
-    "requirement": "Scrobblers receive a report immediately when the track changes, instead of on the periodic tick or at completion.",
+    "requirement": "Scrobblers receive track changes immediately instead of waiting for the periodic 30-second report.",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:385 sends a report for the new item and line 1288 passes it to the scrobblers; covered by test_a_new_current_item_is_announced_without_counting_a_play."
+    "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:385 and :1288; test_a_new_current_item_is_announced_without_counting_a_play covers it. Tracks of 10 seconds or less are deliberately left out."
    },
    {
-    "requirement": "Existing scrobblers with now-playing support, such as ListenBrainz, update on track change.",
+    "requirement": "Existing scrobbler providers are not affected by the extra incomplete play reports.",
     "status": "met",
-    "evidence": "music_assistant/helpers/scrobbler.py:128 updates now playing when a report has is_playing set and a different uri, and the tracker now sends that report on the track change."
-   },
-   {
-    "requirement": "Incomplete play reports have no consequence for existing scrobbler providers: no extra scrobbles.",
-    "status": "met",
-    "evidence": "music_assistant/helpers/scrobbler.py:73 only scrobbles a fully played report, and music_assistant/controllers/player_queues/playback_tracker.py:1289 only adds reports that are not fully played."
+    "evidence": "music_assistant/helpers/scrobbler.py:73 only scrobbles fully played reports, and music_assistant/controllers/player_queues/playback_tracker.py:1289 only adds reports that are not fully played."
    }
   ],
   "human_points": [
    {
-    "point": "Send the stop notification after a stream error, so a now-playing display does not keep showing the failed track.",
+    "point": "Report the end of playback after a stream error, so a now-playing display does not keep showing the failed track.",
     "raised_by": [
-     "pullreview-6551541759",
-     "review-5091251089"
+     "review-5091251089",
+     "pullreview-6551541759"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6563121078",
+     "pullreview-6564989248"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Update the stream error test to expect exactly one report with is_playing and fully_played both false.",
+    "point": "Update the stream error test and the README to match the stop report that is now sent.",
     "raised_by": [
      "review-5091251089",
      "pullreview-6563121078"
     ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Update the README sentence about stream errors to say that the end of playback is still reported.",
-    "raised_by": [
-     "review-5091251089",
-     "pullreview-6563121078"
+    "settled_by": [
+     "pullreview-6564989248"
     ],
-    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -107,7 +98,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @jnware! This looks good and meets music-assistant/backlog#793. Scrobblers get immediate updates when playback starts or stops without recording extra scrobbles.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @jnware! This looks good and meets music-assistant/backlog#793. Scrobblers get immediate updates when a track starts or playback stops, without counting extra plays.\n\nAll our earlier requests are addressed. Scrobblers now get a stop notification after a stream error, and the test and README reflect that behavior.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -117,13 +108,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Scrobbler plugins get a report as soon as a track starts, and when playback stops or pauses, so now-playing displays update immediately without extra scrobbles.",
+    "covers": "Covers music-assistant/backlog#793: scrobblers get an immediate report when a track starts and when playback stops, without extra scrobbles.",
     "draft": null
    }
   },
-  "summary": "The PR meets its backlog item and has no critical bugs or problems. Only minor points remain: a narrow late stream error case and two docstrings."
+  "summary": "No changes are needed: the spec is met and the earlier requested changes are fixed. Only minor points remain."
  },
- "request_id": "server-9577-push-d05076af9a4e",
- "seconds": 51.48189139099998,
- "credits": 45.05038
+ "request_id": "server-9577-refresh-d05076af9a4e-2612311517",
+ "seconds": 47.333813792,
+ "credits": 44.04088
 }
