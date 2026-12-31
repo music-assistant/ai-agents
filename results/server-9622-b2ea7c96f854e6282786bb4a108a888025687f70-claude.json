@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b2ea7c96f854e6282786bb4a108a888025687f70",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5680,
+   "explanation": "Setting the queue id lets the Spotify Soloist backend act on that queue: if the account is taken over or paused in the Spotify app while the item streams, `_fail(stop_queue=True)` or `_stop_queue_if_still_paused()` in `soloist.py` stops the queue, even if it plays something else. The docstring and README say the stream changes nothing in a queue.",
+   "fix": "Take the stream slot for the queue without setting `streamdetails.queue_id`, for example by passing the queue id to `get_media_stream()` separately, or document this exception."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only callers whose provider manifest has the community tier are refused. The server's own code and the providers shipped with it, such as yandex_ynison, which asks other providers directly, keep working.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 279
+  },
+  {
+   "fact": "A provider that calls its own or inherited audio methods passes, because the check returns early when the caller's domain matches the provider's own manifest.",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 269
+  },
+  {
+   "fact": "The WebDAV and cloud drive providers inherit `allow_file_download` from the local files provider, so community providers can still ask them directly.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 446
+  },
+  {
+   "fact": "Queue buffer sizes are unchanged: the shared helper applies the same DSD and surround memory limit, and a rolling buffer is still capped at `RADIO_BUFFER_SIZE`.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 1363
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: with a queue id, the Spotify Soloist backend can stop that queue. Reading ahead for surround audio now uses the same memory limit as a queue.",
+ "request_id": "server-9622-issue-8239322759",
+ "seconds": 123.25771747600004,
+ "credits": 126.91928
+}
