@@ -8,32 +8,34 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "With Dolby Atmos on, the list can exceed 100 entries, but this is the intended behaviour the album listing already has: an Atmos edition is listed next to its stereo one and does not count toward the limit, and test_atmos_editions_do_not_count_toward_the_album_limit asserts this for albums. The limit exists to bound requests, and paging still stops at 100 distinct tracks. The extra entries come from pages already fetched and cost no request, and no caller relies on at most 100 items.",
-    "file": "music_assistant/providers/tidal/media.py",
-    "line": 300
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring still says it returns all tracks for an artist, while the Tidal listing it passes on now stops at the limit. This is a wording issue only; behaviour is not affected.",
+    "file": "music_assistant/controllers/music/media/artists.py",
+    "line": 1379
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The docstring still says it returns all tracks for an artist on the provider, while the Tidal listing now stops at ARTIST_TRACKS_LIMIT. This is wording only and has no effect on behaviour.",
-    "file": "music_assistant/controllers/music/media/artists.py",
-    "line": 1379
+    "reason": "With the Dolby Atmos option on (off by default), a group holding both editions does give two items, so the list can pass 100. Nothing breaks: the limit exists to bound requests to Tidal, paging still stops at 100 groups, no caller relies on exactly 100 items, and the album listing works the same way.",
+    "file": "music_assistant/providers/tidal/media.py",
+    "line": 300
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8262684526"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The limit matches how we handle albums, and the new test checks both the number of tracks returned and the number of requests to Tidal. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The 100-track limit is consistent with how we handle albums, and the new test checks both which tracks come back and how many pages Music Assistant requests from Tidal. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -47,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "The Tidal artist track listing now stops paging at 100 distinct tracks, matching the album listing. No changes are needed; the only confirmed point is a minor docstring wording."
+  "summary": "The new limit bounds the requests to Tidal for an artist's tracks and is covered by a test. Only two minor points remain, so no changes are requested."
  },
- "request_id": "server-9652-issue-8261567023",
- "seconds": 32.221889748999985,
- "credits": 35.9916
+ "request_id": "server-9652-issue-8262686489",
+ "seconds": 30.984542936999986,
+ "credits": 33.26492
 }
