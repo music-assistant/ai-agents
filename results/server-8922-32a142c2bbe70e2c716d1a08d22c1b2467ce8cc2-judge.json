@@ -1,0 +1,94 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "32a142c2bbe70e2c716d1a08d22c1b2467ce8cc2",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Audible is a multi-instance streaming provider, and add_item_to_library and update_item_in_library copy each book's mapping to every other Audible account (in_library=None). With two accounts, sole_provider is therefore false even for a book only one account owns, here and in collections_changed (base.py:305). A corrected or removed series is then never stored by a sync. Not critical: the first series is still filled in, grouping works, and a manual refresh replaces the series. The new tests don't load two instances of a streaming provider, so they miss this.",
+    "file": "music_assistant/controllers/music/media/audiobooks.py",
+    "line": 587
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A series entry without a title would raise a KeyError, and get_series does skip such entries. Nothing in the code or tests shows Audible sending one, and the sync catches the error and reports only that book as skipped. This is optional hardening.",
+    "file": "music_assistant/providers/audible/audible_helper.py",
+    "line": 1103
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The Audible update check changed the book's series while checking; it should be a pure check.",
+    "raised_by": [
+     "pullreview-6312545867",
+     "review-4898238778"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Call collections_changed in the core audiobook sync loop so every audiobook provider gets it.",
+    "raised_by": [
+     "pullreview-6312545867",
+     "review-4898238784"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Apply an ownership rule so the series of a book shared by different providers don't flip on each sync.",
+    "raised_by": [
+     "pullreview-6314007651",
+     "review-4899395979"
+    ],
+    "settled_by": [
+     "issue-8253056217"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @ProjectProcrastinator! The approach is sound, and the earlier requested changes are fixed: the Audible check that changed the book\u2019s data is gone, the shared audiobook sync now checks for series changes, and different providers no longer overwrite each other\u2019s series on every sync. One issue remains for users with multiple Audible accounts.\n\n**Requested changes**\n\n1. [PROBLEM] With multiple Audible accounts, a normal sync misses corrections or removals to an existing series or volume number (see the comment on `audiobooks.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/audiobooks.py",
+    "line": 587,
+    "body": "[PROBLEM] Music Assistant links each book to every configured Audible account, even when only one owns it, so the book appears to have several sources. A sync can fill in a missing series but won\u2019t pick up later corrections or removals unless the user refreshes the book manually. Count links with the same streaming provider and item ID as one source both here and in `music_assistant/controllers/music/media/base.py:305`, and add a test with two accounts loaded for the same streaming provider.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: with several Audible accounts, a sync never stores later series corrections or removals. The earlier requested changes are fixed."
+ },
+ "request_id": "server-8922-push-32a142c2bbe7",
+ "seconds": 67.73135091400007,
+ "credits": 59.23418
+}
