@@ -1,0 +1,103 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "76c35e741ad582259231de1a774f20e4c1025d53",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised and answered on this PR by a maintainer. While a player plays, the poll loop updates its queue about once a second, so the split at the hour is normally off by about a second. The 30 seconds are only the write interval, and a longer gap is capped at 35 seconds.",
+    "file": "music_assistant/controllers/players/state_updates.py",
+    "line": 531
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The query sums time that was really listened to and needs the audiobook's row to find its linked authors and narrators. Genre time also matches on the stored row without checking library membership. Filtering on membership would drop real listening time, for example after a book leaves the library. Which authors and narrators count was settled earlier on this PR.",
+    "file": "music_assistant/controllers/statistics/time_series.py",
+    "line": 271
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The loop reads a database cursor that fetches rows in small batches from a worker thread, so it gives control back regularly. Rows are already grouped into 15-minute buckets and the work per row is tiny. The same iteration was there before this PR for play counts, so a stall in normal use isn't plausible.",
+    "file": "music_assistant/controllers/statistics/time_series.py",
+    "line": 483
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Measure how long someone actually listened to audiobooks and podcasts, not only finished plays.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:1055; tests/controllers/player_queues/test_listening_session.py"
+   },
+   {
+    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (server side).",
+    "status": "met",
+    "evidence": "music_assistant/controllers/statistics/time_series.py:105 and :240; covered by the listening time tests in tests/controllers/statistics/test_controller.py. The frontend side is music-assistant/frontend#3753."
+   },
+   {
+    "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3754."
+   },
+   {
+    "requirement": "Top radio stations by listening time.",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to music-assistant/server#9338 and music-assistant/frontend#3763."
+   },
+   {
+    "requirement": "Finished books, e.g. \"books finished this year\".",
+    "status": "not-applicable",
+    "evidence": "The backlog item assigns this to music-assistant/server#9491 and music-assistant/frontend#3811."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Author and narrator totals leave out audiobooks with plain-name authors or narrators, while the docstring said library audiobooks count.",
+    "raised_by": [
+     "review-5045528001"
+    ],
+    "settled_by": [
+     "review-5045560666",
+     "review-5045588840"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This looks good and covers the server side of the first checklist item in music-assistant/backlog#696.\n\nThe updated docstring resolves our earlier concern: it now makes clear that only authors and narrators linked to artists in the library count toward their totals.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "The server side of the first checklist item in backlog#696: listening time per audiobook, podcast, author and narrator, and over time.",
+    "draft": null
+   }
+  },
+  "summary": "No changes needed: the server side of the first backlog item is met, and the earlier docstring concern is fixed."
+ },
+ "request_id": "server-9337-push-76c35e741ad5",
+ "seconds": 76.13831972100002,
+ "credits": 71.42022
+}
