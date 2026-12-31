@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2ad05b41028efcfe294186e07be46ec0913aa852",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/tidal/provider.py",
+   "line": 555,
+   "explanation": "Changing the switch clears caches and loudness but not library rows, and the next sync skips a known item because `_library_item_needs_update` (`music_assistant/models/music_provider.py`, line 2740) compares neither version nor audio format. Atmos editions already in the library stay unmarked after turning it on, or keep the Dolby Atmos label while playing in stereo after turning it off; for albums even a manual refresh keeps the old version, because an empty one never replaces it (`music_assistant/controllers/music/media/albums.py`, line 1061).",
+   "fix": "When the setting changes, update the version and the mapping's audio format of the affected Tidal library items, and allow the version to be cleared when it is turned off."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new 'atmos' token only takes effect when the two normalized versions differ, so two copies with the same Atmos version still match. Atmos and stereo versions no longer merge on version evidence for any provider, which the description states as intended.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 64
+  },
+  {
+   "fact": "All generation checks in the listing cache now go through one helper that combines the container's own counter with its source's counter, so the existing per-container invalidation still works.",
+   "file": "music_assistant/controllers/music/listing_cache.py",
+   "line": 342
+  },
+  {
+   "fact": "The key range end used by delete_prefix moved into a helper with the same expression, so existing callers delete the same entries.",
+   "file": "music_assistant/controllers/cache/controller.py",
+   "line": 687
+  },
+  {
+   "fact": "The new provider-wide loudness delete is only called by Tidal, with its domain, which is the key streaming providers store their analysis under. Other providers' rows are not touched.",
+   "file": "music_assistant/providers/tidal/provider.py",
+   "line": 569
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: Atmos editions already in the library keep their old version label when the setting changes. The separate editions, 5.1 playback and cache clean-up look sound from reading the code.",
+ "request_id": "server-9624-issue-8241265170",
+ "seconds": 174.90577298700003,
+ "credits": 185.64728
+}
