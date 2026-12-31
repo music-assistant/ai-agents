@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "78f92ebead19280f3706e39463c215c7885792f2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 1379,
+   "explanation": "The docstring of `get_provider_artist_tracks` still says it returns all tracks of the artist on the provider, but a music service's listing now stops at ARTIST_TRACKS_LIMIT.",
+   "fix": "Say \"Return the tracks an artist's provider lists\" and mention that a music service stops at ARTIST_TRACKS_LIMIT."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "This is the only place in the server code that calls a music provider's get_artist_tracks, and it passes the list on without assuming it is complete.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 1390
+  },
+  {
+   "fact": "Artists in the library are unaffected: their tracks are read from the database, not from the provider listing.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 387
+  },
+  {
+   "fact": "Playing an artist outside the library uses its top tracks, so the new limit does not shorten what is queued.",
+   "file": "music_assistant/controllers/player_queues/media_resolver.py",
+   "line": 192
+  },
+  {
+   "fact": "The music quiz only uses the listing as a pool of source tracks, so up to 100 tracks for a Tidal artist still works.",
+   "file": "music_assistant/providers/music_quiz/quiz_types/base.py",
+   "line": 384
+  },
+  {
+   "fact": "The Tidal paginator requests the next page only when the caller continues the loop, so breaking at the limit prevents any further requests.",
+   "file": "music_assistant/providers/tidal/api_client.py",
+   "line": 160
+  }
+ ],
+ "unread": [],
+ "summary": "The limit stops Tidal's paging early, matches how artist albums already work, and has a test that checks the number of pages requested. One minor point: a controller docstring still promises all tracks.",
+ "request_id": "server-9652-issue-8261567023",
+ "seconds": 49.535901894999995,
+ "credits": 87.9562
+}
