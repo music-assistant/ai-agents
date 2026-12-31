@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9148e5e997ff05d04ff236298a428f4200f48a6d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 685,
+   "explanation": "This bullet still says Automatic plays all tracks of an unmeasured album alike, at one estimated gain. That is no longer true for a quiet album that mixes stereo and multi-channel tracks, where a stereo track stops at 0 dB and a 5.1 track at up to 7.66 dB, as the next bullet explains.",
+   "fix": "Say that Automatic plays the tracks from one estimate, with each track limited by its own channel count."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4985,
+   "explanation": "The docstring of the private method `_limit_album_estimate` has several lines and a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Use one line: \"\"\"Return the gain a track starts at, from the gain estimated for its album.\"\"\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The other caller of `_get_album_run_gain()` only checks whether the result is None, so returning a `_StartGain` instead of a float does not change when the related loudness is looked up.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2673
+  },
+  {
+   "fact": "The run hands on the estimate from before the limit and each track applies its own limit, so a stereo track no longer lowers the gain of later multi-channel tracks.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4844
+  },
+  {
+   "fact": "The fold scale is 1 for mono and stereo, so their limit stays at 0 dB and those albums play as before.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 959
+  },
+  {
+   "fact": "The new `album_estimate` argument is optional and defaults to None, so existing calls that pass only a start gain keep working.",
+   "file": "music_assistant/controllers/streams/item_gain.py",
+   "line": 233
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: each track of a mixed album now applies its own limit to the shared estimate, and tests cover the 5.1, stereo, 5.1 order. Two minor points remain, about a README line and a docstring.",
+ "request_id": "server-9640-issue-8254101519",
+ "seconds": 58.87689625,
+ "credits": 61.34938
+}
