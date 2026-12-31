@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4a3a9e385ef42ad87fae386663cb551acfb7e3ff",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 334,
+   "explanation": "The linked specification requires a pairing request with a code and approval in settings, but add_worker() has no production caller or approval flow. Users cannot pair a worker with this implementation."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 278,
+   "explanation": "Worker selection happens only after the provider has loaded successfully. Smart Fades still rejects unsupported hosts during setup, and Sonic Analysis still loads its models during initialization, so hosts unable to run these providers locally cannot use them through a worker as required."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 404,
+   "explanation": "If a worker is paired again while its handshake is in progress, the connection can authenticate with the previous key and then be registered against the replacement worker record. Verify that the pairing used during authentication is still current before admitting the connection to the pool."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 404,
+   "explanation": "A handshake already in progress when the pool closes can still append a connection after close() has finished iterating over its links. Track pending connections or check the pool's lifecycle before registering an accepted link so shutdown cannot leave an orphaned WebSocket."
+  }
+ ],
+ "request_id": "server-9642-issue-8259369950",
+ "seconds": 29.55671141500001,
+ "credits": 58.47288
+}
