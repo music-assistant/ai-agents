@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d91bd51a2ab88ad270c7ed3363a8b442710dbd1e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The two new AudiobookSyncDetails fields default to False, so the existing code and tests that build the class without them keep working.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 296
+  },
+  {
+   "fact": "Only the Audible override reads has_description and has_duration. The shared update check is unchanged, so other audiobook providers sync as before.",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 310
+  },
+  {
+   "fact": "The non-overwrite library update keeps a stored duration and only fills in a missing one, so the extra sync update can't replace a known running time.",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 645
+  },
+  {
+   "fact": "The diff raises the music DB_SCHEMA_VERSION from 77 to 78 and the new step runs at prev_version <= 77, so databases already on 77 run it. schema.json doesn't list this constant, so the base number comes from the diff.",
+   "file": "music_assistant/controllers/music/constants.py",
+   "line": 31
+  },
+  {
+   "fact": "Every Audible API request goes through the throttled _request method, so fetching chapters and position together still takes a rate limit slot for each request.",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 855
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The description fallback, the fill-in on sync and the schema 78 cleanup step are limited to Audible, keep stored values and come with tests.",
+ "request_id": "server-8926-push-d91bd51a2ab8",
+ "seconds": 66.053498321,
+ "credits": 156.44844
+}
