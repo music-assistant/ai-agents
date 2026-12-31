@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1792354b803ada7f2bb0069c9b875aa4c45db4ad",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "pyproject.toml",
+   "line": 31,
+   "explanation": "This still downgrades `music-assistant-models`: `dev` pins 1.1.285, and merging would put it back to 1.1.283 here and in `requirements_all.txt:58`. Installs would lose everything released in 1.1.284 and 1.1.285, and any server code on `dev` that relies on those releases could break.",
+   "fix": "Close this PR, or regenerate it against the latest `dev` with version 1.1.285 or later in both files."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The exact pin decides which models release the whole server gets, and it is lower than the 1.1.285 on the base branch. The models package source is not in the reviewed files, so whether server code already needs something from 1.1.284 or 1.1.285 could not be settled by reading.",
+   "file": "pyproject.toml",
+   "line": 31
+  },
+  {
+   "fact": "The server imports `SpatialFormat` from the models package. The PR description lists the spatial format among the 1.1.283 changes, so this import is not expected to break with the lower pin.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 19
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the PR would downgrade `music-assistant-models` from 1.1.285 to 1.1.283 in both dependency files. It should be closed or regenerated against the latest `dev`.",
+ "request_id": "server-9594-push-1792354b803a",
+ "seconds": 24.093507832,
+ "credits": 28.72508
+}
