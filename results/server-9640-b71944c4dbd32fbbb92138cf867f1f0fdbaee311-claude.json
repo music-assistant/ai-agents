@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b71944c4dbd32fbbb92138cf867f1f0fdbaee311",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The run gain now returns a named tuple instead of a float. It has two callers: this one only tests it for None, and the one in _prepare_volume_normalization unpacks the gain and the estimate.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2673
+  },
+  {
+   "fact": "_estimate_start_gain has one caller, which passes both the gain and the album estimate on to the item gain.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4688
+  },
+  {
+   "fact": "The new album_estimate parameter of get_or_create and ItemGain is last and defaults to None, so existing calls that leave it out keep working.",
+   "file": "music_assistant/controllers/streams/item_gain.py",
+   "line": 234
+  },
+  {
+   "fact": "The fold to stereo gives mono and stereo audio an offset of 0 dB, so their album limit stays at 0 dB as before.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 973
+  },
+  {
+   "fact": "A 5.1 or 7.1 stream lowers the gain by the part of the stereo fold it did not apply, so the higher limit plays the track no louder than mastered there.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6775
+  },
+  {
+   "fact": "A positive gain still gets the limiter unless the player's DSP owns the limiting, so the higher gain in a stereo stream is covered.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4735
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Multi-channel albums on an estimate now play up to their mastered level, each track keeps its own limit in any play order, and the README and tests cover the change.",
+ "request_id": "server-9640-push-b71944c4dbd3",
+ "seconds": 44.104476801000004,
+ "credits": 56.66558
+}
