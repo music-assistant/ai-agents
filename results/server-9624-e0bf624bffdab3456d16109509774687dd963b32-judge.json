@@ -6,86 +6,86 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The id does change with the switch off, but only when Tidal answers an Atmos edition with its stereo track. This keeps stereo loudness off the Atmos edition and was accepted on an earlier commit. Playback, supplied loudness, the fade mixer and play reporting still work. What is lost is small: the mapping format is not refined, and lookups by mapping id can miss stored analysis.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already settled on this PR: the maintainer chose to carry the id of the track Tidal answered with, so the stereo loudness and analysis never land under the Atmos edition, and that was accepted. The code is as agreed. It only affects Atmos editions answered in stereo; skipping the format update there also keeps a stereo format off the Atmos mapping. Ordinary tracks keep their own id.",
     "file": "music_assistant/providers/tidal/streaming.py",
     "line": 155
    },
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The limit exists so that one user action never costs a number of requests that grows with the catalogue. Paging still stops at 100 releases, and the Atmos editions come from pages already fetched. The new test confirms the same number of pages with the switch on and off.",
+    "reason": "The cap exists so that one user action never costs a number of requests that grows with the catalogue. Paging still stops at 100 releases, and the Atmos editions come from pages already fetched. The test shows the same 7 pages with the switch on and off. Capping after the split would drop stereo albums from the listing.",
     "file": "music_assistant/providers/tidal/media.py",
     "line": 284
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The clean-up does catch every Exception, against the standard to catch specific types. The effect is small: it logs a warning, tries again at the next start, and is deliberately kept from stopping the provider.",
+    "reason": "The clean-up does catch every Exception, which the project's standards advise against. The impact is small: it is deliberate and explained, logs a warning, and is retried at the next start.",
     "file": "music_assistant/providers/tidal/provider.py",
     "line": 570
    },
    {
     "ids": [
-     "A3",
-     "B2"
+     "B3",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both private methods now have a multi-line docstring with the same parameter text, where the review guidelines ask for one line. This is style only.",
+    "reason": "Both private methods now have a multi-line docstring with the same parameter text, while the review guidelines ask for one line without parameter lists. This is style only.",
     "file": "music_assistant/providers/tidal/api_client.py",
     "line": 183
    }
   ],
   "spec": [
    {
-    "requirement": "A Dolby Atmos switch in the Tidal settings, off by default.",
+    "requirement": "A Dolby Atmos switch in the Tidal settings, off by default. Off: Tidal works as it does now.",
     "status": "met",
-    "evidence": "music_assistant/providers/tidal/provider.py:155; tests/providers/tidal/test_provider.py, test_dolby_atmos_is_off_by_default"
+    "evidence": "The switch is in get_config_entries in music_assistant/providers/tidal/provider.py with default_value=False. With it off, playback requests keep immersiveaudio=false and listings stay grouped as before; covered by test_stereo_stream and test_get_artist_albums_atmos_edition_apart_from_its_stereo_one."
    },
    {
-    "requirement": "With the switch off, Tidal works as it does now.",
+    "requirement": "On: the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, listed next to the stereo edition.",
     "status": "met",
-    "evidence": "Listings, names and stream requests stay stereo: music_assistant/providers/tidal/media.py:462 and music_assistant/providers/tidal/streaming.py:167; test_stereo_stream covers the switch off. Only the id that stream analysis is kept under differs for an Atmos edition, as accepted earlier on the PR."
-   },
-   {
-    "requirement": "With the switch on, the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, listed next to the stereo edition.",
-    "status": "met",
-    "evidence": "music_assistant/providers/tidal/parsers_v2.py:148 and :211, music_assistant/providers/tidal/media.py:462; test_get_artist_albums_lists_atmos_editions and test_editions_do_not_match"
+    "evidence": "split_atmos_edition in music_assistant/providers/tidal/quality_variants.py, atmos_version in music_assistant/providers/tidal/atmos.py and the matching rule at music_assistant/helpers/compare.py:64; covered by test_get_artist_albums_lists_atmos_editions and test_get_artist_tracks_atmos_edition."
    },
    {
     "requirement": "It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo.",
     "status": "met",
-    "evidence": "music_assistant/providers/tidal/streaming.py:111 and music_assistant/providers/tidal/atmos.py:47 hand the stream over as six channels; test_stream_of_an_atmos_edition covers the format. The description reports both outputs tested with virtual 5.1 and stereo players."
+    "evidence": "get_stream_details in music_assistant/providers/tidal/streaming.py declares the 6-channel stream, covered by test_stream_of_an_atmos_edition. The description reports both outputs tested with a virtual 5.1 player and a virtual stereo player."
    },
    {
     "requirement": "Only the 5.1 mix inside the Atmos stream is decoded (lossy, 768 kbps); the height channels are not played.",
     "status": "met",
-    "evidence": "music_assistant/providers/tidal/atmos.py:47 declares E-AC-3 with 6 channels at 768 kbps"
+    "evidence": "atmos_audio_format in music_assistant/providers/tidal/atmos.py declares E-AC-3 with 6 channels at 768 kbps; covered by test_stream_of_an_atmos_edition."
    },
    {
-    "requirement": "Frontend: the Dolby Atmos mark in lists and on cards.",
+    "requirement": "Task: frontend, the Dolby Atmos mark in lists and on cards.",
     "status": "not-applicable",
-    "evidence": "Separate frontend task, ticked in the backlog item (music-assistant/frontend#3880)."
+    "evidence": "Handled in music-assistant/frontend#3880, which the backlog item lists as done."
    },
    {
-    "requirement": "Later: a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed.",
+    "requirement": "Task: server, the switch, Atmos editions as their own version, 5.1 playback.",
+    "status": "met",
+    "evidence": "music_assistant/providers/tidal/provider.py, music_assistant/providers/tidal/media.py and music_assistant/providers/tidal/streaming.py, with tests under tests/providers/tidal/."
+   },
+   {
+    "requirement": "Task: later, a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed.",
     "status": "not-applicable",
-    "evidence": "The backlog item lists it as a later task and the PR description says it is not part of this PR."
+    "evidence": "The backlog item lists it as a later task, and the PR description says it is not part of this PR."
    }
   ],
   "human_points": [
    {
-    "point": "Send the original Atmos stream untouched to players that support passthrough, or move that to a follow-up.",
+    "point": "Send the original Atmos stream to players that support passthrough, or move that to a follow-up.",
     "raised_by": [
      "review-5104948256"
     ],
@@ -95,7 +95,7 @@
     "status": "waived"
    },
    {
-    "point": "Refresh the label and audio format of Atmos editions already in the library when the setting changes.",
+    "point": "Update the label and audio format of Atmos editions already in the library when the setting changes.",
     "raised_by": [
      "review-5104948258"
     ],
@@ -105,28 +105,33 @@
     "status": "waived"
    },
    {
-    "point": "Do not save the loudness Tidal supplies for the stereo mix under the Atmos edition.",
+    "point": "Don't save the loudness Tidal supplies for the stereo mix under the Atmos edition.",
     "raised_by": [
      "review-5108148095"
     ],
-    "settled_by": [],
-    "status": "addressed"
-   },
-   {
-    "point": "Let other tasks run while an artist's track list is parsed.",
-    "raised_by": [
-     "review-5108520616"
+    "settled_by": [
+     "pullreview-6573366834"
     ],
-    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Keep the server's own measurement of the stereo mix from being stored for the Atmos edition, with a test.",
+    "point": "Don't let the server's own measurement of the stereo mix count for the Atmos edition, and add a test for it.",
     "raised_by": [
      "review-5108520612"
     ],
     "settled_by": [
-     "review-5108802893"
+     "review-5108802893",
+     "review-5108825552"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Let other tasks run while a long artist track listing is parsed.",
+    "raised_by": [
+     "review-5108520616"
+    ],
+    "settled_by": [
+     "pullreview-6573770465"
     ],
     "status": "addressed"
    },
@@ -147,7 +152,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and covers the planned server work for music-assistant/backlog#791.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and covers the server work planned for music-assistant/backlog#791.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -161,9 +166,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: the server part of the spec is met and the remaining findings are minor. The points raised earlier are fixed or waived."
+  "summary": "No requested changes: the server part of the spec is met and only two minor style points remain. The stream id and album limit concerns don't hold up against the earlier decision and the code."
  },
- "request_id": "server-9624-issue-8257056235",
- "seconds": 90.20925439400003,
- "credits": 91.96568
+ "request_id": "server-9624-push-e0bf624bffda",
+ "seconds": 61.12793555100001,
+ "credits": 75.84552
 }
