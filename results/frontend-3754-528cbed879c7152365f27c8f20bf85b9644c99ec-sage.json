@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "528cbed879c7152365f27c8f20bf85b9644c99ec",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useStatistics.ts",
+   "line": 50,
+   "explanation": "`listeningActivity` now holds listening time that includes radio, but the `PLAYLOG_UPDATED` handler still drops every update that isn't `fully_played` unless its type is in `MEASURED_MEDIA_TYPES` (line 41), which lists only audiobooks and podcast episodes. Progress updates for a radio stream that is still playing are therefore ignored, so both cards and the peak hour can stay stale until another event triggers a reload; add `MediaType.RADIO` to the list and to the existing unfinished-progress test.",
+   "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event handling so the displayed state follows the server's events.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  }
+ ],
+ "request_id": "frontend-3754-push-528cbed879c7",
+ "seconds": 42.573987345000006,
+ "credits": 58.20924
+}
