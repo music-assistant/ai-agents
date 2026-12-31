@@ -1,0 +1,115 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "73850b708a5decde4645b7359f970f81da27dc98",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The model is only remembered after chat completions answered the same prompt. A context-length or content-policy refusal would normally hit that request too, so it raises and nothing is remembered. A refusal that only /responses gives for one prompt is not a plausible everyday case.",
+    "file": "music_assistant/providers/openai_compatible/helpers.py",
+    "line": 166
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The required search did happen when one search completed, and the overall response must also be completed. A model that runs several searches can lose one and still answer from the others. Rejecting those answers would skip usable clips and count towards pausing the breaks.",
+    "file": "music_assistant/providers/openai_compatible/helpers.py",
+    "line": 174
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers sit above the tests that use them, while most helpers of this file are at the bottom. It is only about order.",
+    "file": "tests/providers/openai_compatible/test_provider.py",
+    "line": 1183
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "_request raises LoginFailed for 401 and 403, which the fallback does not catch. A restricted key that may use chat completions but not /responses worked for allow and force sections before and now fails each time. LoginFailed is not an InvalidDataError, so the AI controller also counts it against the shared engine.",
+    "file": "music_assistant/providers/openai_compatible/helpers.py",
+    "line": 162
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The refusal is dropped and the model is added to no_search_models without any log, here and in the ignored-tool branch. A forced news section is then written without a search until the provider reloads, with nothing to explain why.",
+    "file": "music_assistant/providers/openai_compatible/helpers.py",
+    "line": 168
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Try the reworked version on the Azure endpoint with an allow and a force segment.",
+    "raised_by": [
+     "issue-8257843543"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Take the part about the /responses address out of the documentation PR.",
+    "raised_by": [
+     "issue-8257843543"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @davidfi01! The approach is sound and keeps existing callers working as before. There are two changes needed in the fallback to chat completions.\n\n**Requested changes**\n\n1. [PROBLEM] Restricted API keys can now cause every search-enabled section to fail and temporarily delay other features that share the same engine (see the comment on `helpers.py` at line 162).\n2. [PROBLEM] AI Radio can stop searching the web even for sections that require it, with nothing in the logs to explain why (see the comment on `helpers.py` at line 168).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/openai_compatible/helpers.py",
+    "line": 162,
+    "body": "[PROBLEM] Some API keys can use chat completions but get a 401 or 403 from `/responses`, so every `allow` and `force` section that worked before now fails. Catch `LoginFailed` here too and try chat completions, where a genuinely invalid key will still fail. Update the 401 test to expect that fallback.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/openai_compatible/helpers.py",
+    "line": 168,
+    "body": "[PROBLEM] Once the provider decides a model can't search, even `force` news or weather sections are written without a search until the provider reloads, and the logs don't say why. Log a warning naming the model and the reason, such as the HTTP status, both here and when the model ignores the search tool on line 173. This follows our [standard for reporting errors](https://github.com/music-assistant/server/pull/1214#discussion_r1557137671).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems in the fallback to chat completions: a key without access to /responses now fails, and losing web search is not logged. The maintainer's request for a live run and the docs change are still open."
+ },
+ "request_id": "server-9481-issue-8258992018",
+ "seconds": 54.430141961000004,
+ "credits": 45.96042
+}
