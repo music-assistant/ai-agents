@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "a8b2c1d9c7eb6cc192c7b16e47fa02f07ad4ec6c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Both callers of _stream_encrypted_track (single tracks here, audiobook chapters at line 422) only iterate over the audio chunks. Its signature and output for an undisturbed download are unchanged, so both simply gain the resume.",
+   "file": "music_assistant/providers/deezer/streaming.py",
+   "line": 165
+  },
+  {
+   "fact": "The decrypt buffer and chunk_index live outside the download generator, and a resume starts at the exact byte count received. The 2048-byte blocks and the every-third-block decryption therefore stay aligned after a drop inside a block.",
+   "file": "music_assistant/providers/deezer/streaming.py",
+   "line": 456
+  },
+  {
+   "fact": "An error raised by the provider's audio generator is wrapped in an AudioError whether it is a client error or MediaNotFoundError, so a refused resume fails the track the same way a dropped download did before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5786
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: the resume keeps the decryption aligned, stops after three resumes in a row without new audio, and fails the track when the CDN does not honour the range. The description notes that resuming on Deezer's CDN for full tracks is not tested yet.",
+ "request_id": "server-9629-issue-8249188600",
+ "seconds": 62.40906930699998,
+ "credits": 59.49726
+}
