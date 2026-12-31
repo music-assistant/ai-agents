@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f36b7ad306b8782c4179af7936c87eb6433a7e77",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1942,
+   "explanation": "Capping the rest at 250 ms per track means the advertised processor limits cannot be enforced when analysis itself is expensive. In particular, Fast retains its full worker count during playback, so even at the slowest per-track pace the combined workers can exceed the quarter-core-share budget indefinitely."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1737,
+   "explanation": "Fast raises the shared analysis semaphore but never restores its normal capacity when the scan completes or is cancelled. Restore the previous cap in a finally block so unrelated analysis does not retain Fast's concurrency until another scan starts."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/processor_budget.py",
+   "line": 25,
+   "explanation": "Constructing psutil.Process() reads process information synchronously on the event loop when a scan creates or replaces its budget. Initialize the process handle lazily inside read(), which already runs in a worker thread."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/process.py",
+   "line": 887,
+   "explanation": "The first call to shutil.which(\"nice\") performs blocking filesystem lookups directly in AsyncProcess.start() on the event loop. Resolve and cache the executable off the event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1922,
+   "explanation": "The new private methods _pace_background_scan, _get_scan_track_count, _get_analysis_step_cap and _apply_analysis_step_cap have multiline docstrings with parameter lists. Keep their docstrings to one line as required by the review guidelines."
+  }
+ ],
+ "request_id": "server-9621-issue-8238771820",
+ "seconds": 27.53189694000001,
+ "credits": 37.96296
+}
