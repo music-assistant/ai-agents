@@ -6,61 +6,61 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods. This is style only.",
+    "reason": "The comment says the whole album plays at this gain, but the tracks now share only the estimate and each applies its own limit. Only the wording is stale; the code and the README are right.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 4985
+    "line": 4969
    },
    {
     "ids": [
-     "B1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment says the whole album plays at this gain, but the tracks now share only the estimate and each applies its own limit in _limit_album_estimate. The behaviour is correct and the README describes it correctly, so only the comment's wording is off.",
+    "reason": "The private helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point. It does not affect behaviour.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 4969
+    "line": 4985
    }
   ],
   "spec": [
    {
-    "requirement": "A Dolby Atmos switch in the Tidal settings, off by default; when off, Tidal works as it does now.",
+    "requirement": "A Dolby Atmos switch in the Tidal settings, off by default; off, Tidal works as it does now.",
     "status": "not-applicable",
-    "evidence": "This PR changes only the first-listen gain in the streams controller. The backlog item assigns the switch to music-assistant/server#9624."
+    "evidence": "The PR only changes the first-listen gain of unmeasured albums in the streams controller; the backlog item assigns the switch to music-assistant/server#9624."
    },
    {
-    "requirement": "When on, the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, listed next to the stereo edition.",
+    "requirement": "With the switch on, the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, next to the stereo edition.",
     "status": "not-applicable",
-    "evidence": "Not part of this PR. The backlog item assigns it to music-assistant/server#9624."
+    "evidence": "Not part of this PR; the backlog item assigns it to music-assistant/server#9624."
    },
    {
-    "requirement": "It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo.",
+    "requirement": "The Atmos edition plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo.",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns 5.1 playback to music-assistant/server#9624. This PR only sets the first-listen level of such audio, covered for 5.1 and stereo streams by test_a_quiet_album_plays_at_the_level_of_its_layout_on_an_estimate in tests/controllers/streams/test_multi_channel_normalization.py."
+    "evidence": "The playback itself belongs to music-assistant/server#9624. This PR only sets the first-listen level, covered in 5.1 and stereo by test_a_quiet_album_plays_at_the_level_of_its_layout_on_an_estimate in tests/controllers/streams/test_multi_channel_normalization.py."
    },
    {
     "requirement": "Only the 5.1 mix inside the Atmos stream is decoded; the height channels are not played.",
     "status": "not-applicable",
-    "evidence": "This PR does not change decoding."
+    "evidence": "The PR does not change decoding."
    },
    {
     "requirement": "Frontend: the Dolby Atmos mark in lists and on cards.",
     "status": "not-applicable",
-    "evidence": "Frontend work, ticked as done in music-assistant/frontend#3880."
+    "evidence": "Frontend work, ticked in the backlog item as music-assistant/frontend#3880."
    },
    {
     "requirement": "Later: a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed.",
     "status": "not-applicable",
-    "evidence": "The backlog item marks this as later work, and this PR does not cover it."
+    "evidence": "Marked as later work in the backlog item and not part of this PR."
    }
   ],
   "human_points": [
    {
-    "point": "A stereo track made later multi-channel tracks on the same album play too quietly; keep the album's original estimate, apply each track's own limit and test the order 5.1, stereo, 5.1.",
+    "point": "A stereo track must not make later multi-channel tracks of the same album play too quietly; keep the original estimate, apply each track's own limit, and test the order 5.1, stereo, 5.1.",
     "raised_by": [
      "pullreview-6573917369",
      "review-5108986817"
@@ -71,7 +71,7 @@
     "status": "addressed"
    },
    {
-    "point": "The streams README and the opening description in item_gain.py should say that the tracks share one estimate and each limits the gain by its own channel count.",
+    "point": "The streams README and the opening description in item_gain.py should say that album tracks share one estimate, which each track limits by its own channel count.",
     "raised_by": [
      "pullreview-6574153427",
      "review-5109188163"
@@ -88,23 +88,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Quiet multi-channel albums can now play up to their mastered level on the first listen, while mono and stereo tracks keep their 0 dB limit.\n\nBoth earlier requests are fixed. A stereo track no longer leaves later multi-channel tracks on the same album too quiet, and a test covers the order 5.1, stereo, 5.1. The streams README and the opening description in `item_gain.py` now explain that tracks share one gain estimate, but each track has its own limit based on its channel count.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. On the first listen, quiet multi-channel albums can now play up to their mastered level, while mono and stereo albums keep their 0 dB limit.\n\nBoth earlier requests are addressed. A stereo track no longer makes later multi-channel tracks on the same album play too quietly, and a test covers the order 5.1, stereo, 5.1. The streams README and the opening description in `item_gain.py` now explain that tracks share one gain estimate but each has its own limit based on its channel count.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
-   "device": "5.1 or 7.1 speaker setup",
+   "device": "5.1 speaker system",
    "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The first-listen volume of 5.1 and 7.1 albums, such as Tidal's Dolby Atmos editions, before their loudness is measured. The Atmos switch, the separate versions and 5.1 playback itself are not part of this PR.",
+    "covers": "The first-listen volume of multi-channel albums, such as Tidal's Dolby Atmos editions in 5.1, before their loudness is measured.",
     "draft": null
    }
   },
-  "summary": "No changes needed: both earlier requests are fixed and only two minor wording points remain. The lab run used virtual players and the author says it was not played on a real speaker, so a test on real hardware is still missing."
+  "summary": "No requested changes: only two minor comment and docstring points remain, and both earlier requests are fixed. A test on real hardware is still unconfirmed, as the description says it was not played on a real speaker and the lab run used virtual players."
  },
- "request_id": "server-9640-issue-8254654122",
- "seconds": 50.606890413,
- "credits": 43.64866
+ "request_id": "server-9640-push-9785dfbeb9ce",
+ "seconds": 39.40235357899999,
+ "credits": 36.46474
 }
