@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "89fab01e97c30d3740315c798629f134f7a71427",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 526,
+   "explanation": "If the MA session is up but the Sendspin link is not back within 10 s, or has terminally failed, a library, car or queue-item play for the phone is now dropped with only a log line. Before, the request was still sent, so a server rejection reached the user as an error message; now the tap waits 10 s and then nothing happens.",
+   "fix": "Tell the user when the wait times out (not when a newer Pause cancels it), for example through errorBus, and stop waiting at once when the player state is Failed."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalCommandQueue.kt",
+   "line": 172,
+   "explanation": "A play for a group leader still needs `pending` to be false, but a pause queued while the phone's audio link is down (including the automatic starvation pause) drains only once that link is back. If the server keeps the phone in the group during the outage, which can't be settled from this repository, each leader play is dropped after 10 s, although the description says the link need not reconnect.",
+   "fix": "For a synced follower, let the queued pause drain when the MA session is ready, without requiring the follower's Sendspin link."
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/architecture.md",
+   "line": 948,
+   "explanation": "This paragraph still says `prepareQueue(queueId)` lifts the hold and waits for the connection. It now waits first, lifts the hold only on success, and returns false to cancel the play, so it contradicts the updated text earlier in the same file.",
+   "fix": "Update the sentence to the new order and mention the cancel result."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "PlayDispatcher is one of the two production users of prepareQueue; it honours the false result by skipping the request and moving on to the next one in the lane.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayDispatcher.kt",
+   "line": 87
+  },
+  {
+   "fact": "The queue-item play is the other production caller of prepareQueue; it takes the pause mark before the launch and returns without sending when the result is false.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1458
+  },
+  {
+   "fact": "Plays for queues the local player does not own return true at once, so the new wait and pause cancellation do not affect other players.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 521
+  },
+  {
+   "fact": "The only app code that handles StopCause.Starved is this branch, and it still holds the output and queues a pause when the delayed event arrives.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 373
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: plays for the phone are now dropped without any message when its audio link does not return in time. Two minor points cover group plays behind a queued pause and an outdated architecture note.",
+ "request_id": "mobile-app-1693-push-89fab01e97c3",
+ "seconds": 213.098174222,
+ "credits": 131.39492
+}
