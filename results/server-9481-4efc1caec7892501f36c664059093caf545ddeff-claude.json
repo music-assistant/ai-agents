@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4efc1caec7892501f36c664059093caf545ddeff",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/openai_compatible/helpers.py",
+   "line": 169,
+   "explanation": "The fallback warning logs up to 200 characters of the service's own error text, which can quote part of the prompt. The AI controller README (line 23) says only the engine uid and the error's class name are logged, so that statement is no longer true for these calls.",
+   "fix": "Log a fixed reason with the HTTP status, such as \"the endpoint refused the search request (404)\", instead of `str(err)`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`web_search` defaults to \"disabled\", and only AI Radio passes it. The other callers (AI search, the troubleshooter, Music Quiz, playlist metadata and smart playlists) therefore still go through `ai_query` with the same arguments.",
+   "file": "music_assistant/controllers/ai/controller.py",
+   "line": 120
+  },
+  {
+   "fact": "The base `ai_query_with_web_search` calls `ai_query` with the same query and engine id, so plugins that only implement `ai_query`, such as Home Assistant, answer as before.",
+   "file": "music_assistant/models/plugin.py",
+   "line": 200
+  },
+  {
+   "fact": "`RequestRefusedError` is a subclass of `InvalidDataError`, so the image fallbacks and the AI controller's back-off check still handle a refused request the same way.",
+   "file": "music_assistant/providers/openai_compatible/helpers.py",
+   "line": 48
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the new fallback warning logs the service's error text, which the AI controller README says is never logged. Existing callers and plugins keep their behavior.",
+ "request_id": "server-9481-push-4efc1caec789",
+ "seconds": 77.82463356399998,
+ "credits": 71.64748
+}
