@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The parser does cut a quoted CODECS value at its first comma, but a mix-up needs two variants with the same bandwidth, the same first codec and otherwise equal attributes that differ only in a later codec. That is not plausible for a radio station. It would also only matter while the best variant answers 404, when the alternative is no playback.",
+    "reason": "The parser does drop everything after the first comma in a quoted CODECS value, but this only matters if two variants share the same bandwidth, first codec and all other parsed attributes yet differ in a later codec, while the first one answers 404. That is not plausible for a radio station in normal use, and the station would then play another variant from its own master playlist instead of failing.",
     "file": "music_assistant/helpers/playlists.py",
     "line": 1171
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "No test covers a 503 with a backup available, but the code handles it correctly: only a 404 raises MediaNotFoundError, and any other failure returns the default start for the same variant. An existing test covers generic request failures keeping the default start. The extra case is nice to have.",
+    "reason": "No test uses a non-404 HTTP status, but the code raises MediaNotFoundError only for status 404 and returns the default start for every other error, so the first variant stays selected. An existing test already covers that default start for a generic client error and a timeout. A 503 case would be a nice extra guard.",
     "file": "music_assistant/controllers/streams/radio.py",
     "line": 645
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helpers do sit above the public test methods, against the project's ordering convention. It has no effect on behaviour, the method-order check only covers music_assistant/, and another test class in this file does the same.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The method-order check only covers classes under music_assistant/, not tests. Other test classes in this same file also put their private helper first, so the new class matches the surrounding code.",
     "file": "tests/controllers/streams/test_hls_substream.py",
     "line": 358
    }
@@ -38,7 +38,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The streams README should name get_hls_radio_source() as the function that picks the playlist of an HLS radio station.",
+    "point": "The streams README should name get_hls_radio_source() as the function that picks the HLS radio playlist.",
     "raised_by": [
      "pullreview-6543667322",
      "review-5084844047"
@@ -55,7 +55,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @mikkelke! This looks good. Trying the main playlist first on every start and restart means listeners won't stay on the backup once the main playlist is available again.\n\nThe streams README now points to the right function for choosing the HLS radio playlist, as requested. No further changes are needed. A maintainer will take it from here.",
+  "review": "Thanks @mikkelke! This looks good. The tests cover switching to an equivalent backup when the main playlist returns 404 and trying the main playlist first on every start and restart.\n\nThe streams README now names `get_hls_radio_source()` as the function that chooses the HLS radio playlist, as requested. No further changes are needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,9 +69,9 @@
     "draft": null
    }
   },
-  "summary": "The 404 fallback for HLS radio is sound and tested for both start and restart. No changes are needed, and the earlier README point is fixed."
+  "summary": "No requested changes: the 404 fallback works as described and is tested for start and restart. The earlier README point is fixed."
  },
- "request_id": "server-9567-push-1033daec820e",
- "seconds": 41.761282359999996,
- "credits": 38.73872
+ "request_id": "server-9567-refresh-1033daec820e-2612311112",
+ "seconds": 46.06749562899998,
+ "credits": 45.88146
 }
