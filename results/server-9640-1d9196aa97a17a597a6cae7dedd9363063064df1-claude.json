@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1d9196aa97a17a597a6cae7dedd9363063064df1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4775,
+   "explanation": "In a quiet unmeasured album ordered 5.1, stereo, 5.1, the first track starts at 7.66 dB and the stereo one is capped to 0 dB. The third takes its gain from the nearest track, the stereo one, so it plays 7.66 dB below the first 5.1 track, where both had the same gain before this change.",
+   "fix": "Keep the uncapped estimate for the run and apply each track's own limit when it takes the gain over, or prefer the gain of a run track with the same limit. Add a test for 5.1, stereo, 5.1."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new limit is 0 dB for mono and stereo, because the fold scale to stereo is 1 for up to two channels, so albums with only such tracks keep the old cap.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 958
+  },
+  {
+   "fact": "A 5.1 or 7.1 stream that is not pulled item by item lowers the gain by the part of the stereo fold its audio did not pass, so the higher limit plays such a track no louder than mastered.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6668
+  },
+  {
+   "fact": "An item pulled by itself keeps the gain of its stereo mix, and Sendspin applies the matching offset to the unfolded audio, so the higher limit does not make it louder than mastered there either.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1874
+  },
+  {
+   "fact": "The other caller of _get_album_run_gain only checks whether the result is None, so the capped return value does not affect it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2608
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: in an album that mixes stereo and multi-channel tracks, a multi-channel track after a stereo one can play 7.66 dB or more below the earlier multi-channel tracks. Albums with a single channel layout get the intended limit.",
+ "request_id": "server-9640-issue-8253413213",
+ "seconds": 58.13467773899998,
+ "credits": 68.41118
+}
