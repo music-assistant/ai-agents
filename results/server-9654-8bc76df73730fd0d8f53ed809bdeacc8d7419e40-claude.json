@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8bc76df73730fd0d8f53ed809bdeacc8d7419e40",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "AGENTS.md",
+   "line": 39,
+   "explanation": "This paragraph lists the guards that exist only for the usage policy and must stay in place. The streams README now counts the refusal of providers that read the playback buffer as one of them, but it is missing here, so it can still read as removable.",
+   "fix": "Add the refusal of a provider that reads the playback buffer to this list."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 281,
+   "explanation": "The docstring of the private helper `_refuse_reading_provider` has a parameter list and a raises section, while the review guidelines ask for one line on private functions.",
+   "fix": "Shorten it to \"Refuse a provider that reads the audio of a buffer.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Playback reads the buffer with get_stream() from the streams controller's own module, which is outside music_assistant.providers, so the check lets it through.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2800
+  },
+  {
+   "fact": "get_stream() calls get_raw_stream() from audio_buffer.py itself, so the nested call is seen as coming from the server, whoever reads the generator.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 694
+  },
+  {
+   "fact": "The analysis controller reads the chunks itself, here and for radio at line 2641. No provider in the repository calls read_chunk_for_analysis(), so analysis providers are not refused.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 2572
+  },
+  {
+   "fact": "The visualizer tap makes the read from its own server module, so a provider that subscribes through mass.streams.visualizer is not refused.",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 414
+  },
+  {
+   "fact": "BookOrbit only checks whether the buffer exists and is cancelled. It calls none of the three closed methods.",
+   "file": "music_assistant/providers/bookorbit/__init__.py",
+   "line": 1070
+  },
+  {
+   "fact": "BBC Sounds only compares the identity of the buffer. It calls none of the three closed methods.",
+   "file": "music_assistant/providers/bbc_sounds/streaming.py",
+   "line": 88
+  },
+  {
+   "fact": "The check on get_stream_details() and get_audio_stream() still looks at the module of the direct caller and still marks coroutine functions, so the move to the shared helper keeps who is refused. Only the log changes: once per message instead of once per calling provider.",
+   "file": "music_assistant/helpers/provider_callers.py",
+   "line": 42
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: no provider in the repository calls the closed buffer methods, and the server's own readers are not affected. Two minor points, on the guard list in AGENTS.md and a docstring.",
+ "request_id": "server-9654-issue-8262567672",
+ "seconds": 70.204842364,
+ "credits": 109.18992
+}
