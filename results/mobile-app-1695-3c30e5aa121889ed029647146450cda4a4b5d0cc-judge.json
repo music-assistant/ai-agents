@@ -1,0 +1,220 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3c30e5aa121889ed029647146450cda4a4b5d0cc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The press waits for the detector to equal a separate 3-second lookup, and the two can disagree for good. In a car on home Wi-Fi the detector stays AWAY while the lookup says HOME. On a known home network a late mDNS answer makes the lookup say AWAY while the detector stays HOME. The tap is then dropped after 12 seconds. It only affects users with the away setting on, in specific conditions, so it is a problem rather than a critical.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AwayAnswer.kt",
+    "line": 19
+   },
+   {
+    "ids": [
+     "A3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "On another Wi-Fi network the detector needs 8 seconds to report AWAY, and that starts only once the connection supplies the server ID. The settle adds 1.5 seconds, so a cold start has about 2.5 seconds left to connect within the 12-second total. A slower remote connection is plausible in normal use, and the command is then dropped.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+    "line": 114
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "On a warm connection the settle is 0, so the press reads the player as soon as the detector reports AWAY. The filtered player list and the session player are updated afterwards through several asynchronous flows. Play/pause and switch player read that state directly and can act on the old remote player. The window is short and the other commands go through the media session, so it is a problem rather than a critical.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+    "line": 99
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Players and queues are kept as stale data while the app reconnects, so a normal reconnect does not empty the playable-item list and stop the service. Outside a car, an empty list also means there is no session player for the press to control.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+    "line": 835
+   },
+   {
+    "ids": [
+     "B3",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Nothing cancels the observer when the last widget is removed, so it keeps loading covers and writing the cache until the process ends. The cost is about one cover per track change and nothing visible breaks.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+    "line": 67
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The exit watcher does start on every resume without checking for a widget. It is a small started service that does no ongoing work, and the closing draw returns early when there are no widgets.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AppPresence.kt",
+    "line": 51
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The connected draw does use the stored cover without comparing its URL. The mismatch is cosmetic and lasts only until the new cover loads or fails, after which the widget is redrawn.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+    "line": 170
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "With a car connected, the session player is the local player even when it has no queue or media. It is still turned into a track with an empty title and artist, so the widget shows blank text with controls instead of the nothing-playing state, and the empty track overwrites the saved one.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+    "line": 121
+   },
+   {
+    "ids": [
+     "A4",
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private helpers sit above the public views method, against the team's method order.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetRenderer.kt",
+    "line": 49
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Request a reconnect when a widget button is tapped after a failed connection.",
+    "raised_by": [
+     "pullreview-6578202275",
+     "review-5112290674"
+    ],
+    "settled_by": [
+     "issue-8265397941"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Wait for a home or away result for the current network instead of accepting the last known one.",
+    "raised_by": [
+     "pullreview-6578202275",
+     "review-5112290685"
+    ],
+    "settled_by": [
+     "issue-8265397941"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Show and control the same player as the media session while Android Auto is connected.",
+    "raised_by": [
+     "pullreview-6578202275",
+     "review-5112290692"
+    ],
+    "settled_by": [
+     "issue-8265397941"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add tests for taps that wait for a connection and for clearing the saved track and cover.",
+    "raised_by": [
+     "pullreview-6578202275",
+     "review-5112290696"
+    ],
+    "settled_by": [
+     "issue-8265397941"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Say whether this was tested on a real Android phone, and what was tested.",
+    "raised_by": [
+     "issue-8264489547"
+    ],
+    "settled_by": [
+     "issue-8264794969"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "With Android Auto connected on home Wi-Fi, the away check can wait for HOME while the detector reports AWAY, so the tap times out.",
+    "raised_by": [
+     "issue-8265602211"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8264794969"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @turmacar! The code is clearly structured, and the earlier fixes are in place: taps now retry failed connections, wait for a fresh home or away result and use the media session's player, and the requested tests are there. Four issues remain with the away check and Android Auto.\n\n**Requested changes**\n\n1. [PROBLEM] With \u201cOnly this device when away\u201d enabled, the widget can drop a tap because two checks disagree about whether the phone is home (see the comment on `AwayAnswer.kt`).\n2. [PROBLEM] Just after the phone leaves home, a tap can still control the previous player at home (see the comment on `WidgetPress.kt`).\n3. [PROBLEM] On another Wi-Fi network, the widget can time out before it sends the first command (see the comment on `WidgetPress.kt`).\n4. [PROBLEM] With Android Auto connected and nothing queued on the phone, the widget shows blank track details and loses the last saved track (see the comment on `NowPlayingWidgetUpdater.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AwayAnswer.kt",
+    "line": 19,
+    "body": "[PROBLEM] With Android Auto connected on home Wi-Fi, the app treats the phone as away even though the widget's separate check finds the home server. The reverse can happen at home if the server takes more than three seconds to answer, and in either case the widget drops the tap after 12 seconds because the checks never agree. Wait for the app's own home or away check to finish for the current network and add tests for both cases.",
+    "suggestion": null
+   },
+   {
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+    "line": 99,
+    "body": "[PROBLEM] When the app is already connected, the widget can act as soon as the phone is marked away, before the app has updated the list of available players. Play/pause or switch player can then act on the previous player at home. Wait until the media session's player reflects the away result before handling the tap.",
+    "suggestion": null
+   },
+   {
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+    "line": 114,
+    "body": "[PROBLEM] On another Wi-Fi network, the away check takes eight seconds and the widget waits another 1.5 seconds for the player to update. That leaves only about 2.5 seconds of the 12-second limit to start the app and connect before the first tap is lost. Give the connection and the away check separate time limits, or calculate the total using the away check's timeout.",
+    "suggestion": null
+   },
+   {
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+    "line": 121,
+    "body": "[PROBLEM] With Android Auto connected, the phone remains the selected player even when it has nothing queued. The widget then shows a blank title with active controls and replaces the saved track with empty details. Show \u201cNothing playing\u201d when the phone has no media and leave the saved track intact.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Adds 4x2 and 2x2 Android home screen widgets that show the current track and cover, with playback and switch-player buttons (#1491). The 2x2 widget uses a configurable button instead of gestures.",
+    "draft": null
+   }
+  },
+  "summary": "Four problems remain, in the widget's away check, tap timeout and Android Auto display. The earlier requested changes are fixed, and the author tested the widgets on a Samsung S24 before the latest fixes."
+ },
+ "request_id": "mobile-app-1695-push-3c30e5aa1218",
+ "seconds": 190.401650464,
+ "credits": 111.56932
+}
