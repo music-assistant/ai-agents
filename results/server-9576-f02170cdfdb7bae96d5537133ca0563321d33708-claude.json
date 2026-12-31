@@ -1,0 +1,89 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f02170cdfdb7bae96d5537133ca0563321d33708",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 58,
+   "explanation": "Still open: a library track is hidden under its library ID only, and removing it from the library deletes the provider mappings the filter needs. Its service plays then count again, restoring it by service ID misses the hidden entry, and adding it back under a new library ID doesn't hide it.",
+   "fix": "In remove_item_from_library, replace the hidden library entry with entries for its service IDs before the mappings are deleted, or get a maintainer's agreement to accept this limitation."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 30,
+   "explanation": "hidden_at is described as ISO 8601, but SQLite's CURRENT_TIMESTAMP returns UTC as `YYYY-MM-DD HH:MM:SS` without a timezone. A browser client that parses it directly reads it as local time and shows it hours off.",
+   "fix": "Return a Unix timestamp, or an ISO 8601 string with an explicit UTC offset."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring says hide_track raises InvalidDataError for an unsupported media type, but the method has no media type parameter and never raises that error.",
+   "fix": "Remove that :raises: line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 181,
+   "explanation": "The private method _resolve_track_identity has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Keep only the first line of the docstring."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 801,
+   "explanation": "The new index on (user_id, media_type) duplicates the start of the index SQLite already creates for UNIQUE(user_id, media_type, provider, item_id), so it adds write work without helping lookups.",
+   "fix": "Remove the extra index."
+  },
+  {
+   "severity": "minor",
+   "file": "scripts/perf/README.md",
+   "line": 49,
+   "explanation": "The README explains the benchmark's options and limits but not the new --hidden-counts option, or that each data size is now measured once per hidden-list size (0, 5 and 20 by default).",
+   "fix": "Document --hidden-counts, its default and its limits next to --play-counts and --iterations."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/mcp_server/test_mcp_server.py",
+   "line": 406,
+   "explanation": "The non-track test only calls hide_from_statistics, so losing the same check in show_in_statistics would go unnoticed and restoring an album could restore an unrelated track with the same ID.",
+   "fix": "Run this test for both tools."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "TRACK_HISTORY_CTE and TRACK_ARTISTS_CTE now need excluded_plays to be defined first. They are used only in rankings.py, time_series.py and wrap.py, and every query there puts PLAY_HISTORY_EXCLUDED_CTE at the start of its WITH clause.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 70
+  },
+  {
+   "fact": "The filter matches user, media type, provider and item ID, so one user's hidden track doesn't affect other users' plays or other media types with the same ID.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 76
+  },
+  {
+   "fact": "get_play_count aliases the history table as play_history, the same name the filter refers to, so the filter applies to the right rows there too.",
+   "file": "music_assistant/controllers/statistics/rankings.py",
+   "line": 196
+  },
+  {
+   "fact": "The merge copies hidden entries with INSERT OR IGNORE before deleting the source's, so a user who hid both tracks can't cause a UNIQUE violation that stops the merge.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5115
+  },
+  {
+   "fact": "No migration step is needed for schema 78: the new table is created with CREATE TABLE IF NOT EXISTS at every startup, before migrations run.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 368
+  }
+ ],
+ "unread": [],
+ "summary": "One earlier problem is still open: removing a hidden track from the library makes its service plays count again. The other six points are minor; the per-user filter is applied in every statistics query that counts plays.",
+ "request_id": "server-9576-push-f02170cdfdb7",
+ "seconds": 119.35101547400001,
+ "credits": 143.68516
+}
