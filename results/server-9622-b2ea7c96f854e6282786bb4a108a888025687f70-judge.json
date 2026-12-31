@@ -8,11 +8,11 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "The code comment says the fallbacks exist only for providers a test builds on its own, and they let the call through when mass or manifest is missing. Real providers always have both, so nothing goes wrong in normal use.",
-    "file": "music_assistant/models/media_capabilities.py",
-    "line": 272
+    "reason": "The buffer is indeed sized without the DSD flag, but the caller picks the PCM format, so a DSD source does not raise the rate by itself. Five minutes of 48 kHz 32-bit stereo is about 115 MB, below the 128 MB DSD limit of the balanced preset. Only a caller that asks for a very high rate gets a large buffer, and a queue has no byte limit for other stereo sources either.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 1643
    },
    {
     "ids": [
@@ -20,9 +20,19 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The three private helpers sit above public classes. They can move down: creating AudioSourceMixin skips the wrapping, because its methods belong to AudioStreamMixin. This is only a matter of order.",
-    "file": "music_assistant/models/media_capabilities.py",
-    "line": 256
+    "reason": "The private method has a multi-line docstring with a parameter list, while the team's guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5641
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The comment says why the queue id is set, namely that the stream slot is taken for that queue. The assignment alone does not show that.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 5679
    },
    {
     "ids": [
@@ -30,7 +40,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The Spotify Soloist run copies queue_id from the stream details and stops that queue when the account is taken over or paused from outside. This needs a caller that passes a queue_id, the Soloist backend and outside use of the account during the stream, so the impact is small.",
+    "reason": "The Soloist run copies the queue id from the stream details and stops that queue on an account takeover or an outside pause, although the docstring says nothing changes in a queue. It needs a caller that passes a queue id and a user who acts in the Spotify app during the stream, so the impact is small.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 5680
    },
@@ -38,11 +48,11 @@
     "ids": [
      "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The buffer holds audio in the PCM format the caller asks for, not at the rate of the DSD source, so a DSD source takes no more memory than any other source in that format. The queue needs its DSD limit because its buffer format follows the source. Only a caller that asks for DSD-rate PCM itself would get a very large buffer, which is not plausible normal use.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 1643
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The fallbacks exist only for providers a test builds without a server or manifest, as the comment above them says. Loaded providers always have both, so the guard works in practice and this is only a simplification.",
+    "file": "music_assistant/models/media_capabilities.py",
+    "line": 272
    },
    {
     "ids": [
@@ -50,28 +60,18 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-line docstring with a parameter list, where the review guidelines ask for one line.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5641
-   },
-   {
-    "ids": [
-     "C3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The comment says why the queue id is set, namely to take the stream slot for that queue. The assignment alone does not show that.",
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5679
+    "reason": "The three private helpers sit above public classes, while the project's standard puts private code at the bottom. They can move, because creating AudioSourceMixin skips the wrapping for methods it inherits from AudioStreamMixin.",
+    "file": "music_assistant/models/media_capabilities.py",
+    "line": 256
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Apply the queue's memory limit to surround audio that is read ahead, ideally by sharing the code that sets it.",
+    "point": "Reading ahead for surround audio needs the same memory limit as a queue buffer.",
     "raised_by": [
-     "review-5104519827",
-     "pullreview-6568238113"
+     "pullreview-6568238113",
+     "review-5104519827"
     ],
     "settled_by": [
      "pullreview-6568336715"
@@ -101,9 +101,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: only minor points remain, and the earlier memory issue is fixed. The author ran this commit on a real Chromecast Audio and in the lab."
+  "summary": "No critical issues or problems, only minor points. The earlier surround memory issue is fixed, and the author tested this build on a real Chromecast Audio."
  },
- "request_id": "server-9622-issue-8249945241",
- "seconds": 63.92926542800001,
- "credits": 62.55988
+ "request_id": "server-9622-refresh-b2ea7c96f854-2612310921",
+ "seconds": 63.937837035000015,
+ "credits": 61.35952
 }
