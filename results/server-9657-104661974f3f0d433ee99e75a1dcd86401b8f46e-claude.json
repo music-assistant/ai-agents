@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "104661974f3f0d433ee99e75a1dcd86401b8f46e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The queue only takes over a start while the item is served in parts and a stream of it with a fade is kept in the current playback session. Every other load keeps the start that _load_item set.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1197
+  },
+  {
+   "fact": "A track that comes around again soon with its mixes (repeat one, or repeat all with at most two items) is answered as a stream without a length, so the start of its earlier play is not reused.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 115
+  },
+  {
+   "fact": "A request from the first byte looks the file up by item and session when it has a mix, whatever its start position. The player therefore still gets the kept file after the queue moves the start to the end of the fade.",
+   "file": "music_assistant/controllers/streams/kept_streams.py",
+   "line": 77
+  },
+  {
+   "fact": "The flow stream also loads its next item here and reads the start as its raw seek. Files are only kept by the single item route and are looked up by the current session, so a flow session finds none and its start is unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3703
+  },
+  {
+   "fact": "Preparing the next item's audio passes no seek position to get_audio_buffer, which defaults to 0, so the moved start does not make a new buffer skip the start of the track.",
+   "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+   "line": 75
+  },
+  {
+   "fact": "The AI Radio caller only uses the loaded item for its vocal onset and its id, not its start position.",
+   "file": "music_assistant/providers/ai_radio/rendering.py",
+   "line": 773
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The next track keeps the start its fade left it at only while the player would get that same kept stream, and the callers of the changed load path are unaffected.",
+ "request_id": "server-9657-issue-8264510378",
+ "seconds": 186.87183452099998,
+ "credits": 122.83804
+}
