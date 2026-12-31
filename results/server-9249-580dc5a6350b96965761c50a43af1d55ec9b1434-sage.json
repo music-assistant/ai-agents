@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "580dc5a6350b96965761c50a43af1d55ec9b1434",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/provider.py",
+   "line": 307,
+   "explanation": "Host breaks are planned up to 500 tracks ahead and each queued clip stores its own copy of the picture reference, but replacing the picture deletes the old file without updating those clips (`remove_station_image` and `delete_station` do the same). A picture change mid-show therefore leaves the breaks already queued pointing at a missing file, and a replan keeps those clips as they are; refresh the pending clips' images before deleting the file.",
+   "principle": "Changes must be correct: bugs and broken functionality must be fixed before merge.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/ai_radio/runtime.py",
+   "line": 502,
+   "explanation": "`_ensure_show_dj` only fills `_armed_show_queues` after `_set_queue_dj` returns, but that call already starts the replan eagerly, and without weather placeholders the replan can build all clips before the entry exists. A show armed by a queue event, such as one added to a playing queue, then gets the built-in cover on its breaks instead of the uploaded picture; use the DJ state's `station_id`, which is set before planning (the new tests fill `_armed_show_queues` by hand, so they miss this).",
+   "principle": "Changes must be correct: bugs and broken functionality must be fixed before merge.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9249-push-580dc5a6350b",
+ "seconds": 84.65984548799999,
+ "credits": 85.33158
+}
