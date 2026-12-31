@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "0a5d75e34e461477cbddaf427efc1697f7f3fea8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1797,
+   "explanation": "The worker pool and analysis step cap are fixed at scan startup, even though workers reread the speed setting. Switching from Balanced to Fast during a scan removes pacing but cannot activate the additional workers or inference capacity until the next scan."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1796,
+   "explanation": "When one worker raises, asyncio.gather propagates its exception without cancelling the other workers, so the finally block restores the normal step cap while the remaining workers continue scanning. Use a TaskGroup or explicitly cancel and await the remaining workers before restoring the cap, and extend the failure test to verify that no workers survive."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/helpers/process.py",
+   "line": 887,
+   "explanation": "The first lowered-priority subprocess performs shutil.which(\"nice\") synchronously on the event loop. The cache avoids subsequent lookups, but the initial PATH filesystem search still violates the project's blocking-I/O rule; resolve it off the event loop."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1934,
+   "explanation": "The new private pacing method has a multiline docstring with a parameter list, contrary to the review guidelines. Use a one-line docstring here and for the new private capacity helpers."
+  }
+ ],
+ "request_id": "server-9621-issue-8240262847",
+ "seconds": 27.808097397999987,
+ "credits": 45.0118
+}
