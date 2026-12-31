@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "0bd7852507a3221805d2670bd27204f52f38da3a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "pyproject.toml",
+   "line": 31,
+   "explanation": "The release notes say models 1.1.285 tells whether a player's grouping is locked, but the server never passes such a value to PlayerState. If this is a new PlayerState field, it stays at its default for locked players, and test_player_final_values.py fails because Player has no matching property. The models package isn't in the files, so this couldn't be confirmed.",
+   "fix": "If it is a new PlayerState field, add the matching read-only property to Player in the state's field order, set it from inputs.grouping_locked in player_state.py, and add it to state_fingerprint."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The comment above API_SCHEMA_VERSION says a models pin bump on its own needs no schema bump, so leaving the number at 149 is correct for this PR.",
+   "file": "music_assistant/constants.py",
+   "line": 71
+  },
+  {
+   "fact": "The server builds the published PlayerState with keyword arguments, so a new optional field would not shift existing values. Whether the new release's field has a default couldn't be checked here.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 402
+  },
+  {
+   "fact": "The pin in requirements_all.txt matches the one in pyproject.toml, so both install the same models version.",
+   "file": "requirements_all.txt",
+   "line": 58
+  }
+ ],
+ "unread": [],
+ "summary": "The models pin is updated consistently in both files and needs no schema bump. One minor point: the server doesn't fill in the new grouping lock value, which may also fail a test that checks every PlayerState field.",
+ "request_id": "server-9645-push-0bd7852507a3",
+ "seconds": 41.45993116599999,
+ "credits": 40.04126
+}
