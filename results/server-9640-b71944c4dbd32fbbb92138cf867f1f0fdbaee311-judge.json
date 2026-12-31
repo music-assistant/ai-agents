@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The comment shows how the expected 5 dB follows from the -14 LUFS target, which is defined far from these parameters. The same short notation is used throughout this test file, so it is a useful, consistent note and not noise.",
+    "reason": "The target loudness of -14 is a constant that the test parameters don't show, so the comment explains where 5 dB comes from. The same short style is already used elsewhere in this file, for example at lines 534 and 1146.",
     "file": "tests/controllers/streams/test_automatic_normalization.py",
     "line": 1197
    }
@@ -22,14 +22,14 @@
     "evidence": "This PR only changes the first-listen gain of unmeasured albums in the streams controller; the backlog item assigns the switch to music-assistant/server#9624."
    },
    {
-    "requirement": "With the switch on, the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, listed next to the stereo edition.",
+    "requirement": "On: the Atmos edition of an album or track is a version of its own, named and marked Dolby Atmos, listed next to the stereo edition.",
     "status": "not-applicable",
     "evidence": "Not part of this PR; the backlog item assigns it to music-assistant/server#9624."
    },
    {
     "requirement": "It plays in 5.1 on a 5.1 or 7.1 player or Sendspin set; a stereo player gets it mixed down to stereo.",
     "status": "not-applicable",
-    "evidence": "The backlog item assigns 5.1 playback to music-assistant/server#9624. This PR only corrects the level it starts at, covered for 5.1 and stereo streams by test_a_quiet_album_plays_at_the_level_of_its_layout_on_an_estimate in tests/controllers/streams/test_multi_channel_normalization.py."
+    "evidence": "The playback itself belongs to music-assistant/server#9624. This PR only sets the first-listen level, tested for 5.1 and stereo streams in tests/controllers/streams/test_multi_channel_normalization.py (test_a_quiet_album_plays_at_the_level_of_its_layout_on_an_estimate)."
    },
    {
     "requirement": "Only the 5.1 mix inside the Atmos stream is decoded; the height channels are not played.",
@@ -39,35 +39,35 @@
    {
     "requirement": "Frontend: the Dolby Atmos mark in lists and on cards.",
     "status": "not-applicable",
-    "evidence": "Frontend work, ticked off in the backlog item as music-assistant/frontend#3880."
+    "evidence": "Frontend work, ticked as done in music-assistant/frontend#3880."
    },
    {
     "requirement": "Later: a player with Atmos passthrough gets the stream untouched, with the pacing at playback speed.",
     "status": "not-applicable",
-    "evidence": "The backlog item marks this as later work, and this PR does not touch it."
+    "evidence": "The backlog item marks this as later work."
    }
   ],
   "human_points": [
    {
-    "point": "A stereo track can make later multi-channel tracks on the same album play too quietly; keep the original album estimate, apply each track's own limit and test the order 5.1, stereo, 5.1.",
+    "point": "A stereo track should not lower the gain of later multi-channel tracks on the same album, and a test should cover the order 5.1, stereo, 5.1.",
     "raised_by": [
-     "review-5108986817",
-     "pullreview-6573917369"
+     "pullreview-6573917369",
+     "review-5108986817"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The streams README and the opening description in item_gain.py should say that tracks share one estimate, but each limits the gain by its own channel count.",
+    "point": "The streams README and the opening description in item_gain.py should say that the tracks share one estimate, which each limits by its own channel count.",
     "raised_by": [
-     "review-5109188163",
-     "pullreview-6574153427"
+     "pullreview-6574153427",
+     "review-5109188163"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "The change needs a test on real hardware that the author hasn't confirmed.",
+    "point": "The change needs a test on real hardware.",
     "raised_by": [
      "issue-8254748551"
     ],
@@ -83,23 +83,23 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. Quiet multi-channel albums can now play up to their mastered level on the first listen, while mono and stereo tracks keep their 0 dB limit.\n\nBoth earlier requests are addressed. A stereo track no longer makes later multi-channel tracks on the same album play too quietly, and a test covers the order 5.1, stereo, 5.1. The streams README and the opening description in `item_gain.py` now explain that tracks share one gain estimate, but each track limits the gain according to its own channel count.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Quiet multi-channel albums can now play up to their mastered level on the first listen, while mono and stereo albums keep their 0 dB limit.\n\nBoth earlier requests are fixed. A stereo track no longer makes later multi-channel tracks on the same album play too quietly, and a test covers the order 5.1, stereo, 5.1. The streams README and the opening description in `item_gain.py` now explain that tracks share one gain estimate, but each track limits the boost based on its own channel count.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
-   "device": "5.1 or 7.1 surround player",
+   "device": "5.1 speaker system",
    "bugfix": true,
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The first-listen volume of unmeasured 5.1 and 7.1 albums, such as Tidal's Dolby Atmos editions; not the Tidal switch, the separate Atmos versions or 5.1 playback itself.",
+    "covers": "Sets the first-listen level of unmeasured 5.1 and 7.1 albums, so they play at up to their mastered level. It does not add the Tidal switch, the Atmos editions or the 5.1 playback itself.",
     "draft": null
    }
   },
-  "summary": "No changes are needed, and both earlier requested changes are fixed. No test on real hardware is confirmed; a maintainer said none is needed."
+  "summary": "No changes are needed, and both earlier requests are fixed. No test on real hardware is confirmed; a maintainer said none is needed."
  },
- "request_id": "server-9640-issue-8256193454",
- "seconds": 47.82665394100002,
- "credits": 43.11914
+ "request_id": "server-9640-refresh-b71944c4dbd3-2612311413",
+ "seconds": 50.043075974999994,
+ "credits": 44.11218
 }
