@@ -1,0 +1,86 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3029de9010eacaac0f40b718305b6b878a473832",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 55,
+   "explanation": "The filter matches a play on user, provider and item ID but not on media type, and the library numbers each media type from 1. Hiding library track 5 therefore also drops the user's plays of library radio station 5 or audiobook 5 from plays over time, listening activity, top items and play count.",
+   "fix": "Add media_type to every SELECT in excluded_plays and compare it with play_history.media_type in the filter. Add a test with a hidden track and a radio station that share a library ID."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 21,
+   "explanation": "Library mappings are only expanded to provider_instance, but plays can be stored under the service domain: the Apple Music and SoundCloud track parsers set provider to the domain. If such a track is played, added to the library and then hidden, only its library ID is saved, so the earlier plays (for example apple_music/123) still count in the statistics.",
+   "fix": "Also add (provider_domain, provider_item_id) pairs in both branches that expand mappings, while keeping the rule that an exact instance match wins. Add a test with a play stored under the domain."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 58,
+   "explanation": "Still open: hiding a library track saves only its library ID, and remove_item_from_library deletes the provider mappings without touching the hidden list. Plays from the linked services then count again, and restoring the track by its service ID no longer finds the hidden entry.",
+   "fix": "Replace the library entry with entries for its service IDs before the mappings are deleted, or get a maintainer's agreement to accept this limitation."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 30,
+   "explanation": "hidden_at is described as ISO 8601, but SQLite's CURRENT_TIMESTAMP gives 'YYYY-MM-DD HH:MM:SS' in UTC without a timezone. A client that parses it as local time shows the wrong moment.",
+   "fix": "Store a Unix timestamp like the other tables, or return the value with an explicit UTC offset."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/mcp_server/test_mcp_server.py",
+   "line": 406,
+   "explanation": "The non-track test only calls hide_from_statistics, so the same check in show_in_statistics is untested. This was asked for earlier and is still missing.",
+   "fix": "Run the test for both tools."
+  },
+  {
+   "severity": "minor",
+   "file": "scripts/perf/README.md",
+   "line": 36,
+   "explanation": "The statistics benchmark section doesn't mention the new --hidden-counts option, or that each data size is now measured for 0, 5 and 20 hidden tracks by default.",
+   "fix": "Describe the option, its limits and the new scenarios in the output."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring says hide_track raises InvalidDataError for an unsupported media type, but the method takes no media type and never raises it.",
+   "fix": "Remove that line."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 180,
+   "explanation": "The private method _resolve_track_identity has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every query that uses TRACK_HISTORY_CTE, TRACK_ARTISTS_CTE or the hidden filter puts PLAY_HISTORY_EXCLUDED_CTE first in its WITH clause, so excluded_plays is always defined. All users of these fragments are in rankings.py, time_series.py and wrap.py.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 47
+  },
+  {
+   "fact": "The new table is created with CREATE TABLE IF NOT EXISTS on every start, before the version check, and the PR has no migration step. Existing databases get the table even if the number 78 is also taken on the base branch.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 368
+  },
+  {
+   "fact": "A merge copies the hidden entries with INSERT OR IGNORE before deleting the old ones, so it doesn't fail when a user hid both tracks.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5115
+  }
+ ],
+ "unread": [],
+ "summary": "Two critical points in the rewritten filter: hiding a track can also drop radio or audiobook plays with the same library ID, and plays stored under a service's domain can still count. One earlier problem about removing a hidden track from the library is still open, plus five minor points.",
+ "request_id": "server-9576-push-3029de9010ea",
+ "seconds": 175.583219772,
+ "credits": 160.80294
+}
