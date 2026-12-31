@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5745fd6e421d8809a9a68164c39857c113004ff9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 2369,
+   "explanation": "When some chapters have played but none holds a viewOffset (for example, listening stopped right after a chapter finished), this returns (False, 0). If Plex's lastViewedAt is newer, that zero beats Music Assistant's saved position in select_resume_point and the book restarts from the beginning, so resume after a finished chapter is still broken in this case.",
+   "fix": "For a multi-file book that isn't fully played and has no offset, resume at the end of the last played chapter (the cumulative duration up to and including it), and add a test with played chapters and no offsets."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The renamed and re-typed progress helper has a single production caller, get_resume_position, which unpacks the new (fully_played, position) tuple. Its own return shape is unchanged.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 800
+  },
+  {
+   "fact": "The provider timestamp is only compared with a timezone-aware UTC playlog timestamp, so converting PlexAPI's naive local time to the correct UTC instant makes the newer-wins comparison valid.",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 99
+  }
+ ],
+ "unread": [],
+ "summary": "The UTC conversion and the per-chapter completion check look correct. One problem remains: a partly played book with no chapter offset still resumes from the beginning.",
+ "request_id": "server-9643-push-5745fd6e421d",
+ "seconds": 79.618560946,
+ "credits": 87.16756
+}
