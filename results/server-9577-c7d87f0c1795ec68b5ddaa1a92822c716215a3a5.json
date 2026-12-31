@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c7d87f0c1795ec68b5ddaa1a92822c716215a3a5",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1375,
+   "explanation": "The `not fully_played` guard also suppresses stop notifications. For example, a 12-second track is announced at zero, but pausing it after two seconds makes `_judge_play` return `fully_played=True` and `record_play=False`, leaving the display stuck on that track. Send a non-scrobbling stop report in this case."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1378,
+   "explanation": "`not is_playing` includes pauses, so pausing a hidden track within its last ten seconds exposes its real metadata to scrobblers before it ends. Require an actual item change or end rather than a pause before releasing a hidden report."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/player_queues/test_scrobble_dispatch.py",
+   "line": 189,
+   "explanation": "The new private `_report_tracker` helper has a multiline docstring describing its implementation. Reduce it to a single line describing what the helper provides."
+  }
+ ],
+ "request_id": "server-9577-issue-8258956963",
+ "seconds": 26.929257561999975,
+ "credits": 69.8864
+}
