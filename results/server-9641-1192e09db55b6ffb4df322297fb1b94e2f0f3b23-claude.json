@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1192e09db55b6ffb4df322297fb1b94e2f0f3b23",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Analysis ids are AUTOINCREMENT and a new analysis is stored with INSERT OR REPLACE, so a track that is analysed again always gets a new, higher id. Comparing ids is therefore enough to notice it.",
+   "file": "music_assistant/controllers/streams/audio_analysis_database.py",
+   "line": 73
+  },
+  {
+   "fact": "The new analysis_ids parameter of iter_audio_analysis_rows is keyword-only and defaults to None, which still yields every row. The only caller outside the tests is the Character index rebuild, which passes it.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1552
+  },
+  {
+   "fact": "Writing the index before its keys is safe: if the index file is missing or unreadable at load, the keys file is dropped and the next rebuild adds everything again.",
+   "file": "music_assistant/providers/sonic_similarity/clap_index.py",
+   "line": 281
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The Character index now follows analyses that are replaced or removed, and both points from the previous review are handled in the current code.",
+ "request_id": "server-9641-issue-8255525014",
+ "seconds": 106.16856728399999,
+ "credits": 107.74378
+}
