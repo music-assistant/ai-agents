@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f02170cdfdb7bae96d5537133ca0563321d33708",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 32,
+   "explanation": "The exclusion set adds every provider-domain identity for a hidden library track, even when another account maps that domain and item ID to a different library track. Use the same exact-instance precedence and deterministic domain resolution as PROVIDER_MAPPING_JOIN so hiding one track cannot suppress plays attributed to another."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 61,
+   "explanation": "Hiding a provider track before library sync and hiding it again after sync creates two entries for the same track because the second insert uses its library identity. Consolidate equivalent hidden entries when hiding so the list remains unique across identity changes."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 162,
+   "explanation": "The hidden list is fetched without a limit and converted to mappings without yielding to the event loop. Add a cooperative suspension per item and avoid rebuilding the entire result in a second synchronous pass."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 292,
+   "explanation": "Restoring a hidden track requires fetching the live media item first, so MCP cannot restore a historical track after its provider becomes unavailable or the item is removed. Parse and validate the URI locally and pass its identity directly to show_track."
+  },
+  {
+   "severity": "problem",
+   "file": "scripts/perf/statistics_query_benchmark.py",
+   "line": 305,
+   "explanation": "Each dataset leaves its final hidden list in the database, while the exclusion CTE materializes hidden entries for every user. Consequently, subsequent zero-hidden baselines still include earlier datasets' exclusions, distorting the overhead comparison; clear the previous dataset's hidden entries before starting the next one."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring advertises InvalidDataError for an unsupported media type, but this command accepts no media-type argument and performs no such validation. Remove the misleading exception documentation."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 182,
+   "explanation": "The private resolver has a multiline docstring with parameter and return documentation. Reduce it to a single sentence describing the identity it returns."
+  }
+ ],
+ "request_id": "server-9576-push-f02170cdfdb7",
+ "seconds": 39.31378304100002,
+ "credits": 55.9792
+}
