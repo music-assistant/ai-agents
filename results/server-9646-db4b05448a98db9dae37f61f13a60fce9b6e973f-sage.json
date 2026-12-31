@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "db4b05448a98db9dae37f61f13a60fce9b6e973f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/player_state.py",
+   "line": 423,
+   "explanation": "`grouping_locked` is now published, but it was not added to `state_fingerprint()` or `protocol_inputs()` in `models/player_inputs.py`, so a change of the lock alone is not detected and sends no `PLAYER_UPDATED`. For example, if a LinkPlay device whose API is down leaves its native group, the lock clears while `supported_features` and `can_group_with` can stay the same, so apps keep a stale value; add the field to both and test that a lock change alone sends an update.",
+   "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event so clients receive the change.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  }
+ ],
+ "request_id": "server-9646-issue-8257443434",
+ "seconds": 67.28665653200001,
+ "credits": 88.27164
+}
