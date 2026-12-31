@@ -1,0 +1,125 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c7d87f0c1795ec68b5ddaa1a92822c716215a3a5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The gap exists, but only for tracks of about 11 to 14 seconds stopped or paused after the last-ten-seconds mark and before 5 seconds. From 15 seconds on, a fully played stop is past the 5-second floor and is reported through record_play. That is too rare in normal use to block the change.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1375
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A pause in the last ten seconds does release a hidden item. It needs someone to pause the player by hand while the song is still hidden and almost over, so little is given away. The README and the test also define the release as no longer playing and fully played.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1378
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring that explains its mocks, while the team's guidelines ask for one line on private methods.",
+    "file": "tests/controllers/player_queues/test_scrobble_dispatch.py",
+    "line": 189
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The served check returns before any report, and marking an item as served does not send one afterwards. A player that sets its playing state itself can therefore miss the immediate report. It depends on timing, and the periodic report corrects it within about 30 seconds, as before this change.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1278
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Scrobbler providers receive a report immediately when the track changes or starts, instead of on the 30-second periodic report.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/player_queues/playback_tracker.py:1374, with the new item's report sent from line 398; covered by test_a_new_current_item_is_announced_without_counting_a_play"
+   },
+   {
+    "requirement": "Existing scrobblers with now-playing support, such as ListenBrainz, update on track change.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/scrobbler.py:128 sends now-playing for any report that says the item is playing, which now includes the immediate one"
+   },
+   {
+    "requirement": "Existing scrobbler providers keep ignoring incomplete play reports, so no extra scrobbles are submitted.",
+    "status": "met",
+    "evidence": "music_assistant/helpers/scrobbler.py:73 only scrobbles fully played reports, and the added reports are never fully played (music_assistant/controllers/player_queues/playback_tracker.py:1375)"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Send the stop notification after a stream error too, so a now-playing display does not keep showing the failed track.",
+    "raised_by": [
+     "pullreview-6551541759",
+     "review-5091251089"
+    ],
+    "settled_by": [
+     "pullreview-6563121078"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the stream error test to expect exactly one stop report.",
+    "raised_by": [
+     "review-5091251089",
+     "pullreview-6563121078"
+    ],
+    "settled_by": [
+     "pullreview-6564989248"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Correct the README text on what scrobblers receive after a stream error.",
+    "raised_by": [
+     "review-5091251089",
+     "pullreview-6563121078"
+    ],
+    "settled_by": [
+     "pullreview-6564989248"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @jnware! This looks good and meets music-assistant/backlog#793: scrobblers get immediate updates when playback starts, stops or pauses without counting extra scrobbles. Hidden tracks, such as Music Quiz songs, are only reported once they're no longer playing and count as fully played.\n\nNo changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers music-assistant/backlog#793: scrobbler plugins get an immediate now-playing report when a track starts or changes, and a report when playback stops or pauses, without extra scrobbles.",
+    "draft": null
+   }
+  },
+  "summary": "No blocking issues: the linked backlog item is met and the earlier requested changes are fixed. Only minor points remain, about rare timing cases and a test docstring."
+ },
+ "request_id": "server-9577-issue-8258956963",
+ "seconds": 99.00079793500004,
+ "credits": 67.65766
+}
