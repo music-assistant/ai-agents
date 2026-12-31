@@ -1,0 +1,74 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "83c29c626f55f9ed6baadcfa32a338255125e813",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 58,
+   "explanation": "When the track has a library row, only the library id is stored and the reference the caller passed is dropped. Removing the track from the library deletes its provider_mappings, so plays stored under the provider id match nothing and count again, and a re-added track gets a new id that is not hidden; keep the provider identities with the entry, or convert the entry to them on removal.",
+   "principle": "The spec requires a track to stay hidden whether or not it is in the library and when it is played from another source, with the list keyed on the reference the play is stored under.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 16,
+   "explanation": "This filter runs for every play_history row before grouping and, for each of the user's hidden tracks, evaluates OR-ed nested provider_mappings lookups, so the cost grows with plays times hidden tracks on the all-time queries and the Discover statistics row. The PR gives no query plan or timing; consider resolving each user's hidden list to its set of play identities once, then excluding plays with an indexed lookup on that set.",
+   "principle": "Playback, browsing and sync share one SQLite connection: use indexed joins and lookups, check EXPLAIN QUERY PLAN and time non-trivial queries on a realistically sized library. The spec also asks for the timing on a large all-time history to be checked.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 165,
+   "explanation": "The ItemMapping is built without `available`, so it defaults to True, and `_refresh_item_references` only narrows that value for provider items that have a mapping. A hidden track outside the library whose provider was removed or is unavailable is therefore listed as available; set `available=provider in available_providers` first, as the rankings, listening-time and wrap code does.",
+   "principle": "Changes must be correct and consistent with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 31,
+   "explanation": "`hidden_at` is documented as ISO 8601, but SQLite's CURRENT_TIMESTAMP yields `YYYY-MM-DD HH:MM:SS` in UTC with no timezone marker, so a client can parse it as local time and show the wrong moment. Store and return a Unix timestamp like the neighbouring play_history and favorites tables, or return an ISO string with an explicit UTC offset.",
+   "principle": "Changes must be correct and consistent with the surrounding code.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/mcp_server/tools.py",
+   "line": 282,
+   "explanation": "The MCP tool passes only the name to `hide_track` and drops the image of the item it just fetched. A track outside the library that is hidden this way has no artwork in the hidden list, because the reference refresh only fills in images for library items.",
+   "principle": "The spec requires name and image to be stored with the hidden entry so the list can show a track that is not in the library.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/619"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 102,
+   "explanation": "This second delete is redundant: the identities only differ when the reference resolved to a library item through its mapping, and the purge below already removes that provider row through the same mapping. The comment is also wrong, since showing via a library id leaves both identities equal and never enters this block.",
+   "principle": "Prefer the simplest solution that works and keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 801,
+   "explanation": "The new (user_id, media_type) index duplicates the leading columns of the table's UNIQUE(user_id, media_type, provider, item_id) constraint, whose automatic index already serves these lookups. It only adds write and storage cost; the favorites index comment just above makes the same point about its unique constraint.",
+   "principle": "Prefer the simplest solution that works; reject overengineered additions.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 52,
+   "explanation": "The docstring says InvalidDataError is raised for an unsupported media type, but the command takes no media type and never raises that error.",
+   "principle": "Docstrings must tell the caller clearly what the method does.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-9576-push-83c29c626f55",
+ "seconds": 129.79696012199997,
+ "credits": 117.9915
+}
