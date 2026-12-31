@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The rate comes from the server's own relay, which the frontend ships with, and the client expects it in every stream/clear message. Nothing shows the server leaving it out or sending a bad value in normal use, and the tests cover the rate reaching the page.",
+    "reason": "The frontend ships in lockstep with the server, which sends sample_rate with stream/clear as part of this protocol. Nothing shows a server that leaves it out, so this can't be expected in normal use. A missing rate would only leave one field undefined on waveform frames; the other frames don't use it.",
     "file": "src/plugins/visualizer-relay.ts",
     "line": 496
    },
@@ -20,33 +20,27 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Browsers don't run requestAnimationFrame callbacks in a hidden tab, and every frame goes to the page from that callback. Frames more than 100 ms late are skipped on return. The tests cover the return from a hidden tab, and no realistic case of a background tick is shown.",
+    "reason": "Browsers pause requestAnimationFrame in background tabs, and every frame goes to the page from that loop only. A stray tick would at most send a few current frames, since frames over 100 ms late are skipped. The hidden-tab tests cover the return to the tab.",
     "file": "src/helpers/provider-page/visualizer.ts",
-    "line": 69
+    "line": 67
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A plugin page that fails to connect over remote access should not disable MilkDrop.",
+    "point": "A plugin page whose visualizer connection is refused over remote access must not disable MilkDrop.",
     "raised_by": [
-     "pullreview-6575890097",
      "review-5110513436"
     ],
-    "settled_by": [
-     "pullreview-6575969300"
-    ],
+    "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "Use the shared player() test helper in the new visualizer tests.",
+    "point": "Use the shared player() test helper in the new visualizer tests instead of players built by hand.",
     "raised_by": [
-     "pullreview-6575890097",
      "review-5110513446"
     ],
-    "settled_by": [
-     "pullreview-6575969300"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -56,7 +50,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good, and we have no further changes to request.\n\nBoth earlier requests are addressed: MilkDrop keeps working if a plugin page fails to connect over remote access, and the new visualizer tests use the shared `player()` helper.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good, and both earlier requests are resolved.\n\nMilkDrop keeps working if a plugin page's visualizer connection is refused over remote access, and a test covers that case. The new visualizer tests also use the shared `player()` helper.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -70,9 +64,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed. Both earlier requested changes are fixed, and the two new findings don't hold up in normal use."
+  "summary": "No changes needed: both new findings were rejected after checking the code, and both earlier requests are fixed."
  },
- "request_id": "frontend-3890-issue-8261604617",
- "seconds": 37.354642119000005,
- "credits": 43.1532
+ "request_id": "frontend-3890-push-ee92e2f9f3ec",
+ "seconds": 33.89623430500001,
+ "credits": 37.29862
 }
