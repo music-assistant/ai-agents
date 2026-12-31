@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-12-31T07:17:53.195246+00:00",
+ "last_run_at": "2026-12-31T08:21:04.293777+00:00",
  "prs": {
   "frontend#2615": {
    "repo": "frontend",
@@ -6593,30 +6593,100 @@
    "number": 9576,
    "title": "Statistics: allow users to hide tracks from their statistics",
    "author": "dmoo500",
-   "draft": true,
+   "draft": false,
    "head_sha": "f02170cdfdb7bae96d5537133ca0563321d33708",
    "base": "dev",
    "size": "XL",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "f02170cdfdb7bae96d5537133ca0563321d33708",
+   "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head"
+    "spec 10/10"
    ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
+   "open_points": [
+    {
+     "point": "Removing a hidden track from the library makes its service plays count again and stops it being restored by service ID.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Test both MCP tools, including that show_in_statistics rejects other media types.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
+   ],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [
+    {
+     "requirement": "A hidden list per user in the music database (schema migration).",
+     "status": "met",
+     "evidence": "music_assistant/controllers/music/database.py:368 creates the table at startup; the schema version is raised to 78 in music_assistant/controllers/music/constants.py:31"
+    },
+    {
+     "requirement": "Commands to hide a track, bring it back and list what is hidden, for the signed-in user only, under library.write.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/statistics/hidden_tracks.py:36; scopes checked by test_statistics_api_registration_is_unchanged"
+    },
+    {
+     "requirement": "A track can be hidden whether or not it is in the library, and stays hidden when it is added to the library later or played from another source.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/statistics/queries.py:20; tests/controllers/statistics/test_controller.py:2017, 2229 and 2285"
+    },
+    {
+     "requirement": "Every statistics command leaves out each user's hidden tracks, also when it combines several users.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/statistics/queries.py:73, used in rankings.py, time_series.py and wrap.py; tests/controllers/statistics/test_controller.py:1932"
+    },
+    {
+     "requirement": "The seasonal wrap leaves out hidden tracks, and a user's cached wraps are dropped when they hide a track or bring one back.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/statistics/wrap.py:163 and hidden_tracks.py:72; tests/controllers/statistics/test_controller.py:2403"
+    },
+    {
+     "requirement": "A hidden track also stops counting for its artists, album, genre and release year, in plays over time and in the week by the hour.",
+     "status": "met",
+     "evidence": "The filter is in TRACK_HISTORY_CTE and TRACK_ARTISTS_CTE (music_assistant/controllers/statistics/queries.py:161 and 217) and in the time_series.py queries; tests/controllers/statistics/test_controller.py:2059 and 2086"
+    },
+    {
+     "requirement": "The list follows a merge of library items, and goes when its user is deleted.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/music/media/base.py:5115 and music_assistant/controllers/webserver/auth.py:2091; tests/controllers/statistics/test_controller.py:2036, 2113 and 2165"
+    },
+    {
+     "requirement": "The MCP server offers the hide and bring-back commands as writes, not under the read-only statistics family.",
+     "status": "met",
+     "evidence": "music_assistant/providers/mcp_server/tools.py:272 and 286, both with Scope.LIBRARY_WRITE; the FastMCP provider is no longer in this repository"
+    },
+    {
+     "requirement": "Tests: hidden for one user and not another, several users combined, a track outside the library, a track added to the library after it was hidden, bringing a track back, a merge, a deleted user.",
+     "status": "met",
+     "evidence": "tests/controllers/statistics/test_controller.py:1904, 1932, 2017, 2036, 2113, 2165 and 2285"
+    },
+    {
+     "requirement": "statistics/play_history stays the plain history list.",
+     "status": "met",
+     "evidence": "music_assistant/controllers/statistics/history.py:61 has no hidden-track filter"
+    }
+   ],
+   "posted": "https://github.com/music-assistant/server/pull/9576#pullrequestreview-6571993559",
+   "request_id": "server-9576-push-f02170cdfdb7",
+   "reviewed_at": "2026-12-31T08:20:05Z",
+   "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
    "backlog": [
@@ -7301,7 +7371,7 @@
    "number": 9620,
    "title": "Get artist biographies from Wikipedia through the provider proxy",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "head_sha": "6a1db2be82eb79863dddd84d548e1526e961f922",
    "base": "dev",
    "size": "L",
@@ -7312,10 +7382,12 @@
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": "PR must be open and not a draft; music_assistant/controllers/provider_proxy/README.md is outside providers; music_assistant/controllers/provider_proxy/routes.py is outside providers; tests/controllers/provider_proxy/test_routes.py is outside providers; tests/controllers/provider_proxy/test_wikipedia.py is outside providers",
+   "approval_blocked": "music_assistant/controllers/provider_proxy/README.md is outside providers; music_assistant/controllers/provider_proxy/routes.py is outside providers; tests/controllers/provider_proxy/test_routes.py is outside providers; tests/controllers/provider_proxy/test_wikipedia.py is outside providers",
    "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
+   "auto_approved_at": "2026-12-31T08:13:59Z",
+   "badges": [
+    "approve requested"
+   ],
    "open_points": [],
    "hardware": {
     "needed": false,
@@ -7323,10 +7395,10 @@
    },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/9620#pullrequestreview-6567849724",
-   "request_id": "server-9620-issue-8237856818",
-   "reviewed_at": "2026-12-30T23:33:13Z",
-   "status": "draft",
-   "attention_since": null,
+   "request_id": "server-9620-refresh-6a1db2be82eb-2612310810",
+   "reviewed_at": "2026-12-31T08:16:59Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-31T08:16:59Z",
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -7506,34 +7578,69 @@
    "title": "Show the Spotify Connect track on Squeezelite players with a Jivelite screen",
    "author": "MarvinSchenkel",
    "draft": true,
-   "head_sha": "d15209dcccc30d48c70ed0decbcc47101adb72ce",
+   "head_sha": "3920c43ba07dc9fd6f1061f45201129189a5d1c2",
    "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "d15209dcccc30d48c70ed0decbcc47101adb72ce",
-   "verdict": "almost ready",
+   "reviewed_head_sha": null,
+   "verdict": null,
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": {},
+   "schema": null,
    "auto_approved_at": null,
-   "badges": [],
+   "badges": [
+    "not reviewed on this head"
+   ],
    "open_points": [],
-   "hardware": {
-    "needed": true,
-    "ok": false
-   },
+   "hardware": null,
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/9627#pullrequestreview-6571375141",
-   "request_id": "server-9627-issue-8246897826",
-   "reviewed_at": "2026-12-31T06:57:38Z",
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
    "status": "draft",
    "attention_since": null,
    "support_issues": [
     7770
    ],
+   "backlog": [],
+   "planned": [],
+   "if_undone": [],
+   "backport": false
+  },
+  "server#9628": {
+   "repo": "server",
+   "number": 9628,
+   "title": "Fix Ynison playback after Yandex rejects a fallback download-info request",
+   "author": "luismanuel001",
+   "draft": false,
+   "head_sha": "8169f032cdd44c8ed0b201f7cf280443ec151fb3",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [],
    "backlog": [],
    "planned": [],
    "if_undone": [],
