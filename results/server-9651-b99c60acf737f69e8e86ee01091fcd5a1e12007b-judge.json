@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The pool and its pair requests are created once and survive a reload of the streams controller, so a request whose handshake ends just after close() stays visible and can still be approved or rejected normally, or it expires. On shutdown the process ends and its connections go with it. The window is one short handshake (10 seconds at most), with no plausible harm in normal use.",
-    "file": "music_assistant/controllers/streams/audio_analysis.py",
-    "line": 494
+    "reason": "It has no harmful outcome in normal use. A reload closes and sets up the same pool object, and the web server and the worker's WebSocket stay up, so a request that finishes its handshake late is still a valid pending request that the user can approve or reject. When the server stops, the web server closes right after the streams controller and pending requests live in memory only. The handshake also has a 10 second deadline.",
+    "file": "music_assistant/controllers/streams/analysis_pairing.py",
+    "line": 147
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The short comment says what the string key of the dictionary is, which the type dict[str, PairRequest] doesn't tell. It fits the comment guidelines.",
+    "reason": "The short comment says what the string key of the dictionary is, which its type dict[str, PairRequest] does not show. It is not a comment on an obvious operation.",
     "file": "music_assistant/controllers/streams/analysis_pairing.py",
     "line": 52
    }
@@ -28,28 +28,28 @@
   "spec": [
    {
     "requirement": "Encrypted link on the web port of the server",
-    "status": "met",
-    "evidence": "AnalysisWorkerPool.setup() in music_assistant/controllers/streams/analysis_workers.py registers the link and pairing routes on the webserver; both use a Noise handshake in music_assistant/controllers/streams/analysis_link.py. Covered by tests/controllers/streams/test_analysis_workers.py:543."
+    "status": "not-applicable",
+    "evidence": "Already ticked in backlog#799 and present before this PR, which covers the pairing."
    },
    {
     "requirement": "Pair request with a code, approved in the settings",
     "status": "met",
-    "evidence": "PairRequests.approve() in music_assistant/controllers/streams/analysis_pairing.py and the buttons in music_assistant/controllers/streams/analysis_worker_settings.py. Covered by tests/controllers/streams/test_analysis_pairing.py:222 and :995."
+    "evidence": "music_assistant/controllers/streams/analysis_pairing.py and the settings action at music_assistant/controllers/streams/controller.py:735; covered by test_approved_request_pairs_the_worker (tests/controllers/streams/test_analysis_pairing.py:222) and test_buttons_of_the_settings_approve_reject_and_remove (line 995)."
    },
    {
     "requirement": "A track goes to a free worker, otherwise the server analyses it itself",
     "status": "not-applicable",
-    "evidence": "The PR description covers only the pairing of a worker with the server."
+    "evidence": "Already ticked in backlog#799 and present before this PR, which covers the pairing."
    },
    {
     "requirement": "A host that cannot run a provider loads it for use with a worker",
     "status": "not-applicable",
-    "evidence": "The PR description covers only the pairing of a worker with the server."
+    "evidence": "The PR description limits this PR to pairing a worker with the server."
    }
   ],
   "human_points": [
    {
-    "point": "Add the two new pairing files to the file layout in the streams README and mention PairRequest in the entry for analysis_link.py.",
+    "point": "List analysis_pairing.py and analysis_worker_settings.py in the file layout of the streams README, and mention PairRequest in the entry for analysis_link.py.",
     "raised_by": [
      "pullreview-6578492034",
      "review-5112534127"
@@ -66,7 +66,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The analysis worker pairing looks good. The streams README now lists `analysis_pairing.py` and `analysis_worker_settings.py` and mentions `PairRequest` under `analysis_link.py`, resolving our earlier request.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The analysis worker pairing looks good. It meets the pairing requirement in backlog#799, with tests covering the request, the six-digit code and approval in settings.\n\nThe updated file layout in the streams README resolves our earlier request. No further changes are needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -76,13 +76,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers pairing an analysis worker over an encrypted connection on the server's web port, with a six-digit code and approval in the settings. The worker itself comes in a next step.",
+    "covers": "Pairing an analysis worker with the server: a pair request with a six-digit code, approved or rejected in the settings (backlog#799).",
     "draft": null
    }
   },
-  "summary": "No changes are needed: both findings were rejected after checking the code. The pairing parts of the spec are met and the earlier README request is fixed."
+  "summary": "No changes are needed: both findings were rejected after checking the code. The pairing requirement of backlog#799 is met and the earlier README point is fixed."
  },
- "request_id": "server-9651-issue-8264800001",
- "seconds": 45.87724044699999,
- "credits": 48.05684
+ "request_id": "server-9651-refresh-b99c60acf737-2612312128",
+ "seconds": 58.145832912,
+ "credits": 55.67106
 }
