@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "18b5291bd23ff8578f7b32eb316b1223e56b4025",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 343,
+   "explanation": "Every failed connection attempt is converted into a connection error, including authentication failures from a verified server. If Plex rejects the token, the provider will retry an ostensibly unreachable server instead of requesting reauthentication; preserve authentication failures when no connection succeeds."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 340,
+   "explanation": "Breaking on the first successful attempt means failures during the preference grace period or afterward are never logged, contrary to the PR description. Log failures in a completion callback so each failed address is reported once without delaying connection."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 87,
+   "explanation": "Switching to manual entry after an account server fails skips local discovery because `discovered` is still `(None, None)`. Run discovery when first entering the manual path, including on retry, so the address form retains its existing prefill behavior."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 190,
+   "explanation": "The picker displays only the server name, so identically named owned and shared servers are indistinguishable despite having different identifiers. Disambiguate duplicate names with ownership or another identifying detail."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/helpers.py",
+   "line": 598,
+   "explanation": "The new private helpers `_get_machine_id`, `_account_server_resources`, `_find_account_server`, and `_connect_verified` have multiline docstrings with parameter lists. Use one-line private-helper docstrings as required by the review guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/setup_flow.py",
+   "line": 166,
+   "explanation": "Shorten `_choose_account_server`'s private-helper docstring to one line and omit the parameter list."
+  }
+ ],
+ "request_id": "server-9058-push-18b5291bd23f",
+ "seconds": 32.06355098899999,
+ "credits": 190.58264
+}
