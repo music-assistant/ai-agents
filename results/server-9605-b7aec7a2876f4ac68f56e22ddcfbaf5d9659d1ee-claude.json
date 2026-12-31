@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b7aec7a2876f4ac68f56e22ddcfbaf5d9659d1ee",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1080,
+   "explanation": "Squeezebox hardware on Logitech firmware defaults to the compressed level, so in a group it now gets MP3 instead of PCM without the user changing anything. The new README says a player that ignores the info frame plays 47 to 71 ms late without its clock showing it; whether this hardware reads that frame can't be settled from the code, and the PR says it is untested.",
+   "fix": "Test one such player in a group, or keep PCM for LOGITECH_FIRMWARE_DEVICE_TYPES until that is done."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new playback_quality_protocol_id returns the protocol's own id by default, so the troubleshooter reads the same quality settings as before for every protocol that does not override it.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 594
+  },
+  {
+   "fact": "Only a Sendspin client whose bridge role sets follows_underlying_quality names the protocol it rides on. The base role leaves it False, so bridges on the base role and native clients keep their own quality settings.",
+   "file": "music_assistant/providers/sendspin/bridge_role.py",
+   "line": 66
+  },
+  {
+   "fact": "follow_formats moved from the AirPlay role to its base class with the same signature and behavior, so the existing call of the AirPlay bridge still works.",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 478
+  },
+  {
+   "fact": "Saving the troubleshooter's changes uses the same get_group_leader_values as the form that offers them, so the leader's quality is left out in both places.",
+   "file": "music_assistant/controllers/config/flows.py",
+   "line": 796
+  }
+ ],
+ "unread": [],
+ "summary": "No critical issues or problems found. One optional point: grouped Squeezebox hardware on Logitech firmware now gets MP3 by default, which is untested.",
+ "request_id": "server-9605-issue-8238922412",
+ "seconds": 109.652897568,
+ "credits": 134.1798
+}
