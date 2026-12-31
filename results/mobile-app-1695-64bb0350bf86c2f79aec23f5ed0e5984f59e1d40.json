@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "64bb0350bf86c2f79aec23f5ed0e5984f59e1d40",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 109,
+   "explanation": "The widget always displays `nowPlayingPlayer`, but `SharedMediaSessionManager` routes transport commands exclusively to the local player while Android Auto or another media host is active. The widget can therefore display a remote speaker while its buttons control a different device, and offer player switching when the notification disables it."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AppPresence.kt",
+   "line": 51,
+   "explanation": "Every activity resume starts the exit watcher, even for users who have never installed a widget. Gate this background service on widget placement so the feature does not add service lifecycle overhead to every Android installation."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 65,
+   "explanation": "The observer starts when a widget exists but is never cancelled when the last widget is removed. It continues observing playback, writing track metadata and fetching artwork until the process dies, despite having nothing to render."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 85,
+   "explanation": "`drawClosed()` blocks the main thread from service lifecycle callbacks while reading files, decoding artwork and updating widgets. The two-second coroutine timeout does not interrupt synchronous disk or Binder operations, and the task-removal path can invoke this redraw multiple times."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 167,
+   "explanation": "The connected redraw unconditionally pairs the new track with the previous cached cover before loading its replacement. On a slow connection the widget displays the wrong album or player's artwork; use the same URL check as the disconnected redraw and show the placeholder until matching artwork arrives."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetStore.kt",
+   "line": 48,
+   "explanation": "Cache writes can throw an uncaught IOException, for example when device storage is full. The updater launches these operations without an exception handler, so a nonessential widget cache failure can crash the entire application rather than leaving the widget usable without persistence."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetRenderer.kt",
+   "line": 49,
+   "explanation": "The private rendering helpers precede the public `views()` method, contrary to the review's method-ordering convention. Move them below the public methods."
+  }
+ ],
+ "request_id": "mobile-app-1695-push-64bb0350bf86",
+ "seconds": 39.890257064000025,
+ "credits": 50.46844
+}
