@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3b4506fbc44a7f30213893917bf566083c9de078",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonos_s1/provider.py",
+   "line": 121,
+   "explanation": "The provider now takes its search network from `get_source_ips()` but does not set `reload_on_streams_network_change = True`. It has no mDNS callback and only searches every 1800 seconds, so after the user picks another network, S1 speakers there can stay undiscovered for up to 30 minutes.",
+   "principle": "A provider that needs to know which network the players are on asks the streams controller and sets `reload_on_streams_network_change`.",
+   "citation_url": "https://music-assistant.github.io/ai-agents/providers-follow-the-stream-server-network.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonos_s1/provider.py",
+   "line": 134,
+   "explanation": "`interface_addr` only limits SoCo's multicast search. With the network scan option enabled, the `scan_network` fallback still scans every local network, so speakers outside the picked network can be added; pass `networks_to_scan` for the picked network as well.",
+   "principle": "Providers follow the stream server's network when they look for players.",
+   "citation_url": "https://music-assistant.github.io/ai-agents/providers-follow-the-stream-server-network.md"
+  }
+ ],
+ "request_id": "server-9613-issue-8239625168",
+ "seconds": 120.564954115,
+ "credits": 103.9085
+}
