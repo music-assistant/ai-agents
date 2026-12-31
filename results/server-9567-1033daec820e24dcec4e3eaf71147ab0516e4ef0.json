@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1033daec820e24dcec4e3eaf71147ab0516e4ef0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/radio.py",
+   "line": 455,
+   "explanation": "The new equivalence check relies on `_parse_hls_stream_info`, which splits on every comma, including those inside quoted CODECS values. Variants with the same bandwidth and first codec but different subsequent audio codecs can therefore be mistaken for equivalent backups; preserve complete quoted attribute values and test this case."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/streams/test_hls_substream.py",
+   "line": 398,
+   "explanation": "The new tests cover a successful primary and a 404, but not the requirement that other HTTP failures must not trigger failover. Add a case with a primary returning 503 and an available equivalent backup, asserting that the primary remains selected and the backup is not requested."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/streams/test_hls_substream.py",
+   "line": 358,
+   "explanation": "The private `_audio` and `_details` helpers precede the public test methods. Move them to the bottom of the class to follow the repository's method-ordering convention."
+  }
+ ],
+ "request_id": "server-9567-push-1033daec820e",
+ "seconds": 27.544168779999993,
+ "credits": 187.21564
+}
