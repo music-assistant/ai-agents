@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "38a9a8ddfdac17e786db560d137858a69a2dbebe",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 311,
+   "explanation": "The Stream Entry Points table still says `get_item_stream()` gives raw PCM, which this PR makes wrong, and it doesn't list the new `get_item_download()`. The project standards ask for the README to be updated in the same PR.",
+   "fix": "Describe `get_item_stream()` as the audio of one item in PCM, WAV, FLAC, MP3 or AAC, and add a row for `get_item_download()`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 1187,
+   "explanation": "The MP3 and AAC branches use `bit_rate` as kbit/s without converting it, while `get_bit_rate()` also accepts values in bit/s (10000 and up). A provider that passes 128000 would ask ffmpeg for `128000k`; no caller in the repository does this today, and the docstrings of the two new-format functions don't name the unit.",
+   "fix": "Say in the `audio_format` docstrings that the bit rate is in kbit/s, or convert values of 10000 and up as `get_bit_rate()` does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Player formats get their bit rate from `get_bit_rate()`, which gives 320 for MP3 and 256 for AAC when none is set, so player encodes keep the rates that were fixed before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6946
+  },
+  {
+   "fact": "The preview stream encodes to AAC with a format that has no bit rate, so it falls back to the default of 256 kbit/s as before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1646
+  },
+  {
+   "fact": "The room correction signal is encoded with a format that has no bit rate, so MP3 and AAC keep their old defaults.",
+   "file": "music_assistant/controllers/room_correction/controller.py",
+   "line": 1068
+  },
+  {
+   "fact": "The only call to the audio controller's `get_item_stream()` in `music_assistant/` passes its arguments by position, so renaming `pcm_format` to `audio_format` breaks no caller there.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1572
+  },
+  {
+   "fact": "Downloads only keep sources whose provider sets `allow_file_download`, which is False by default and only overridden by the local filesystem provider that the WebDAV and cloud drive providers extend.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5753
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the streams README table still describes `get_item_stream()` as raw PCM only and leaves out `get_item_download()`. One minor point about the unit of the bit rate; player encodes keep their bit rates.",
+ "request_id": "server-9639-issue-8251119088",
+ "seconds": 109.210608291,
+ "credits": 99.45104
+}
