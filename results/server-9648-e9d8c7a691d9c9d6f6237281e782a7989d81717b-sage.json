@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e9d8c7a691d9c9d6f6237281e782a7989d81717b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/visualizer/relay.py",
+   "line": 229,
+   "explanation": "The user's token and player access are checked only at sign-in, and the relay's sockets are not in `webserver.clients`, so `disconnect_websockets_for_user`, `disconnect_websockets_for_token` and `update_active_user` never reach them. A viewer whose token is revoked, whose account is disabled or whose player filter is narrowed keeps receiving that player's frames until it disconnects; keep the user and token with each session and close it when that access ends.",
+   "principle": "WebSocket sessions are closed immediately when a token is revoked or a user is disabled, so nothing opened earlier continues with the access it had.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/webserver/README.md"
+  }
+ ],
+ "request_id": "server-9648-issue-8259196661",
+ "seconds": 122.79854071999999,
+ "credits": 126.93742
+}
