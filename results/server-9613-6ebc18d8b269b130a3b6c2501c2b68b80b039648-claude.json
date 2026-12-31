@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6ebc18d8b269b130a3b6c2501c2b68b80b039648",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 56,
+   "explanation": "This section explains which address helper to use, but not the new `get_announce_ips()`, which ignores the picked network on purpose. The project standards ask for the README to be updated in the same PR.",
+   "fix": "Add a sentence: `get_announce_ips()` gives one address per local network for announcing the server to clients, whatever network is picked. Also mention `search_upnp_devices()` in the discovery README."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex_connect/server.py",
+   "line": 312,
+   "explanation": "`/resources` still reports `streams.publish_ip`, so an app that finds the player on 192.168.1.x while 192.168.20.x is picked is given the 192.168.20.x address. If the app uses that address and the networks aren't routed, it can't connect; reading the code doesn't settle whether Plex apps do.",
+   "fix": "Report the local address the request came in on, for example from the socket name of `request.transport`, and fall back to `publish_ip`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 738,
+   "explanation": "The new private methods `_search_upnp_network` and `_create_broadcast_socket` (in `plex_connect/gdm.py`) have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_source_ips()` keeps its behavior: a picked IPv4 address is still the only one returned, and without a picked network it returns the same per-network list, now through `get_announce_ips()`.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 426
+  },
+  {
+   "fact": "The provider UPnP cycle still removes duplicate answers across networks, because one `seen_results` set is shared by all the searches for a target.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 713
+  },
+  {
+   "fact": "Dropping the `OSError` handling in both Raumfeld callers is safe, because the shared search catches `OSError` for each network and logs it.",
+   "file": "music_assistant/controllers/discovery/controller.py",
+   "line": 753
+  },
+  {
+   "fact": "The Plex remote control server listens on all IPv4 interfaces, so it accepts connections on every network it is now announced on.",
+   "file": "music_assistant/providers/plex_connect/server.py",
+   "line": 173
+  },
+  {
+   "fact": "Plex Connect reloads when the stream server's network changes, so its announcement sockets follow the new addresses.",
+   "file": "music_assistant/providers/plex_connect/__init__.py",
+   "line": 82
+  },
+  {
+   "fact": "The migration removes the VBAN `bind_ip` from both `values` and `setup_data`, so it works before and after the setup data is moved.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 3060
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: the streams README doesn't cover the new address helper. Two minor points: the address Plex Connect reports in `/resources`, and docstring style.",
+ "request_id": "server-9613-issue-8238899275",
+ "seconds": 116.42940538599998,
+ "credits": 103.0665
+}
