@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "360ace97367cb77e0e047bf5972a30d0ff5fdd7c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "pyproject.toml",
+   "line": 31,
+   "explanation": "The base branch already pins `music-assistant-models` 1.1.285, so merging this would downgrade it to 1.1.283 and drop whatever 1.1.284 and 1.1.285 added or fixed. The contents of those releases aren't in the reviewed files, so whether current server code would break without them is unconfirmed.",
+   "fix": "Close this PR as outdated, or regenerate it against the latest `dev` with version 1.1.285 or later."
+  },
+  {
+   "severity": "problem",
+   "file": "requirements_all.txt",
+   "line": 58,
+   "explanation": "This file has the same downgrade from 1.1.285 to 1.1.283, so installs that use it would also get the older models package.",
+   "fix": "Keep 1.1.285 or later here, matching `pyproject.toml`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The server imports `SpatialFormat` from the models package. The PR description lists the spatial format as added in 1.1.283, so this import alone doesn't show a break; use of anything added in 1.1.284 or 1.1.285 could not be checked.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 19
+  }
+ ],
+ "unread": [],
+ "summary": "This update is out of date: it would downgrade `music-assistant-models` from 1.1.285 to 1.1.283 in both dependency files. It should be closed or regenerated against the latest `dev`.",
+ "request_id": "server-9594-push-360ace97367c",
+ "seconds": 33.88363172400001,
+ "credits": 32.64698
+}
