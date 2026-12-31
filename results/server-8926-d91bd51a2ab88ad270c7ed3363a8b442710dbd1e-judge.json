@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A cache hit does take only the series from the listing. But the cached record is the raw Audible item with the same description, summary and runtime fields, so the new fallback already works on it. Only a book whose details were fetched before Audible had any text or runtime is delayed, until the cache entry expires after 30 days or its details are fetched again. Nothing is lost or wrong in the meantime.",
+    "reason": "The cached details are used over the listing, but they come from a request for the same description and runtime fields and are parsed again with the new summary fallback. Only a book opened before Audible had those details is affected. The entry expires after 30 days, or is refreshed when the details are fetched again, and a later sync then fills them in. A maintainer also deliberately took the listing cache rewrite out of this PR.",
     "file": "music_assistant/providers/audible/audible_helper.py",
-    "line": 841
+    "line": 838
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The migration matches only '' and 'None', so a stored whitespace-only text would stay. The known placeholders, a missing or null description and empty tags, are covered. Nothing shows that Audible sends whitespace-only long descriptions, and the effect would be one book keeping a blank text.",
+    "reason": "The old parser did not strip whitespace, so such a row is possible in theory, but nothing shows Audible sends markup-only long descriptions. The migration covers the two known placeholders, the empty text and 'None'. The worst result is that a blank description stays blank.",
     "file": "music_assistant/controllers/music/migrations.py",
     "line": 2344
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The parallel fetch is a few lines in the same provider and is listed in the PR description. A maintainer finished this branch and explicitly kept it in the PR's scope, and both requests still go through the throttler.",
+    "reason": "The parallel fetch is a few lines in the same provider and is listed in the PR description. A maintainer reviewed the scope, removed what did not belong and explicitly kept this part.",
     "file": "music_assistant/providers/audible/audible_helper.py",
     "line": 855
    }
@@ -38,7 +38,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Move the workaround for older Audible descriptions out of the shared audiobooks controller, into a migration or the Audible provider.",
+    "point": "Move the cleanup of older Audible placeholder descriptions out of the shared audiobooks controller, into the Audible provider or a one-off migration.",
     "raised_by": [
      "pullreview-6312573016",
      "review-4898262902"
@@ -55,7 +55,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @ProjectProcrastinator! This looks good. The cleanup for older Audible descriptions is now separate from the shared audiobook code, as requested.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @ProjectProcrastinator! This looks good. Library sync fills in missing descriptions and running times without extra requests or overwriting existing details. The earlier request is fixed: a one-time database cleanup now handles old Audible placeholders, so the shared audiobook code only needs to check whether a description is present.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,9 +69,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: two points are minor and one was rejected. The earlier request to move the Audible workaround out of the shared controller is fixed."
+  "summary": "No changes are needed: two findings are minor and one was rejected. The earlier request to move the Audible cleanup out of the shared controller is fixed."
  },
- "request_id": "server-8926-push-d91bd51a2ab8",
- "seconds": 42.28885345500001,
- "credits": 48.33166
+ "request_id": "server-8926-refresh-d91bd51a2ab8-2612311603",
+ "seconds": 44.128693242000026,
+ "credits": 44.02904
 }
