@@ -1,0 +1,60 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "64bb0350bf86c2f79aec23f5ed0e5984f59e1d40",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+   "line": 65,
+   "explanation": "The press only waits for `isReadyForCommands` and never asks for a reconnect. If the process started without a network (for example the widget update after a boot), the first connect ends in `Disconnected.Error`. `onPlaybackActive()` only resumes `Backgrounded`, so each press while that process lives spins for 12 s and is dropped. A session that becomes `Backgrounded` while the media service already runs has the same problem, because `onCreate` does not run again.",
+   "fix": "Call `dataSource.apiClient.requestCommandRecovery()` before waiting when the session is not ready, as `AppIntentsHelper` does on iOS."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+   "line": 68,
+   "explanation": "The wait only covers `UNKNOWN`, but `HomeDetector` keeps `HOME` while the app is in the background. After leaving home with the process alive, a press sees the old `HOME`, sends the command to a player at home, and then `setForeground(false)` cancels the new search. This breaks \"Only this device when away\", which widgets.md says the widget obeys.",
+   "fix": "When off screen, wait for the presence to be checked against the current network, not just for a value other than `UNKNOWN`."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+   "line": 45,
+   "explanation": "The tests cover only the rendering and the pure state mapping. The connect, wait, timeout and send logic of `WidgetPress`, and the clearing of saved data on a logout or server change, have no tests, although these are the riskiest parts of the feature.",
+   "fix": "Add a few tests with the existing `FakeServiceClient`: a press from a failed session, a press that times out, and clearing the store on logout and server change."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+   "line": 78,
+   "explanation": "With Android Auto connected, the media session controls only the local player, but the widget shows `nowPlayingPlayer` and picks play or pause from it. If that is a remote player, the button acts on a different player than the one shown.",
+   "fix": "Use the same player as the session: the local player while `autoHostActive` is true."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 65,
+   "explanation": "The observer is never stopped. After the last widget is removed, it keeps loading covers and writing the track and a PNG to disk on changes until the process ends, although the class comment says it is idle without widgets.",
+   "fix": "Cancel the observer and set it to null when no widgets are left, for example from `onDisabled` of the providers."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The idle stop of the media service now waits for the first onStartCommand. The existing starters (MainActivity and AndroidAutoPlaybackService) start the service with an intent, so firstPress always completes, with null when there is no widget command, and the old idle stop still runs.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+   "line": 114
+  },
+  {
+   "fact": "The app's own ON_START and ON_STOP observer is the only other caller of HomeDetector.setForeground. A press resets the flag only if it started off screen and the app is still off screen, so it does not stop the search of an open app.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+   "line": 59
+  }
+ ],
+ "unread": [],
+ "summary": "Three problems and two minor points. The main ones are that a press cannot recover a failed session, and that it can control a player at home after the user has left.",
+ "request_id": "mobile-app-1695-push-64bb0350bf86",
+ "seconds": 231.42377205199995,
+ "credits": 134.66572
+}
