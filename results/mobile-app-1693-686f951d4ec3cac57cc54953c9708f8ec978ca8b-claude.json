@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "686f951d4ec3cac57cc54953c9708f8ec978ca8b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
+   "line": 267,
+   "explanation": "The new collector uses an `if (link != null)` check, a style the project's Kotlin guidelines (`.claude/guidelines.md`, Nullability) tell contributors to avoid. The behavior is correct.",
+   "fix": "Use `networkLink.dropWhile { it == linkAtStart }.filterNotNull().collect { player.checkConnection() }`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only production construction of LocalPlayerAdapter passes the new required networkLink by name, and its nine positional get() calls still match the first nine parameters.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 225
+  },
+  {
+   "fact": "checkConnection() only increments a counter that the clock probe and the reconnect backoff watch, so an extra check on a healthy link sends a probe burst and does not itself drop the connection or the queued audio.",
+   "file": "sendspin-kmp/src/commonMain/kotlin/io/music_assistant/sendspin/player/SendspinPlayerImpl.kt",
+   "line": 144
+  },
+  {
+   "fact": "On Android the link flow leaves out VPNs, so it changes when the Wi-Fi or mobile network under an always-on VPN changes.",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/utils/NetworkMonitor.android.kt",
+   "line": 26
+  },
+  {
+   "fact": "On iOS every satisfied path report gets a new id, so a report for the same network also triggers a check. That costs one probe burst or an earlier retry.",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/utils/NetworkMonitor.ios.kt",
+   "line": 40
+  }
+ ],
+ "unread": [],
+ "summary": "The network handoff check is sound, reuses the existing foreground check and has a regression test. There is one minor style point.",
+ "request_id": "mobile-app-1693-push-686f951d4ec3",
+ "seconds": 37.71056139699999,
+ "credits": 51.13852
+}
