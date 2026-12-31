@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9b528aac62b2895a20ebe53250e68ce3e095dd69",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/player_state.py",
+   "line": 423,
+   "explanation": "`grouping_locked` is now published, but it was not added to `state_fingerprint()` (or `protocol_inputs()`) in `models/player_inputs.py`, so a lock change on its own produces no player update event and clients keep a stale value. Usually a `supported_features` change hides this, but not when `SET_MEMBERS` was already absent, e.g. a LinkPlay device with its API down whose native group role changes; add the field to both and test that a lock-only change signals an update.",
+   "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  }
+ ],
+ "request_id": "server-9646-issue-8258157526",
+ "seconds": 63.28304927299996,
+ "credits": 84.68302
+}
