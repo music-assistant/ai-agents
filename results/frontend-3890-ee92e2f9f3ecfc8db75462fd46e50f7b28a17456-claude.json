@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ee92e2f9f3ecfc8db75462fd46e50f7b28a17456",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The relay client no longer marks the relay as refused itself. The MilkDrop canvas is the only caller that needs this, and it passes `markRelayRefused` as `onRefused`, so its fallback still works over remote access.",
+   "file": "src/composables/visualizer/useVisualizerCanvasEngine.ts",
+   "line": 91
+  },
+  {
+   "fact": "Beats are only added to the frame buffer when the caller has no `onDownbeat`. MilkDrop passes one and uses the default types, so its buffer still holds only waveforms and `currentFrame` returns what it did before.",
+   "file": "src/plugins/visualizer-relay.ts",
+   "line": 507
+  },
+  {
+   "fact": "The relay client is the only non-test code that creates a `FrameScheduler`, so making it generic and dropping `samples` from `ScheduledFrame` affects no other caller.",
+   "file": "src/plugins/visualizer-relay.ts",
+   "line": 206
+  },
+  {
+   "fact": "The plugin page's relay client passes only `onColor` and `onStream`, so a refused page connection cannot turn off MilkDrop.",
+   "file": "src/helpers/provider-page/visualizer.ts",
+   "line": 99
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: plugin pages get their frames over a separate connection, and MilkDrop keeps its drawing and fallback behavior. MilkDrop now depends on the new server address, so music-assistant/server#9648 has to be merged first, as the description says.",
+ "request_id": "frontend-3890-issue-8261604617",
+ "seconds": 89.27911007899999,
+ "credits": 77.59792
+}
