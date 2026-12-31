@@ -6,35 +6,35 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
+     "B1",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "awaitPlayer only waits for the session and never asks for a reconnect. The service's onPlaybackActive() resumes only Disconnected.Backgrounded, and nothing in the connection code retries Disconnected.Error by itself. After one failed connect in a live process, each widget press waits 12 s and is dropped, although the widget is meant to reconnect on a press. requestCommandRecovery() handles this state and the iOS intents already use it.",
+    "reason": "Already decided on this same head and the code is unchanged. The press only waits for isReadyForCommands and never calls requestCommandRecovery, so after a failed connection it times out and drops the command.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
     "line": 65
    },
    {
     "ids": [
-     "A2",
-     "B2"
+     "B2",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "HomeDetector keeps its last value in the background, and a new search leaves HOME in place until it settles on AWAY. The check for a value other than UNKNOWN therefore passes at once with a stale HOME after the user has left, and the press can go to a player at home. The new widgets.md says the widget obeys this setting.",
+    "reason": "Already decided on this same head. HomeDetector keeps its last value in the background, so waiting for anything but UNKNOWN accepts an old HOME before the new search finishes.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
     "line": 68
    },
    {
     "ids": [
-     "A3",
+     "A1",
      "B4",
-     "C1"
+     "C3"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "problem",
-    "reason": "While Android Auto or another projection host is active, the session callbacks act on localPlayer, but the widget shows nowPlayingPlayer and picks play or pause from it. If that is a remote player, the buttons control a different player than the one shown. It only happens with a car host connected, so it is a problem and not a critical.",
+    "reason": "Already decided as a problem on this same head. The session callbacks use the local player while a car host is active, but the widget shows nowPlayingPlayer and picks play or pause from it. This only happens with Android Auto or another media host connected.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
     "line": 78
    },
@@ -44,108 +44,122 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The only new tests cover the renderer and the pure state mapping. No test references WidgetPress, WidgetStore or NowPlayingWidgetUpdater, so the connect, wait and timeout logic and the clearing of saved data are untested.",
+    "reason": "Already decided on this same head. The new tests cover only rendering and the state mapping, not the press logic or the clearing of saved data.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
     "line": 45
    },
    {
     "ids": [
-     "B5",
-     "C3"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The observer is indeed never cancelled after the last widget is removed. The cost is some extra cover loads and small writes until the process ends, with no visible effect for the user.",
-    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
-    "line": 65
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The watcher does start on each resume without a widget, but it does no work while running, and drawClosed() returns at once when no widget is placed. Gating it would be a small cleanup.",
+    "reason": "The service does start on every resume without checking for widgets, but it does no work while running and drawClosed returns at once when there are none. The overhead is small.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AppPresence.kt",
     "line": 51
    },
    {
     "ids": [
-     "C4"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Blocking is deliberate and documented, because the process can be killed right after the callback. The work is a small properties file, a cover of at most 800 px and a widget update, and the render lock isn't held while a cover loads. Nothing shows a realistic freeze.",
-    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
-    "line": 83
-   },
-   {
-    "ids": [
-     "C5"
+     "A3",
+     "B5"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The previous cover does show with the new track until the new one loads, but it is replaced or cleared after the load. The media notification deliberately pairs new data with the last-known bitmap in the same way, so this is a short visual mismatch.",
+    "reason": "The observer is never cancelled after the last widget is removed, but the extra work is limited to track and cover changes and ends with the process. The next process start checks for widgets first.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+    "line": 65
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The blocking draw is deliberate, because the process can be killed right after the callback. It reads small files and a cover of at most 800 px, loads nothing from the network, and returns at once without widgets. Nothing shows a noticeable stall in normal use.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+    "line": 85
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The old cover is drawn with the new track while the new one loads, but this is temporary and cosmetic: the load replaces it, and a failed load shows the placeholder.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
     "line": 167
    },
    {
     "ids": [
-     "C6"
+     "A6"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The writes are unguarded and the scope has no exception handler, so a failed write would crash the app. It needs full or failing storage for very small files, which is rare in normal use.",
+    "reason": "The writes are not guarded and the scope has no exception handler, but a failure needs something like full device storage, which is outside normal use. Guarding them is an optional hardening.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetStore.kt",
     "line": 48
    },
    {
     "ids": [
-     "A4",
-     "C7"
+     "A7",
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers setPlayerFlash, component and placed sit above the non-private views() method.",
+    "reason": "The private helpers setPlayerFlash, component and placed sit above the non-private views method. This is an ordering nit with no effect on behavior.",
     "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetRenderer.kt",
     "line": 49
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Request a reconnect when a widget button is pressed after a failed connection.",
+    "raised_by": [
+     "review-5112290674",
+     "pullreview-6578202275"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Wait for a home or away result for the current network before sending a widget command.",
+    "raised_by": [
+     "review-5112290685",
+     "pullreview-6578202275"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Show and control the same player as the media session while Android Auto is connected.",
+    "raised_by": [
+     "review-5112290692",
+     "pullreview-6578202275"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add tests for widget presses that wait for a connection and for clearing the saved track and cover.",
+    "raised_by": [
+     "review-5112290696",
+     "pullreview-6578202275"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8264794969"
+   ]
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @turmacar! The code is clearly structured, but reconnecting and choosing the right player need a few fixes before this is ready.\n\n**Requested changes**\n\n1. [CRITICAL] After a failed connection, tapping the widget never triggers another connection attempt (see the comment on `WidgetPress.kt`).\n2. [PROBLEM] The widget can still control a player at home after the user leaves, even with \u201cOnly this device when away\u201d enabled (see the comment on `WidgetPress.kt`).\n3. [PROBLEM] With Android Auto connected, the widget can control a different player than the one it shows (see the comment on `WidgetPress.kt`).\n4. [PROBLEM] Tests are missing for handling button presses and clearing saved widget data (see the comment on `WidgetPress.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
-    "line": 65,
-    "body": "[CRITICAL] After a connection attempt fails, each tap waits 12 seconds and then drops the command because nothing asks the app to reconnect. Request a reconnect before waiting for the connection to be ready, as the iOS controls do.",
-    "suggestion": "        dataSource.apiClient.requestCommandRecovery()\n        dataSource.apiClient.isReadyForCommands.first { it }"
-   },
-   {
-    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
-    "line": 68,
-    "body": "[PROBLEM] The app remembers whether the user was home when it went into the background. If they've since left, a tap can reach a player at home before the new check finishes, even with \u201cOnly this device when away\u201d enabled. Wait for a result for the current network rather than accepting the last known result.",
-    "suggestion": null
-   },
-   {
-    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
-    "line": 78,
-    "body": "[PROBLEM] While Android Auto is connected, playback commands go to the phone, but the widget can show a remote player and choose whether to play or pause based on that player's state. Use the same player the media session controls both here and when updating the widget display.",
-    "suggestion": null
-   },
-   {
-    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
-    "line": 45,
-    "body": "[PROBLEM] The tests don't cover what happens when a tap has to wait for a connection or when the widget needs to clear the saved track and cover. Add tests that verify a tap after a failed connection triggers a reconnect and sends the command, and that a tap that times out doesn't send it. Also check that logging out and switching servers each clear the saved track and cover.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @turmacar! We appreciate you testing both widgets on your S24 and working through the feedback. The same four changes are still open on this commit, with no new requests.\n\n**Requested changes**\n\n1. [CRITICAL] After a failed connection, tapping the widget waits 12 seconds and then drops the command. In `WidgetPress.kt:65`, ask the app to reconnect before waiting for it to be ready.\n2. [PROBLEM] After the user leaves home, a tap can still control a player at home even with \u201cOnly this device when away\u201d enabled. In `WidgetPress.kt:68`, wait for the check on the current network to finish instead of using the last known result.\n3. [PROBLEM] With Android Auto connected, the widget can show one player while its buttons control another. In `WidgetPress.kt:78`, use the player the media controls actually target for both the widget display and the choice between play and pause.\n4. [PROBLEM] The tests don't cover button presses that wait for a connection or the clearing of saved widget data. Add tests for `WidgetPress.kt:45` that check a tap reconnects and sends the command after a failed connection, a timed-out tap sends nothing, and logging out or switching servers clears the saved track and cover.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -158,9 +172,9 @@
     "draft": null
    }
   },
-  "summary": "One critical: a widget press can't reconnect after a failed connection. Three problems remain: a stale home check, a player mismatch with Android Auto, and missing tests for the press logic and saved data."
+  "summary": "The four earlier requested changes, one of them critical, are still open on the same commit. The other findings are minor or rejected, and the author confirmed a test on a real Android phone."
  },
- "request_id": "mobile-app-1695-push-64bb0350bf86",
- "seconds": 129.01743102,
- "credits": 111.33156
+ "request_id": "mobile-app-1695-refresh-64bb0350bf86-2612312033",
+ "seconds": 66.00548319,
+ "credits": 56.43938
 }
