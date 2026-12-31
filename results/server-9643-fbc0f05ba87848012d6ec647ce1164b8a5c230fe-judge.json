@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Plex play counts stay set when a finished book is played again, so the last chapter still marks it finished even when an earlier chapter holds a newer position. The old album play count check had the same limit, so this is not a regression.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This needs a Plex track without any media or parts inside an audiobook, and nothing shows that happens in normal use. The position lookup that writes progress back to Plex also counts every track, so reading and writing use the same offsets. Finishing the book in Music Assistant marks the whole album as played.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 2354
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The chapter list and stream do skip tracks without media or parts, while this helper counts every track. It only matters when Plex lists a chapter without any media or parts, which is unlikely in normal use. The position sum and _find_track_for_position already counted all tracks before this PR.",
+    "reason": "The last chapter keeps its play count when a finished book is played again, so a newer saved position in an earlier chapter is still reported as finished and playback starts at zero. The old album play count check had the same limit, so this is not a regression.",
     "file": "music_assistant/providers/plex/__init__.py",
     "line": 2354
    }
@@ -28,22 +28,25 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A multi-file audiobook could restart from the beginning when some chapters had played but none held a saved position.",
+    "point": "Resume at the end of the last played chapter when chapters have played but none has a saved position, and add a test.",
     "raised_by": [
      "pullreview-6575188037",
      "review-5110029739"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6575853464"
+    ],
     "status": "addressed"
    },
    {
-    "point": "An unfinished audiobook could resume at its very end when the last chapter had played but an earlier one was skipped.",
+    "point": "Make sure an unfinished book with a skipped chapter never resumes at its very end, and add a test.",
     "raised_by": [
      "pullreview-6575853464",
      "review-5110482478"
     ],
     "settled_by": [
-     "issue-8259993273"
+     "issue-8259993273",
+     "pullreview-6576511849"
     ],
     "status": "addressed"
    }
@@ -54,7 +57,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @luismanuel001! The Plex audiobook resume fix and the conversion of local playback times to UTC look good. Both earlier requests are fixed, with tests for each case.\n\nWhen no chapter has a saved position, playback now resumes at the end of the last played chapter. A multi-file audiobook now counts as finished once the last chapter has played, so skipping an earlier chapter no longer leaves the book unfinished and resuming at the very end.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @luismanuel001! Both the fix for resuming Plex audiobooks and the conversion of Plex\u2019s local playback times to UTC look good. Both earlier requests are now addressed.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -68,9 +71,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: both earlier requested changes are fixed and tested. Two minor edge cases remain, and neither blocks the PR."
+  "summary": "No changes are needed: both earlier requests are fixed and tested. One minor limit remains when listening again to a finished book, and it existed before this PR."
  },
- "request_id": "server-9643-push-fbc0f05ba878",
- "seconds": 39.96723568099998,
- "credits": 36.53048
+ "request_id": "server-9643-refresh-fbc0f05ba878-2612311710",
+ "seconds": 30.561710557999987,
+ "credits": 33.84152
 }
