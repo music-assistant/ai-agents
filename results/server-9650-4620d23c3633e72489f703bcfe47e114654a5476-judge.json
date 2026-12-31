@@ -6,45 +6,45 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A1",
+     "B3",
+     "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The ending fade replaces the boundaries that used to get the mixer's standard crossfade, and it does that for every None return. When all candidates are rejected, the planner's own fallback crossfade or handoff is existing, separately documented behavior (streams README, Planner Pipeline) that this PR neither changes nor claims to replace.",
-    "file": "music_assistant/controllers/streams/smart_fades/planner/planner.py",
-    "line": 164
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with a parameter list, while the team asks for one line on private methods. This is style only.",
+    "file": "music_assistant/controllers/streams/smart_fades/ending.py",
+    "line": 145
    },
    {
     "ids": [
      "A2"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "The clamp is real, so the README's 'however soft it is' goes too far. It only affects a word below about 5% of the track's median energy (roughly 26 dB down) or the 0.02 floor, which is rare. The earlier review also asked to limit the vocal end to the audible audio.",
-    "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
-    "line": 446
+    "reason": "The comment gives the missing analysis as the reason for a standard crossfade, but the mixer now tries the ending fade first in that case. Only a test comment is affected.",
+    "file": "tests/controllers/streams/test_file_stream_crossfade.py",
+    "line": 125
    },
    {
     "ids": [
-     "A3",
-     "B1",
-     "C2"
+     "B1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helper _measure_levels has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
-    "file": "music_assistant/controllers/streams/smart_fades/ending.py",
-    "line": 146
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The planner's own 8 second fade or short handoff after a failed rescue pass is existing, documented behaviour that this PR doesn't change. The ending fade replaces the standard crossfade where the planner raises SmartFadeNotApplicable, such as when no candidate can be built, and the mixer handles that correctly.",
+    "file": "music_assistant/controllers/streams/smart_fades/planner/planner.py",
+    "line": 164
    },
    {
     "ids": [
      "B2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The comment says a smart crossfade without analysis is a standard crossfade, but the mixer now tries the ending fade first. Only the comment's explanation is outdated.",
-    "file": "tests/controllers/streams/test_file_stream_crossfade.py",
-    "line": 125
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The cutoff is 5% of the track's median energy, about 26 dB below it, with a minimum of 2% of the peak, so only a practically inaudible word is lost. Limiting the wait to audible audio is also what the earlier review asked for, and a test through the mixer covers a quiet last word at the very end.",
+    "file": "music_assistant/controllers/streams/smart_fades/helpers.py",
+    "line": 70
    },
    {
     "ids": [
@@ -52,7 +52,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The lead-in scan starts at chunk 0, and read_chunk_for_analysis raises AudioBufferDiscarded once that chunk is evicted. This needs a full, size-capped DSD or surround buffer that was read far ahead, and the boundary then safely gets the standard crossfade.",
+    "reason": "A full, size-capped buffer can evict its first chunk while the next track is read ahead, and reading chunk 0 then raises AudioBufferDiscarded. This needs DSD or surround audio with a small buffer, and the mixer catches the error and plays the standard crossfade, so playback continues.",
     "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
     "line": 362
    }
@@ -60,27 +60,31 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The next track can start over a quiet last word near the end of a song, because the full vocal padding was subtracted; use the unpadded vocal end and add a test.",
+    "point": "The next track can start over a quiet last word near the end of a song: use the end of the last vocal without padding, limit it to the audible audio, and add a test.",
     "raised_by": [
      "pullreview-6576090851",
      "review-5110678253"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6576254069"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8262175222"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The timing issue from the last review is fixed: the next track now waits for a quiet final word to finish, and a new test covers that case.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The earlier timing issue is fixed: the next track now waits for a quiet last word to finish, and a test covers that case.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker playing with smart crossfade enabled",
+   "device": "network speaker",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -89,9 +93,9 @@
     "draft": null
    }
   },
-  "summary": "No critical findings or problems remain, only minor ones, and the earlier last-word timing issue is fixed and tested. No test on a real device is confirmed yet."
+  "summary": "No critical bugs or problems, only three minor points. The earlier timing issue is fixed, and the author tested this commit on a WiiM Pro."
  },
- "request_id": "server-9650-issue-8259212339",
- "seconds": 122.62200300300003,
- "credits": 88.37478
+ "request_id": "server-9650-issue-8262176053",
+ "seconds": 73.79078697299997,
+ "credits": 70.28372
 }
