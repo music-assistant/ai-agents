@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "c3ae328a654e2e34416088cd6d05e5e30832bf82",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 215,
+   "explanation": "Rounding shifted timestamps to the original tag's precision loses fractional offsets. For example, `[offset:+500]` followed by `[00:12]Hello` produces `[00:12]Hello` instead of `[00:11.500]Hello`, putting the line fallback out of sync with the word document."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 71,
+   "explanation": "A malformed but valid YAML document containing a scalar such as `words: 1` raises TypeError here, discarding even the valid synchronized lyrics already retrieved by the provider. Validate that `words` is a list before iterating and retain the line-level fallback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 82,
+   "explanation": "The parser accepts documents containing only line text and no timed words as word-level lyrics. This makes `TrackLyrics.has_timed` stop further lookups even when the document has no usable timing; require at least one timed word, consistently with the enhanced LRC and OpenSubsonic parsers."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says only the first line timestamp is retained, but the implementation and repeat test expand every timestamp and shift the word timings. Update the docstring to describe that behavior."
+  }
+ ],
+ "request_id": "server-9263-push-c3ae328a654e",
+ "seconds": 28.750816752000006,
+ "credits": 53.84336
+}
