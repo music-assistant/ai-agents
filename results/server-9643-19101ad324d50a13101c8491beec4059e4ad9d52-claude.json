@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "19101ad324d50a13101c8491beec4059e4ad9d52",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 2368,
+   "explanation": "When someone listens again to a multi-file book they finished before, every chapter still has a play count, so this returns fully played even though a chapter has a saved position. `get_audiobook_resume_point` then returns 0, so if Plex has the newer timestamp the book starts over; the old album play count check had the same gap.",
+   "fix": "Consider treating a multi-file book with a saved chapter position as not fully played, and add a test where all chapters have played and one has a position."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The renamed private helper has one production caller, get_resume_position, which unpacks the new (fully_played, position) result. No reference to the old name remains in the repository.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 800
+  },
+  {
+   "fact": "Resume selection compares the provider's timestamp with the playlog's UTC timestamp and the newer one wins, so converting Plex's naive local times to UTC makes that comparison correct.",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 99
+  }
+ ],
+ "unread": [],
+ "summary": "The chapter completion check, the fallback to the end of the last played chapter and the UTC conversion look correct and are tested. One optional point remains about listening again to a finished multi-file book.",
+ "request_id": "server-9643-push-19101ad324d5",
+ "seconds": 68.61356760899997,
+ "credits": 79.72606
+}
