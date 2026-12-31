@@ -6,59 +6,77 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "B1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "prepareQueue returns false both on a 10 s timeout and on a newer Pause, with only an info log. PlayDispatcher and queueAction then skip the request without telling the user. Before this change the request was still sent, so a server rejection reached the user through errorBus.",
+    "reason": "This was already decided on this same head and the code is unchanged. When the 10 second wait runs out, prepareQueue returns false and both callers skip the request, leaving only an info log. The base code still sent the request, so the server could answer with an error.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
     "line": 527
    },
    {
     "ids": [
-     "A2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The queue worker drains only when isReady is true, which includes the phone's audio link, so a pause queued offline holds back a leader play until that link returns or 10 s pass. The ordering is deliberate and tested, and it needs a pause queued during an outage, so the effect is limited.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalCommandQueue.kt",
-    "line": 172
-   },
-   {
-    "ids": [
-     "A3",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The paragraph still says prepareQueue lifts the hold and waits for the connection. The code now waits first, lifts the hold only on success, and can cancel the play.",
-    "file": ".claude/architecture.md",
-    "line": 948
-   },
-   {
-    "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The pause mark is not checked again after disableRepeat, but the window is normally one short request and only applies to audiobooks. Before this change a Pause did not cancel a dispatched play at all, so this is a small remaining gap and not a regression.",
+    "reason": "The pause mark is not checked again after disableRepeat, so a Pause during that request does not stop the play. The window is one short request, for audiobooks only, right after the connection was found ready. The repeat request already came before play_media on the base branch, where a Pause cancelled nothing.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayDispatcher.kt",
     "line": 88
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It needs a Pause or Stop on the phone's own player between two identical taps on another player's queue while the first request is still running. That is not plausible in normal use, and the only effect is one repeated play request that the user did tap.",
+    "reason": "It needs a pause of the phone's own player between two identical taps on another player's queue while the first request is still running. That is not a plausible double tap in normal use, and the only effect is that the second tap is sent as a new request.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayDispatcher.kt",
     "line": 70
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The drain waits for isReady, which needs a connected local player, so a pause queued while the audio link is down keeps pending true and a leader play times out after 10 seconds. It only matters if the server keeps the disconnected phone in the group, which this repository does not show.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalCommandQueue.kt",
+    "line": 172
+   },
+   {
+    "ids": [
+     "B2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The paragraph still says prepareQueue lifts the hold and waits for the connection. The code now waits first, lifts the hold only on success and can cancel the play, as line 134 of the same file says.",
+    "file": ".claude/architecture.md",
+    "line": 948
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Work with the server on a better way to handle network changes instead of only adding logic to the app; there are also different opinions on what to do once the buffer runs dry.",
+    "raised_by": [
+     "issue-8241288155"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Tell the user through errorBus when a play is dropped because the phone's player isn't ready within 10 seconds, and keep cancellations by a newer Pause or Stop silent.",
+    "raised_by": [
+     "pullreview-6569146251",
+     "review-5105238760"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
@@ -67,19 +85,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @jetersen! The approach to recovering from network changes looks sound. This is close to ready, with one change needed.\n\n**Requested changes**\n\n1. [PROBLEM] If the phone takes too long to reconnect, a play request can fail without telling the user (see the comment on `LocalPlayerAdapter.kt`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt",
-    "line": 527,
-    "body": "[PROBLEM] If the phone's player isn't ready within 10 seconds, selecting a track from the library, the car or the queue does nothing, and only the log explains why. Previously, the request still went to the server, so the user could see an error if it failed. Please report the timeout through `errorBus`, but keep cancellations caused by a newer Pause or Stop silent.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @jetersen! The code is close to ready, with no new requested changes and one earlier change still open. We've yet to settle how the app and server should work together to handle network changes.\n\n**Requested changes**\n\n1. [PROBLEM] If the phone's player isn't ready within 10 seconds, a play request from the library, the car or the queue is dropped without telling the user. Please report the timeout through `errorBus` in `LocalPlayerAdapter.kt` at line 527, but keep cancellations caused by a newer Pause or Stop silent.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Android phone",
+   "device": "Android phone with Wi-Fi and mobile data",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -88,9 +99,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: a play that times out while the local player reconnects is dropped without telling the user. The rest of the change holds up, with only minor points."
+  "summary": "One earlier problem is still open: a play that times out while the phone reconnects is dropped without telling the user. A maintainer's concern about solving this together with the server is also open."
  },
- "request_id": "mobile-app-1693-push-89fab01e97c3",
- "seconds": 63.96609880200003,
- "credits": 67.15138
+ "request_id": "mobile-app-1693-refresh-89fab01e97c3-2612310206",
+ "seconds": 73.27825792399999,
+ "credits": 62.70694
 }
