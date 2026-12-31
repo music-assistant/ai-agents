@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4a3a9e385ef42ad87fae386663cb551acfb7e3ff",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 404,
+   "explanation": "If a worker is paired again while one of its links is between the handshake and the hello, this lookup by id finds the new record and accepts a link that proved only the old key. add_worker() can't close that link because it isn't in the pool yet, so the old key can still receive one track.",
+   "fix": "Keep the key the handshake used and drop the link when it differs from the current key of the worker."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/_demo_audio_analysis_provider/__init__.py",
+   "line": 84,
+   "explanation": "The demo provider explains takes_analysis_audio but not the new analysis_settings. A new provider that follows it and has a setting that changes its result would not send that setting to a worker, so the worker can't apply the user's choice.",
+   "fix": "Add a short point that says to list the config keys that change the result in analysis_settings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only Smart Fades and Sonic Analysis set takes_analysis_audio, and a worker is only considered behind that check, so Loudness and AcoustID keep running on the server as before.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 278
+  },
+  {
+   "fact": "Without a matching open link take() returns None and start_analysis continues on the existing local path, so servers without a paired worker behave as before.",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 393
+  },
+  {
+   "fact": "Sonic Analysis checks the session type before it touches its own fields in cancel(), so cancelling a session that runs on a worker, which holds the base session data, is safe.",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 348
+  },
+  {
+   "fact": "finalize() now removes a session only when it is still the one it finalized. Local sessions keep the same object during finalize, so they are still cleaned up.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 438
+  },
+  {
+   "fact": "Saving the streams settings keeps keys stored next to the config values, so the list of paired workers survives a settings change.",
+   "file": "music_assistant/controllers/config/core.py",
+   "line": 208
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: a narrow gap when a worker is paired again during its handshake, and the new analysis_settings missing from the demo provider. The earlier requests about the answer timeout, old links after pairing again, saving at once and handshake errors are all fixed and tested.",
+ "request_id": "server-9642-issue-8259369950",
+ "seconds": 116.78964691800002,
+ "credits": 117.01944
+}
