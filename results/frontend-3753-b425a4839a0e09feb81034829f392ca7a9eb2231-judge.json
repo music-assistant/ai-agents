@@ -6,61 +6,61 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The shared loader does reload the Discover row and the active top items tab on unfinished audiobook or podcast progress, though neither shows that listening time. The cost is small: at most four requests for the row and one for the table about every two minutes, only while active. Finished music tracks already trigger the same reload. An opt-in would be a nice refinement.",
-    "file": "src/composables/useStatistics.ts",
-    "line": 204
-   },
-   {
-    "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on the PR and declined by a maintainer: it needs the connection to drop during this one request, reopening the page fixes it, and LibraryAudiobooks.vue makes the same unguarded call.",
+    "reason": "Already raised on the PR and declined by a maintainer: it only happens if the connection drops during this one request, and reopening the page fixes it. LibraryAudiobooks.vue does the same lookup the same way.",
     "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
     "line": 139
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Showing the section when a request fails is deliberate, so the error is visible. A zero total would read as one minute, because formatTotalDuration has a one-minute floor, but only if a ranking request fails while the time series succeeds with zero-valued buckets. That is rare and cosmetic.",
+    "reason": "Showing the section when a request fails is deliberate, so the error is visible. The wrong one-minute total needs a partial failure together with zero-valued buckets and no listening, which is rare and clears on the next successful load.",
     "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
     "line": 162
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on the PR and declined by a maintainer: the chart shows whole minutes on purpose, so a day with under 30 seconds of listening rounds to 0.",
+    "reason": "Already raised on the PR and answered by a maintainer: the chart shows whole minutes on purpose, and a day with under 30 seconds of listening rounds to 0.",
     "file": "src/components/statistics/StatisticsAudiobooksSection.vue",
     "line": 179
    },
    {
     "ids": [
-     "C4"
+     "A4"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The cooldown is set at scheduling time and a finished item does not reset it, so the next progress refresh can come almost four minutes after the last reload. It needs an item to finish while a progress refresh is pending, that finish reloads the data itself, and the only effect is a short delay.",
+    "reason": "The timing is right: a finished item can cancel a scheduled progress refresh while its cooldown stays advanced. The finished item itself refreshes the data after 5 seconds, so the only effect is that later progress can show up to about two minutes later than intended.",
     "file": "src/composables/useStatistics.ts",
     "line": 215
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The shared loader does refresh the Discover row and the album, artist and playlist tabs on unfinished progress, which cannot change their play counts. The cost is small: at most four requests on Discover or one for the table every two minutes, only while the view is active. The cited standard is about fan-out for hidden content and timers that run while paused or hidden, which this is not.",
+    "file": "src/composables/useStatistics.ts",
+    "line": 204
    }
   ],
   "spec": [
    {
-    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time.",
+    "requirement": "Statistics per audiobook, podcast, author and narrator, and over time (frontend part).",
     "status": "met",
-    "evidence": "Frontend part: the requests are in src/composables/useStatistics.ts:97 and the section is in src/components/statistics/StatisticsAudiobooksSection.vue:1; covered by tests/components/statistics/StatisticsAudiobooksSection.test.ts and tests/composables/useStatistics.test.ts. The server part is music-assistant/server#9337."
+    "evidence": "src/components/statistics/StatisticsAudiobooksSection.vue:6 shows listening time over time, with the audiobook, podcast and author/narrator rankings at lines 26, 34 and 42; requests at src/composables/useStatistics.ts:97. Covered by tests/components/statistics/StatisticsAudiobooksSection.test.ts and tests/composables/useStatistics.test.ts."
    },
    {
     "requirement": "\"When you listen\" and \"Your week by the hour\" in listening time instead of plays, including radio.",
@@ -99,9 +99,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed; the frontend part of the first checklist item in music-assistant/backlog#696 is met. Only minor points remain."
+  "summary": "No changes are needed; only minor points remain. The frontend part of the first checklist item in the linked backlog item is met."
  },
- "request_id": "frontend-3753-push-b425a4839a0e",
- "seconds": 53.491124593999984,
- "credits": 46.27062
+ "request_id": "frontend-3753-refresh-b425a4839a0e-2612311530",
+ "seconds": 47.132715283999985,
+ "credits": 50.9217
 }
