@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c3ae328a654e2e34416088cd6d05e5e30832bf82",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 34,
+   "explanation": "The offset pattern only matches lowercase tags without spaces. A file with `[offset: 500]` or `[Offset:500]` has its tag stripped as an ID tag, but the offset is silently ignored, so both line and word lyrics stay out of sync.",
+   "fix": "Allow optional whitespace around the number and ignore case, as `_OFFSET` in `music_assistant/providers/feiniu_music/lyrics.py` does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several timestamps keeps only the first one, but the function returns a copy for every timestamp with shifted word timings. This misleads callers.",
+   "fix": "Say that a line with several timestamps is repeated for each one, with its word timings shifted to match."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/README.md",
+   "line": 390,
+   "explanation": "This paragraph still says that a dormant group derives \"all of the features above\" from its members. That list now includes `ACCURATE_TIME`, which line 382 says a dormant group never reports.",
+   "fix": "Exclude `ACCURATE_TIME` from that sentence."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The AI radio caller, which unpacks the result of `metadata.get_track_lyrics`, now takes three items. The only other internal caller, music_quiz, ignores the return value.",
+   "file": "music_assistant/providers/ai_radio/rendering.py",
+   "line": 811
+  },
+  {
+   "fact": "FeiNiu applies offsets itself and drops the offset tags it recognizes before normalizing its synced lyrics, so the shared helper does not apply the offset a second time.",
+   "file": "music_assistant/providers/feiniu_music/lyrics.py",
+   "line": 83
+  },
+  {
+   "fact": "`normalize_lrc_lyrics` drops the offset tag from its output, so normalizing stored lyrics again on a later library update does not shift them twice.",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 67
+  },
+  {
+   "fact": "`ACCURATE_TIME` is copied only from the active output protocol, so an idle linked Sendspin output does not add it to a player.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 1080
+  },
+  {
+   "fact": "A sync group takes `ACCURATE_TIME` only from its current sync leader, so members and dormant groups do not add it.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 217
+  },
+  {
+   "fact": "`API_SCHEMA_VERSION` goes from 149 to 150 in the diff, so the bump for the new lyrics format is intact. `schema.json` does not list this constant, so the base number comes from the diff.",
+   "file": "music_assistant/constants.py",
+   "line": 75
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found; the word-level lyrics parsing, storage and provider support look sound. Three minor points remain: offset tag variants that are ignored, an outdated docstring and a contradictory README sentence.",
+ "request_id": "server-9263-push-c3ae328a654e",
+ "seconds": 116.52460469100001,
+ "credits": 116.50062
+}
