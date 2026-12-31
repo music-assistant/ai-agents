@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4620d23c3633e72489f703bcfe47e114654a5476",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 362,
+   "explanation": "`_get_lead_in` always starts at chunk 0, but on a flow stream the prefetcher may already have read up to 45 seconds of the next track. A full, size-capped buffer (DSD or surround, about 47 seconds for DSD64 on the balanced preset) can then have evicted chunk 0, so `AudioBufferDiscarded` is raised, a warning without a reason is logged and the boundary gets the standard crossfade.",
+   "fix": "Catch `AudioBufferDiscarded` in `_get_lead_in` and return 0.0, so only the silence skip is lost and the ending fade still plays. Add a test with a buffer whose first chunk is gone."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/ending.py",
+   "line": 145,
+   "explanation": "The docstring of the private `_measure_levels` spans several lines and has a parameter list, while private helpers should have a one-line docstring.",
+   "fix": "Keep only the first line of the docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only a `StandardCrossFade` is reported as the standard mode, so an ending fade is reported as smart crossfade, which a new test confirms.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 699
+  },
+  {
+   "fact": "The flow stream shortens the incoming window only for a `StandardCrossFade`. An ending fade keeps its full window, which the mixer reads as it arrives, so the transition doesn't wait for all of it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3780
+  },
+  {
+   "fact": "The new `right_padding` parameter defaults to the padding used before, so the standard crossfade keeps the same audio after the last vocal.",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 397
+  },
+  {
+   "fact": "The ending fade is only tried inside the smart crossfade branch, so an explicit standard crossfade and a voice over are unchanged.",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 112
+  },
+  {
+   "fact": "The skipped silence counts in the incoming track's share of the mix, so both stream paths report the right position after an ending fade.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 726
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: the ending fade is lost when the start of the next track has already left a size-capped buffer, and one private docstring is too long. The earlier point about a quiet last word near the end is fixed and has a test.",
+ "request_id": "server-9650-issue-8259212339",
+ "seconds": 154.219096273,
+ "credits": 123.72516
+}
