@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d15209dcccc30d48c70ed0decbcc47101adb72ce",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1152,
+   "explanation": "A player in a Sendspin group gets its metadata from `_now_playing()`, which still sends None for a missing album, artist or cover. A Jivelite player in a group therefore still gets the nulls its Now Playing screen fails on, for example when a live source starts before it reports a track, or on a track without an album.",
+   "fix": "Use `media.album or \"\"`, `media.artist or \"\"` and `self.protocol.player_artwork_url(media.image_url) or \"\"` here too, and add a bridge test for media without them."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The metadata sync skips a stream owned by the Sendspin bridge, so the new live source updates cannot overwrite the bridge's own metadata.",
+   "file": "music_assistant/providers/squeezelite/player.py",
+   "line": 483
+  },
+  {
+   "fact": "A live source's media uses the session's source URI, the same URI the stream is started with, so the item_id check matches the source and skips announcements.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 1358
+  },
+  {
+   "fact": "The player's position prefers the one the live source reports over the stream's elapsed time, so the new position lookup returns the position in the track when the source reports one.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 879
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: players in a Sendspin group still get null for a missing album, artist or cover. The changes for a player on its own look correct, and the edited test matches the intended new behavior.",
+ "request_id": "server-9627-issue-8246897826",
+ "seconds": 66.790886831,
+ "credits": 85.52918
+}
