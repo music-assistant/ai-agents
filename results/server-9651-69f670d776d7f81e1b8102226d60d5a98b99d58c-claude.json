@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "69f670d776d7f81e1b8102226d60d5a98b99d58c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/README.md",
+   "line": 102,
+   "explanation": "The file list under Core Components names analysis_link.py and analysis_workers.py, but not the new analysis_pairing.py and analysis_worker_settings.py, so the overview of the package is incomplete.",
+   "fix": "Add a line for each of the two new files next to analysis_workers.py."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/analysis_worker_settings.py",
+   "line": 94,
+   "explanation": "Any difference in analysis_version gives the \"update\" state, whose text says to update the worker. When the worker was updated first and the server is the older one, that sends the user to the wrong machine.",
+   "fix": "Make the text neutral, such as \"Update Music Assistant on both machines\", as the unsupported protocol message does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "AnalysisLink.connect() now also gives up after 10 seconds when the server does not answer the WebSocket upgrade. Nothing in music_assistant/ calls connect() yet, only the tests do, so no existing caller relied on the longer wait.",
+   "file": "music_assistant/controllers/streams/analysis_link.py",
+   "line": 509
+  },
+  {
+   "fact": "The new pair route and its pending requests are released with the pool, which the analysis controller closes on every stop and reload, so a reload can register the route again.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 511
+  },
+  {
+   "fact": "The worker pool is created in the constructor of the analysis controller, which the streams controller creates in its own constructor, so get_config_entries() can read the pool before setup has run.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 340
+  },
+  {
+   "fact": "The config controller already accepts config entries as the result of a core action and adds the default entries and the translation owner, so the new handle_config_action() of the streams controller fits the existing contract.",
+   "file": "music_assistant/controllers/config/core.py",
+   "line": 177
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: the README file list misses the two new modules, and the version mismatch text can point the user to the wrong machine. No blocking problems found in the pairing exchange, the approval or the settings.",
+ "request_id": "server-9651-issue-8264582377",
+ "seconds": 163.347601129,
+ "credits": 134.61336
+}
