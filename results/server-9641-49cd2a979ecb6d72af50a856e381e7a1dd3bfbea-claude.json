@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "49cd2a979ecb6d72af50a856e381e7a1dd3bfbea",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 371,
+   "explanation": "The comment says both rebuilds read every analysis row in the library, but the Character rebuild now lists only the ids and reads just the new and changed analyses.",
+   "fix": "Reword it, for example: \"Both rebuilds go over all analyses in the library, so they run as their own task\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The id column is AUTOINCREMENT and analyses are stored with INSERT OR REPLACE, so a track that is analysed again always gets a new, higher id. Comparing ids therefore finds every replaced analysis.",
+   "file": "music_assistant/controllers/streams/audio_analysis_database.py",
+   "line": 73
+  },
+  {
+   "fact": "The new analysis_ids argument of iter_audio_analysis_rows is keyword-only and defaults to None, which still runs the original query over all rows. The only production caller is the Character index rebuild, which passes the ids.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1575
+  },
+  {
+   "fact": "get_audio_analysis_count is unchanged, so its remaining caller, get_coverage, is not affected by the plugin moving to the combined count and latest id query.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1691
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a comment that no longer matches the Character rebuild. The replacement, clean-up and save order logic holds up, and the new tests cover it.",
+ "request_id": "server-9641-issue-8254915210",
+ "seconds": 132.772460143,
+ "credits": 112.24514
+}
