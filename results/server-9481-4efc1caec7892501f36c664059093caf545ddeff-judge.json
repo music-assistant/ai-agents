@@ -1,0 +1,116 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "4efc1caec7892501f36c664059093caf545ddeff",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The fallback warning logs str(err), which holds up to 200 characters of the service's own error text. That text can quote the request, such as a validation error that echoes its input. The AI controller README says only the engine uid and the error's class name are logged. A leaked API key is unlikely: the warning is only logged after chat completions accepted the same key. The impact is a short text in the local log, so this is not critical.",
+    "file": "music_assistant/providers/openai_compatible/helpers.py",
+    "line": 169
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The model is only remembered after chat completions accepted the same prompt. A prompt that is too long or breaks a content policy would normally be refused there too, which raises before anything is remembered. No realistic prompt-specific case was shown that only the search request refuses.",
+    "file": "music_assistant/providers/openai_compatible/helpers.py",
+    "line": 172
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A model can run several searches for one answer. When at least one completed, the required search did take place and the answer can rest on it. Failing the clip because another search failed would throw away usable answers. The case where no search completed does raise and is tested.",
+    "file": "music_assistant/providers/openai_compatible/helpers.py",
+    "line": 179
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers sit between public tests, while the repository's convention puts private functions at the bottom of the file, where most of this file's helpers already are.",
+    "file": "tests/providers/openai_compatible/test_provider.py",
+    "line": 1183
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Run the reworked version against the live Azure endpoint with an `allow` and a `force` segment.",
+    "raised_by": [
+     "issue-8257843543"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Take the `/responses` address part out of the documentation PR.",
+    "raised_by": [
+     "issue-8257843543"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Fall back to chat completions when an API key gets a 401 or 403 from `/responses`, and update the 401 test.",
+    "raised_by": [
+     "review-5110712542"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Log a warning with the model and the reason when a model is no longer asked to search the web.",
+    "raised_by": [
+     "review-5110712547"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @davidfi01! The approach is sound, and requests that don't ask for a web search still work as before. Both earlier requests are fixed: the provider now falls back to chat completions when `/responses` rejects an API key, and it logs a warning when it stops asking a model to search the web.\n\n**Requested changes**\n\n1. [PROBLEM] The new warning can write part of a user's prompt to the log (see the comment on `helpers.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/openai_compatible/helpers.py",
+    "line": 169,
+    "body": "[PROBLEM] When the service refuses a search request, this warning logs up to 200 characters of its error message, which can include part of the user's prompt. The AI controller README says we log only the engine ID and the type of error. Use a fixed explanation with the HTTP status instead, such as \u201cthe endpoint refused the search request (404)\u201d.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: the fallback warning logs the service's error text, which can quote the prompt. Both earlier requested changes are fixed; a maintainer's requests for a live run and a docs update are still open."
+ },
+ "request_id": "server-9481-push-4efc1caec789",
+ "seconds": 55.089552086,
+ "credits": 44.0861
+}
