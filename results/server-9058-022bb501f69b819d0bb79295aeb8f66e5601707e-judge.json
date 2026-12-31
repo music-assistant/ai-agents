@@ -1,0 +1,154 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "022bb501f69b819d0bb79295aeb8f66e5601707e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "`ssl=True` only drops the http addresses plexapi builds itself; each connection's own `uri` is returned without a scheme check. A custom access URL or a server with secure connections off can be listed with an `http://` remote `uri`, which then gets the token unencrypted. The new test only covers the addresses plexapi builds.",
+    "file": "music_assistant/providers/plex/helpers.py",
+    "line": 675
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A rejected login is indeed reported as unreachable. But plex.tv checks the account token and lists the server right before these attempts, so an invalid token or withdrawn share normally fails earlier with its own error. What remains is a rare case with a misleading message.",
+    "file": "music_assistant/providers/plex/helpers.py",
+    "line": 344
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A read timeout does escape this handler and ends setup, but it needs plex.tv or a server that just answered to stall. The handler already had this gap for address setups, and the user can start setup again.",
+    "file": "music_assistant/providers/plex/setup_flow.py",
+    "line": 100
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only the name is shown, but two servers with the same name on one account is uncommon. Owned servers are listed first, and the user can go through setup again to pick the other one.",
+    "file": "music_assistant/providers/plex/setup_flow.py",
+    "line": 190
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The loop stops at the first success, so later failures are not logged. This only affects debug logging.",
+    "file": "music_assistant/providers/plex/helpers.py",
+    "line": 341
+   },
+   {
+    "ids": [
+     "A2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Discovery only runs when manual entry is the first choice, so switching to it after a failed server shows an address form without the discovered address. The user can still type it.",
+    "file": "music_assistant/providers/plex/setup_flow.py",
+    "line": 87
+   },
+   {
+    "ids": [
+     "A3",
+     "B5",
+     "B6",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/providers/plex/helpers.py",
+    "line": 599
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Test the server list, an owned and a shared server, and a 16/44 and a 24/96 FLAC through Relay at Original quality. The author tested an owned server through Relay with MP3/AAC; the shared server and both FLAC cases are untested.",
+    "raised_by": [
+     "issue-8254089563"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Require HTTPS for remote and Relay connections so the Plex token is never sent unencrypted over the internet. The http addresses plexapi builds are now skipped, but a remote address that plex.tv itself lists as http is still used.",
+    "raised_by": [
+     "review-5109214346",
+     "pullreview-6574184193"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Catch only the expected errors when loading the account's servers, instead of every exception.",
+    "raised_by": [
+     "review-4955950091",
+     "pullreview-6383539201"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the parsers free of network requests and load full metadata in batches in the callers.",
+    "raised_by": [
+     "review-4954705168",
+     "pullreview-6382133575"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @Breezyslasher! The approach is sound and well tested, but the HTTPS fix only covers HTTP addresses that plexapi builds itself. Both earlier changes are in place: loading the server list now catches only expected errors, and the parsers no longer make network requests.\n\n**Requested changes**\n\n1. [CRITICAL] Music Assistant can still send the Plex login token unencrypted over the internet when plex.tv lists a remote or Relay address over HTTP (see the comment on `helpers.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/plex/helpers.py",
+    "line": 675,
+    "body": "[CRITICAL] The HTTPS setting filters out HTTP addresses that plexapi builds itself, but not those supplied directly by plex.tv. If a server has a custom HTTP address or secure connections turned off, Music Assistant can still send the Plex login token unencrypted over the internet. Keep only remote and Relay addresses that start with `https://`, and add a test where plex.tv supplies an `http://` address as the remote connection's `uri`.",
+    "suggestion": "    remote_urls: list[str] = [\n        url\n        for url in resource.preferred_connections(ssl=True, locations=[\"remote\", \"relay\"])\n        if url.startswith(\"https://\")\n    ]"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical remains: a remote Plex address listed as http still gets the token unencrypted. The maintainer's request to test a shared server and FLAC through Relay is also still open."
+ },
+ "request_id": "server-9058-push-022bb501f69b",
+ "seconds": 100.06062312399996,
+ "credits": 76.23464
+}
