@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fbd1d38e4ddc9f5e9b929aec8e9cb4fadb86b249",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/constants.py",
+   "line": 675,
+   "explanation": "The comment still says the options of the crossfade mode setting depend on smart fades availability. With this change both options are always offered and only the default depends on the server.",
+   "fix": "Say that only the default depends on whether smart crossfade uses the analysis."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Smart mode can now be active without the analysis. The mixer only builds a planned fade where the analysis is used, and otherwise builds the ending fade, with the standard crossfade as fallback.",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 105
+  },
+  {
+   "fact": "Smart Shuffle checks that the analysis is used as well as that smart fades are active, so it does not order tracks by an analysis the server does not use. The batch scheduling and the managed pool have the same check.",
+   "file": "music_assistant/controllers/player_queues/smart_shuffle.py",
+   "line": 103
+  },
+  {
+   "fact": "The new wait in the read ahead cannot block the handover: the replay sets the playing event before it awaits the read that is still in flight.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1100
+  },
+  {
+   "fact": "Only the read ahead of the flow stream passes a playing event. Every other buffer reader keeps the default of None and never waits on it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2840
+  },
+  {
+   "fact": "The Raumfeld player already skips its timed announcement whenever crossfade is enabled, so smart fades being active on more servers does not change it.",
+   "file": "music_assistant/providers/raumfeld/player.py",
+   "line": 2115
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a comment about the crossfade mode setting is out of date. No problems found in the fade window, the read ahead or the callers of the changed code.",
+ "request_id": "server-9656-issue-8267282626",
+ "seconds": 131.74559586,
+ "credits": 130.25176
+}
