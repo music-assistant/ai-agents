@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-12-31T04:19:58.992759+00:00",
+ "last_run_at": "2026-12-31T05:17:48.402949+00:00",
  "prs": {
   "frontend#2615": {
    "repo": "frontend",
@@ -6064,27 +6064,38 @@
    "head_sha": "8cc8ec078b3a211fd310b465c1035b873b84f34c",
    "base": "dev",
    "size": "S",
-   "reviewed_head_sha": null,
-   "verdict": null,
+   "reviewed_head_sha": "8cc8ec078b3a211fd310b465c1035b873b84f34c",
+   "verdict": "not ready yet",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
+   "badges": [],
+   "open_points": [
+    {
+     "point": "Merging would downgrade music-assistant-models below the version dev already uses; close the PR as superseded or keep the newer pin in both dependency files.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    }
    ],
-   "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-31T03:32:17Z",
+   "posted": "https://github.com/music-assistant/server/pull/9561#pullrequestreview-6570280519",
+   "request_id": "server-9561-push-8cc8ec078b3a",
+   "reviewed_at": "2026-12-31T04:34:32Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": [],
    "backlog": [],
    "planned": [],
@@ -6583,118 +6594,28 @@
    "title": "Statistics: allow users to hide tracks from their statistics",
    "author": "dmoo500",
    "draft": false,
-   "head_sha": "4a8428f44fc2c9025b43c21878d7655edb35d97e",
+   "head_sha": "947ad83aff9074a476103549ed45155fd5ff15ed",
    "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "4a8428f44fc2c9025b43c21878d7655edb35d97e",
-   "verdict": "not ready yet",
+   "size": "XL",
+   "reviewed_head_sha": null,
+   "verdict": null,
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": {},
+   "schema": null,
    "auto_approved_at": null,
    "badges": [
-    "spec 11/11"
+    "not reviewed on this head"
    ],
-   "open_points": [
-    {
-     "point": "Move the write commands out of the statistics/ group or link the FastMCP policy change that allows them there.",
-     "raised_by": [
-      "Bot-MArley",
-      "Bot-MArley"
-     ],
-     "team": false
-    },
-    {
-     "point": "Resolve the hidden list once per query or share timings for a large history with a sizeable hidden list.",
-     "raised_by": [
-      "Bot-MArley"
-     ],
-     "team": false
-    },
-    {
-     "point": "Removing a hidden track from the library must not make its service plays count again.",
-     "raised_by": [
-      "Bot-MArley",
-      "Bot-MArley"
-     ],
-     "team": false
-    },
-    {
-     "point": "Test both MCP tools, including that each one rejects non-track items.",
-     "raised_by": [
-      "Bot-MArley"
-     ],
-     "team": false
-    }
-   ],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [
-    {
-     "requirement": "A hidden list per user in the music database (schema migration), which stores the media type.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/music/database.py:368 creates the table on every start; the schema version is raised to 78 in music_assistant/controllers/music/constants.py:31"
-    },
-    {
-     "requirement": "Commands to hide a track, bring it back and list what is hidden, for the signed-in user only, under library.write.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/statistics/hidden_tracks.py:36, 73 and 140; test_statistics_api_registration_is_unchanged checks the scopes. Restoring through a different linked service has a gap, listed as a requested change."
-    },
-    {
-     "requirement": "A track can be hidden whether or not it is in the library, and stays hidden when it is added later or played from another source.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/statistics/queries.py:16; tests/controllers/statistics/test_controller.py:1947, 2095 and 2151"
-    },
-    {
-     "requirement": "Every statistics command leaves out each user's hidden tracks, also when it combines several users.",
-     "status": "met",
-     "evidence": "The filter matches the playing user in music_assistant/controllers/statistics/queries.py:19 and is used in queries.py, rankings.py and time_series.py; tests/controllers/statistics/test_controller.py:1862 covers combined users"
-    },
-    {
-     "requirement": "The seasonal wrap leaves out hidden tracks, and a user's cached wraps are dropped when they hide a track or bring one back.",
-     "status": "met",
-     "evidence": "The wrap uses the filtered queries, and both commands call forget_cached in music_assistant/controllers/statistics/hidden_tracks.py; tests/controllers/statistics/test_controller.py:2216"
-    },
-    {
-     "requirement": "A hidden track also stops counting for its artists, album, genre and release year, in plays over time and in the week by the hour.",
-     "status": "met",
-     "evidence": "The filter is in TRACK_HISTORY_CTE and TRACK_ARTISTS_CTE (music_assistant/controllers/statistics/queries.py:149 and 205) and in music_assistant/controllers/statistics/time_series.py:122, 324 and 362"
-    },
-    {
-     "requirement": "The list follows a merge of library items, and goes when its user is deleted.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/music/media/base.py:5114 and music_assistant/controllers/webserver/auth.py:2060"
-    },
-    {
-     "requirement": "The MCP server offers the hide and bring-back commands as writes, not under the read-only statistics family.",
-     "status": "met",
-     "evidence": "music_assistant/providers/mcp_server/tools.py:272 and 286 register separate tools with Scope.LIBRARY_WRITE. The FastMCP provider is no longer in this repository (music_assistant/controllers/community_catalog/constants.py:19)."
-    },
-    {
-     "requirement": "Tests: hidden for one user and not another, several users combined, a track outside the library, a track added to the library after it was hidden, bringing a track back, a merge, a deleted user.",
-     "status": "met",
-     "evidence": "tests/controllers/statistics/test_controller.py:1834, 1862, 1947, 1966, 2043 and 2151. The merge test only covers both tracks being hidden, listed as a requested change."
-    },
-    {
-     "requirement": "Plays stay in the play history, and statistics/play_history stays as it is.",
-     "status": "met",
-     "evidence": "music_assistant/controllers/statistics/history.py:63 reads the history without the filter, and hiding deletes no plays"
-    },
-    {
-     "requirement": "The Discover rows that sort on the library's play counts are not touched.",
-     "status": "met",
-     "evidence": "The PR changes no Discover row code or library play counts"
-    }
-   ],
-   "posted": "https://github.com/music-assistant/server/pull/9576#pullrequestreview-6563711734",
-   "request_id": "server-9576-push-4a8428f44fc2",
-   "reviewed_at": "2026-12-30T17:09:19Z",
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": [],
