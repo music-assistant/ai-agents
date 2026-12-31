@@ -6,54 +6,54 @@
   "decisions": [
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "No plausible way for a worker to raise in normal use: failures from get_stream_details are caught and skip the track, and _run_background_streaming_for_track catches timeouts and every other Exception per track. Cancelling the scan cancels all workers through gather. The gather call itself was already there before this PR.",
-    "file": "music_assistant/controllers/streams/audio_analysis.py",
-    "line": 1798
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The lookup does run on the event loop, but only once per server run because the result is cached, and only when a background scan starts its first process. It checks a few PATH directories for one small binary, which is far too short to disturb playback.",
-    "file": "music_assistant/helpers/process.py",
-    "line": 887
-   },
-   {
-    "ids": [
      "A1",
-     "B3",
-     "C2"
+     "B2",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The four new private helpers have multi-line docstrings with parameter lists, where the review guidelines ask for one line on private methods. This is style only.",
+    "reason": "The four new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods. This is style only.",
     "file": "music_assistant/controllers/streams/audio_analysis.py",
     "line": 2940
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "On a host with four or more cores a stored value of 1 becomes Slow, which still analyzes two tracks at once. The effect is limited: Slow keeps each track at about four times playback speed and the scan's ffmpeg processes now run at low priority.",
+    "reason": "On a host with 4 or more cores, a stored concurrency of 1 becomes Slow, and Slow still analyzes two tracks at once. The effect is small: each track stays paced at about four times playback speed and ffmpeg runs at low priority. The description says lower values become Slow, but not that the track count goes up.",
     "file": "music_assistant/controllers/config/migrations.py",
     "line": 3138
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Failures don't normally reach gather: stream detail errors are caught in _run_one, and timeouts and analysis errors are caught per track in _run_background_streaming_for_track. Cancelling the scan does cancel all workers. The base code used the same plain gather.",
+    "file": "music_assistant/controllers/streams/audio_analysis.py",
+    "line": 1865
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The lookup does run on the event loop, but it is only a few file checks along PATH, and the result is cached for the life of the server. It runs only when a process is started at lowered priority, so a noticeable stall in playback is not realistic.",
+    "file": "music_assistant/helpers/process.py",
+    "line": 887
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Give other tasks a turn after each scanned track, even when the track is skipped because its file source is offline.",
+    "point": "Give other tasks a turn after each track in the scan loop, even when the track is skipped.",
     "raised_by": [
-     "review-5104700076",
-     "pullreview-6568517114"
+     "pullreview-6568517114",
+     "review-5104700076"
     ],
     "settled_by": [
      "pullreview-6568718994"
@@ -67,7 +67,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The Analysis speed setting, the conversion of existing settings, the limits on processor use and the lower priority for background scans are all well tested.\n\nThe earlier issue is fixed: the scan now gives other tasks a chance to run after every track, even when it skips one because a file source is offline. A test covers this too.\n\nWe have no further changes to request. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The new speed setting, the conversion of existing settings and the safeguards that give playback priority all look sound.\n\nThe earlier issue is fixed: the scan now gives other tasks a chance to run after every track, even when it skips one. A test covers this too.\n\nWe have no further changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -81,9 +81,9 @@
     "draft": null
    }
   },
-  "summary": "No critical issues or problems remain, only minor points. The earlier event loop point is fixed and tested."
+  "summary": "No critical findings or problems remain, only minor points. The earlier event loop issue is fixed and covered by a test."
  },
- "request_id": "server-9621-issue-8250964583",
- "seconds": 47.491916540000034,
- "credits": 51.6647
+ "request_id": "server-9621-refresh-349191f2f59f-2612311010",
+ "seconds": 40.23512408299996,
+ "credits": 49.19788
 }
