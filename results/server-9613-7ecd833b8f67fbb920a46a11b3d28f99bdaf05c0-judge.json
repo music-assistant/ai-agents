@@ -6,26 +6,37 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B2",
-     "C3"
+     "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The new private method _search_upnp_network has a multi-line docstring with a parameter list, while the team keeps private-method docstrings to one line. The same point holds for _create_broadcast_socket in the Plex announcer.",
-    "file": "music_assistant/controllers/discovery/controller.py",
-    "line": 738
+    "decision": "rejected",
+    "severity": null,
+    "reason": "A picked network gives exactly one source address, so the search is limited to it. None is only passed when no single network applies, and the library then searches every network, as it did before this PR. An extra search packet on a virtual network doesn't stop any speaker from being found, and no realistic failure is shown.",
+    "file": "music_assistant/providers/sonos_s1/provider.py",
+    "line": 132
    },
    {
     "ids": [
-     "A2",
-     "C4"
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The household scan is indeed not limited to the picked network, but this PR didn't change it. It only fills the default of an advanced setting, which the user can change. Picking the wrong household needs an S1 household on a network other than the picked one, which is rare.",
+    "file": "music_assistant/providers/sonos_s1/provider.py",
+    "line": 219
+   },
+   {
+    "ids": [
+     "A3",
+     "A4",
+     "B2",
+     "C1",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method _create_broadcast_socket has a multi-line docstring with a parameter list; its first line is enough.",
-    "file": "music_assistant/providers/plex_connect/gdm.py",
-    "line": 161
+    "reason": "Both new private methods, `_search_upnp_network` and `_create_broadcast_socket` in `music_assistant/providers/plex_connect/gdm.py`, have multi-line docstrings with parameter lists. The review guidelines treat that as a minor style point.",
+    "file": "music_assistant/controllers/discovery/controller.py",
+    "line": 738
    },
    {
     "ids": [
@@ -33,50 +44,32 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The Provider Integration section covers only the manifest subscriptions and callbacks, and doesn't mention the new public search_upnp_devices() for a one-off search. Nice to have; the method's own docstring explains its use.",
+    "reason": "The Provider Integration section covers only searches declared in the manifest and doesn't mention the new public `search_upnp_devices()`. The method's own docstring already explains its use, so this is optional.",
     "file": "music_assistant/controllers/discovery/README.md",
     "line": 37
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "With several networks the search passes no interface address, which is what the code did before this PR, so nothing gets worse. Also searching a virtual network does no harm in normal use, as no speakers answer there. The single picked network is respected, and a test covers both cases.",
-    "file": "music_assistant/providers/sonos_s1/provider.py",
-    "line": 132
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The household scan is indeed not limited to the picked network. It only supplies the default of an advanced setting, and it can only pick a wrong household when separate S1 households are on different networks of the same server. That is rare, and the user can set the household ID.",
-    "file": "music_assistant/providers/sonos_s1/provider.py",
-    "line": 219
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Give a Plex app on another network an address it can reach in the /resources answer.",
+    "point": "Give a Plex app an address it can reach in the `/resources` answer when it is on a different network from the players.",
     "raised_by": [
      "pullreview-6568176959"
     ],
     "settled_by": [
-     "issue-8239146169"
+     "issue-8239146169",
+     "pullreview-6568257870"
     ],
     "status": "addressed"
    },
    {
-    "point": "Document in the streams README when to use get_announce_ips().",
+    "point": "Document in the streams README when to use `get_announce_ips()`.",
     "raised_by": [
      "pullreview-6568176959"
     ],
     "settled_by": [
-     "issue-8239146169"
+     "issue-8239146169",
+     "pullreview-6568257870"
     ],
     "status": "addressed"
    }
@@ -89,7 +82,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good, and both earlier requests are now addressed.\n\nPlex apps now get back the address they used to reach `/resources`, with the published address as a fallback. The streams README also explains when to use `get_announce_ips()` for announcements and `get_source_ips()` for player discovery.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good, and both earlier requests are addressed. Plex apps now get a reachable address from `/resources`, and the streams README explains when to use `get_announce_ips()`.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -103,9 +96,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: both earlier points are fixed, and only minor findings remain. The author tested on real hardware, but not with a real Sonos S1 speaker, Raumfeld speaker, Plex app or VBAN sender."
+  "summary": "No changes are needed: only minor points remain, and both earlier requested changes are fixed. The author tested on real devices, but not on a real Sonos S1 speaker, Raumfeld speaker, Plex app or VBAN sender."
  },
- "request_id": "server-9613-issue-8239146169",
- "seconds": 53.53946058,
- "credits": 49.62782
+ "request_id": "server-9613-issue-8239327244",
+ "seconds": 59.83072622599997,
+ "credits": 52.10822
 }
