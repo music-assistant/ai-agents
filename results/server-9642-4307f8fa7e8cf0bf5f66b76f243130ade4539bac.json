@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "4307f8fa7e8cf0bf5f66b76f243130ade4539bac",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 309,
+   "explanation": "The pairing implementation stops at an internal add_worker() method with no production caller. The required code-based pairing request and settings approval flow are missing, so users cannot pair a worker."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 278,
+   "explanation": "Worker selection happens only after provider initialization, but Smart Fades and Sonic Analysis still enforce local hardware requirements during setup, and Sonic Analysis still loads its CLAP model then. Hosts that cannot run these providers locally therefore cannot use them through a worker as required."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 167,
+   "explanation": "A worker that continues answering WebSocket heartbeats but never returns an analysis result leaves finalize() waiting indefinitely. The chunk hang guard does not cover finalization, so the session and its link remain occupied and prevent idle model unloading; bound the result wait and close the stalled link without recording an analysis failure."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/analysis_workers.py",
+   "line": 317,
+   "explanation": "Pairing an existing worker ID replaces its key without closing connections authenticated with the previous key, leaving those links eligible to receive new tracks. Revoke the previous connections on replacement and ensure an in-progress handshake still belongs to the current pairing before admitting it to the pool."
+  }
+ ],
+ "request_id": "server-9642-issue-8257865222",
+ "seconds": 26.72341402699999,
+ "credits": 43.28676
+}
