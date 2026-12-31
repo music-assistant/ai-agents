@@ -1,0 +1,146 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "eb858ed50c5cad52e7ed22a4c06386802968b8d3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "config.set() without immediate=True only schedules the save after DEFAULT_SAVE_DELAY (5 seconds), so a crash in that window loses a new key or brings an unpaired worker's key back. The recorded standard asks for rotated secrets to be saved immediately.",
+    "file": "music_assistant/controllers/streams/analysis_workers.py",
+    "line": 433
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The try block covers the key lookup, the Noise setup, reading the message and sending the reply, so a dropped connection or a code defect is also reported as not paired. The caller logs only the generic handshake message at debug level. connect() has a broad catch as well. This goes against the recorded standard on specific exceptions.",
+    "file": "music_assistant/controllers/streams/analysis_link.py",
+    "line": 133
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The demo provider explains takes_analysis_audio but not analysis_settings, which such a provider needs when a setting changes its result. This is a documentation gap; the attribute is documented on the base class.",
+    "file": "music_assistant/providers/_demo_audio_analysis_provider/__init__.py",
+    "line": 84
+   },
+   {
+    "ids": [
+     "B1",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "add_worker() replaces the key without closing the links opened with the old one, and take() can still pick those idle links. remove_worker() does close them. It is not critical: nothing in production calls add_worker() yet, it needs an id that is paired again, and a link only gets anonymous mono analysis audio.",
+    "file": "music_assistant/controllers/streams/analysis_workers.py",
+    "line": 335
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR description says this only prepares the server and that a worker can only be paired once the next steps land. The pairing request and its approval are outside this PR.",
+    "file": "music_assistant/controllers/streams/analysis_workers.py",
+    "line": 327
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The PR presents itself as preparation, with later steps to follow, and does not claim to load providers on hosts that cannot run them. That backlog item is outside this PR, and existing setup behavior is unchanged.",
+    "file": "music_assistant/models/audio_analysis_provider.py",
+    "line": 279
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Encrypted link on the web port of the server",
+    "status": "met",
+    "evidence": "music_assistant/controllers/streams/analysis_workers.py:310 registers the route on the webserver; music_assistant/controllers/streams/analysis_link.py:110 does the Noise handshake. Covered by test_wrong_key_or_unknown_id_ends_at_the_handshake."
+   },
+   {
+    "requirement": "Pair request with a code, approved in the settings",
+    "status": "not-applicable",
+    "evidence": "The PR description says a worker can only be paired once the next steps land."
+   },
+   {
+    "requirement": "A track goes to a free worker, otherwise the server analyses it itself",
+    "status": "met",
+    "evidence": "music_assistant/models/audio_analysis_provider.py:279 and music_assistant/controllers/streams/analysis_workers.py:359. Covered by test_session_on_a_worker_stores_the_result_of_a_local_run and test_worker_with_another_analysis_version_is_not_used."
+   },
+   {
+    "requirement": "A host that cannot run a provider loads it for use with a worker",
+    "status": "not-applicable",
+    "evidence": "The PR only prepares the server and does not list this among what it covers; it is left for a later step."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Limit how long the server waits for a worker's analysis result after the end of the audio.",
+    "raised_by": [
+     "review-5110403860",
+     "pullreview-6575740961"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! The encrypted connection and handover of tracks to a free worker work as intended and are well tested. Three small changes remain.\n\nThe earlier request is fixed: the server now limits how long it waits for results after sending the last of the audio, and there's a test for that timeout. Pairing through settings and loading providers on machines that can't run them can wait for the next steps.\n\n**Requested changes**\n\n1. [PROBLEM] After pairing a worker again, the server can still send tracks over connections opened with its old key (see the comment on `analysis_workers.py`).\n2. [PROBLEM] A server crash can undo a recent pairing or bring back a removed worker (see the comment on `analysis_workers.py`).\n3. [PROBLEM] The server reports dropped connections and unexpected errors as if the worker weren't paired (see the comment on `analysis_link.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/analysis_workers.py",
+    "line": 335,
+    "body": "[PROBLEM] Pairing the same worker ID again replaces its key but leaves its existing connections available for new tracks. Close those connections before replacing the pairing, just as you do when removing a worker.",
+    "suggestion": "        for connection in self.connections_of(worker_id):\n            connection.close()\n        self._workers[worker_id] = worker"
+   },
+   {
+    "file": "music_assistant/controllers/streams/analysis_workers.py",
+    "line": 433,
+    "body": "[PROBLEM] The server waits five seconds before saving, so a crash during that time can lose a new pairing or let a removed worker reconnect with its old key. Pass `immediate=True` to [save the change straight away](https://github.com/music-assistant/server/pull/4882#discussion_r3634243924), and update the stand-in for `_Config.set()` in `test_analysis_workers.py` to accept that argument too.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/analysis_link.py",
+    "line": 133,
+    "body": "[PROBLEM] If the connection drops while the server sends its reply or something goes wrong setting up encryption, the server reports that the worker isn't paired. [Catch only the specific errors](https://github.com/music-assistant/server/pull/3096#discussion_r2768368356) that indicate a wrong key or invalid message, and handle connection failures separately so unexpected errors remain visible. Narrow the catch in `connect()` on line 187 too.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Covers the encrypted worker link on the web port and handing a track to a free worker, with the server as fallback. Pairing through the settings and loading providers on hosts that cannot run them follow later.",
+    "draft": null
+   }
+  },
+  "summary": "Three problems to fix: old links survive re-pairing, worker keys are saved with a delay, and the handshake catches too broadly. The parts of the backlog item this PR covers are met, and the earlier timeout request is fixed."
+ },
+ "request_id": "server-9642-issue-8258604179",
+ "seconds": 104.24034221800002,
+ "credits": 74.12454
+}
