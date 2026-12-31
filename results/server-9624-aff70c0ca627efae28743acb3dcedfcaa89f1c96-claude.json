@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "aff70c0ca627efae28743acb3dcedfcaa89f1c96",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/tidal/streaming.py",
+   "line": 143,
+   "explanation": "When Tidal answers an Atmos edition with its stereo track, also with the switch off, the stream carries an id that none of the library track's mappings have. `fill_in_mapping_audio_format` (source_selection.py:527) then no longer stores the real stream format, and `get_track_audio_metadata` (audio_analysis.py:1097) doesn't find the BPM and key measured during that play.",
+   "fix": "Keep loudness under the answered track's id, but let the format update and the analysis lookup find the mapping that was requested, or note this limitation in the PR description."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/tidal/api_client.py",
+   "line": 183,
+   "explanation": "The docstrings of the private methods `_request` and `_handle_response` grew from one line to several lines with a parameter list, and both repeat the same text. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Restore the one-line docstrings and, if needed, explain `retry_api_error` in a short comment where the error is raised."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A container's generation is the sum of its own count and the count for all containers. Both only go up, so either kind of invalidation still stops an overtaken fill or extension from being kept.",
+   "file": "music_assistant/controllers/music/listing_cache.py",
+   "line": 343
+  },
+  {
+   "fact": "Equal version tokens return a match before the conflict tokens are checked, so two copies of the same Atmos mix still match. Only pairs with different versions are now kept apart.",
+   "file": "music_assistant/helpers/compare.py",
+   "line": 1241
+  },
+  {
+   "fact": "`retry_api_error` defaults to True and only the Atmos playback request passes False, so all other Tidal requests keep their retries.",
+   "file": "music_assistant/providers/tidal/api_client.py",
+   "line": 181
+  },
+  {
+   "fact": "When the Atmos request gives up on a rate limit, the shared cooldown makes the stereo fallback fail at the throttler before it is sent, so suppressing RetriesExhausted does not send requests into a rate limit.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 424
+  },
+  {
+   "fact": "`delete_supplied_loudness` only deletes rows of the provider_loudness domain for the given provider, so measured loudness and other analysis are kept.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 1023
+  },
+  {
+   "fact": "Play reports are still registered under the requested track's id, which matches the mapping id that `on_played` receives, so the changed stream id does not break them.",
+   "file": "music_assistant/providers/tidal/streaming.py",
+   "line": 128
+  }
+ ],
+ "unread": [],
+ "summary": "No critical issues or problems found. Two minor points: a stereo answer for an Atmos edition no longer updates that edition's stored format or analysis, and two private docstrings are longer than the guidelines allow.",
+ "request_id": "server-9624-issue-8253467329",
+ "seconds": 171.464538993,
+ "credits": 184.51166
+}
