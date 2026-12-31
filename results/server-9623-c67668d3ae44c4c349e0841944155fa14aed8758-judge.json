@@ -6,55 +6,117 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_start_app_passkey_sign_in is a private method with a multi-line docstring and a parameter list, while the review guidelines ask for one line on private methods. It is style only and changes no behaviour.",
+    "reason": "The new private method _start_app_passkey_sign_in has a multi-line docstring with a parameter list, which the team's review guidelines name as a minor style point. It has no effect on behavior.",
     "file": "music_assistant/controllers/webserver/auth.py",
     "line": 3406
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The one-line comment explains why this branch returns before the auth provider lookup that every other pending sign-in goes through. The call to finish_app_sign_in does not make that clear by itself.",
+    "reason": "The comment explains why this branch returns before the auth provider lookup that every other sign-in goes through. The call itself doesn't show that, so the comment is useful.",
     "file": "music_assistant/controllers/webserver/auth.py",
     "line": 4052
    }
   ],
   "spec": [
    {
-    "requirement": "Mobile app: sign in with a passkey of app.music-assistant.io through a page of the remote app, like every other sign-in method (the server part, which this PR covers).",
+    "requirement": "server: the mobile app signs in with a passkey of app.music-assistant.io over Remote Access through that page (music-assistant/server#9623)",
     "status": "met",
-    "evidence": "music_assistant/controllers/webserver/auth.py:3403 starts the sign-in and returns the address of the page, and auth.py:4051 verifies the answer in auth/exchange after the PKCE check. Covered by test_the_app_signs_in_through_the_page_of_the_remote_app in tests/controllers/webserver/test_passkey_sign_in.py."
+    "evidence": "music_assistant/controllers/webserver/auth.py:3403 starts the sign-in and _complete_exchange in the same file finishes it; covered by test_the_app_signs_in_through_the_page_of_the_remote_app in tests/controllers/webserver/test_passkey_sign_in.py"
    },
    {
-    "requirement": "Mobile app: the page of the remote app and the browser sheet in the app itself.",
+    "requirement": "What we build: sign in with a passkey on the Music Assistant account in every browser, on the remote app and on installs with their own HTTPS domain, and in the mobile and desktop app",
     "status": "not-applicable",
-    "evidence": "The PR covers the server part only and links music-assistant/app.music-assistant.io#6 for the page."
+    "evidence": "The PR says it is part of the item. It covers only the server side of the mobile app over Remote Access, which is marked separately."
    },
    {
-    "requirement": "Docs for passkeys.",
+    "requirement": "models: PasskeyInfo and SignInOptions.passkey_rp_id",
     "status": "not-applicable",
-    "evidence": "The PR says it is part of the backlog item, which tracks the docs in separate music-assistant.io PRs."
+    "evidence": "Done in music-assistant/models#550."
    },
    {
-    "requirement": "The models, server and frontend items that are already ticked on the backlog item.",
+    "requirement": "server: webauthn_credentials, register a passkey, list, rename and delete, RP ID rules",
     "status": "not-applicable",
-    "evidence": "Delivered by the earlier PRs that the backlog item links."
+    "evidence": "Done in music-assistant/server#9489."
+   },
+   {
+    "requirement": "server: sign in with a passkey, passkeys count for the policy and last-method guards",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/server#9490."
+   },
+   {
+    "requirement": "server: a sign-in page on the server's own HTTPS address",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/server#9502."
+   },
+   {
+    "requirement": "frontend: Passkeys card in the profile",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/frontend#3810."
+   },
+   {
+    "requirement": "frontend: \"Sign in with a passkey\" on the login page",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/frontend#3815."
+   },
+   {
+    "requirement": "frontend: \"Music Assistant account\" as the first row on the Sign-in methods settings page",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/frontend#3816."
+   },
+   {
+    "requirement": "frontend: the login page offers your passkey at the username field, without a click",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/frontend#3847."
+   },
+   {
+    "requirement": "frontend: after a sign-in with a password, offer once to add a passkey",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/frontend#3848."
+   },
+   {
+    "requirement": "frontend: the login page opens the passkey prompt by itself in a browser that used a passkey for the server before",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/frontend#3862."
+   },
+   {
+    "requirement": "frontend: on a touch screen the login page leaves the focus to your tap",
+    "status": "not-applicable",
+    "evidence": "Done in music-assistant/frontend#3864."
+   },
+   {
+    "requirement": "portal: a page of the remote app that asks for the passkey and hands the answer to the mobile app",
+    "status": "not-applicable",
+    "evidence": "Separate work in music-assistant/app.music-assistant.io#6."
+   },
+   {
+    "requirement": "mobile app: \"Sign in with Passkey\" over Remote Access, in the browser sheet",
+    "status": "not-applicable",
+    "evidence": "Separate work in music-assistant/mobile-app#1691."
+   },
+   {
+    "requirement": "docs",
+    "status": "not-applicable",
+    "evidence": "Separate work in music-assistant/music-assistant.io#1510, #1520 and #1526."
    }
   ],
   "human_points": [],
   "hardware": {
    "needed": false,
-   "evidence": []
+   "evidence": [
+    "issue-8239691035"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. It meets the server requirements for mobile passkey sign-in in music-assistant/backlog#196, and the tests cover the sign-in flow.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. It meets the server requirements for mobile passkey sign-in over Remote Access in music-assistant/backlog#196, and the tests cover both successful sign-ins and cases where the server should refuse them.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -64,13 +126,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server part of the mobile app sign-in with a passkey of app.music-assistant.io over Remote Access (music-assistant/backlog#196). The page of the remote app, the app itself and the docs are separate.",
+    "covers": "The server part of music-assistant/backlog#196 that lets the mobile app sign in with a passkey of app.music-assistant.io over Remote Access.",
     "draft": null
    }
   },
-  "summary": "No requested changes; one optional docstring remark was confirmed as minor. The server part of the linked backlog item is met."
+  "summary": "No requested changes; the server requirement of music-assistant/backlog#196 is met. Only one minor docstring style point was confirmed."
  },
- "request_id": "server-9623-issue-8239230933",
- "seconds": 29.68443237699998,
- "credits": 38.529
+ "request_id": "server-9623-issue-8239691849",
+ "seconds": 34.085728032000006,
+ "credits": 38.32476
 }
