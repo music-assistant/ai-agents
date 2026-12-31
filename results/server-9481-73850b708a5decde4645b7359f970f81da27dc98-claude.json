@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "73850b708a5decde4645b7359f970f81da27dc98",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/openai_compatible/helpers.py",
+   "line": 162,
+   "explanation": "Only `RequestRefusedError` falls back to chat completions, but `_request` raises `LoginFailed` for 401/403, which is also what a restricted API key that may use chat completions but not `/responses` can get. AI Radio's `allow` and `force` sections worked with such a key and would now fail on every render; repeated errors also make the shared engine back off for other features and pause the breaks.",
+   "fix": "Also catch `LoginFailed` here and try chat completions. A key that is really invalid fails there too, so it still raises and the model isn't remembered. Update the 401 test case to match."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`web_search` is a new keyword that defaults to \"disabled\", and that mode still calls `ai_query` with the same arguments. Only AI Radio passes another mode, so AI search, the troubleshooter, playlist metadata, smart playlists and the music quiz behave as before.",
+   "file": "music_assistant/controllers/ai/controller.py",
+   "line": 158
+  },
+  {
+   "fact": "The base `ai_query_with_web_search` delegates to `ai_query` with the same query and engine id, so plugins that don't override it, such as Home Assistant, answer as before.",
+   "file": "music_assistant/models/plugin.py",
+   "line": 200
+  },
+  {
+   "fact": "`RequestRefusedError` is a subclass of `InvalidDataError`, so the image generation fallbacks and the AI controller's check for a refused request still catch a 4xx error.",
+   "file": "music_assistant/providers/openai_compatible/helpers.py",
+   "line": 46
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a key that may not use the Responses API makes AI Radio's web search sections fail instead of falling back to chat completions. Callers that don't ask for a search are unaffected.",
+ "request_id": "server-9481-issue-8258992018",
+ "seconds": 72.83091116599999,
+ "credits": 70.92504
+}
