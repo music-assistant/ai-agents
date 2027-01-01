@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "fef36867d3d1452a5ba751c0e530204b53d652d3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4627,
+   "explanation": "Every ItemMapping is resolved through get_item before any reporting limit is applied, so a single bulk request can trigger an unbounded number of provider lookups. Bound remote resolution or require full items for large batches."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4757,
+   "explanation": "Foreground bulk commands swallow provider failures and report them only to a background-task context that does not exist for ordinary API calls. In particular, marking items unplayed can return success despite failed synchronization, leaving them played on the next listing."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4678,
+   "explanation": "The unplayed limit counts every mapped item even when the provider ignores its media type. For example, Yandex Music only reports audiobooks, yet selecting 51 tracks from that provider rejects the entire operation; count only reports the provider handles."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 328,
+   "explanation": "Filtering the entire podcast listing runs without yielding to the event loop, contrary to the repository's cooperative iteration requirement. Use a loop with await asyncio.sleep(0) per episode."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4626,
+   "explanation": "The resolution comprehension does not suspend for full media items because _resolve_playlog_item returns them immediately, which is precisely the path used for marking older episodes. Yield cooperatively on each iteration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/gpodder/client.py",
+   "line": 248,
+   "explanation": "gPodder accepts unlimited batches, but both timestamp assignment and serialization traverse the complete episode list without suspending. Build the payload in one cooperative loop to avoid blocking playback on large podcasts."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4614,
+   "explanation": "The new private _mark_items method has a multiline docstring with a parameter list rather than the required single-line private-method docstring."
+  }
+ ],
+ "request_id": "server-9493-push-fef36867d3d1",
+ "seconds": 35.972739622000006,
+ "credits": 50.82124
+}
