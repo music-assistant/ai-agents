@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a6b7489921961cecac6b27b05ee635bc021d782c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 540,
+   "explanation": "The internal clock synchronizes before this non-immediate watcher is installed, while the lyrics watcher initially moves the sheet offscreen. Opening lyrics during paused playback, or receiving word lyrics while the position stays unchanged, can leave the sheet blank until playback resumes. Synchronize after building the rows as well as when the position changes."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 60,
+   "explanation": "The timing checks accept a start on any word, but the row builder only considers the first word. A line with an untimed opening token and a timed second word is discarded entirely, even when it caused word mode to activate."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 61,
+   "explanation": "Dropping every line without a timestamp leaves an entirely untimed word-only document empty. The viewer selects this document when no plain or LRC lyrics exist, so it reports no lyrics despite having readable text. Preserve those lines as a static fallback."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 140,
+   "explanation": "When a word has no end and the immediately following token has no start, its highlight extends to the line end instead of the next timed word. Since findActiveWord returns the first match, subsequent timed words never light up. Find the next available word start instead."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 70,
+   "explanation": "A line containing only untimed word tokens still gets word spans whenever another line enables word mode. Every token on that active line is consequently dimmed and none can highlight, rather than retaining the normal line-level highlight."
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 1051,
+   "explanation": "When metadata is empty, successfully fetched line lyrics are withheld until the optional word lookup finishes. A slow word lookup delays otherwise usable lyrics, and a skipped track still triggers the second request because the generation check comes afterward. The same issue occurs in PartyDashboardView.vue at line 618."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 590,
+   "explanation": "The metadata selection, word lookup, error handling, generation checks and metadata updates duplicate the fullscreen player's loading logic. The repository requires shared stateful component logic in a composable; extracting the track lookup would keep both views consistent."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/views/PartyDashboardView.test.ts",
+   "line": 618,
+   "explanation": "The new tests hand-roll queue items and tracks and cast them to never, bypassing type checking. Use the repository's typed queueItem and track fixtures as required by the testing guidelines."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "usePlayerClock is an unused alias of accurateTime in production; both views consume only accurateTime and LyricsViewer passes its own wordMode to the elapsed-time composable. Remove the redundant return value and its misleading comment."
+  }
+ ],
+ "request_id": "frontend-3677-push-a6b748992196",
+ "seconds": 33.376396461,
+ "credits": 60.28152
+}
