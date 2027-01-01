@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "50c948aaf2b7a45a6bd2b218097923a1613f3f4a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 426,
+   "explanation": "The library branch of the new `search()` override copies the query cleanup from `MediaControllerBase.search()` and the `search_raw`, sort, query and localized-fallback steps from `library_items()`, only to swap the filter conditions. Share the query path (for example a private helper that takes the conditions) so that later changes to genre search don't have to be made in both places.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 1514,
+   "explanation": "The as-tagged branch repeats the exact `EXISTS` clause of the `elif hide_empty:` branch a few lines below, nested inside another `if`/`else`. Setting `hide_empty = True` up front when it is None and `use_genre_tags_as_is` is on would reuse the existing branch and remove the duplicate SQL.",
+   "principle": "Prefer the simplest solution that works, and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "server-9662-push-50c948aaf2b7",
+ "seconds": 44.36537839399999,
+ "credits": 60.2294
+}
