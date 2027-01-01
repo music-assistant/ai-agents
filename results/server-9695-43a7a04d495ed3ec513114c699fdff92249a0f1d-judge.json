@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "It needs the device to report the next stream's URI without a title, artist or album. Nothing in the code or tests shows that at a track change: the enqueued stream is always handed over with DIDL metadata whose title falls back to the URL. The branch that keeps the old media is there for a stream play_media just started, and play_media has already set that stream's URI. With metadata present, the URI and the position are published together, which the new test checks.",
+    "reason": "Nothing in the code shows the speaker naming the next stream without its metadata. The enqueue call hands over the next URL together with DIDL metadata whose title is never empty (it falls back to the URL), so the media and the position normally change in the same update. The maintainer's 14 song changes on a real WiiM Pro with this commit showed title and time changing together every time. If the metadata did come late, only the shown time would be off until the next update.",
     "file": "music_assistant/providers/wiim/player.py",
     "line": 393
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new test class puts its private helpers above the public test methods, while the repository's convention is public first and private at the bottom. It has no effect on behaviour.",
+    "reason": "The two private test helpers are above the public test methods, while the repository's instructions put private methods at the bottom. It is style only, and the method order check doesn't cover tests.",
     "file": "tests/providers/wiim/test_player.py",
     "line": 1332
    }
@@ -28,22 +28,26 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The test for another app's session should check that the time is still 58 seconds right after the event, before the position update.",
+    "point": "The test for another app's session should check that the time is still 58 seconds right after the event, before the next position update.",
     "raised_by": [
      "pullreview-6586171408",
      "review-5119004666"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6586201641"
+    ],
     "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8293278182"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The fix looks good. The test for playback from another app now checks that the time is still 58 seconds right after the track change, before the next position update, as requested.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The fix looks good. Your tests on the WiiM Pro confirm that the title and playback time now change together, both with and without crossfade.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -57,9 +61,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed, and the earlier test request is fixed. A test of this change on a real WiiM speaker is not confirmed yet."
+  "summary": "No changes are needed. The fix is sound, the earlier test request is addressed, and the author tested this commit on a real WiiM Pro."
  },
- "request_id": "server-9695-issue-8291438233",
- "seconds": 41.743550261999985,
- "credits": 44.0975
+ "request_id": "server-9695-refresh-43a7a04d495e-2701012312",
+ "seconds": 43.29325663200001,
+ "credits": 44.42376
 }
