@@ -1,0 +1,86 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b774045cb3b6007bb5a66476d9a8fbb0387ad2cd",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 220,
+   "explanation": "The front is stretched by the edge width but never shifted back by half of it, so the fill runs up to 2.4 characters ahead and the first letters light up at once when a line starts. For \"Hello \" (1-2 s) and \"world\" (from 3 s), the front sits at about 7.3 of 11 characters during the rest, so the \"w\" is already lit a second early; the test at tests/components/LyricsViewer.test.ts:306 now expects this, where the old one expected no lit word.",
+   "fix": "Subtract EDGE_CHARS / 2 from front, so the edge starts at 0 and ends exactly at the line's end. Add a test for how far the next word is lit during a rest."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 799,
+   "explanation": "Each word is now an inline-grid, which the browser's bidirectional text layout treats as a neutral box instead of text. No text direction is set on the line, so the words of Hebrew or Arabic word lyrics are laid out left to right, in reversed reading order; the 90deg gradient also fills each of those words from its end.",
+   "fix": "Set dir=\"auto\" on the lyric line and reverse the gradient direction for right-to-left lines."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 505,
+   "explanation": "This computed returns a new array on every clock tick and the template reads it, so the whole viewer, with every line and word of the song, re-renders at about 60 fps, even during rests. The old code compared word indexes to avoid exactly that, and the viewer also runs on slow Cast and Android TV devices.",
+   "fix": "Move the active line's words into a small child component that alone reads the position, so only that line updates per frame."
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": null,
+   "explanation": "The PR changes how lyrics look but its description has no screenshots or video, which the project requires for every UI change (https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327).",
+   "fix": "Add before and after screenshots or a short video, including phone width."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 15,
+   "explanation": "The blur is also applied to podcast transcripts, which this component treats as prose to read rather than lyrics to sing along to. The next lines are blurred by default, and all lines are before the first one becomes active, so reading ahead gets harder.",
+   "fix": "Only add the blur class when isTranscript is false."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 148,
+   "explanation": "The viewer was the only user of findActiveWord. It and isWordActiveAt are now only reached from tests.",
+   "fix": "Remove both functions and their tests."
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 845,
+   "explanation": "The description says this setting blurs and dims distant lines, but the dimming is always on. Turning the setting off only removes the blur.",
+   "fix": "Drop \"and dim\" from the description."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 798,
+   "explanation": "The new word rules put layout such as grid, white-space, max-width and pointer-events in scoped CSS, while the project standard is Tailwind utilities first.",
+   "fix": "Use utilities for the layout. Keep the transparent text color in CSS, because an !important utility would override the inline highlight color."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The word sweep only applies in word mode, which needs both the precise player clock and word timings; otherwise rows are built without words and keep the plain line rendering.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 229
+  },
+  {
+   "fact": "The viewer's props are unchanged, so its callers in PlayerFullscreen.vue and PartyDashboardView.vue need no edits. All of them get the blur by default.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 234
+  },
+  {
+   "fact": "Exempting the two new preferences from the reload is safe, because getPreference returns a computed value that follows the stored user preferences.",
+   "file": "src/composables/userPreferences.ts",
+   "line": 193
+  }
+ ],
+ "unread": [],
+ "summary": "Four problems: the fill runs ahead into unsung words, right-to-left word lyrics are laid out in reversed order, the whole viewer re-renders every frame, and the PR has no screenshots. There are also four minor points.",
+ "request_id": "frontend-3898-push-b774045cb3b6",
+ "seconds": 174.17574013499998,
+ "credits": 95.54252
+}
