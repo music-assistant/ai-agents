@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "The expiry check tests the requested position, but the refresh passes the original start position. If the old buffer still holds that start, `_get_stream_details` returns the same expired details and `get_buffer` opens a new source on the old URL. This needs a player that seeks by itself more than 20 seconds past the buffered audio, on expired details, while the start is still buffered. That seek used the old URL before this PR too, so it is a gap in the fix, not a regression.",
+    "reason": "Already decided as a problem on this same head, and the code is unchanged. The expiry check uses the requested position, but the refresh passes the original start, so the fast path can return the expired details when that start is still buffered. It needs expired details and a seek well past the buffered audio, so it is not critical.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 5425
    },
@@ -21,7 +21,7 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "On the first attempt `last_capacity_error` is None, so a failed refresh re-raises MediaNotFoundError, RateLimited or RetriesExhausted. `get_queue_item_stream` only catches AudioError around `get_audio_buffer`, and `_write_item_stream` also only catches AudioError. `stream_error`, `report_source_failure` and `raise_on_error=False` are therefore all skipped. Before this PR an expired URL failed as an AudioError and was handled. No added test covers a failing refresh.",
+    "reason": "Already decided as a problem on this same head, and the code is unchanged. A failed first refresh is re-raised as is, while get_queue_item_stream only catches AudioError around get_audio_buffer, so other provider errors skip the source-failure handling and raise_on_error=False.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 5423
    },
@@ -31,34 +31,38 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The stored loudness is loaded into the old details before `get_audio_buffer` runs, and nothing loads it again after a refresh replaces them. A measured track from a provider that sends no loudness can then start at an estimated gain. Playback still works.",
+    "reason": "The stored loudness is loaded into the old stream details before get_audio_buffer, and is not loaded again when the refresh replaces them. A provider that sends no loudness can then start a measured track at an estimated gain. This only affects the starting volume after an expired refresh.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 2694
+    "line": 5423
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Handle provider errors during a refresh like other playback source failures, and add a test where the refresh fails.",
+    "raised_by": [
+     "review-5118913849"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Use the requested position to decide whether the buffer can be reused during a refresh, keep the original playback start, and add a test for this seek.",
+    "raised_by": [
+     "review-5118913856"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @mmalina! This is the right approach to the playback issue. There are two cases where refreshing an expired stream still needs work.\n\n**Requested changes**\n\n1. [PROBLEM] A failed refresh can bypass the queue\u2019s usual handling of playback failures (see the comment on `audio.py`).\n2. [PROBLEM] Seeking past the buffered audio can still make the player use an expired URL (see the comment on `audio.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5423,
-    "body": "[PROBLEM] If the provider can\u2019t find the track, limits requests or runs out of retries during a refresh, the queue won\u2019t mark the track as failed or count it towards the limit that stops playback. The error also gets passed on even when the caller asked not to receive it. Handle these errors like other playback source failures and add a test where the refresh fails.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/controllers/streams/audio.py",
-    "line": 5417,
-    "body": "[PROBLEM] This check uses the position the player requested, but the refresh on line 5425 uses the original playback start instead. If that start is still buffered, seeking beyond the buffered audio can open the expired URL again. Use the requested position to decide whether to reuse the buffer, keep the original playback start on record and add a test for this seek.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @mmalina! This is the right approach to the playback issue. Both changes requested earlier on this commit are still open, and we have no new requests.\n\n**Requested changes**\n\n1. [PROBLEM] If the provider can't find a track, limits requests or runs out of retries during a refresh, the queue doesn't count the track as failed and passes the error on even when asked not to. In `music_assistant/controllers/streams/audio.py:5423`, handle these errors like other playback source failures and add a test where the refresh fails.\n2. [PROBLEM] Seeking beyond the buffered audio can reopen an expired URL because the refresh checks whether the original playback start is still buffered instead of the position the user requested. In `music_assistant/controllers/streams/audio.py:5425`, use the requested position to decide whether to reuse the buffer, keep the original playback start on record and add a test for this seek.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -71,9 +75,9 @@
     "draft": null
    }
   },
-  "summary": "The fix addresses the expired Tidal manifest. Two problems remain: a failed refresh is not handled as a source failure, and a seek beyond the buffer can still open the expired URL."
+  "summary": "The fix takes the right approach, but two problems already raised on this commit are still open: failed refreshes bypass the failure handling, and some seeks can reuse an expired URL. There are no new requested changes."
  },
- "request_id": "server-9696-push-e68bb45c0af2",
- "seconds": 138.61241398099997,
- "credits": 106.24532
+ "request_id": "server-9696-refresh-e68bb45c0af2-2701012109",
+ "seconds": 44.56403703299999,
+ "credits": 44.75916
 }
