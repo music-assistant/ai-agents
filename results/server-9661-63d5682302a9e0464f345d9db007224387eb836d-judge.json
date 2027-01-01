@@ -1,0 +1,132 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "63d5682302a9e0464f345d9db007224387eb836d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A3",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The raw-tag probes compare LOWER(name) while the scanner matches exclusions on the normalized search_name, and they ignore genre_media_item_exclusion. Tracks whose only tag is excluded never get a mapping, so the probe can keep returning True after the scan and block online genres for an item that inherits nothing. This needs an excluded genre, so it is not critical.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 771
+   },
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The mapped and raw counts are indeed separate, but it only matters for an album with both mapped and new tracks where neither group reaches half, refreshed between a sync and the genre scan. A newly added album has only unmapped tracks and is counted correctly.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 749
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The raw probes do skip partly mapped tracks, but existing mappings usually make the mapped query or the derived-mapping check return True first. For artists, one mapped, non-excluded track genre is enough. Only a narrow case remains before the next scan.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 764
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Raw tags are grouped by lowercase text and not by resolved genre, so the mismatch is real. It needs one album with different spellings of the same genre, none reaching half alone, refreshed before the genre scan.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 773
+   },
+   {
+    "ids": [
+     "A5",
+     "B2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The test explains SQL written out in the test itself and never calls the controller, so removing INDEXED BY from the real queries leaves it green. The same file already captures executed queries in test_scanner_searches_genre_lookup_by_index.",
+    "file": "tests/controllers/music/test_genres.py",
+    "line": 3403
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The rewritten docstring of this private method still spans several lines and describes internals; the team's guidelines ask for one line.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 2176
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The method holds four similar SQL statements that repeat the provider filter and exclusion clauses. Sharing them would reduce drift, but it is an optional refactor.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 680
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "mass.music.providers is filtered by the current user, and merge_genres and remove_alias run propagation in that user's context. The old code did the same, it needs a library manager without access to a local source, and the next scan restores the rows.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 2168
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @iwismer! The half-of-tracks rule for albums and the handling of inherited genres across syncs look sound. Two changes are needed in the check for local genres and its test.\n\n**Requested changes**\n\n1. [PROBLEM] Excluded local genres can prevent albums and artists from getting genres online (see the comment on `genres.py`).\n2. [PROBLEM] The query-plan test can pass even if the actual genre lookups get slower (see the comment on `test_genres.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 771,
+    "body": "[PROBLEM] If a user excludes `Hip-Hop` globally, this check still counts `Hip Hop` because it only ignores differences in case. It also misses exclusions on individual tracks, albums and artists, so Music Assistant can skip online genres even when the album or artist won't inherit a local genre. Reuse the scanner's name normalization and apply the individual exclusions both here and in the artist check at line 823.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/controllers/music/test_genres.py",
+    "line": 3403,
+    "body": "[PROBLEM] This test checks copies of the queries rather than the ones Music Assistant runs, so it can still pass if the actual album lookups stop using the intended indexes and get slower. It doesn't cover artist lookups either. Capture the queries the controller runs for both albums and artists and check their plans, following `test_scanner_searches_genre_lookup_by_index` in this file.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems: the new raw-tag check does not apply genre exclusions the way the scanner does, and the query-plan test checks copied SQL instead of the real queries. No backlog item is linked."
+ },
+ "request_id": "server-9661-push-63d5682302a9",
+ "seconds": 93.92316788999995,
+ "credits": 88.1323
+}
