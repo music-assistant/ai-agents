@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "34adde53d7cdcc3af7f48d47406c7d3430958390",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 61,
+   "explanation": "Lines without a line start or a first-word start are silently dropped, even if a later word is timed. LyricsViewer also sends fully untimed documents here when there are no plain lyrics, so the lyrics button reads as available (`hasLyrics` only checks `words.length`) but the panel shows \"no lyrics available\"; render untimed documents as static text and use the first timed word as the line start.",
+   "principle": "Never silently swallow errors or anomalous data; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only an alias of `accurateTime`, and no production code reads it: both views destructure only `accurateTime`, and LyricsViewer passes its own `wordMode` to `useLyricsElapsedTime`. The comment above it is therefore wrong; drop the alias and return just the one computed.",
+   "principle": "Prefer the simplest solution that works; avoid speculative flexibility without a real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 507,
+   "explanation": "`sameWords` and `sameDisplayLines` are pure comparison functions added to a component that is already well over the 300 to 400 line limit. Move them next to `LyricsDisplayLine` in `src/helpers/wordLyrics.ts` and cover them in its colocated test.",
+   "principle": "Put pure functions in `src/helpers/` with a colocated test, keep `<script setup>` lean and keep components under 300 to 400 lines.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 988,
+   "explanation": "The PR removed the `lyricsLoading` assignment this comment described, so \"Show the loading state right away\" now sits above an early-return guard that sets no loading state. Remove the comment or move it to where loading is actually set.",
+   "principle": "Comments must describe the current behavior of the code they accompany.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 886,
+   "explanation": "\"keep the queue clock they have always used\" describes the change history rather than the current code. Say only that line-level lyrics follow the queue clock.",
+   "principle": "Comments describe current behavior, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "frontend-3677-issue-8290757192",
+ "seconds": 107.666620164,
+ "credits": 91.58592
+}
