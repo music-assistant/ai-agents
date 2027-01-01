@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "f01e72d30cd90c799b9c51f00807167a48d39b09",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/audio_api.h",
+   "line": 27,
+   "explanation": "The importer defaults to `/etc/pulse/default.pa` inside the add-on container, but Home Assistant's `audio: true` exposes the PulseAudio client configuration and socket, not the daemon's startup file. No mount supplies the legacy file, so the deployed importer cannot discover the host's existing definitions."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/audio_api.cpp",
+   "line": 369,
+   "explanation": "Importing a remap comments out its startup command even when an unselected legacy combine sink still depends on it. On the next PulseAudio restart that combine sink loads before the manager restores its master and can fail permanently; the new legacy-import test actually contains this dependency."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/custom_sinks.cpp",
+   "line": 167,
+   "explanation": "When saved hardware identifiers match no current device, resolution leaves the old sink name intact. If another device has acquired that name, restoration accepts it by name alone and routes audio to the wrong hardware."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/audio_api.cpp",
+   "line": 92,
+   "explanation": "Restoration runs only on the first available snapshot. If a USB output is not ready then, or PulseAudio subsequently restarts and loses its modules, later audio-change callbacks never restore the missing custom sinks."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/default_pa_parser.cpp",
+   "line": 65,
+   "explanation": "The importer accepts definitions containing additional PulseAudio options such as `rate`, `format` or combine-sink `adjust_time`, but neither persists nor regenerates those options. Importing and commenting out such a definition silently changes its playback behavior; preserve supported options or reject definitions that cannot be reproduced."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.cpp",
+   "line": 278,
+   "explanation": "Updating an imported remap preserves its volume and description but discards `remix_explicit` and `remix`. Even a description-only edit of a legacy `remix=yes` mapping reloads it with `remix=no`, and the API does not allow the client to restore that setting."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.cpp",
+   "line": 43,
+   "explanation": "Device discovery now unconditionally parses `custom-sinks.yaml`, including in Basic Mode. A malformed custom-sink file therefore breaks the existing `/api/devices` endpoint for every output, even though startup already catches restoration errors to keep the rest of the audio manager working."
+  }
+ ],
+ "request_id": "local-audio-addon-79-issue-8293843463",
+ "seconds": 24.010682411000005,
+ "credits": 36.55104
+}
