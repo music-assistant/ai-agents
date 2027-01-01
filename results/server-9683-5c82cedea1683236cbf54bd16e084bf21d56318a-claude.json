@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5c82cedea1683236cbf54bd16e084bf21d56318a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 602,
+   "explanation": "Merging two library audiobooks also passes a library item without overwrite (base.py `_merge_library_items` -> `_update_library_item_for_merge`), so the duplicate's series now replaces the series of the book that is kept, and an empty list removes it. This happens when `music/add_provider_mapping` adds a mapping another book holds, and it contradicts `merge_library_items`, which says the target's values stay authoritative.",
+   "fix": "Let only the metadata refresh replace the series, for example with an explicit argument, or keep the target's series in `_update_library_item_for_merge`. Add a merge test with two different series and one with an empty list."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 944,
+   "explanation": "When a provider no longer finds the book, `get_provider_item` returns the stored library item, so its old series counts as that provider's answer. If that provider has the highest priority, the old series wins over the one another provider lists now.",
+   "fix": "Only take collections when `prov_item.provider != \"library\"`, as the artist, album and track refreshes do for their sources."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 962,
+   "explanation": "A provider that isn't loaded is skipped, but the series is still replaced from the remaining ones. If the provider that supplied the series is offline during a refresh and another one reports an empty list, the book is removed from its series until a later sync or refresh restores it.",
+   "fix": "Keep the stored series when a mapped provider is set up but unreachable, using `_music_source_unreachable` as the other refreshes do."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The merge passes the source library item without overwrite, so it relied on the old rule that kept the target's series. This caller is not safe; see the first finding.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4711
+  },
+  {
+   "fact": "The multi-instance mapping correction writes back the same library item it just read, so replacing the series with its own value changes nothing.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3211
+  },
+  {
+   "fact": "The library sync passes the provider's own item, whose provider is an instance id, so the new library condition does not affect it.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2347
+  },
+  {
+   "fact": "The filesystem provider writes its library item back with overwrite=True, which skips the changed branch.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3428
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: merging two library audiobooks can now replace or remove the series of the book that is kept. Two minor points cover refreshes where a provider no longer finds the book or is offline.",
+ "request_id": "server-9683-issue-8285658266",
+ "seconds": 84.957608876,
+ "credits": 90.28444
+}
