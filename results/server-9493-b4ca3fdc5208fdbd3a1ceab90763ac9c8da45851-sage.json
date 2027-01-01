@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b4ca3fdc5208fdbd3a1ceab90763ac9c8da45851",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2470,
+   "explanation": "`mark_item_unplayed` now waits on one global lock that `_report` holds for a whole batch across all accounts, so marking any item as unplayed (even a track, by another user or on another service) blocks the API call until an unrelated report finishes. That can take long with up to 50 throttled items including retries, or an uncapped Audiobookshelf podcast; use a lock per provider instance, as `_library_like_locks` does.",
+   "principle": "Review for correctness, performance and consistency with the surrounding code; writes to music services are already serialized per service here, not globally.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4626,
+   "explanation": "`mark_items_played` and `mark_items_unplayed` accept `ItemMapping`s, and each one is resolved here with its own sequential `get_item` call, which can be a provider request per item. `play_report_limit` only caps the later reports, so a large selection of mappings still causes an unbounded number of lookups; cap or batch the resolution.",
+   "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or gather a bounded number of calls.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1321,
+   "explanation": "The batch only stops on Music Assistant's own account errors, but Deezer's `on_played` lets the library's `GraphQLClientAuthError` through unconverted, so it lands in the generic `except` and the loop keeps calling a rejected account for up to 50 episodes. Convert it to `LoginFailed` in Deezer's `on_played`, as its `get_stream_details` already does, so the batch stops at the first failure.",
+   "principle": "MUST raise from MA's own typed exception hierarchy (`LoginFailed`, `ProviderUnavailableError`, \u2026), chaining with `raise ... from err`.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+  }
+ ],
+ "request_id": "server-9493-push-b4ca3fdc5208",
+ "seconds": 171.16407772600002,
+ "credits": 124.87964
+}
