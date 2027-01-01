@@ -35,40 +35,6 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
   </details>
 
-- [support#7429 Samsung HW-Q990D: AirPlay 2 connect refused breaks Sendspin sync group; Chromecast connection resets every 10-25 min](https://github.com/music-assistant/support/issues/7429) · held, NEEDS_HARDWARE_TEST · 20 days · Reporter couldn't move Sendspin to Chromecast on 2.10.16 because the option is greyed out. Explained that the hand-over arrived in 2.11.0b10 and asked them to test on 2.11.0rc7 whether the soundbar stays in the group.
-
-  <details><summary>The held draft</summary>
-
-  Thanks for trying that and for the screenshots, qwerc. Sorry, my earlier steps depended on a change that isn't in 2.10.16. That is likely why Sendspin still says it runs via AirPlay and is greyed out once AirPlay is off.
-
-  The change that gives a speaker a Sendspin output when its AirPlay output is switched off arrived in 2.11.0b10 (music-assistant/server#7753). It is in the current release candidate, 2.11.0rc7, but not yet in a stable release.
-
-  If you're comfortable trying 2.11.0rc7:
-
-  1. Install the beta version of the Music Assistant app (currently 2.11.0rc7).
-  2. In the soundbar's player settings, keep AirPlay off and check whether the Sendspin section now says it runs over Chromecast.
-  3. If it does, switch that Sendspin output on yourself. Sendspin over Cast is experimental, so it starts out off.
-  4. Start playback on the sync group and tell us whether the soundbar stays in the group.
-
-  This would only change which protocol carries the soundbar's Sendspin output. We don't know yet whether the soundbar can run Sendspin over Cast or whether that stops it dropping out. Some Cast firmwares can't run it, and you only find out the first time you play. You may also need to set the soundbar's playback delay by hand to keep it in sync.
-
-  **Before the revision:**
-
-  Thanks for trying that, and for the clear description of what you saw. qwerc, sorry: my earlier steps only work on a newer version than yours. On 2.10.16 the soundbar's Sendspin output stays tied to AirPlay, so the setting is greyed out once AirPlay is off, as you found. This isn't a bug in how 2.10.16 picks the carrier. Moving the output to another protocol when AirPlay is switched off was added in 2.11.0b10 ("Give a speaker a Sendspin output when its AirPlay output is switched off", music-assistant/server#7753). It is in the current release candidate, 2.11.0rc7, but not yet in a stable release.
-
-  If you'd like to try it on the beta:
-
-  1. Switch to the beta version of the Music Assistant app (currently 2.11.0rc7).
-  2. In the soundbar's player settings, keep AirPlay off. The Sendspin section should now say it runs over Chromecast.
-  3. Switch that Sendspin output on yourself. Sendspin over Cast is experimental, so it starts out off.
-  4. Start playback on the sync group and tell us whether the soundbar stays in.
-
-  One caveat: Sendspin over Cast is still experimental. Some Cast firmwares can't run it, and you only find out the first time you play. You may also need to set the soundbar's playback delay by hand to keep it in sync.
-
-  **Why it was held:** The reporter mentions screenshots, but facts.md records no screenshot attachment and the thread contains none. Thank them for describing the settings and attribute the observation in status.cause to their report rather than claiming to have seen screenshots.
-
-  </details>
-
 - [support#7453 Apple Music: removing a favorite sets the song to "Suggest Less" (rating -1) and does not clear the favorite on the library copy](https://github.com/music-assistant/support/issues/7453) · NOTHING_TO_SAY · 18 days · Maintainer took over and said 2.11 fixes this. Reporter suspects from the rc9 code that library-copy favorites stay and will test on 2.11. No reply posted; flagged for the team.
 - [support#7491 SiriusXM Xtra channels stop after the first track: next tracks return HTTP 404](https://github.com/music-assistant/support/issues/7491) · held, NEEDS_REPORTER_INFO · 15 days · The Bob Seger content played fine, but it's unclear what kind it was. Asked whether it was an artist station, an Xtra channel or a live channel before narrowing the Xtra 404 cause.
 
@@ -123,7 +89,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 - [support#7671 AirPlay soundbar (JBL Bar 800) drops out of sync group every hour on DHCP renewal](https://github.com/music-assistant/support/issues/7671) · CONFIRMED_FROM_CODE · 7 days · The renewal debug excerpt confirms AirPlay teardown immediately before rediscovery. Explained the silent mDNS timeout and its remaining uncertainty; ready for maintainer review.
 - [support#7681 Sonos speakers losing connection](https://github.com/music-assistant/support/issues/7681) · NOTHING_TO_SAY · 6 days · The reporter answered the maintainer's network topology question, confirming two routers. The maintainer is handling the investigation.
 - [support#7687 Track-based Endless Mix stops after seed song with Apple Music](https://github.com/music-assistant/support/issues/7687) · FIXED_BY_OPEN_PR · 6 days · Reporter isolated the recommendation diversity difference between Apple Music and Spotify. Open music-assistant/server#9460 addresses sparse mixes separately from merged playback fix #9456. Maintainer retains the conversation.
-- [support#7693 Web player stutters with Opus over HTTPS (Chrome); FLAC over plain HTTP is smooth](https://github.com/music-assistant/support/issues/7693) · NOTHING_TO_SAY · 5 days · Reporter supplied the requested timed measurements, strongly supporting audio output overload rather than clock rejection. Marcel took over the sendspin-js investigation; no further reply needed.
+- [support#7693 Web player stutters with Opus over HTTPS (Chrome); FLAC over plain HTTP is smooth](https://github.com/music-assistant/support/issues/7693) · NOTHING_TO_SAY · 6 days · Reporter supplied the requested timed measurements, strongly supporting audio output overload rather than clock rejection. Marcel took over the sendspin-js investigation; no further reply needed.
 - [support#7704 Smart Playlist with “Only favorites” shows tracks but Update metadata leaves the cover blank](https://github.com/music-assistant/support/issues/7704) · NEEDS_DECISION · 5 days · Reporter confirmed that removing only the favourites filter restores artwork. Acknowledged the comparison and left the decision about whose favourites determine shared covers with the maintainers.
 - [support#7714 StreamTheWorld radio stations fail to start due to 5-second socket read timeout](https://github.com/music-assistant/support/issues/7714) · CONFIRMED_FROM_CODE · 4 days · Confirmed StreamTheWorld startup failures caused by the five-second radio probe read timeout. Reporter verified that 15 seconds restores playback; timeout handling needs maintainer attention.
 - [support#7718 Apple Music: album and artist favorites are not synchronized with the native Apple Music app](https://github.com/music-assistant/support/issues/7718) · NEEDS_DECISION · 4 days · Reporter demonstrated missing Apple Music album and artist favorites on 2.11.3. Explained the likely provider limitations and requested maintainer review of Apple's native favorites endpoint.
@@ -144,6 +110,9 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 - [support#7783 Keep snapserver group attached to MA stream while paused/stopped](https://github.com/music-assistant/support/issues/7783) · NEEDS_DECISION · today · Reporter wants Snapcast Play to work after Stop or Pause. Explained the likely effect of stream reassignment, asked whether MA can resume playback, and flagged the shared-stream design decision.
 - [support#7790 Track sometimes skips early during Smart Fades in continuous flow](https://github.com/music-assistant/support/issues/7790) · FIXED_BY_OPEN_PR · today · Intermittent early skips during Smart Fades; acknowledged the synthetic regression and linked the reporter's open fix in music-assistant/server#9670 for maintainer review.
 - [support#7793 Search panel does not search when Return pressed after context changed with the keyboard](https://github.com/music-assistant/support/issues/7793) · NEEDS_DECISION · today · Reporter clarified that Shift+Tab should not be required. Explained the separate Search button and Return handlers and referred the keyboard interaction to maintainers for review.
+- [support#7794 Qobuz singles misidentified as albums](https://github.com/music-assistant/support/issues/7794) · NEEDS_DECISION · today · Reporter supplied the requested Qobuz release ID. The inconsistent classification is reproducible from the supplied example; maintainer review is needed to establish whether the two Qobuz responses differ.
+- [support#7795 Spotify still searched when that provider is disabled](https://github.com/music-assistant/support/issues/7795) · NEEDS_DECISION · today · Disabled Spotify still appears on some library items. Explained the distinction between saved matches and live searches; flagged inconsistent availability indicators for a maintainer decision.
+- [support#7798 Spotify: audiobook the account cannot play stays silent for 30 s, then only "Timeout waiting for audio data"](https://github.com/music-assistant/support/issues/7798) · NEEDS_DECISION · today · Spotify audiobook access restrictions are not checked before streaming. Flagged the missing handling for maintainers, distinguishing the reporter's API comparison from Music Assistant's actual response.
 
 ## Hardware hand-offs
 
@@ -152,6 +121,7 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 
 ## Waiting on reporters
 
+- [support#7429 Samsung HW-Q990D: AirPlay 2 connect refused breaks Sendspin sync group; Chromecast connection resets every 10-25 min](https://github.com/music-assistant/support/issues/7429) · NOTHING_TO_SAY · 20 days · Reporter found an NTP timing workaround on 2.11.3 and asked about automatic fallback. A maintainer is handling the investigation; the standalone AirPlay test and debug log remain pending.
 - [support#7576 Problem creating lists of favorite playlists](https://github.com/music-assistant/support/issues/7576) · LIKELY_CAUSE · 12 days · Corrected local playlist test establishes that the action sees no favorite state before filtering. Explained null and disabled Plex entries; asked whether the favorite persists after reloading Music Assistant.
 - [support#7579 HomePod AirPlay playback still drops every few minutes on 2.11.1 (follow-up to #6323, possibly #6974)](https://github.com/music-assistant/support/issues/7579) · NOTHING_TO_SAY · 12 days · Reporter reports no further HomePod dropouts on the same VLAN with 2.11.3 and will monitor for a few more days. Maintainer already handled the troubleshooting.
 - [support#7653 Spotify Connect:](https://github.com/music-assistant/support/issues/7653) · LIKELY_CAUSE · 8 days · Explained the difference between Spotify Connect and the Spotify music provider and asked whether the latter is configured.
@@ -168,21 +138,16 @@ _Bot-MArley's answers on [music-assistant/support](https://github.com/music-assi
 - [support#7761 Regression: iPadOS 15.8.8 shows black screen after Reconnecting (MA 2.11.3)](https://github.com/music-assistant/support/issues/7761) · NEEDS_REPORTER_INFO · 1 day · Reporter confirmed sustained WebSocket communication during the black screen. Requested a privacy-safe DOM check to narrow down the frontend rendering failure.
 - [support#7781 Sonos joined to a Sendspin player goes silent: Sendspin→AirPlay bridge stops sending audio while MA keeps reporting "playing"](https://github.com/music-assistant/support/issues/7781) · NOTHING_TO_SAY · today · The reporter's correction was already addressed in the latest reply. Awaiting the requested live Sonos volume test.
 - [support#7784 Yoto provider: seek / chapter skip in audiobook produces no audio ("produced no audio data - skipping")](https://github.com/music-assistant/support/issues/7784) · LIKELY_CAUSE · today · Yoto audiobooks stop at chapter 2 even without seeking. Suspect multipart stream handling; requested the playback log across the natural transition and flagged the Yoto codeowner.
-- [support#7791 No playback on roku soundbar through media assistant](https://github.com/music-assistant/support/issues/7791) · NEEDS_REPORTER_INFO · today · Reporter confirmed multiple tracks stall while TTS works. Asked whether announcements use Music Assistant’s Roku player or Home Assistant’s native Roku integration.
 - [support#7792 Crash on parsing metadata](https://github.com/music-assistant/support/issues/7792) · NEEDS_REPORTER_INFO · today · Reported a restart during scanning and remote playback on 2.11.3. The Wikipedia stall and FFmpeg broken pipes do not establish the cause; requested Supervisor logs around the incident.
-- [support#7794 Qobuz singles misidentified as albums](https://github.com/music-assistant/support/issues/7794) · LIKELY_CAUSE · today · Qobuz singles appear as albums in artist listings but correctly on detail pages. Suspected inconsistent release metadata; requested a specific Qobuz link to verify against #7115.
 
 ## Answered today
 
+- [support#7794 Qobuz singles misidentified as albums](https://github.com/music-assistant/support/issues/7794) · NEEDS_DECISION · today · Reporter supplied the requested Qobuz release ID. The inconsistent classification is reproducible from the supplied example; maintainer review is needed to establish whether the two Qobuz responses differ.
+- [support#7795 Spotify still searched when that provider is disabled](https://github.com/music-assistant/support/issues/7795) · NEEDS_DECISION · today · Disabled Spotify still appears on some library items. Explained the distinction between saved matches and live searches; flagged inconsistent availability indicators for a maintainer decision.
+- [support#7798 Spotify: audiobook the account cannot play stays silent for 30 s, then only "Timeout waiting for audio data"](https://github.com/music-assistant/support/issues/7798) · NEEDS_DECISION · today · Spotify audiobook access restrictions are not checked before streaming. Flagged the missing handling for maintainers, distinguishing the reporter's API comparison from Music Assistant's actual response.
 - [support#7793 Search panel does not search when Return pressed after context changed with the keyboard](https://github.com/music-assistant/support/issues/7793) · NEEDS_DECISION · today · Reporter clarified that Shift+Tab should not be required. Explained the separate Search button and Return handlers and referred the keyboard interaction to maintainers for review.
-- [support#7791 No playback on roku soundbar through media assistant](https://github.com/music-assistant/support/issues/7791) · NEEDS_REPORTER_INFO · today · Reporter confirmed multiple tracks stall while TTS works. Asked whether announcements use Music Assistant’s Roku player or Home Assistant’s native Roku integration.
 - [support#7794 Qobuz singles misidentified as albums](https://github.com/music-assistant/support/issues/7794) · LIKELY_CAUSE · today · Qobuz singles appear as albums in artist listings but correctly on detail pages. Suspected inconsistent release metadata; requested a specific Qobuz link to verify against #7115.
 - [support#7793 Search panel does not search when Return pressed after context changed with the keyboard](https://github.com/music-assistant/support/issues/7793) · LIKELY_CAUSE · today · Global search does not submit on Return after keyboard filter selection. Suspect focus remains on the filter; asked the reporter to test returning focus to the search field.
-- [support#7791 No playback on roku soundbar through media assistant](https://github.com/music-assistant/support/issues/7791) · NEEDS_HARDWARE_TEST · today · Reporter confirmed the song plays on PC and phone. Asked whether a different song also stalls at 0:00 on the Roku soundbar.
-- [support#7791 No playback on roku soundbar through media assistant](https://github.com/music-assistant/support/issues/7791) · NEEDS_REPORTER_INFO · today · The second diagnostics report showed no exceptions. Asked for a same-song comparison on another player to isolate the Roku playback failure.
 - [support#7792 Crash on parsing metadata](https://github.com/music-assistant/support/issues/7792) · NEEDS_REPORTER_INFO · today · Reported a restart during scanning and remote playback on 2.11.3. The Wikipedia stall and FFmpeg broken pipes do not establish the cause; requested Supervisor logs around the incident.
-- [support#7791 No playback on roku soundbar through media assistant](https://github.com/music-assistant/support/issues/7791) · NEEDS_REPORTER_INFO · today · Manual launch does not restore Roku playback. Requested a timestamped server log excerpt to investigate why audio never starts.
-- [support#7791 No playback on roku soundbar through media assistant](https://github.com/music-assistant/support/issues/7791) · NEEDS_HARDWARE_TEST · today · Reporter confirmed the Roku timer does not advance. Asked for a playback test with Media Assistant already open to isolate the app launch path.
-- [support#7791 No playback on roku soundbar through media assistant](https://github.com/music-assistant/support/issues/7791) · NEEDS_HARDWARE_TEST · today · Roku soundbar displays metadata but produces no audio since 2.11.0. Asked for a playback timer check on the Roku to narrow down the failure.
 - [support#7790 Track sometimes skips early during Smart Fades in continuous flow](https://github.com/music-assistant/support/issues/7790) · FIXED_BY_OPEN_PR · today · Intermittent early skips during Smart Fades; acknowledged the synthetic regression and linked the reporter's open fix in music-assistant/server#9670 for maintainer review.
 - [support#7770 Squeezelite: Jivelite's Now Playing is blank or won't open during Spotify Connect (null artist/album)](https://github.com/music-assistant/support/issues/7770) · NEEDS_DECISION · 1 day · Reporter isolated the radio-only metadata refresh and demonstrated that the full local patch restores Jivelite's display and timing. No further original-code test needed; ready for maintainer review.
