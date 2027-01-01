@@ -59,5 +59,105 @@
    "outside server, frontend and models, only dependency bumps by dependabot/renovate/musicassistant-bot are approved"
   ],
   "backport_applies": null
+ },
+ {
+  "request_id": "local-audio-addon-77-push-44fd028d9140",
+  "attempt": 1,
+  "time": "2027-01-01T21:30:38Z",
+  "talk_at": "2027-01-01T21:27:04Z",
+  "action": "push",
+  "requested_by": "",
+  "head_sha": "44fd028d91408bc8f2b275d086c8b895efdfd732",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "44fd028d91408bc8f2b275d086c8b895efdfd732",
+   "mode": "full"
+  },
+  "still_open": [
+   "[critical] manager/src/control_socket.cpp:102: json() returns pairing_code both as its own field and inside raw. Standalone containers listen on 0.0.0.0 without --ingress-only or a login, so anyone on the network can read a live code. Already requested on this same commit.",
+   "[critical] manager/src/process_supervisor.cpp:74: The filter matches only 'Pairing PSK:' and 'Pairing token,'. The README documents that the player also logs '*** Pairing code: 123456 ***', which is stored and served unmasked. Already requested on this same commit.",
+   "[critical] manager/src/http_server.cpp:216: Outside ingress the POST needs no login and writes a persistent marker. On the next start main.cpp skips the basic player and nothing else starts one. Already requested on this same commit.",
+   "[critical] rootfs/usr/lib/sendspin-cli/common.sh:404: The HTTP server binds before the player starts, and a failed bind exits with 1, which makes the finish script halt the container. The documented two-player setup on host networking therefore breaks with the default port 8096. Already requested on",
+   "[problem] manager/src/process_supervisor.cpp:138: A player killed by a signal now gives exit code 128 plus the signal number. The finish script lets s6 restart only on 0 and 256, so a crash now halts the container. Already requested on this same commit.",
+   "[problem] local_audio/config.yaml:2: The README says the pull request that makes the change bumps the version and adds the changelog section. The version is still 0.3.4 and the changelog has no new section. Already requested on this same commit.",
+   "[problem] README.md:38: Neither the README nor docker-compose.yml mentions WEB_PORT or port 8096, and the two-player instructions ask only for a separate SENDSPIN_PORT. Already requested on this same commit."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "hardware": {
+   "needed": true,
+   "ok": false
+  },
+  "open_points": [
+   {
+    "point": "Remove the live pairing code from the player status, both its own field and the raw status.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Mask the pairing code line in the saved and live logs, and test every kind of credential line.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Protect the mode switch outside ingress, and don't leave the container without a player after a restart.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Let the player run even when the web server can't use its port.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Keep the automatic restart after a player crash, or document that the container now stops.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Bump the version and add a changelog section.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Document WEB_PORT, network access and a separate web port for a second player in the README and docker-compose.yml.",
+    "raised_by": [
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  }
 ]
