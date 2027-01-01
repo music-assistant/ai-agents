@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "aace3c3fcecb61875e44ecd70f0a14759df7b0b7",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AwayAnswer.kt",
+   "line": 35,
+   "explanation": "When the home search times out, the press proceeds using the previous presence. If the phone left home and mDNS is unavailable, this can send playback commands to a home speaker despite \u201cOnly this device when away\u201d being enabled."
+  },
+  {
+   "severity": "critical",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+   "line": 158,
+   "explanation": "The idle-stop coroutine waits only for the first start intent's job. If the service was already running when a widget press starts reconnecting and the playable items disappear, stopService() cancels that press before it can deliver the command."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 168,
+   "explanation": "The connected draw unconditionally displays the stored cover before checking its URL. Switching players or tracks therefore shows the previous item's artwork alongside the new title until the new image loads, potentially for several seconds."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 65,
+   "explanation": "Once started, the observer is never stopped when the last widget is removed. It continues collecting playback changes, fetching artwork and writing track metadata and covers to disk for the rest of the process lifetime even though no widget remains."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AppPresence.kt",
+   "line": 52,
+   "explanation": "Every activity resume starts the exit watcher service, including for users who have never installed a widget. Gate this service on widget presence so the feature does not introduce an unnecessary background service for all Android users."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 86,
+   "explanation": "drawClosed() uses runBlocking from service lifecycle callbacks on the main thread while acquiring the render mutex, reading files, decoding artwork and publishing RemoteViews. The two-second timeout cannot interrupt synchronous disk or binder operations, so closing the app can stall the UI or cause an ANR."
+  },
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetStore.kt",
+   "line": 48,
+   "explanation": "Widget cache writes can throw IOException, for example when device storage is full. These exceptions escape the updater's launch coroutine and can crash the entire application for a nonessential widget cache failure."
+  }
+ ],
+ "request_id": "mobile-app-1695-push-aace3c3fcecb",
+ "seconds": 34.447196378,
+ "credits": 67.41368
+}
