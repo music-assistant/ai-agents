@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9b91b88752c409c9bd963080d3df9cd2503c12f3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useStatistics.ts",
+   "line": 239,
+   "explanation": "`onHiddenChanged` clears the pending timer but leaves `refreshTimer` set, and the PLAYLOG_UPDATED handler returns early on `if (refreshTimer) return;` for progress updates. Hiding a track or undoing it while a refresh is pending therefore stops audiobook, podcast and radio progress from refreshing the statistics until an item is fully played or the view is reopened; set `refreshTimer = undefined` after clearing it.",
+   "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event handling so updates keep arriving.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsView.vue",
+   "line": 250,
+   "explanation": "The hidden-track count is only loaded on mount and on the hidden-tracks event, and `refreshHiddenCount` returns early while other users are shown. If an admin opens the page on another user's statistics and then switches to their own, the count stays null and the button is enabled even with no hidden tracks; also refresh when `canManageHiddenTracks` becomes true.",
+   "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event so the view follows the change.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 3587,
+   "explanation": "The labels differ from the spec, which asks for \"Show again\" per track, \"Hide from my statistics\" in the menu and a \"Hidden tracks\" button; the PR uses \"Remove from hidden tracks\", \"Hide from statistics\" and \"Manage hidden tracks\". \"Remove from hidden tracks\" in particular does not say that the track returns to the statistics.",
+   "principle": "The feature spec names the user-facing actions: \"Hide from my statistics\", a \"Hidden tracks\" button and \"Show again\" per track.",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 58,
+   "explanation": "`truncate` is on the wrapper, but the track name is in a `block` child and `text-overflow` does not apply to the text of block children, so long names are cut off without an ellipsis, most visibly on phones. Put `truncate` on the name span, as the top items table does.",
+   "principle": "MUST keep new UI consistent with equivalent existing views: same spacing, icons, animations, fonts and interaction patterns, not one-off variants.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  }
+ ],
+ "request_id": "frontend-3873-push-9b91b88752c4",
+ "seconds": 66.475269218,
+ "credits": 77.68324
+}
