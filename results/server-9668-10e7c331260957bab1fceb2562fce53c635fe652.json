@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "10e7c331260957bab1fceb2562fce53c635fe652",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/analysis_worker_mode.py",
+   "line": 287,
+   "explanation": "Resetting the retry delay immediately after connecting prevents exponential backoff when the server repeatedly accepts a link and closes it before assigning a track. Reset it when a valid START arrives instead, so consecutive idle-link failures also back off."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 456,
+   "explanation": "The async loop requests another audio chunk before checking whether the previous chunk finalized or aborted the session. If the stream pauses at that point, the worker withholds an already available result or failure indefinitely; check for completion immediately after processing each chunk."
+  }
+ ],
+ "request_id": "server-9668-issue-8273258037",
+ "seconds": 24.411401743000013,
+ "credits": 66.4022
+}
