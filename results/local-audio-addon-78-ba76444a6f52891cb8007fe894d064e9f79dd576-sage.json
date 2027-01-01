@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ba76444a6f52891cb8007fe894d064e9f79dd576",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.cpp",
+   "line": 145,
+   "explanation": "`play_test_tone` returns false for a tone already playing, a lost PulseAudio connection, a refused or timed-out stream, and a wrong channel map, and all of these become an empty 409 with nothing logged. A client cannot tell \"busy, try again\" from a real backend failure; return or raise distinct outcomes, keeping 409 for overlap and using a logged 503 for backend failures.",
+   "principle": "MUST never silently swallow errors; don't collapse failures into a bool, `None`, or a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_backend.cpp",
+   "line": 22,
+   "explanation": "`apply_sink_reset` has no production caller, only a test, and it is the only user of the `suspend_sink` method that the interface and both backends implement. Drop the reset code, `suspend_sink` and its test until a feature needs them.",
+   "principle": "Prior project decision: prefer not to merge dead code.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3433#issuecomment-4197393760"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/device_store.cpp",
+   "line": 120,
+   "explanation": "The saved `profile_name` is never applied: `apply_saved_settings` restores only volume limits and startup mute, and nothing else acts on the stored value. `card_name` and `last_known_sink` are likewise only stored and carried over, so either use these fields or leave them out of the new on-disk format.",
+   "principle": "Prefer not introducing speculative flexibility for logic without a real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/device_store.cpp",
+   "line": 27,
+   "explanation": "The `legacy` serial key and its migrate-on-write path in `save()` handle an older format, but this PR introduces `devices.yaml` and `card-profiles.yaml`, so no earlier version of this app wrote such keys. Removing it would simplify `Identity`, `lookup` and `save`.",
+   "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": 49,
+   "explanation": "The `WEB_HOST` row still says `0.0.0.0` exposes only \"status and logs\" without authentication, but this PR also serves `/api/devices` and `/api/cards` there, including hardware serials, bus paths and Bluetooth MAC addresses. Update this warning and the matching comment in `docker-compose.yml`.",
+   "principle": "Prior project decision: README statements that a change makes inaccurate should be updated.",
+   "citation_url": "https://github.com/music-assistant/server/pull/8353#issuecomment-7801579242"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/audio_api.h",
+   "line": 18,
+   "explanation": "The private helpers `apply_card_limit`, `list` and `update` are declared above the public constructor, `apply_saved_settings` and `request`. Put the public interface first and the private helpers at the bottom; `MockAudioBackend::find` has the same ordering.",
+   "principle": "MUST order class contents public methods first, private/helper methods at the bottom.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+  }
+ ],
+ "request_id": "local-audio-addon-78-issue-8293229031",
+ "seconds": 311.775344749,
+ "credits": 140.45366
+}
