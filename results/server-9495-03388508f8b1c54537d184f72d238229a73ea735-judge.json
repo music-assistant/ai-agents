@@ -1,0 +1,137 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "03388508f8b1c54537d184f72d238229a73ea735",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this PR and waived by a maintainer: it only matters when the provider is unloaded while a refresh is pending or running. The waiver is recorded in the thread and the code is unchanged since then.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 136
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "When a podcast's provider is not loaded, exact_provider returns nothing and the helper returns without suspending, so the loop over the library can run many rounds without yielding. The event loop section of AGENTS.md requires a suspending await in every round. The earlier fix only covers reading the library list, not this loop.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 431
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on this PR and declined by a maintainer. The row holds about one small entry per podcast and provider, so the scan is cheap at normal library sizes.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 463
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The sets hold only the newest episode per podcast and provider, not all episodes. Building two small sets of tuples is a single cheap linear pass that won't hold up the event loop at normal library sizes.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 493
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "_queue_task does ignore a run requested while the task is running, but this was already raised on the PR and a maintainer chose to leave it. It needs a sync to finish during a refresh, and the next refresh corrects the row.",
+    "file": "music_assistant/controllers/tasks/controller.py",
+    "line": 708
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Send a server event when a podcast in the library gets a new episode, so Home Assistant automations and notifications can react.",
+    "status": "met",
+    "evidence": "music_assistant/providers/recommendations/__init__.py:498; covered by test_event_only_when_a_latest_episode_changed in tests/providers/recommendations/test_latest_episodes.py"
+   },
+   {
+    "requirement": "The latest-episodes row sends the existing `recommendations_updated` provider event with `row: latest_episodes`.",
+    "status": "met",
+    "evidence": "music_assistant/providers/recommendations/__init__.py:498; the literal event and row names are asserted in test_event_only_when_a_latest_episode_changed"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The event also fires when a podcast is added, removed or changes provider, and doesn't identify the new episode.",
+    "raised_by": [
+     "review-5066589171"
+    ],
+    "settled_by": [
+     "review-5066706546"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Read the podcast library with collect_cooperatively during a full refresh.",
+    "raised_by": [
+     "review-5066589184"
+    ],
+    "settled_by": [
+     "review-5066706155",
+     "review-5066719333"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Cancel pending and running podcast refreshes when the provider is unloaded.",
+    "raised_by": [
+     "review-5066589179"
+    ],
+    "settled_by": [
+     "review-5066706316",
+     "review-5066719397"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This meets the requirements of music-assistant/backlog#703, with one small change left to make. The earlier issue with reading the podcast library is fixed: Music Assistant now lets other work run while it reads the list.\n\n**Requested changes**\n\n1. [PROBLEM] Checking each podcast for new episodes during a full refresh can still hold up other work in Music Assistant (see the comment on `recommendations/__init__.py:431`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 431,
+    "body": "[PROBLEM] When a provider is offline, the episode check returns immediately, so Music Assistant can go through many podcasts in a row without giving other tasks a chance to run. Let other tasks run after each podcast, as required by the [project standard](https://github.com/music-assistant/server/blob/dev/AGENTS.md) for loops over a library.",
+    "suggestion": "                latest_episodes.extend(await self._get_latest_episodes_of_podcast(podcast))\n                await asyncio.sleep(0)  # yield to eventloop"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Sends the recommendations_updated provider event with row: latest_episodes when the latest podcast episodes change, and refreshes that row after podcast changes and library syncs.",
+    "draft": null
+   }
+  },
+  "summary": "One small problem remains: the full refresh loop should yield in every round. The spec is met, and the earlier review points are fixed or waived."
+ },
+ "request_id": "server-9495-push-03388508f8b1",
+ "seconds": 48.619474808999996,
+ "credits": 43.2344
+}
