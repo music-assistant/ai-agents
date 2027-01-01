@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "9f1b5f115a8b4ef3ba0f32d363536b8880a4516a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsView.vue",
+   "line": 244,
+   "explanation": "The empty catch swallows API errors and retains the previous count. If the count was zero and refreshing it fails after a successful hide, the management button remains disabled despite there being a hidden track. Reset the count to unknown and surface the failure."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsView.vue",
+   "line": 248,
+   "explanation": "The hidden count is fetched only on mount and hidden-track events. An admin who opens another user's statistics and switches back to their own without remounting never loads the count, leaving the management button enabled even when no tracks are hidden. Watch `canManageHiddenTracks` and refresh when it becomes true."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 121,
+   "explanation": "Overlapping list requests can apply responses out of order when users restore multiple tracks quickly or undo a hide while the initial list is loading. An older response can put an already restored track back on screen; guard against stale responses as `useLatestLoad` does."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/statistics/StatisticsTopItemsTable.vue",
+   "line": 222,
+   "explanation": "The statistics context flag is passed on all four tabs, whereas the specification explicitly limits it to the Tracks tab. The menu currently filters non-tracks separately, but the caller should also check `isTrackTab.value`."
+  }
+ ],
+ "request_id": "frontend-3873-issue-8291179618",
+ "seconds": 24.675885641999997,
+ "credits": 49.36668
+}
