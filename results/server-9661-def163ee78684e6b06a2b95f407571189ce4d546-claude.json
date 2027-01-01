@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "def163ee78684e6b06a2b95f407571189ce4d546",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 762,
+   "explanation": "The album check counts already-mapped tracks and unmapped tagged tracks separately and never adds them up. If 3 of 10 tracks are already mapped to Christmas and 2 newly added ones are only tagged with it, both checks miss the half-of-tracks threshold, so online genres are merged although the next scan would propagate Christmas.",
+   "fix": "Count mapped and unmapped tracks per genre together before comparing with the threshold, and add a test with a partly mapped album."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2271,
+   "explanation": "Every album or artist refresh that reaches the raw tag check reads all music genres and normalizes all their aliases again on the event loop. During a metadata run after a first sync this repeats for many items, although `_resolve_genre_names_cached` already keeps a 5-second snapshot of the same lookup.",
+   "fix": "Move the cached lookup from `_resolve_genre_names_cached` into a small helper and use it in both places."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2309,
+   "explanation": "The `for _ in (0,)` loop only serves to make a one-item list conditional, which is hard to read, and the exclusion filter is then repeated for the alias branch.",
+   "fix": "Set `genre_ids = [genre_id]` or `alias_ids` first, then filter both with one list comprehension."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2255,
+   "explanation": "This private method has a long docstring with a parameter list that explains internals, while the review guidelines ask for a single line on private methods.",
+   "fix": "Keep only the first sentence of the docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Metadata updates run in a system auth context, so the new check is meant to see every Local files provider, not only those visible to the user who asked for the refresh.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 377
+  },
+  {
+   "fact": "Propagation deletes all derived album and artist mappings before rebuilding them, so derived rows that a provider sync now keeps are cleaned up the next time propagation runs.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2182
+  },
+  {
+   "fact": "Only sync_media_item_genres calls _get_synced_genre_ids, and it inserts with allow_replace, so a derived row that is no longer counted as stored is upgraded to a direct one without a unique constraint error.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 1450
+  },
+  {
+   "fact": "album_tracks is unique per track and album, so COUNT(*) in the threshold counts each track of an album once.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 575
+  },
+  {
+   "fact": "The propagate_track_genres option defaults to False, the same default the raw config lookup uses, so installs without a stored value behave as before.",
+   "file": "music_assistant/providers/filesystem_local/constants.py",
+   "line": 122
+  },
+  {
+   "fact": "The provider_mappings index that propagation pins with INDEXED BY is created at every database setup, so the pinned queries have it on existing installs too.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 722
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: the earlier points about excluded genres and the query-plan test are both addressed. Four minor points remain, mainly that the album check doesn't add up mapped and unmapped tracks.",
+ "request_id": "server-9661-push-def163ee7868",
+ "seconds": 160.42171539099996,
+ "credits": 119.536
+}
