@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fb65c20a034d0ce81dd73827ab8df60de2807923",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 885,
+   "explanation": "Playing a podcast itself, instead of picking one episode, still marks every episode as played in Plex. `_mark_container_played` (`player_queues/media_resolver.py:1085`) calls `mark_item_played` with the default `fully_played=True`, which reaches this line as a PODCAST and runs `markPlayed` on the whole album as soon as playback is requested.",
+   "fix": "Keep the local play credit when a podcast is started, but don't forward it to music providers. Don't send `fully_played=False` with position 0 instead: that marks the whole podcast as unplayed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "For a podcast episode that is not playing, the music controller gathers provider reports with `return_exceptions=True` and logs failures, so the newly re-raised ProviderUnavailableError does not break marking an episode as played or unplayed.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4610
+  },
+  {
+   "fact": "All other play reports, including audiobooks and whole podcasts, run as background tasks, so the re-raised ProviderUnavailableError does not reach the caller that marked the item.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4606
+  }
+ ],
+ "unread": [],
+ "summary": "Reports for a single episode now update only that episode, and the new tests cover this. One problem remains: starting playback from the podcast itself still marks all its episodes as played in Plex.",
+ "request_id": "server-9674-push-fb65c20a034d",
+ "seconds": 64.66350550499999,
+ "credits": 86.08974
+}
