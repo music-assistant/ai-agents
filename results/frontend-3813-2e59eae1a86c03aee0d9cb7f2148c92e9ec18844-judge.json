@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Nothing in the code shows an episode whose podcast reference has a different provider. The episode page documents that an episode points at the provider's podcast, with the library copy looked up separately, and its tests use the same provider for both. The episode's provider therefore matches the podcast ID that is sent.",
+    "reason": "Nothing in the code shows an episode whose podcast reference is the library copy while the episode itself belongs to a music provider. The episode page documents that an episode points at the provider's podcast and looks up the library copy separately, and its tests use the same provider for both. The podcast ID and the episode's provider therefore match in normal use.",
     "file": "src/views/PodcastEpisodeDetails.vue",
     "line": 374
    },
@@ -20,9 +20,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on the PR and answered by a maintainer as out of scope. It is the same optimistic update as in the single-item command this replaces for selections, and a failed batch is still reported with an error message.",
+    "reason": "Already raised on the PR and answered by a maintainer as out of scope. It is the same optimistic update without rollback as in markItemPlayed, which this replaces for selections, and failed batches are still reported with an error message.",
     "file": "src/plugins/api/index.ts",
-    "line": 2351
+    "line": 2391
    },
    {
     "ids": [
@@ -30,32 +30,33 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Already raised on the PR and answered by a maintainer: rows deliberately stay until the next reload so the list doesn't jump. The existing handler for played items also updates rows in place without applying the filter again.",
+    "reason": "Already raised on the PR and answered by a maintainer as out of scope. Rows staying until the next reload is intended, so the list doesn't jump, and matches how marking a single episode works today.",
     "file": "src/components/ItemsListing.vue",
-    "line": 2748
+    "line": 2760
    }
   ],
   "spec": [
    {
-    "requirement": "backlog#698: mark items played or unplayed in one call with `music/mark_items_played` and `music/mark_items_unplayed`.",
+    "requirement": "backlog#698: mark items played or unplayed in one call with music/mark_items_played and music/mark_items_unplayed (frontend part: use these commands).",
     "status": "met",
-    "evidence": "The frontend uses both commands for selections, in batches of 25: src/plugins/api/index.ts:2395 and src/layouts/default/ItemContextMenu.vue:1774. Batching is covered in tests/layouts/ItemContextMenuScopes.test.ts. The commands themselves belong to the linked server PR."
+    "evidence": "src/plugins/api/index.ts:2395; batching, success and partial failure are covered in tests/layouts/ItemContextMenuScopes.test.ts"
    },
    {
-    "requirement": "backlog#698: `MusicProvider.on_played_batch`, so providers that sync progress can report everything in one request.",
+    "requirement": "backlog#698: MusicProvider.on_played_batch, so providers that sync progress can report everything in one request.",
     "status": "not-applicable",
-    "evidence": "Server-side work, covered by the linked music-assistant/server#9493."
+    "evidence": "Server-side work, listed under music-assistant/server#9493; this PR only changes the frontend."
    },
    {
-    "requirement": "backlog#702: one command that marks every episode of a podcast older than a given one as played.",
+    "requirement": "backlog#702: one command that marks every episode of a podcast older than a given one as played (frontend part: offer and call it).",
     "status": "met",
-    "evidence": "The frontend calls the command at src/plugins/api/index.ts:2401 from the menu entry at src/layouts/default/ItemContextMenu.vue:1257. The confirmation and result message are covered in tests/layouts/ItemContextMenuScopes.test.ts. The command itself belongs to the linked server PR."
+    "evidence": "src/plugins/api/index.ts:2403 and src/layouts/default/ItemContextMenu.vue:1259; the confirmation and call are covered in tests/layouts/ItemContextMenuScopes.test.ts"
    }
   ],
   "human_points": [
    {
     "point": "Show one success message with the total number of episodes after marking a selection as played or unplayed.",
     "raised_by": [
+     "pullreview-6521626301",
      "review-5066582648"
     ],
     "settled_by": [
@@ -71,7 +72,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! This looks good. The earlier request is fixed: users now get one confirmation with the total number of episodes marked as played or unplayed.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @fmunkes! This looks good. The earlier request is fixed: users now get one confirmation showing how many episodes they marked as played or unplayed.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -81,13 +82,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The frontend part of #698 (marking a selection of episodes played or unplayed in batches) and #702 (the menu action to mark older podcast episodes as played).",
+    "covers": "The frontend part of #698 (marking a selection of episodes played or unplayed in batches) and #702 (marking older episodes of a podcast as played from the episode menu).",
     "draft": null
    }
   },
-  "summary": "No changes needed: the frontend parts of both backlog items are met, and the earlier request for a success message is fixed."
+  "summary": "No changes are needed: the frontend parts of both backlog items are met and the earlier request is fixed. The remaining findings were either not supported by the code or already answered by a maintainer."
  },
- "request_id": "frontend-3813-refresh-2e59eae1a86c-2701011739",
- "seconds": 66.053962429,
- "credits": 55.45476
+ "request_id": "frontend-3813-refresh-2e59eae1a86c-2701011743",
+ "seconds": 68.270523697,
+ "credits": 54.4561
 }
