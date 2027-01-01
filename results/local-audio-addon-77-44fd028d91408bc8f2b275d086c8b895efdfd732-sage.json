@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "44fd028d91408bc8f2b275d086c8b895efdfd732",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/control_socket.cpp",
+   "line": 102,
+   "explanation": "`/api/players` and `/ws/status` return `pairing_code`, and again inside `raw`, but in standalone mode the run script binds the manager to 0.0.0.0 without `--ingress-only` or any authentication. Anyone on the LAN can start a code pairing, read the code here and pair with the player; drop it from both the typed field and `raw`.",
+   "principle": "MUST handle secrets carefully: mask secure values in serialization and never expose credentials.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4882#discussion_r3634243924"
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/process_supervisor.cpp",
+   "line": 74,
+   "explanation": "The redaction only matches `Pairing PSK:` and `Pairing token,`, but the README documents that the player also logs `*** Pairing code: 123456 ***`. That line is stored unredacted and served by the unauthenticated standalone `/api/logs` and `/ws/logs`; redact it too and add a test covering all credential lines.",
+   "principle": "MUST handle secrets carefully: never write credentials to logs.",
+   "citation_url": "https://github.com/music-assistant/support/issues/2583#issuecomment-2213501294"
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/http_server.cpp",
+   "line": 216,
+   "explanation": "In standalone mode any LAN host can POST to this state-changing endpoint without authentication. It persists the advanced marker, after which `main.cpp` skips starting the basic player on the next start and nothing else starts one, so a single request leaves the container without playback until the file is removed by hand.",
+   "principle": "The webserver/API port is expected to be authenticated, unlike the LAN-only streams server.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3976#issuecomment-4814361185"
+  },
+  {
+   "severity": "critical",
+   "file": "rootfs/usr/lib/sendspin-cli/common.sh",
+   "line": 404,
+   "explanation": "Every standalone container now binds 8096 by default, so the README's two-players-on-one-host setup (host networking, separate `SENDSPIN_PORT`) breaks on upgrade: the second manager fails to bind before starting its player, and the `finish` script halts the container. Avoid making an occupied web port fatal to playback, and document `WEB_PORT` in the README and Compose file, where it is currently missing.",
+   "principle": "Prior project decision: failing because the default web port is already in use is a bug to fix.",
+   "citation_url": "https://github.com/music-assistant/support/issues/376#issuecomment-1158772956"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/process_supervisor.cpp",
+   "line": 214,
+   "explanation": "Every status query failure (timeout, rejection, protocol error) is reduced to `connected = false` without being logged, so a broken control socket looks the same as a player with no server connected. Log the error, at least when the query state changes from working to failing.",
+   "principle": "MUST never silently swallow errors or collapse failures into a bool or silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/process_supervisor.h",
+   "line": 8,
+   "explanation": "`ExponentialBackoff` and `env_overrides` are used only by tests; the one production player always uses `ExitOnFailure` with no overrides. Leave the restart timer, backoff and override handling out until the change that needs them.",
+   "principle": "Prefer not introducing an abstraction without a real consumer; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  }
+ ],
+ "request_id": "local-audio-addon-77-issue-8291181864",
+ "seconds": 128.20684462600002,
+ "credits": 97.55254
+}
