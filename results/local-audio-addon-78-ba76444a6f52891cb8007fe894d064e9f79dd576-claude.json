@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ba76444a6f52891cb8007fe894d064e9f79dd576",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.cpp",
+   "line": 156,
+   "explanation": "Limits and startup mute only apply when `advanced/config.yaml` exists, but nothing in the shipped image creates that file. On a normal install, saving a volume limit returns 200 and shows the new limit while the output keeps playing above it, although the changelog advertises volume limits.",
+   "fix": "Apply the limits without Advanced Mode, or reject these settings in Basic Mode. At minimum, state in the response and the changelog that they are saved but not yet enforced."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/audio_api.cpp",
+   "line": 145,
+   "explanation": "Every test tone failure returns 409, including a lost PulseAudio connection or a stream that isn't ready within a second. Clients can't tell those failures from a tone that is already playing.",
+   "fix": "Return 409 only when a tone is already playing on that output, and 503 for PulseAudio failures."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/audio_backend.cpp",
+   "line": 22,
+   "explanation": "`apply_sink_reset` is only called by its own test, and `suspend_sink` exists only to support it. This adds untriggered code and an extra backend method to maintain.",
+   "fix": "Leave both out until a feature uses them."
+  },
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": 49,
+   "explanation": "The `WEB_HOST` entry says `0.0.0.0` exposes only status and logs. The API now also lists audio devices and cards without authentication, including serial numbers and Bluetooth MAC addresses.",
+   "fix": "Mention the device and card details here and in the matching comment in `docker-compose.yml`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "PUT, POST, DELETE and PATCH requests now return 403 in standalone mode, where they used to return 405. The API was already read-only there, so no working request is lost.",
+   "file": "manager/src/http_server.cpp",
+   "line": 250
+  },
+  {
+   "fact": "The smoke test's manager checks only send GET requests to health, status and players, so the new rule for changing requests doesn't affect them.",
+   "file": "scripts/smoke_test.sh",
+   "line": 1043
+  },
+  {
+   "fact": "`Stream::run` gained a viewers parameter, and its only caller passes it.",
+   "file": "manager/src/http_server.cpp",
+   "line": 265
+  },
+  {
+   "fact": "The HTTP server is still constructed with the same arguments, so its caller in `main.cpp` needs no change.",
+   "file": "manager/src/main.cpp",
+   "line": 20
+  },
+  {
+   "fact": "The manager's new libpulse dependency is available at runtime because the image already installs `pulseaudio-utils`, which brings in libpulse0.",
+   "file": "Dockerfile",
+   "line": 168
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: saved volume limits and startup mute have no effect on a normal install because nothing enables Advanced Mode. There are also three minor points about test tone errors, unused code and documentation.",
+ "request_id": "local-audio-addon-78-issue-8293229031",
+ "seconds": 255.44912918999998,
+ "credits": 132.31968
+}
