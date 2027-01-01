@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d3d115ccc381f5d4681ae6acaec021a6be7d671a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The paired workers are loaded in the streams controller's post_setup, which runs before any provider loads, so host_can_analyse sees them at startup.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 858
+  },
+  {
+   "fact": "analyses_locally defaults to True, so every provider other than the two remote-only classes keeps its local analysis and its place in the nightly scan.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 270
+  },
+  {
+   "fact": "A provider that depends on another is not set up until that one is loaded, so Sonic Similarity can read analyses_locally from Sonic Analysis in its setup.",
+   "file": "music_assistant/mass.py",
+   "line": 1784
+  },
+  {
+   "fact": "Smart crossfade, smart shuffle and the visualizer find Smart Fades by its domain, not its class, so the remote-only class counts as loaded for them.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 604
+  },
+  {
+   "fact": "Config entries are copied before they are stamped with an owner, so sharing CONF_ENTRY_CLAP_SAMPLING at module level does not leak changes between instances.",
+   "file": "music_assistant/controllers/config/helpers.py",
+   "line": 40
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Smart Fades and Sonic Analysis both check the hardware before importing their model libraries, which also resolves the earlier memory concern about Sonic Analysis.",
+ "request_id": "server-9659-issue-8272557989",
+ "seconds": 107.85891789799996,
+ "credits": 132.1766
+}
