@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "929fa2f04b8fb03ce61140a2216080cae725f1bb",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "The build clones the tip of the unmerged branch `multi-channel-output` and exits when it differs from the recorded SHA. A new commit or the branch's deletion after its merge therefore breaks every image build. The description calls the pin temporary, but it is still in the head commit. The cited standard covers provider requirements, so this rests on the code itself.",
+    "file": "Dockerfile",
+    "line": 5
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The table still gives the format as `<codec>:<rate>:<depth>:2`, while the text at lines 118-119 now also allows 6 and 8 channels. The detailed text is right, so this is a small docs mismatch.",
+    "file": "README.md",
+    "line": 58
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The stand-in sink does report 2 channels, so the smoke step doesn't prove multi-channel playback. What this repository adds is the profile switch, and its decisions, order, refusals and restart are covered by unit checks and the smoke step. Offering 5.1 and 7.1 formats is the upstream player's behaviour, so a check here is a nice-to-have.",
+    "file": "scripts/smoke_test.sh",
+    "line": 1933
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The profile switching logic looks solid, and the tests cover it well. The temporary player pin is the only thing holding up the merge.\n\n**Requested changes**\n\n1. [CRITICAL] Every image build will fail if the upstream player branch gets another commit or is deleted (see the comment on `Dockerfile`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "Dockerfile",
+    "line": 5,
+    "body": "[CRITICAL] The build fetches the latest commit from the unmerged `multi-channel-output` branch and stops if it doesn't match the recorded commit. That means a new commit or the removal of the branch will break every image build. Before merging, set `SENDSPIN_CLI_REF` and `SENDSPIN_CLI_SHA` to the release tag and matching commit for the player release that includes multi-channel output.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "sound card or HDMI receiver with 5.1 or 7.1 output",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The output profile switch is sound, but the temporary player branch pin must become a release pin before merge. A test on a real multi-channel sound card or HDMI receiver is still missing."
+ },
+ "request_id": "local-audio-addon-75-issue-8290348541",
+ "seconds": 45.597671839000014,
+ "credits": 46.99726
+}
