@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "dedf1dc9a9d10ed7a5cba390d2c2e79a5dde39ae",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/strings.json",
+   "line": 141,
+   "explanation": "When a paired worker runs another analysis_version, this text says part of the analysis \"stays on the server\". On a server that cannot analyse, start_analysis() now declines those tracks, so the user is told the analysis still happens while it is skipped until the worker is updated.",
+   "fix": "Word it so it holds for both cases, e.g. \"so it does not do all of the analysis for this server. Update the worker.\", and update en.json and the comment in _state_of() in analysis_worker_settings.py to match."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "analyses_locally defaults to True on the base class, so providers that do not set it keep their local analysis and their place in the nightly scan.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 270
+  },
+  {
+   "fact": "The new decline comes after the attempt to take a worker link and before any model loads, so it only affects a provider with analyses_locally off that found no link.",
+   "file": "music_assistant/models/audio_analysis_provider.py",
+   "line": 345
+  },
+  {
+   "fact": "The paired workers are read from the config in the streams controller's post_setup, which runs before the providers load, so the hardware check sees them at startup.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 858
+  },
+  {
+   "fact": "Smart crossfade, smart shuffle and the visualizer look for Smart Fades by domain and availability, not by class, so the class without models counts as loaded.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 604
+  },
+  {
+   "fact": "The config controller only fills in a translation owner when an entry has none, so the shared worker note keeps its core.streams text in the settings of each provider.",
+   "file": "music_assistant/controllers/config/helpers.py",
+   "line": 40
+  },
+  {
+   "fact": "Both the background warm-up and the text search command get the text encoder through _get_text_encoder(), so the check there keeps the model from loading on a server that cannot analyse.",
+   "file": "music_assistant/providers/sonic_similarity/provider.py",
+   "line": 1766
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the text for a worker on another version is wrong on a server that cannot analyse. The hardware check, the declined sessions, the nightly scan and the text search guard hold up against their callers.",
+ "request_id": "server-9659-issue-8271151345",
+ "seconds": 182.65732884700003,
+ "credits": 156.0101
+}
