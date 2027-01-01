@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "dedf1dc9a9d10ed7a5cba390d2c2e79a5dde39ae",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sonic_analysis/__init__.py",
+   "line": 326,
+   "explanation": "On a host that fails the hardware check, this return skips only the CLAP model. The package has already imported `.helpers`, which imports torch, torchaudio and librosa at module level, so a server with less than 4 GB keeps that stack in memory (`mass.py` puts a torch-backed provider at hundreds of MB) although it never analyses. Do the check in `setup()` before the heavy imports and return a `RemoteOnlyAnalysisProvider` subclass that keeps the `clap_sampling` entry and `analysis_settings`, as Smart Fades does.",
+   "principle": "Won't support letting users run resource-heavy optional features (audio analysis, smart fades) on underpowered hardware: memory-intensive features stay behind a minimum memory requirement because playback would be at risk.",
+   "citation_url": "https://github.com/music-assistant/support/issues/5633#issuecomment-4705682915"
+  }
+ ],
+ "request_id": "server-9659-issue-8271151345",
+ "seconds": 115.02679330500001,
+ "credits": 134.177
+}
