@@ -2,7 +2,7 @@
  {
   "request_id": "local-audio-addon-77-issue-8291181864",
   "attempt": 1,
-  "time": "2027-01-01T21:26:19Z",
+  "time": "2027-01-01T21:26:28Z",
   "talk_at": "2027-01-01T21:20:24Z",
   "action": "review",
   "requested_by": "chrisuthe",
@@ -17,7 +17,7 @@
   },
   "judge": "ok",
   "review": {
-   "full_head": null,
+   "full_head": "44fd028d91408bc8f2b275d086c8b895efdfd732",
    "mode": "full"
   },
   "still_open": [
@@ -30,15 +30,34 @@
    "[problem] README.md:38: Neither the README nor docker-compose.yml mentions WEB_PORT, the listener on 8096 or the HTTP API. The instructions for two players name only SENDSPIN_PORT as needing a separate value."
   ],
   "verdict": "not-ready-yet",
-  "posted": [],
-  "said": {},
-  "outcome": "posting",
+  "posted": [
+   "https://github.com/music-assistant/local-audio-addon/pull/77#pullrequestreview-6586148278"
+  ],
+  "said": {
+   "review": [
+    "[critical] manager/src/control_socket.cpp:102: json() returns pairing_code both as a typed field and inside raw, and /api/players and /ws/status publish it. Outside the add-on the run script listens on 0.0.0.0 without --ingress-only, and serve() has no other access check, so anyone on the LAN can re",
+    "[critical] manager/src/process_supervisor.cpp:74: The filter matches only 'Pairing PSK:' and 'Pairing token,'. README.md:188 documents that the player logs '*** Pairing code: 123456 ***', so that line reaches /api/logs and /ws/logs unredacted, and standalone containers serve both without authenticat",
+    "[critical] manager/src/http_server.cpp:216: Outside ingress the POST has no access check and persists advanced_mode. On the next start main.cpp:18 skips the basic player and nothing else starts one, so playback stays unavailable until the file is changed by hand.",
+    "[critical] rootfs/usr/lib/sendspin-cli/common.sh:404: The HttpServer constructor binds before the player starts. A taken port throws, main returns 1, and the finish script halts the container. The documented setup with two players on host networking therefore breaks on upgrade, because both managers",
+    "[problem] manager/src/process_supervisor.cpp:138: The player used to be exec'd directly, so a death by signal reached finish as 256 and s6 restarted it. The manager now exits with 128 plus the signal number, which finish treats as an error and halts the container.",
+    "[problem] local_audio/config.yaml:2: README.md:570 says the pull request that makes a change bumps the version and adds its changelog section. The version is still 0.3.4 and the changelog has no entry for this change.",
+    "[problem] README.md:38: Neither the README nor docker-compose.yml mentions WEB_PORT, the listener on 8096 or the HTTP API. The instructions for two players name only SENDSPIN_PORT as needing a separate value."
+   ]
+  },
+  "outcome": "done",
   "memory": [],
   "read_all": true,
   "hardware": {
    "needed": true,
    "ok": false
   },
-  "open_points": []
+  "open_points": [],
+  "blocked": [
+   "the review doesn't find it ready to merge",
+   "it needs a test on real hardware that the author hasn't confirmed",
+   "dependency bumps and PRs outside server, frontend and models are approved by the hourly review",
+   "outside server, frontend and models, only dependency bumps by dependabot/renovate/musicassistant-bot are approved"
+  ],
+  "backport_applies": null
  }
 ]
