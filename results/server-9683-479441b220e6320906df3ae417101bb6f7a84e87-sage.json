@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "479441b220e6320906df3ae417101bb6f7a84e87",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 944,
+   "explanation": "When a provider no longer has the book, `get_provider_item` returns the stored library item instead of raising, so its old series is taken as that provider's current one and wins over the series a lower-priority provider really lists. Only take collections when `prov_item.provider != \"library\"`, as the album and track refreshes in this file already do.",
+   "principle": "MUST never silently swallow errors or anomalous data: a provider miss must not be treated as a fresh provider answer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 961,
+   "explanation": "A provider that is set up but not loaded is skipped by `if prov is None: continue`, yet the stored series is still replaced, so refreshing while the provider that supplied it is offline lets another provider's empty list remove it or a different series overwrite it. Track unreachable sources with `_music_source_unreachable` and keep the stored series in that case, as the album and track refreshes do.",
+   "principle": "MUST never silently swallow errors or collapse failures into a silent default: an unreachable source must not count as having no series.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "server-9683-push-479441b220e6",
+ "seconds": 60.109049747,
+ "credits": 72.69984
+}
