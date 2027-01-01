@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "479441b220e6320906df3ae417101bb6f7a84e87",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 944,
+   "explanation": "A forced refresh can replace the stored series with stale cached data because `get_provider_item` defaults to `force_refresh=False`, overriding the outer cache bypass. Pass `force_refresh=force_refresh` to the lookup so a refresh cannot undo a newer library sync."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 944,
+   "explanation": "`get_provider_item` can return the stored library audiobook when a provider no longer resolves the book. Its stale nonempty collections then win over another provider's current series or prevent removal; exclude `prov_item.provider == \"library\"` from collection selection."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_audiobook_author_changes.py",
+   "line": 426,
+   "explanation": "The only multi-provider refresh case has just one nonempty series, so it cannot detect incorrect priority selection or merging competing series. Add a case with two different nonempty series and explicitly distinct provider priorities, asserting that only the higher-priority series survives."
+  }
+ ],
+ "request_id": "server-9683-push-479441b220e6",
+ "seconds": 22.532866426,
+ "credits": 51.5402
+}
