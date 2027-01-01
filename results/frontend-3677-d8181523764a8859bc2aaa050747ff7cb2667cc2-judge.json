@@ -1,0 +1,169 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d8181523764a8859bc2aaa050747ff7cb2667cc2",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both views read only accurateTime, and LyricsViewer passes its own wordMode to useLyricsElapsedTime, so the usePlayerClock alias has no production consumer and its comment is wrong. Behaviour is not affected.",
+    "file": "src/composables/lyrics/useWordLyricsClock.ts",
+    "line": 27
+   },
+   {
+    "ids": [
+     "A2",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment about showing the loading state now sits above an early return that sets no loading state. Only the comment is out of date.",
+    "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+    "line": 988
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The file description still says the position comes from the active queue, while the new option prefers the player's clock. This is a documentation nit.",
+    "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+    "line": 9
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "sameWords and sameDisplayLines are pure comparisons that would fit in the word lyrics helper. They are small, work correctly and are exercised by the viewer tests.",
+    "file": "src/components/LyricsViewer.vue",
+    "line": 507
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on the previous head and waived by a maintainer: every server source gives each line a start time, and plain or line lyrics come along with it.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 61
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a line without its own start time. A maintainer confirmed on this PR that every source that builds word lyrics gives each line a start time, so the first-word fallback is not reached in normal use.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 60
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The fallback does skip an untimed next token, but it needs a word without an end followed by an untimed token and then a timed word. Nothing in the PR shows a source that sends this, and the effect is limited to which word is highlighted on that line.",
+    "file": "src/helpers/wordLyrics.ts",
+    "line": 140
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Line lyrics do wait for the second lookup when metadata is empty, but the code comment says the server answers that lookup from what the first one cached, so the extra wait should be short. Stale results are still discarded and a failed word lookup keeps the line lyrics.",
+    "file": "src/composables/lyrics/useTrackLyrics.ts",
+    "line": 73
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The lookup runs automatically on a track change, while the repository's toast rule covers user-triggered calls. Both views already logged this failure the same way before the PR, and the shared loader only moves that code.",
+    "file": "src/composables/lyrics/useTrackLyrics.ts",
+    "line": 86
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Reply on each review thread with what was done to fix it, then resolve the conversations.",
+    "raised_by": [
+     "issue-7929701576"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Show untimed word-only lyrics as static text instead of an empty panel.",
+    "raised_by": [
+     "review-5118414631"
+    ],
+    "settled_by": [
+     "review-5118860474"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Start a new track without an active line, so the previous track's position does not pick one.",
+    "raised_by": [
+     "review-5118414626"
+    ],
+    "settled_by": [
+     "issue-8290757192"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the two new helper tests next to their helpers.",
+    "raised_by": [
+     "review-5118414636",
+     "review-5118414639"
+    ],
+    "settled_by": [
+     "issue-8290757192"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @Schnurzel700! This looks good. Word highlighting and the line-by-line fallback work well in both the fullscreen player and the party view.\n\nThe earlier requests are all resolved. When you switch tracks, the lyrics now wait for the clock to update before highlighting a line, and there's a test for that. Both new helper tests now sit alongside the code they cover. The concern about lyrics without timings no longer applies: the server always sends a start time for each line.\n\nThis still needs to land together with [server PR #9263](https://github.com/music-assistant/server/pull/9263). A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes remain: the last review's points are fixed or waived by a maintainer, and only minor cleanups were confirmed. The PR still needs to land together with its server PR."
+ },
+ "request_id": "frontend-3677-push-d8181523764a",
+ "seconds": 69.578899296,
+ "credits": 77.2469
+}
