@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "69a7fb8485e2ba34deda53540969104cd3347059",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "manager/src/http_server.cpp",
+   "line": 180,
+   "explanation": "The hardware-change handler only applies the boot mute and never re-checks the saved `max_volume`, which is enforced only when the limit is set or the profile is switched through this API. If Home Assistant or another PulseAudio client raises the sink volume later, or a replugged DAC comes back louder, the sink stays above its limit while the API still reports that limit.",
+   "principle": "Stay event-driven: when state goes stale, handle the relevant event. The manager already receives sink and card change events here, so saved limits should be reapplied on them (closest applicable standard).",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/alsa_capabilities.cpp",
+   "line": 43,
+   "explanation": "HDA probing always reads `codec#0`, whichever output the sink uses, and merges the rates and bits of every node in it, including capture nodes. On a card with analog on `codec#0` and HDMI on another codec, the HDMI sink gets the analog codec's formats with `inferred: false`, so wrong values are presented as probed facts.",
+   "principle": "Audio-quality details (bit depth, sample rate) must be accurate; report them as unknown or inferred rather than guess wrong (closest applicable standard).",
+   "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1168251023"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/audio_backend.cpp",
+   "line": 22,
+   "explanation": "`apply_sink_reset` is called only from a unit test, and `suspend_sink` in the interface and both backends exists only to support it. Remove them here and add them in the PR that uses them.",
+   "principle": "Prior project decision: prefer not to merge dead code.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3433#issuecomment-4197393760"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/audio_pulse.cpp",
+   "line": 137,
+   "explanation": "Sources are enumerated on every snapshot, but no API or other production code reads them. The unused query also adds a failure path: if it fails or times out, the whole snapshot is unavailable and the device and card endpoints return 503.",
+   "principle": "Prior project decision: prefer not to merge dead code.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3433#issuecomment-4197393760"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/audio_api.cpp",
+   "line": 165,
+   "explanation": "`profile_name` is saved to `card-profiles.yaml` but never used to restore or report a profile; its only read decides whether to fill it in again. Either apply the saved profile or don't store it, because the file suggests a persistence feature that doesn't exist.",
+   "principle": "Avoid speculative flexibility: don't add code or stored state without a real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": 49,
+   "explanation": "The `WEB_HOST` row still says that `0.0.0.0` exposes only status and logs without authentication, and the comment in `docker-compose.yml` says the same. This PR also exposes `/api/devices` and `/api/cards`, including device serials and Bluetooth MAC addresses, so both warnings need updating.",
+   "principle": "Prior project decision: README text made stale by a change is updated in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/8537#issuecomment-7448262516"
+  }
+ ],
+ "request_id": "local-audio-addon-78-issue-8292556736",
+ "seconds": 220.52761191199997,
+ "credits": 112.53942
+}
