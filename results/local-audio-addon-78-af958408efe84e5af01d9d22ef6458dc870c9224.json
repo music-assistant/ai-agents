@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "af958408efe84e5af01d9d22ef6458dc870c9224",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/audio_api.cpp",
+   "line": 125,
+   "explanation": "The boot-mute endpoint persists the preference, but nothing reads it at startup to apply it to PulseAudio. A card configured as muted can therefore start unmuted even though the API reports the saved preference."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/audio_api.cpp",
+   "line": 103,
+   "explanation": "Updating a device's max_volume only writes YAML, leaving the live sink above the requested limit. Even the card endpoint clamps volume only once, so switching profiles can recreate a sink above its saved limit."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/audio_pulse.cpp",
+   "line": 63,
+   "explanation": "The volume-limit check uses the average channel volume, so a stereo sink at 100% and 20% passes a 60% limit without reducing the louder channel. The subsequent setter also replaces every channel with the same value, potentially raising quieter channels and destroying the existing balance."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/audio_pulse.cpp",
+   "line": 335,
+   "explanation": "Disconnecting schedules a notification after 1.5 seconds but prevents reconnection for at least five seconds, with no timer to retry afterward. A client refreshing on devices_changed receives an empty list and can remain there indefinitely because the backend cannot receive further hardware events until another request reconnects it."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/audio_api.cpp",
+   "line": 19,
+   "explanation": "A sink's persistent key depends on how many other sinks its card currently exposes. Switching between single-output and multi-output profiles changes the same output's key, making its saved alias, visibility and volume limit disappear."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/http_server.cpp",
+   "line": 231,
+   "explanation": "Audio requests run synchronously on the manager's sole Asio event-loop thread. The sequential PulseAudio waits can block HTTP health checks, WebSocket updates, player supervision and shutdown handling for several seconds when the audio server is slow."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/alsa_capabilities.cpp",
+   "line": 55,
+   "explanation": "The HDA parser collects rates and bit depths from every codec node, including audio inputs. Capture-only capabilities can therefore be advertised as confirmed playback capabilities for the DAC."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.cpp",
+   "line": 131,
+   "explanation": "Muting a card with an off or input-only profile returns 200 without changing anything because there are no matching sinks. The next card listing still reports muted=false."
+  }
+ ],
+ "request_id": "local-audio-addon-78-issue-8292116712",
+ "seconds": 35.78361190999999,
+ "credits": 77.68868
+}
