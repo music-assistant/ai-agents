@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5c82cedea1683236cbf54bd16e084bf21d56318a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "_merge_library_items passes the source library item through _update_library_item_for_merge without overwrite, so update.provider is \"library\" here too. The source's series then replaces the target's, and an empty list erases it. Before this change the target's series was kept. Audiobook merges are reachable through music/add_provider_mapping and match_providers, and no test covers the series in a merge.",
+    "file": "music_assistant/controllers/music/media/audiobooks.py",
+    "line": 602
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "get_provider_item can return the stored library item after a provider miss, and this loop doesn't filter it as the artist and album refreshes do. It only matters when a book is gone from a higher-priority provider that is still mapped, while a lower-priority one changed the series, which is a narrow case.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 944
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A provider that isn't loaded is skipped, so an empty list from another provider can clear the stored series. It needs an offline provider and another one that reports no series, and a later sync or refresh restores it.",
+    "file": "music_assistant/controllers/metadata/enrichment.py",
+    "line": 962
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @fmunkes! The metadata refresh now picks up series changes as intended, but there's one regression to fix before merging.\n\n**Requested changes**\n\n1. [CRITICAL] Merging duplicate audiobooks can replace or erase the series of the book that stays in the library (see the comment on `audiobooks.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/audiobooks.py",
+    "line": 602,
+    "body": "[CRITICAL] When a user links a provider to a book or Music Assistant matches one automatically, two library entries can be merged. The duplicate also counts as a library item here, so its series overwrites the kept book's series, even clearing it if the duplicate has none. Make series replacement an explicit option only the metadata refresh uses, and add merge tests that check the kept book retains its series both when the duplicate has a different series and when it has none.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One critical: merging two library audiobooks now replaces or erases the series of the book that is kept. The metadata refresh itself works as described, apart from two minor edge cases."
+ },
+ "request_id": "server-9683-issue-8285658266",
+ "seconds": 73.52479488399999,
+ "credits": 55.45902
+}
