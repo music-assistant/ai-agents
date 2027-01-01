@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "14d4da09d2fa13990691a6473324a0cf98c7870b",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "local_audio/config.yaml",
+   "line": 23,
+   "explanation": "Enabling ingress exposes an Open Web UI action even though no service starts the manager. Users will get a gateway error until the service wiring lands; defer the ingress declaration and rating change until the listener is available."
+  },
+  {
+   "severity": "problem",
+   "file": "local_audio/apparmor.txt",
+   "line": 97,
+   "explanation": "AppArmor mediates the resolved numeric PID path, not the `/proc/self` symlink. Allow `owner @{PROC}/@{pid}/statm r,` so the confined manager can read its RSS instead of silently reporting zero."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/http_server.cpp",
+   "line": 129,
+   "explanation": "Every log entry is copied into an unbounded Asio work queue before the 64-message limit is checked. A burst of logs can therefore consume unbounded memory even for filtered subscriptions; bound the backlog before posting work to the executor."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/http_server.cpp",
+   "line": 133,
+   "explanation": "Registering the subscription and fetching history separately allows a concurrent append to appear in both the initial history and the live stream. Capture the snapshot and register the subscriber under the same LogStore lock to avoid duplicate entries."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/http_server.cpp",
+   "line": 202,
+   "explanation": "The server always sends gzip, even when the client explicitly requests `Accept-Encoding: identity` or excludes gzip. Provide an uncompressed representation or return 406 when no supported encoding is acceptable."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/CMakeLists.txt",
+   "line": 3,
+   "explanation": "The new manager tests are disabled by default, and neither the Docker build nor the CI workflows enable them or run CTest. Add a CI test step so regressions in the manager's HTTP, persistence and logging behavior fail the PR checks."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/http_server.cpp",
+   "line": 88,
+   "explanation": "The private `send`, `write` and `snapshot` methods precede the public Stream interface. Move them below the public methods to follow the review guidelines."
+  }
+ ],
+ "request_id": "local-audio-addon-76-push-14d4da09d2fa",
+ "seconds": 29.709070162000046,
+ "credits": 56.48104
+}
