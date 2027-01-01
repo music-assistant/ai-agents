@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ea1e60487af195ff436009e8c54c9a080feddd08",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2703,
+   "explanation": "Listings with `restoreState=\"back\"` no longer set the scroll position, but `useHistoryScrollRestore` skips a saved position of 0 (`if (top && ...)`) and the router skips its own reset when going back. In Browse, Collection and Genres, which never call `startAtTop`, leaving a page at its top, scrolling down the next one and going back can therefore keep that next page's scroll offset, because the cached rows render at once; a saved 0 should be restored too.",
+   "principle": "Prior project decision: going back must return the user to the position where they left the list.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1546757363"
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/useListingVisits.ts",
+   "line": 35,
+   "explanation": "Back-only visits are now keyed by history position and path only, and history positions are reused. If you open album A, go back, open album B in the same slot, leave before B's listing mounts and then return, B recalls A's rows plus A's search and filters, and the re-read keeps using those filters; add `route.fullPath` to the key (as `useHistoryScrollRestore` does) or reject a visit whose known `parentUri` differs.",
+   "principle": "Prior project decision: going back must return the user to the list they left, so a visit must not be restored onto a different item.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1546757363"
+  }
+ ],
+ "request_id": "frontend-3894-issue-8285168185",
+ "seconds": 185.13301473,
+ "credits": 125.84874
+}
