@@ -1,0 +1,106 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b774045cb3b6007bb5a66476d9a8fbb0387ad2cd",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 799,
+   "explanation": "`display: inline-grid` makes every word an atomic inline box, which the browser's bidi algorithm treats as neutral. In this left-to-right container, Hebrew and Arabic word lyrics are therefore laid out in reversed word order on every line, where the previous inline spans kept it correct; the fixed `90deg` gradient also fills those words backwards.",
+   "principle": "Significantly changed UI must be checked for broken layouts before pushing.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/lyricsKaraoke.ts",
+   "line": 220,
+   "explanation": "Scaling the front by `(total + EDGE_CHARS) / total` and then adding half the edge pushes the fill into the next word during a rest. For \"Hello \" (1-2s) and \"world\" (from 3s), \"world\" is already filled from about 2% to 50% at 2s, a full second before it is sung, so the highlight does not hold at the word boundary as the description says.",
+   "principle": "Fix a problem at its root cause and correct owning location: the soft edge must not run past a word boundary while the singing rests.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/components/LyricsViewer.test.ts",
+   "line": 306,
+   "explanation": "The existing test asserted that no word is highlighted at 2s, during the rest before \"world\" starts at 3s. It now expects \"world\" to already have a gradient there, which locks in the early fill instead of catching it; assert that the unsung word stays unfilled until its start.",
+   "principle": "Tests must cover edge cases and add regression coverage, not be edited to accept a regression.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 505,
+   "explanation": "This computed returns a new array on every clock tick and the template reads it, so the whole lyrics sheet re-renders at about 60 fps, even during rests and after the last word when nothing visible changes. The replaced code compared indices specifically to avoid this; move the active line into a small child component or keep the previous result when the reveals are unchanged.",
+   "principle": "Avoid needless background work, such as redrawing on every tick when nothing changes.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2147#issuecomment-5004643808"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 15,
+   "explanation": "The blur class is also applied to podcast transcripts, so the lines around the active one are blurred in text the component explicitly treats as prose to read, not sing-along lyrics. Exclude `isTranscript`, as the intro card and musical breaks already do.",
+   "principle": "Keep new UI consistent with equivalent existing views and interaction patterns.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "problem",
+   "file": "src/components/LyricsViewer.vue",
+   "line": null,
+   "explanation": "This PR visibly changes the lyrics view and adds two settings, but the description has no screenshots or video. A short video is the best fit, since the main change is an animation.",
+   "principle": "Any PR that changes UI must include screenshots or a short video of the visual end result.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 798,
+   "explanation": "The new `.lyric-word*` rules are mostly plain grid, white-space, pointer-events and user-select declarations that Tailwind utilities can express on the spans. The replaced markup used utilities here.",
+   "principle": "Style with Tailwind utility classes first; scoped CSS is only for what utilities cannot express.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/README.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 148,
+   "explanation": "The viewer was the only production caller of `findActiveWord`, so this function and its helper `isWordActiveAt` are now used only by their own tests. Remove them together with those tests.",
+   "principle": "Prior project decision: prefer not to merge dead code.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3433#issuecomment-4197393760"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 236,
+   "explanation": "`unsungWordColor` copies the try/catch and `color-mix()` fallback of `unsungNoteColor` just above, with only the alpha changed. Extract one helper that takes the alpha so the browser-compatibility fallback lives in one place.",
+   "principle": "Prefer extracting duplicated logic into a shared helper over reimplementing it.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 495,
+   "explanation": "With `lyrics_karaoke` off, rows render as plain highlighted lines, but `highlightLead` still depends only on `wordMode` and stays 0. Each line then starts its 0.5s fade at its timestamp, while other line-synced lyrics finish the fade by then when `highlightAhead` is on; take `karaokeEnabled` into account here.",
+   "principle": "Keep new UI consistent with equivalent existing views, including animations.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1564#issuecomment-4045693528"
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 845,
+   "explanation": "The description says this setting blurs and dims distant lines, but it only toggles the blur: the opacity rules apply either way. Drop \"and dim\" so users do not expect turning it off to remove the dimming.",
+   "principle": "Settings text should describe what the setting actually does.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1335#issuecomment-3705116907"
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useInterfaceSettings.ts",
+   "line": 255,
+   "explanation": "The PR adds two account-wide toggles for visual details of one view without a use case or user request for either. Consider shipping the defaults without settings, or explain why each toggle is needed.",
+   "principle": "Features and settings need a demonstrated use case and real user demand, because each adds maintenance burden.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1335#issuecomment-3705122613"
+  }
+ ],
+ "request_id": "frontend-3898-push-b774045cb3b6",
+ "seconds": 157.01982642099998,
+ "credits": 92.67952
+}
