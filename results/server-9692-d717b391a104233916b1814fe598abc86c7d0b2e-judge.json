@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The project sets a 120-second pytest timeout for every test, so a discovery that never requests the diagnostics fails the test instead of hanging forever. This can only happen once the code is already broken.",
-    "file": "pyproject.toml",
+    "reason": "The wait is already bounded: pytest is configured with a 120-second timeout per test, so a discovery that never requests the diagnostics fails the test instead of hanging the run. This only matters once the code is already broken.",
+    "file": "repo/pyproject.toml",
     "line": 211
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The last update does supply every asserted value, so the test doesn't prove that earlier updates or removed attributes are kept. It does cover the reported bug and would catch a wrong replay order. The code replays every update with its removed attributes through the normal update method, and another test covers removed positions there. A stronger assertion is optional.",
+    "reason": "It is true that the last update supplies every asserted value and the removed position is never asserted. The test still covers the reported bug and fails if the updates are lost or applied in reverse order. The replay is a plain loop that passes both arguments to the same method as live updates, and attribute removal there has its own test. Extra assertions would be nice to have.",
     "file": "tests/providers/hass_players/test_lifecycle.py",
-    "line": 299
+    "line": 295
    },
    {
     "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private test helper has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private helpers. This is style only.",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, which the team's review guidelines treat as a minor style point.",
     "file": "tests/providers/hass_players/test_lifecycle.py",
     "line": 112
    }
@@ -38,13 +38,12 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Retry setup for a skipped speaker that becomes usable while another player is being set up, without looping, and add a test for it.",
+    "point": "A speaker skipped at the start of setup that becomes usable while another player is being set up should get its player without waiting for another state change, with a test for this case.",
     "raised_by": [
+     "pullreview-6585957379",
      "review-5118813027"
     ],
-    "settled_by": [
-     "pullreview-6586053991"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -54,7 +53,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests cover both speakers that come back during their own setup and speakers that Home Assistant first reports while another player is being set up.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The earlier issue with skipped speakers is fixed, and the tests cover both speakers coming back during setup and speakers appearing for the first time.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -68,9 +67,9 @@
     "draft": null
    }
   },
-  "summary": "The fix is sound and the earlier requested change is resolved; only two minor test remarks remain. The author says it was tested with a simulated Home Assistant, not on a real speaker."
+  "summary": "The fix looks correct and the earlier requested change is resolved, with only minor test remarks left. A test on a real speaker is still unconfirmed."
  },
- "request_id": "server-9692-issue-8290958795",
- "seconds": 31.303996204000015,
- "credits": 33.83542
+ "request_id": "server-9692-push-d717b391a104",
+ "seconds": 33.584897944999966,
+ "credits": 36.26996
 }
