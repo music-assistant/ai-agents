@@ -1,0 +1,79 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "af958408efe84e5af01d9d22ef6458dc870c9224",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_pulse.cpp",
+   "line": 312,
+   "explanation": "Nothing reconnects by itself after PulseAudio restarts or is missing at startup. Clients get devices_changed about 1.5 s after the disconnect, but a refetch within the 5 s backoff returns 200 with an empty list, and no further event or hotplug notification comes until another API call happens to reconnect.",
+   "fix": "Schedule a reconnect from the io_context when the backoff ends, and return 503 instead of an empty list while PulseAudio is unavailable."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.cpp",
+   "line": 103,
+   "explanation": "Setting max_volume through PUT /api/devices/<key> only saves the number: a sink at 75% stays at 75% after a limit of 30 returns 200. The card endpoint does lower the volume, but nothing enforces either limit afterwards, although the changelog offers volume limits.",
+   "fix": "Lower the sink volume here as the card endpoint does, and enforce the limit on later sink changes or document that it is only applied once."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/audio_api.cpp",
+   "line": 125,
+   "explanation": "The boot-mute setting is accepted and saved, but no startup code reads it or the saved profile_name to apply them. A user who sets \"muted\" gets a 200 and no effect at the next boot.",
+   "fix": "Apply the saved card settings at startup, or leave the endpoint out until that exists."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/audio_api.cpp",
+   "line": 19,
+   "explanation": "A sink's key gets a suffix only while its card has more than one sink. If a profile switch adds a second sink, the first sink's key changes and its saved alias, hidden flag and volume limit no longer apply.",
+   "fix": "Fall back to the unsuffixed key when looking up settings, or use a key that doesn't depend on the number of sinks."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/alsa_capabilities.cpp",
+   "line": 42,
+   "explanation": "The probe reads /host/asound, which neither config.yaml, docker-compose.yml nor the README maps or mentions, then /proc/asound, which Docker masks by default. In a default install it probably always falls back to the negotiated format; this can't be confirmed by reading alone.",
+   "fix": "Check it in the running app, and document or add the mount the probe needs."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/audio_backend.cpp",
+   "line": 22,
+   "explanation": "apply_sink_reset is called only from its test, so the manager ships suspend and retry logic that never runs.",
+   "fix": "Add it, with suspend_sink, in the PR that uses it."
+  },
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": 49,
+   "explanation": "The WEB_HOST entry says 0.0.0.0 exposes status and logs without authentication. It now also exposes audio devices and cards, including hardware serial numbers and Bluetooth addresses.",
+   "fix": "Mention device and card details here and in the matching docker-compose.yml comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Standalone mutations on any path now return 403 instead of 405. The only 405 assertions in the repository use the ingress fixture, where the old result is kept.",
+   "file": "manager/src/http_server.cpp",
+   "line": 227
+  },
+  {
+   "fact": "Stream::run gained a viewers parameter, and its only caller passes it.",
+   "file": "manager/src/http_server.cpp",
+   "line": 241
+  },
+  {
+   "fact": "Audio settings are written to the advanced folder, but advanced mode is detected only from a regular config.yaml file, so saving them doesn't switch the mode.",
+   "file": "manager/src/atomic_yaml.cpp",
+   "line": 9
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: the device list can stay empty after a PulseAudio restart, and a device volume limit is saved but not applied. Five minor points cover unused settings and code, key stability, DAC probing and documentation.",
+ "request_id": "local-audio-addon-78-issue-8292116712",
+ "seconds": 192.27960904500003,
+ "credits": 97.86274
+}
