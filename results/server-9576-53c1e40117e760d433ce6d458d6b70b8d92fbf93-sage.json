@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "53c1e40117e760d433ce6d458d6b70b8d92fbf93",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 59,
+   "explanation": "Hiding a track that is in the library stores only its library id. Removing it from the library deletes its provider mappings (`remove_item_from_library` never touches this table), so plays recorded under a service id count again and `show_track` with that service id no longer finds the entry. Convert the library entry to its linked service ids (instance and domain) before the mappings are deleted.",
+   "principle": "Related rows must be explicitly cleaned up or carried along on delete, as the database has no cascade delete.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3327#discussion_r2905335902"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/mcp_server/test_mcp_server.py",
+   "line": 406,
+   "explanation": "The non-track rejection test only calls `hide_from_statistics`, so the separate media type check in `show_in_statistics` is untested. Without that check, restoring an album or playlist could restore an unrelated track with the same library id; parametrize this test over both tools.",
+   "principle": "New functionality must come with tests under `tests/` that cover its behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "scripts/perf/statistics_query_benchmark.py",
+   "line": 391,
+   "explanation": "The new `--hidden-counts` option measures three hidden-list sizes per dataset by default, which triples the measured samples and nests the results under `scenarios`. The statistics benchmark section of `scripts/perf/README.md` describes the other options and the output but mentions none of this; add the option, its limits and its default there.",
+   "principle": "Documentation that a change makes wrong or incomplete is updated in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 166,
+   "explanation": "The private helper `_resolve_track_identity` has a multi-line docstring whose parameter list only restates the argument names. A single line such as \"Return the (provider, item_id) of a track, as its library identity when it has one.\" is enough.",
+   "principle": "Simple functions get a single-line docstring; private-method docstrings stay to one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9576-push-53c1e40117e7",
+ "seconds": 111.67425673199998,
+ "credits": 136.51956
+}
