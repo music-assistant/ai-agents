@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The one-line comment gives a reason the code doesn't show by itself: why a provider that analyses nothing on this server still offers the sampling setting. It isn't a comment on an obvious operation.",
+    "reason": "The comment does not restate the code. It gives the non-obvious reason why a provider that analyses nothing on this server still offers the sampling setting: the worker analyses with this server's settings. It is one short line, which the comment guidance allows.",
     "file": "music_assistant/providers/sonic_analysis/remote_only.py",
     "line": 27
    }
@@ -19,32 +19,34 @@
    {
     "requirement": "Encrypted link on the web port of the server",
     "status": "not-applicable",
-    "evidence": "Already ticked on the backlog item; this PR doesn't change the link."
+    "evidence": "Already ticked on the backlog item; this PR covers only loading a provider on a host that cannot run it and does not change the link's encryption."
    },
    {
     "requirement": "Pair request with a code, approved in the settings",
     "status": "not-applicable",
-    "evidence": "Already ticked on the backlog item; this PR doesn't change pairing."
+    "evidence": "Already ticked on the backlog item; this PR does not change the pairing flow."
    },
    {
     "requirement": "A track goes to a free worker, otherwise the server analyses it itself",
     "status": "met",
-    "evidence": "Unchanged for a server that can analyse: analyses_locally defaults to True (music_assistant/models/audio_analysis_provider.py:270), so a session without a worker still continues to the local analysis after the check at line 345."
+    "evidence": "Already ticked on the backlog item and kept for servers that can analyse: music_assistant/models/audio_analysis_provider.py:345 declines only when analyses_locally is off, and it defaults to True (line 270)."
    },
    {
     "requirement": "A host that cannot run a provider loads it for use with a worker",
     "status": "met",
-    "evidence": "music_assistant/models/audio_analysis_provider.py:86, music_assistant/providers/smart_fades/__init__.py:57 and music_assistant/providers/sonic_analysis/__init__.py:38; covered by test_remote_only.py and test_package_import.py of both providers."
+    "evidence": "music_assistant/providers/sonic_analysis/__init__.py:38 and music_assistant/providers/smart_fades/__init__.py:57 return a worker-only provider when the hardware check fails and a worker is paired. Covered by tests/providers/sonic_analysis/test_remote_only.py, tests/providers/sonic_analysis/test_package_import.py and tests/providers/smart_fades/test_remote_only.py."
    }
   ],
   "human_points": [
    {
-    "point": "Sonic Analysis kept torch, torchaudio and librosa in memory on a server that relies entirely on a worker; check the hardware in setup() before importing them and return a remote-only class that keeps the sampling setting.",
+    "point": "Sonic Analysis keeps torch, torchaudio and librosa in memory on a server that relies entirely on a worker; check the hardware before importing them.",
     "raised_by": [
      "pullreview-6580653412",
      "review-5114273930"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6580986492"
+    ],
     "status": "addressed"
    }
   ],
@@ -54,7 +56,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the remaining requirement in music-assistant/backlog#799.\n\nThe earlier memory issue is fixed. Sonic Analysis now checks the hardware before loading its model libraries, so a server that relies entirely on a worker keeps the sampling setting without loading those libraries. The streams README explains this, and a test covers it.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good and meets the last requirement in music-assistant/backlog#799. Both providers can load with a paired worker on servers that can't run the analysis themselves.\n\nThe earlier memory issue is fixed. Sonic Analysis now checks the hardware first, so servers that rely entirely on a worker keep the sampling setting without loading the large analysis libraries. The streams README documents this, and a test covers it.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -64,13 +66,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the last open item of backlog#799: a host that cannot run Smart Fades or Sonic Analysis loads it for use with a paired analysis worker.",
+    "covers": "Covers the last open item of backlog#799: a host that cannot run Smart Fades or Sonic Analysis itself loads them for use with a paired analysis worker.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the earlier memory issue in Sonic Analysis is fixed and the open backlog requirement is met."
+  "summary": "No requested changes: the remaining backlog requirement is met and the earlier memory issue in Sonic Analysis is fixed."
  },
- "request_id": "server-9659-issue-8272557989",
- "seconds": 46.693003782999995,
- "credits": 55.69236
+ "request_id": "server-9659-issue-8272675550",
+ "seconds": 42.97823840700002,
+ "credits": 48.37952
 }
