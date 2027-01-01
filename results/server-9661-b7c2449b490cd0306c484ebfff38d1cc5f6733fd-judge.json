@@ -1,0 +1,139 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b7c2449b490cd0306c484ebfff38d1cc5f6733fd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The check does count track links whose tag was removed but not yet cleaned up. The effect is narrow: if those links met the album or artist rule at the last scan, a derived link already exists and has_derived_genre_mappings already keeps online genres out, regardless of this new check. It only matters when tags are removed without a usable replacement, no derived link exists, and enrichment runs before the next scan.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 725
+   },
+   {
+    "ids": [
+     "A2",
+     "B1",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The lookup is rebuilt for each item that reaches the raw tag check, while _resolve_genre_names_cached already keeps a 5-second snapshot. It is one catalog read per album or artist being enriched, not per track, and enrichment runs on limited batches with a 90-day refresh interval. Reusing the snapshot is a worthwhile cleanup, not a required change.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 2294
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "For artists min_tracks is 1, so the loop returns at the first tag that resolves to a genre that isn't excluded. It only walks all of an artist's tracks when every tag is blank, invalid or excluded. For albums the loop is limited to the tracks of one album.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 2315
+   },
+   {
+    "ids": [
+     "A4",
+     "B4",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with internals and a parameter list, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 2276
+   },
+   {
+    "ids": [
+     "A5",
+     "B3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The one-round loop `for _ in (0,)` only makes a list conditional and is harder to read than choosing the ids first and filtering once. The behavior is correct.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 2334
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The existing_mapped query repeats the joins, provider check and exclusion filter of the mapped_hit query and differs only in its columns and grouping. Both are correct and indexed, so this is an optional simplification.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 769
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The check for local genres must use the scanner's name normalization and respect exclusions on tracks, albums and artists.",
+    "raised_by": [
+     "review-5113843461",
+     "pullreview-6580168622"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The query-plan test must check the queries the controller actually runs, for both albums and artists.",
+    "raised_by": [
+     "review-5113843467",
+     "pullreview-6580168622"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Existing genre links and unscanned tags must be counted together, once per track, before applying the half-of-tracks rule.",
+    "raised_by": [
+     "review-5114100156",
+     "pullreview-6580460869"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "New local tags on tracks already linked to another genre must be detected.",
+    "raised_by": [
+     "review-5114100161",
+     "pullreview-6580460869"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @iwismer! This looks good. All four earlier requests are now addressed.\n\nThe local genre check now matches genre names the same way the scanner does and respects exclusions set globally or on individual tracks, albums and artists. The query-plan test now checks the actual lookups Music Assistant runs for both albums and artists.\n\nExisting genre links and unscanned tags now count together, once per track for each genre, with a test covering the four-track example. The check also picks up new tags on tracks already linked to another genre, with tests for both albums and artists.\n\nA maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "No critical issues or problems remain, only optional cleanups. All four earlier requested changes are fixed in the current code and covered by tests."
+ },
+ "request_id": "server-9661-push-b7c2449b490c",
+ "seconds": 85.71932260100002,
+ "credits": 81.18794
+}
