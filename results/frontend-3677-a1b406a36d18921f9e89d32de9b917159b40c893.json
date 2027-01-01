@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a1b406a36d18921f9e89d32de9b917159b40c893",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 60,
+   "explanation": "The timing checks accept any word with a start time, but the renderer only checks the first word. A line with an untimed opening token and later timed words is discarded entirely, even when word mode is enabled."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 61,
+   "explanation": "A word-only document without timestamps loses every line here. Fullscreen reports that lyrics are available, but the viewer shows no lyrics instead of falling back to readable text."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 70,
+   "explanation": "In a mixed document, a line whose words all lack start times still renders individual word spans. None can become active, so the entire active line stays dimmed instead of using the normal line highlight."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 140,
+   "explanation": "When a word has no end and the following token is untimed, the lookup skips directly to the line end rather than finding the next timed word. The earlier word consequently remains active and prevents later words from being highlighted."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/lyrics/useTrackLyrics.ts",
+   "line": 73,
+   "explanation": "The generation check happens after the second request, so skipping a track while its first lookup is pending still triggers a word-lyrics request for the discarded track. Check the generation before starting that request."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/lyrics/useTrackLyrics.ts",
+   "line": 75,
+   "explanation": "When metadata is empty, successfully fetched plain or synced lyrics are withheld until the additional word lookup finishes. A slow word lookup unnecessarily delays existing line playback, including on players without a precise clock."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/lyrics/useTrackLyrics.ts",
+   "line": 86,
+   "explanation": "A failed lyrics lookup is reported only through console.error, leaving users unable to distinguish a request failure from unavailable lyrics. The frontend standards require user-visible error feedback rather than console-only reporting."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "The usePlayerClock alias duplicates accurateTime and has no production consumer; LyricsViewer passes its own wordMode to the elapsed-time composable. Remove the redundant alias and its misleading comment."
+  }
+ ],
+ "request_id": "frontend-3677-push-a1b406a36d18",
+ "seconds": 31.19616240900001,
+ "credits": 52.8498
+}
