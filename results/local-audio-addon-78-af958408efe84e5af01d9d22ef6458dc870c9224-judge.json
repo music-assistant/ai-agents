@@ -1,0 +1,230 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "af958408efe84e5af01d9d22ef6458dc870c9224",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B7",
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "boot_muted is validated, saved and returned, but nothing in main.cpp or the backend reads it at startup, so it has no effect. Playback itself isn't broken, so this is a problem rather than a critical.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 125
+   },
+   {
+    "ids": [
+     "A2",
+     "B5",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The device route only stores max_volume, while the card route lowers the live sink. Nothing reapplies either limit when a profile switch creates a new sink. It is a real gap in a new setting, but it doesn't break existing playback.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 103
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The volume is the channel average, so an unbalanced sink can pass the limit check with one channel above it, and set_sink_volume writes one value to all channels. It only affects sinks with a balance set, so it isn't critical.",
+    "file": "manager/src/audio_pulse.cpp",
+    "line": 63
+   },
+   {
+    "ids": [
+     "A4",
+     "B2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The disconnect event is sent after 1.5 s, but reconnecting is refused for at least 5 s and only happens on a later request. A client that refetches on the event gets an empty list and no further event. A later request does recover it, so it isn't critical.",
+    "file": "manager/src/audio_pulse.cpp",
+    "line": 335
+   },
+   {
+    "ids": [
+     "A5",
+     "C4"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The key gets a suffix only while the card has more than one sink, and the settings lookup has no fallback to the unsuffixed key. A profile switch that changes the sink count hides the saved settings. It needs a card with multi-output profiles, so it isn't critical.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 19
+   },
+   {
+    "ids": [
+     "A6",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "main.cpp runs one io_context on one thread, and serve() calls audio_.request() directly on it. Each PulseAudio wait can block for up to 1 s, and a snapshot makes several in a row.",
+    "file": "manager/src/http_server.cpp",
+    "line": 231
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The HDA parser does read every codec node, including inputs. Input rates and depths rarely go beyond those of the output, and the result is only shown in the device list, so the practical effect is small.",
+    "file": "manager/src/alsa_capabilities.cpp",
+    "line": 55
+   },
+   {
+    "ids": [
+     "A8"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "With no sinks on the card the loop does nothing and the route returns 200. There is no output to mute in that state, so the effect is limited to a misleading response.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 132
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "snapshot() returns an empty result when the connection or a list call fails. The list routes then answer 200 with [] and updates answer 404, so an outage looks like missing hardware.",
+    "file": "manager/src/audio_pulse.cpp",
+    "line": 128
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The catch-all returns a 500 without logging, and it stops the error from reaching report_session_error, which would have logged it. A corrupt settings file or a failed write leaves no cause in the log.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 179
+   },
+   {
+    "ids": [
+     "B6",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Nothing in config.yaml, docker-compose.yml or the Dockerfile provides /host/asound, and Docker masks /proc/asound by default. The probe then falls back to the sink's current format, and the tests only use temporary directories.",
+    "file": "manager/src/alsa_capabilities.h",
+    "line": 12
+   },
+   {
+    "ids": [
+     "B8",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "apply_sink_reset is called only from its test, and suspend_sink is used only by that function.",
+    "file": "manager/src/audio_backend.cpp",
+    "line": 22
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The WEB_HOST entry mentions only status and logs, but the standalone API now also serves device and card details, including serial numbers and Bluetooth addresses.",
+    "file": "README.md",
+    "line": 49
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @chrisuthe! The tests cover the read-only standalone mode well. Several saved settings still don't take effect, though, and a slow or unavailable PulseAudio server can leave the manager unresponsive or the device list empty.\n\n**Requested changes**\n\n1. [PROBLEM] A slow PulseAudio server can stall the entire manager (see the comment on `http_server.cpp`).\n2. [PROBLEM] After PulseAudio disconnects, the device list can stay empty even after the server recovers (see the comment on `audio_pulse.cpp`).\n3. [PROBLEM] The API reports missing hardware when it can't reach PulseAudio (see the comment on `audio_pulse.cpp`).\n4. [PROBLEM] Device volume limits don't take effect immediately, and switching profiles can bypass saved limits (see the comment on `audio_api.cpp`).\n5. [PROBLEM] One channel can exceed the volume limit, and lowering the volume can erase the user's balance setting (see the comment on `audio_pulse.cpp`).\n6. [PROBLEM] Enabling mute on startup has no effect (see the comment on `audio_api.cpp`).\n7. [PROBLEM] Switching card profiles can make saved device settings disappear (see the comment on `audio_api.cpp`).\n8. [PROBLEM] A default installation can't read the DAC's supported audio formats (see the comment on `alsa_capabilities.h`).\n9. [PROBLEM] Unexpected failures leave no explanation in the logs (see the comment on `audio_api.cpp`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "manager/src/http_server.cpp",
+    "line": 231,
+    "body": "[PROBLEM] A single request can make several PulseAudio calls, each of which can block the manager's only processing thread for up to a second. While it waits, the manager can't respond to web requests, send live updates, supervise players or shut down. Move the PulseAudio calls to a worker thread.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/audio_pulse.cpp",
+    "line": 335,
+    "body": "[PROBLEM] The device change notification goes out 1.5 seconds after a disconnect, but the manager won't try to reconnect for at least 5 seconds. A client that refreshes on that notification gets an empty list and won't hear about recovery unless another request triggers a reconnect. Schedule an automatic reconnect when the wait ends.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/audio_pulse.cpp",
+    "line": 128,
+    "body": "[PROBLEM] If the connection fails here or the list requests below fail, clients get an empty device list or a \u201cnot found\u201d response when updating a device. They can't tell whether PulseAudio is unavailable or the hardware is gone. Return HTTP 503 for these failures.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/audio_api.cpp",
+    "line": 103,
+    "body": "[PROBLEM] Unlike setting a limit on a card, setting one on a device leaves the output playing above the new limit. Lower the current volume here if it exceeds the limit, and reapply saved device and card limits whenever a profile switch creates a new output.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/audio_pulse.cpp",
+    "line": 63,
+    "body": "[PROBLEM] With one channel at 100% and the other at 20%, the average meets a 60% limit even though one channel is still at full volume. Lowering the volume also sets both channels to the same level, losing the user's balance setting. Check the loudest channel against the limit and lower all channels proportionally to preserve the balance.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/audio_api.cpp",
+    "line": 125,
+    "body": "[PROBLEM] Users can save the mute-on-startup setting and see it enabled, but the manager never reads it at startup, so the output can still start unmuted. Apply the setting at startup or leave it out of the API until it works.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/audio_api.cpp",
+    "line": 19,
+    "body": "[PROBLEM] Switching to a profile with a different number of outputs can change the identifier used to find an output's settings. Its saved name, visibility and volume limit then stop applying. Use an identifier that stays the same regardless of the output count, or check for settings under the identifier without the suffix as a fallback.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/alsa_capabilities.h",
+    "line": 12,
+    "body": "[PROBLEM] None of the shipped configurations provide `/host/asound`, and Docker hides `/proc/asound` by default. Users therefore see the output's current format instead of what their DAC supports. Make the DAC information available inside the container or document how to provide it there.",
+    "suggestion": null
+   },
+   {
+    "file": "manager/src/audio_api.cpp",
+    "line": 179,
+    "body": "[PROBLEM] If the settings file is corrupt or a write fails, the manager returns an empty HTTP 500 response and logs nothing to explain why. Log the error message before returning the response.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "USB DAC or sound card",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Nine problems need attention, mainly settings that don't take effect, blocking PulseAudio calls and poor handling of outages. No test on a real audio device is confirmed; the description only mentions a null sink."
+ },
+ "request_id": "local-audio-addon-78-issue-8292116712",
+ "seconds": 124.05085848399995,
+ "credits": 73.74964
+}
