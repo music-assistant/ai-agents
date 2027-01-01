@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "75f229461287af8f6ae19c43a2de7af7cb6ac94c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 1040,
+   "explanation": "If the word-lyrics request fails, the surrounding catch discards the plain and synchronized lyrics already returned successfully. Preserve those results independently so a failed word lookup does not break existing lyrics playback."
+  },
+  {
+   "severity": "critical",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 605,
+   "explanation": "The additional request must succeed before the dashboard displays any lyrics. A word-lyrics lookup failure therefore leaves karaoke empty even when the preceding request returned usable synchronized lyrics."
+  },
+  {
+   "severity": "critical",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 606,
+   "explanation": "If the track changes while the new word-lyrics request is pending, its response can overwrite the newer track's lyrics. Guard the assignment with a request generation or current-track check, as PlayerFullscreen does."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 60,
+   "explanation": "The timing checks accept a start timestamp on any word, but the row builder checks only the first word when the line has no start. An untimed opening token followed by timed words therefore causes the entire line to disappear, potentially replacing usable fallback lyrics with an empty sheet."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 70,
+   "explanation": "In a mixed document, a line containing word tokens but no word timestamps still gets word spans. Every token is then dimmed while the line is active because none can become active; retain such lines as ordinary line-synchronized rows."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 140,
+   "explanation": "When an open-ended word is followed by an untimed token and then another timed word, the first word remains active until the line ends. Since findActiveWord returns the first match, subsequent timed words never highlight; use the next available word start as the boundary."
+  }
+ ],
+ "request_id": "frontend-3677-push-75f229461287",
+ "seconds": 27.907031228999983,
+ "credits": 55.55492
+}
