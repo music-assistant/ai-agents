@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Nothing in the code shows the speaker naming the next stream without its metadata. The enqueue call hands over the next URL together with DIDL metadata whose title is never empty (it falls back to the URL), so the media and the position normally change in the same update. The maintainer's 14 song changes on a real WiiM Pro with this commit showed title and time changing together every time. If the metadata did come late, only the shown time would be off until the next update.",
+    "reason": "This needs the device to report our next stream's URI with title, artist and album all empty. The DIDL-Lite metadata sent with every next stream always has a title, falling back to the URI, and nothing in the code shows the URI arriving before it. When any of those fields is present, the same event handler updates the URI and the position before publishing. After play_media the current media already has the new URI, so the reset doesn't run. The author's test on a WiiM Pro at this commit saw title and time change together on all 14 song changes.",
     "file": "music_assistant/providers/wiim/player.py",
-    "line": 393
+    "line": 783
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The two private test helpers are above the public test methods, while the repository's instructions put private methods at the bottom. It is style only, and the method order check doesn't cover tests.",
+    "reason": "The private helpers _play_first and _load sit above the public test methods, while the project's standard puts private methods at the bottom. This only affects the layout of a test class, and the automated order check doesn't cover tests.",
     "file": "tests/providers/wiim/test_player.py",
     "line": 1332
    }
@@ -28,7 +28,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The test for another app's session should check that the time is still 58 seconds right after the event, before the next position update.",
+    "point": "The test for playback from another app should check that the time is still 58 seconds right after the event, before the next position update.",
     "raised_by": [
      "pullreview-6586171408",
      "review-5119004666"
@@ -47,7 +47,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The fix looks good. Your tests on the WiiM Pro confirm that the title and playback time now change together, both with and without crossfade.\n\nA maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The fix looks good. Your WiiM Pro tests confirm that the title and playback time now change together, both with and without crossfade.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -61,9 +61,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed. The fix is sound, the earlier test request is addressed, and the author tested this commit on a real WiiM Pro."
+  "summary": "No changes are needed: the position reset and the queue guard hold up against the code. The author tested this commit on a real WiiM Pro."
  },
- "request_id": "server-9695-refresh-43a7a04d495e-2701012312",
- "seconds": 43.29325663200001,
- "credits": 44.42376
+ "request_id": "server-9695-issue-8293279832",
+ "seconds": 47.936344566,
+ "credits": 41.4589
 }
