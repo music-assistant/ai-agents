@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "14d4da09d2fa13990691a6473324a0cf98c7870b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "local_audio/apparmor.txt",
+   "line": 97,
+   "explanation": "AppArmor mediates the resolved path, and /proc/self is a symlink to /proc/<pid>, so this rule does not match the manager's open of /proc/self/statm. The read is then denied and status() ignores the failed stream, so rss_bytes is reported as 0 under confinement; use @{PROC}/@{pid}/statm and check the read.",
+   "principle": "Never silently swallow errors or anomalous data; don't collapse failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "problem",
+   "file": "local_audio/config.yaml",
+   "line": 23,
+   "explanation": "Ingress is declared while nothing starts local-audio-manager, so a release cut before the follow-up gives users an Open Web UI button and sidebar panel with no listener behind them. Move the ingress keys and the rating change to the PR that wires up the service.",
+   "principle": "Prior project decision: prefer not to merge dead code; expose a feature when it is functional.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3433#issuecomment-4197393760"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/CMakeLists.txt",
+   "line": 31,
+   "explanation": "The Catch2 tests are behind LOCAL_AUDIO_BUILD_TESTS, which defaults to OFF, and neither the Dockerfile nor build.yml enables it or runs ctest. Regressions in the ingress guard, HTTP server, YAML writer or log store would therefore pass CI; add a build.yml step that builds and runs them.",
+   "principle": "Add tests for new functionality and keep the test suite green (server PR template, the closest standard on record).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/http_server.cpp",
+   "line": 157,
+   "explanation": "co_spawn with asio::detached discards every exception that escapes serve(), so real faults look like ordinary disconnects. For example, a /ws/logs message with a non-string \"level\" throws a JSON type error and drops the connection with no log; use a completion handler that logs unexpected exceptions.",
+   "principle": "Never silently swallow errors; let them propagate or surface them.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/atomic_yaml.cpp",
+   "line": 12,
+   "explanation": "AtomicYaml::write is called only by tests, and the same PR adds other unused paths: LogStore file rotation (main.cpp passes no file), ConfigPaths::state() and --run-dir. Add each with the feature that first uses it.",
+   "principle": "Avoid speculative flexibility and abstractions without a real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/http_server.cpp",
+   "line": 88,
+   "explanation": "Stream defines its private helpers send(), write() and snapshot() above its public constructor and run(). Put the public interface first and the private helpers at the bottom.",
+   "principle": "Order class contents with public methods first and private/helper methods at the bottom.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+  },
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": 363,
+   "explanation": "The README still says \"Both stages start from it\" about BUILD_FROM, but this PR adds a third stage and updates only the matching Dockerfile comment. Update this sentence too.",
+   "principle": "Prior project decision: documentation should be corrected when a change makes it stale.",
+   "citation_url": "https://github.com/music-assistant/server/pull/8353#issuecomment-7801579242"
+  }
+ ],
+ "request_id": "local-audio-addon-76-push-14d4da09d2fa",
+ "seconds": 161.72665370200002,
+ "credits": 97.33448
+}
