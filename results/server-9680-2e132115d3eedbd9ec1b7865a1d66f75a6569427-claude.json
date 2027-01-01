@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2e132115d3eedbd9ec1b7865a1d66f75a6569427",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/player.py",
+   "line": 508,
+   "explanation": "When a live source moves from a track with a cover to one without (Spotify Connect sets image_url to None for such a track), the cover is not written, so the screen shows the new title with the previous track's cover. Artist, album and duration are cleared in this case, and the Sendspin bridge clears the cover too.",
+   "fix": "For a live source, always write the cover: metadata[\"image_url\"] = self.player_artwork_url(live.image_url) or \"\". Keep the current behavior for radio, and add the cover to the test that clears what the next track does not tell."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The empty texts now sent to the client are turned back into None when the protocol restores its current media, so the rest of the server still sees an unknown album, artist or cover as None.",
+   "file": "music_assistant/providers/squeezelite/player.py",
+   "line": 796
+  },
+  {
+   "fact": "A live source session publishes its source uri and the id of the player that owns it, the same values its stream is started with, so the new item_id and source_id checks match the source's own stream.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 1368
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: the previous track's cover stays on the screen when a live source moves to a track without one. The rest of the change holds up against the code that starts and publishes live sources.",
+ "request_id": "server-9680-issue-8285074743",
+ "seconds": 101.77989904500001,
+ "credits": 102.04956
+}
