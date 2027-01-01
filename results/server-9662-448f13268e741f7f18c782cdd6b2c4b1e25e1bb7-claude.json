@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "448f13268e741f7f18c782cdd6b2c4b1e25e1bb7",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The global library search reaches genres only through controller.search and search_library_tolerant. Both now use the same rule (genres with media, excluded ones left out), so the literal and tolerant results agree.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1031
+  },
+  {
+   "fact": "The tolerant search takes its conditions only from _searchable_item_conditions, so passing hide_empty=True there covers it fully and leaves the default listing unchanged.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3284
+  },
+  {
+   "fact": "The localized-name retry forwards hide_empty, so a search by a translated genre name follows the same rule as the literal search.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 400
+  },
+  {
+   "fact": "The default listing and library_count share _listing_query_parts. The as-tagged fallback therefore changes both together, and they still match the default genres when the setting is off.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 1488
+  },
+  {
+   "fact": "The check for mapped media looks up genre_id, the leading column of the mapping table's unique constraint, so it doesn't need to scan the whole mapping table per genre.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 563
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. Literal and tolerant library search now both find the genres that have media, and the as-tagged fallback keeps the default listing and its count in line.",
+ "request_id": "server-9662-push-448f13268e74",
+ "seconds": 60.801774954000024,
+ "credits": 84.7015
+}
