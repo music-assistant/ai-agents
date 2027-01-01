@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b4ca3fdc5208fdbd3a1ceab90763ac9c8da45851",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4626,
+   "explanation": "The batch endpoints accept an unlimited list of ItemMappings and resolve each through get_item before applying any provider reporting limit. Uncached provider references can therefore trigger one service request per item for a single action; bound remote resolution or require already-resolved items for large batches."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/pocketcasts/__init__.py",
+   "line": 474,
+   "explanation": "Removing the positive-duration guard makes every fully_played report for an unknown-length episode count as completion, including ordinary skips or stops near the beginning. Handle explicit manual completion separately so playback reporting retains its previous safeguard."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4709,
+   "explanation": "The controller-wide lock is held across every provider's network requests, so a lengthy Audiobookshelf batch can block unrelated users from marking items unplayed on entirely different services. Serialize conflicting reports per provider account instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4642,
+   "explanation": "The batch still executes an individual upsert or delete for every item and user; deferred_commit only combines commits. Use batched database writes to avoid thousands of separate operations on the shared SQLite connection for a large podcast."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 328,
+   "explanation": "The comprehension scans an unbounded episode listing without yielding, contrary to the repository's event-loop requirements. Collect the older episodes cooperatively, yielding on each iteration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4626,
+   "explanation": "_resolve_playlog_item returns immediately for full media items, which is precisely what the older-episodes command supplies. The resolution loop therefore processes the entire podcast without suspending; add an explicit cooperative yield per item."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4613,
+   "explanation": "The new private _mark_items method has a multiline docstring with a parameter list. Reduce it to a single-line description following the project's private-method convention."
+  }
+ ],
+ "request_id": "server-9493-push-b4ca3fdc5208",
+ "seconds": 28.067341215,
+ "credits": 40.46736
+}
