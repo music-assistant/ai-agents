@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d8181523764a8859bc2aaa050747ff7cb2667cc2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only an alias of `accurateTime`, and no production code reads it: both views take `accurateTime`, and `LyricsViewer` passes its own `wordMode` to `useLyricsElapsedTime`. The comment above it says the elapsed-time composable reads this switch, which is not the case.",
+   "fix": "Return only `accurateTime`, and drop the alias, its comment and the test assertions on it."
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 988,
+   "explanation": "The comment about showing the loading state right away now sits above an early return that sets no loading state, so it describes code that is no longer there.",
+   "fix": "Remove the comment, or move it to where `transcriptLoading` is set to true."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 9,
+   "explanation": "The file's description still says the position comes from the active queue, but with `usePlayerClock` on it comes from the player's own clock, except during announcements. The new parameter isn't described either.",
+   "fix": "Add one line saying that `usePlayerClock` prefers the player's registered clock and falls back to the queue position."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "LyricsViewer now runs its own clock when `position` is not passed. Its only production users are PlayerFullscreen and PartyDashboardView, and both now pass `active` instead of `position`.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 226
+  },
+  {
+   "fact": "The player clock is opt-in through the second argument of `useLyricsElapsedTime`. LyricsViewer is its only production caller and turns it on only in word mode, so line-synced lyrics keep the queue clock.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 227
+  },
+  {
+   "fact": "`getTrackLyrics` still returns two items, so its existing callers, including the party view's prefetch of the next track, are unaffected. Word lyrics use a separate command.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2031
+  },
+  {
+   "fact": "`loadTrackLyrics` still returns plain text or undefined, and asks for word lyrics only when no plain or LRC text is found, so its caller `useTrackRowData` needs no change.",
+   "file": "src/components/track/trackData.ts",
+   "line": 57
+  },
+  {
+   "fact": "`resolveQueueElapsedTime` still returns `toElapsedTime(resolveQueueTiming())`, the same value the lyrics clock now computes itself, so the timeline and transcript sync callers keep their behavior.",
+   "file": "src/helpers/activeElapsedTime.ts",
+   "line": 145
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found: new tracks now start without a highlighted line until the clock moves, and the helper tests sit next to their helpers. Three optional cleanups remain: an unused alias and two outdated comments.",
+ "request_id": "frontend-3677-push-d8181523764a",
+ "seconds": 113.480262395,
+ "credits": 128.46326
+}
