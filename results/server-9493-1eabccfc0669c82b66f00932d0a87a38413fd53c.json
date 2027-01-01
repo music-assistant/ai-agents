@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "1eabccfc0669c82b66f00932d0a87a38413fd53c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4626,
+   "explanation": "Resolving every ItemMapping individually calls get_item once per reference, potentially issuing an unbounded number of provider requests before the 50-item reporting limit applies. Use bulk or cached resolution, or bound provider-backed lookups to comply with the service usage policy."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/pocketcasts/__init__.py",
+   "line": 474,
+   "explanation": "Removing the positive-duration guard makes every fully_played report for an unknown-length episode count as completion, including ordinary skips or stops. This can archive the episode and remove it from Up Next; distinguish explicit manual marks from playback reports instead."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 328,
+   "explanation": "The new comprehension scans the entire podcast without yielding, contrary to the repository's event-loop rule for potentially large episode listings. Use a cooperative loop that suspends on each iteration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4642,
+   "explanation": "The batch operation still issues an individual upsert or delete for every item and user. Deferred commits reduce transaction overhead but not the number of SQLite statements; use batched writes to avoid monopolizing the shared library connection for large podcasts."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4697,
+   "explanation": "Both the construction of the unchanged set and the subsequent filtering of reports traverse potentially large episode listings without suspending. Make these loops cooperative as required by the repository's event-loop standard."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4613,
+   "explanation": "The new private _mark_items method has a multiline docstring with a parameter list; the review guidelines call for a single-line private-method docstring."
+  }
+ ],
+ "request_id": "server-9493-push-1eabccfc0669",
+ "seconds": 26.99655286699999,
+ "credits": 51.38624
+}
