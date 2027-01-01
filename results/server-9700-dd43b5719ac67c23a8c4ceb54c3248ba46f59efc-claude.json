@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "dd43b5719ac67c23a8c4ceb54c3248ba46f59efc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/controllers/streams/smart_fades/test_ending.py",
+   "line": 287,
+   "explanation": "This unchanged tail has a part at USUAL - 15, which is now above the 18 dB threshold, so the smart crossfade case hands over at about 2.9 s instead of 0.5 s. The one second of skipped silence then never reaches the `min(lead_in, start)` cap in mixer.py, so the test would still pass if that cap were removed.",
+   "fix": "Give the smart crossfade case its own tail with the quiet part between 18 and 25 dB under USUAL, e.g. USUAL - 20. Keep USUAL - 15 for the standard crossfade case, as its silence trimming would strip a softer part."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/ending.py",
+   "line": 108,
+   "explanation": "With an analysis row, the last sung word is clamped to where the track falls about 26 dB under its median energy, now only about 8 dB below the handover point. In a fade-out of roughly 4 dB per second or faster that is sung to the end, this can fall within the 2 second wait, so the next track starts when the song is almost gone, with hardly any overlap, while the README says it does not wait there. Whether it happens depends on how long the vocal detection holds on in the fade, which reading alone can't settle.",
+   "fix": "Check sung fade-outs with real analysis rows, and shorten MAX_VOCAL_WAIT_SECONDS if they now wait. The existing test keeps the analysis energy constant through the fade, so it does not cover this."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "DROP_DB keeps its value of 9 dB, so the check whether a loudness fits the tail is unchanged.",
+   "file": "music_assistant/controllers/streams/smart_fades/levels.py",
+   "line": 15
+  },
+  {
+   "fact": "The fitted crossfade still uses DROP_DB and not the new HANDOVER_DB, so the automatic style keeps its behavior.",
+   "file": "music_assistant/controllers/streams/smart_fades/fitting.py",
+   "line": 86
+  },
+  {
+   "fact": "The only production caller of find_ending is the ending fade build, which the mixer reaches only for a smart crossfade in radio style.",
+   "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+   "line": 332
+  }
+ ],
+ "unread": [],
+ "summary": "The new threshold is limited to the radio style and the automatic style is unaffected. One problem: an unchanged test no longer covers the cap on skipped silence; one minor point about sung fade-outs.",
+ "request_id": "server-9700-issue-8292882082",
+ "seconds": 97.98574176300002,
+ "credits": 71.208
+}
