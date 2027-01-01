@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fef36867d3d1452a5ba751c0e530204b53d652d3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4678,
+   "explanation": "Every item is counted against the provider's limit of 50, even when its `on_played` sends nothing for that item. Tidal ignores marked tracks (no pending stream session) but keeps the default limit, so marking 51 Tidal tracks as unplayed is refused with `too_many_unplayed_items` and nothing is stored; track selections on Deezer, Plex or Yandex Music hit the same refusal. Count only items the provider would report, or set `play_report_limit = None` on Tidal as was done for Spotify and YouTube Music.",
+   "principle": "Do not hardcode a limit a real user can exceed; derive the value instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4627,
+   "explanation": "Both new bulk commands accept `ItemMapping`s and resolve them one by one through `get_item`, which can send a provider request per item. The list has no size cap, and the unplayed limit is only checked after all items are resolved, so one call with hundreds of mappings can send hundreds of lookups despite the 50-report limit.",
+   "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or bound the number of calls.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2374,
+   "explanation": "`mark_items_played` reports in the foreground, where `report_current_task_failure` does nothing because there is no active task. With more than 50 items for a capped provider the rest are never reported, and both that and any provider failure only reach the server log while the command returns success. Pass `report_in_background=True` so the task shows it, or return the outcome to the caller.",
+   "principle": "Never silently swallow errors or anomalous data; let them propagate or surface them.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  }
+ ],
+ "request_id": "server-9493-push-fef36867d3d1",
+ "seconds": 263.750963693,
+ "credits": 183.25116
+}
