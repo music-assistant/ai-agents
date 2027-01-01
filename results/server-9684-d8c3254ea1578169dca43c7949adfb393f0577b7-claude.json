@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d8c3254ea1578169dca43c7949adfb393f0577b7",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/musiccast/musiccast.py",
+   "line": 244,
+   "explanation": "A stopped CD now reports IDLE, and `_active_source` in `models/player_state.py` (line 953) drops an idle device source and falls back to the Music Assistant queue. Pressing play after stopping the CD, or after selecting `cd` while the disc is stopped, therefore makes `cmd_play` resume the queue (or fail if it is empty) and never reaches `cd_play`.",
+   "fix": "Keep the selected CD as the active source while it is stopped so play reaches `cd_play`, and add a test that goes through `cmd_play` after a stop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/musiccast/musiccast.py",
+   "line": 239,
+   "explanation": "The CD state is only read for a zone whose own input is `cd`. A zone on `main_sync` still follows only main's netusb playback, so when the CD on main is paused or stopped, main shows paused or idle while the synced zone keeps showing playing.",
+   "fix": "Also use `cd_playback` when the zone is on `main_sync` and main is on the CD, and add CD cases to `test_zone_on_main_sync_follows_the_net_playback_of_main`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared `EXTERNAL_SOURCES` set is only read here, as an exact, case-insensitive match on the source a player reports. Adding `cd` only affects a player that reports exactly that name, and MusicCast is the only provider that defines it as a source id.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 970
+  },
+  {
+   "fact": "A seek goes to the queue controller first when a queue is active, so adding `PlayerFeature.SEEK` to MusicCast does not change seeking in Music Assistant's own playback.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 252
+  },
+  {
+   "fact": "A seek on a device source is refused unless that source has `can_seek`, so the device seek is only called for a source marked seekable.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 256
+  },
+  {
+   "fact": "`can_seek_in_file` defaults to False and MusicCast does not override it, so the queue never sends its own seeks to the new MusicCast `seek` method.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 482
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems, both in the CD support: play after a stop goes to the Music Assistant queue instead of the CD, and zones synced to main do not follow the CD's paused or stopped state. The seek routing and the shared source list change look safe.",
+ "request_id": "server-9684-issue-8286154394",
+ "seconds": 111.32448438699998,
+ "credits": 105.47018
+}
