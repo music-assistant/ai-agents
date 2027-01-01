@@ -6,60 +6,60 @@
   "decisions": [
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The two operands were swapped without any change in behaviour, and the new lines below don't need it. It is small, harmless churn.",
-    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
-    "line": 1512
-   },
-   {
-    "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Clearing the time here indeed doesn't mark the items for saving. The impact is small: starts by the queue already clear and save it through _forget_pause, and a later recorded pause or stop overwrites it. What remains is a native unpause or automatic advance followed by a server restart before a new time is saved, which costs at most one extra rewind of the length the user chose.",
+    "reason": "The clear at this line indeed does not mark the items cache dirty, so an old pause time can stay in the saved queue after a native unpause or automatic advance. It only matters after a server restart, which stops playback anyway, so the next resume is a real one. The worst case is one opted-in rewind that is a little too long, or that follows a pause of under a minute. No progress is lost, and starts through the queue already clear the time and save it via _forget_pause.",
     "file": "music_assistant/controllers/player_queues/playback_tracker.py",
     "line": 1299
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-line docstring with a parameter list, which the team's review guidelines list as a minor style point.",
+    "reason": "The new private method has a multi-line docstring with a parameter list, which the review guidelines count as a minor style point. It has no effect on behaviour.",
     "file": "music_assistant/controllers/player_queues/queue_loader.py",
     "line": 635
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The two operands of the existing condition were swapped without any change in behaviour, so this is small, unneeded churn.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1512
    }
   ],
   "spec": [
    {
     "requirement": "A per-user setting (e.g. off / 10 / 30 s) that rewinds an audiobook or episode when it resumes from stored progress.",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/queue_loader.py:634 reads the rewind_on_resume preference of the item's user, off when unset; covered by test_start_at_stored_progress_rewinds and test_an_episode_rewinds_unless_started_at_a_position"
+    "evidence": "music_assistant/controllers/player_queues/queue_loader.py:634 reads the user's rewind_on_resume preference, which is off when unset; covered by test_start_at_stored_progress_rewinds and test_an_episode_rewinds_unless_started_at_a_position."
    },
    {
     "requirement": "Not applied to an explicit start position or chapter.",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/media_resolver.py:466, 579, 745 and 1049 clear the time the rewind counts from; covered by test_an_explicit_start_does_not_rewind and test_an_episode_rewinds_unless_started_at_a_position"
+    "evidence": "music_assistant/controllers/player_queues/media_resolver.py:466, 579, 745 and 1049 clear the pause time; covered by test_an_explicit_start_does_not_rewind and test_an_episode_rewinds_unless_started_at_a_position."
    },
    {
     "requirement": "The stored progress stays unchanged.",
     "status": "met",
-    "evidence": "music_assistant/controllers/player_queues/queue_loader.py:634 only returns a start position and writes no progress; test_start_at_stored_progress_rewinds gets the same result on a second call"
+    "evidence": "music_assistant/controllers/player_queues/queue_loader.py:634 only returns a rewound start position and does not write the stored progress; test_start_at_stored_progress_rewinds gets the same result on a second call."
    },
    {
     "requirement": "Optionally it rewinds less after a short pause.",
     "status": "met",
-    "evidence": "rewind_seconds in music_assistant/controllers/player_queues/helpers.py with the rewind_grows_with_pause preference; covered by test_rewind_seconds"
+    "evidence": "music_assistant/controllers/player_queues/helpers.py:292 (rewind_seconds), with the rewind_grows_with_pause preference; covered by test_rewind_seconds."
    }
   ],
   "human_points": [
    {
-    "point": "On automatic advance, take over the playback speed before calculating the rewind, and add a test.",
+    "point": "Copy the playback speed to the next item before calculating its rewind on automatic advance, and add a test for it.",
     "raised_by": [
      "review-5066593160"
     ],
@@ -70,18 +70,7 @@
     "status": "addressed"
    },
    {
-    "point": "Clear the pause time when the listener seeks within a file while paused, so the chosen position is kept.",
-    "raised_by": [
-     "review-5066593172"
-    ],
-    "settled_by": [
-     "review-5066867811",
-     "review-5066881023"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Don't rewind again on each retry after the player refuses to start, and add a test.",
+    "point": "Clear the pause time when the start position is applied, so a retry after a refused start does not rewind again, and add a test for it.",
     "raised_by": [
      "review-5066593169"
     ],
@@ -92,7 +81,18 @@
     "status": "addressed"
    },
    {
-    "point": "Add podcast episode tests for saved progress and for a chosen start position.",
+    "point": "Clear the pause time on a seek while paused, so playback resumes at the position the listener chose.",
+    "raised_by": [
+     "review-5066593172"
+    ],
+    "settled_by": [
+     "review-5066867811",
+     "review-5066881023"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add podcast episode tests for resuming from saved progress and for starting at a chosen position.",
     "raised_by": [
      "review-5066593174"
     ],
@@ -109,7 +109,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! This looks good and meets the server-side requirements for backlog#701.\n\nAll four earlier requests are addressed. The queue now uses the inherited playback speed when advancing automatically, retries after a failed start no longer rewind again, and playback resumes at the position the listener chose while paused. The new podcast tests cover both resuming from saved progress and starting at a chosen position.\n\nA maintainer will take it from here.",
+  "review": "Thanks @fmunkes! This looks good and meets the server-side requirements for backlog#701. All four earlier requests are addressed, and we have no further changes to request.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -119,13 +119,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The server side of backlog#701: a per-user rewind when audiobooks and podcast episodes resume, optionally shorter after a short pause. The settings UI is in frontend#3812.",
+    "covers": "The server side of backlog#701: a per-user rewind when audiobooks and podcast episodes resume, optionally shorter after a short pause, and not applied to a chosen position or chapter.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the server-side spec is met, the four earlier points are fixed, and only three minor points remain. A test on a real speaker is not yet confirmed."
+  "summary": "No requested changes: the server side of backlog#701 is met and the earlier requests are fixed. Only minor points remain, and a test on a real speaker is not confirmed yet."
  },
- "request_id": "server-9492-refresh-cc6cf2a6c9f1-2701011739",
- "seconds": 76.48790136600002,
- "credits": 68.93906
+ "request_id": "server-9492-refresh-cc6cf2a6c9f1-2701011743",
+ "seconds": 91.50454914500001,
+ "credits": 75.73754
 }
