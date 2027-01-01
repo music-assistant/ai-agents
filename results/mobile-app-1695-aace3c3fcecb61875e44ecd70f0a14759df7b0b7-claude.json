@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "aace3c3fcecb61875e44ecd70f0a14759df7b0b7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AwayAnswer.kt",
+   "line": 31,
+   "explanation": "Only a widget press fills `awayOn`, so an away result that the app itself found on this network isn't reused. After using the app away from home, the first tap still waits about 8 seconds on Wi-Fi (2 on mobile data), with no spinner if the app is still connected, and further taps are dropped meanwhile.",
+   "fix": "Let `HomeDetector` remember the network on which its search ended as away, and have `AwayCheck` compare against that."
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 75,
+   "explanation": "The private `isPlayerSwitch` sits above the public `setConnecting`, `drawClosed` and `redraw`. `NowPlayingWidgetRenderer.kt` does the same with `setPlayerFlash` above `views`, while the review guidelines ask for public methods first.",
+   "fix": "Move the private helpers below the public methods in both files."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "HomeDetector only gains the separate `resolved` flow. When and how `presence` changes is the same as before, so the away player list and the settings screen that read it are unaffected.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/HomeDetector.kt",
+   "line": 68
+  },
+  {
+   "fact": "`currentPlayer()` now reads `sessionPlayer.value`, which is computed on each read from the same three flows with the same rule (local player under a car host, otherwise the now-playing player), so the session callbacks still target the same player.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/SharedMediaSessionManager.kt",
+   "line": 315
+  },
+  {
+   "fact": "The idle stop now waits for the first start command. Every `onStartCommand` completes `firstPress`, with null when the intent isn't a widget command, so starts from the app and from Android Auto still stop when nothing is playable.",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+   "line": 115
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points and nothing blocking. Repeat taps on a network where a widget press already found the phone away now skip the home search, and a test covers this.",
+ "request_id": "mobile-app-1695-push-aace3c3fcecb",
+ "seconds": 198.255592285,
+ "credits": 133.8887
+}
