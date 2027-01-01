@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ca16904a42eab7ca40bd305e58dba4c82368e1d4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/analysis_worker_page.py",
+   "line": 70,
+   "explanation": "`Webserver.setup()` catches the `OSError` for an unavailable specific address and retries on all interfaces, so a mistyped or not-yet-available `--analysis-worker-bind-ip` exposes this page, which has no sign-in, on every network of the machine. This contradicts the `:raises OSError:` docstring of `start()`; let the page opt out of the fallback so that the start fails, and add a test for it.",
+   "principle": "Never silently swallow errors or replace a failure with a silent default; let it propagate or raise.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/__main__.py",
+   "line": 281,
+   "explanation": "The private helper `_start_analysis_worker` has a multi-line docstring with a parameter list. Reduce it to a single line.",
+   "principle": "Private methods have single-line docstrings (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/6469#issuecomment-5850786487"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/analysis_worker_mode.py",
+   "line": 578,
+   "explanation": "The one-line docstring of the private method `_answer` was expanded to several lines to describe its return value. Keep it to one line, for example \"Analyse a session with one provider, send the answer and return whether the server got a result.\"",
+   "principle": "Private methods have single-line docstrings (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/6469#issuecomment-5850786487"
+  }
+ ],
+ "request_id": "server-9669-issue-8275429016",
+ "seconds": 113.80996090699999,
+ "credits": 106.7127
+}
