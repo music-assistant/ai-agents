@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "8931508061a986c87bec3112a3747a5277adb6a3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "web/src/composables/useLogs.ts",
+   "line": 29,
+   "explanation": "The HTTP history and WebSocket subscription start concurrently, but merge assumes the history ends where the socket backlog begins to overlap. If the socket snapshot is taken first and another entry arrives before the HTTP snapshot, the overlap check fails and duplicates up to 100 entries, putting the displayed logs out of order."
+  },
+  {
+   "severity": "problem",
+   "file": "web/src/views/SoundCardsView.vue",
+   "line": 21,
+   "explanation": "The selected channel survives hardware refreshes even when a profile change removes that channel from the same device key. Both the selector and test-tone request retain the obsolete value, causing the manager to reject playback with HTTP 400 until the user selects another channel."
+  },
+  {
+   "severity": "problem",
+   "file": "web/src/composables/useTheme.ts",
+   "line": 12,
+   "explanation": "The generic localStorage key `theme` is shared with Home Assistant and other Ingress applications on the same origin, and is overwritten immediately on mount. Namespace the preference to Local Audio to avoid clobbering unrelated theme settings."
+  },
+  {
+   "severity": "problem",
+   "file": ".github/workflows/build.yml",
+   "line": 184,
+   "explanation": "The web build and manager tests run in separate jobs without sharing the production bundle, so CTest only exercises the placeholder. Consequently, the new JavaScript and favicon assertions are skipped in CI, leaving the actual embedded webview integration untested."
+  }
+ ],
+ "request_id": "local-audio-addon-80-push-8931508061a9",
+ "seconds": 30.243649402000003,
+ "credits": 106.25276
+}
