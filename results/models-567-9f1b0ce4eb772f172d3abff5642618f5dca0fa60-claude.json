@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9f1b0ce4eb772f172d3abff5642618f5dca0fa60",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 201,
+   "explanation": "The generated `__eq__` also compares `collection_type` and `parent_sequences`, which aren't in the hash. If a provider starts sending either for a stored entry, `MediaItemMetadata.update()` (line 324) keeps both entries, so the item is in the same collection twice; whether the server reaches this merge can't be settled from this repository.",
+   "fix": "Exclude both fields from equality with `field(compare=False)`, or merge collections by title, parents and provider_instance. Tests should then assert these fields separately."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new MediaItemCollection fields all have defaults, so entries stored without them still load as top-level series.",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 201
+  },
+  {
+   "fact": "The hash change doesn't alter which entries UniqueList treats as duplicates: the generated equality already compared every field, and the new hash uses only compared fields.",
+   "file": "music_assistant_models/media_items/metadata.py",
+   "line": 215
+  },
+  {
+   "fact": "Nested collections deserialize correctly because media_from_dict already dispatches the collection media type to MediaCollection.",
+   "file": "music_assistant_models/media_items/__init__.py",
+   "line": 162
+  },
+  {
+   "fact": "MediaCollection.collection_type has a default, so payloads from servers without the field still parse.",
+   "file": "music_assistant_models/media_items/media_item.py",
+   "line": 545
+  }
+ ],
+ "unread": [],
+ "summary": "The change meets the spec and keeps stored collections loading. One minor point: changed display or ordering fields can leave duplicate entries when metadata is merged.",
+ "request_id": "models-567-issue-8285637638",
+ "seconds": 37.22335571999999,
+ "credits": 44.74424
+}
