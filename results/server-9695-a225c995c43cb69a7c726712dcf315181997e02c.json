@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "a225c995c43cb69a7c726712dcf315181997e02c",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 927,
+   "explanation": "The reset can be immediately undone by `_sync_position()` when the transport event reports PLAYING or LOADING: the enqueued URI has no `_ma_stream_sent` guard, so a stale device position is accepted for the new track. Apply the existing position plausibility check to the new stream without triggering a file re-handover, and test a stale read immediately after the transition."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/wiim/test_player.py",
+   "line": 1393,
+   "explanation": "The external-session test checks the position only after `_sync_position()` overwrites it, so it would pass even if the event incorrectly reset the position to zero. Assert that the event preserves the existing position before syncing."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/wiim/test_player.py",
+   "line": 1332,
+   "explanation": "Move `_play_first` and `_load` below the public test methods to follow the project's method-ordering convention."
+  }
+ ],
+ "request_id": "server-9695-issue-8291280413",
+ "seconds": 19.268803090000006,
+ "credits": 129.18732
+}
