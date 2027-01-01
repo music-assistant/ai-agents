@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d0328434d1d24289497f95b32ad8fda479b3abc5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 637,
+   "explanation": "For a track played as part of an album without a known album loudness, `_limit_album_estimate` caps the start gain at 0 dB for stereo, so target minus gain is not the estimated loudness. With a -14 target and an album estimated at -20 LUFS, this yields -14 and the track is drawn 6 dB too low, even if its own loudness is measured.",
+   "fix": "When `item_gain.album_estimate` is set, derive the loudness from that uncapped value (`target_loudness - album_estimate`), or prefer the track's own measured loudness. Add a test with a capped album gain."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 637,
+   "explanation": "When no loudness estimate exists, the item gain starts at the configured fixed gain, which this line still reads as an estimate. A fixed gain of 0 dB with a -14 target raises the drawing by 5 dB, although the README says audio of unknown loudness is drawn as it is.",
+   "fix": "Record on `ItemGain` whether its start gain came from an estimate and return 0 when it did not, or describe this case in the README."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/visualizer/README.md",
+   "line": 65,
+   "explanation": "The README says the drawing uses the loudness that normalization plays the item at, but a track played as part of an album plays at `loudness_album` when that is known, while `_drawing_gain` uses the track's own `loudness`. A quiet interlude is therefore drawn as loud as the rest of the album.",
+   "fix": "Say that a measured track is always drawn at its own loudness, or use `loudness_album` when `prefer_album_loudness` is set."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_render_due` has one production caller, which passes the item whose timeline was just aligned, so held audio gets the gain of its own item.",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 458
+  },
+  {
+   "fact": "The gain is applied to the tap's own mono copy of the audio, so playback is unaffected.",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 654
+  },
+  {
+   "fact": "No API schema bump is needed: the wire format keeps its fields, and a change in what an existing field holds is explicitly excluded.",
+   "file": "music_assistant/constants.py",
+   "line": 72
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: quiet albums that play on a capped estimate are still drawn too low. Two minor points concern audio of unknown loudness and the README's description of album playback.",
+ "request_id": "server-9694-issue-8290491617",
+ "seconds": 93.33719590800001,
+ "credits": 80.1362
+}
