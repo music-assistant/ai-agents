@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "92ce4c7006325d179e91204020a9247f729f29bd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 59,
+   "explanation": "`truncate` sits on the wrapper, but the name is in a nested `block` span and `text-overflow` isn't inherited. On a phone, a long track name is cut off without an ellipsis.",
+   "fix": "Put `truncate` on the span with the track name and keep `min-w-0 flex-1` on the wrapper."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsView.vue",
+   "line": 242,
+   "explanation": "The hidden track count loads only on mount and after a change, and is skipped while other users are shown. If an admin opens a link with other users and then switches to their own statistics, the count stays unknown and the button is enabled even with no hidden tracks.",
+   "fix": "Load the count from a watcher on `canManageHiddenTracks` with `immediate: true` instead of only in `onMounted`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/useSeasonalWrap.ts",
+   "line": 88,
+   "explanation": "The seasonal wrap also lists top tracks, but it loads only when the connection state changes and doesn't follow `statisticsHiddenTracksChanged`. If the server leaves hidden tracks out of the wrap, which can't be confirmed from this repository, a hidden track stays in it until the app reconnects or reloads.",
+   "fix": "If the server filters the wrap, call its `load` when `statisticsHiddenTracksChanged` fires."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 4,
+   "explanation": "The newly added `ItemMapping` import isn't used anywhere in this file.",
+   "fix": "Remove the import."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`handleMenuBtnClick` gains `options` as an optional last parameter, so existing callers that leave it out still pass undefined to the context menu, as before.",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 179
+  },
+  {
+   "fact": "The hide entry defaults to off when `inOwnStatistics` isn't passed, so menus opened outside the statistics views don't change.",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 714
+  },
+  {
+   "fact": "`contextMenuOptions` on the shared media card is optional and defaults to undefined, so other users of the card keep the same menu.",
+   "file": "src/components/discover/EditorialMediaCard.vue",
+   "line": 193
+  },
+  {
+   "fact": "Opening the menu adds only play state to an item reference and keeps its id, provider and image, so the hide command gets the reference from the statistics row.",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 2030
+  },
+  {
+   "fact": "The new reload listener in the shared statistics loader is removed when its scope is disposed, so closed views don't keep reloading.",
+   "file": "src/composables/useStatistics.ts",
+   "line": 250
+  }
+ ],
+ "unread": [],
+ "summary": "Hiding, undoing and restoring tracks meet the requirements, and no blocking problems were found. Four minor points remain: clipped long names, the button state after switching users, a possibly outdated seasonal wrap and an unused import.",
+ "request_id": "frontend-3873-push-92ce4c700632",
+ "seconds": 92.186547373,
+ "credits": 94.26046
+}
