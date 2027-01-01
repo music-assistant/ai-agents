@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "479441b220e6320906df3ae417101bb6f7a84e87",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 944,
+   "explanation": "When a provider no longer has the book, `get_provider_item` returns the stored library item, so its old series counts as a fresh one here. On a book with several providers, that keeps the old series even if another provider now lists a different one or none.",
+   "fix": "Only take collections when `prov_item.provider != \"library\"`, as the artist, album and track refreshes do for their sources."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 961,
+   "explanation": "An unavailable provider is skipped, so a background refresh while the highest-priority one is offline replaces its series with a lower-priority provider's, or clears it if that one lists none. A replaced series stays after the provider returns, because a sync only replaces stored series when the book has a single source.",
+   "fix": "Track `source_missing` with `_music_source_unreachable`, as the artist, album and track refreshes do, and keep the stored series when a source could not be reached."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only an update that is the library book itself, with the same library id, newly replaces the stored series; updates from a provider carry that provider's instance id and keep the old rule.",
+   "file": "music_assistant/controllers/music/media/audiobooks.py",
+   "line": 600
+  },
+  {
+   "fact": "A merge passes the duplicate under its own library id, and merging an item into itself is rejected, so the kept book's series is not replaced by the duplicate's.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 4711
+  },
+  {
+   "fact": "The multi-instance mapping correction also passes the library book itself, but it only changes provider mappings, so it writes back the series it read.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3211
+  },
+  {
+   "fact": "The Audiobookshelf socket update passes an audiobook parsed with the provider's instance id, so it still only replaces the series as the sole source.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1783
+  },
+  {
+   "fact": "The filesystem provider's update with a library item uses overwrite=True, which skips the changed branch.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3428
+  }
+ ],
+ "unread": [],
+ "summary": "The refresh now replaces the series, and merging a duplicate keeps the series of the book that stays. Two minor points remain for books with several providers, when one no longer has the book or is offline.",
+ "request_id": "server-9683-push-479441b220e6",
+ "seconds": 85.970580571,
+ "credits": 92.62104
+}
