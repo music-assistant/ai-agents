@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "738b384ed1feba2b2e36e128e578a7421dccb769",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 424,
+   "explanation": "During init the user is fetched before the socket connects, but this call stamps it with the later time at which it is queued. An item without progress in Audiobookshelf whose play is stored in between, e.g. a pause while the provider reloads, is older than that stamp and is still reset to unplayed.",
+   "fix": "Take the timestamp just before `get_my_user()` in `handle_async_init` and pass it along with the user instead of stamping it in `_socket_abs_user_updated`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 2050,
+   "explanation": "This adds a parameter list to a private method's docstring, and the text is not accurate: `sync_library` passes the time before the request, and the socket path passes the time of receipt, not when Audiobookshelf sent the user.",
+   "fix": "Drop the `:param:` line, or give the argument a name that says it, such as `progress_known_until`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A reset with a reported timestamp leaves a user's stored progress alone when that progress is newer, so passing the fetch time keeps items played afterwards and still removes older, discarded ones.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4713
+  },
+  {
+   "fact": "The new required timestamp argument is safe: `_set_playlog_from_user` is only called by `sync_library` and by the debounced user update, and both pass it.",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1907
+  }
+ ],
+ "unread": [],
+ "summary": "The fix works for library syncs and socket updates, and the new test covers both. Two minor points: the user fetched during init gets a timestamp that is slightly too late, and a private docstring is inaccurate.",
+ "request_id": "server-9689-push-738b384ed1fe",
+ "seconds": 62.313993315000005,
+ "credits": 68.24902
+}
