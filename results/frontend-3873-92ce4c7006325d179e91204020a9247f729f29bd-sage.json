@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "92ce4c7006325d179e91204020a9247f729f29bd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsView.vue",
+   "line": 250,
+   "explanation": "The hidden-track count is only fetched on mount and after a hide/unhide event, and `refreshHiddenCount` returns early while other users are shown. An admin who opens the page on other users' statistics and then switches to \"Only me\" keeps `hiddenTrackCount` at null, so the button is enabled even with no hidden tracks; watch `canManageHiddenTracks` (immediate) instead of loading once on mount.",
+   "principle": "Guard UI actions against disconnected, empty or missing state",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 59,
+   "explanation": "`truncate` is on the outer span, but the track name sits in a nested `block` span, and `text-overflow` does not apply to the lines of a nested block. Long names are therefore cut off without an ellipsis, most visibly at phone width; put `truncate` on the name span itself.",
+   "principle": "Check new UI at phone width for overflow, clipped controls and broken layouts",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 3586,
+   "explanation": "The labels differ from the wording in the spec: it asks for \"Hide from my statistics\", a \"Hidden tracks\" button and \"Show again\" per track, while the PR uses \"Hide from statistics\", \"Manage hidden tracks\" and \"Remove from hidden tracks\". Dropping \"my\" also loses the cue that only the user's own statistics are affected.",
+   "principle": "The change should meet the linked requirements, including the specified action labels",
+   "citation_url": "https://github.com/music-assistant/backlog/issues/620"
+  }
+ ],
+ "request_id": "frontend-3873-push-92ce4c700632",
+ "seconds": 65.677825271,
+ "credits": 81.123
+}
