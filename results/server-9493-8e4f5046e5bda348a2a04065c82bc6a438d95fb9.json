@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "8e4f5046e5bda348a2a04065c82bc6a438d95fb9",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4627,
+   "explanation": "Every ItemMapping is resolved individually through get_item before the provider reporting limit is checked. A large batch of uncached provider references can therefore trigger an unbounded number of service requests, even for an unplayed batch that will ultimately be rejected."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/pocketcasts/__init__.py",
+   "line": 474,
+   "explanation": "Removing the positive-duration guard makes every fully_played callback for an episode of unknown duration count as completed, including ordinary skips and stops. Handle explicit manual completion separately so skipping such an episode does not mark it played on Pocket Casts."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 327,
+   "explanation": "The comprehension scans the entire podcast without suspending, as does the preceding search for the selected episode. Use cooperative iteration so large podcasts cannot monopolize the event loop."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4626,
+   "explanation": "The resolution loop does not suspend when supplied full media items because _resolve_playlog_item returns immediately in that case. This is precisely the path used by mark_older_episodes_played; yield with asyncio.sleep(0) per item."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4645,
+   "explanation": "The batch still executes a separate upsert or delete for every item and user. deferred_commit reduces commits but not the number of SQL statements; use batched writes to avoid thousands of individual operations on the shared library connection."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4729,
+   "explanation": "Both the unchanged-row set construction and the subsequent report filtering traverse potentially entire podcast listings without yielding. Make these loops cooperative to comply with the event-loop requirement."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4614,
+   "explanation": "The new private _mark_items method has a multiline docstring with a parameter list. Keep private-method docstrings to one line and move any necessary explanation of background reporting next to the relevant code."
+  }
+ ],
+ "request_id": "server-9493-push-8e4f5046e5bd",
+ "seconds": 28.539400279000006,
+ "credits": 47.47284
+}
