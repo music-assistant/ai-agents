@@ -1,0 +1,135 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "def163ee78684e6b06a2b95f407571189ce4d546",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The mapped query applies the half-of-tracks threshold on its own, and the raw-tag helper then starts counting from zero. On a four-track album with one mapped and one unmapped Christmas track both checks fail, although the next scan propagates Christmas. The effect is limited to extra online genres during the pre-scan window, so it is not critical.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 769
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The raw-tag query drops any track that already has a genre mapping, while the scanner also maps missing genres on such tracks. This can happen after retagging, or when another music source already linked the track to a genre. It needs a refresh before the scan and no other qualifying genre, so it is not critical. Artists are rarely affected, because any usable mapped genre already makes the check pass.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 762
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The lookup is rebuilt on each call although a 5-second cached snapshot exists. It only runs for albums and artists that still have unmapped tagged tracks, and reads only the genre table, so reusing the cache is an optional improvement.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 2271
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "For artists the minimum is one track, so the loop returns at the first tag that resolves to a genre that isn't excluded. For albums it is bounded by the album's track count. A long run needs a large artist whose unmapped tags are all blank or excluded, which is not normal use.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 2290
+   },
+   {
+    "ids": [
+     "A3",
+     "B6",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The one-iteration loop only makes a single-item list conditional and is harder to read than a plain check.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 2309
+   },
+   {
+    "ids": [
+     "A4",
+     "B5",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a multi-line docstring with internals and a parameter list, while the review guidelines ask for one line on private methods.",
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 2255
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Excluded local genres, including spelling variants and exclusions on individual tracks, albums and artists, should not keep online genres out.",
+    "raised_by": [
+     "pullreview-6580168622",
+     "review-5113843461"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "The query-plan test should check the queries the controller actually runs, for both albums and artists.",
+    "raised_by": [
+     "pullreview-6580168622",
+     "review-5113843467"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @iwismer! The half-of-tracks rule for albums and the way inherited genres survive syncs look good. The check before a genre scan still misses two cases where the album would inherit a local genre.\n\n**Requested changes**\n\n1. [PROBLEM] Counting existing genre links and new tags separately can make an album fall short of the half-of-tracks rule even when it qualifies (see the comment on `genres.py` at line 769).\n2. [PROBLEM] The check overlooks new local tags on tracks already linked to another genre (see the comment on `genres.py` at line 762).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 769,
+    "body": "[PROBLEM] On a four-track album, suppose one track is already linked to Christmas and another has a Christmas tag that hasn't been scanned yet. Counting them separately means neither group reaches half, so a refresh can add online genres even though the next scan will give the album the Christmas genre. Count each track once per genre across both groups before applying the rule, and add a test for this example.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/media/genres.py",
+    "line": 762,
+    "body": "[PROBLEM] This skips a track as soon as it has any genre link, even though the scanner can still find additional genres on it. If someone adds a Christmas tag to tracks already linked to Pop, a refresh before the next scan can miss Christmas and add online genres instead. Check for tags that aren't linked yet on these tracks too, and add a test for that case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems remain in the album check that runs before the genre scan: partly mapped albums are miscounted, and new tags on already mapped tracks are ignored. Both earlier requested changes are fixed."
+ },
+ "request_id": "server-9661-push-def163ee7868",
+ "seconds": 104.25890919299991,
+ "credits": 88.42796
+}
