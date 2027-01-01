@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "d0328434d1d24289497f95b32ad8fda479b3abc5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 637,
+   "explanation": "For a track played as part of an album on an estimate, `start_gain` is capped by `_limit_album_estimate()` (0 dB for stereo), so `target_loudness - gain_at()` gives the target instead of the estimated loudness. With a -17 LUFS target, an album estimated at -25 LUFS is drawn with +8 dB instead of +16 dB, so quiet albums stay low; derive the loudness from `item_gain.album_estimate` when it is set.",
+   "principle": "Review for correctness and bugs: the change must do what it says, here bringing every track to the same loudness from the estimate its gain is based on.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 635,
+   "explanation": "When there is no loudness estimate, `_estimate_start_gain()` still creates an `ItemGain` with a target, using the configured fixed gain (default -6 dB), and this branch treats that as a real estimate. With a -17 LUFS target the item is treated as -11 LUFS and drawn 2 dB louder, and the error follows the user's fixed-gain setting, while the new README text says an item of unknown loudness is drawn as it is; mark fixed-gain starts so they can be told apart here.",
+   "principle": "A README describes the design as it is now, and a change must not leave it wrong.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 633,
+   "explanation": "Only the track's own `loudness` is read, never `loudness_album`, although playback uses the album value when `prefer_album_loudness` is set. An album track with no value of its own but a known album loudness has no `ItemGain` either, so it is drawn unadjusted although volume normalization knows its level; fall back to `loudness_album` in that case, and correct the README sentence saying the drawing uses the loudness the item is played at.",
+   "principle": "Review for correctness and bugs, and for docs the change makes wrong.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-9694-issue-8290491617",
+ "seconds": 50.05249269899997,
+ "credits": 63.36988
+}
