@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7991ea80d3452d05d7652ee2223bc883e0756659",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsView.vue",
+   "line": 249,
+   "explanation": "The hidden track count loads only on mount and after a hide or restore. If an admin opens the page on another user's statistics and then switches to their own, the count stays unknown, so the Manage hidden tracks button is enabled even when nothing is hidden.",
+   "fix": "Watch `canManageHiddenTracks` with `immediate: true` and refresh the count when it becomes true, instead of only in `onMounted`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 59,
+   "explanation": "`truncate` is on the wrapper, but the name is in a nested block element, which doesn't inherit `text-overflow`. Long track names are cut off without an ellipsis, most visibly on a phone.",
+   "fix": "Put `truncate` on the track name's own span and keep `min-w-0 flex-1` on the wrapper."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 4,
+   "explanation": "The new `ItemMapping` import isn't used anywhere in this file.",
+   "fix": "Remove the import."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `options` parameter of `handleMenuBtnClick` is last and optional. Callers that don't pass it still forward undefined to the context menu, as before.",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 179
+  },
+  {
+   "fact": "The hide action defaults to off when `inOwnStatistics` isn't set, so menus opened outside the statistics views don't change.",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 714
+  },
+  {
+   "fact": "The menu adds only play state to an item reference and keeps its id, provider and image, so hide and undo use the same reference the statistics list returned.",
+   "file": "src/layouts/default/ItemContextMenu.vue",
+   "line": 2028
+  },
+  {
+   "fact": "The hidden tracks handler clears and resets the pending refresh timer before reloading, so later progress updates can schedule a refresh again.",
+   "file": "src/composables/useStatistics.ts",
+   "line": 240
+  }
+ ],
+ "unread": [],
+ "summary": "The PR meets the main requirements and the earlier refresh timer problem is fixed. Three minor points remain: a hidden track count that isn't refreshed when switching users, long names cut off without an ellipsis, and an unused import.",
+ "request_id": "frontend-3873-issue-8291010911",
+ "seconds": 66.276807261,
+ "credits": 88.01638
+}
