@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "b7c2449b490cd0306c484ebfff38d1cc5f6733fd",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 725,
+   "explanation": "The pre-scan check counts existing track mappings even when their tags have been removed from track metadata. The incremental scanner deletes those stale mappings before propagation, so enrichment can suppress online genres even though no local genre will actually propagate; apply the scanner's stale-alias criteria to the mapped probes and merge query."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2294,
+   "explanation": "Every raw-tag probe rebuilds the entire music genre lookup, including all aliases and exclusions, despite the existing short-lived lookup cache. Reuse the cached lookup so enriching many albums before a scan does not repeatedly read and normalize the entire genre catalogue."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2315,
+   "explanation": "The raw-tag loop parses and normalizes every track's genres without yielding, and an artist can have thousands of tracks. Add a cooperative suspension per track or move the CPU work off the event loop to avoid delaying playback."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2276,
+   "explanation": "This private helper's multiline docstring describes implementation details and lists every parameter. Reduce it to a single sentence describing the result."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2334,
+   "explanation": "The single-element dummy loop makes a simple exclusion check unnecessarily difficult to read. Use an explicit exclusion guard followed by a singleton list."
+  }
+ ],
+ "request_id": "server-9661-push-b7c2449b490c",
+ "seconds": 27.91226697900001,
+ "credits": 39.21216
+}
