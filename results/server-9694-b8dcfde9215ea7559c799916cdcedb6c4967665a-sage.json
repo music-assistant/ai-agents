@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b8dcfde9215ea7559c799916cdcedb6c4967665a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 634,
+   "explanation": "`_drawing_gain` runs for every rendered second, and for an item of more than two channels with a known loudness `get_source_loudness()` goes through `_get_stereo_mix_loudness()`, which runs one or two `get_audio_analysis()` database queries, including the analysis payload. A watched 5.1/7.1 track therefore repeats the same lookups every second for its whole length; keep the resolved loudness on the cursor and look it up again only when `streamdetails.loudness` or the item gain changes.",
+   "principle": "Library queries: avoid issuing a query per item in a loop; reuse data that was already fetched.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9694-issue-8291064938",
+ "seconds": 66.678075417,
+ "credits": 74.83008
+}
