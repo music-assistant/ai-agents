@@ -6,31 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Not plausible in normal use: a worker makes a new random 128-bit id for every request and sends it encrypted, and an id that is waiting or paired is refused. An attacker who lets the real worker's handshake through, so that the codes match, never sees its id. One who sits in between and learns the id causes two different codes, so the user would not approve the entry.",
+    "reason": "A worker makes a fresh random 128-bit id for every request and sends it encrypted, so another peer cannot learn the id of a request whose code the user verified. A machine in the middle that does know the id holds a different handshake, so its code does not match and the user has no reason to approve it. An id that is waiting or already paired is refused, and a button for a request that is gone raises an error.",
     "file": "music_assistant/controllers/streams/analysis_link.py",
-    "line": 345
+    "line": 341
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "A handshake in progress ends within its 10-second deadline. After a reload, the same pool and request list are used again, so a request that completes late is a normal one that shows in the settings and still needs approval. On shutdown, the webserver closes and its cleanup ends the remaining handlers. No wrong pairing or lasting leak follows.",
+    "reason": "The handshake has one 10-second deadline, so the window is tiny. On a reload the same pool object is set up again, so a request that completes late is a normal pending request that shows in the settings and can be approved, rejected or left to expire. It pairs nothing without an approval, and on shutdown the process ends.",
     "file": "music_assistant/controllers/streams/analysis_pairing.py",
-    "line": 62
+    "line": 147
    },
    {
     "ids": [
-     "B3"
+     "A3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The type only says that the key is a string. The short comment says which string it is, so it adds information.",
+    "reason": "The short comment says what the string key of the dictionary is, which its type does not show.",
     "file": "music_assistant/controllers/streams/analysis_pairing.py",
     "line": 52
    }
@@ -39,32 +39,34 @@
    {
     "requirement": "Encrypted link on the web port of the server",
     "status": "not-applicable",
-    "evidence": "Already ticked in backlog#799; this PR covers only the pairing part and builds on the existing link."
+    "evidence": "Already ticked on backlog#799; this PR covers only the pairing part."
    },
    {
     "requirement": "Pair request with a code, approved in the settings",
     "status": "met",
-    "evidence": "music_assistant/controllers/streams/analysis_pairing.py:77 and music_assistant/controllers/streams/analysis_worker_settings.py:27; covered by test_approved_request_pairs_the_worker and test_buttons_of_the_settings_approve_reject_and_remove in tests/controllers/streams/test_analysis_pairing.py"
+    "evidence": "music_assistant/controllers/streams/analysis_pairing.py:79 and music_assistant/controllers/streams/analysis_worker_settings.py:27; covered by test_approved_request_pairs_the_worker and test_buttons_of_the_settings_approve_reject_and_remove in tests/controllers/streams/test_analysis_pairing.py"
    },
    {
     "requirement": "A track goes to a free worker, otherwise the server analyses it itself",
     "status": "not-applicable",
-    "evidence": "Already ticked in backlog#799; not part of this PR."
+    "evidence": "Already ticked on backlog#799; this PR covers only the pairing part."
    },
    {
     "requirement": "A host that cannot run a provider loads it for use with a worker",
     "status": "not-applicable",
-    "evidence": "The PR covers only pairing; this item is still open in backlog#799."
+    "evidence": "Outside this PR, whose description covers only pairing a worker with the server."
    }
   ],
   "human_points": [
    {
-    "point": "Add the two new pairing files to the file layout in the streams README and mention PairRequest in the entry for analysis_link.py.",
+    "point": "List the two new pairing files in the file layout of the streams README and mention PairRequest in the entry for analysis_link.py.",
     "raised_by": [
-     "pullreview-6578492034",
-     "review-5112534127"
+     "review-5112534127",
+     "pullreview-6578492034"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6578557568"
+    ],
     "status": "addressed"
    }
   ],
@@ -74,7 +76,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good and meets the pairing requirement in backlog#799. The streams README now lists both new pairing files and mentions `PairRequest`, resolving our earlier request.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! Analysis worker pairing looks good and meets the pairing requirement in backlog#799. The streams README now lists both new pairing files and mentions `PairRequest` under `analysis_link.py`, resolving our earlier request.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -84,13 +86,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers the pairing part of backlog#799: a worker asks to be paired with a six-digit code, and the request is approved or rejected in the server settings.",
+    "covers": "Covers the pair request with a code, approved in the settings, from backlog#799. Loading a provider on a host that cannot run it is not part of this PR.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: none of the reported findings held up against the code. The pairing requirement of backlog#799 is met."
+  "summary": "No changes are needed: the pairing requirement is met and the earlier README request is fixed."
  },
- "request_id": "server-9651-push-fe7e0233e6d7",
- "seconds": 73.17679744899999,
- "credits": 61.31842
+ "request_id": "server-9651-issue-8271075637",
+ "seconds": 67.03620397399999,
+ "credits": 56.5611
 }
