@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "53c1e40117e760d433ce6d458d6b70b8d92fbf93",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/wrap.py",
+   "line": 312,
+   "explanation": "_get_first_play_timestamp still includes hidden plays, so hiding the only track played before the previous season can leave the wrap showing a comparison and new-artist statistics that would otherwise be omitted. Apply the hidden-track filter to this query too."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 179,
+   "explanation": "LISTENING_ACTIVITY_QUERY computes MAX(duration) before excluding hidden plays. When two users have different recorded durations for the same non-library track, the hidden user's longer duration can inflate the other user's listening time in combined statistics."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 27,
+   "explanation": "The hidden-track resolution matches every mapping sharing a provider domain and item ID, whereas PROVIDER_MAPPING_JOIN deliberately selects one mapping. If separate accounts map the same domain ID to different library tracks, hiding a domain reference can suppress unrelated tracks; use the same deterministic resolution as the rankings."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 149,
+   "explanation": "The hidden list is unbounded and its conversion loop never suspends, contrary to the repository's event-loop requirements. Yield cooperatively on each iteration so a large list cannot stall playback."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 166,
+   "explanation": "The private helper's multiline docstring and parameter list should be replaced with a single-line description of the identity it returns."
+  }
+ ],
+ "request_id": "server-9576-push-53c1e40117e7",
+ "seconds": 27.220198300999982,
+ "credits": 51.30872
+}
