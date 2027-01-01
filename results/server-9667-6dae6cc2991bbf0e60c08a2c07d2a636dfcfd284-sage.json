@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "6dae6cc2991bbf0e60c08a2c07d2a636dfcfd284",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 589,
+   "explanation": "`filter_settings_owner` is only updated in `get_snapcast_media_stream`, so after a live session handover (`can_hand_over_session`; the sync group's `_move_session` only calls `set_members`) the new leader plays on a stream still owned by the old leader. A stop or pause of that new leader is then mistaken for \"another player plays the queue\" and its group stays on `default` without controls, which is the bug this PR fixes; check who is actually using the stream, or move the ownership at handover without restarting the audio, and add a test for it.",
+   "principle": "Fix a problem at its root cause and correct owning location; the DSP settings owner is not a reliable record of which player currently plays the queue.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  }
+ ],
+ "request_id": "server-9667-issue-8271552723",
+ "seconds": 131.382427727,
+ "credits": 115.33218
+}
