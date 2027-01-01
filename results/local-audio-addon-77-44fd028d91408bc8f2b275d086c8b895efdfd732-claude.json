@@ -1,0 +1,96 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "44fd028d91408bc8f2b275d086c8b895efdfd732",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/control_socket.cpp",
+   "line": 102,
+   "explanation": "The player's live `pairing_code` is returned, also inside `raw`, by `/api/players` and `/ws/status`, and the `*** Pairing code: 123456 ***` log line is not redacted for `/api/logs` or `/ws/logs`. Under Compose the manager listens on 0.0.0.0 with host networking and no authentication, so anyone on the LAN can start a code pairing, read the code and pair with the player.",
+   "fix": "Remove `pairing_code` from both the typed and raw output, redact the pairing code log line, and add a test that no endpoint returns pairing credentials. Consider listening on loopback by default outside the add-on."
+  },
+  {
+   "severity": "critical",
+   "file": "rootfs/usr/lib/sendspin-cli/common.sh",
+   "line": 404,
+   "explanation": "Every standalone container now binds port 8096 on the host network before it starts the player, and a failed bind makes the manager exit 1, which halts the container. The documented setup with two players on one host therefore breaks on upgrade, as does any host where another service already uses 8096.",
+   "fix": "Keep the player running when the web port can't be bound: log the error and carry on without the HTTP server. Also document that a second container needs its own `WEB_PORT`."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/http_server.cpp",
+   "line": 216,
+   "explanation": "Promotion writes a persistent marker, and on the next start `main.cpp` line 18 skips the Basic Mode player while nothing starts an advanced one, so the container runs without a player until the file is deleted by hand. Under Compose any LAN client can trigger this with one unauthenticated POST, and there is no Origin check to stop a web page from doing the same.",
+   "fix": "Leave the endpoint out until advanced mode can start players, or keep starting the basic player until then. Protect state-changing requests outside ingress."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/process_supervisor.cpp",
+   "line": 138,
+   "explanation": "A player killed by a signal, such as a segfault, now makes the manager exit with 128 plus the signal number. The s6 `finish` script used to receive 256 for this and let s6 restart the player, but it now sees for example 139 and halts the whole container, which leaves the Home Assistant app stopped unless something restarts it.",
+   "fix": "Keep the old behavior by having the manager restart a player that died from a signal, or by ending the manager with the same signal. If halting is intended, update the `finish` comment and document the change."
+  },
+  {
+   "severity": "problem",
+   "file": "local_audio/config.yaml",
+   "line": 2,
+   "explanation": "The README says the pull request that makes a change also bumps `version` and adds a changelog section. This PR adds ingress, a web listener and a new process model, but leaves the version at 0.3.4 and doesn't touch `local_audio/CHANGELOG.md`.",
+   "fix": "Bump the version and add a changelog section covering ingress, `WEB_PORT` and the new default listener."
+  },
+  {
+   "severity": "problem",
+   "file": "README.md",
+   "line": 38,
+   "explanation": "The README still lists twenty-one environment variables and never mentions `WEB_PORT`, the listener on 8096 or the HTTP API. The instructions for running two players don't say that the second one needs its own web port, and `docker-compose.yml` doesn't mention it either.",
+   "fix": "Document `WEB_PORT`, who can reach the listener, and the extra port for a second container in the README and `docker-compose.yml`."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/process_supervisor.cpp",
+   "line": 76,
+   "explanation": "Every player line is stored with level `info`, including its errors and warnings. Filtering `/api/logs` or `/ws/logs` by `error` or `warn` therefore never shows a player failure.",
+   "fix": "Derive the level from the player's log prefix, and fall back to `info`."
+  },
+  {
+   "severity": "minor",
+   "file": "local_audio/config.yaml",
+   "line": 23,
+   "explanation": "Turning on ingress gives Home Assistant users a web UI for this app, but the embedded page is still the `Scaffold Ready` placeholder.",
+   "fix": "Enable ingress together with the real UI, or show a simple status page until then."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`sendspin::exec_player` was removed, and no reference to it is left in `repo/`. Its steps for a non-root player now run through `prepare_player_user` in the run script, before the manager starts.",
+   "file": "rootfs/etc/s6-overlay/s6-rc.d/sendspin-cli/run",
+   "line": 117
+  },
+  {
+   "fact": "The player keeps its own AppArmor child profile, because the manager inherits the outer profile, where the `cx` rule for `sendspin-cli` applies.",
+   "file": "local_audio/apparmor.txt",
+   "line": 84
+  },
+  {
+   "fact": "The manager kills an unresponsive player after 1.5 seconds, inside the service's 2 second `timeout-kill`, so the shutdown budget still holds.",
+   "file": "manager/src/process_supervisor.cpp",
+   "line": 177
+  },
+  {
+   "fact": "The health check still queries the player's control socket directly and that path is unchanged, so it doesn't depend on the manager's HTTP port.",
+   "file": "rootfs/usr/bin/container-healthcheck",
+   "line": 8
+  },
+  {
+   "fact": "The `finish` script only lets s6 restart the service for exit codes 0 and 256, so the manager's 128 plus signal exit codes change what happens after a player crash.",
+   "file": "rootfs/etc/s6-overlay/s6-rc.d/sendspin-cli/finish",
+   "line": 12
+  }
+ ],
+ "unread": [],
+ "summary": "Two critical points: pairing codes are exposed on the LAN without authentication, and a conflict on port 8096 stops playback. There are also four problems, covering promotion, crash handling, the version bump and documentation, and two minor points.",
+ "request_id": "local-audio-addon-77-issue-8291181864",
+ "seconds": 146.251748548,
+ "credits": 106.70638
+}
