@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f101142b7fa850a5f3266b41a0f0de97d385db5c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/visualizer/README.md",
+   "line": 29,
+   "explanation": "This paragraph still says a server without `aiosendspin` \"offers waveform, beats and colors only\". Such a server now offers `track` too, as the updated relay test confirms, so a visualizer maker could wrongly conclude that looking ahead needs the Sendspin provider.",
+   "fix": "Change it to \"offers waveform, beats, colors and the track only\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The relay is the only caller of subscribe() in the server, and wire_message handles VisualizerTrack before it falls through to the reset branch, so the new message type reaches no consumer that can't handle it.",
+   "file": "music_assistant/controllers/streams/visualizer/relay.py",
+   "line": 69
+  },
+  {
+   "fact": "A viewer that names no types still gets waveform, beat and color only, so existing visualizers don't receive the new message.",
+   "file": "music_assistant/controllers/streams/visualizer/relay.py",
+   "line": 49
+  },
+  {
+   "fact": "The wait now ends on any Smart Fades analysis instead of one with beats. This is safe because Smart Fades returns its beats and curves together in one final result, so beats don't arrive in a later partial row.",
+   "file": "music_assistant/providers/smart_fades/provider.py",
+   "line": 402
+  },
+  {
+   "fact": "The lookup only accepts values from the Smart Fades domain and returns None when that has no row, so a row with only loudness from another provider doesn't end the wait early.",
+   "file": "music_assistant/controllers/streams/audio_analysis.py",
+   "line": 352
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: a README sentence about servers without aiosendspin is now wrong. The code change itself looks sound, and existing visualizers keep their behavior.",
+ "request_id": "server-9699-issue-8291614996",
+ "seconds": 101.46476337099999,
+ "credits": 101.02774
+}
