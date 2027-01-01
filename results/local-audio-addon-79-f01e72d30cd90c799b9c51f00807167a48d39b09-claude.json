@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "f01e72d30cd90c799b9c51f00807167a48d39b09",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.cpp",
+   "line": 92,
+   "explanation": "Custom sinks are restored only on the first available snapshot. After a PulseAudio restart, the reconnect calls apply_saved_settings() with startup already false, so every custom sink stays missing until it is reloaded by hand; a sink whose card appears after startup is also skipped, with nothing logged.",
+   "fix": "Restore missing sinks on reconnect and when their master or slaves appear, and log any sink that could not be restored."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.h",
+   "line": 27,
+   "explanation": "The import can't work in either shipped deployment. The app reads its own container's /etc/pulse/default.pa, but config.yaml maps in only asound.conf, client.conf and the socket, so the scan returns an empty list; under Compose the manager runs without --ingress-only, so both scan and import return 403.",
+   "fix": "Make the real default.pa reachable and its path configurable, or leave the import and its changelog entry out until it is."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/custom_sinks.cpp",
+   "line": 232,
+   "explanation": "If a combine sink uses two outputs of one card and a profile change leaves only one, both slaves resolve to that output and validate() throws \"Invalid slaves\". As read() then fails as a whole, /api/devices and every /api/sinks request return 400, so the sink can't even be deleted, and startup restores no custom sinks.",
+   "fix": "Keep the saved name when a resolved slave would duplicate another, and let one unusable definition be reported as not loaded instead of failing the whole read."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/custom_sinks.cpp",
+   "line": 262,
+   "explanation": "Custom sinks are listed in /api/devices and can have a saved max_volume, but PUT /api/sinks/{name}/volume ignores it, as does load() on a reload. With a limit of 30, setting 80 plays at 80 until the 1.5 s debounced event lowers it, and 80 stays saved.",
+   "fix": "Cap the volume at the sink's saved limit before applying it in volume() and load()."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "set_sink_volume can now raise a volume. The only earlier caller, apply_limit, moved to limit_sink_volume, which keeps the lower-only behavior.",
+   "file": "manager/src/audio_api.cpp",
+   "line": 74
+  },
+  {
+   "fact": "AtomicYaml::write still writes the same content with mode 0600 or 0644 through write_text, so the device and card stores are unaffected.",
+   "file": "manager/src/atomic_yaml.cpp",
+   "line": 14
+  },
+  {
+   "fact": "sink_id moved to device_store.cpp with the same logic, so saved device keys don't change.",
+   "file": "manager/src/device_store.cpp",
+   "line": 58
+  },
+  {
+   "fact": "The audio worker has a single thread, so sink requests, restoration and hardware events don't run at the same time.",
+   "file": "manager/src/http_server.h",
+   "line": 35
+  }
+ ],
+ "unread": [],
+ "summary": "Four problems: custom sinks aren't restored after a PulseAudio restart, the default.pa import can't work in the shipped deployments, one combine sink can break the device and sink APIs, and saved volume limits are briefly bypassed.",
+ "request_id": "local-audio-addon-79-issue-8293843463",
+ "seconds": 184.828849149,
+ "credits": 108.82786
+}
