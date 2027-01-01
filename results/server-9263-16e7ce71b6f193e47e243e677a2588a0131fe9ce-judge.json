@@ -12,7 +12,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring says a line with several timestamps keeps only the first one, but the loop below it adds a copy for every timestamp with shifted word timings, and a test asserts that. Only the text is wrong.",
+    "reason": "The docstring says a line with several timestamps keeps only the first one, but the code adds a copy for every timestamp with shifted word timings. Behaviour is right and tested; only the text is wrong.",
     "file": "music_assistant/helpers/lyrics.py",
     "line": 103
    },
@@ -23,7 +23,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "No command returns TrackLyrics: get_track_lyrics answers a pair and word lyrics have their own command. The test name, docstring and JSON check describe an answer that doesn't exist, but the test does no harm.",
+    "reason": "TrackLyrics is now internal: get_track_lyrics returns a pair and word lyrics have their own command. The test's name and JSON check describe an answer no command gives.",
     "file": "tests/helpers/test_lyrics.py",
     "line": 339
    },
@@ -33,7 +33,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The offset pattern takes only lowercase without spaces, so a tag like [offset: 500] is dropped as an ordinary ID tag. Line and word timings then both stay unshifted but still match each other, and the base branch ignored every offset.",
+    "reason": "The pattern accepts only lowercase [offset:N] without spaces, so other spellings are dropped as ID tags and not applied. Line and word lyrics stay in step with each other, and the offset was never applied before this PR.",
     "file": "music_assistant/helpers/lyrics.py",
     "line": 34
    },
@@ -43,7 +43,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Nothing in the code or the PR shows that LRCLIB sets hasWordSync without including the document in the same response. If it did, the track would still get its line-synced lyrics, and a second request would add load on a free service.",
+    "reason": "Nothing in the code or the PR shows LRCLIB setting hasWordSync while leaving out the lyricsfile. The provider reads both from the same response, and if the document were missing it would still return the synced lyrics.",
     "file": "music_assistant/providers/lrclib/__init__.py",
     "line": 126
    },
@@ -51,9 +51,9 @@
     "ids": [
      "C2"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "It needs a provider that returns word lyrics with no other lyrics. Local files set the LRC text first, OpenSubsonic always returns LRC or plain text alongside, and nothing shows that LRCLIB has word-synced records without syncedLyrics.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The lookup does stop on word lyrics alone, but this needs a source with word timings and no line-synced lyrics. Local files always set both, and OpenSubsonic returns LRC text with word timings when its main lyrics are synced, so this is a rare case.",
     "file": "music_assistant/controllers/metadata/controller.py",
     "line": 575
    },
@@ -61,9 +61,9 @@
     "ids": [
      "C3"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "It needs LRCLIB to send a number or boolean where the format has a list of words, which isn't plausible in normal use. A missing or empty value is handled, and both callers catch and log a provider error.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A truthy non-iterable words value would raise a TypeError, but that needs a badly malformed document from LRCLIB. The on-demand lookup catches provider errors and moves on, so this is optional hardening.",
     "file": "music_assistant/providers/lrclib/lyricsfile.py",
     "line": 71
    },
@@ -73,7 +73,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The parser does accept a document without word timings, but it is only called when LRCLIB reports hasWordSync, so a line-only document isn't expected there. Such a document would still show correct timed lines.",
+    "reason": "The parser does accept a document without timed words, but the provider only calls it when LRCLIB reports hasWordSync. The line text and timings stay usable, and synced lyrics in the same response would end the lookup anyway.",
     "file": "music_assistant/providers/lrclib/lyricsfile.py",
     "line": 82
    },
@@ -83,7 +83,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The rounding is real, but it needs a file with whole-second timestamps and a sub-second offset. The error is at most half a second, within the precision of those timestamps, and the base branch ignored the offset entirely.",
+    "reason": "Rounding does lose the fraction for whole-second tags, but only when a file combines those with a sub-second offset. The error is at most half a second, within the precision of such a file, and the offset was ignored entirely before.",
     "file": "music_assistant/helpers/lyrics.py",
     "line": 215
    }
@@ -91,7 +91,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Test the server and frontend PRs on the author's setup after the change to separate lyrics commands.",
+    "point": "Test the server and frontend branches together after the move to the separate word lyrics command.",
     "raised_by": [
      "issue-8284808531"
     ],
@@ -99,21 +99,23 @@
     "status": "open"
    },
    {
-    "point": "Clear stale word lyrics when a forced refresh finds different lyrics.",
+    "point": "Clear old word lyrics when a forced refresh finds different lyrics.",
     "raised_by": [
      "review-5020362100"
     ],
     "settled_by": [
+     "review-5020620323",
      "review-5021056184"
     ],
     "status": "addressed"
    },
    {
-    "point": "Keep lines without word timings in partly word-timed LRC files.",
+    "point": "Keep lines without word timings in mixed enhanced LRC files.",
     "raised_by": [
      "review-5020362111"
     ],
     "settled_by": [
+     "review-5020620900",
      "review-5021056603"
     ],
     "status": "addressed"
@@ -124,18 +126,20 @@
      "review-5020362122"
     ],
     "settled_by": [
+     "review-5020621477",
      "review-5021056937"
     ],
     "status": "addressed"
    },
    {
-    "point": "Bump API_SCHEMA_VERSION for the new lyrics data.",
+    "point": "Bump the API schema version for the new lyrics data.",
     "raised_by": [
      "review-5020362130",
      "review-5061838946"
     ],
     "settled_by": [
      "review-5021057332",
+     "review-5061953177",
      "review-5061973253"
     ],
     "status": "addressed"
@@ -146,76 +150,84 @@
      "review-5020362141"
     ],
     "settled_by": [
+     "review-5020622493",
      "review-5021057756"
     ],
     "status": "addressed"
    },
    {
-    "point": "Subtract the LRC offset instead of adding it.",
+    "point": "Apply LRC offsets in the right direction.",
     "raised_by": [
      "review-5021212645"
     ],
     "settled_by": [
+     "review-5021507055",
      "review-5022753085"
     ],
     "status": "addressed"
    },
    {
-    "point": "Repeat word-timed lines for each of their timestamps.",
+    "point": "Repeat word-timed lines for every timestamp.",
     "raised_by": [
      "review-5021212681"
     ],
     "settled_by": [
+     "review-5021507599",
      "review-5022753467"
     ],
     "status": "addressed"
    },
    {
-    "point": "Parse the LRCLIB word-timing file off the event loop.",
+    "point": "Parse the LRCLIB word timing file off the event loop.",
     "raised_by": [
      "review-5021212689"
     ],
     "settled_by": [
+     "review-5021508156",
      "review-5022753799"
     ],
     "status": "addressed"
    },
    {
-    "point": "Start opening text at the line's timestamp.",
+    "point": "Start opening text without its own tag at the line timestamp.",
     "raised_by": [
      "review-5022159165"
     ],
     "settled_by": [
+     "review-5022590880",
      "review-5023514297"
     ],
     "status": "addressed"
    },
    {
-    "point": "Keep the space between a closing timestamp and the next word.",
+    "point": "Keep the space between a closing tag and the next word.",
     "raised_by": [
      "review-5022159174"
     ],
     "settled_by": [
+     "review-5022591344",
      "review-5023514511"
     ],
     "status": "addressed"
    },
    {
-    "point": "Explain why all Sendspin players qualify for accurate timing.",
+    "point": "Explain why all Sendspin players report accurate timing.",
     "raised_by": [
      "review-5022159198"
     ],
     "settled_by": [
+     "review-5022591779",
      "review-5023514816"
     ],
     "status": "addressed"
    },
    {
-    "point": "Make the generated API docs match the lyrics response.",
+    "point": "Make the API docs match the lyrics response.",
     "raised_by": [
      "review-5054871227"
     ],
     "settled_by": [
+     "review-5057060437",
      "review-5057071092"
     ],
     "status": "addressed"
@@ -226,16 +238,18 @@
      "review-5054871228"
     ],
     "settled_by": [
+     "review-5055843361",
      "review-5055854148"
     ],
     "status": "addressed"
    },
    {
-    "point": "Add OpenSubsonic provider tests for choosing the main lyrics and requesting word timings.",
+    "point": "Add OpenSubsonic provider tests for word timings and choosing the main lyrics.",
     "raised_by": [
      "review-5054871229"
     ],
     "settled_by": [
+     "review-5055843529",
      "review-5055862229"
     ],
     "status": "addressed"
@@ -246,6 +260,7 @@
      "review-5055883710"
     ],
     "settled_by": [
+     "review-5055907844",
      "review-5056131585"
     ],
     "status": "addressed"
@@ -256,26 +271,29 @@
      "review-5055883715"
     ],
     "settled_by": [
+     "review-5055907978",
      "review-5056131672"
     ],
     "status": "addressed"
    },
    {
-    "point": "Document word timings from .lrc files in the Local files README.",
+    "point": "Mention enhanced LRC word timings in the Local files README.",
     "raised_by": [
      "review-5055883720"
     ],
     "settled_by": [
+     "review-5055908113",
      "review-5056131781"
     ],
     "status": "addressed"
    },
    {
-    "point": "Report accurate timing for players with an active linked Sendspin output.",
+    "point": "Pass accurate timing on to players with an active linked Sendspin output.",
     "raised_by": [
      "review-5102372858"
     ],
     "settled_by": [
+     "review-5102392573",
      "review-5102416294"
     ],
     "status": "addressed"
@@ -286,6 +304,7 @@
      "review-5102917881"
     ],
     "settled_by": [
+     "review-5102961546",
      "review-5102992194"
     ],
     "status": "addressed"
@@ -296,6 +315,7 @@
      "review-5103481348"
     ],
     "settled_by": [
+     "review-5108720235",
      "review-5108740050"
     ],
     "status": "addressed"
@@ -307,7 +327,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @Schnurzel700! We've reviewed the full PR as it stands now, and the word-level lyrics support looks good across the providers. Existing clients still get the two values they expect from `metadata/get_track_lyrics`.\n\nAll earlier requested changes are fixed, and we have no further changes to request. A maintainer will take it from here.",
+  "review": "Thanks @Schnurzel700! The word-level lyrics support looks good, and the separate command keeps existing clients working as expected. We have no further changes to request.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -321,9 +341,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed in the code; only minor points remain. A maintainer's request to test the current version is still open, and no test of it on a real Sendspin device is confirmed."
+  "summary": "No requested changes; only minor points remain. The author tested the current head with the Sendspin Web Player in Firefox, but no test on a physical Sendspin speaker is reported."
  },
- "request_id": "server-9263-refresh-16e7ce71b6f1-2701011557",
- "seconds": 92.02241484,
- "credits": 95.9056
+ "request_id": "server-9263-refresh-16e7ce71b6f1-2701011636",
+ "seconds": 90.980246696,
+ "credits": 93.47316
 }
