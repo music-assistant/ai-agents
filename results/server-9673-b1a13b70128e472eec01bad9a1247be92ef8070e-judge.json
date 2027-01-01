@@ -6,38 +6,38 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "MusicAssistantError is the base class, so the suppress also drops LoginFailed and InvalidDataError from the second request without a log line here. The user is then told their plan may not include audiobooks. Only temporary errors match the stated intent that the cached answer stands when Spotify cannot be reached, and the project standard asks for specific exception types.",
+    "reason": "The suppress covers the base MusicAssistantError without logging. A LoginFailed from the token refresh, or invalid data, during the second lookup is therefore replaced by the message that the plan may not include audiobooks. Already raised on this same head and still in the code.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2326
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The second lookup does repeat a listing that may just have been fetched. It only covers the chapters of the one audiobook the user started, at 50 per page, runs at most once per attempt on a fully blocked audiobook, and goes through the throttled session. It does not walk the catalogue or bypass the throttler, so it does not break the service-load policy.",
+    "reason": "The second lookup only runs when every chapter is blocked, covers one audiobook in pages of 50, and goes through the normal throttled session. It is needed to notice access gained since the result was cached. What remains is a redundant repeat when the first lookup had just fetched the chapters, which is a small optimization and not a catalogue walk.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2327
    },
    {
     "ids": [
-     "B1",
-     "C2"
+     "A1",
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter and raises list, while the review guidelines ask for one line on private methods.",
+    "reason": "The new private method has a multi-line docstring with parameter and raises lists, while the review guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2315
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
@@ -47,25 +47,28 @@
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Only fall back to the cached chapters for temporary failures, log those at debug level, and let other errors such as a failed login through.",
+    "raised_by": [
+     "pullreview-6583773813",
+     "review-5116924471"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @chriguschneider! The approach is sound, with one change needed to make sure users get the right error message.\n\n**Requested changes**\n\n1. [PROBLEM] The second chapter check can make a failed login or invalid Spotify response look like a limitation of the user's plan (see the comment on `provider.py`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/spotify/provider.py",
-    "line": 2326,
-    "body": "[PROBLEM] If Spotify rejects the login or returns invalid data when we check the chapters again, the user gets a message saying their plan may not include audiobooks instead of seeing the actual error. Only fall back to the cached result for temporary failures: `ResourceTemporarilyUnavailable`, `RetriesExhausted`, `aiohttp.ClientError` and `TimeoutError`. Log those at debug level and let all other errors through, in line with our [standard for catching specific errors](https://github.com/music-assistant/server/pull/3096#discussion_r2768368356).",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @chriguschneider! The approach is sound, and users now get a clear error right away when no chapters are playable. One requested change from the earlier review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] If the second chapter check fails because Spotify rejects the login or returns invalid data, users see a message suggesting their plan may not include audiobooks. In `music_assistant/providers/spotify/provider.py:2326`, fall back to the cached result only for temporary failures, log those at debug level and let all other errors through, in line with our [standard for catching specific errors](https://github.com/music-assistant/server/pull/3096#discussion_r2768368356).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
-   "author_says_untested": true,
+   "author_says_untested": false,
    "device": "",
    "bugfix": true,
    "breaking": false,
@@ -75,9 +78,9 @@
     "draft": null
    }
   },
-  "summary": "One problem: the second chapter lookup suppresses all Music Assistant errors, which can hide a login failure behind a misleading message. The rest is minor."
+  "summary": "The fix is sound, but the earlier request to stop hiding unrelated errors during the second chapter check is still open. The other points are minor."
  },
- "request_id": "server-9673-push-b1a13b70128e",
- "seconds": 60.97376604799999,
- "credits": 40.24192
+ "request_id": "server-9673-refresh-b1a13b70128e-2701011404",
+ "seconds": 48.99937056900001,
+ "credits": 40.05592
 }
