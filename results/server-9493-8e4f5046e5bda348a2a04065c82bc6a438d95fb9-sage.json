@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8e4f5046e5bda348a2a04065c82bc6a438d95fb9",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4683,
+   "explanation": "The limit counts every item mapped to a provider that overrides `on_played`, even when that provider would send no request. Marking 51 Tidal tracks or Audible books as unplayed is therefore refused outright, although Tidal drops marks without a pending play session and Audible returns early at position 0; set `play_report_limit = None` there as for Spotify and YouTube Music, or count only items the provider would report.",
+   "principle": "MUST not hardcode a limit a real user can exceed; paginate or derive the value instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4627,
+   "explanation": "Both new bulk commands accept `ItemMapping`s and resolve each one with its own `get_item` call, so a large selection of uncached provider items costs one music service request per item. This runs before the unplayed limit check and has no cap on the played path; cap or batch the lookups, or check the limit from the references before resolving them.",
+   "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or gather a bounded number of independent calls.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+  }
+ ],
+ "request_id": "server-9493-push-8e4f5046e5bd",
+ "seconds": 257.716014396,
+ "credits": 164.49678
+}
