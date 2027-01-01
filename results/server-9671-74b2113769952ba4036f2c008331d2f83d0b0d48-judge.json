@@ -6,45 +6,45 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "True that a case run alone compares with nothing and passes. But CI runs whole files with --dist loadfile, so both cases run in order in one process and the check works there. Only a manual run of a single case skips it, and it can't cause a false failure.",
+    "reason": "A case run alone by node ID does pass without checking anything, because there is no earlier server to compare. But CI runs pytest with --dist loadfile, which keeps both cases of each test in order on one worker, and a plain run of the file does the same. The regression check therefore works wherever it normally runs.",
     "file": "tests/test_server_freed_after_test.py",
     "line": 28
    },
    {
     "ids": [
-     "A2",
      "B1",
-     "B2"
+     "B2",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper sits above the public tests and has a multi-line docstring with a parameter list, which the repository's conventions advise against. This is style only.",
+    "reason": "The private helper sits above the public tests and has a multi-line docstring with a parameter list. The repository asks for private functions at the bottom of the file, and the team prefers one-line docstrings on them. This is style only.",
     "file": "tests/test_server_freed_after_test.py",
     "line": 18
    },
    {
     "ids": [
-     "A3"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both fixture docstrings explain internal reference chains, which the repository's standards want in inline comments. This is style only.",
+    "reason": "The callback comment and resets sit between the garbage collection comment and the gc.collect() and gc.freeze() calls it explains. This only affects readability.",
     "file": "tests/conftest.py",
-    "line": 93
+    "line": 83
    },
    {
     "ids": [
-     "C1"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The callback comment and resets sit between the garbage collection comment and the gc.collect() and gc.freeze() calls it explains. This affects readability only.",
+    "reason": "Both fixture docstrings explain how the references keep a server alive, while the repository's instructions put such internals in inline comments. This is style only.",
     "file": "tests/conftest.py",
-    "line": 83
+    "line": 93
    }
   ],
   "spec": [],
@@ -55,7 +55,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The cleanup stays in the test suite, and the new tests catch servers left in memory by the DNS resolver or an error passed into a test when CI runs the whole file.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The cleanup lets the test suite free servers after each test without affecting Music Assistant itself, and the new tests catch both the DNS resolver and error parameter cases in normal CI runs.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -69,9 +69,9 @@
     "draft": null
    }
   },
-  "summary": "Test-only change that lets servers be freed after their tests. Only minor style and test-isolation remarks remain, so no changes are requested."
+  "summary": "No requested changes: the test cleanup is sound and the regression tests work under CI's per-file distribution. Only minor style and test-isolation remarks remain."
  },
- "request_id": "server-9671-issue-8282071985",
- "seconds": 27.859693564999986,
- "credits": 26.58128
+ "request_id": "server-9671-refresh-74b211376995-2701011330",
+ "seconds": 26.811573603,
+ "credits": 29.14634
 }
