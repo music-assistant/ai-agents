@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "16e7ce71b6f193e47e243e677a2588a0131fe9ce",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says a line with several line timestamps \"keeps the first one\", but the code emits one line per timestamp with the word timings shifted to match, and test_parse_enhanced_lrc_repeats_word_lines_for_each_timestamp asserts that. Describe the repeated-line behaviour so callers are not misled.",
+   "principle": "Docstrings must be caller-facing and describe the current behaviour of the function.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 34,
+   "explanation": "The offset pattern only accepts lowercase `[offset:500]` without spaces, so `[offset: 500]` or `[Offset:500]` is dropped as an ordinary ID tag and both line and word timings stay unshifted without any notice. Allow optional whitespace and ignore case, as the offset pattern in providers/feiniu_music/lyrics.py already does.",
+   "principle": "Never silently swallow errors or anomalous data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/helpers/test_lyrics.py",
+   "line": 338,
+   "explanation": "This test claims TrackLyrics \"still serializes as the old three-item list\" on the wire, but TrackLyrics is never sent to clients: metadata/get_track_lyrics returns a two-item tuple and word lyrics have their own command. Drop the JSON assertion and keep only the has_timed checks under a matching name.",
+   "principle": "Comments and docstrings describe current behaviour, never change history.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-9263-push-16e7ce71b6f1",
+ "seconds": 114.43793047100002,
+ "credits": 93.36194
+}
