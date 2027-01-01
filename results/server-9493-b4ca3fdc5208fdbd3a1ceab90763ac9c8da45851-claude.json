@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b4ca3fdc5208fdbd3a1ceab90763ac9c8da45851",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1336,
+   "explanation": "When someone marks more than 50 episodes as unplayed, the local progress of all of them is deleted but only the first 50 are reported. On a service such as Pocket Casts that lists the rest as played, they show as played again after the refresh, and the call still succeeds with only a log line because no task is running.",
+   "fix": "Tell the caller how many items were not reported, for example in the return value of `mark_items_unplayed`, or refuse a selection the source can't take in full. Add a test for unplayed items above the limit."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audible/audible_helper.py",
+   "line": 449,
+   "explanation": "Audible catches rate limits and request errors itself, so a batch goes on through up to 50 items after the service fails, and the task shows no failures. BookOrbit (`bookorbit/__init__.py:619`) and Yandex Music audiobooks (`yandex_music/api_client.py:525`) hide their errors from the batch in the same way.",
+   "fix": "As in Storytel and VRT MAX, pass service errors on when `is_playing` is false, as an error type that stops the batch."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2470,
+   "explanation": "One lock covers all users, music sources and media types, so marking any item as unplayed, even a track on another service, doesn't return until a running batch is done. That can take long with 50 Pocket Casts episodes at three requests each, or a long podcast on Audiobookshelf, which has no limit.",
+   "fix": "Use one lock per provider instance, as `_library_like_locks` does, and take only those of the sources being reported to."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4613,
+   "explanation": "The docstring of the private method `_mark_items` has a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Keep the first line, and move the reason why unplayed items are not reported in the background to a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "BBC Sounds, Storytel and VRT MAX now raise when an item is not playing. For podcast episodes the single-item path gathers the reports with return_exceptions and logs the errors, so a pause, stop or single mark does not fail.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4818
+  },
+  {
+   "fact": "For other media types, such as Storytel audiobooks, the report runs in its own task, so a raised error does not reach the caller of mark_item_played or mark_item_unplayed.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4814
+  },
+  {
+   "fact": "The changed signature of the gPodder client's update_progress is safe because on_played_batch is its only caller, and on_played goes through that method.",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 444
+  },
+  {
+   "fact": "Plex now fetches a podcast episode as a track and marks that track, so marking older episodes no longer marks the whole podcast as played in the merged code.",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 860
+  },
+  {
+   "fact": "Lifting the report limit for YouTube Music is safe because marking an episode that has no running playback returns before any request.",
+   "file": "music_assistant/providers/ytmusic/__init__.py",
+   "line": 834
+  },
+  {
+   "fact": "Provider syncs that call mark_item_unplayed pass their provider_instance_id, which skips the new lock, so they don't wait for a running batch.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 2470
+  }
+ ],
+ "unread": [],
+ "summary": "Two problems: marking more than 50 items as unplayed can silently revert for the rest, and three providers still hide service errors from the batch. Two minor points concern the shared lock and a docstring; the Plex issue raised earlier is resolved in the merged code.",
+ "request_id": "server-9493-push-b4ca3fdc5208",
+ "seconds": 224.04106157100003,
+ "credits": 156.1999
+}
