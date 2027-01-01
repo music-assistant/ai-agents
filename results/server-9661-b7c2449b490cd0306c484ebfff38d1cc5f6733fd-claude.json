@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b7c2449b490cd0306c484ebfff38d1cc5f6733fd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 769,
+   "explanation": "This query repeats the joins and filters of the `mapped_hit` query at line 725, so the same rule is written twice and both copies must be kept in sync.",
+   "fix": "Fetch the (genre_id, track_id) rows once, count them per genre in Python, and pass the same rows on to the raw tag check."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2294,
+   "explanation": "The whole genre catalog is read and every alias normalized again for each album or artist that reaches this check. During a metadata refresh of a large library that repeats the same work on the event loop for many items, while `_resolve_genre_names_cached` already keeps a 5-second snapshot of this lookup.",
+   "fix": "Move the cache handling of `_resolve_genre_names_cached` into a small helper and use it here too. Clear the cached lookup in tests that change genres in between."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2334,
+   "explanation": "`for _ in (0,)` is a one-round loop used only to make a list conditional, which is hard to read. The alias branch below repeats the same exclusion filter.",
+   "fix": "Set `genre_ids = [genre_id]` or `genre_ids = alias_ids`, then apply the exclusion filter once to `genre_ids`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2276,
+   "explanation": "This private method has a long docstring with a parameter list and details of how it works, while the team keeps private-method docstrings to one line.",
+   "fix": "Keep only the first line of the docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Derived rows that a provider sync now leaves in place cannot go stale for good: every propagation run first deletes all derived album and artist rows and then rebuilds them.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2202
+  },
+  {
+   "fact": "The provider sync only uses the returned names to decide whether to store genres on the item, so upgrading a derived link to a direct one also stores its name and the link survives the next scan.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 2122
+  },
+  {
+   "fact": "Reading the raw config value is safe for providers that never stored the option, because its default is False, the same as the fallback passed here.",
+   "file": "music_assistant/providers/filesystem_local/constants.py",
+   "line": 122
+  },
+  {
+   "fact": "The index named in the propagation queries is created for every database with CREATE INDEX IF NOT EXISTS, so INDEXED BY does not need a migration.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 722
+  },
+  {
+   "fact": "The index named in the checks before a scan is also created for every database with CREATE INDEX IF NOT EXISTS.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 709
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found; the earlier points about exclusions, combined counting, new tags on linked tracks and the query-plan test are all addressed. Four minor points remain about duplication, repeated lookups and readability.",
+ "request_id": "server-9661-push-b7c2449b490c",
+ "seconds": 107.207317429,
+ "credits": 103.10516
+}
