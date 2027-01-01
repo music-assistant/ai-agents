@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "bc2509c03653c0bd47ca65520fd16e34d5e5cfed",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "gc.unfreeze() runs only when a provider recorded by _freeze_startup_objects unloads. With that method stubbed in the end-to-end boot, stopping the server no longer gives back the objects frozen at the start of the test file.",
+   "file": "music_assistant/mass.py",
+   "line": 1516
+  },
+  {
+   "fact": "The one test of the real freeze takes its reference to the method at import and calls it itself. Its final check for zero frozen objects still holds, because gc.unfreeze() clears the whole process, including what the new fixture froze.",
+   "file": "tests/core/test_server_base.py",
+   "line": 97
+  },
+  {
+   "fact": "The test that searches gc.get_objects() looks for a stereo mix made inside the test, after the per-file freeze, so the mix stays visible to the search.",
+   "file": "tests/controllers/streams/test_multi_channel_analysis.py",
+   "line": 301
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The change only touches test fixtures, and the existing tests that depend on garbage collection or the freeze count still hold, judged by reading the code.",
+ "request_id": "server-9664-issue-8269620050",
+ "seconds": 37.80010921100006,
+ "credits": 40.58334
+}
