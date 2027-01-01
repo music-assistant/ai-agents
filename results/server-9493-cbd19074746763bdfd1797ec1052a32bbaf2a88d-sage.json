@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cbd19074746763bdfd1797ec1052a32bbaf2a88d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 330,
+   "explanation": "On Plex this marks the whole podcast as played. Plex's `on_played` resolves each episode to its parent album and calls `plex_album.markPlayed`, so reporting one older episode also marks the chosen and all newer episodes, and repeats that for up to 50 reports; make Plex mark the individual track before batching episode reports to it.",
+   "principle": "Correctness: a change must not break functionality, and bugs must be fixed before merge. Provider-specific quirks are to be handled inside the provider.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4688,
+   "explanation": "Only batch reports take this lock; the existing `music/mark_unplayed` and `music/mark_played` report through `_forward_play_report` without it. If a user marks older episodes and then marks one of them unplayed while the background task runs, the queued played report can still reach the provider afterwards and the episode shows as played again.",
+   "principle": "Review for correctness and bugs: reports for the same item must reach the music source in the order the user made them, whichever command was used.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4623,
+   "explanation": "`mark_items_played` and `mark_items_unplayed` accept `ItemMapping`s and resolve each one with its own `get_item` call, which can be a provider request. The list has no size limit and `play_report_limit` only caps the later reports, so one call can trigger an unbounded series of lookups; batch or cap them.",
+   "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_music/provider.py",
+   "line": 433,
+   "explanation": "The reason given for lifting the limit only holds for episodes. `on_played` calls `_report_audiobook_progress` for audiobooks, which sends a `play_audio` request and may also fetch the chapter map, so `music/mark_items_played` with many audiobooks sends an uncapped number of requests to Yandex; keep the default limit for audiobooks.",
+   "principle": "One user action must not cost a music service a number of requests that grows with the number of items.",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1314,
+   "explanation": "The default batch only stops or records a failure when `on_played` raises, but Storytel catches `ProviderUnavailableError` and BBC Sounds catches `SoundsException` and only log it. For those providers the batch continues through up to 50 items during an outage and the task reports no failures; let them raise when `is_playing` is false, as this PR does for VRT MAX.",
+   "principle": "MUST never silently swallow errors: let them propagate or raise instead of collapsing failures into a silent default.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "server-9493-push-cbd190747467",
+ "seconds": 219.128430955,
+ "credits": 161.99584
+}
