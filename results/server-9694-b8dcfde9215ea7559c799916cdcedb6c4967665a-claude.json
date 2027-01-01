@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b8dcfde9215ea7559c799916cdcedb6c4967665a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4598,
+   "explanation": "A track without its own loudness that plays at its album's known loudness has no `ItemGain`, so this returns None and the track is drawn unadjusted. On a mostly measured quiet album, a track that was skipped before therefore looks lower than the others until its own measurement lands.",
+   "fix": "Keep the album value from `_get_stereo_mix_loudness()` and return it when `prefer_album_loudness` is set and neither the track's own loudness nor an item gain is known. Add a test for it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Estimates are now also stored for items outside an album, but the album run only takes over a gain from items with `prefer_album_loudness`, so those estimates do not set the gain of album tracks.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4906
+  },
+  {
+   "fact": "Playback takes its gain from `start_gain` and the correction in `gain_at()`, which does not read the new `estimate` or `loudness`, so what is heard stays the same.",
+   "file": "music_assistant/controllers/streams/item_gain.py",
+   "line": 87
+  },
+  {
+   "fact": "`_render_due()` has one caller outside the tests, and it passes the item that `_align()` just matched to the cursor, so held audio is drawn with the loudness of its own item.",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 463
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a track that only has its album's loudness is drawn unadjusted. Playback gain is unchanged, and audio already normalized by its source and surround tracks are now handled.",
+ "request_id": "server-9694-issue-8291064938",
+ "seconds": 93.89199216200001,
+ "credits": 73.2251
+}
