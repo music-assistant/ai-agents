@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "14bcb5a3edd5349cd6702c15a2050992b3107e4a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 1026,
+   "explanation": "A track whose metadata has plain or LRC lyrics but no `word_lyrics` returns here without calling `getTrackWordLyrics`, so it stays line by line. This also happens after a failed word request, because the line lyrics are then saved to the metadata and reopening the player never retries; whether the server always fills `word_lyrics` alongside line lyrics can't be settled from this repository.",
+   "fix": "When the metadata has line lyrics but `word_lyrics` is undefined, show the line lyrics and still request the word lyrics. Do the same in `src/views/PartyDashboardView.vue`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 27,
+   "explanation": "`usePlayerClock` is only an alias of `accurateTime`, and only the tests read it: both views take `accurateTime`, and `LyricsViewer` passes its own `wordMode` to the clock. The comment saying the elapsed-time composable reads this switch is therefore wrong.",
+   "fix": "Remove the alias and its comment, and return only `accurateTime`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`getTrackLyrics` still returns the two-item tuple, so its existing callers keep working; word lyrics come from a separate command.",
+   "file": "src/plugins/api/index.ts",
+   "line": 2031
+  },
+  {
+   "fact": "`LyricsViewer` is now the only component that calls `useLyricsElapsedTime`, and it runs the clock only while `active` is true and no `position` is passed.",
+   "file": "src/components/LyricsViewer.vue",
+   "line": 226
+  },
+  {
+   "fact": "The elapsed-time composable uses the player clock only when asked to and when no announcement holds the queue position; otherwise it uses the queue position as before.",
+   "file": "src/composables/lyrics/useLyricsElapsedTime.ts",
+   "line": 38
+  },
+  {
+   "fact": "The transcript sync toggle reads the queue position directly, so moving the lyrics clock into the viewer doesn't affect it.",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 862
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found. Two minor points: word lyrics are never requested when the metadata already has line lyrics, and `useWordLyricsClock` returns an alias that only the tests use.",
+ "request_id": "frontend-3677-push-14bcb5a3edd5",
+ "seconds": 89.123514204,
+ "credits": 114.0963
+}
