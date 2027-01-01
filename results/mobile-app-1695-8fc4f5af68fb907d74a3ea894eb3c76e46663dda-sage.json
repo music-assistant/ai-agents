@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8fc4f5af68fb907d74a3ea894eb3c76e46663dda",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetPress.kt",
+   "line": 81,
+   "explanation": "With \"Only this device when away\" on, a connected app in the background repeats the home search on every press, because an AWAY result leaves `homeLink` null. On a foreign Wi-Fi each press therefore waits about 8 s, but a warm press never sets `connecting` (and the renderer only shows the spinner when Disconnected), so the widget looks dead and `onStartCommand` silently drops further taps.",
+   "principle": "Closest standard: never silently swallow failures or anomalous conditions. A delayed or dropped user command should be visible to the user.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 66,
+   "explanation": "The observer job is never cancelled, and neither provider handles `onDisabled`. After the last widget is removed, it keeps loading covers and writing track and cover files on changes until the process dies, which contradicts the class doc \"Idle while there are none\".",
+   "principle": "Closest standard: avoid needless background work, and stop it when its content is no longer shown.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2147#issuecomment-5004643808"
+  },
+  {
+   "severity": "minor",
+   "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+   "line": 75,
+   "explanation": "The private helper `isPlayerSwitch` sits above the public `setConnecting`, `drawClosed` and `redraw`. Move it below them with the other private helpers.",
+   "principle": "Order class contents with public methods first and private/helper methods at the bottom.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+  }
+ ],
+ "request_id": "mobile-app-1695-push-8fc4f5af68fb",
+ "seconds": 187.028143633,
+ "credits": 125.22888
+}
