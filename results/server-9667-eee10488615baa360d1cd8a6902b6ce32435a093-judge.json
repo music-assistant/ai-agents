@@ -6,61 +6,61 @@
   "decisions": [
    {
     "ids": [
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The gap is real: the return is only scheduled when no other group is on the stream. It needs a second Snapcast group linked by hand to the same queue stream, since normal grouping uses one Snapcast group and shared group streams have no controls. Nothing breaks in playback, and the next play from Music Assistant brings the controls back.",
-    "file": "music_assistant/providers/snapcast/player.py",
-    "line": 314
-   },
-   {
-    "ids": [
      "A1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "When an announcement starts while the stopped stream is still ending, the group is not on default when the return runs, so it is skipped, and the announcement then restores default. The window is short and the next play brings the controls back.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR: the maintainer waived the leader hand-over case (review-5116007694) because it behaves the same on dev. The code it concerns is unchanged since the last review of this same head.",
     "file": "music_assistant/providers/snapcast/player.py",
-    "line": 586
+    "line": 595
    },
    {
     "ids": [
-     "A2",
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR: the maintainer waived following a queue move after the group has returned (review-5116007934). A move while the stream is still stopping is handled by the player_id_for check and has a test.",
+    "file": "music_assistant/providers/snapcast/player.py",
+    "line": 593
+   },
+   {
+    "ids": [
+     "A3",
      "B2",
-     "C3"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method has a multi-paragraph docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "reason": "The private method _return_to_stream has a multi-paragraph docstring with a parameter list, while the review guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/snapcast/player.py",
     "line": 569
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This is the leader-change point raised earlier on this PR. The maintainer waived it in review-5116007694 as existing behavior on dev that stays as is, and it is not a critical bug.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The return is indeed only scheduled when no other group is on the stream, so the stopped group stays on default. This needs a second group linked by hand outside Music Assistant, the stop itself works, and the next start from Music Assistant puts the group back on its stream. It is a narrow gap in restoring controls, not broken playback.",
     "file": "music_assistant/providers/snapcast/player.py",
-    "line": 592
+    "line": 314
    },
    {
     "ids": [
-     "C2"
+     "C1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This is the point about moving the queue after the group has returned, raised earlier on this PR. The maintainer waived it in review-5116007934 and decided against a hook on a queue move, and it is not a critical bug.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "An announcement that starts while the old stream is still ending records default as the previous stream. If the return check runs during the clip it is skipped, and the group is then restored to default. The window is short and the next start of playback fixes it.",
     "file": "music_assistant/providers/snapcast/player.py",
-    "line": 595
+    "line": 586
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "After a change of group leader, stopping or pausing the new leader leaves the group without Snapcast controls.",
+    "point": "After a change of group leader, a stop or pause on the new leader leaves the group without Snapcast controls. The maintainer is leaving this as it is on dev.",
     "raised_by": [
      "review-5114361138",
      "pullreview-6580750878",
@@ -72,7 +72,7 @@
     "status": "waived"
    },
    {
-    "point": "After the group has returned to its stream, moving the queue to another speaker leaves the old group's Snapcast controls operating that speaker.",
+    "point": "After the group has returned to its stream, moving the queue elsewhere leaves the old group's controls operating the new player. The maintainer doesn't want a hook on a queue move for this.",
     "raised_by": [
      "review-5114361142",
      "pullreview-6580750878",
@@ -86,11 +86,13 @@
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-8279506164"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The Snapcast controls and title now return after a stop or pause, and the tests cover the main cases.\n\nAs agreed, we're leaving the existing behavior unchanged when the group leader changes or the queue moves after the group has reconnected. Both earlier requests are off the list.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The tests cover the main cases, and the lab run confirms that the Snapcast controls and title come back after a stop or pause.\n\nAs agreed, we're leaving the existing behavior unchanged when the group leader changes or the queue moves after the group has reconnected. Both earlier requests are off the list.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -104,9 +106,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the remaining findings are minor, and the two earlier points were waived by the maintainer. A run against a real snapserver and snapclient is not confirmed yet."
+  "summary": "No requested changes: the two owner-related points were already waived by the maintainer, and the remaining findings are minor. A lab run on a real snapserver with snapclients confirms the fix."
  },
- "request_id": "server-9667-issue-8278913762",
- "seconds": 52.279201364000016,
- "credits": 47.54944
+ "request_id": "server-9667-issue-8279507196",
+ "seconds": 48.928541511000006,
+ "credits": 44.9687
 }
