@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "3dfaf75a2299164c6c2c3ab7d898c6c1bed93583",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/audiobook/AudiobookSeries.vue",
+   "line": 91,
+   "explanation": "The watcher only runs when this book's uri or its own series titles and numbers change. If an audiobook sync adds the next volume while the page is open, `refreshBook(true)` replaces the book but both keys stay the same, so the new volume is missing from the row until the page is reopened.",
+   "fix": "Also reload the collections when an audiobook sync completes, for example with a refresh counter that is raised after the sync and added to the watch sources. Keep playback updates out of it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`useAudiobookDetails` has one caller outside its test, the audiobook details page, and it only reads `itemDetails`, so the new refresh after a sync affects no other view.",
+   "file": "src/views/AudiobookDetails.vue",
+   "line": 59
+  },
+  {
+   "fact": "The playlog revision check moved out of `isCurrent`, but it still guards the play state, so a late response can update metadata without overwriting newer listening progress.",
+   "file": "src/composables/useAudiobookDetails.ts",
+   "line": 123
+  }
+ ],
+ "unread": [],
+ "summary": "One minor point: a volume added by a sync doesn't appear in the series row while the page is open. Mouse dragging now reuses `useDragScroll` as requested; the author declined the request to include the open book and highlight the playing one, which is left for a maintainer to decide.",
+ "request_id": "frontend-3620-push-3dfaf75a2299",
+ "seconds": 54.46997105,
+ "credits": 58.5619
+}
