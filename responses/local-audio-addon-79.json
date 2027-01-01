@@ -63,5 +63,125 @@
    "outside server, frontend and models, only dependency bumps by dependabot/renovate/musicassistant-bot are approved"
   ],
   "backport_applies": null
+ },
+ {
+  "request_id": "local-audio-addon-79-push-f01e72d30cd9",
+  "attempt": 1,
+  "time": "2027-01-01T23:56:08Z",
+  "talk_at": "2027-01-01T23:52:20Z",
+  "action": "push",
+  "requested_by": "",
+  "head_sha": "f01e72d30cd90c799b9c51f00807167a48d39b09",
+  "comments": [],
+  "legs": {
+   "claude": "ok",
+   "grok": "ok",
+   "sage": "ok"
+  },
+  "judge": "ok",
+  "review": {
+   "full_head": "f01e72d30cd90c799b9c51f00807167a48d39b09",
+   "mode": "full"
+  },
+  "still_open": [
+   "[critical] manager/src/audio_api.cpp:92: restore() runs only while boot_mute_pending_ is true, and the first available snapshot clears it. Reconnect and device-change events call apply_saved_settings() again but never reload missing sinks. Already raised on this commit.",
+   "[critical] manager/src/audio_api.h:27: The server never passes another path, so the importer reads /etc/pulse/default.pa in its own container, and config.yaml doesn't map the host's file there. Without --ingress-only, scan and import return 403. Already raised on this commit.",
+   "[problem] manager/src/custom_sinks.cpp:175: With one output of the card left, both slaves can resolve to it. validate() then throws on the duplicate, so read() fails for the device list and every sink request, including delete. Already raised on this commit.",
+   "[problem] manager/src/audio_api.cpp:354: The volume request only checks 0 to 100, then applies and saves the value without reading the sink's saved max_volume. load() doesn't check it either. Already raised on this commit.",
+   "[problem] manager/src/audio_api.cpp:279: Editing an existing remap copies only volume and description from the old definition, so remix=yes becomes remix=no, and the endpoint rejects a remix field. Already raised on this commit.",
+   "[problem] manager/src/custom_sinks.cpp:256: restore() skips a sink that isn't ready or fails to load without logging its name or the cause. Already raised on this commit.",
+   "[problem] manager/src/default_pa_parser.cpp:41: contents() doesn't check that the file opened, so a missing or unreadable file looks the same as an empty one and the scan returns 200. Already raised on this commit.",
+   "[problem] manager/src/audio_api.cpp:369: Importing only a remap comments out its entry even when a combine sink left in default.pa uses it. It needs a partial import of dependent sinks, so it stays a problem, as already raised on this commit.",
+   "[problem] manager/src/default_pa_parser.cpp:65: parse_module() accepts arguments such as rate, format and adjust_time without storing them, and arguments() can't write them back. Already raised on this commit."
+  ],
+  "verdict": "not-ready-yet",
+  "posted": [],
+  "said": {},
+  "outcome": "posting",
+  "memory": [],
+  "read_all": true,
+  "hardware": {
+   "needed": true,
+   "ok": false
+  },
+  "open_points": [
+   {
+    "point": "Restore missing saved sinks when PulseAudio reconnects and when devices change.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Make the host's default.pa reachable for the importer, or leave out the import feature and its changelog entry.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Keep one combined sink with duplicate matches from making the whole saved configuration unreadable.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Cap a custom sink's volume at its saved limit when setting and loading it.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Preserve the remix settings when an imported remap sink is edited.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Log which saved sink couldn't be restored and why.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Return a clear error when default.pa is missing or can't be opened.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Don't disable a remap entry that a combined sink left in default.pa still uses.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   },
+   {
+    "point": "Preserve imported settings such as rate, format and adjust_time, or reject definitions that can't be reproduced.",
+    "raised_by": [
+     "Bot-MArley",
+     "Bot-MArley"
+    ],
+    "team": false
+   }
+  ],
+  "reused": [
+   "claude",
+   "grok",
+   "sage"
+  ]
  }
 ]
