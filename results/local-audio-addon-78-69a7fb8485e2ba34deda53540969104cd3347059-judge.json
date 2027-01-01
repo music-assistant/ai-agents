@@ -6,109 +6,98 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "C1"
+     "B1",
+     "C1",
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "apply_limit only runs when a limit is saved or a profile is switched through the API. The hardware-change callback only calls apply_boot_mute and notifies clients, so a volume raised elsewhere, or a sink that comes back louder, stays above the saved limit.",
+    "reason": "The hardware-change callback only applies the startup mute and notifies clients, so an output raised elsewhere stays above its saved limit. Test tones play at the current output volume, so they are a symptom of the same gap, not a separate critical. Already raised on this head and still open.",
     "file": "manager/src/http_server.cpp",
     "line": 180
    },
    {
     "ids": [
-     "B2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The tone plays at the sink's current volume, as all other audio does. It only exceeds the limit when the volume was raised outside the manager, and reapplying limits on hardware changes covers that cause.",
-    "file": "manager/src/audio_api.cpp",
-    "line": 127
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Standalone rejects every mutation with 403, so it can't save a boot-mute preference, and nothing in the manager creates the Advanced configuration. It would take settings files copied in or written by hand, which isn't normal use.",
-    "file": "manager/src/http_server.cpp",
-    "line": 250
-   },
-   {
-    "ids": [
-     "B3"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Identifiers that change with the output count were already raised on this PR. The requested fallback to the identifier without the suffix was added and accepted as fixed on this same head, so that decision stands.",
-    "file": "manager/src/device_store.cpp",
-    "line": null
-   },
-   {
-    "ids": [
-     "B4"
+     "A4"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "For a card with several outputs, the loop saves the card limit over each output's own record. Raising the card limit therefore discards a stricter output limit, while the profile switch treats the two as independent and applies the lower one.",
+    "reason": "On a card with several outputs, the card limit is written into each output's own settings and replaces a stricter saved limit. Already raised on this head and still open.",
     "file": "manager/src/audio_api.cpp",
     "line": 188
    },
    {
     "ids": [
-     "B5"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "This action sets the live mute state and a card without outputs has nothing to mute. The saved preference has its own boot-mute action. The 200 response is only slightly misleading.",
-    "file": "manager/src/audio_api.cpp",
-    "line": 175
-   },
-   {
-    "ids": [
-     "B6",
+     "A6",
      "C2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The probe always opens codec#0 and merges the rates and bits of every node, including capture nodes. HDMI on another codec of the same card gets the analog codec's formats, and the result is marked as not inferred.",
+    "reason": "The probe always reads codec#0 and merges the rates and bits of every node, including capture nodes, then reports the result as not inferred. Already raised on this head and still open.",
     "file": "manager/src/alsa_capabilities.cpp",
     "line": 43
    },
    {
     "ids": [
-     "A3",
-     "B7",
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Startup mute needs both an advanced configuration file and a saved mute preference. Standalone mode refuses every write with 403, and nothing in the manager creates that configuration file, so this needs data placed there by hand.",
+    "file": "manager/src/http_server.cpp",
+    "line": 250
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The identifier changing with the number of outputs was already raised on this PR and settled as fixed on this same head, using the fallback to the card-level settings that the earlier comment offered. That decision stands.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 44
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Mute is a live action on the card's current outputs. With no outputs there is nothing to mute and no sound to stop, so the 200 response is at most unclear.",
+    "file": "manager/src/audio_api.cpp",
+    "line": 175
+   },
+   {
+    "ids": [
+     "A7",
+     "B3",
      "C3"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Only a unit test calls apply_sink_reset, and suspend_sink exists only to support it. It is unused code that never runs in the manager, so it does no harm to users.",
+    "reason": "Only a unit test calls apply_sink_reset, and suspend_sink exists only to support it. The code is unused but never runs in the manager, so removing it is optional cleanup.",
     "file": "manager/src/audio_backend.cpp",
     "line": 22
    },
    {
     "ids": [
-     "A2",
-     "C6"
+     "A8"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The WEB_HOST row and the Compose comment still name only status and logs, while the device and card lists with hardware identifiers are now readable there too.",
-    "file": "README.md",
-    "line": 49
+    "reason": "The private list and update methods are declared above the public ones, against the team's ordering convention.",
+    "file": "manager/src/audio_api.h",
+    "line": 17
    },
    {
     "ids": [
-     "B8",
-     "B9"
+     "A9"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Private methods are declared above the public ones in AudioApi and MockAudioBackend, which goes against the team's ordering convention.",
-    "file": "manager/src/audio_api.h",
-    "line": 17
+    "reason": "The private find method is declared above the public ones, against the team's ordering convention.",
+    "file": "manager/src/audio_backend.h",
+    "line": 66
    },
    {
     "ids": [
@@ -116,7 +105,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "No production code reads the sources in a snapshot, yet a failed source query makes the whole snapshot unavailable.",
+    "reason": "Every snapshot lists the sources, but no production code reads them, and a failure of that query makes the whole snapshot unavailable.",
     "file": "manager/src/audio_pulse.cpp",
     "line": 137
    },
@@ -129,77 +118,95 @@
     "reason": "The saved profile_name is only read to decide whether to fill it in again. It is never restored or reported.",
     "file": "manager/src/audio_api.cpp",
     "line": 165
+   },
+   {
+    "ids": [
+     "B2",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The WEB_HOST text mentions only status and logs, while the device and card lists with hardware identifiers are now readable too. The comment in docker-compose.yml has the same gap.",
+    "file": "README.md",
+    "line": 49
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Move the PulseAudio calls off the manager's only processing thread.",
+    "point": "A slow PulseAudio server can stall the entire manager; move the calls to a worker thread.",
     "raised_by": [
      "review-5119202030"
     ],
     "settled_by": [
-     "review-5119229568"
+     "review-5119229568",
+     "review-5119245556"
     ],
     "status": "addressed"
    },
    {
-    "point": "Reconnect automatically after PulseAudio disconnects and tell clients about the recovery.",
+    "point": "After a PulseAudio disconnect, reconnect automatically and notify clients on recovery.",
     "raised_by": [
      "review-5119202036"
     ],
     "settled_by": [
-     "review-5119229565"
+     "review-5119229565",
+     "review-5119245388"
     ],
     "status": "addressed"
    },
    {
-    "point": "Return HTTP 503 when PulseAudio can't be reached or listed.",
+    "point": "Return HTTP 503 when PulseAudio can't be reached instead of reporting missing hardware.",
     "raised_by": [
      "review-5119202042"
     ],
     "settled_by": [
-     "review-5119229567"
+     "review-5119229567",
+     "review-5119245476"
     ],
     "status": "addressed"
    },
    {
-    "point": "Apply a device volume limit immediately and reapply saved limits after a profile switch.",
+    "point": "Apply device volume limits immediately and reapply saved limits after a profile switch.",
     "raised_by": [
      "review-5119202046"
     ],
     "settled_by": [
-     "review-5119229574"
+     "review-5119229574",
+     "review-5119246048"
     ],
     "status": "addressed"
    },
    {
-    "point": "Check the loudest channel against the limit and keep the balance when lowering the volume.",
+    "point": "Check the loudest channel against the limit and keep the channel balance when lowering the volume.",
     "raised_by": [
      "review-5119202049"
     ],
     "settled_by": [
-     "review-5119229576"
+     "review-5119229576",
+     "review-5119246103"
     ],
     "status": "addressed"
    },
    {
-    "point": "Apply the mute-on-startup setting at startup.",
+    "point": "Apply the saved mute-on-startup setting at startup.",
     "raised_by": [
      "review-5119202051"
     ],
     "settled_by": [
-     "review-5119229572"
+     "review-5119229572",
+     "review-5119245840"
     ],
     "status": "addressed"
    },
    {
-    "point": "Keep saved device settings when a profile changes the number of outputs.",
+    "point": "Keep saved device settings when a profile with a different number of outputs is selected.",
     "raised_by": [
      "review-5119202056"
     ],
     "settled_by": [
-     "review-5119229573"
+     "review-5119229573",
+     "review-5119245931"
     ],
     "status": "addressed"
    },
@@ -209,7 +216,8 @@
      "review-5119202062"
     ],
     "settled_by": [
-     "review-5119229571"
+     "review-5119229571",
+     "review-5119245735"
     ],
     "status": "addressed"
    },
@@ -219,9 +227,34 @@
      "review-5119202065"
     ],
     "settled_by": [
-     "review-5119229569"
+     "review-5119229569",
+     "review-5119245659"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Reapply saved volume limits after an external volume change, a reconnect and the first connection to PulseAudio.",
+    "raised_by": [
+     "review-5119308218"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep card and output volume limits separate and apply the lower of the two.",
+    "raised_by": [
+     "review-5119308220"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Read only the playback formats from the codec the output uses, or mark the result as inferred.",
+    "raised_by": [
+     "review-5119308224"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -230,31 +263,12 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @chrisuthe! All nine changes requested in the previous review are now fixed. The overall structure is sound, but three issues remain with volume limits and audio format detection.\n\n**Requested changes**\n\n1. [PROBLEM] An output can stay above its saved volume limit after an external volume change or a reconnect (see the comment on `http_server.cpp`).\n2. [PROBLEM] Changing a sound card's volume limit overwrites the limits saved for its individual outputs (see the comment on `audio_api.cpp`).\n3. [PROBLEM] The manager can report audio formats that an output doesn't support (see the comment on `alsa_capabilities.cpp`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "manager/src/http_server.cpp",
-    "line": 180,
-    "body": "[PROBLEM] If someone raises the volume outside the manager or an output reconnects at a higher volume, it can keep playing above the limit the manager still reports. Reapply the saved card and device limits here and when the manager first connects to PulseAudio, lowering only outputs that exceed their limits.",
-    "suggestion": null
-   },
-   {
-    "file": "manager/src/audio_api.cpp",
-    "line": 188,
-    "body": "[PROBLEM] On a card with several outputs, raising the card limit from 50% to 80% also replaces an individual output's 30% limit with 80%. Keep the card and output limits separate and apply the lower of the two, just as you do when switching profiles.",
-    "suggestion": null
-   },
-   {
-    "file": "manager/src/alsa_capabilities.cpp",
-    "line": 43,
-    "body": "[PROBLEM] This always reads `codec#0` and combines playback and recording formats. An HDMI output that uses a different codec can then show the analog output's formats as measured capabilities. Read only the playback formats from the codec the output uses, or mark the result as inferred if you can't identify them.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @chrisuthe! The structure is sound, and all nine changes from the first review are fixed. We have no new requests, but the three from the last review on this same commit are still open, so this isn't ready yet.\n\n**Requested changes**\n\n1. An output can keep playing above its saved limit after a volume change outside the manager or a reconnect, and test tones then play too loudly too. In `manager/src/http_server.cpp:180`, reapply the saved card and output limits when the hardware changes and when the manager first connects to PulseAudio.\n2. Changing a card's volume limit replaces each output's own limit, even if it was lower. In `manager/src/audio_api.cpp:188`, save the limits separately and apply the lower of the two.\n3. The manager can show formats an output can't play because it always reads `codec#0` and includes recording formats. In `manager/src/alsa_capabilities.cpp:43`, use only the playback formats from the output's own codec, or mark them as inferred if you can't identify them.\n\nReply here if you'd like the technical details on any of these.\n\nTesting on real audio hardware is still unconfirmed. The PulseAudio null sink mentioned in the description is a virtual output.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "USB DAC or sound card",
+   "device": "Linux host with a USB DAC",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -263,9 +277,9 @@
     "draft": null
    }
   },
-  "summary": "Three problems remain: volume limits that aren't reapplied after outside changes, card limits that overwrite output limits, and inaccurate HDA format detection. The nine earlier requested changes are fixed, and a test on real hardware is still needed."
+  "summary": "No new requested changes, but three earlier problems with volume limits and audio format detection are still open on this commit. A test on real audio hardware is not confirmed yet."
  },
- "request_id": "local-audio-addon-78-issue-8292556736",
- "seconds": 80.52638875000002,
- "credits": 66.79698
+ "request_id": "local-audio-addon-78-push-69a7fb8485e2",
+ "seconds": 87.31435348599999,
+ "credits": 64.75448
 }
