@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "16e7ce71b6f193e47e243e677a2588a0131fe9ce",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/lrclib/__init__.py",
+   "line": 126,
+   "explanation": "The provider only reads `lyricsfile` from the existing `/get` response and never requests the Lyricsfile document separately. When LRCLIB advertises `hasWordSync` without embedding the document, word timings are silently skipped; the new test masks this by supplying an inline document."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 575,
+   "explanation": "The legacy lyrics command now stops searching when it finds only word lyrics, returning `(None, None)` even when another provider has usable line-synced lyrics. Keep the stopping condition specific to the requested representation so released clients retain their fallback."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 71,
+   "explanation": "A malformed non-iterable `words` value raises `TypeError` outside the YAML error handler, losing even valid synchronized lyrics from the same response. Validate that `words` is a list before iterating."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/lrclib/lyricsfile.py",
+   "line": 82,
+   "explanation": "The parser accepts documents containing only line text and no timed words as word-level lyrics. Require at least one usable word timing, as the enhanced LRC and OpenSubsonic parsers do, so line-only documents do not suppress subsequent lookups."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 215,
+   "explanation": "Rounding to the original timestamp precision discards fractional offsets for whole-second timestamps. For example, `[offset:+500]` with `[00:12]` produces `[00:12]` instead of `[00:11.500]`, leaving line lyrics out of sync with the word document."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/lyrics.py",
+   "line": 103,
+   "explanation": "The docstring says repeated timestamps keep only the first occurrence, but the implementation and tests expand every occurrence with shifted word timings. Describe the actual behavior."
+  }
+ ],
+ "request_id": "server-9263-push-16e7ce71b6f1",
+ "seconds": 25.987165750000003,
+ "credits": 46.93492
+}
