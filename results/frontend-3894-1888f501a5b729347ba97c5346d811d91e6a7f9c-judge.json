@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "None of the pages that use this composable offer the genre filter that rewrites the query, so a filter change can't land on an earlier saved query there. The test still guards something real: it fails if the running restore isn't stopped when the address changes.",
-    "file": "src/composables/useHistoryScrollRestore.test.ts",
-    "line": 129
+    "reason": "The described conflict can't happen in normal use. A listing only writes the genre filter to the address when it offers that filter, and only library lists do; none of them use this composable. None of the pages that use it change their own query in another way. The existing test still covers that an address change stops a running restore.",
+    "file": "src/components/ItemsListing.vue",
+    "line": 1963
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The back-only key leaves out the parent and recallVisit doesn't compare the stored parentUri, so another item's rows can be recalled. It needs a reused history position and leaving the second item before its listing mounts, and the rows are then re-read, so it is rare and mostly corrects itself.",
+    "reason": "The back-only key leaves out the parent, and recallVisit doesn't compare the stored parentUri, so a reused history position can recall another album's rows and filters. It takes leaving the second album before its listing mounts and then going back to it. The rows are normally re-read right away, so the effect is small and rare.",
     "file": "src/composables/useListingVisits.ts",
     "line": 35
    }
@@ -28,7 +28,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A saved scroll position of 0 was skipped, so going back to a page left at the top could leave it scrolled down; restore 0 too and add a test.",
+    "point": "Restore a saved scroll position of 0 when going back to a page left at the top, and add a test for it.",
     "raised_by": [
      "pullreview-6584588373",
      "review-5117592122"
@@ -43,7 +43,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The earlier issue is fixed: going back to a page you left at the top now takes you back to the top, and a new test covers that case.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Going back now reliably returns you to where you left off, even if you were at the very top of the page. Newly opened detail pages still start at the top.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -57,9 +57,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes. The earlier critical about pages left at the top is fixed and tested; one rare minor point remains."
+  "summary": "No requested changes: one finding is rejected and one is a rare, minor edge case. The earlier critical point about pages left at the top is fixed and has a test."
  },
- "request_id": "frontend-3894-issue-8285621338",
- "seconds": 58.254989873,
- "credits": 61.15756
+ "request_id": "frontend-3894-refresh-1888f501a5b7-2701011721",
+ "seconds": 62.51926047200001,
+ "credits": 58.49784
 }
