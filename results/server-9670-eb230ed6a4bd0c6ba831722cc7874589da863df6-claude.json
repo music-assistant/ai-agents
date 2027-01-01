@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "eb230ed6a4bd0c6ba831722cc7874589da863df6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4060,
+   "explanation": "This comment says the mixer teardown stops the feeder's read on item_stream, but that read is now shielded and survives the feeder; the close in the finally block ends it. The fallback comment at line 4104 is wrong in the same way, so a reader could take the new close() calls for redundant and remove them.",
+   "fix": "Update both comments to say that overlap_reader.close() ends the read still in flight before item_stream is closed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 778,
+   "explanation": "The `except asyncio.CancelledError: raise` branch does nothing: CancelledError is not an Exception, so the next clause would not catch it anyway.",
+   "fix": "Remove the branch and, if useful, keep a one-line comment that a cancelled read stays in `pending`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 762,
+   "explanation": "The docstring of this private class explains how FFmpeg, the feeder and the shielding work internally, while the project standards want docstrings to tell the caller what it does.",
+   "fix": "Shorten it to one line, such as \"Read the incoming track so that a cancelled reader does not close its stream.\", and move the reason for the shield to an inline comment in read()."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The flow stream is the only production caller of _incoming_overlap_stream, and it passes the new reader, so the changed parameter breaks no other caller.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4031
+  },
+  {
+   "fact": "The flow closes the reader in a finally block inside aclosing(item_stream), so a shielded read is always cancelled and awaited before the incoming stream is closed, also on an aborted flow.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4130
+  },
+  {
+   "fact": "A reclaimed chunk is added to both overlap_pulled and overlap_overshoot, so it cancels out in the blended size and the reported seek position stays correct.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4154
+  },
+  {
+   "fact": "The per-item crossfade does not use the changed helper: it reads the next track through its own separate stream, so its behavior is unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3448
+  }
+ ],
+ "unread": [],
+ "summary": "The fix keeps the incoming track's stream open when the mixer finishes early and still releases it on teardown. Only three minor points on comments, a redundant branch and a docstring.",
+ "request_id": "server-9670-push-eb230ed6a4bd",
+ "seconds": 97.03501510699999,
+ "credits": 70.05688
+}
