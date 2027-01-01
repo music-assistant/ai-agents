@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "eee10488615baa360d1cd8a6902b6ce32435a093",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 586,
+   "explanation": "If an announcement starts right after a stop or pause, while the old stream is still ending, the group is on the clip when this check runs, so the return is skipped. The announcement then restores the group to \"default\", the stream it was on when the announcement began, and the controls stay gone until playback starts again.",
+   "fix": "When an announcement ends on \"default\" after a pending return was skipped, put the group back on its queue stream, using the same ownership checks."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 569,
+   "explanation": "The docstring of the private method `_return_to_stream` has several paragraphs and a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Keep the first sentence as the docstring, and move the reason about the controls to a short inline comment if it is still needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Other groups are only taken off a stream when it is a queue stream and its player changes. Announcements, live sources and shared group streams leave queue_id empty, so they keep their groups.",
+   "file": "music_assistant/providers/snapcast/provider.py",
+   "line": 652
+  },
+  {
+   "fact": "A stopped player that is back on its queue's stream does not take that stream's queue as its active source, because a source reported by the player itself is only used while it is not idle.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 953
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues: the group returns to its queue's stream after a normal stop or pause, and the tests cover the main cases. Two minor points remain: an announcement right after a stop can still lose the controls, and one private docstring is too long.",
+ "request_id": "server-9667-issue-8278913762",
+ "seconds": 116.83913701799997,
+ "credits": 101.11454
+}
