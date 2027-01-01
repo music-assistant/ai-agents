@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "34adde53d7cdcc3af7f48d47406c7d3430958390",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 60,
+   "explanation": "The timing checks accept a start time on any word, but the renderer only checks the first word. A line with an untimed opening token and subsequent timed words is discarded entirely, potentially replacing usable LRC lyrics with an empty sheet."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 61,
+   "explanation": "A word-only document containing untimed lines loses all those lines instead of displaying them as plain lyrics. Fullscreen still reports lyrics as available because the document array is nonempty, but opening it shows no lyrics."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 70,
+   "explanation": "When another line enables word mode, a line whose words all lack start times is still rendered as individual words. Every word stays dimmed throughout that line because none can become active; such lines should retain normal line-level highlighting."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 140,
+   "explanation": "An untimed token between two timed words prevents the first word from finding the next start time when its end is missing. It then remains active until the line ends, and the forward search never highlights the subsequent timed words."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/lyrics/useTrackLyrics.ts",
+   "line": 73,
+   "explanation": "The generation check happens only after the second request, so skipping a track while its initial lyrics lookup is pending still launches a word-lyrics lookup for the discarded track. Check the generation immediately after the first await to avoid unnecessary provider work."
+  },
+  {
+   "severity": "problem",
+   "file": "src/composables/lyrics/useTrackLyrics.ts",
+   "line": 73,
+   "explanation": "When metadata has no cached lyrics, the newly fetched plain and synced lyrics are withheld until the optional word lookup finishes. A slow word lookup now delays the existing line-synced experience even on players without a precise clock; publish the initial result before awaiting word timings."
+  }
+ ],
+ "request_id": "frontend-3677-issue-8290757192",
+ "seconds": 26.337915424000002,
+ "credits": 52.98688
+}
