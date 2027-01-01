@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "ea1e60487af195ff436009e8c54c9a080feddd08",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useHistoryScrollRestore.ts",
+   "line": 45,
+   "explanation": "A page left at the very top has a saved position of 0, so `if (top && ...)` skips it, and the router's own reset is also skipped when going back (router.ts:1140). Browse and Genres never call `startAtTop`: open a folder from the top of a long Browse list, scroll down in it and go back, and the parent can show at the child's scroll offset, where the listing itself used to scroll back to 0.",
+   "fix": "When returning through history with a saved position of 0 or none, set the scroller to 0 after the new view renders, and add a test for a page left at the top."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Listings with restoreState \"back\" no longer scroll themselves. Every view that uses it calls useHistoryScrollRestore; Browse, the only one that used \"back\" with the old behavior and had no page restore, gains it here, but without handling a saved position of 0 (see the finding).",
+   "file": "src/views/BrowseView.vue",
+   "line": 92
+  },
+  {
+   "fact": "returning() was removed from useHistoryScrollRestore. Its only user in a view was ArtistDetails, which now passes startAtTop to the same watcher.",
+   "file": "src/views/ArtistDetails.vue",
+   "line": 461
+  },
+  {
+   "fact": "Back-only visits no longer include the parent in their key. They are still separated by history position and path, and are recalled only when returning through history.",
+   "file": "src/composables/useListingVisits.ts",
+   "line": 35
+  },
+  {
+   "fact": "The parentItem watcher now ignores a parent that only loads after mount. ArtistListing, TrackListing, PodcastDetails, RadioDetails and ArtistDetails mount the listing only once the parent is loaded, so later parent changes still offer a refresh there.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2483
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: going back to a Browse or Genres page that was left at the top can keep the scroll offset of the page just left. The other detail pages and the changed listing behavior look sound from reading the code.",
+ "request_id": "frontend-3894-issue-8285168185",
+ "seconds": 270.52080995,
+ "credits": 159.30408
+}
