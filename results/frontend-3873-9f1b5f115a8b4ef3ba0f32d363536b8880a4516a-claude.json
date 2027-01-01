@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9f1b5f115a8b4ef3ba0f32d363536b8880a4516a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 58,
+   "explanation": "`truncate` sits on the wrapper, but the name is in a nested block span and `text-overflow` isn't inherited. On a phone, a long track name is cut off mid-letter without an ellipsis.",
+   "fix": "Put `truncate` on the name span on line 59 and keep `min-w-0 flex-1` on the wrapper."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsView.vue",
+   "line": 249,
+   "explanation": "The hidden track count loads only on mount and on a change event, and is skipped while other users are shown. If an admin opens a link to another user's statistics and then switches to their own, the count stays unknown and the button is enabled even with no hidden tracks.",
+   "fix": "Also call `refreshHiddenCount` when `canManageHiddenTracks` becomes true, for example with a watcher."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 4,
+   "explanation": "The new `ItemMapping` import isn't used anywhere in this file.",
+   "fix": "Remove the import."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `options` argument of `handleMenuBtnClick` is last and optional. Callers that omit it still pass undefined to `showContextMenuForMediaItem`, as before.",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 179
+  },
+  {
+   "fact": "The hide action is returned only when `inOwnStatistics` is set, so menus opened elsewhere, including the sidebar shortcuts, don't change.",
+   "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+   "line": 19
+  },
+  {
+   "fact": "`contextMenuOptions` on the shared media card defaults to undefined, so cards outside statistics open the same menu as before.",
+   "file": "src/components/discover/EditorialMediaCard.vue",
+   "line": 193
+  },
+  {
+   "fact": "The shared statistics loader clears and resets its pending timer before reloading, so later listening progress can still schedule a refresh. The listener is removed when the scope is disposed.",
+   "file": "src/composables/useStatistics.ts",
+   "line": 240
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking problems found; three optional minor points remain. The hidden tracks list now reloads on the change event, so a track restored through Undo leaves the list, and a test covers that reload.",
+ "request_id": "frontend-3873-issue-8291179618",
+ "seconds": 95.16068161499999,
+ "credits": 110.26806
+}
