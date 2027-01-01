@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1efc2babd14d1df0987a9e07ebcb8546772f37f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/details/ReleaseShelf.vue",
+   "line": 162,
+   "explanation": "The new playlist subtitle (the owner, or the media type when there is none) isn't covered by a test. tests/components/details/ReleaseShelf.test.ts checks the album subtitles only, and the ArtistDetails tests stub the shelf.",
+   "fix": "Add a case to ReleaseShelf.test.ts that mounts the shelf with the playlist() fixture, with and without an owner."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The owner subtitle only applies to items whose media type is playlist, so the album and discography shelves that share ReleaseShelf keep their subtitles.",
+   "file": "src/components/details/ReleaseShelf.vue",
+   "line": 162
+  },
+  {
+   "fact": "The year badge still shows for any album or item mapping with a year. The added 'year' in item check only leaves out items without that field, such as playlists.",
+   "file": "src/components/details/ReleaseShelf.vue",
+   "line": 57
+  },
+  {
+   "fact": "The source candidates change through an early return for the playlists row only, so the other rows keep their sources and defaults.",
+   "file": "src/components/artist/artistRows.ts",
+   "line": 148
+  },
+  {
+   "fact": "The row only applies when a mapped provider advertises ARTIST_PLAYLISTS, so the new command is never sent for artists without such a provider.",
+   "file": "src/views/ArtistDetails.vue",
+   "line": 552
+  }
+ ],
+ "unread": [],
+ "summary": "The Playlists row follows the existing artist row patterns and now passes the empty message the maintainer asked for. One minor point: the new playlist subtitle has no test.",
+ "request_id": "frontend-3178-push-b1efc2babd14",
+ "seconds": 39.16765382099993,
+ "credits": 67.24912
+}
