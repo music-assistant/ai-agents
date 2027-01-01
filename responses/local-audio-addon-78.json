@@ -2,7 +2,7 @@
  {
   "request_id": "local-audio-addon-78-issue-8292116712",
   "attempt": 1,
-  "time": "2027-01-01T22:18:57Z",
+  "time": "2027-01-01T22:19:08Z",
   "talk_at": "2027-01-01T22:11:37Z",
   "action": "review",
   "requested_by": "chrisuthe",
@@ -17,7 +17,7 @@
   },
   "judge": "ok",
   "review": {
-   "full_head": null,
+   "full_head": "af958408efe84e5af01d9d22ef6458dc870c9224",
    "mode": "full"
   },
   "still_open": [
@@ -32,15 +32,36 @@
    "[problem] manager/src/alsa_capabilities.h:12: Nothing in config.yaml, docker-compose.yml or the Dockerfile provides /host/asound, and Docker masks /proc/asound by default. The probe then falls back to the sink's current format, and the tests only use temporary directories."
   ],
   "verdict": "not-ready-yet",
-  "posted": [],
-  "said": {},
-  "outcome": "posting",
+  "posted": [
+   "https://github.com/music-assistant/local-audio-addon/pull/78#pullrequestreview-6586389831"
+  ],
+  "said": {
+   "review": [
+    "[problem] manager/src/audio_api.cpp:125: boot_muted is validated, saved and returned, but nothing in main.cpp or the backend reads it at startup, so it has no effect. Playback itself isn't broken, so this is a problem rather than a critical.",
+    "[problem] manager/src/audio_api.cpp:103: The device route only stores max_volume, while the card route lowers the live sink. Nothing reapplies either limit when a profile switch creates a new sink. It is a real gap in a new setting, but it doesn't break existing playback.",
+    "[problem] manager/src/audio_pulse.cpp:63: The volume is the channel average, so an unbalanced sink can pass the limit check with one channel above it, and set_sink_volume writes one value to all channels. It only affects sinks with a balance set, so it isn't critical.",
+    "[problem] manager/src/audio_pulse.cpp:335: The disconnect event is sent after 1.5 s, but reconnecting is refused for at least 5 s and only happens on a later request. A client that refetches on the event gets an empty list and no further event. A later request does recover it, so it isn't critical.",
+    "[problem] manager/src/audio_api.cpp:19: The key gets a suffix only while the card has more than one sink, and the settings lookup has no fallback to the unsuffixed key. A profile switch that changes the sink count hides the saved settings. It needs a card with multi-output profiles, so it isn't crit",
+    "[problem] manager/src/http_server.cpp:231: main.cpp runs one io_context on one thread, and serve() calls audio_.request() directly on it. Each PulseAudio wait can block for up to 1 s, and a snapshot makes several in a row.",
+    "[problem] manager/src/audio_pulse.cpp:128: snapshot() returns an empty result when the connection or a list call fails. The list routes then answer 200 with [] and updates answer 404, so an outage looks like missing hardware.",
+    "[problem] manager/src/audio_api.cpp:179: The catch-all returns a 500 without logging, and it stops the error from reaching report_session_error, which would have logged it. A corrupt settings file or a failed write leaves no cause in the log.",
+    "[problem] manager/src/alsa_capabilities.h:12: Nothing in config.yaml, docker-compose.yml or the Dockerfile provides /host/asound, and Docker masks /proc/asound by default. The probe then falls back to the sink's current format, and the tests only use temporary directories."
+   ]
+  },
+  "outcome": "done",
   "memory": [],
   "read_all": true,
   "hardware": {
    "needed": true,
    "ok": false
   },
-  "open_points": []
+  "open_points": [],
+  "blocked": [
+   "the review doesn't find it ready to merge",
+   "it needs a test on real hardware that the author hasn't confirmed",
+   "dependency bumps and PRs outside server, frontend and models are approved by the hourly review",
+   "outside server, frontend and models, only dependency bumps by dependabot/renovate/musicassistant-bot are approved"
+  ],
+  "backport_applies": null
  }
 ]
