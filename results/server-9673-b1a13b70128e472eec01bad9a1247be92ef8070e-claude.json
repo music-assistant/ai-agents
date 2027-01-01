@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "b1a13b70128e472eec01bad9a1247be92ef8070e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2315,
+   "explanation": "The docstring of the private method `_get_playable_audiobook_chapters` spans several lines and has a parameter and raises list, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line, for example \"Return the raw chapters of an audiobook, raising when this account may play none of them.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Stream selection catches an AudioError from get_stream_details, still tries the remaining candidates, and raises the last AudioError only if none resolves and no temporary error takes precedence. A blocked account therefore does not stop another account from playing the audiobook.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 481
+  },
+  {
+   "fact": "The provider proxy does not answer audiobook requests, so is_playable comes from a request made with the user's own login.",
+   "file": "music_assistant/controllers/provider_proxy/README.md",
+   "line": 57
+  },
+  {
+   "fact": "_get_audiobook_chapters_data uses use_cache with its default bypass setting and requests its pages with use_cache=False, so the second call inside handle_refresh(True) reaches Spotify and its result replaces the cached one.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 2340
+  }
+ ],
+ "unread": [],
+ "summary": "The change reports audiobooks that the account cannot play right away and leaves audiobooks with at least one playable chapter as before. One minor docstring style point.",
+ "request_id": "server-9673-push-b1a13b70128e",
+ "seconds": 58.86229582099999,
+ "credits": 80.0281
+}
