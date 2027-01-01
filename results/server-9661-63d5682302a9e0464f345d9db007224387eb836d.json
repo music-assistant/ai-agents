@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "63d5682302a9e0464f345d9db007224387eb836d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 749,
+   "explanation": "The mapped and raw queries calculate the threshold independently. If one of four tracks already maps to Christmas and another has an unmapped Christmas tag, neither query reaches 50%, so enrichment accepts online genres even though the next scan will propagate Christmas."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 764,
+   "explanation": "The raw-tag probes skip tracks with any existing genre mapping, whereas the incremental scanner also processes newly added tags on partially mapped tracks. This can let online genres through before a newly added local genre propagates, particularly for artists where online metadata then prevents propagation entirely."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 769,
+   "explanation": "Both raw-tag probes check only global exclusions, ignoring exclusions on the track and its parent. An excluded raw genre can therefore suppress online enrichment even though the subsequent scan cannot propagate it."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 773,
+   "explanation": "Grouping raw tags by lowercase text bypasses the scanner's normalized primary-name and alias resolution. Different aliases of the same genre can collectively meet the album threshold while this check returns false, allowing unwanted online genres."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/music/test_genres.py",
+   "line": 3403,
+   "explanation": "The query-plan test explains separately written copies of the SQL rather than the queries executed by the controller. Removing an index hint or introducing a slow join in production would leave this test passing; capture the executed queries or share their construction instead."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2176,
+   "explanation": "The revised private-method docstring still spans multiple lines and describes implementation details. Keep it to a single-line summary and move any necessary implementation rationale beside the relevant SQL."
+  }
+ ],
+ "request_id": "server-9661-push-63d5682302a9",
+ "seconds": 26.258742030999997,
+ "credits": 36.05984
+}
