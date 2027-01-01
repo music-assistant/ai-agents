@@ -10,17 +10,17 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This needs the device to report our next stream's URI with title, artist and album all empty. The DIDL-Lite metadata sent with every next stream always has a title, falling back to the URI, and nothing in the code shows the URI arriving before it. When any of those fields is present, the same event handler updates the URI and the position before publishing. After play_media the current media already has the new URI, so the reset doesn't run. The author's test on a WiiM Pro at this commit saw title and time change together on all 14 song changes.",
-    "file": "music_assistant/providers/wiim/player.py",
-    "line": 783
+    "reason": "The old media is only kept when the device reports no title, artist and album at all. The metadata handed over with the next stream always has a title, falling back to the URL, and nothing in the code or the PR shows the device reporting our next stream's URI without it. The author's WiiM Pro test on this head also saw title and time change together on all 14 song changes.",
+    "file": "music_assistant/helpers/upnp.py",
+    "line": 251
    },
    {
     "ids": [
      "C2"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helpers _play_first and _load sit above the public test methods, while the project's standard puts private methods at the bottom. This only affects the layout of a test class, and the automated order check doesn't cover tests.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The method-order check only covers music_assistant/, and the other test classes in this file also put their helpers before the tests, so the new class follows the file's own pattern.",
     "file": "tests/providers/wiim/test_player.py",
     "line": 1332
    }
@@ -33,9 +33,7 @@
      "pullreview-6586171408",
      "review-5119004666"
     ],
-    "settled_by": [
-     "pullreview-6586201641"
-    ],
+    "settled_by": [],
     "status": "addressed"
    }
   ],
@@ -47,7 +45,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The fix looks good. Your WiiM Pro tests confirm that the title and playback time now change together, both with and without crossfade.\n\nNo further changes needed. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The fix looks good. The playback time resets as soon as the WiiM changes tracks, and the queue now updates the title and time together for players that receive one track at a time.\n\nThe earlier test request is addressed: for playback from another app, the test now checks that the time is still 58 seconds immediately after the track change, before the next position update.\n\nNo further changes needed. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -61,9 +59,9 @@
     "draft": null
    }
   },
-  "summary": "No changes are needed: the position reset and the queue guard hold up against the code. The author tested this commit on a real WiiM Pro."
+  "summary": "No changes needed. The earlier test request is fixed, and the author tested this commit on a real WiiM Pro."
  },
- "request_id": "server-9695-issue-8293279832",
- "seconds": 47.936344566,
- "credits": 41.4589
+ "request_id": "server-9695-refresh-43a7a04d495e-2701012317",
+ "seconds": 50.08779574599998,
+ "credits": 44.09388
 }
