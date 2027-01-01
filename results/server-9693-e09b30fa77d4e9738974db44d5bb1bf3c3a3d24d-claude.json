@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "e09b30fa77d4e9738974db44d5bb1bf3c3a3d24d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 296,
+   "explanation": "The comment says the ring is kept to what an attaching viewer can use, but it now keeps 4 seconds of the past while a viewer that joins only gets the last second. The rest is there for a timeline that moves later.",
+   "fix": "Say that the ring keeps what can become due again when the timeline moves later."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 547,
+   "explanation": "The new private methods `_keep_in_step` here and `_find_in_flow_stream` in `playback_tracker.py` have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten both docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The flow stream lookup was split out of `_get_flow_queue_stream_index`, whose only production caller is `_get_flow_position`. It still returns the same index and time, and still sets `flow_log_entry_playing` only when the position is reliable.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 732
+  },
+  {
+   "fact": "`tap.beats` now holds the past beats of the track too, but everything handed to a subscriber that joins, or sent again after a move, is filtered to beats still ahead.",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 274
+  },
+  {
+   "fact": "Starting to read up to 3 seconds before the queue's position is safe, because the start is limited to the oldest chunk the buffer can still serve.",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 533
+  },
+  {
+   "fact": "The relay passes each reset on as `stream/clear` and queues it in order with the frames, so viewers drop the old frames before the moved ones arrive.",
+   "file": "music_assistant/controllers/streams/visualizer/relay.py",
+   "line": 70
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found, only two minor points about a comment and docstrings. The longer lead after a timeline moves, raised in the previous review, is now described in the visualizer README, and the `subscribe()` docstring no longer promises a maximum of 5 seconds.",
+ "request_id": "server-9693-issue-8290491297",
+ "seconds": 113.51774688299997,
+ "credits": 115.22248
+}
