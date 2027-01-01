@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "2716fe9b83ccc0d23cf3de0df1d4547008ef3267",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 2410,
+   "explanation": "The migration issues 16 separate SELECTs against an unindexed translation_key column, contrary to the project's library-query standard. Fetch the matching music genres in one query using IN and look up their additions in _COMMON_GENRE_ALIASES_V79."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 2412,
+   "explanation": "The query does not check is_default = 1, although GenreController stores item.translation_key independently of is_default when creating non-default genres. A custom genre carrying a matching translation key will therefore receive unwanted aliases; filter on is_default and cover this case in the migration tests."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 2394,
+   "explanation": "The private helper's docstring includes a lengthy example and parameter descriptions. Reduce it to a single line describing the migration's purpose."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/music/test_music_migrations.py",
+   "line": 1358,
+   "explanation": "Replacing the complete dictionary assertion with individual lookups loses the check that missing genres are not created. Retain an assertion on the exact set of row IDs alongside the updated alias expectations."
+  }
+ ],
+ "request_id": "server-9663-push-2716fe9b83cc",
+ "seconds": 23.096313271,
+ "credits": 90.5198
+}
