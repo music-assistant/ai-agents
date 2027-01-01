@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "929fa2f04b8fb03ce61140a2216080cae725f1bb",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "Dockerfile",
+   "line": 5,
+   "explanation": "The player is pinned to the unreleased feature branch `multi-channel-output`. Once that branch gets a commit, the SHA check aborts every image build, and once it is deleted after its merge the clone fails, so neither CI nor a release can build. The description calls this pin temporary, but it must not reach the base branch.",
+   "fix": "Before merging, set SENDSPIN_CLI_REF and SENDSPIN_CLI_SHA to the player release that includes multi-channel output."
+  },
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": 58,
+   "explanation": "The variable table still gives the `SENDSPIN_AUDIO_FORMAT` shape as `<codec>:<rate>:<depth>:2`, while the updated text below it says the channel count can also be 6 or 8. Someone reading only the table would think 5.1 and 7.1 can't be pinned.",
+   "fix": "Change it to `<codec>:<rate>:<depth>:<channels>`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only runtime caller of the renamed input switch now passes `input` and the same setting, and no reference to the old function name remains in the repository.",
+   "file": "rootfs/etc/s6-overlay/s6-rc.d/sendspin-cli/run",
+   "line": 16
+  },
+  {
+   "fact": "The new rule that treats a matching output side as already set applies only when the side is `output`, so the input decisions keep their old rules.",
+   "file": "rootfs/usr/lib/sendspin-cli/common.sh",
+   "line": 1158
+  },
+  {
+   "fact": "The output switch runs only with a Supervisor token and its failure is ignored, so Compose containers are unaffected and a failed switch can't stop the boot.",
+   "file": "rootfs/usr/lib/sendspin-cli/decide-daemons",
+   "line": 11
+  }
+ ],
+ "unread": [],
+ "summary": "The output profile switch and its guard rails hold up on reading, and the input rules are unchanged. The temporary player branch pin must be replaced with a release before merge, and one README table entry still shows stereo only.",
+ "request_id": "local-audio-addon-75-issue-8290348541",
+ "seconds": 82.36895465300002,
+ "credits": 89.38852
+}
