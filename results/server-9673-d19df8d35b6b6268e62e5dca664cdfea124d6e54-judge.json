@@ -8,9 +8,9 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The second check re-reads the chapters of the one audiobook the user started, 50 per page through the normal request path. It is not a catalogue walk. It only runs when every chapter is marked not playable, and repeating it after a live first lookup costs a few requests at most.",
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The second lookup runs only when every chapter is marked not playable. It reads one audiobook's chapters at 50 per page through the throttled session, for one user play action, so it does not walk the catalogue. A maintainer deliberately chose this simple live recheck. What remains is a small duplicate request when the first lookup was already live.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2324
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The README only says that provider.py owns the audiobook chapter logic, which is still true. It never describes chapter caching or playability, so this small check makes nothing in it wrong or incomplete.",
+    "reason": "The README only says that provider.py owns the audiobook chapter logic, which is still true. It never described chapter availability or chapter caching, so this small error check does not make it wrong or incomplete.",
     "file": "music_assistant/providers/spotify/README.md",
     "line": 22
    },
@@ -31,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
+    "reason": "The private method has a multi-line docstring with a parameter list, while the review guidelines ask for one line on private methods.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 2314
    },
@@ -41,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Both private test helpers have multi-line docstrings with parameter lists and sit above the tests. This is style only and does not affect what the tests cover.",
+    "reason": "The private test helpers sit above the tests and have multi-line docstrings with parameter lists. This is a style point only.",
     "file": "tests/providers/spotify/test_audiobook_playability.py",
     "line": 22
    }
@@ -49,14 +49,14 @@
   "spec": [],
   "human_points": [
    {
-    "point": "A failed login or invalid Spotify response during the second chapter check must not be shown as a limitation of the user's plan.",
+    "point": "A failed login or invalid Spotify response during the second chapter check must not be shown as a limit of the user's plan.",
     "raised_by": [
      "pullreview-6583773813",
      "review-5116924471"
     ],
     "settled_by": [
      "issue-8283833587",
-     "pullreview-6584127986"
+     "issue-8293030384"
     ],
     "status": "addressed"
    }
@@ -67,7 +67,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @chriguschneider! This looks good. When Spotify confirms that none of the audiobook's chapters can be played, users get a clear message right away instead of waiting 30 seconds for a timeout.\n\nThe earlier requested change is fixed. If the second chapter check fails, users now see the actual error rather than a message based on the cached result. A test covers the failed login case.\n\nA maintainer will take it from here.",
+  "review": "Thanks @chriguschneider! This looks good. When a fresh check with Spotify confirms that no chapters are playable, users get a clear message right away instead of waiting 30 seconds for a timeout.\n\nThe earlier requested change is fixed. If the second chapter check fails, users see the actual error instead of a message suggesting their plan doesn't include audiobooks. A test covers the failed login case.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -81,9 +81,9 @@
     "draft": null
    }
   },
-  "summary": "No changes needed: blocked Spotify audiobooks now fail right away with a clear error, and the earlier requested change is fixed. Only minor docstring and test-helper style points remain."
+  "summary": "No changes are needed: blocked Spotify audiobooks now fail right away with a clear message, and the earlier requested change is fixed. Only minor style and efficiency points remain."
  },
- "request_id": "server-9673-push-d19df8d35b6b",
- "seconds": 50.94745937199997,
- "credits": 43.99426
+ "request_id": "server-9673-refresh-d19df8d35b6b-2701012303",
+ "seconds": 46.739709508000004,
+ "credits": 41.31032
 }
