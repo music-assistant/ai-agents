@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The two new test files are the same apart from the provider name, so one parameterized test would do. This is an optional cleanup; both tests are sound.",
+    "reason": "The new Sonic Analysis and Smart Fades import tests are the same apart from the provider name, so they could share one parametrized test. This is optional cleanup; both tests check the right behaviour.",
     "file": "tests/providers/sonic_analysis/test_package_import.py",
     "line": 18
    },
@@ -20,31 +20,31 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The import does now fall under the 120 second setup limit, but nothing shows a supported host coming near it, and the finding itself says the code can't settle how likely that is. Smart Fades already runs the same check and import under the same limit.",
-    "file": "music_assistant/providers/smart_fades/__init__.py",
-    "line": 65
+    "reason": "The library import does now fall under the 120 second setup limit, but nothing shows that a host passing the check would come near it, and the finding itself says the code can't settle that. Smart Fades already does its probe and import under the same limit. A timeout only raises a setup error and does not stop the import thread, so a later load can use the finished import.",
+    "file": "music_assistant/mass.py",
+    "line": 1798
    }
   ],
   "spec": [
    {
     "requirement": "Encrypted link on the web port of the server",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#799; this PR only changes when Sonic Analysis checks the hardware and loads its libraries."
+    "evidence": "Already ticked in backlog#799; this PR only changes when Sonic Analysis checks the hardware and loads its libraries."
    },
    {
     "requirement": "Pair request with a code, approved in the settings",
     "status": "not-applicable",
-    "evidence": "Outside this PR: its description covers only the order of the hardware check and the library import."
+    "evidence": "Already ticked in backlog#799 and not touched by this PR."
    },
    {
     "requirement": "A track goes to a free worker, otherwise the server analyses it itself",
     "status": "not-applicable",
-    "evidence": "Already ticked on backlog#799; this PR does not change how tracks are assigned."
+    "evidence": "Already ticked in backlog#799 and not touched by this PR."
    },
    {
     "requirement": "A host that cannot run a provider loads it for use with a worker",
     "status": "not-applicable",
-    "evidence": "The PR does not claim this part: a host that is too small is still refused, now before the libraries load (music_assistant/providers/sonic_analysis/__init__.py:37)."
+    "evidence": "The PR is only related to this item and doesn't claim to cover it: a host that fails the check is still refused in music_assistant/providers/sonic_analysis/__init__.py:37."
    }
   ],
   "human_points": [],
@@ -54,7 +54,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The hardware check follows the same approach as Smart Fades, and the new tests cover machines that pass the check as well as those that don't.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. Sonic Analysis follows the same approach as Smart Fades, and the tests cover machines that pass the hardware check as well as those that don't.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -64,13 +64,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Groundwork for backlog#799: Sonic Analysis checks the hardware before loading its libraries, so a host that is too small no longer keeps them in memory. It completes none of the checklist items.",
+    "covers": "Groundwork only: Sonic Analysis checks the hardware before loading its libraries. It does not complete any checklist item of backlog#799.",
     "draft": null
    }
   },
-  "summary": "No requested changes: the hardware check now runs before the heavy libraries load, and tests cover it. One optional test cleanup was confirmed as minor."
+  "summary": "No changes needed: the hardware check now runs before the heavy libraries load, and the provider code moved without other behaviour changes. One optional test cleanup remains."
  },
- "request_id": "server-9666-issue-8271939552",
- "seconds": 37.53976271799999,
- "credits": 44.861
+ "request_id": "server-9666-issue-8272044421",
+ "seconds": 49.602755356,
+ "credits": 57.18532
 }
