@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2e132115d3eedbd9ec1b7865a1d66f75a6569427",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The gap is real: the metadata is copied from what the client holds and image_url is only overwritten when there is a new cover. Spotify Connect sets image_url to None for a track without artwork and its source has no fallback image, so the old cover stays next to the new title. It only affects the artwork of tracks without a cover, and playback and the other details stay correct, so it is a problem and not a critical.",
+    "file": "music_assistant/providers/squeezelite/player.py",
+    "line": 508
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private test helper has a multi-line docstring with a parameter list, which the review guidelines list as a minor style point.",
+    "file": "tests/providers/squeezelite/test_provider.py",
+    "line": 167
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This fixes the empty Now Playing screen for live sources on Squeezebox and squeezelite players. There's one change left to make.\n\n**Requested changes**\n\n1. [PROBLEM] When the next track has no cover, the previous track's cover stays on screen next to the new title (see the comment on `music_assistant/providers/squeezelite/player.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/squeezelite/player.py",
+    "line": 508,
+    "body": "[PROBLEM] When a live source switches to a track without artwork, the player keeps showing the previous cover because it only gets an update when there's a new one. Send an empty string for a missing cover on live sources, just as you do for artist and album, and leave radio unchanged. Extend the existing test for missing track details to check that the cover clears too.",
+    "suggestion": "        if (cover := self.player_artwork_url(live.image_url) or \"\") or is_live_source:"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": true,
+   "device": "Squeezebox or squeezelite player with a Jivelite screen",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a live source track without a cover keeps the previous track's cover on the screen. A test on a real device is still needed."
+ },
+ "request_id": "server-9680-issue-8285074743",
+ "seconds": 43.38821662999999,
+ "credits": 40.88032
+}
