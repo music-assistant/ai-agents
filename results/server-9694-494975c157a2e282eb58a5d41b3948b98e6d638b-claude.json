@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "494975c157a2e282eb58a5d41b3948b98e6d638b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4597,
+   "explanation": "The album loudness is discarded here. When a track plays as part of an album whose loudness is known but has no value of its own (such as an interlude too short to measure), normalization uses the album value and creates no `ItemGain`, so this returns None and the track is drawn unadjusted between adjusted tracks of a quiet album.",
+   "fix": "Keep the second value of `_get_stereo_mix_loudness()` and return it when `prefer_album_loudness` is set and the track has no loudness of its own. Add a test for that case."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 634,
+   "explanation": "This runs for every second drawn. For a surround track with a known loudness, each call queries the stored analysis once or twice and fetches the payloads of all its analysis rows, although the result rarely changes during a track.",
+   "fix": "Keep the resolved loudness on the cursor and look it up again only when the loudness in the stream details or the item's gain changes."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The album run lookup only takes gains from items that play as part of an album, so storing an estimate for other items too does not change the gain an album starts at.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4906
+  },
+  {
+   "fact": "Playback takes its gain from `gain_at()`, which uses only the start gain and the correction, so the renamed estimate and the new `loudness` property do not change what is heard.",
+   "file": "music_assistant/controllers/streams/item_gain.py",
+   "line": 87
+  },
+  {
+   "fact": "The only production caller of `get_or_create()` passes the estimate by position, and no use of the old name `album_estimate` is left in the repository.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4763
+  },
+  {
+   "fact": "`_render_due()` has one production caller, which passes the item that `_align()` just matched to the cursor, so held audio is never drawn with the gain of another track.",
+   "file": "music_assistant/controllers/streams/visualizer/tap.py",
+   "line": 463
+  }
+ ],
+ "unread": [],
+ "summary": "Two minor points: a track with only an album loudness is drawn unadjusted, and surround tracks repeat a database lookup every second. Playback is unchanged, and the earlier requests are addressed.",
+ "request_id": "server-9694-push-494975c157a2",
+ "seconds": 83.72700560999999,
+ "credits": 75.88302
+}
