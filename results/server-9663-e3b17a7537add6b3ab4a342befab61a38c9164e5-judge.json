@@ -6,31 +6,40 @@
   "decisions": [
    {
     "ids": [
+     "A1",
+     "B2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private helpers have multi-line docstrings with parameter lists, while the review guidelines ask for one line on private functions. This is style only and optional.",
+    "file": "music_assistant/controllers/music/migrations.py",
+    "line": 1676
+   },
+   {
+    "ids": [
      "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This step runs once per library upgrade, with 16 small reads of the genres table, which is small next to the tracks or albums tables. The classical genre upgrade already used the same query per key, so a single IN query would bring no noticeable gain.",
+    "reason": "This is a one-time upgrade step that runs 16 small SELECTs on the genres table, which is small in normal use, so the cost is negligible. The per-key query is the one the classical genre upgrade already used, now in the shared helper.",
     "file": "music_assistant/controllers/music/migrations.py",
     "line": 1683
-   },
-   {
-    "ids": [
-     "B2",
-     "B3",
-     "C1"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "Both new private helpers have multi-line docstrings with parameter lists, while the team's guidelines ask for one line on private functions. This is style only, and nearby private helpers do the same.",
-    "file": "music_assistant/controllers/music/migrations.py",
-    "line": 1675
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Move the alias-adding logic shared by the new upgrade step and the classical genre upgrade into one private module-level helper.",
+    "point": "Does this fit with the planned work on genres and aliases? Keep it on hold until it is discussed at the next weekly, as a new draft backlog item will fundamentally change genres and aliases.",
+    "raised_by": [
+     "issue-8290244151",
+     "issue-8290677166"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Move the duplicated logic for adding genre aliases into one shared private helper used by both upgrade steps.",
     "raised_by": [
      "pullreview-6580121182",
      "review-5113801216"
@@ -39,14 +48,6 @@
      "pullreview-6580399995"
     ],
     "status": "addressed"
-   },
-   {
-    "point": "@OzGav asks @jozefKruszynski what he thinks of this change, given the work he is already doing.",
-    "raised_by": [
-     "issue-8290244151"
-    ],
-    "settled_by": [],
-    "status": "open"
    }
   ],
   "hardware": {
@@ -55,7 +56,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @iwismer! This looks good. You've addressed our earlier request by having both library upgrade steps share the code that reads and adds genre aliases.\n\nNo further changes requested. A maintainer will take it from here.",
+  "review": "Thanks @iwismer! This looks good. The upgrade handles existing libraries without disturbing anyone's custom genres.\n\nNo further changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -63,15 +64,15 @@
    "device": "",
    "bugfix": false,
    "breaking": false,
-   "held": false,
+   "held": true,
    "board": {
     "covers": "",
     "draft": null
    }
   },
-  "summary": "No changes needed: only a minor docstring style point was confirmed, and the earlier duplication is fixed. A maintainer's question to another maintainer is still open."
+  "summary": "No changes are needed in the code; only optional docstring style points remain. A maintainer asked to keep the PR on hold until the planned genre and alias changes are discussed."
  },
- "request_id": "server-9663-refresh-e3b17a7537ad-2701012034",
- "seconds": 28.177343434999997,
- "credits": 32.8354
+ "request_id": "server-9663-refresh-e3b17a7537ad-2701012054",
+ "seconds": 27.412304700999982,
+ "credits": 29.3422
 }
