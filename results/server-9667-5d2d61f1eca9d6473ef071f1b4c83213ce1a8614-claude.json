@@ -1,0 +1,35 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5d2d61f1eca9d6473ef071f1b4c83213ce1a8614",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 595,
+   "explanation": "When a group leader leaves during playback, the new leader takes over the running stream through `set_members` without `play_media`, so `filter_settings_owner` is still the old leader. Stopping or pausing the new leader before it starts new playback then fails this check, and its group stays on the default stream without controls.",
+   "fix": "Decide by who owns the queue or plays the stream now instead of by the DSP settings owner, and add a test that stops playback after a change of leader."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 598,
+   "explanation": "The queue owner is only checked before the group goes back. If a paused or stopped queue is transferred after that, without starting playback or to a non-Snapcast speaker, nothing takes the old group off the stream, so its Snapcast controls operate the destination speaker.",
+   "fix": "Move the group to the default stream when the queue of its stream moves to another player, and add a test that transfers the queue after the group has returned."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/snapcast/player.py",
+   "line": 571,
+   "explanation": "The docstrings of the private methods `_return_to_stream` and `_detach_other_groups` span several lines and have parameter lists, where one line is enough.",
+   "fix": "Shorten both to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [],
+ "unread": [],
+ "summary": "Two problems remain: controls are still lost when playback stops after a change of group leader, and a queue transferred after the group has returned to its stream can still be controlled from the old speaker. There is also one minor docstring point.",
+ "request_id": "server-9667-issue-8272654484",
+ "seconds": 118.48254220700002,
+ "credits": 102.81666
+}
