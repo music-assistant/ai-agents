@@ -1,0 +1,269 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cbd19074746763bdfd1797ec1052a32bbaf2a88d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Plex's on_played looks up an episode's parent album and calls markPlayed on the whole album (plex/__init__.py:888). Marking one older episode therefore marks the chosen and newer episodes as played too, and get_resume_position then reads each track's viewCount as finished. The quirk existed before, but the new command triggers it on every use with Plex podcasts.",
+    "file": "music_assistant/controllers/music/media/podcasts.py",
+    "line": 330
+   },
+   {
+    "ids": [
+     "A2",
+     "B3",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The earlier fix covers a batch undo while the batch report is running. mark_item_unplayed reports through _forward_play_report, which never takes the lock. The lock is also only taken once the background task starts, so an undo made while the task waits for one of the two default task slots goes out first and is then overwritten.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4688
+   },
+   {
+    "ids": [
+     "A4",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The comment only holds for episodes: on_played sends a play_audio request per audiobook and may fetch its chapter map, with errors swallowed. The missing limit therefore leaves a large audiobook selection uncapped. It covers items the user selected, not a walk of the service's catalogue, so it is not critical.",
+    "file": "music_assistant/providers/yandex_music/provider.py",
+    "line": 433
+   },
+   {
+    "ids": [
+     "A5",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "BBC Sounds catches SoundsException (bbc_sounds/provider.py:341) and Storytel catches ProviderUnavailableError (storytel/__init__.py:443), and both only log it. The default batch sees success, tries up to 50 items during an outage and records no failures in the task. The earlier fix covered only gPodder and VRT MAX.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1314
+   },
+   {
+    "ids": [
+     "A3",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Full media items are returned without a lookup, and the older-episodes command only passes full items. Only minimized references need one, and their number is what the user selected, not the size of a catalogue. Large selections of such references are unlikely in normal use.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4623
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "An ordinary skip or stop does not report fully_played for an unknown duration: the playback tracker assumes three hours when it knows no duration and only sets fully_played near that end.",
+    "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+    "line": 1475
+   },
+   {
+    "ids": [
+     "B5"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR: a maintainer measured about 1.3 ms for 5,000 episodes and waived the scan point.",
+    "file": "music_assistant/controllers/music/media/podcasts.py",
+    "line": 328
+   },
+   {
+    "ids": [
+     "B6"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on this PR: a maintainer waived bulk database writes because each row needs the upsert that keeps stored values, and all rows share one commit.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4639
+   },
+   {
+    "ids": [
+     "B7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method _mark_items has a multi-line docstring with a parameter list, which the team's review guidelines list as a minor style point.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4610
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The progress guard drops a second report for the same episode within 8 seconds, so a very quick undo does not reach Audiobookshelf. The guard already did this for single items and the window is short.",
+    "file": "music_assistant/providers/audiobookshelf/__init__.py",
+    "line": 1124
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "backlog#698: music/mark_items_played marks several items as played in one call.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/controller.py:2365; test_marked_items_reach_only_the_users_account in tests/controllers/music/test_playlog_reporting_instance.py"
+   },
+   {
+    "requirement": "backlog#698: music/mark_items_unplayed marks several items as unplayed in one call.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/controller.py:2376; test_marked_items_reach_only_the_users_account in tests/controllers/music/test_playlog_reporting_instance.py"
+   },
+   {
+    "requirement": "backlog#698: MusicProvider.on_played_batch lets providers that sync progress report everything in one request.",
+    "status": "met",
+    "evidence": "on_played_batch in music_assistant/models/music_provider.py, overridden by gPodder; test_marked_episodes_go_out_in_one_request in tests/providers/gpodder/test_episode_progress.py"
+   },
+   {
+    "requirement": "backlog#702: One command marks every episode of a podcast older than a given one as played, using #698.",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/media/podcasts.py:311; test_marking_older_episodes_played in tests/controllers/music/test_podcast_episodes.py. The Plex reporting bug is a separate requested change."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Cap or batch the reports so that one click on a long podcast does not send an unlimited number of requests.",
+    "raised_by": [
+     "review-5066607582"
+    ],
+    "settled_by": [
+     "review-5066868053"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "gPodder and VRT MAX must pass service errors to the batch, so it stops and the task lists the failure.",
+    "raised_by": [
+     "review-5066607586"
+    ],
+    "settled_by": [
+     "review-5066868318",
+     "review-5066935513"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Leave undated episodes alone and yield while scanning the episode list.",
+    "raised_by": [
+     "review-5066607588"
+    ],
+    "settled_by": [
+     "review-5066868402"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "A batch undo made while the played report is running must not be overtaken by the rest of that report.",
+    "raised_by": [
+     "review-5066607592"
+    ],
+    "settled_by": [
+     "review-5066705457"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "gPodder and Pocket Casts must not treat a finished episode of unknown duration as unplayed.",
+    "raised_by": [
+     "review-5066607599"
+    ],
+    "settled_by": [
+     "review-5066868123"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Yield to the event loop while preparing each marked item.",
+    "raised_by": [
+     "review-5066607602"
+    ],
+    "settled_by": [
+     "review-5066705870"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Use bulk database writes and deletes for large selections.",
+    "raised_by": [
+     "review-5066607607"
+    ],
+    "settled_by": [
+     "review-5066868482"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Keep a service's full response out of the log and the task's failure list.",
+    "raised_by": [
+     "review-5066607611"
+    ],
+    "settled_by": [
+     "review-5066868209"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @fmunkes! Both backlog items are covered, but Plex marks the wrong episodes as played, and three issues remain with how Music Assistant reports changes to providers.\n\n**Requested changes**\n\n1. [CRITICAL] On Plex, marking older episodes as played marks the entire podcast as played (see the comment on `podcasts.py`).\n2. [PROBLEM] A background update can still undo a user's decision to mark an episode as unplayed (see the comment on `controller.py`).\n3. [PROBLEM] Marking a large selection of audiobooks can send an unlimited number of requests to Yandex Music (see the comment on `yandex_music/provider.py`).\n4. [PROBLEM] During a BBC Sounds or Storytel outage, Music Assistant keeps sending requests without showing any failures in the task (see the comment on `music_provider.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/podcasts.py",
+    "line": 330,
+    "body": "[CRITICAL] When someone marks older episodes as played on Plex, the chosen episode and all newer ones get marked as played too. Plex updates the whole album rather than the individual episode. In `music_assistant/providers/plex/__init__.py:888`, mark the track itself as played or unplayed for podcast episodes.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 4688,
+    "body": "[PROBLEM] The earlier fix makes a batch undo wait for a running update, but someone undoing a single episode can still have it marked as played again. The single-item command bypasses the lock, and a background update waiting for a task slot hasn't taken the lock yet. Preserve the order from the moment the user marks the items, or skip outdated reports, and add tests for both cases.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/yandex_music/provider.py",
+    "line": 433,
+    "body": "[PROBLEM] Only podcast episodes need no requests here. Yandex Music gets a request for every audiobook someone marks and may also need a separate request for each book's chapter list. Keep a limit on audiobook reports in line with the [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md).",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/models/music_provider.py",
+    "line": 1314,
+    "body": "[PROBLEM] BBC Sounds (`bbc_sounds/provider.py:341`) and Storytel (`storytel/__init__.py:443`) only log service errors, so during an outage Music Assistant can try up to 50 items while the task shows no failures. As VRT MAX now does, pass those errors back to the batch when `is_playing` is false. Convert the BBC Sounds error to one that tells the batch to stop, following the [project standard](https://github.com/music-assistant/server/pull/1214#discussion_r1557137671).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Marking several items as played or unplayed in one call, batch reporting to music providers (#698), and marking all older podcast episodes as played (#702).",
+    "draft": null
+   }
+  },
+  "summary": "Both backlog items are covered, but marking older episodes on Plex marks the whole podcast as played. Three reporting problems also remain: undo order, uncapped Yandex Music audiobook reports, and hidden BBC Sounds and Storytel failures."
+ },
+ "request_id": "server-9493-push-cbd190747467",
+ "seconds": 146.878892706,
+ "credits": 104.4456
+}
