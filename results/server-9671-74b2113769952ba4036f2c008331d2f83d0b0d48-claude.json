@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "74b2113769952ba4036f2c008331d2f83d0b0d48",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/conftest.py",
+   "line": 83,
+   "explanation": "The new comment and callback resets sit between the existing garbage collection comment and the `gc.collect()` / `gc.freeze()` calls it explains, so the two comments read as one block about the callbacks.",
+   "fix": "Move the callback comment and the two assignments above the existing comment, so that one stays directly above `gc.collect()`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every config controller setup sets both callbacks again, so clearing them when a test file starts doesn't affect servers made later in that file. No session-scoped fixture under tests/ makes a server that would lose them.",
+   "file": "music_assistant/controllers/config/controller.py",
+   "line": 104
+  },
+  {
+   "fact": "The resolver is only a per-server cache, read when a connector is made. A class- or module-scoped server that opens another session after the clear gets a new resolver, and existing connectors keep theirs.",
+   "file": "music_assistant/helpers/aiohttp_client.py",
+   "line": 198
+  }
+ ],
+ "unread": [],
+ "summary": "Only test code changes, and the cleanup is safe for servers shared by a class or module. One minor point about comment placement.",
+ "request_id": "server-9671-issue-8281691876",
+ "seconds": 46.135973965000005,
+ "credits": 37.60058
+}
