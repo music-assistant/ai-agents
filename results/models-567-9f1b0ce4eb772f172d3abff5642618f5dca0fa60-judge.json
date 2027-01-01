@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The backlog item asks for `parents: list[str]` as part of the hash. The class is frozen, nothing in this repository changes `parents` after creation, and UniqueList only uses a temporary set while it is built. Other frozen models here, such as MediaItemLyrics, also hold lists. No normal use that breaks is shown.",
+    "reason": "Nothing in this repository changes `parents` after creation, and the class is frozen and meant as a value a provider builds once per item. The backlog item also asks for `parents: list[str]` as part of the hash, and the hash already takes a tuple of it. It would take a provider reusing and modifying the same list, which isn't shown anywhere.",
     "file": "music_assistant_models/media_items/metadata.py",
-    "line": 203
+    "line": 215
    },
    {
     "ids": [
@@ -20,26 +20,26 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The generated equality does compare both fields, and merge_lists keeps entries that aren't equal, so entries differing only in these fields would both stay. `sequence` already behaved this way before the PR, and nothing here shows the server reaching this merge with such entries, so it stays optional.",
+    "reason": "The generated equality does compare `collection_type` and `parent_sequences`, and `update()` merges lists by equality, so an entry whose values changed would be kept next to the old one. `sequence` already behaves this way, and stored entries without the new fields equal new ones left at the defaults, so the effect is limited. Whether the server reaches this merge can't be seen here.",
     "file": "music_assistant_models/media_items/metadata.py",
     "line": 201
    }
   ],
   "spec": [
    {
-    "requirement": "`MediaItemCollection` gets an optional `parents: list[str]` that is part of its hash.",
+    "requirement": "`MediaItemCollection` gets an optional `parents: list[str]`, part of its hash.",
     "status": "met",
     "evidence": "music_assistant_models/media_items/metadata.py:203 and :215; covered by test_item_collection_folders_with_the_same_title in tests/test_media_collection.py"
    },
    {
-    "requirement": "`MediaItemCollection` gets an optional `provider_instance: str` that is part of its hash.",
+    "requirement": "`MediaItemCollection` gets an optional `provider_instance: str`, part of its hash.",
     "status": "met",
     "evidence": "music_assistant_models/media_items/metadata.py:205 and :215; covered by test_item_collection_folders_with_the_same_title in tests/test_media_collection.py"
    },
    {
     "requirement": "`MediaCollection.items` may hold collections.",
     "status": "met",
-    "evidence": "music_assistant_models/media_items/media_item.py:532 and the collection branch of media_from_dict in music_assistant_models/media_items/__init__.py; covered by test_nested_collection_roundtrips in tests/test_media_collection.py"
+    "evidence": "MediaCollection is part of MediaItemType (music_assistant_models/media_items/media_item.py:736) and media_from_dict restores it; covered by test_nested_collection_roundtrips in tests/test_media_collection.py"
    }
   ],
   "human_points": [],
@@ -49,7 +49,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @fmunkes! This looks good. All the requirements in music-assistant/backlog#705 are met and covered by tests, and existing collections still load as top-level series.\n\nA maintainer will take it from here.",
+  "review": "Thanks @fmunkes! This looks good. The changes meet all the requirements in music-assistant/backlog#705, with tests covering each one, and previously saved collections still load as top-level series.\n\nA maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -59,13 +59,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "Covers all of backlog#705: `parents` and `provider_instance` on `MediaItemCollection`, both in its hash, and collections inside `MediaCollection.items`.",
+    "covers": "Covers the models part of backlog#705: `parents` and `provider_instance` on `MediaItemCollection`, both in its hash, and collections nested inside `MediaCollection.items`.",
     "draft": null
    }
   },
-  "summary": "The PR meets its backlog item and has no requested changes. One optional minor point about equality was confirmed, and one finding was rejected."
+  "summary": "No requested changes; all requirements of the linked backlog item are met and covered by tests."
  },
- "request_id": "models-567-issue-8285637638",
- "seconds": 31.455171981999996,
- "credits": 29.24006
+ "request_id": "models-567-push-9f1b0ce4eb77",
+ "seconds": 35.854197760999995,
+ "credits": 29.12458
 }
