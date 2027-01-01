@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "cbd19074746763bdfd1797ec1052a32bbaf2a88d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4688,
+   "explanation": "The lock is only taken once the report runs, so an undo can still be overwritten: while the background task waits for a free task slot (for example during library syncs), `mark_items_unplayed` reports first and the older played report follows. The existing `music/mark_unplayed` command never takes this lock, so undoing one episode during a running report can be overtaken too; its local progress is already deleted, so the episode shows as played again.",
+   "fix": "Keep the order from the moment items are marked, or drop queued reports for items that were marked again since. Cover the single-item command too, and add a test for a report that is still queued."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/plex/__init__.py",
+   "line": 888,
+   "explanation": "For a podcast episode, `on_played` looks up the parent album and marks that whole album as played. Marking older episodes as played therefore also marks the chosen and newer episodes as played in Plex, and `get_resume_position` then reports them as finished, so playing the podcast skips the episode the user wanted to start from.",
+   "fix": "For `PODCAST_EPISODE`, mark the fetched `plex_track` as played or unplayed instead of its album."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/bbc_sounds/provider.py",
+   "line": 341,
+   "explanation": "BBC Sounds catches its own service errors here, and Storytel does the same with `ProviderUnavailableError` in `storytel/__init__.py:443`. The default batch sees every report as successful, so it goes on through up to 50 episodes after the service fails and the task lists no failures.",
+   "fix": "As in VRT MAX, only swallow these errors while `is_playing`. Otherwise raise them, with the BBC error translated to one that stops the batch."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1124,
+   "explanation": "The progress guard silently drops a second report for the same episode within 8 seconds. Marking episodes as played and undoing it right away deletes the local progress but leaves them finished in Audiobookshelf, so they show as played again.",
+   "fix": "Let an explicit unplayed report (position 0, not fully played, not playing) pass the guard."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "VRT MAX now raises errors when an episode is not playing. This is safe for single reports, because podcast episode reports are gathered with `return_exceptions=True` and failures are only logged.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4795
+  },
+  {
+   "fact": "The only caller of the gPodder client's `update_progress`, whose parameters changed, is `on_played_batch`, which passes the new list of actions.",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 444
+  },
+  {
+   "fact": "A report made by a provider for its own account still reaches no other account, because the targets stay empty when `provider_instance_id` is set.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4774
+  },
+  {
+   "fact": "Pocket Casts now accepts an unknown duration as completed. Normal playback does not trigger this early, because the queue assumes three hours when it knows no duration before it decides an episode is fully played.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 1416
+  }
+ ],
+ "unread": [],
+ "summary": "Three problems and one minor point. An undo can still be overwritten by an older played report, Plex marks the whole podcast as played, and BBC Sounds and Storytel hide failed reports from the task.",
+ "request_id": "server-9493-push-cbd190747467",
+ "seconds": 195.83100078,
+ "credits": 158.10192
+}
