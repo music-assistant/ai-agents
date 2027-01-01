@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "9b91b88752c409c9bd963080d3df9cd2503c12f3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/composables/useStatistics.ts",
+   "line": 239,
+   "explanation": "This cancels the pending refresh but leaves `refreshTimer` set. If a track is hidden or restored while a refresh is pending, the `if (refreshTimer) return` check on line 226 then ignores all audiobook, podcast and radio progress until an item is finished or the page is reopened.",
+   "fix": "Set `refreshTimer = undefined` after `clearTimeout(refreshTimer)`, and add a test that emits unfinished radio or audiobook progress after a hidden track change cancelled a pending refresh."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsView.vue",
+   "line": 242,
+   "explanation": "The hidden track count is only requested on mount and after a hidden track change. If an admin opens the page on another user's statistics and then switches to their own, the count is never loaded, so the Manage hidden tracks button stays enabled even when nothing is hidden.",
+   "fix": "Load the count from a watcher on `canManageHiddenTracks` with `immediate: true` instead of only in `onMounted`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/views/StatisticsHiddenTracksView.vue",
+   "line": 58,
+   "explanation": "`truncate` is on the outer span, but the track name sits in a nested block span, which doesn't inherit `text-overflow`. Long names are cut off without an ellipsis, most visibly on a phone.",
+   "fix": "Put `truncate` on the span that holds the track name and keep `min-w-0 flex-1` on the outer one."
+  },
+  {
+   "severity": "minor",
+   "file": "src/plugins/api/statistics.ts",
+   "line": 4,
+   "explanation": "`ItemMapping` is imported but not used anywhere in this file.",
+   "fix": "Remove the import."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`handleMenuBtnClick` only gains an optional last parameter. It passed `undefined` in that position before, so callers that omit it behave as they did.",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 179
+  },
+  {
+   "fact": "The hide action is returned only when `inOwnStatistics` is true, so menus opened from anywhere else in the app don't change.",
+   "file": "src/composables/useHideFromStatisticsMenuItem.ts",
+   "line": 19
+  },
+  {
+   "fact": "`contextMenuOptions` on the shared media card is optional and defaults to `undefined`, so other uses of the card open the same menu as before.",
+   "file": "src/components/discover/EditorialMediaCard.vue",
+   "line": 193
+  }
+ ],
+ "unread": [],
+ "summary": "Hiding, undoing and restoring tracks meet the main requirements. One problem remains: a cancelled refresh can stop statistics from updating on audiobook, podcast and radio progress. There are also three minor points.",
+ "request_id": "frontend-3873-push-9b91b88752c4",
+ "seconds": 87.37958696700001,
+ "credits": 96.76968
+}
