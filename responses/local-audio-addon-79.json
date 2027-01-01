@@ -2,7 +2,7 @@
  {
   "request_id": "local-audio-addon-79-issue-8293843463",
   "attempt": 1,
-  "time": "2027-01-01T23:51:35Z",
+  "time": "2027-01-01T23:51:45Z",
   "talk_at": "2027-01-01T23:44:19Z",
   "action": "review",
   "requested_by": "chrisuthe",
@@ -17,7 +17,7 @@
   },
   "judge": "ok",
   "review": {
-   "full_head": null,
+   "full_head": "f01e72d30cd90c799b9c51f00807167a48d39b09",
    "mode": "full"
   },
   "still_open": [
@@ -32,15 +32,36 @@
    "[problem] manager/src/default_pa_parser.cpp:65: parse_module() accepts a definition with options it does not store, such as rate, format or adjust_time. arguments() cannot regenerate them, so the imported sink loses them without notice."
   ],
   "verdict": "not-ready-yet",
-  "posted": [],
-  "said": {},
-  "outcome": "posting",
+  "posted": [
+   "https://github.com/music-assistant/local-audio-addon/pull/79#pullrequestreview-6586823635"
+  ],
+  "said": {
+   "review": [
+    "[critical] manager/src/audio_api.cpp:92: restore() runs only while boot_mute_pending_ is true, and that is cleared on the first available snapshot. The reconnect and device-change callbacks call apply_saved_settings() again but never restore sinks, so a PulseAudio restart or a late USB output leaves",
+    "[critical] manager/src/audio_api.h:27: HttpServer never passes another path, so the importer reads /etc/pulse/default.pa inside the container. config.yaml has no mapping that supplies the host's file, and the image installs only PulseAudio client tools. Under Compose the scan and import return 403.",
+    "[problem] manager/src/custom_sinks.cpp:175: Outputs of one card share identifiers. When only one remains, resolve() maps both slaves to it, validate() throws, and read() fails as a whole. /api/devices and the /api/sinks requests then return 400, including the delete.",
+    "[problem] manager/src/audio_api.cpp:354: The volume route passes the requested value straight to set_sink_volume and saves it without reading max_volume. load() does the same with the saved value. The limit is applied only by the later debounced event.",
+    "[problem] manager/src/audio_api.cpp:279: An update builds a new definition and copies only the old volume and description. The remix fields fall back to false, and the endpoint rejects a remix field, so an imported remix=yes cannot be kept or set back.",
+    "[problem] manager/src/custom_sinks.cpp:256: restore() skips a sink whose dependency is missing or whose module fails to load, and ignores a failed volume change, without logging. The list shows loaded: false but gives no reason.",
+    "[problem] manager/src/default_pa_parser.cpp:41: contents() never checks that the file opened, so a missing or unreadable file gives an empty scan with status 200 and an import with a bare 400.",
+    "[problem] manager/src/audio_api.cpp:369: comment() disables the selected remap without checking whether an unselected combine sink in the same file uses it. The dependency is real and appears in the import test, but it needs a partial import and a writable default.pa, which the shipped app does not",
+    "[problem] manager/src/default_pa_parser.cpp:65: parse_module() accepts a definition with options it does not store, such as rate, format or adjust_time. arguments() cannot regenerate them, so the imported sink loses them without notice."
+   ]
+  },
+  "outcome": "done",
   "memory": [],
   "read_all": true,
   "hardware": {
    "needed": true,
    "ok": false
   },
-  "open_points": []
+  "open_points": [],
+  "blocked": [
+   "the review doesn't find it ready to merge",
+   "it needs a test on real hardware that the author hasn't confirmed",
+   "dependency bumps and PRs outside server, frontend and models are approved by the hourly review",
+   "outside server, frontend and models, only dependency bumps by dependabot/renovate/musicassistant-bot are approved"
+  ],
+  "backport_applies": null
  }
 ]
