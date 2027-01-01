@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "14bcb5a3edd5349cd6702c15a2050992b3107e4a",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/composables/lyrics/useWordLyricsClock.ts",
+   "line": 20,
+   "explanation": "A registered clock can still return undefined, as Sendspin does when trackProgress is unavailable. Word mode then remains enabled while useLyricsElapsedTime falls back to the queue clock, producing word highlights without a precise position."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 60,
+   "explanation": "The timing checks accept a start time on any word, but the builder only checks the first word. A line with an untimed leading word and a later timed word is discarded entirely, potentially leaving the viewer empty despite usable lyrics."
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 70,
+   "explanation": "In a mixed document, a line containing words without any word timestamps still renders as individual spans. Every word on that active line stays dimmed because none can become active, instead of receiving the normal line-level highlight."
+  },
+  {
+   "severity": "critical",
+   "file": "src/helpers/wordLyrics.ts",
+   "line": 140,
+   "explanation": "When an untimed token separates two timed words and the first has no end, the first word remains active until the line ends. Since findActiveWord returns the first match, subsequent timed words never light up; use the next available word start instead."
+  },
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+   "line": 1026,
+   "explanation": "Existing plain or LRC lyrics suppress the word-lyrics lookup even when word_lyrics is absent. This also means a transient word lookup failure permanently prevents retrying for that cached track."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 595,
+   "explanation": "The dashboard treats cached plain or LRC lyrics as proof that no word lookup is needed, preventing karaoke word highlighting when the server has word lyrics that are not in the track metadata."
+  },
+  {
+   "severity": "problem",
+   "file": "src/views/PartyDashboardView.vue",
+   "line": 583,
+   "explanation": "The dashboard and fullscreen player now duplicate the metadata lookup, sequential API requests, stale-result protection and cache updates. Extract the shared track-lyrics loading logic into a composable as required by the frontend standards."
+  }
+ ],
+ "request_id": "frontend-3677-push-14bcb5a3edd5",
+ "seconds": 35.37660582199999,
+ "credits": 51.24144
+}
