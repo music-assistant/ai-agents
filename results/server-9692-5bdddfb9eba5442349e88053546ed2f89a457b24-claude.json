@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5bdddfb9eba5442349e88053546ed2f89a457b24",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/hass_players/provider.py",
+   "line": 276,
+   "explanation": "An entity that get_hass_media_players skips (for example because it doesn't report PLAY_MEDIA yet) loses its buffered updates here. If it becomes usable after the states were read, while another entity is still being set up, it gets no player until its next state event.",
+   "fix": "After the cleanup, run the setup again for entities that had buffered updates but got no player. Do this only when updates arrived, so it can't loop."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The buffer is removed and the player stored without an await in between, so no state event can get lost between the replay and direct delivery.",
+   "file": "music_assistant/providers/hass_players/provider.py",
+   "line": 212
+  },
+  {
+   "fact": "Replaying updates before registration is safe: the controller ignores updates from a protocol object it doesn't hold yet, while the new values stay on the object for when it is attached.",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 378
+  }
+ ],
+ "unread": [],
+ "summary": "The fix keeps state changes that arrive during setup and applies them in order, with a test for the reported case. One minor point: updates for an entity skipped during discovery are still dropped.",
+ "request_id": "server-9692-issue-8290457275",
+ "seconds": 54.32153590899999,
+ "credits": 51.76694
+}
