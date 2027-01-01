@@ -7,12 +7,12 @@
    {
     "ids": [
      "A1",
-     "B1",
-     "C2"
+     "B2",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "json() returns pairing_code both as a typed field and inside raw, and /api/players and /ws/status publish it. Outside the add-on the run script listens on 0.0.0.0 without --ingress-only, and serve() has no other access check, so anyone on the LAN can read the code that authorizes pairing.",
+    "reason": "json() returns pairing_code both as its own field and inside raw. Standalone containers listen on 0.0.0.0 without --ingress-only or a login, so anyone on the network can read a live code. Already requested on this same commit.",
     "file": "manager/src/control_socket.cpp",
     "line": 102
    },
@@ -22,7 +22,7 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "The filter matches only 'Pairing PSK:' and 'Pairing token,'. README.md:188 documents that the player logs '*** Pairing code: 123456 ***', so that line reaches /api/logs and /ws/logs unredacted, and standalone containers serve both without authentication.",
+    "reason": "The filter matches only 'Pairing PSK:' and 'Pairing token,'. The README documents that the player also logs '*** Pairing code: 123456 ***', which is stored and served unmasked. Already requested on this same commit.",
     "file": "manager/src/process_supervisor.cpp",
     "line": 74
    },
@@ -34,79 +34,79 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "Outside ingress the POST has no access check and persists advanced_mode. On the next start main.cpp:18 skips the basic player and nothing else starts one, so playback stays unavailable until the file is changed by hand.",
+    "reason": "Outside ingress the POST needs no login and writes a persistent marker. On the next start main.cpp skips the basic player and nothing else starts one. Already requested on this same commit.",
     "file": "manager/src/http_server.cpp",
     "line": 216
    },
    {
     "ids": [
      "A4",
-     "B2",
-     "C6"
+     "B6",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "The HttpServer constructor binds before the player starts. A taken port throws, main returns 1, and the finish script halts the container. The documented setup with two players on host networking therefore breaks on upgrade, because both managers default to 8096.",
+    "reason": "The HTTP server binds before the player starts, and a failed bind exits with 1, which makes the finish script halt the container. The documented two-player setup on host networking therefore breaks with the default port 8096. Already requested on this same commit.",
     "file": "rootfs/usr/lib/sendspin-cli/common.sh",
     "line": 404
    },
    {
     "ids": [
-     "B4"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The player used to be exec'd directly, so a death by signal reached finish as 256 and s6 restarted it. The manager now exits with 128 plus the signal number, which finish treats as an error and halts the container.",
+    "reason": "A player killed by a signal now gives exit code 128 plus the signal number. The finish script lets s6 restart only on 0 and 256, so a crash now halts the container. Already requested on this same commit.",
     "file": "manager/src/process_supervisor.cpp",
     "line": 138
    },
    {
     "ids": [
-     "B5"
+     "C5"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "README.md:570 says the pull request that makes a change bumps the version and adds its changelog section. The version is still 0.3.4 and the changelog has no entry for this change.",
+    "reason": "The README says the pull request that makes the change bumps the version and adds the changelog section. The version is still 0.3.4 and the changelog has no new section. Already requested on this same commit.",
     "file": "local_audio/config.yaml",
     "line": 2
    },
    {
     "ids": [
-     "B6"
+     "C6"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Neither the README nor docker-compose.yml mentions WEB_PORT, the listener on 8096 or the HTTP API. The instructions for two players name only SENDSPIN_PORT as needing a separate value.",
+    "reason": "Neither the README nor docker-compose.yml mentions WEB_PORT or port 8096, and the two-player instructions ask only for a separate SENDSPIN_PORT. Already requested on this same commit.",
     "file": "README.md",
     "line": 38
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The changelog for 0.1.2 says every player log line that names the server masks its userinfo, and the pinned player is a later release. The smoke test comment that says otherwise is not evidence of a current leak: the test only checks the image's own line.",
+    "reason": "The 0.3.4 changelog history says that since 0.1.2 every player log line naming the server masks its userinfo. The smoke test comment claiming otherwise conflicts with that, and no test shows the player still logs the credentials, so the leak isn't established.",
     "file": "local_audio/CHANGELOG.md",
     "line": 291
    },
    {
     "ids": [
-     "C4"
+     "B4"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The manager does turn the player's stdout into log lines, so the stdout backend no longer gives a clean stream. But only Compose and the Home Assistant app are supported, where container stdout is a log rather than an audio path, and no documented setup consumes it.",
+    "reason": "The player's stdout is now read as log lines and sent to stderr, so the stdout backend no longer passes audio through intact. The README only lists that backend as built and describes no use of it in this container, so normal setups aren't affected.",
     "file": "manager/src/process_supervisor.cpp",
-    "line": 114
+    "line": 71
    },
    {
     "ids": [
-     "C5"
+     "B5"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "A failed poll does leave the old streaming state, metadata and raw values in place. It needs a running player whose control socket stops answering, the top-level connected field is correct, and the next successful poll replaces everything.",
+    "reason": "A failed poll clears only connected, so the other fields and raw stay stale. The next successful poll replaces them all, so this lasts only while the control socket fails with the player still running, and it doesn't affect playback.",
     "file": "manager/src/process_supervisor.cpp",
     "line": 214
    },
@@ -116,7 +116,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The query error is dropped without a log line, so a broken control socket looks the same as a player with no server connected. Playback is not affected.",
+    "reason": "The query error is dropped without a log line, so a failing control socket looks like a player with no server connected. This affects diagnosis only.",
     "file": "manager/src/process_supervisor.cpp",
     "line": 214
    },
@@ -126,76 +126,107 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Only tests set ExponentialBackoff and env_overrides. The one production player uses the default ExitOnFailure policy and no overrides.",
+    "reason": "Only tests set ExponentialBackoff and env_overrides. The one production player uses the defaults.",
     "file": "manager/src/process_supervisor.h",
     "line": 8
    },
    {
     "ids": [
-     "B7"
+     "C7"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Every captured player line is stored as info, so filtering the logs by error or warn never shows a player failure.",
+    "reason": "Every captured player line is stored as info, so filtering the logs by warn or error never shows the player's own failures.",
     "file": "manager/src/process_supervisor.cpp",
     "line": 76
    },
    {
     "ids": [
-     "B8"
+     "C8"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Ingress opens the embedded page, which still shows only the 'Scaffold Ready' placeholder.",
+    "reason": "Ingress is turned on while the embedded page is still the 'Scaffold Ready' placeholder. It is cosmetic and the app stays experimental.",
     "file": "local_audio/config.yaml",
     "line": 23
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Remove the live pairing code from the player status, both its own field and the raw status.",
+    "raised_by": [
+     "review-5118983646",
+     "pullreview-6586148278"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Mask the pairing code line in the saved and live logs, and test every kind of credential line.",
+    "raised_by": [
+     "review-5118983649",
+     "pullreview-6586148278"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Protect the mode switch outside ingress, and don't leave the container without a player after a restart.",
+    "raised_by": [
+     "review-5118983664",
+     "pullreview-6586148278"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Let the player run even when the web server can't use its port.",
+    "raised_by": [
+     "review-5118983669",
+     "pullreview-6586148278"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Keep the automatic restart after a player crash, or document that the container now stops.",
+    "raised_by": [
+     "review-5118983672",
+     "pullreview-6586148278"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Bump the version and add a changelog section.",
+    "raised_by": [
+     "pullreview-6586148278"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Document WEB_PORT, network access and a separate web port for a second player in the README and docker-compose.yml.",
+    "raised_by": [
+     "pullreview-6586148278"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @chrisuthe! The main blockers are access to pairing codes and mode changes in standalone setups, and the risk of losing playback after an upgrade.\n\n**Requested changes**\n\n1. [CRITICAL] Anyone on the local network can read the pairing code from a standalone player's status and pair with it (see the comment on `control_socket.cpp`).\n2. [CRITICAL] The logs also expose the pairing code (see the comment on `process_supervisor.cpp`).\n3. [CRITICAL] Anyone on the local network can switch a standalone player to a mode that leaves it unable to play after a restart (see the comment on `http_server.cpp`).\n4. [CRITICAL] An upgrade can stop playback if another player or service already uses port 8096 (see the comment on `common.sh`).\n5. [PROBLEM] A player crash can now stop the whole container instead of triggering a restart (see the comment on `process_supervisor.cpp`).\n6. [PROBLEM] The README requires the PR making a change to include its version bump and changelog entry. Bump the version from `0.3.4` in `local_audio/config.yaml:2` and add a section for this release to `local_audio/CHANGELOG.md`.\n7. [PROBLEM] Neither `README.md:38` nor `docker-compose.yml` explains that the standalone web API listens on port 8096 by default or who can reach it. Document `WEB_PORT` and network access in both places, and update the two-player instructions to give each player its own web port.\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "manager/src/control_socket.cpp",
-    "line": 102,
-    "body": "[CRITICAL] The player status includes the live pairing code twice: once in its own field and again in the raw status. Standalone containers serve this status without requiring a login, so anyone on the local network can read the code and pair with the player. Remove the code from both places before sending the status.",
-    "suggestion": null
-   },
-   {
-    "file": "manager/src/process_supervisor.cpp",
-    "line": 74,
-    "body": "[CRITICAL] The filter misses the player's `Pairing code:` line, so anyone who can read the saved or live logs can see the code during pairing. Mask that line too, and add a test covering every kind of log line that contains pairing credentials.",
-    "suggestion": "        if (line.find(\"Pairing PSK:\") != line.npos || line.find(\"Pairing token,\") != line.npos ||\n            line.find(\"Pairing code:\") != line.npos)"
-   },
-   {
-    "file": "manager/src/http_server.cpp",
-    "line": 216,
-    "body": "[CRITICAL] In standalone mode, anyone on the local network can switch the player to Advanced Mode without signing in. The setting survives a restart, but Advanced Mode doesn't start a replacement player, so playback stays unavailable until someone edits the configuration by hand. Protect requests that change settings outside Home Assistant ingress, and either leave out this switch until Advanced Mode can start players or keep starting the Basic Mode player in the meantime.",
-    "suggestion": null
-   },
-   {
-    "file": "rootfs/usr/lib/sendspin-cli/common.sh",
-    "line": 404,
-    "body": "[CRITICAL] If port 8096 is already in use, the standalone container stops before the player starts. That means the second player in the documented two-player setup won't start after an upgrade. Let the player run even when the web server can't use its port.",
-    "suggestion": null
-   },
-   {
-    "file": "manager/src/process_supervisor.cpp",
-    "line": 138,
-    "body": "[PROBLEM] When a signal stops the player, for example during a crash, the manager now reports an exit code that makes the `finish` script shut down the container. Previously, s6 restarted the player automatically. Preserve that restart behavior, or document the change if shutting down the container is intentional.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @chrisuthe! We still need to address access to pairing codes and mode changes in standalone setups, and make sure an upgrade doesn't leave users without playback. This full review covers the same commit as the previous review. All seven earlier requests remain open, and there are no new ones.\n\n**Requested changes**\n\n1. [CRITICAL] Anyone on the local network can read the live pairing code from a standalone player's status without signing in. In `manager/src/control_socket.cpp:102`, remove the code from both its own field and the raw status.\n2. [CRITICAL] The player's `Pairing code:` line exposes the code in both saved and live logs. Mask it in `manager/src/process_supervisor.cpp:74` and add a test covering all log lines that contain pairing credentials.\n3. [CRITICAL] Anyone on the local network can switch a standalone player to Advanced Mode without signing in, leaving no player running after the next restart. In `manager/src/http_server.cpp:216`, require authentication for settings changes outside Home Assistant ingress and either disable the switch or keep starting the Basic Mode player until Advanced Mode can start one.\n4. [CRITICAL] If port 8096 is already in use, the standalone container stops before playback can start, so the second player in the documented two-player setup won't come back after an upgrade. In `rootfs/usr/lib/sendspin-cli/common.sh:404`, let the player start even when the web server can't use its port.\n5. [PROBLEM] When a signal stops the player during a crash, the whole container now shuts down instead of s6 restarting the player. Restore automatic restarts in `manager/src/process_supervisor.cpp:138`, or document the change if shutting down the container is intentional.\n6. [PROBLEM] The README asks for the version bump and changelog entry in the same PR as the change. Bump the version from `0.3.4` in `local_audio/config.yaml:2` and add a release section to `local_audio/CHANGELOG.md`.\n7. [PROBLEM] Standalone users aren't told that the web API listens on port 8096 by default or who can reach it. Document `WEB_PORT`, its default and network access in `README.md:38` and `docker-compose.yml`, and give the second player its own web port in the two-player instructions.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Home Assistant OS system with speakers or a USB DAC",
+   "device": "Home Assistant OS host with a sound card",
    "bugfix": false,
    "breaking": false,
    "held": false,
@@ -204,9 +235,9 @@
     "draft": null
    }
   },
-  "summary": "Four critical issues need fixing: two pairing code leaks, an unprotected mode switch that can disable playback, and a default web port that can stop the container. Three smaller problems cover crash restarts, the version bump and changelog, and missing documentation."
+  "summary": "Four critical issues and three problems from the previous review of this same commit are still open. No new requested changes were found, and no test on real hardware is confirmed."
  },
- "request_id": "local-audio-addon-77-issue-8291181864",
- "seconds": 87.31627556999999,
- "credits": 72.72996
+ "request_id": "local-audio-addon-77-push-44fd028d9140",
+ "seconds": 116.58853596,
+ "credits": 78.38676
 }
