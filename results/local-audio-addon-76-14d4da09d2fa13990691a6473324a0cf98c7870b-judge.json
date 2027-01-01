@@ -6,110 +6,110 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "A2",
      "B1",
-     "C2"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already raised on this same commit and the code is unchanged. AppArmor checks the resolved /proc/<pid> path, so the rule for /proc/self/statm doesn't match. status() never checks the stream, so a denied read is reported as rss_bytes 0.",
+    "reason": "Already raised on this same commit, and the code is unchanged. AppArmor checks the resolved /proc/<pid>/statm path, so the rule for /proc/self doesn't match. The failed read is ignored and rss_bytes becomes 0.",
     "file": "local_audio/apparmor.txt",
     "line": 97
    },
    {
     "ids": [
-     "A2",
+     "A1",
      "B3",
-     "C1"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already raised as a problem on this same commit, and that severity stands. Ingress is declared, but no s6 service starts the manager, so a release before the follow-up shows a web UI entry with no listener. The description states this gap and the player itself is unaffected, so it isn't critical.",
+    "reason": "Already raised as a problem on this same commit, and that decision stands. Ingress is declared but no s6 service starts the manager, so a release before the follow-up shows a web UI entry that fails. The player itself is unaffected, so this isn't critical.",
     "file": "local_audio/config.yaml",
     "line": 23
    },
    {
     "ids": [
-     "A3",
+     "A6",
      "B2",
-     "C6"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already raised on this same commit. LOCAL_AUDIO_BUILD_TESTS defaults to OFF, and nothing in the Dockerfile or the workflows enables it or runs ctest.",
+    "reason": "Already raised on this same commit. LOCAL_AUDIO_BUILD_TESTS is off by default, and neither the Dockerfile nor any workflow enables it or runs ctest.",
     "file": "manager/CMakeLists.txt",
     "line": 31
    },
    {
     "ids": [
-     "A4"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Already raised on this same commit. asio::detached drops exceptions that escape serve(), and msg.value(\"level\", \"\") throws a type error when the level isn't a string, so the connection drops with nothing logged.",
+    "reason": "Already raised on this same commit. serve() is spawned with asio::detached, so an escaping exception, such as the JSON type error from a non-string log level, closes the connection without being logged.",
     "file": "manager/src/http_server.cpp",
     "line": 157
    },
    {
     "ids": [
-     "A5"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "AtomicYaml::write has no production caller and main.cpp creates LogStore without a file, so rotation is unused. This is scaffolding for the follow-up and does no harm now.",
-    "file": "manager/src/atomic_yaml.cpp",
-    "line": 12
-   },
-   {
-    "ids": [
-     "A6",
-     "C7"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helpers send(), write() and snapshot() come before the public constructor and run(), which the team's review guidelines list as a minor style point.",
-    "file": "manager/src/http_server.cpp",
-    "line": 88
-   },
-   {
-    "ids": [
-     "A7"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The README still says both stages start from BUILD_FROM, while the PR adds a manager build stage.",
-    "file": "README.md",
-    "line": 363
-   },
-   {
-    "ids": [
-     "C3"
+     "A3"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The only production append is the single startup message, written before the event loop runs. No log source in this PR can produce the burst this needs.",
+    "reason": "The manager's only log append is one startup message before the event loop runs. Nothing in this PR can produce a burst of logs that fills the queue.",
     "file": "manager/src/main.cpp",
     "line": 12
    },
    {
     "ids": [
-     "C4"
+     "A4"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The manager runs one io_context on one thread, and its only append happens before io.run(). No append can run between subscribing and reading the history.",
+    "reason": "The event loop runs on one thread and the only production append happens before it starts, so no append can fall between subscribing and reading the history.",
     "file": "manager/src/main.cpp",
     "line": 14
    },
    {
     "ids": [
-     "C5"
+     "A5"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Only the embedded web UI pages are always gzipped, and they are meant for browsers, which accept gzip. The API responses are uncompressed, so a client refusing gzip isn't a realistic problem here.",
+    "reason": "Only the embedded web page is sent as gzip, and it is meant for browsers, which all accept gzip. API responses are uncompressed. A client that refuses gzip for this page isn't normal use.",
     "file": "manager/src/http_server.cpp",
     "line": 202
+   },
+   {
+    "ids": [
+     "A7",
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Stream's private send, write and snapshot methods come before its public constructor and run method. This only affects ordering.",
+    "file": "manager/src/http_server.cpp",
+    "line": 88
+   },
+   {
+    "ids": [
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Only the tests call AtomicYaml::write, and main.cpp creates LogStore without a file, so YAML writing and log rotation have no production use yet. This is optional cleanup in a declared scaffold.",
+    "file": "manager/src/atomic_yaml.cpp",
+    "line": 12
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The README still says both stages start from BUILD_FROM, but the Dockerfile now has three stages that do.",
+    "file": "README.md",
+    "line": 363
    }
   ],
   "spec": [],
@@ -117,14 +117,16 @@
    {
     "point": "Match the process ID in the AppArmor rule so the manager can read its memory usage.",
     "raised_by": [
+     "pullreview-6585776411",
      "review-5118648473"
     ],
     "settled_by": [],
     "status": "open"
    },
    {
-    "point": "Move the ingress settings and the security rating change to the PR that starts the service.",
+    "point": "Move the ingress settings and security rating change to the PR that starts the manager.",
     "raised_by": [
+     "pullreview-6585776411",
      "review-5118648488"
     ],
     "settled_by": [],
@@ -133,6 +135,7 @@
    {
     "point": "Build and run the manager tests in CI.",
     "raised_by": [
+     "pullreview-6585776411",
      "review-5118648493"
     ],
     "settled_by": [],
@@ -141,6 +144,7 @@
    {
     "point": "Log unexpected connection errors instead of discarding them.",
     "raised_by": [
+     "pullreview-6585776411",
      "review-5118648495"
     ],
     "settled_by": [],
@@ -152,8 +156,8 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @chrisuthe! Keeping the manager separate from the player makes this a good first step. The four changes we requested earlier on this commit are still open, with no new requests.\n\n**Requested changes**\n\n1. [PROBLEM] AppArmor checks the manager's process ID rather than `self`, so it blocks the read and the manager reports zero memory usage. Update the rule in `local_audio/apparmor.txt:97` to match the process ID.\n2. [PROBLEM] If we release before the manager starts automatically, users will see a web UI entry that opens an error page. Move the ingress settings in `local_audio/config.yaml:23` and the security rating change to the PR that starts the service.\n3. [PROBLEM] The manager tests are off by default in `manager/CMakeLists.txt:31`, so CI can pass even when the tests would fail. Add a step to `build.yml` that enables, builds and runs them.\n4. [PROBLEM] If a client sends a log level that isn't text to `/ws/logs`, the connection closes without a log entry explaining why. In `manager/src/http_server.cpp:157`, log unexpected errors but ignore normal disconnects, in line with [our error handling guidance](https://github.com/music-assistant/server/pull/1214#discussion_r1557137671).\n\nReply here if you'd like the technical details on any of these.",
+  "verdict": "almost-ready",
+  "review": "Thanks @chrisuthe! Keeping the manager separate from the player leaves player startup unchanged. We have no new requests, but the four from our earlier review of this commit are still open.\n\n**Requested changes**\n\n1. [PROBLEM] AppArmor checks the manager's numeric process ID rather than `self`, so it blocks the memory reading and the manager reports zero usage. Update the rule in `local_audio/apparmor.txt:97` to match the process ID.\n2. [PROBLEM] If we release before the manager starts automatically, users will see a web UI entry that opens an error page. Move the ingress settings in `local_audio/config.yaml:23` and the related security rating change to the follow-up that starts the manager.\n3. [PROBLEM] The manager tests are off by default in `manager/CMakeLists.txt:31`, and neither the Docker build nor CI enables them, so regressions can go unnoticed. Add a step to `build.yml` that enables `LOCAL_AUDIO_BUILD_TESTS`, builds the tests and runs `ctest`.\n4. [PROBLEM] If a client sends a log level that isn't text to `/ws/logs`, the connection closes without any record of what went wrong. At `manager/src/http_server.cpp:157`, log unexpected connection errors while ignoring normal disconnects, in line with [our guidance on handling errors](https://github.com/music-assistant/server/pull/1214#discussion_r1557137671).\n\nReply here if you'd like the technical details on any of these.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -167,9 +171,9 @@
     "draft": null
    }
   },
-  "summary": "Four problems already raised on this commit are still open: the AppArmor memory rule, ingress without a listener, manager tests missing from CI, and discarded connection errors. No new requested changes."
+  "summary": "The four problems already raised on this commit are still open: the AppArmor memory rule, early ingress, tests missing from CI and unlogged connection errors. Nothing new needs to change."
  },
- "request_id": "local-audio-addon-76-issue-8289776177",
- "seconds": 43.750711175000006,
- "credits": 34.51846
+ "request_id": "local-audio-addon-76-refresh-14d4da09d2fa-2701012006",
+ "seconds": 57.378013743,
+ "credits": 39.52972
 }
