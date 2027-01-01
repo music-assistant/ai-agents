@@ -1,0 +1,62 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fb65c20a034d0ce81dd73827ab8df60de2807923",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Starting a podcast itself calls _mark_container_played, which calls mark_item_played with the default fully_played=True. _forward_play_report passes that on for the PODCAST, and on_played then runs markPlayed on the whole Plex album. Nothing in between guards it. The path existed before this PR, but it leaves the symptom the PR sets out to fix in a common flow.",
+    "file": "music_assistant/providers/plex/__init__.py",
+    "line": 885
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The partial-playback case uses position 12 on episodes with a duration of 10000 ms, so the input is unrealistic. The test still catches the original wrong-episode bug, so this is optional.",
+    "file": "tests/providers/plex/test_provider_methods.py",
+    "line": 1003
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @fmunkes! The fix for individual episodes is correct and well tested. There's one remaining case when someone starts playback from the podcast itself.\n\n**Requested changes**\n\n1. [PROBLEM] Starting a podcast without picking an episode still marks every episode as played in Plex (see the comment on `music_assistant/providers/plex/__init__.py`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/plex/__init__.py",
+    "line": 885,
+    "body": "[PROBLEM] When someone presses play on a podcast rather than an episode, Music Assistant tells Plex they've finished the whole podcast, so Plex immediately marks every episode as played. In `player_queues/media_resolver.py` at line 1355, keep counting the play in Music Assistant but don't send that podcast-level update to music providers. Reporting it as unfinished at position zero would mark every episode as unplayed instead.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The episode-level fix is correct and tested. One problem remains: starting a whole podcast still marks every episode as played in Plex."
+ },
+ "request_id": "server-9674-push-fb65c20a034d",
+ "seconds": 36.91891510400001,
+ "credits": 35.90302
+}
