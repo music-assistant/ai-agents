@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "50c948aaf2b7a45a6bd2b218097923a1613f3f4a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 1514,
+   "explanation": "The new as-tagged branch repeats the mapped-genres EXISTS condition that the `elif hide_empty` branch right below already builds, so the same SQL now has to be kept in step in two places of this method.",
+   "fix": "Resolve the default first, e.g. `if hide_empty is None and self.mass.music.use_genre_tags_as_is: hide_empty = True`, and leave the existing branches as they were."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The listing conditions are only used by library_count and library_items. With as-tagged mode off, hide_empty=None still takes the translation_key IS NOT NULL branch, so default listings and counts are unchanged in curated mode.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 1522
+  },
+  {
+   "fact": "Global library search calls controller.search(search_query, \"library\", limit=limit), which the new override accepts with the same signature and still returns full, non-summary genres.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1033
+  },
+  {
+   "fact": "Outside the genre controller, _searchable_item_conditions is only used by the fuzzy search, which joins the plain genres table under its own name, so the new conditions are valid there and still leave out excluded genres.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3283
+  },
+  {
+   "fact": "The mapping lookup by genre_id is covered by an existing index on (genre_id, alias), so the new EXISTS conditions don't scan the mapping table for each genre.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 765
+  }
+ ],
+ "unread": [],
+ "summary": "The change fixes both described gaps and keeps the default-only listing in curated mode. There is one minor point about a duplicated SQL condition.",
+ "request_id": "server-9662-push-50c948aaf2b7",
+ "seconds": 92.859494787,
+ "credits": 104.99128
+}
