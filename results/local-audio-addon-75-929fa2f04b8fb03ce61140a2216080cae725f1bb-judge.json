@@ -12,49 +12,52 @@
     ],
     "decision": "confirmed",
     "severity": "critical",
-    "reason": "The build clones the tip of the unmerged branch `multi-channel-output` and exits when it differs from the recorded SHA. A new commit or the branch's deletion after its merge therefore breaks every image build. The description calls the pin temporary, but it is still in the head commit. The cited standard covers provider requirements, so this rests on the code itself.",
+    "reason": "Already decided as critical on this same head, and the code is unchanged. The build clones the tip of the unmerged branch `multi-channel-output` and exits when it differs from the recorded SHA, so a new commit or the branch's removal breaks every image build. The description calls the pin temporary, but it is still in place.",
     "file": "Dockerfile",
     "line": 5
    },
    {
     "ids": [
-     "A2",
-     "B2"
+     "B2",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The table still gives the format as `<codec>:<rate>:<depth>:2`, while the text at lines 118-119 now also allows 6 and 8 channels. The detailed text is right, so this is a small docs mismatch.",
+    "reason": "The variable table still gives the format as `<codec>:<rate>:<depth>:2`, while the updated text at line 118 also allows 6 and 8 channels. This is a small documentation mismatch, and the detailed text is correct.",
     "file": "README.md",
     "line": 58
    },
    {
     "ids": [
-     "A3"
+     "B3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The stand-in sink does report 2 channels, so the smoke step doesn't prove multi-channel playback. What this repository adds is the profile switch, and its decisions, order, refusals and restart are covered by unit checks and the smoke step. Offering 5.1 and 7.1 formats is the upstream player's behaviour, so a check here is a nice-to-have.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The smoke step covers what this repository adds: the profile switch, its order relative to the input switch, the new sink name and the next start. Offering six- and eight-channel formats is the upstream player's behaviour, and the test makes no claim to check it.",
     "file": "scripts/smoke_test.sh",
-    "line": 1933
+    "line": 1932
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Pin the player to a release tag and its matching commit instead of the unmerged `multi-channel-output` branch before merging.",
+    "raised_by": [
+     "pullreview-6585937753",
+     "review-5118794606"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": []
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! The profile switching logic looks solid, and the tests cover it well. The temporary player pin is the only thing holding up the merge.\n\n**Requested changes**\n\n1. [CRITICAL] Every image build will fail if the upstream player branch gets another commit or is deleted (see the comment on `Dockerfile`).\n\nReply here if you'd like the technical details on any of these.",
-  "inline": [
-   {
-    "file": "Dockerfile",
-    "line": 5,
-    "body": "[CRITICAL] The build fetches the latest commit from the unmerged `multi-channel-output` branch and stops if it doesn't match the recorded commit. That means a new commit or the removal of the branch will break every image build. Before merging, set `SENDSPIN_CLI_REF` and `SENDSPIN_CLI_SHA` to the release tag and matching commit for the player release that includes multi-channel output.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @marcelveldt! The output profile switch looks solid, and the unit and smoke tests cover it well. The temporary player pin from the previous review is still the only thing holding up the merge.\n\n**Requested changes**\n\n1. [CRITICAL] Every image build will fail if the unmerged `multi-channel-output` branch gets another commit or is deleted. Before merging, set `SENDSPIN_CLI_REF` and `SENDSPIN_CLI_SHA` in `Dockerfile` at line 5 to the release tag and matching commit for the player release that includes multi-channel output.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
@@ -67,9 +70,9 @@
     "draft": null
    }
   },
-  "summary": "The output profile switch is sound, but the temporary player branch pin must become a release pin before merge. A test on a real multi-channel sound card or HDMI receiver is still missing."
+  "summary": "The profile switch is sound, but the earlier critical point is still open: the player is pinned to an unmerged upstream branch. The author says it has not been tested on a real sound card or HDMI."
  },
- "request_id": "local-audio-addon-75-issue-8290348541",
- "seconds": 45.597671839000014,
- "credits": 46.99726
+ "request_id": "local-audio-addon-75-push-929fa2f04b8f",
+ "seconds": 45.37632237300001,
+ "credits": 41.98332
 }
