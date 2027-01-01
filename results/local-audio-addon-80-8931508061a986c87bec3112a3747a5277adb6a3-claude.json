@@ -1,0 +1,99 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "8931508061a986c87bec3112a3747a5277adb6a3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "web/src/AppShell.vue",
+   "line": 54,
+   "explanation": "read_only is true only when the manager runs without --ingress-only, which the run script does only for Compose. Every Compose user is therefore told on every page to open Home Assistant Ingress, which that install doesn't have; the Basic view's \"already configured via Home Assistant\" notice is wrong there too.",
+   "fix": "Say that the page is read-only in standalone installs and that settings come from the Compose environment. Make the Basic view notice neutral as well."
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/composables/useTheme.ts",
+   "line": 12,
+   "explanation": "Under Ingress the page shares Home Assistant's origin, so the generic `theme` key is shared with every other Ingress app. The effect also writes on load, so just opening this page overwrites another app's `theme` value with `dark` or `light`.",
+   "fix": "Use a namespaced key such as `local-audio.theme`, and write it only when the user toggles the theme."
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/views/SoundCardsView.vue",
+   "line": 21,
+   "explanation": "The chosen channel is kept per device key even when a refresh returns a different channel map. If a user picks `side-left` and the card then switches to stereo, the test tone still posts `side-left` and fails with a bare 400 message.",
+   "fix": "Use the stored channel only if it is still in `device.sink.channel_map`, otherwise use the first channel. Apply the same to the Select value."
+  },
+  {
+   "severity": "minor",
+   "file": "web/src/composables/useLogs.ts",
+   "line": 6,
+   "explanation": "Only the first 100 live entries are compared with the history. If the socket sends its full 100-entry snapshot and a new line is logged before the HTTP history is read, the history ends with a line outside those 100, no overlap is found and the snapshot lines appear twice.",
+   "fix": "Compare against all live entries received so far instead of the first 100."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/tests/http.cpp",
+   "line": 245,
+   "explanation": "The script and favicon checks run only when the real bundle is embedded, but the manager-tests CI job builds with the placeholder, so they never run there. The image smoke test checks only the API, so an image that shipped the placeholder or broken assets would still pass.",
+   "fix": "In `assert_manager` in scripts/smoke_test.sh, fetch `/` and the script it references, and check the status and content type."
+  },
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": 49,
+   "explanation": "The new web interface isn't documented: the `WEB_HOST` and `WEB_PORT` rows still describe only a read-only web API, and neither the app README nor the changelog mentions the new pages.",
+   "fix": "Describe the interface and how to open it under Home Assistant and Compose, and add a changelog entry."
+  },
+  {
+   "severity": "minor",
+   "file": ".github/dependabot.yml",
+   "line": 1,
+   "explanation": "The comment says github-actions is the only ecosystem Dependabot can follow here. This PR adds an npm project whose dependencies ship in the image, so that is no longer true and they get no version update PRs.",
+   "fix": "Add an `npm` entry for `/web` and update the comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "asset_for now returns null for missing assets and dotted paths. Its only caller checks the pointer and answers 404, so nothing dereferences null.",
+   "file": "manager/src/http_server.cpp",
+   "line": 284
+  },
+  {
+   "fact": "The 404 for missing files doesn't affect page navigation, because the UI uses hash history and the server only sees the root path.",
+   "file": "web/src/main.ts",
+   "line": 12
+  },
+  {
+   "fact": "The run script's new --basic-port argument is accepted by the manager's parser, so startup doesn't hit the unknown flag error.",
+   "file": "manager/src/config_paths.cpp",
+   "line": 49
+  },
+  {
+   "fact": "The port passed when SENDSPIN_PORT is unset comes from a constant that the sourced common.sh defines, so the script doesn't fail under `set -u`.",
+   "file": "rootfs/usr/lib/sendspin-cli/common.sh",
+   "line": 27
+  },
+  {
+   "fact": "The player port is an optional field that is added to the JSON only when set, so specs without a port keep their old output.",
+   "file": "manager/src/process_supervisor.cpp",
+   "line": 234
+  },
+  {
+   "fact": "read_only matches the server's own rule: changes are rejected exactly when ingress_only is false.",
+   "file": "manager/src/http_server.cpp",
+   "line": 250
+  }
+ ],
+ "unread": [
+  {
+   "file": "web/package-lock.json",
+   "why": "A lockfile, skipped apart from targeted searches for Node engine requirements and platform packages."
+  }
+ ],
+ "summary": "One problem: Compose users are always told to use Home Assistant Ingress, which they don't have. Six minor points cover the shared theme key, a stale test channel, duplicate log lines, CI coverage of the real bundle, documentation and dependency updates.",
+ "request_id": "local-audio-addon-80-push-8931508061a9",
+ "seconds": 243.13455262499997,
+ "credits": 127.04698
+}
