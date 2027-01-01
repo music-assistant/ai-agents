@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "fef36867d3d1452a5ba751c0e530204b53d652d3",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/audiobookshelf/__init__.py",
+   "line": 1124,
+   "explanation": "`on_played` silently drops any report made within 8 seconds of the previous one for the same item, so marking episodes or audiobooks as played and quickly undoing it never reaches Audiobookshelf. An undo that waits for a long report runs right after it, so the last reported episodes hit this too: their local progress is deleted, Audiobookshelf still lists them as finished, and they show up as played again.",
+   "fix": "Let an explicit unplayed report (`position == 0 and not fully_played and not is_playing`) bypass `guard_ok_mass` for episodes and audiobooks, still record it with `add_progress`, and add a test that marks and immediately undoes."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_forward_play_report` still sends nothing to any music source when a provider reports its own account's play: the targets stay empty if `provider_instance_id` is set.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4837
+  },
+  {
+   "fact": "Errors that providers now raise when an item is not playing do not fail a podcast episode's played or unplayed call: they are gathered with `return_exceptions=True` and logged. Reports for other media types run in their own task.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4858
+  },
+  {
+   "fact": "The only caller of Audible's `set_last_position` passes `is_playing`, so the helper's default of True never hides a failure of a marked item.",
+   "file": "music_assistant/providers/audible/__init__.py",
+   "line": 218
+  },
+  {
+   "fact": "The changed signature of gPodder's `update_progress` is safe because `on_played_batch` is its only caller, and the single-item `on_played` goes through that too.",
+   "file": "music_assistant/providers/gpodder/__init__.py",
+   "line": 447
+  },
+  {
+   "fact": "The Yandex Music chapter map lookup now raises on a failed request, but its only caller logs the error while the book plays and raises it otherwise.",
+   "file": "music_assistant/providers/yandex_music/provider.py",
+   "line": 4046
+  }
+ ],
+ "unread": [],
+ "summary": "One problem: Audiobookshelf ignores an undo that follows shortly after a played report, so those items show up as played again. Both backlog items are otherwise covered, and the points from earlier reviews are fixed or settled.",
+ "request_id": "server-9493-push-fef36867d3d1",
+ "seconds": 144.572533687,
+ "credits": 153.51386
+}
