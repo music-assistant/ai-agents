@@ -7,91 +7,91 @@
    {
     "ids": [
      "A1",
-     "B6",
-     "C1"
+     "B1",
+     "C6"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring says a line with several timestamps keeps the first one, but the code adds a copy for every timestamp with shifted word timings, and a test asserts that.",
+    "reason": "The docstring says a line with several timestamps keeps only the first one, but the loop below it adds a copy for every timestamp with shifted word timings, and a test asserts that. Only the text is wrong.",
     "file": "music_assistant/helpers/lyrics.py",
     "line": 103
    },
    {
     "ids": [
      "A2",
-     "C3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "No command returns TrackLyrics: get_track_lyrics answers a pair and word lyrics have their own command. The test name and docstring describe a response that doesn't exist, but nothing breaks.",
+    "reason": "No command returns TrackLyrics: get_track_lyrics answers a pair and word lyrics have their own command. The test name, docstring and JSON check describe an answer that doesn't exist, but the test does no harm.",
     "file": "tests/helpers/test_lyrics.py",
     "line": 339
    },
    {
     "ids": [
-     "B1"
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The offset pattern takes only lowercase without spaces, so a tag like [offset: 500] is dropped as an ordinary ID tag. Line and word timings then both stay unshifted but still match each other, and the base branch ignored every offset.",
+    "file": "music_assistant/helpers/lyrics.py",
+    "line": 34
+   },
+   {
+    "ids": [
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Nothing in the code or the PR shows that LRCLIB announces word sync without including the document in the same response. If that did happen, the line-synced lyrics from that response would still be returned.",
+    "reason": "Nothing in the code or the PR shows that LRCLIB sets hasWordSync without including the document in the same response. If it did, the track would still get its line-synced lyrics, and a second request would add load on a free service.",
     "file": "music_assistant/providers/lrclib/__init__.py",
     "line": 126
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "It needs a source that returns word lyrics without any line or plain lyrics. Local files and OpenSubsonic set line or plain text alongside them, and LRCLIB would have to send a word document without syncedLyrics. No normal case for that is shown.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a provider that returns word lyrics with no other lyrics. Local files set the LRC text first, OpenSubsonic always returns LRC or plain text alongside, and nothing shows that LRCLIB has word-synced records without syncedLyrics.",
     "file": "music_assistant/controllers/metadata/controller.py",
-    "line": 637
+    "line": 575
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "It needs a valid YAML document in which words is a non-empty scalar such as a number, which is not a realistic LRCLIB response. The on-demand lookup also catches and logs provider errors. A list check would only be extra hardening.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs LRCLIB to send a number or boolean where the format has a list of words, which isn't plausible in normal use. A missing or empty value is handled, and both callers catch and log a provider error.",
     "file": "music_assistant/providers/lrclib/lyricsfile.py",
     "line": 71
    },
    {
     "ids": [
-     "B4"
+     "C4"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The parser does accept a document without timed words, but the provider only calls it when LRCLIB sets hasWordSync. A line-only document would need a wrong flag, and its line timings would still be usable.",
+    "reason": "The parser does accept a document without word timings, but it is only called when LRCLIB reports hasWordSync, so a line-only document isn't expected there. Such a document would still show correct timed lines.",
     "file": "music_assistant/providers/lrclib/lyricsfile.py",
     "line": 82
    },
    {
     "ids": [
-     "B5"
+     "C5"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The rounding is real, but it only matters for files that combine an offset tag with whole-second timestamps. The error is at most half a second, within the precision of such timestamps, and the offset was ignored entirely before this PR.",
+    "reason": "The rounding is real, but it needs a file with whole-second timestamps and a sub-second offset. The error is at most half a second, within the precision of those timestamps, and the base branch ignored the offset entirely.",
     "file": "music_assistant/helpers/lyrics.py",
     "line": 215
-   },
-   {
-    "ids": [
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The pattern only matches lowercase offset without spaces, so other spellings are dropped as ordinary ID tags. Line and word timings stay consistent with each other, and the offset was ignored before this PR too.",
-    "file": "music_assistant/helpers/lyrics.py",
-    "line": 34
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Test this PR and the matching frontend PR on the author's setup, after get_track_lyrics went back to a pair and word lyrics moved to their own command.",
+    "point": "Test the server and frontend PRs on the author's setup after the change to separate lyrics commands.",
     "raised_by": [
      "issue-8284808531"
     ],
@@ -109,82 +109,193 @@
     "status": "addressed"
    },
    {
-    "point": "Fix enhanced LRC parsing: line-only lines, offset direction, repeated lines, opening text and spacing around timestamps.",
+    "point": "Keep lines without word timings in partly word-timed LRC files.",
     "raised_by": [
-     "review-5020362111",
-     "review-5021212645",
-     "review-5021212681",
-     "review-5022159165",
-     "review-5022159174",
-     "review-5055883710"
+     "review-5020362111"
     ],
     "settled_by": [
-     "review-5021056603",
-     "review-5022753085",
-     "review-5022753467",
-     "review-5023514297",
-     "review-5023514511",
-     "review-5056131585"
+     "review-5021056603"
     ],
     "status": "addressed"
    },
    {
-    "point": "LRCLIB should skip tracks that already have synced lyrics, declare PyYAML, parse off the event loop and log broken files.",
+    "point": "Skip LRCLIB lookups for tracks that already have synced lyrics.",
     "raised_by": [
-     "review-5020362122",
-     "review-5020362141",
-     "review-5021212689",
+     "review-5020362122"
+    ],
+    "settled_by": [
+     "review-5021056937"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Bump API_SCHEMA_VERSION for the new lyrics data.",
+    "raised_by": [
+     "review-5020362130",
+     "review-5061838946"
+    ],
+    "settled_by": [
+     "review-5021057332",
+     "review-5061973253"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Declare PyYAML in the LRCLIB manifest.",
+    "raised_by": [
+     "review-5020362141"
+    ],
+    "settled_by": [
+     "review-5021057756"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Subtract the LRC offset instead of adding it.",
+    "raised_by": [
+     "review-5021212645"
+    ],
+    "settled_by": [
+     "review-5022753085"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Repeat word-timed lines for each of their timestamps.",
+    "raised_by": [
+     "review-5021212681"
+    ],
+    "settled_by": [
+     "review-5022753467"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Parse the LRCLIB word-timing file off the event loop.",
+    "raised_by": [
+     "review-5021212689"
+    ],
+    "settled_by": [
+     "review-5022753799"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Start opening text at the line's timestamp.",
+    "raised_by": [
+     "review-5022159165"
+    ],
+    "settled_by": [
+     "review-5023514297"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Keep the space between a closing timestamp and the next word.",
+    "raised_by": [
+     "review-5022159174"
+    ],
+    "settled_by": [
+     "review-5023514511"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Explain why all Sendspin players qualify for accurate timing.",
+    "raised_by": [
+     "review-5022159198"
+    ],
+    "settled_by": [
+     "review-5023514816"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Make the generated API docs match the lyrics response.",
+    "raised_by": [
+     "review-5054871227"
+    ],
+    "settled_by": [
+     "review-5057071092"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Log broken LRCLIB lyrics files.",
+    "raised_by": [
      "review-5054871228"
     ],
     "settled_by": [
-     "review-5021056937",
-     "review-5021057756",
-     "review-5022753799",
      "review-5055854148"
     ],
     "status": "addressed"
    },
    {
-    "point": "Bump the API schema version and make the generated API docs match the lyrics response.",
+    "point": "Add OpenSubsonic provider tests for choosing the main lyrics and requesting word timings.",
     "raised_by": [
-     "review-5020362130",
-     "review-5054871227",
-     "review-5061838946"
+     "review-5054871229"
     ],
     "settled_by": [
-     "review-5021057332",
-     "review-5057071092",
-     "review-5061973253",
-     "issue-8284808531"
+     "review-5055862229"
     ],
     "status": "addressed"
    },
    {
-    "point": "Test how OpenSubsonic requests word timings and selects lyrics, test word timings from local files, and document them in the Local files README.",
+    "point": "Avoid double spaces around word timestamps.",
     "raised_by": [
-     "review-5054871229",
-     "review-5055883715",
+     "review-5055883710"
+    ],
+    "settled_by": [
+     "review-5056131585"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add a Local files test for enhanced LRC word timings.",
+    "raised_by": [
+     "review-5055883715"
+    ],
+    "settled_by": [
+     "review-5056131672"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Document word timings from .lrc files in the Local files README.",
+    "raised_by": [
      "review-5055883720"
     ],
     "settled_by": [
-     "review-5055862229",
-     "review-5056131672",
      "review-5056131781"
     ],
     "status": "addressed"
    },
    {
-    "point": "Explain accurate timing for Sendspin players, pass it on to linked players and sync groups, and document it.",
+    "point": "Report accurate timing for players with an active linked Sendspin output.",
     "raised_by": [
-     "review-5022159198",
-     "review-5102372858",
-     "review-5102917881",
+     "review-5102372858"
+    ],
+    "settled_by": [
+     "review-5102416294"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Report accurate timing for sync groups led by a Sendspin player.",
+    "raised_by": [
+     "review-5102917881"
+    ],
+    "settled_by": [
+     "review-5102992194"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Document accurate timing in the sync group README.",
+    "raised_by": [
      "review-5103481348"
     ],
     "settled_by": [
-     "review-5023514816",
-     "review-5102416294",
-     "review-5102992194",
      "review-5108740050"
     ],
     "status": "addressed"
@@ -196,7 +307,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @Schnurzel700! We've reviewed the full PR as it stands now, and the word-level lyrics support looks good. All earlier requested changes are fixed, and we have no further changes to request.\n\nExisting clients get the two values they expect from `metadata/get_track_lyrics` again: plain lyrics and line-synced lyrics. Word-level lyrics are available separately through `metadata/get_track_word_lyrics`.\n\nA maintainer will take it from here.",
+  "review": "Thanks @Schnurzel700! We've reviewed the full PR as it stands now, and the word-level lyrics support looks good across the providers. Existing clients still get the two values they expect from `metadata/get_track_lyrics`.\n\nAll earlier requested changes are fixed, and we have no further changes to request. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -210,9 +321,9 @@
     "draft": null
    }
   },
-  "summary": "No requested changes: the remaining findings are minor. A test on a physical Sendspin speaker is not confirmed, and a maintainer's request to test the latest changes is still open."
+  "summary": "No changes are needed in the code; only minor points remain. A maintainer's request to test the current version is still open, and no test of it on a real Sendspin device is confirmed."
  },
- "request_id": "server-9263-push-16e7ce71b6f1",
- "seconds": 83.676988005,
- "credits": 90.33294
+ "request_id": "server-9263-refresh-16e7ce71b6f1-2701011557",
+ "seconds": 92.02241484,
+ "credits": 95.9056
 }
