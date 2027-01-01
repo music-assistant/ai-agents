@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "53c1e40117e760d433ce6d458d6b70b8d92fbf93",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 59,
+   "explanation": "Still open: a library track is hidden under its library ID only, and remove_item_from_library deletes its provider mappings without converting that entry. Its plays recorded under a service ID then count again, and adding the track back gives it a new library ID that the old entry doesn't match.",
+   "fix": "In remove_item_from_library, replace each hidden library entry with entries for the linked service IDs (instance and domain) before the mappings are deleted, and show them as one track in the list. Otherwise, get a maintainer's agreement to accept this limitation."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/mcp_server/test_mcp_server.py",
+   "line": 406,
+   "explanation": "The non-track test only calls hide_from_statistics, so losing the same check in show_in_statistics would go unnoticed. This was requested earlier and is still missing.",
+   "fix": "Run the test for both tools, for example with parametrize."
+  },
+  {
+   "severity": "minor",
+   "file": "scripts/perf/README.md",
+   "line": 49,
+   "explanation": "The statistics benchmark section describes --play-counts but not the new --hidden-counts option, which by default now runs every dataset three times.",
+   "fix": "Add --hidden-counts with its default (0 5 20) and limits (1-10 values, each 0-1000)."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/statistics/hidden_tracks.py",
+   "line": 165,
+   "explanation": "The private method _resolve_track_identity has a multi-line docstring with a parameter list, while the team's review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line, such as \"Return the library identity of a track, or the given one when it is not in the library.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The hidden filter compares user, media type, provider and item ID, so it only leaves out plays of the user who hid the track and never plays of another media type with the same ID.",
+   "file": "music_assistant/controllers/statistics/queries.py",
+   "line": 57
+  },
+  {
+   "fact": "TRACK_HISTORY_CTE and TRACK_ARTISTS_CTE now need excluded_plays. Every query in rankings.py, time_series.py and wrap.py that uses them puts PLAY_HISTORY_EXCLUDED_CTE first; get_play_count does so for all its branches here.",
+   "file": "music_assistant/controllers/statistics/rankings.py",
+   "line": 237
+  },
+  {
+   "fact": "The merge moves hidden library entries to the target before the source item is removed, and UPDATE OR REPLACE keeps one entry when a user hid both tracks, so the unique key can't stop the merge.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 5136
+  },
+  {
+   "fact": "DB_SCHEMA_VERSION goes from 78 to 79. The new table needs no migration step because tables are created with IF NOT EXISTS on every start, before migrations run.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 384
+  }
+ ],
+ "unread": [],
+ "summary": "One problem is still open: removing a hidden track from the library makes its service plays count again. The three minor points cover a missing test case, the benchmark README and a docstring.",
+ "request_id": "server-9576-push-53c1e40117e7",
+ "seconds": 86.76591861199998,
+ "credits": 123.32994
+}
