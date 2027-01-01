@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "69a7fb8485e2ba34deda53540969104cd3347059",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "manager/src/http_server.cpp",
+   "line": 186,
+   "explanation": "Startup mute is applied without checking ingress_only. A standalone instance with an Advanced configuration and saved boot-mute preferences can therefore change the host's PulseAudio mute state despite the read-only requirement; the recovery callback has the same problem."
+  },
+  {
+   "severity": "critical",
+   "file": "manager/src/audio_api.cpp",
+   "line": 127,
+   "explanation": "Test tones bypass the saved volume limit. If another application raises the sink volume after a limit is saved, the manager plays the tone at that higher volume without checking either the device or card limit."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.cpp",
+   "line": 44,
+   "explanation": "A sink's persistence key changes depending on how many outputs its card currently exposes. When a multi-output profile loses a sibling output, the remaining sink stops using its saved per-output alias, visibility and volume limit and falls back to the card-level settings."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.cpp",
+   "line": 188,
+   "explanation": "Changing a card's maximum volume overwrites every active output's independently saved limit. Raising a card limit from 50 to 80, for example, also discards a stricter per-output limit of 30, despite profile switching otherwise using the minimum of both limits."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_api.cpp",
+   "line": 175,
+   "explanation": "Muting a card with an off or input-only profile returns 200 even though there are no matching sinks and no mute preference is saved. The next card listing still reports muted=false, so the API reports success for an operation that did nothing."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/alsa_capabilities.cpp",
+   "line": 55,
+   "explanation": "The HDA parser combines every rates and bits entry in codec#0, including capture converters and unrelated output widgets. A codec with different ADC and DAC capabilities can consequently advertise unsupported playback formats as directly measured rather than inferred."
+  },
+  {
+   "severity": "problem",
+   "file": "manager/src/audio_backend.cpp",
+   "line": 22,
+   "explanation": "apply_sink_reset has no production caller, yet introduces hardware suspension, blocking sleeps and retry logic unrelated to the requested discovery and controls. Remove this unused behavior and its dedicated test until a production use case requires it."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/audio_api.h",
+   "line": 17,
+   "explanation": "The private list and update methods precede the public API. Move their declarations below the public methods to follow the project's ordering convention."
+  },
+  {
+   "severity": "minor",
+   "file": "manager/src/audio_backend.h",
+   "line": 66,
+   "explanation": "The private find method precedes the public MockAudioBackend methods. Move it below the public interface."
+  }
+ ],
+ "request_id": "local-audio-addon-78-issue-8292556736",
+ "seconds": 35.015430386999995,
+ "credits": 70.02944
+}
