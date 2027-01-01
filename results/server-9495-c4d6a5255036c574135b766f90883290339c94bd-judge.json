@@ -1,0 +1,148 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "c4d6a5255036c574135b766f90883290339c94bd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already decided on an earlier head: a maintainer left this as is, because the row has about one entry per podcast and the scan is negligible next to the provider request for each podcast. The lookup has not changed since, and the full refresh now yields after every podcast.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 464
+   },
+   {
+    "ids": [
+     "A2",
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Already raised on an earlier head and waived by a maintainer: it only matters if the provider is unloaded while a refresh is pending or running. The unload code has not changed since.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 136
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The short comment says why the sleep is there, matches the same comment used elsewhere in the repository, and came from the change requested in the previous review.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 432
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The event does fire after syncs of any media type, and the builtin provider syncs every 3 hours, so some refreshes are unneeded. The extra load is modest: it reads only the user's own library podcasts, one at a time, and run_task does not stack runs. Several providers, such as Spotify, Deezer and iTunes, cache their listings; Podcast Index does not, so it gets extra requests every few hours. Refreshing after each library sync is the behaviour the description states.",
+    "file": "music_assistant/providers/recommendations/__init__.py",
+    "line": 437
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Send a server event when a podcast in the library gets a new episode, so Home Assistant automations and notifications can react.",
+    "status": "met",
+    "evidence": "music_assistant/providers/recommendations/__init__.py:499 signals when the stored latest episodes change; covered by test_event_only_when_a_latest_episode_changed in tests/providers/recommendations/test_latest_episodes.py"
+   },
+   {
+    "requirement": "The latest-episodes row sends the existing `recommendations_updated` provider event with `row: latest_episodes`.",
+    "status": "met",
+    "evidence": "music_assistant/providers/recommendations/__init__.py:501; test_event_only_when_a_latest_episode_changed checks the literal event and row names"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "The event does not tell a new episode apart from another change of the row, or name the podcast.",
+    "raised_by": [
+     "review-5066589171"
+    ],
+    "settled_by": [
+     "review-5066706546"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Cancel pending and running podcast refreshes when the provider is unloaded.",
+    "raised_by": [
+     "review-5066589179"
+    ],
+    "settled_by": [
+     "review-5066706316"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Read the podcast library cooperatively during a full refresh.",
+    "raised_by": [
+     "review-5066589184"
+    ],
+    "settled_by": [
+     "review-5066706155"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Let other tasks run after each podcast during a full refresh.",
+    "raised_by": [
+     "review-5117981974"
+    ],
+    "settled_by": [
+     "review-5118034032"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Repeat the refresh when a library sync ends while one is already running.",
+    "raised_by": [
+     "review-5066580664"
+    ],
+    "settled_by": [
+     "review-5066706385"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "Build the lookup of previous episodes once per full refresh.",
+    "raised_by": [
+     "review-5066580683"
+    ],
+    "settled_by": [
+     "review-5066706463"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @fmunkes! This looks good and meets the requirements of music-assistant/backlog#703. Both earlier issues with the full refresh are fixed: Music Assistant now lets other work run while reading the podcast library and after checking each podcast, with a new test covering the latter when a provider is offline.\n\nNo further changes requested. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Sends the `recommendations_updated` provider event with `row: latest_episodes` when a library podcast gets a new episode, and refreshes that row sooner.",
+    "draft": null
+   }
+  },
+  "summary": "No requested changes remain: the spec is met and the earlier points are fixed or waived. One minor point remains about refreshes after syncs that did not involve podcasts."
+ },
+ "request_id": "server-9495-push-c4d6a5255036",
+ "seconds": 83.172782372,
+ "credits": 72.33586
+}
