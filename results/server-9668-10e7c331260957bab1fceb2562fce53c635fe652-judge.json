@@ -6,45 +6,45 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "No normal case has the server repeatedly accept a link and then drop it before a track. An unpaired worker fails with CLOSE_NOT_PAIRED and drops its pairing, a refused protocol always waits a minute, and an unreachable server fails in connect(), which does back off. Anything else costs about one retry per second, because links that end together count as one failure. The reset on a successful open is intended and tested (test_a_link_that_fails_is_opened_again_after_a_growing_wait). Resetting only on START would let separate server restarts add up to long waits on an idle worker.",
+    "reason": "Resetting the wait once a link opens is intended, and test_a_link_that_fails_is_opened_again_after_a_growing_wait covers it. The server does not repeatedly accept and then drop idle links in normal use: an unpaired worker is refused and drops its pairing, a protocol mismatch waits a fixed minute, and a server that is down fails the connect, which does back off. Any other idle close still waits at least a second, and links that end together count as one failure.",
     "file": "music_assistant/controllers/streams/analysis_worker_mode.py",
     "line": 287
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The providers that run on a worker, Smart Fades and Sonic Analysis, never finalize or abort from process_pcm_chunk, and an exception there leaves the loop at once. For a provider that does finish early, the server only acts on an answer at its next chunk or at the end of the audio, so an earlier answer during a pause changes nothing. The next chunk, the end of the audio or the end of the link always ends the wait.",
+    "reason": "The providers a worker runs, Smart Fades and Sonic Analysis, never finalize or abort their session from process_pcm_chunk, and an exception there leaves the loop at once. For a provider that did finish early, the check runs at the next chunk or at the end of the audio, so nothing is withheld indefinitely. The server also only acts on an early answer at its next chunk, so an earlier check would gain nothing during a pause.",
     "file": "music_assistant/models/audio_analysis_provider.py",
-    "line": 456
+    "line": 457
    }
   ],
   "spec": [
    {
     "requirement": "Start the image as a worker with one flag",
     "status": "not-applicable",
-    "evidence": "The description says nothing starts a worker yet and that starting one comes in the next pull request."
+    "evidence": "The PR description says starting a worker comes in the next pull request; this PR only adds the entry point at music_assistant/mass.py:575."
    },
    {
     "requirement": "Page to find the server and send the pair request",
     "status": "not-applicable",
-    "evidence": "The description says pairing a worker comes in the next pull request."
+    "evidence": "The PR description says pairing a worker comes in the next pull request."
    },
    {
     "requirement": "Connects by itself and analyses what the server sends",
     "status": "met",
-    "evidence": "music_assistant/controllers/streams/analysis_worker_mode.py (AnalysisWorker), covered by test_worker_mode_boots_and_analyses_for_the_server_it_is_paired_with in tests/controllers/streams/test_analysis_worker_mode.py:1028"
+    "evidence": "music_assistant/controllers/streams/analysis_worker_mode.py:248 and :318; covered by test_worker_mode_boots_and_analyses_for_the_server_it_is_paired_with in tests/controllers/streams/test_analysis_worker_mode.py:1028"
    },
    {
     "requirement": "README of the streams controller",
     "status": "met",
-    "evidence": "music_assistant/controllers/streams/README.md:675 and the section 'A Music Assistant as a worker' in the same file"
+    "evidence": "music_assistant/controllers/streams/README.md:714"
    }
   ],
   "human_points": [],
@@ -54,7 +54,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This looks good. The tests and README cover the worker side of music-assistant/backlog#800, with the startup flag and pairing page left for the next PR as planned.\n\nNo changes requested. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This looks good. The worker meets the requirements in scope for music-assistant/backlog#800, with the startup flag and pairing page left for the next PR as planned.\n\nNo changes requested. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -64,13 +64,13 @@
    "breaking": false,
    "held": false,
    "board": {
-    "covers": "The worker's side of music-assistant/backlog#800: it connects by itself, analyses what the server sends, and is described in the streams README. The startup flag and the pairing page come in the next PR.",
+    "covers": "Covers the worker connecting by itself and analysing what the server sends, and the streams controller README, from backlog#800. The startup flag and the pairing page follow in the next PR.",
     "draft": null
    }
   },
-  "summary": "No changes are needed: both reported findings were rejected after checking the code. The parts of the backlog item this PR covers are met, and the startup flag and pairing page follow in the next PR."
+  "summary": "No changes needed: both reported findings were rejected after checking the code. The in-scope parts of the spec are met, with the startup flag and pairing page left for the next PR."
  },
- "request_id": "server-9668-issue-8273258037",
- "seconds": 60.11415115599999,
- "credits": 64.01922
+ "request_id": "server-9668-issue-8273434127",
+ "seconds": 49.34765565300002,
+ "credits": 59.7854
 }
