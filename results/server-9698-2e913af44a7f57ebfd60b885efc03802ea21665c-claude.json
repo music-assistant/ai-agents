@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2e913af44a7f57ebfd60b885efc03802ea21665c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 103,
+   "explanation": "The description says a speaker that refuses the connection fails right away, but this marker also gives a refused TCP connection, on any port, a second attempt. The log line in `_wait_for_connection` then says the speaker \"reset the connection\", which misleads when triaging a refused one.",
+   "fix": "If the retry on a refused data port is intended, as the README and tests say, correct the description and have the log line say \"reset or refused\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The connect step of a session start is the only caller of `_wait_for_connection`, so late joiners and the Sendspin bridge, which call `stream.wait_for_connection()` directly, get no second attempt.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 243
+  },
+  {
+   "fact": "The audio feed only starts after the connect step has finished, so a second connection neither consumes nor loses source audio.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 253
+  },
+  {
+   "fact": "The queue does not restart a lost stream while it is transitioning, so the first process dying during a start that is still in transition does not trigger a competing restart.",
+   "file": "music_assistant/controllers/player_queues/stream_end.py",
+   "line": 257
+  }
+ ],
+ "unread": [],
+ "summary": "The second connection attempt is limited to a session with one player, cleans up the first attempt and respects a stop or takeover during the wait. One minor point: refused connections are retried too, which the description and the log line don't say.",
+ "request_id": "server-9698-issue-8292760996",
+ "seconds": 71.81710448299998,
+ "credits": 85.28158
+}
