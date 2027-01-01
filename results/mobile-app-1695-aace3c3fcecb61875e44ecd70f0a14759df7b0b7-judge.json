@@ -1,0 +1,249 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "aace3c3fcecb61875e44ecd70f0a14759df7b0b7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "displayedPlayers keeps its last list while the player data is loading or cleared, and nowPlayingPlayer is built from it. After a server switch the link is UP with the new server's ID but the old server's track. If the new player list takes longer than the 500 ms settle time, that track is drawn as connected and written to the store under the new server's ID.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+    "line": 115
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The Android browser emits an empty list as soon as it starts, so the 8-second away timer runs and the search ends as away before the 10-second wait does. Going on when the system holds a search back is a documented choice with its own test.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/discovery/HomeDetector.kt",
+    "line": 138
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The idle stop does wait only for the first start command. But a reconnect keeps the cached players and queues, and with nothing playable there is normally no session player for the press to control. Only a brief gap while players come back could lose a tap.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/MainMediaPlaybackService.kt",
+    "line": 158
+   },
+   {
+    "ids": [
+     "A3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The old cover does show until the new one loads, but it is replaced or removed once the load ends. The media notification also keeps the last bitmap while a new one loads.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+    "line": 168
+   },
+   {
+    "ids": [
+     "A4",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The observer is never cancelled, so the class comment is inaccurate after the last widget is removed. The extra work is small and ends with the process, because start() does nothing in a new process without widgets.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+    "line": 65
+   },
+   {
+    "ids": [
+     "A5"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The service does start for users without a widget, but it does no ongoing work, is not sticky, and drawClosed() returns at once without widgets. No user-visible harm is shown.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AppPresence.kt",
+    "line": 52
+   },
+   {
+    "ids": [
+     "A6"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The closing draw has to finish before the process can be killed. It reads small files and one cover of at most 800 px, loads nothing from the network, and the lock is not held during cover loads. An ANR is not plausible in normal use.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+    "line": 86
+   },
+   {
+    "ids": [
+     "A7"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "It needs a failing write to the app's own storage, such as a full disk. That is not normal use, and no ordinary path to it is shown.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/WidgetStore.kt",
+    "line": 48
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "awayOn is set only by a widget press, so the first tap on a network repeats a search the app may already have finished. Later taps on that network skip it, so the cost is one wait per network.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/AwayAnswer.kt",
+    "line": 31
+   },
+   {
+    "ids": [
+     "B2",
+     "C3",
+     "C4",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private helpers sit above public methods in the updater, the renderer and AppPresence. This is an ordering point only.",
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+    "line": 75
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "A tap after a failed connection must trigger a reconnect.",
+    "raised_by": [
+     "review-5112290674",
+     "pullreview-6578202275"
+    ],
+    "settled_by": [
+     "issue-8265397941"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Wait for a home or away result for the current network instead of using the last known one.",
+    "raised_by": [
+     "review-5112290685",
+     "pullreview-6578202275"
+    ],
+    "settled_by": [
+     "issue-8265397941"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Show and control the same player as the media session under Android Auto.",
+    "raised_by": [
+     "review-5112290692",
+     "pullreview-6578202275"
+    ],
+    "settled_by": [
+     "issue-8265397941"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Add tests for taps that wait for a connection and for clearing the saved track and cover.",
+    "raised_by": [
+     "review-5112290696",
+     "pullreview-6578202275"
+    ],
+    "settled_by": [
+     "issue-8265397941"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Say whether this was tested on a real Android phone, and what was tested.",
+    "raised_by": [
+     "issue-8264489547"
+    ],
+    "settled_by": [
+     "issue-8264794969"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use the app's own home or away check, so a tap isn't dropped in a car on home Wi-Fi or when the server answers slowly.",
+    "raised_by": [
+     "issue-8265602211",
+     "review-5112919091",
+     "pullreview-6578961950"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Wait until the session player reflects the away result before handling a tap.",
+    "raised_by": [
+     "review-5112919095",
+     "pullreview-6578961950"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Give the connection and the away check separate time limits.",
+    "raised_by": [
+     "review-5112919097",
+     "pullreview-6578961950"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Show \"Nothing playing\" and keep the saved track when the phone has no media under Android Auto.",
+    "raised_by": [
+     "review-5112919104",
+     "pullreview-6578961950"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Remember the away result for the current network so a second tap skips the search, and add a test.",
+    "raised_by": [
+     "review-5118323286",
+     "pullreview-6585412727"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-8264794969"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @turmacar! This is nearly ready, with one change left. The issue from the last review is fixed: the widget remembers when the phone is away on the current network, and a test confirms that a second tap skips the search.\n\n**Requested changes**\n\n1. [PROBLEM] After switching servers, the widget can show and save the previous server\u2019s track as if it belonged to the new server (see the comment on `NowPlayingWidgetUpdater.kt`).\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [
+   {
+    "file": "androidApp/src/main/kotlin/io/music_assistant/client/widget/NowPlayingWidgetUpdater.kt",
+    "line": 115,
+    "body": "[PROBLEM] After a server switch, the widget still sees the previous server\u2019s players while the new list loads. If that takes more than 500 ms, it shows the old track as connected and saves it for the new server, so the track can reappear when the widget disconnects. Wait until the current server\u2019s players have loaded before showing the widget as connected, and add a test for switching servers.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "Adds 4x2 and 2x2 Android home screen widgets for #1491, with playback controls, player switching and a disconnected state that reconnects on a tap.",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: after a server switch the widget can show and save the old server's track under the new server. All earlier requested changes are fixed."
+ },
+ "request_id": "mobile-app-1695-push-aace3c3fcecb",
+ "seconds": 136.439243746,
+ "credits": 89.91476
+}
