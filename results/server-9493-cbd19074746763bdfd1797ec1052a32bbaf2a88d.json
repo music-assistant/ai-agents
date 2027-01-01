@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "gpt-6.3-astra",
+ "head_sha": "cbd19074746763bdfd1797ec1052a32bbaf2a88d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4623,
+   "explanation": "Resolving every ItemMapping individually can fetch one item from a music service per entry, before the 50-report limit applies. Bound provider lookups or resolve from an existing listing so a single batch cannot generate unbounded catalogue requests."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/yandex_music/provider.py",
+   "line": 433,
+   "explanation": "Removing the report limit applies to audiobooks as well as episodes. Yandex's on_played resolves chapter maps and calls play_audio for audiobooks, so marking a large selection generates unbounded requests and can continue after a rate-limit error is swallowed."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4688,
+   "explanation": "The lock only serializes batch reports. A single-item mark_item_unplayed can reach the provider before an outstanding background batch reaches that episode, allowing the older played report to overwrite the user's undo."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/pocketcasts/__init__.py",
+   "line": 474,
+   "explanation": "For an episode of unknown duration, the completion threshold is now zero, so an ordinary skip or stop reported with fully_played=True marks it completed regardless of actual listening time. Handle explicit manual completion separately and retain the duration guard for playback reports."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 328,
+   "explanation": "The comprehension scans the entire podcast without suspending, contrary to the repository's event-loop rule for unbounded episode listings. Use a cooperative loop that yields on every iteration."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4639,
+   "explanation": "The batch still issues an individual upsert or delete for every item and user; deferred_commit only groups commits. Use bulk database operations to avoid thousands of separate queries for a long podcast."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4610,
+   "explanation": "The private _mark_items method has a multiline docstring with a parameter list. Reduce it to a single-line description of its contract."
+  }
+ ],
+ "request_id": "server-9493-push-cbd190747467",
+ "seconds": 33.279870749999986,
+ "credits": 44.11112
+}
