@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "1888f501a5b729347ba97c5346d811d91e6a7f9c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A saved position of 0 now counts as a position to restore, so a page left at the top returns there even though the router skips its own reset on a return through history.",
+   "file": "src/composables/useHistoryScrollRestore.ts",
+   "line": 47
+  },
+  {
+   "fact": "Only listings with restoreState \"back\" stop scrolling themselves. Every view that passes \"back\" (album, artist, browse, collection, genre, genres, podcast episode and radio) calls useHistoryScrollRestore. The other listings pass true and still scroll themselves.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2703
+  },
+  {
+   "fact": "Leaving the parent out of the key for back-only listings is safe because the key still holds the history position and the path. Detail pages that change item in place also unmount the old listing in the parent's update, before its position moves on.",
+   "file": "src/composables/useListingVisits.ts",
+   "line": 35
+  },
+  {
+   "fact": "The new check on the previous parent only skips the refresh hint when a parent loads for the first time. Later parent changes still set it, and listings with refreshOnParentUpdate take the earlier branch.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2483
+  },
+  {
+   "fact": "The composable now returns startAtTop instead of returning(). The artist page was the only view that used returning(), and it now uses startAtTop.",
+   "file": "src/views/ArtistDetails.vue",
+   "line": 461
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. Going back to a page left at the top now returns to the top, with a test for it, and the listings and detail pages that share this code work with the change.",
+ "request_id": "frontend-3894-issue-8285621338",
+ "seconds": 138.63598074200002,
+ "credits": 119.07822
+}
