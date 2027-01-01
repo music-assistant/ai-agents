@@ -1,0 +1,90 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "5d2d61f1eca9d6473ef071f1b4c83213ce1a8614",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Snapcast hands a live session over through set_members and move_playing_queue, without play_media. Only get_snapcast_media_stream updates filter_settings_owner, so it still names the old leader. When the new leader stops or pauses, this check fails and its group stays on the default stream without controls. This was raised on the earlier head and is still open.",
+    "file": "music_assistant/providers/snapcast/player.py",
+    "line": 595
+   },
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new player_id_for check covers a move while the stream is still stopping. Once the group is back on the stream, transfer_queue does not stop an idle source queue, and _detach_other_groups only runs when a Snapcast player starts the queue. The old group then stays on the moved queue's stream, and its control commands resolve to the destination player. It counts as a problem, as in the earlier review: it takes a transfer after a stop and then use of the old client's controls.",
+    "file": "music_assistant/providers/snapcast/player.py",
+    "line": 593
+   },
+   {
+    "ids": [
+     "A2",
+     "A3",
+     "B3",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both private helpers have multi-line docstrings with a parameter list, where the review guidelines ask for one line.",
+    "file": "music_assistant/providers/snapcast/player.py",
+    "line": 572
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "After a change of group leader during playback, stopping or pausing the new leader leaves the group on the default stream without controls.",
+    "raised_by": [
+     "review-5114361138",
+     "pullreview-6580750878"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "After a queue transfer, the original group's Snapcast controls can operate the destination speaker. A move while the stream is stopping is now handled, but a move after the group has returned is not.",
+    "raised_by": [
+     "review-5114361142",
+     "pullreview-6580750878"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! The controls now come back after a normal stop or pause, and the test coverage is good. The fix also keeps the original group from reconnecting if the queue moves while the stream is stopping, with a test for that case, but two points from the last review remain open.\n\n**Requested changes**\n\n1. [PROBLEM] When the group leader leaves during playback, Music Assistant still treats it as the stream owner, so stopping or pausing the new leader leaves the group without Snapcast controls. In `music_assistant/providers/snapcast/player.py` at line 595, check which player is playing the stream or owns the queue now, and add a test that stops playback after a change of leader.\n2. [PROBLEM] Once the group has reconnected, moving the queue to a non-Snapcast speaker or transferring it without starting playback leaves the original group\u2019s controls operating the destination speaker. In `music_assistant/providers/snapcast/player.py` at line 593, disconnect the original group from the stream when the queue moves elsewhere, and add a test for a transfer after the group has reconnected.\n\nReply here if you'd like the technical details on any of these.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "computer running snapclient",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Two problems from the earlier review remain: controls are still lost after a change of group leader, and a queue transferred after the group has returned leaves the old client controlling the destination speaker. A transfer while the stream is stopping is now handled."
+ },
+ "request_id": "server-9667-issue-8272654484",
+ "seconds": 49.819203082,
+ "credits": 56.30998
+}
