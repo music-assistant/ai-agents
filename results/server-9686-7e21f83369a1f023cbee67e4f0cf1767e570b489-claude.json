@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "7e21f83369a1f023cbee67e4f0cf1767e570b489",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`undone` and `rec` can now be the same array when there is no capture gain. This is safe because nothing downstream writes into either in place: pilot removal works on its own copy of the recording.",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 629
+  },
+  {
+   "fact": "Skipping the division without a capture gain leaves the samples unchanged, because the gain was exactly 1.0 in that case.",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 384
+  },
+  {
+   "fact": "The finite check now sees the recording before its conversion to float64. It only reads the samples and the length, so it refuses the same recordings as before.",
+   "file": "music_assistant/helpers/room_correction/checks.py",
+   "line": 367
+  },
+  {
+   "fact": "Each pass converts the original recording to float64 and resamples it in the same order as before, so the second pass gets the same input. At another sample rate it only costs a second resampling.",
+   "file": "music_assistant/helpers/room_correction/analysis.py",
+   "line": 307
+  },
+  {
+   "fact": "The only production caller of `analyze_spot` passes a float32 array and uses only the returned result, and the signature and return value are unchanged.",
+   "file": "music_assistant/controllers/room_correction/engine.py",
+   "line": 512
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. From reading the code, the memory savings keep the analysis results the same, and a new test guards the peak memory of a default stereo measurement.",
+ "request_id": "server-9686-issue-8287138677",
+ "seconds": 46.31410539100003,
+ "credits": 63.93966
+}
