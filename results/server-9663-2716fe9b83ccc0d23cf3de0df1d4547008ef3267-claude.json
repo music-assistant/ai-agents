@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "2716fe9b83ccc0d23cf3de0df1d4547008ef3267",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 2423,
+   "explanation": "`missing` only checks the default genre's own aliases. If a user merged `Score` into another genre, its items will also be mapped to Soundtrack on the next scan; if they deleted an auto-created `Christmas` genre, its items will now show up under Christmas Music, because alias matches are used before the excluded-name check.",
+   "fix": "Skip an alias that another music genre already has as an alias, or that is the name of an excluded music genre, and add a test for both cases."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 2409,
+   "explanation": "This loop repeats the alias top-up at the end of `_change_classical_genre_aliases` almost line for line, including the JSON parsing and validation, so a later fix has to be made twice.",
+   "fix": "Move the per-genre top-up into one small private helper and call it from both migration steps."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 2394,
+   "explanation": "The docstring of this private helper has several paragraphs and a parameter list, while the review guidelines ask for one line on private methods.",
+   "fix": "Shorten it to one line, for example: \"Add the schema 79 aliases to the default music genres.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The library DB_SCHEMA_VERSION goes from 78 to 79 and the new step is gated at `prev_version <= 78`, so it runs on databases at the base version. schema.json does not list this constant; the base number comes from the diff.",
+   "file": "music_assistant/controllers/music/constants.py",
+   "line": 31
+  },
+  {
+   "fact": "A genre whose primary name matches the tag wins over any alias match, so an existing non-default `Christmas` genre keeps its items after the default genre gains that alias.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2365
+  },
+  {
+   "fact": "The migration only selects rows with a matching translation_key and a NULL content_type, so podcast and audiobook genres that share a key, such as comedy, are not changed.",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 2412
+  },
+  {
+   "fact": "The loosened assertions in the older migration tests follow from the new step also running there and adding aliases to pop and soundtrack; the original leading aliases are still checked.",
+   "file": "tests/controllers/music/test_music_migrations.py",
+   "line": 1157
+  }
+ ],
+ "unread": [],
+ "summary": "The new aliases, schema bump and migration are sound, with no blocking issues. Three minor points: aliases the user already assigned or excluded elsewhere, a duplicated top-up loop and a long private docstring.",
+ "request_id": "server-9663-push-2716fe9b83cc",
+ "seconds": 79.12722215699999,
+ "credits": 88.10902
+}
