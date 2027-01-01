@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.6",
+ "head_sha": "63d5682302a9e0464f345d9db007224387eb836d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 764,
+   "explanation": "The album check counts already-mapped and not-yet-mapped tracks separately, while propagation counts them together. On a 10-track album with 3 mapped and 3 newly added 'Christmas' tracks, neither query reaches half, so online genres are still merged even though the next scan propagates 'Christmas' at 6/10.",
+   "fix": "Count both groups in one query per genre, for example by resolving mapped genre ids and raw tags to a common key before applying the threshold."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2168,
+   "explanation": "`self.mass.music.providers` only returns sources the current user may see, but propagation first deletes every derived row. If a library manager without access to someone's private Local files source merges genres or removes an alias, albums and artists from that source lose their derived genres until the next scan; the old code did this too, but the new helper keeps it.",
+   "fix": "Iterate over `self.mass.providers` filtered on the `filesystem_local` domain, so the rebuild does not depend on who triggered it."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/music/test_genres.py",
+   "line": 3395,
+   "explanation": "The query plan test runs EXPLAIN on hand-copied SQL instead of the queries the controller executes. Removing `INDEXED BY` or changing a join in `genres.py` would leave it passing, and the artist queries are not covered at all.",
+   "fix": "Capture the SQL the controller methods pass to the database and run EXPLAIN QUERY PLAN on that."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Metadata refreshes requested through update_metadata run in the system auth context, so the user-filtered provider list does not hide Local files sources from the new enrichment check.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 377
+  },
+  {
+   "fact": "The option defaults to False, the same default the raw config lookup uses, so reading only the stored value gives the same result as the old lookup when nothing is stored.",
+   "file": "music_assistant/providers/filesystem_local/constants.py",
+   "line": 122
+  },
+  {
+   "fact": "Both provider_mappings indexes named with INDEXED BY are created on every database setup, so the pinned queries do not fail on a missing index once setup is done.",
+   "file": "music_assistant/controllers/music/database.py",
+   "line": 709
+  },
+  {
+   "fact": "sync_media_item_genres is the only caller of _get_synced_genre_ids. It inserts with allow_replace, so leaving derived rows out of the direct ids upgrades them to direct links without a unique constraint error.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 1449
+  },
+  {
+   "fact": "Derived album and artist rows are deleted at the start of each propagation run, so rows a provider sync now keeps are cleaned up when propagation next runs.",
+   "file": "music_assistant/controllers/music/media/genres.py",
+   "line": 2194
+  }
+ ],
+ "unread": [],
+ "summary": "No blocking issues found. Three minor points: the pre-scan album check can disagree with propagation on partly mapped albums, the rebuild depends on which sources the current user may see, and the query plan test checks copied SQL.",
+ "request_id": "server-9661-push-63d5682302a9",
+ "seconds": 173.18689778199996,
+ "credits": 117.56352
+}
